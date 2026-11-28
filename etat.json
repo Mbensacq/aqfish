@@ -11932,10 +11932,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-28T23:42:02.790Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-28T23:42:26.408Z",
+          "note": "Issue #889 : règle de groupe du poisson rouge + #883 saison visible (dette, S)"
         }
       },
       "metriques": {}
