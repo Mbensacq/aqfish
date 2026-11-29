@@ -2239,3 +2239,10 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   relevés de `aquarium-host.attributs.spec.ts` (à mettre à jour, en commit séparé), et un
   fichier e2e nouveau doit entrer dans `e2e/durees.json` (sinon il compte ~110 s et la part
   la plus chargée dépasse 30 min). (2026-11-29)
+- **`e2e/durees.json` périmé à l'excès : parts estimées à 30 min pour 6 à 11 min réelles**
+  (cycle 331, #893) : le test `durees.json : 7 parts…` refusait tout nouveau fichier e2e
+  (part la plus chargée estimée à 29,97 min sur `main`), alors que les 7 parts de la CI de
+  `main` duraient de 6,2 à 11,4 min (build servi par `servir-dist`, machines plus rapides).
+  Remesuré sur deux séries (`main` 43dc561 et la PR #898, `--mesurer`) : ~9 min estimées par
+  part. Avant de conclure qu'il faut une 8e part ou scinder des fichiers, comparer
+  l'estimation au temps réel des parts (`N passed (X.Xm)` en fin de journal). (2026-11-29)
