@@ -154,9 +154,9 @@ jamais eu d'aquarium doit pouvoir commencer ici et apprendre à s'occuper de ses
    qui se renseigne avant d'acheter un poisson (site d'une association) ; bacs de départ stables
    avec l'entretien normal, une quinzaine de plantes, nourritures selon le régime et broutage des
    invertébrés, accueil à deux portes, verdict « avant d'acheter », module intégrable, repérage
-   des animaux, français et anglais, qualité basse et hors ligne, selon
-   `docs/EDITION-GRAND-PUBLIC.md`. Lots `idee-mathis` #912 à #922, dans l'ordre du § 10 de ce document ; le
-   rendu plus fin (voxels, formes fidèles) attend l'ADR du prototype.
+   des animaux, français et anglais, hors ligne, selon
+   `docs/EDITION-GRAND-PUBLIC.md`. Lots `idee-mathis` #912 à #922, dans l'ordre du § 10 de ce document ; puis rendu
+   fin en ×3, pixel adaptatif et bouton « mode faible capacité » (ADR 0193, lots #926 à #934).
 
 Toute valeur biologique est sourcée (référence consultable) ou marquée « approximation de jeu » ;
 ce qui n'a pas pu être vérifié est signalé, jamais présenté comme réel. Planif replace les
