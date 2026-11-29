@@ -177,6 +177,13 @@ test.describe('Captures', () => {
       name: 'front-nourriture-voxels',
       query: 'nourrir=0,0:0.3:0.03,24:-0.15:0.1&camera=front&granules=voxels',
     },
+    // Types de nourriture (#892, ADR 0192) : pastilles végétales (vertes, plaquettes) et proies
+    // congelées (rouges, blocs), posées dans un bac sans poissons.
+    {
+      name: 'front-nourriture-pastilles',
+      query: `${RESTING_FOOD}&nourriture=pastilles&camera=front`,
+    },
+    { name: 'front-nourriture-proies', query: `${RESTING_FOOD}&nourriture=proies&camera=front` },
     // Fouille des corydoras (#427, ADR 0106) : quatre dépôts à 8 s, encore posés au temps de
     // capture ; les corydoras en épisode ont le nez au sable (vue de face : la vue de côté
     // les cache derrière les plantes).

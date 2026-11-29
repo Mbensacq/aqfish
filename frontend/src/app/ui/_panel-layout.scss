@@ -64,6 +64,12 @@ $state-good: #7db88c;
 $state-watch: #e8955f;
 $state-danger: #ec6a5c;
 
+/// Pastilles du panneau de nourrissage (#892) : teinte de chaque type de nourriture, celle de
+/// sa première nuance dans le rendu (`FOOD_KIND_SHADE_COLORS`, `render/food-layer.ts`).
+$food-paillettes: #a0703a;
+$food-pastilles: #4e9a4a;
+$food-proies: #d94a3a;
+
 /// Coins : 2 px pour les boutons, champs, interrupteurs et tuiles ; 4 px pour les fenêtres.
 $radius-control: 2px;
 $radius-window: 4px;

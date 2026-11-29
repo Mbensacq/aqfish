@@ -32,15 +32,7 @@ import { MAX_TOTAL_FISH, SIM_DT } from './constants';
 import { dayIntensityAt, hourAt, type DayClock } from './daylight';
 import { restWeight } from './day-rhythm';
 import { setLampOnInPlace } from './lamp';
-import {
-  createFeeder,
-  feederHours,
-  feederSpot,
-  hasFeeder,
-  rationsDue,
-  refillFeederInPlace,
-  takeRationsInPlace,
-} from './auto-feeder';
+import { feederSpot, rationsDue, takeRationsInPlace } from './auto-feeder';
 import {
   hasPlantGrowth,
   isGrowingPlant,
@@ -97,6 +89,8 @@ import {
   stepWaterStageInPlace,
 } from './world-step-life';
 import { eatMassInPlace, feedingBand, foodTarget, type FeedingBand } from './feeding';
+import { DEFAULT_FOOD_KIND, tagLastPelletsInPlace, type FoodKind } from './food-kind';
+export { refillWorldFeederInPlace, setWorldFeederInPlace } from './world-feeder';
 import {
   birthBounds,
   broodIndexAt,
@@ -631,9 +625,14 @@ const CURRENT_SCRATCH: CurrentVelocity = { x: 0, z: 0 };
  * un état sans nouveau granulé.
  * @throws RangeError si `x` ou `z` n'est pas un réel fini.
  */
-export function feed(world: World, x: number, z: number): World {
+export function feed(
+  world: World,
+  x: number,
+  z: number,
+  kind: FoodKind = DEFAULT_FOOD_KIND,
+): World {
   const next = cloneWorld(world);
-  feedInPlace(next, x, z);
+  feedInPlace(next, x, z, kind);
   return next;
 }
 
@@ -641,7 +640,19 @@ export function feed(world: World, x: number, z: number): World {
  * Comme `feed`, **en modifiant** `world` ; renvoie le nombre de granulés ajoutés. Réservé au
  * propriétaire unique du monde (`ui/aquarium-host`), comme `advanceInPlace`.
  */
-export function feedInPlace(world: MutableWorld, x: number, z: number): number {
+export function feedInPlace(
+  world: MutableWorld,
+  x: number,
+  z: number,
+  kind: FoodKind = DEFAULT_FOOD_KIND,
+): number {
+  const added = dropFoodAt(world, x, z);
+  tagLastPelletsInPlace(world.food as FoodPellet[], added, kind);
+  return added;
+}
+
+/** Dépôt de `feedInPlace`, sans type (paillettes). */
+function dropFoodAt(world: MutableWorld, x: number, z: number): number {
   const { water, terrain } = groundFor(world);
   if (world.shape !== undefined && Number.isFinite(x) && Number.isFinite(z)) {
     // Bassin non rectangulaire (issue #190) : rien sur la berge ; dans l'eau, le centre du
@@ -681,44 +692,6 @@ function dropFeederRations(world: MutableWorld, clock: DayClock, startTime: numb
   }
 }
 
-/**
- * Pose, règle ou retire le distributeur automatique du bac (issue #583), **en modifiant**
- * `world` : `null` le retire ; des heures (1 à 4, normalisées par `feederHours`) le posent,
- * plein, ou changent les heures d'un distributeur déjà posé sans toucher à sa réserve.
- * Renvoie faux, sans rien changer, pour des heures invalides ou un bac sans distributeur
- * possible (`hasFeeder`).
- */
-export function setWorldFeederInPlace(
-  world: MutableWorld,
-  hours: readonly number[] | null,
-): boolean {
-  if (hours === null) {
-    delete world.feeder;
-    return true;
-  }
-  const normalized = feederHours(hours);
-  if (normalized === null || !hasFeeder(world.environment)) {
-    return false;
-  }
-  world.feeder =
-    world.feeder === undefined
-      ? createFeeder(normalized)
-      : { hours: normalized, stock: world.feeder.stock };
-  return true;
-}
-
-/**
- * Remplit le distributeur du bac (issue #583), **en modifiant** `world` ; faux sans
- * distributeur.
- */
-export function refillWorldFeederInPlace(world: MutableWorld): boolean {
-  if (world.feeder === undefined) {
-    return false;
-  }
-  refillFeederInPlace(world.feeder);
-  return true;
-}
-
 /** Point de dépôt ramené dans la forme du bassin (réutilisé, sans allocation). */
 const FEED_POINT = { x: 0, z: 0 };
 /** Marge du centre d'un dépôt au bord d'un bassin non rectangulaire, en mètres. */
@@ -742,7 +715,8 @@ export function advanceToWithFeedings(
     .sort((a, b) => a.tick - b.tick || a.index - b.index);
   let current = world;
   for (const { feeding, tick } of ordered) {
-    current = feed(advance(current, Math.max(0, tick - current.tick), clock), feeding.x, feeding.z);
+    const fed = advance(current, Math.max(0, tick - current.tick), clock);
+    current = feed(fed, feeding.x, feeding.z, feeding.kind);
   }
   return advance(current, Math.max(0, target - current.tick), clock);
 }

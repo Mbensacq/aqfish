@@ -28,6 +28,7 @@ import {
   type FoodPellet,
   type FoodShape,
 } from '../sim/food';
+import { FOOD_KINDS, pelletKind, type FoodKind } from '../sim/food-kind';
 import { BUBBLE_RENDER_ORDER } from './bubble-layer';
 import { foodCoreSize, foodOutlineExtra, foodVoxelDimensions, foodVoxelSide } from './food-size';
 import { FOOD_TONES, PALETTE } from './palette';
@@ -46,6 +47,34 @@ export const FOOD_SHADE_COLORS: readonly string[] = [
   PALETTE.sableSombre,
   FOOD_TONES.granuleBrunRouge,
 ];
+/**
+ * Teintes par type de nourriture (issue #892) : paillettes aux tons de granulé d'avant,
+ * pastilles végétales aux verts de la végétation, proies congelées (vers de vase) aux rouges.
+ * Toutes viennent de la palette (`render/palette.ts`).
+ */
+export const FOOD_KIND_SHADE_COLORS: Readonly<Record<FoodKind, readonly string[]>> = {
+  paillettes: FOOD_SHADE_COLORS,
+  pastilles: [PALETTE.vegetationClaire, PALETTE.vegetation, PALETTE.grenouilleVert],
+  proies: [PALETTE.koiRouge, FOOD_TONES.granuleBrunRouge, PALETTE.neonRouge],
+};
+
+/**
+ * Forme imposée par type (issue #892) : une pastille est une plaquette (`flocon`), une proie
+ * un petit bloc (`grain`) ; les paillettes gardent la forme tirée de l'identifiant.
+ */
+export const KIND_SHAPES: Readonly<Partial<Record<FoodKind, FoodShape>>> = {
+  pastilles: 'flocon',
+  proies: 'grain',
+};
+
+function colorsByKind(): Record<FoodKind, readonly Color[]> {
+  const out = {} as Record<FoodKind, readonly Color[]>;
+  for (const kind of FOOD_KINDS) {
+    out[kind] = FOOD_KIND_SHADE_COLORS[kind].map((hex) => new Color(hex));
+  }
+  return out;
+}
+
 /** Couleur de référence des granulés (première nuance) : bouton, légendes, tests. */
 export const FOOD_COLOR = FOOD_SHADE_COLORS[0];
 /** Liseré des granulés en points : contour sombre d'un pixel (DA, règle 4). */
@@ -199,7 +228,7 @@ export class FoodLayer {
   );
   /** Objet à ajouter à la scène : les deux rendus, un seul visible. */
   readonly object = new Group();
-  private readonly shadeColors = FOOD_SHADE_COLORS.map((hex) => new Color(hex));
+  private readonly kindColors = colorsByKind();
   private readonly baseOutlineColor = new Color(FOOD_OUTLINE_COLOR);
   private readonly white = new Color('#ffffff');
   private readonly matrix = new Matrix4();
@@ -214,6 +243,8 @@ export class FoodLayer {
   private readonly ids = new Float64Array(MAX_FOOD);
   private readonly shapes = new Uint8Array(MAX_FOOD);
   private readonly shades = new Uint8Array(MAX_FOOD);
+  /** Type de chaque granulé affiché (indice dans `FOOD_KINDS`, #892). */
+  private readonly kinds = new Uint8Array(MAX_FOOD);
   private readonly sizes = new Float32Array(MAX_FOOD);
   private readonly turns = new Float32Array(MAX_FOOD);
   private brightnessFactor = 1;
@@ -255,12 +286,14 @@ export class FoodLayer {
       array[3 * i + 2] = pellet.z;
       if (this.ids[i] !== pellet.id || i >= this.drawn) {
         const look = foodLook(pellet.id);
+        const kind = pelletKind(pellet);
         this.ids[i] = pellet.id;
-        this.shapes[i] = FOOD_SHAPES.indexOf(look.shape);
+        this.shapes[i] = FOOD_SHAPES.indexOf(KIND_SHAPES[kind] ?? look.shape);
         this.shades[i] = look.shade % FOOD_SHADE_COUNT;
+        this.kinds[i] = FOOD_KINDS.indexOf(kind);
         this.sizes[i] = look.size;
         this.turns[i] = look.turn;
-        const tint = this.shadeColors[this.shades[i]];
+        const tint = this.kindColors[kind][this.shades[i]];
         colors[3 * i] = tint.r;
         colors[3 * i + 1] = tint.g;
         colors[3 * i + 2] = tint.b;
@@ -429,7 +462,7 @@ export class FoodLayer {
       this.rotation.setFromAxisAngle(this.up, this.turns[i]);
       this.matrix.compose(this.translation, this.rotation, this.scale.set(sx, sy, sz));
       mesh.setMatrixAt(slot, this.matrix);
-      mesh.setColorAt(slot, this.shadeColors[this.shades[i]]);
+      mesh.setColorAt(slot, this.kindColors[FOOD_KINDS[this.kinds[i]]][this.shades[i]]);
     }
     this.voxels.forEach((mesh, index) => {
       mesh.count = this.instanceCounts[index];

@@ -8,6 +8,7 @@ import type { Egg } from './eggs';
 import type { EnvironmentId } from './environment';
 import type { FirstTankPathState } from './first-tank-path';
 import type { FoodPellet } from './food';
+import type { FoodKind } from './food-kind';
 import type { SavedJournal } from './journal';
 import type { MaintenanceState } from './maintenance';
 import type { DeadAnimal } from './mortality';
@@ -197,6 +198,8 @@ export interface Feeding {
   readonly time: number;
   readonly x: number;
   readonly z: number;
+  /** Type de nourriture (issue #892) ; absent : paillettes. */
+  readonly kind?: FoodKind;
 }
 
 /** Résultat d'un passage de siphon (#605). */

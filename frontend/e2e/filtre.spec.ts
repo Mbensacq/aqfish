@@ -220,8 +220,8 @@ test.describe('Filtre pixel art', () => {
       expect(box.x + box.width).toBeLessThanOrEqual(390);
       const buttons = bar.getByRole('button');
       // 5 vues, « Pixel art », « Nourrir » (#67), « Raclette » et « Sécateur » (#722),
-      // « Photo » (#479) et « Album » (#860).
-      await expect(buttons).toHaveCount(11);
+      // « Photo » (#479), « Album » (#860) et le type de nourriture (#892).
+      await expect(buttons).toHaveCount(12);
       const firstHeight = (await buttons.first().boundingBox())!.height;
       for (const button of await buttons.all()) {
         const b = (await button.boundingBox())!;

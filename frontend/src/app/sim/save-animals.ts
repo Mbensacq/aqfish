@@ -14,6 +14,7 @@ import {
 } from './eggs';
 import { FOOD_MAX_FLOAT_SECONDS, FOOD_MIN_FLOAT_SECONDS, FOOD_SINK_SPEED, MAX_FOOD } from './food';
 import type { FoodPellet } from './food';
+import { DEFAULT_FOOD_KIND, isFoodKind } from './food-kind';
 import { FRY_GROWTH_TIME, hasFry, isFryAge } from './fry';
 import { HEALTH_FLOOR, HEALTH_START } from './health-scale';
 import { DEAD_MAX_AGE, isDeadAge, type DeadAnimal } from './mortality';
@@ -462,9 +463,17 @@ function parsePellet(
   if (problem !== null) {
     return problem;
   }
-  const pellet: Record<string, number> = {};
+  const pellet: Record<string, unknown> = {};
   for (const key of FOOD_NUMBER_KEYS) {
     pellet[key] = own(item, key) as number;
+  }
+  // Type de nourriture (issue #892, ADR 0192) : absent (sauvegarde d'avant) = paillettes.
+  const kind = own(item, 'kind');
+  if (kind !== undefined && !isFoodKind(kind)) {
+    return 'kind inconnu';
+  }
+  if (kind !== undefined && kind !== DEFAULT_FOOD_KIND) {
+    pellet['kind'] = kind;
   }
   const p = pellet as unknown as FoodPellet;
   return firstProblemOf(p, foodRangeRules(water, previousId, nextFoodId)) ?? p;

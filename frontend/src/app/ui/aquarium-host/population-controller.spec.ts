@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { careModeOf } from '../../sim/care-mode';
 import { populationCounts } from '../../sim/population';
 import { syncRoom, type RoomState } from '../../sim/room-state';
@@ -22,25 +23,28 @@ describe('PopulationController (#696)', () => {
     room = null;
     calls = [];
     element = document.createElement('div');
-    animals = new PopulationController({
-      probe: new AquariumProbe(element),
-      world: () => world,
-      isCapture: () => capture,
-      tanks: () => ({
-        sync: (shown: World) => {
-          room = syncRoom(room, shown, []).room;
-          return room;
-        },
-        get selectedTankId() {
-          return room?.tanks[0]?.id ?? 0;
-        },
-      }),
-      records: () => ({ refreshFirstTankPath: () => calls.push('parcours') }),
-      refreshPopulation: () => calls.push('effectifs'),
-      refreshWater: () => calls.push('eau'),
-      saveNow: () => calls.push('sauvegarde'),
-      scheduleFrame: () => calls.push('image'),
-    });
+    animals = TestBed.runInInjectionContext(
+      () =>
+        new PopulationController({
+          probe: new AquariumProbe(element),
+          world: () => world,
+          isCapture: () => capture,
+          tanks: () => ({
+            sync: (shown: World) => {
+              room = syncRoom(room, shown, []).room;
+              return room;
+            },
+            get selectedTankId() {
+              return room?.tanks[0]?.id ?? 0;
+            },
+          }),
+          records: () => ({ refreshFirstTankPath: () => calls.push('parcours') }),
+          refreshPopulation: () => calls.push('effectifs'),
+          refreshWater: () => calls.push('eau'),
+          saveNow: () => calls.push('sauvegarde'),
+          scheduleFrame: () => calls.push('image'),
+        }),
+    );
   });
 
   it('règle un effectif, puis relève les effectifs et demande une image', () => {

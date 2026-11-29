@@ -1,7 +1,16 @@
 import type { Vec3 } from './flocking';
+import { PELLET_SATIATION } from './feeding-constants';
 import { pelletMass, type FoodPellet } from './food';
+import {
+  dietOf,
+  hasKind,
+  pelletKind,
+  preferredKind,
+  satiateWith,
+  type FoodKind,
+} from './food-kind';
 import { obstacleBound, obstacleDistance, type Obstacle } from './obstacles';
-import type { FeedingParams, SpeciesDefinition } from './species';
+import type { FeedingParams, SpeciesDefinition, SpeciesId } from './species';
 import type { Box3 } from './tank';
 
 /**
@@ -24,8 +33,7 @@ import type { Box3 } from './tank';
 export const HUNGER_START = 0.5;
 /** Seuil au-delà duquel un poisson s'intéresse à la nourriture (et la mange). */
 export const HUNGRY_THRESHOLD = 0.3;
-/** Faim retirée par granulé mangé (remise à zéro partielle). */
-export const PELLET_SATIATION = 0.25;
+export { PELLET_SATIATION } from './feeding-constants';
 /**
  * Distance de prise, en mètres : un granulé est mangé quand le centre du poisson est à moins
  * de cette distance du point visé (le granulé ramené dans les bornes de nage).
@@ -80,6 +88,8 @@ export interface Feeder {
   readonly y: number;
   readonly z: number;
   readonly hunger: number;
+  /** Espèce (régime, `sim/food-kind.ts`) ; absente : omnivore. */
+  readonly species?: SpeciesId;
 }
 
 /**
@@ -218,16 +228,18 @@ export function foodTarget(
   if (food.length === 0 || !isHungry(fish.hunger)) {
     return null;
   }
-  const index = nearestPellet(
-    fish,
-    food,
-    band,
-    hard,
-    def.feeding.perceptionRadius,
-    null,
-    obstacles,
-    SIGHT_CLEARANCE_RATIO * def.wallMargin,
-  );
+  const clearance = SIGHT_CLEARANCE_RATIO * def.wallMargin;
+  const radius = def.feeding.perceptionRadius;
+  // Régime (issue #892) : la nourriture de son régime d'abord, s'il en voit ; sinon la plus proche.
+  const preferred = preferredKind(dietOf(def.id));
+  let index = -1;
+  if (preferred !== 'paillettes' && hasKind(food, preferred)) {
+    const others = otherKindsMask(food, preferred);
+    index = nearestPellet(fish, food, band, hard, radius, others, obstacles, clearance);
+  }
+  if (index < 0) {
+    index = nearestPellet(fish, food, band, hard, radius, null, obstacles, clearance);
+  }
   if (index < 0) {
     return null;
   }
@@ -268,7 +280,7 @@ export function eatMassInPlace<F extends MutableFeeder>(
     const index = nearestPellet(fish, food, bandOf(fish), hardOf(fish), EAT_DISTANCE, taken);
     if (index >= 0) {
       taken[index] = 1;
-      fish.hunger = satiate(fish.hunger);
+      fish.hunger = satiateWith(fish.hunger, dietOf(fish.species), pelletKind(food[index]));
       eaten++;
     }
   }
@@ -292,6 +304,19 @@ function removeTakenInPlace(food: FoodPellet[], taken: Uint8Array): number {
 
 const NO_OBSTACLES: readonly Obstacle[] = Object.freeze([]);
 const SCRATCH: Vec3 = { x: 0, y: 0, z: 0 };
+
+/** Granulés d'un autre type que `kind`, marqués (tampon de module, réutilisé). */
+let othersScratch = new Uint8Array(0);
+
+function otherKindsMask(food: readonly FoodPellet[], kind: FoodKind): Uint8Array {
+  if (othersScratch.length < food.length) {
+    othersScratch = new Uint8Array(2 * food.length);
+  }
+  for (let i = 0; i < food.length; i++) {
+    othersScratch[i] = pelletKind(food[i]) === kind ? 0 : 1;
+  }
+  return othersScratch;
+}
 
 /** Marques des granulés mangés, réutilisées d'un pas à l'autre (remises à zéro). */
 let takenScratch = new Uint8Array(0);

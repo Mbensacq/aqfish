@@ -21,6 +21,11 @@ export const SEED_ATTRIBUTE = 'data-aqfish-seed';
 export const FILTER_ATTRIBUTE = 'data-aqfish-filter';
 /** Attribut du composant hôte exposant le nombre de granulés de nourriture du monde (#67). */
 export const FOOD_ATTRIBUTE = 'data-aqfish-food';
+/**
+ * Attribut du composant hôte exposant le type des granulés du monde (#892), dans l'ordre de
+ * `FOOD_KINDS` : `paillettes:n;pastilles:n;proies:n`.
+ */
+export const FOOD_KINDS_ATTRIBUTE = 'data-aqfish-food-kinds';
 /** Attribut du composant hôte exposant le rendu des granulés (`points` ou `voxels`, #117). */
 export const FOOD_STYLE_ATTRIBUTE = 'data-aqfish-food-style';
 /** Attribut du composant hôte exposant l'heure de la journée affichée (2 décimales). */

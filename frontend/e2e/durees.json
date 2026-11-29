@@ -68,6 +68,7 @@
   "nenuphars.spec.ts": 11.4,
   "neon.spec.ts": 36.6,
   "nourrissage.spec.ts": 132.4,
+  "nourriture-types.spec.ts": 10,
   "nourriture-voxels-qa.spec.ts": 6.3,
   "ondulation.spec.ts": 6.5,
   "paludarium-qa.spec.ts": 96.9,
@@ -96,6 +97,7 @@
   "reglages-recherche.spec.ts": 35,
   "relacher-supports.spec.ts": 21.9,
   "robustesse.spec.ts": 69,
+  "roche-calcaire.spec.ts": 27.3,
   "sauvegarde.spec.ts": 392.4,
   "scene.spec.ts": 165.4,
   "seance-entretien.spec.ts": 213.1,
@@ -113,6 +115,5 @@
   "triton-qa.spec.ts": 53.7,
   "triton.spec.ts": 61.3,
   "vues.spec.ts": 131.4,
-  "wiki-especes.spec.ts": 394.1,
-  "roche-calcaire.spec.ts": 27.3
+  "wiki-especes.spec.ts": 394.1
 }
