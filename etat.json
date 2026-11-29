@@ -11957,6 +11957,24 @@
         }
       },
       "metriques": {}
+    },
+    "330": {
+      "numero": 330,
+      "date": "2026-11-29",
+      "debut": "2026-11-29T01:39:16.523Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T01:39:16.523Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
