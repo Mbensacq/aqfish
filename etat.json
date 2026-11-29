@@ -12092,6 +12092,12 @@
           "debut": "2026-11-29T10:51:08.923Z",
           "fin": "2026-11-29T11:40:36.316Z",
           "note": "Verdict OK, 0 bug, captures c333 publiées (2 captures non déterministes)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T11:41:17.532Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
