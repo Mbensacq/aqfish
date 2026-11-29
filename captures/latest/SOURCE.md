@@ -1,8 +1,10 @@
-# Captures c331
+# Captures c332
 
-- Branche : cycle/c331-suivre-animal
-- PR : #900
-- Commit : 5cc68b7f (950175fe + capture `side-suivi` ajoutée par QA)
+- Branche : cycle/c332-dette-suivi-nourriture
+- PR : #902
+- Commit : 6ab39b07
 - Graine : 42 (celle par défaut des captures)
-- Temps : fixé par le mode capture ; `side-suivi` : vitesse=0, néon suivi depuis la tuile Population
-- Les 5 angles par défaut (top, bottom, front, side, three-quarter) sont identiques octet pour octet à la série c330.
+- Temps : fixé par le mode capture
+- Les 5 angles par défaut sont identiques octet pour octet à la série précédente.
+- Différences : `front-nourriture-pastilles` (voulu, pastilles plus lisibles) ; `side-suivi` (quelques dizaines de pixels sur plantes/rocher, présent aussi sur main : instabilité de la caméra suivie, pas un effet de la PR) ; `three-quarter-salvinia` (identique à main : série précédente périmée).
+- Nouvelles : `bureau-population-suivi`, `alerte-animaux`, `trajectoires-top`, `trajectoires-nourriture-top`.
