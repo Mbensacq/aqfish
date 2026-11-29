@@ -288,6 +288,16 @@ export function hasPondSeasons(world: Pick<MutableWorld, 'environment' | 'season
 }
 
 /**
+ * Saison montrée à l'image (issue #883) : celle du jour courant au bassin, saisons actives ;
+ * `null` ailleurs ou saisons coupées (rendu de toujours).
+ */
+export function visiblePondSeason(
+  world: Pick<MutableWorld, 'environment' | 'seasonsOff' | 'time' | 'seasonStartDay'>,
+): PondSeason | null {
+  return hasPondSeasons(world) ? seasonOfDay(dayOfYear(world.time, world.seasonStartDay)) : null;
+}
+
+/**
  * Active ou coupe les saisons du bassin (issue #864), **en modifiant** `world`. Coupées : la
  * température ambiante saisonnière est retirée, l'eau revient vers les 18 °C fixes du bassin
  * (`WATER_TEMPERATURES`) à son rythme habituel. Rétablies au bassin : la température ambiante
