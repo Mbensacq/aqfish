@@ -12190,10 +12190,10 @@
           "note": "Issue #905 : Réaction des poissons au tapotement sur la vitre (S) ; idées #912-#934 en attente de #923/#924"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T16:55:35.533Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T17:47:38.229Z",
+          "note": "PR #936 : réaction des poissons au tapotement sur la vitre (#905), CI verte ; rebasée sur #911/#923/#924 (ADR renumérotée 0194)"
         }
       },
       "metriques": {}
