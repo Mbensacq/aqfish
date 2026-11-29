@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import type { CameraPreset } from '../core/capture/capture-params';
 import { ORBIT_MOUSE_BUTTONS, ORBIT_TOUCHES, type OrbitAction } from '../core/commands/commands';
+import type { Mutable } from '../sim/world-types';
 import {
   CAMERA_FOV_DEG,
   cameraPresetPose,
@@ -124,7 +125,7 @@ export class CameraController {
   private readonly followFrame: FollowFrame = { target: [0, 0, 0], distance: 0 };
   private readonly followTarget: [number, number, number] = [0, 0, 0];
   /** Entrées du pas de suivi, réécrites à chaque image (#893, sans allocation). */
-  private readonly followStep: { -readonly [K in keyof FollowStep]: FollowStep[K] } = {
+  private readonly followStep: Mutable<FollowStep> = {
     target: this.followTarget,
     distance: 0,
     animal: [0, 0, 0],

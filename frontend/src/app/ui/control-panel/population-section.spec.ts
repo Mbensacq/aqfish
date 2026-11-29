@@ -61,6 +61,12 @@ describe('section « Population » : tuiles, filtres et tri (#723)', () => {
     expect(neon.querySelector('[data-sheet-toggle="neon"]')?.textContent?.trim()).toBe('Fiche');
   });
 
+  it('« Fiche » et « Suivre » partagent la classe neutre de bouton de tête de tuile (#901)', () => {
+    const neon = root().querySelector('[data-species="neon"]')!;
+    const buttons = neon.querySelectorAll('.control-panel__count-head .control-panel__tile-button');
+    expect([...buttons].map((b) => b.textContent?.trim())).toEqual(['Fiche', 'Suivre']);
+  });
+
   it('résumé « 24 animaux, 3 espèces », suivi des effectifs', async () => {
     const summary = () => root().querySelector('[data-population-summary]')?.textContent?.trim();
     expect(summary()).toBe('24 animaux, 3 espèces');

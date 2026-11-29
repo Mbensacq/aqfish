@@ -49,12 +49,13 @@ export const FOOD_SHADE_COLORS: readonly string[] = [
 ];
 /**
  * Teintes par type de nourriture (issue #892) : paillettes aux tons de granulé d'avant,
- * pastilles végétales aux verts de la végétation, proies congelées (vers de vase) aux rouges.
- * Toutes viennent de la palette (`render/palette.ts`).
+ * pastilles végétales aux verts jaunes les plus clairs, proies congelées (vers de vase) aux
+ * rouges. Les pastilles évitent les verts moyens des plantes, avec lesquels elles se
+ * confondaient sur le sable (#899). Toutes viennent de la palette (`render/palette.ts`).
  */
 export const FOOD_KIND_SHADE_COLORS: Readonly<Record<FoodKind, readonly string[]>> = {
   paillettes: FOOD_SHADE_COLORS,
-  pastilles: [PALETTE.vegetationClaire, PALETTE.vegetation, PALETTE.grenouilleVert],
+  pastilles: [PALETTE.vegetationLumineuse, PALETTE.grenouilleVert, PALETTE.vegetationLumineuse],
   proies: [PALETTE.koiRouge, FOOD_TONES.granuleBrunRouge, PALETTE.neonRouge],
 };
 
@@ -65,6 +66,15 @@ export const FOOD_KIND_SHADE_COLORS: Readonly<Record<FoodKind, readonly string[]
 export const KIND_SHAPES: Readonly<Partial<Record<FoodKind, FoodShape>>> = {
   pastilles: 'flocon',
   proies: 'grain',
+};
+
+/**
+ * Épaisseur des voxels par type, en multiple de celle de la forme (#899) : une pastille
+ * végétale est une plaquette épaisse, lisible de face, alors qu'un flocon vu par la tranche
+ * n'était qu'un trait d'un pixel, confondu avec le sable et les plantes. Sans entrée : 1.
+ */
+export const KIND_THICKNESS: Readonly<Partial<Record<FoodKind, number>>> = {
+  pastilles: 2,
 };
 
 function colorsByKind(): Record<FoodKind, readonly Color[]> {
@@ -456,7 +466,7 @@ export class FoodLayer {
         this.voxelDims,
       );
       const sx = dims[0];
-      const sy = dims[1];
+      const sy = dims[1] * (KIND_THICKNESS[FOOD_KINDS[this.kinds[i]]] ?? 1);
       const sz = dims[2];
       this.translation.set(array[3 * i], array[3 * i + 1] + sy / 2, array[3 * i + 2]);
       this.rotation.setFromAxisAngle(this.up, this.turns[i]);

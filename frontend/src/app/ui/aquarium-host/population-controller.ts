@@ -1,3 +1,4 @@
+import { inject } from '@angular/core';
 import {
   acceptsSpecies,
   careModeOf,
@@ -6,17 +7,15 @@ import {
   type CareMode,
 } from '../../sim/care-mode';
 import { returnToCareInPlace } from '../../sim/care-return';
+import type { FoodKind } from '../../sim/food-kind';
 import { isSpeciesId, setPopulationInPlace } from '../../sim/population';
 import { roomPopulationLimits } from '../../sim/room-limits';
 import type { SpeciesId } from '../../sim/species';
-import { FoodKindStore } from '../food-kind-picker/food-kind-store';
-import { capacityLimits, tankCapacity } from '../../sim/tank-capacity-limits';
 import { populationOf } from '../../sim/tank-capacity';
-import { inject } from '@angular/core';
-
-import type { FoodKind } from '../../sim/food-kind';
+import { capacityLimits, tankCapacity } from '../../sim/tank-capacity-limits';
 import { feedInPlace } from '../../sim/world';
 import type { MutableWorld } from '../../sim/world-types';
+import { FoodKindStore } from '../food-kind-picker/food-kind-store';
 import type { AquariumProbe } from './aquarium-probe';
 import type { TankRecordsController } from './tank-records-controller';
 import type { TankRoomController } from './tank-room-controller';

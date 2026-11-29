@@ -669,6 +669,45 @@ test.describe('Captures', () => {
     expect(errors).toEqual([]);
   });
 
+  // Tuiles Population (#901) : néon suivi (« Suivre » en laiton) et guppy sans animal
+  // (« Suivre » estompé), 1280 × 720, simulation à l'arrêt dès t = 0. Photo des deux tuiles.
+  test('tuiles Population avec une espèce suivie et une espèce sans animal', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(
+      `/?seed=${SEED}&camera=front&heure=12&vitesse=0&population=neon:8,guppy:0,corydora:2`,
+    );
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await ouvrirReglages(page, 'Population');
+    const section = page.locator('[data-section="population"]');
+    const neon = section.locator('[data-follow-species="neon"]');
+    const guppy = section.locator('[data-follow-species="guppy"]');
+    await neon.click();
+    await expect(neon).toHaveAttribute('aria-pressed', 'true');
+    await expect(guppy).toHaveAttribute('aria-disabled', 'true');
+    const tiles = [
+      section.locator('.population__tile[data-species="neon"]'),
+      section.locator('.population__tile[data-species="guppy"]'),
+    ];
+    await tiles[0].scrollIntoViewIfNeeded();
+    await poserSourisAuRepos(page);
+    const boxes = await Promise.all(tiles.map((tile) => tile.boundingBox()));
+    const [a, b] = boxes.map((box) => box!);
+    const x = Math.min(a.x, b.x);
+    const y = Math.min(a.y, b.y);
+    await page.screenshot({
+      path: join(OUTPUT_DIR, 'bureau-population-suivi.png'),
+      animations: 'disabled',
+      clip: {
+        x,
+        y,
+        width: Math.max(a.x + a.width, b.x + b.width) - x,
+        height: Math.max(a.y + a.height, b.y + b.height) - y,
+      },
+    });
+    expect(errors).toEqual([]);
+  });
+
   // Réglages sur téléphone (#722, tranche 3) : panneau qui monte du bas, liste des catégories
   // avec leur valeur résumée, puis une catégorie ouverte (« Eau et matériel ») avec « Retour ».
   test('téléphone : réglages, liste des catégories puis une catégorie', async ({ page }) => {
