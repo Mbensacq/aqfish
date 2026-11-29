@@ -11993,6 +11993,24 @@
         }
       },
       "metriques": {}
+    },
+    "331": {
+      "numero": 331,
+      "date": "2026-11-29",
+      "debut": "2026-11-29T05:00:34.425Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T05:00:34.425Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
