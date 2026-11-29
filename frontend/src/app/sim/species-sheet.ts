@@ -702,8 +702,9 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     temperaturePreferred: approx(range(15, 22)),
     temperatureTolerated: sourced(range(4, 25), `${OATA_ROUGE} (4–25 °C)`),
     diet: sourced('omnivore', `${FK_ROUGE} (granulés, flocons, aliments congelés ou vivants)`),
-    // « Sociable, à garder en groupe » sans effectif (FishKeeper) ; peut vivre seul (OATA).
-    minGroup: approx(3),
+    // Règle de groupe (#889) : sociable sans effectif exigé (FishKeeper), peut vivre seul en
+    // aquarium (OATA, 100 L pour un adulte) : pas de banc imposé, cohérent avec le scénario S3.
+    minGroup: sourced(1, `${OATA_ROUGE} (peut vivre seul : 100 L pour un adulte)`),
     minLiters: sourced(100, `${OATA_ROUGE} (100 L pour un adulte, 50 L par adulte en plus)`),
     hardness: sourced(gh(5, 19), `${OATA_ROUGE} (5 à 19 °dH)`),
     // 6 à 8 ans courants, 20 ans et plus possibles (OATA) : ordre de grandeur, comme ailleurs.
