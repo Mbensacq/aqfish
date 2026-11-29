@@ -1,0 +1,96 @@
+// Journal du bac (#581, sorti de `dashboard-status.scss` au #894) : mêmes valeurs que le bilan
+// (boutons « Pourquoi ? », listes sans puce) ; police et couleurs héritées du bandeau.
+
+@use '../panel-layout' as layout;
+
+:host {
+  display: block;
+}
+
+// Présentation et filtre (#655, #894) : passent à la ligne sur téléphone plutôt que de déborder.
+.journal__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0 0 4px;
+}
+
+.journal__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin: 0;
+}
+
+.journal__button {
+  min-height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: layout.$radius-control;
+  background: transparent;
+  color: var(--dashboard-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+// Choix exclusif de la charte (#724), plein en laiton ; `aria-pressed` porte l'état lu.
+.journal__button[aria-pressed='true'] {
+  background: layout.$brass;
+  color: layout.$on-brass;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.journal__note {
+  margin: 0;
+}
+
+// Liste sans puce ni numéro (#592), le jour en tête de chaque ligne (ou du groupe, #894).
+.journal__list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+// Ligne (#655) : icône de la famille, puis le texte, qui passe à la ligne.
+.journal__line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.journal__icon {
+  flex: none;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  fill: currentcolor;
+}
+
+// Le texte reste à l'encre ; seule l'icône d'une alerte prend la couleur « attention ».
+[data-journal-group='alertes'] .journal__icon {
+  color: var(--dashboard-orange);
+}
+
+// En-tête d'un jour (#894) : en gras, un filet au-dessus à partir du deuxième jour.
+.journal__day + .journal__day {
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px solid var(--dashboard-ink-muted);
+}
+
+.journal__day-head {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 639px) {
+  // Téléphone (#655) : six lignes au plus à l'écran, le reste défile, pour que le détail déplié
+  // ne monte pas sur le bac, même avec 200 entrées ; en-têtes des jours compris (#894).
+  .journal__scroll {
+    max-height: 6 * 14px;
+    overflow-y: auto;
+  }
+}
