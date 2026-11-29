@@ -12014,6 +12014,12 @@
           "debut": "2026-11-29T05:01:30.509Z",
           "fin": "2026-11-29T06:02:20.265Z",
           "note": "PR #900 : suivre un animal avec la caméra (#893), CI verte ; durees.json remesuré (parts estimées 30 min pour ~9 min réelles)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T06:02:57.187Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
