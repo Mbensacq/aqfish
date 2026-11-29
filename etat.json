@@ -12004,10 +12004,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T05:00:34.425Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T05:00:55.299Z",
+          "note": "Issue #893 : suivre un animal avec la caméra (S)"
         }
       },
       "metriques": {}
