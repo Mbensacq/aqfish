@@ -12080,6 +12080,12 @@
           "debut": "2026-11-29T10:08:19.979Z",
           "fin": "2026-11-29T10:08:43.184Z",
           "note": "Issue #894 : Journal du bac, vue par jour et filtre (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T10:09:22.163Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
