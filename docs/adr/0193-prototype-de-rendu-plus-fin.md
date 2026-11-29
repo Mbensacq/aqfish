@@ -1,0 +1,78 @@
+# 0193 — Prototype de rendu plus fin : silhouettes générées et taille du pixel
+
+- Statut : proposée, choix de Mathis attendu (finesse ×2 ou ×3)
+- Date : 2026-11-29
+- Auteur : Mathis
+
+## Contexte
+
+Décision de Mathis du 2026-11-29 (`docs/EDITION-GRAND-PUBLIC.md` § 5) : à la finesse actuelle,
+on reconnaît mal les espèces. Un néon fait 10 × 4 voxels de profil, une koï 13 × 4 ; chaque
+pixel de l'image fait `PIXEL_SIZE` = 3 pixels d'écran (`render/pixel-art.ts`). Les gabarits
+sont dessinés à la main, en lignes de caractères (`render/fish-model.ts`).
+
+Deux réglages sont liés :
+
+1. **La finesse des modèles** (voxels par longueur de corps). La taille d'un voxel se déduit
+   déjà de la largeur du gabarit (`voxelSize`) : un gabarit plus fin s'affiche à la même taille.
+2. **La taille du pixel à l'écran.** À zoom normal, un néon de 6 cm (taille de jeu) couvre
+   environ 55 pixels d'écran dans le bac de 1,2 m, donc 18 pixels de scène à `PIXEL_SIZE` = 3 :
+   moins de 2 pixels par voxel aujourd'hui. Un gabarit deux fois plus fin sans pixel plus petit
+   ne montrerait **aucun** détail de plus.
+
+Dessiner à la main 30 espèces à 20 ou 30 colonnes, avec leurs variantes, n'est pas tenable.
+
+## Ce que le prototype apporte
+
+- `render/fish-shape.ts` : une espèce est décrite par ses **proportions** (profils du dos et du
+  ventre, demi-largeur vue de dessus, zones de couleur, nageoires, œil, caudale, en longueurs de
+  corps), puis **rastérisée** en `FishTemplate` à n'importe quelle finesse. Les nageoires du corps
+  sont rendues sur une seule couche d'épaisseur (`bodyFins`) : dans les gabarits actuels, une
+  dorsale prend l'épaisseur de sa colonne de corps, ce qui devient visible quand la finesse monte.
+- `render/fish-shapes.ts` : néon, guppy mâle et koï kohaku, en approximations de jeu à valider
+  par un aquariophile.
+- Tests : `render/fish-shape.spec.ts` (gabarits cohérents à ×1, ×2, ×3, parité des épaisseurs,
+  déterminisme).
+- Rien n'est branché dans l'application : les gabarits actuels restent utilisés.
+
+## Résultats
+
+Planches comparatives (actuel, ×2 avec pixel 2, ×3 avec pixel 1), en vue par défaut et en vue
+rapprochée, rendues avec `buildVoxelMesh` et la palette du projet : PR de ce prototype.
+
+| Espèce | Faces : actuel | ×2 | ×3 |
+|---|---|---|---|
+| Néon | 140 | 524 | 1 094 |
+| Guppy mâle | 174 | 798 | 1 676 |
+| Koï | 318 | 1 150 | 2 494 |
+
+Fluidité de l'application en rendu logiciel (SwiftShader, proche d'un vieux PC sans carte
+graphique), bac de départ, selon la seule taille du pixel :
+
+MESURES
+
+## Options
+
+| Option | Pour | Contre |
+|---|---|---|
+| ×2, pixel 2 | Espèces reconnaissables à zoom normal ; coût raisonnable (≈ 2,3 fois plus de pixels, ≈ 4 fois plus de faces par poisson) | Le néon reste petit à zoom normal |
+| ×3, pixel 1 | Détail maximal (barbillons, drapeau du guppy) | ≈ 9 fois plus de pixels et ≈ 8 fois plus de faces ; le grain pixel art disparaît presque à zoom normal |
+| Mixte : ×3, pixel 2 | Détail visible en vue rapprochée, grain conservé | Détail perdu à zoom normal |
+
+## Décision
+
+En attente du choix de Mathis sur les planches. Quelle que soit l'option :
+
+1. Les gabarits sont **générés** à partir des proportions (`fish-shape.ts`), plus dessinés à la
+   main ; les données de forme de chaque espèce sont sourcées ou marquées « approximation de
+   jeu ».
+2. La taille du pixel devient un **réglage** (qualité haute ou basse, lot #921), au lieu d'une
+   constante.
+3. Les nageoires du corps sont fines (une couche), et l'épaisseur se calcule par voxel plutôt
+   que par colonne quand la finesse le permet.
+4. La palette s'élargit pour les robes (décision du 2026-11-29), avec une ADR à part.
+
+## Conséquences
+
+- Les lots « formes fidèles » des 30 espèces sont créés après le choix, un par groupe d'espèces.
+- Les empreintes de non-régression ne changent pas : la simulation n'est pas touchée.
