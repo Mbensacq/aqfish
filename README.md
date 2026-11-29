@@ -47,3 +47,12 @@ npm run captures     # captures sous 5 angles dans docs/captures/latest
 | [`docs/DA.md`](docs/DA.md) | Direction artistique |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, versions, épopées |
 | [`docs/adr/`](docs/adr/) | Décisions d'architecture |
+
+## Licence
+
+- **Code** : [GNU AGPL-3.0](LICENSE) ou toute version ultérieure (`AGPL-3.0-or-later`).
+  Vous pouvez utiliser, modifier et redistribuer aqfish ; une version modifiée mise à
+  disposition, y compris en ligne, doit publier son code sous la même licence.
+- **Textes et documentation** (`docs/`, fiches des espèces, textes de l'interface) :
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr).
+- **Dépendances** (bibliothèques, polices) : chacune garde sa propre licence.
