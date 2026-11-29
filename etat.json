@@ -12194,6 +12194,12 @@
           "debut": "2026-11-29T16:55:35.533Z",
           "fin": "2026-11-29T17:47:38.229Z",
           "note": "PR #936 : réaction des poissons au tapotement sur la vitre (#905), CI verte ; rebasée sur #911/#923/#924 (ADR renumérotée 0194)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T17:48:17.934Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
