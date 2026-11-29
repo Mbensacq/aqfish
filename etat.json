@@ -12050,6 +12050,12 @@
           "debut": "2026-11-29T07:51:45.408Z",
           "fin": "2026-11-29T08:54:53.794Z",
           "note": "PR #902 : lot de dette #901 + #899 (classe tile-button, Mutable<FollowStep>, capture tuiles Population, pastilles lisibles, foodTarget mesuré non optimisé), CI verte"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T08:55:28.552Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
