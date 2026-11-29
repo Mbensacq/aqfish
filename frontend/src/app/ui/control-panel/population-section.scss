@@ -127,3 +127,17 @@
     min-height: 44px;
   }
 }
+
+// « Suivre » (#893) : bouton de la tête de tuile, laiton quand la caméra suit cette espèce,
+// estompé sans animal à suivre.
+.population__tile [data-follow-species] {
+  &[aria-pressed='true'] {
+    border-color: layout.$brass;
+    color: layout.$brass;
+  }
+
+  &[aria-disabled='true'] {
+    opacity: layout.$opacity-disabled;
+    cursor: default;
+  }
+}

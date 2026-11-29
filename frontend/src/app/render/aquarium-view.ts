@@ -121,8 +121,11 @@ export class AquariumView {
   /** Temps propre d'un effet (`updateVisibleEffects`) : pluie ralentie si mouvements réduits. */
   private readonly effectTime = (layer: EffectLayer, time: number): number =>
     layer === this.layers.rain ? this.rainClock.at(time) : time;
-  /** Caméra : préréglages, transitions, caméra libre (#698). */
-  private readonly cameras: CameraController;
+  /**
+   * Caméra : préréglages, transitions, caméra libre (#698) ; publique pour le suivi d'un
+   * animal (#893, `startFollow`, `stepFollow`), sans délégation de plus ici.
+   */
+  readonly cameras: CameraController;
 
   constructor(options: AquariumViewOptions) {
     this.canvas = options.canvas;

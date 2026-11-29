@@ -35,7 +35,6 @@ import {
   loadDecorPhysics,
   type DecorPhysicsLoader,
 } from '../../core/decor-physics/load-decor-physics';
-import { type DayClock } from '../../sim/daylight';
 import { environmentById, placeDimensions } from '../../sim/environment';
 import { DEFAULT_TANK, type TankDimensions } from '../../sim/tank';
 import { type PondShape } from '../../sim/pond-shape';
@@ -74,6 +73,7 @@ import { RoomEditingController } from './room-editing-controller';
 import { RoomLayoutController } from './room-layout-controller';
 import { CareSessionController } from '../care-session/care-session-controller';
 import { TankRecordsController } from './tank-records-controller';
+import { FollowStore } from '../follow/follow-store';
 import { FreeCameraController } from './free-camera-controller';
 import { WaterCareController } from './water-care-controller';
 import { TankRoomController } from './tank-room-controller';
@@ -198,10 +198,6 @@ export class AquariumHost {
     relight: () => this.painter.relight(),
     scheduleFrame: () => this.scheduleFrame(),
   });
-  /** Horloge de la journée simulée (ADR 0018) : l'heure suit `world.time`. */
-  private get dayClock(): DayClock {
-    return this.clock.dayClock;
-  }
   /** Boucle d'images et pas fixe de la simulation (#696) : `RenderLoop`. */
   private readonly loop = new RenderLoop({
     window: () => this.document.defaultView,
@@ -220,9 +216,10 @@ export class AquariumHost {
     isWallpaper: () => this.wallpaper,
     wallpaperFps: () => this.wallpaperFps,
     speed: () => this.speed(),
-    dayClock: () => this.dayClock,
+    dayClock: () => this.clock.dayClock,
     reducedMotion: () => this.display.reducedMotion(),
     moonGlowAt: (gameDay) => this.display.moonGlowAt(gameDay),
+    follow: inject(FollowStore),
     stepFreeCamera: (view, realDt) => this.free.step(view, realDt),
     stepDecorDrop: (realDt) => this.decorEdit.stepDrop(realDt),
     advanceAndRecord: (world, steps, clock) => this.records.advanceAndRecord(world, steps, clock),
@@ -652,7 +649,7 @@ export class AquariumHost {
     world: () => this.currentWorld,
     hasView: () => this.view !== null,
     isCapture: () => this.capture,
-    dayClock: () => this.dayClock,
+    dayClock: () => this.clock.dayClock,
     records: this.records,
     layout: {
       refresh: () => this.roomLayout.refreshCatalog(this.roomLayout.catalog().message),
@@ -782,7 +779,7 @@ export class AquariumHost {
       this.wallpaperFps = fps;
     },
     forbidSound: () => this.ambientSound.forbid(),
-    dayClock: () => this.dayClock,
+    dayClock: () => this.clock.dayClock,
     setDayClock: (clock) => {
       this.clock.dayClock = clock;
     },
@@ -1276,7 +1273,7 @@ export class AquariumHost {
   private settings(): SaveSettings {
     return {
       speed: this.speed(),
-      clock: this.dayClock,
+      clock: this.clock.dayClock,
       foodStyle: this.foodStyle(),
       room: this.room(),
     };

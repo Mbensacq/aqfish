@@ -377,6 +377,19 @@ caméra ni à la scène. Le pixel art reste le mode par défaut.
   gauche, à mi-hauteur. L'appui sur un élément du décor ou de la pièce reste au glissement
   d'édition (écouté en capture, avant l'orientation). Le mode choisi est une préférence
   d'affichage (`aqfish.camera-libre`, `core/free-camera-pref`), hors de la sauvegarde.
+- Suivre un animal (#893) : bouton « Suivre » de la tuile Population et de la fiche de l'espèce
+  (`ui/follow/`, état de vue `FollowStore`, `providedIn: 'root'`, jamais sauvegardé). La boucle
+  d'images (`FramePainter`, `FollowDriver`) choisit le premier animal vivant de l'espèce, lit
+  sa position affichée (interpolée comme le rendu) et appelle `CameraController.stepFollow` :
+  fonctions pures dans `render/follow-camera.ts` (lissage exponentiel de 0,35 s, aucun sans
+  « Réduire les mouvements » ; cible ramenée dans les parois ; caméra rapprochée à 70 % de sa
+  distance, jamais sous la borne de zoom). La direction de vue est gardée ; la borne du
+  déplacement au clic droit (bug #10) est levée le temps du suivi, puis élargie jusqu'à la
+  cible à l'arrêt (pas de rappel au centre au geste suivant) et rendue par un préréglage.
+  Arrêt : « Arrêter de suivre » ou Échap (`ui/follow/follow-badge.ts`, sous le cadre haut),
+  geste sur la vue (`start` des contrôles), préréglage, caméra libre, mort ou disparition de
+  l'animal, changement de bac. Jamais en capture ni en fond d'écran (vue non interactive) :
+  les captures par défaut ne changent pas.
 - Masquer l'interface (#725, ADR 0166, à la place du mode immersif des ADR 0086, 0087, 0092,
   0094, retiré) : `ui/hidden-interface/` porte l'état partagé `HiddenInterfaceState`
   (`providedIn: 'root'`, non enregistré) et l'indication « I ou Échap pour revenir » (3 s ;

@@ -23,6 +23,8 @@ import { LAMP_FADE_HOURS, waterLampAt, withLampInto } from '../../sim/lamp';
 import { gameDayAt, withMoonInto } from '../../sim/moon';
 import type { Mutable, MutableWorld, World } from '../../sim/world-types';
 import { refreshDue } from '../dashboard-frame/refresh-pace';
+import { FollowDriver } from '../follow/follow-driver';
+import type { FollowStore } from '../follow/follow-store';
 import type { AquariumProbe } from './aquarium-probe';
 import type { RenderLoop } from './render-loop';
 
@@ -65,6 +67,8 @@ export interface FramePainterPorts {
   reducedMotion(): boolean;
   /** Clarté de la nuit au jour de jeu donné (#856, `DisplayController.moonGlowAt`). */
   moonGlowAt(gameDay: number): number;
+  /** Animal suivi par la caméra (#893), état de vue partagé avec les tuiles et les fiches. */
+  readonly follow: FollowStore;
   /** Caméra libre (#343) : vrai si la caméra a bougé. */
   stepFreeCamera(view: AquariumView, realDt: number): boolean;
   /** Chute du décor posé (#170). */
@@ -122,7 +126,12 @@ export class FramePainter {
   /** Instant (ms, horloge de `requestAnimationFrame`) du dernier relevé de la boucle. */
   private waterReadAt: number | null = null;
 
-  constructor(private readonly ports: FramePainterPorts) {}
+  /** Suivi d'un animal par la caméra (#893). */
+  private readonly follow: FollowDriver;
+
+  constructor(private readonly ports: FramePainterPorts) {
+    this.follow = new FollowDriver(ports.follow);
+  }
 
   /** Vrai dès que la première image a été soumise (signal du contrat de capture). */
   get readySignaled(): boolean {
@@ -200,6 +209,10 @@ export class FramePainter {
     }
     // Caméra libre (#343) : touches tenues, pas fixes du modèle de déplacement.
     if (ports.stepFreeCamera(view, realDt)) {
+      ports.probe.publishCamera(ports.view());
+    }
+    // Suivi d'un animal (#893) : après le pas de simulation, à la position affichée.
+    if (this.follow.step(view, ports.world(), ports.loop.alpha, realDt, !ports.reducedMotion())) {
       ports.probe.publishCamera(ports.view());
     }
     // Fondu du ciel couvert à la bascule de la pluie (#338) : jamais en capture.

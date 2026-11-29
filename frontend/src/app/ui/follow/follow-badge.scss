@@ -1,0 +1,49 @@
+// Indicateur du suivi d'un animal (#893) : centré sous le cadre haut du tableau de bord, mêmes
+// police et couleurs d'interface (docs/DA.md « Interface »).
+@use '../panel-layout' as layout;
+@use '../dashboard-frame/dashboard-surface' as dashboard;
+
+:host {
+  position: fixed;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+
+  @include dashboard.font;
+  @include dashboard.desk-slot;
+  @include dashboard.below-top-slot(8px);
+
+  @media (max-width: 1099px) {
+    right: layout.$edge;
+    left: layout.$edge;
+  }
+}
+
+.follow-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-window;
+  background: layout.$panel-background;
+  color: var(--dashboard-ink);
+  pointer-events: auto;
+}
+
+.follow-badge__stop {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-control;
+  background: layout.$panel-raised;
+  color: inherit;
+  font: 600 12px / 1 layout.$font-text;
+  cursor: pointer;
+
+  &:hover {
+    border-color: layout.$brass;
+  }
+}
