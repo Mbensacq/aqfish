@@ -12116,6 +12116,12 @@
           "debut": "2026-11-29T12:10:55.891Z",
           "fin": "2026-11-29T12:11:34.499Z",
           "note": "Issue #887 : globalTimeout Playwright sous le délai du job e2e (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T12:12:14.707Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
