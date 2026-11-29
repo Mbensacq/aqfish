@@ -12196,10 +12196,10 @@
           "note": "PR #936 : réaction des poissons au tapotement sur la vitre (#905), CI verte ; rebasée sur #911/#923/#924 (ADR renumérotée 0194)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T17:48:17.934Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T18:38:05.831Z",
+          "note": "Verdict OK, 0 bug, captures c336 publiées (front-tapotement ajoutée ; salvinia 11 px venu de main)"
         }
       },
       "metriques": {}
