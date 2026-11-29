@@ -12008,6 +12008,12 @@
           "debut": "2026-11-29T05:00:34.425Z",
           "fin": "2026-11-29T05:00:55.299Z",
           "note": "Issue #893 : suivre un animal avec la caméra (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T05:01:30.509Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
