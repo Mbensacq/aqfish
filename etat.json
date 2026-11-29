@@ -12152,6 +12152,12 @@
           "debut": "2026-11-29T13:53:21.503Z",
           "fin": "2026-11-29T13:54:47.565Z",
           "note": "Issue #910 : Rétro sprint 48, backlog v1.37 #905 à #909 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T13:55:28.020Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
