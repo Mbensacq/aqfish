@@ -12200,6 +12200,12 @@
           "debut": "2026-11-29T17:48:17.934Z",
           "fin": "2026-11-29T18:38:05.831Z",
           "note": "Verdict OK, 0 bug, captures c336 publiées (front-tapotement ajoutée ; salvinia 11 px venu de main)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T18:38:47.474Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
