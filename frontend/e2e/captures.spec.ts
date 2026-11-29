@@ -644,6 +644,31 @@ test.describe('Captures', () => {
     expect(errors).toEqual([]);
   });
 
+  // Suivi d'un animal (#893) : angle side, néon suivi depuis la tuile Population, simulation à
+  // l'arrêt dès t = 0 ; la cible de la caméra a rejoint l'animal (cadre centré sur lui).
+  test('angle side sur un animal suivi', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`/?seed=${SEED}&camera=side&heure=12&vitesse=0`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await ouvrirReglages(page, 'Population');
+    await page.locator('[data-section="population"] [data-follow-species="neon"]').click();
+    await fermerReglages(page);
+    await expect(page.locator('[data-follow-badge]')).toContainText('suit un néon');
+    const host = page.locator('app-aquarium-host');
+    let previous = '';
+    await expect
+      .poll(async () => {
+        const current = (await host.getAttribute('data-aqfish-target')) ?? '';
+        const settled = current === previous;
+        previous = current;
+        return settled;
+      })
+      .toBe(true);
+    await page.screenshot({ path: join(OUTPUT_DIR, 'side-suivi.png'), animations: 'disabled' });
+    expect(errors).toEqual([]);
+  });
+
   // Réglages sur téléphone (#722, tranche 3) : panneau qui monte du bas, liste des catégories
   // avec leur valeur résumée, puis une catégorie ouverte (« Eau et matériel ») avec « Retour ».
   test('téléphone : réglages, liste des catégories puis une catégorie', async ({ page }) => {
