@@ -15,6 +15,12 @@ import {
   type TankDimensions,
   type Vec3,
 } from './camera-presets';
+import {
+  followGoalDistance,
+  followStepInto,
+  type FollowFrame,
+  type FollowStep,
+} from './follow-camera';
 import { FreeCameraGestures, type FreeCameraHost } from './free-camera-gestures';
 import type { FreeCameraInput, FreeCameraState } from './free-camera';
 
@@ -112,10 +118,30 @@ export class CameraController {
   /** Caméra libre dans la pièce et ses gestes (#343, #344). */
   private readonly free: FreeCameraGestures;
   private disposed = false;
-  /** Une interaction à la souris arrête de suivre le préréglage et annule la transition. */
+  /** Vrai tant que la caméra suit un animal (#893) : `startFollow` puis `stepFollow`. */
+  private following = false;
+  /** Cible et distance du suivi, réécrites à chaque image (#893, sans allocation). */
+  private readonly followFrame: FollowFrame = { target: [0, 0, 0], distance: 0 };
+  private readonly followTarget: [number, number, number] = [0, 0, 0];
+  /** Entrées du pas de suivi, réécrites à chaque image (#893, sans allocation). */
+  private readonly followStep: { -readonly [K in keyof FollowStep]: FollowStep[K] } = {
+    target: this.followTarget,
+    distance: 0,
+    animal: [0, 0, 0],
+    dimensions: { width: 1, height: 1, depth: 1 },
+    goalDistance: 0,
+    dtSeconds: 0,
+    smooth: true,
+  };
+  private readonly followPosition: [number, number, number] = [0, 0, 0];
+  /**
+   * Une interaction à la souris arrête de suivre le préréglage ou l'animal (#893) et annule la
+   * transition.
+   */
   private readonly stopFollowingPreset = () => {
     this.preset = null;
     this.transition = null;
+    this.endFollow();
   };
 
   constructor(
@@ -130,6 +156,8 @@ export class CameraController {
 
   applyPreset(preset: CameraPreset): void {
     this.free.leave();
+    this.endFollow();
+    this.restoreTargetRadius();
     this.transition = null;
     this.preset = preset;
     this.setPose(this.presetPose(preset));
@@ -153,6 +181,8 @@ export class CameraController {
     // Depuis la caméra libre (#343) : la transition part de la pose libre, vers l'orbite.
     const from = this.currentPose();
     this.free.leave();
+    this.endFollow();
+    this.restoreTargetRadius();
     this.preset = null;
     this.transition = { preset, from, elapsed: 0, duration: durationSeconds };
   }
@@ -205,6 +235,78 @@ export class CameraController {
     return true;
   }
 
+  /**
+   * Commence à suivre un animal (#893) : quitte préréglage, transition et caméra libre ; la
+   * cible peut alors s'écarter du centre au-delà de la borne du déplacement (bug #10). Sans
+   * effet hors vue interactive.
+   */
+  startFollow(): boolean {
+    if (this.disposed || !this.host.interactive) {
+      return false;
+    }
+    this.free.leave();
+    this.transition = null;
+    this.preset = null;
+    this.following = true;
+    const { camera, controls, dimensions } = this.host;
+    this.followStep.goalDistance = followGoalDistance(
+      camera.position.distanceTo(controls.target),
+      orbitDistanceLimits(dimensions).min,
+    );
+    this.host.controls.maxTargetRadius = Infinity;
+    return true;
+  }
+
+  /**
+   * Un pas de suivi (#893) : la cible rejoint `animal` (`followStepInto`), la caméra garde sa
+   * direction et se rapproche (`followGoalDistance`). Renvoie `false`, et arrête le
+   * suivi, si l'animal a disparu (`null`) ou si un geste l'a déjà interrompu.
+   */
+  stepFollow(animal: Vec3 | null, dtSeconds: number, smooth: boolean): boolean {
+    if (!this.following || this.disposed || animal === null) {
+      this.endFollow();
+      return false;
+    }
+    const { camera, controls, dimensions } = this.host;
+    const target = this.followTarget;
+    target[0] = controls.target.x;
+    target[1] = controls.target.y;
+    target[2] = controls.target.z;
+    const distance = camera.position.distanceTo(controls.target);
+    const step = this.followStep;
+    step.distance = distance;
+    step.animal = animal;
+    step.dimensions = dimensions;
+    step.dtSeconds = dtSeconds;
+    step.smooth = smooth;
+    const frame = followStepInto(step, this.followFrame);
+    // Direction caméra → cible conservée : l'utilisateur garde l'angle qu'il avait choisi.
+    const scale = distance > 0 ? frame.distance / distance : 0;
+    const p = this.followPosition;
+    p[0] = frame.target[0] + (camera.position.x - controls.target.x) * scale;
+    p[1] = frame.target[1] + (camera.position.y - controls.target.y) * scale;
+    p[2] = frame.target[2] + (camera.position.z - controls.target.z) * scale;
+    this.setPoseFrom(p, frame.target);
+    return true;
+  }
+
+  /** Fin du suivi : la cible garde sa place, la borne du déplacement s'élargit jusqu'à elle. */
+  private endFollow(): void {
+    if (!this.following) {
+      return;
+    }
+    this.following = false;
+    const [cx, cy, cz] = tankCenter(this.host.dimensions);
+    const t = this.host.controls.target;
+    const offset = Math.hypot(t.x - cx, t.y - cy, t.z - cz);
+    this.host.controls.maxTargetRadius = Math.max(panTargetRadius(this.host.dimensions), offset);
+  }
+
+  /** Borne du déplacement au clic droit rendue (bug #10), après un suivi. */
+  private restoreTargetRadius(): void {
+    this.host.controls.maxTargetRadius = panTargetRadius(this.host.dimensions);
+  }
+
   get freeCameraActive(): boolean {
     return this.free.active;
   }
@@ -214,6 +316,7 @@ export class CameraController {
       return false;
     }
     const saved = { pose: this.currentPose(), preset: this.preset };
+    this.endFollow();
     this.transition = null;
     this.preset = null;
     this.free.enter(saved);

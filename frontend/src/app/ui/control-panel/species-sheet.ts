@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { ageRows, type AgeSpan } from '../../sim/aging-text';
 import type { CatalogEntry } from '../../sim/species-catalog';
 import { sheetNotes, sheetRows } from '../../sim/species-sheet';
+import { followLabel } from '../follow/follow-label';
+import { FollowStore } from '../follow/follow-store';
 
 /**
  * Fiche d'une espèce (#237), ouverte sous sa ligne dans la section « Population » du panneau
@@ -47,6 +49,17 @@ import { sheetNotes, sheetRows } from '../../sim/species-sheet';
         </div>
       }
     </dl>
+    <!-- Suivi par la caméra (#893) : seulement s'il y a un animal de l'espèce dans le bac. -->
+    @if (ages() !== undefined) {
+      <button
+        type="button"
+        class="species-sheet__close"
+        data-sheet-follow
+        (click)="follow.follow(entry().species)"
+      >
+        {{ followName() }}
+      </button>
+    }
     <button
       type="button"
       class="species-sheet__close"
@@ -66,6 +79,8 @@ export class SpeciesSheet {
   /** Demande de fermeture : l'évènement Échap à arrêter, ou `undefined` (bouton). */
   readonly closed = output<Event | undefined>();
 
+  protected readonly follow = inject(FollowStore);
+  protected readonly followName = computed(() => followLabel(this.entry().species));
   protected readonly notes = computed(() => sheetNotes(this.entry().species));
   /** Lignes de la fiche, puis l'âge dans le bac et la durée de vie moyenne (#857). */
   protected readonly rows = computed(() => [

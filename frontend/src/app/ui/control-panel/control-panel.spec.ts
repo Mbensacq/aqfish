@@ -1382,7 +1382,10 @@ describe('ControlPanel', () => {
       { section: '« Afficher la pièce » (#187)', count: 1 },
       { section: '« Changer l’eau » et chauffage (#207)', count: 2 },
       { section: 'catappa « − » et « + » (#239)', count: 2 },
-      { section: '17 espèces : « − », champ, « + », curseur, « Fiche » (#69)', count: 17 * 5 },
+      {
+        section: '17 espèces : « − », champ, « + », curseur, « Fiche », « Suivre » (#69, #893)',
+        count: 17 * 6,
+      },
       { section: '« Exporter » et « Importer » (#70)', count: 2 },
       { section: '« Partager ce bac » (#426)', count: 1 },
       { section: 'mode du bac (#278)', count: 1 },

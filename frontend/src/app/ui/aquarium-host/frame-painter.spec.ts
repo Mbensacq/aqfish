@@ -9,6 +9,7 @@ import {
 } from '../../sim/daylight';
 import { createWorld } from '../../sim/world';
 import type { MutableWorld } from '../../sim/world-types';
+import { FollowStore } from '../follow/follow-store';
 import type { AquariumProbe } from './aquarium-probe';
 import {
   FramePainter,
@@ -152,6 +153,7 @@ describe('FramePainter (#696)', () => {
       document: doc,
       loop: loop as unknown as RenderLoop,
       probe: probe as unknown as AquariumProbe,
+      follow: new FollowStore(),
       view: () => shownView as unknown as AquariumView | null,
       world: () => world,
       canvas: () => ({ clientWidth: 320, clientHeight: 240 }) as HTMLCanvasElement,

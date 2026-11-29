@@ -31,6 +31,7 @@ import { CareSessionPanel } from './ui/care-session/care-session';
 import { SpeciesWiki } from './ui/species-wiki/species-wiki';
 import { ViewPresetsBar } from './ui/view-presets-bar/view-presets-bar';
 import { FreeCameraPad } from './ui/free-camera-pad/free-camera-pad';
+import { FollowBadge } from './ui/follow/follow-badge';
 import { HiddenInterfaceHint } from './ui/hidden-interface/hidden-interface-hint';
 import {
   HiddenInterfaceState,
@@ -75,6 +76,7 @@ import type { GuidePage } from './sim/care-guide';
     SpeciesWiki,
     ViewPresetsBar,
     FreeCameraPad,
+    FollowBadge,
     HiddenInterfaceHint,
   ],
   templateUrl: './app.html',

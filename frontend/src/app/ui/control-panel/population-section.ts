@@ -34,6 +34,8 @@ import {
 } from './population-view';
 import { PossibleSpeciesList } from './possible-species-list';
 import { SpeciesSheet } from './species-sheet';
+import { followLabel } from '../follow/follow-label';
+import { FollowStore } from '../follow/follow-store';
 import { SectionLegend, SettingMark } from '../settings-window/settings-search-filter';
 
 /** Nombre lu dans une valeur de formulaire ; une chaîne vide donne `NaN` (et non 0). */
@@ -203,6 +205,18 @@ export function speciesSliderLabel(species: SpeciesId): string {
             >
               Fiche
             </button>
+            <!-- Suivi par la caméra (#893) : le premier animal vivant de l'espèce. -->
+            <button
+              type="button"
+              class="control-panel__sheet-toggle"
+              [attr.aria-label]="followName(id)"
+              [attr.aria-pressed]="followed() === id"
+              [attr.aria-disabled]="population()[id] <= 0"
+              [attr.data-follow-species]="id"
+              (click)="followSpecies(id)"
+            >
+              Suivre
+            </button>
           </div>
           <i class="population__scientific">{{ entry.scientificName }}</i>
           <button
@@ -341,6 +355,10 @@ export class PopulationSection {
   readonly populationChanged = output<PopulationRequest>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Animal suivi par la caméra (#893), état de vue partagé avec la boucle d'images. */
+  private readonly follow = inject(FollowStore);
+  /** Espèce suivie par la caméra (#893), `null` sans suivi. */
+  protected readonly followed = computed(() => this.follow.request()?.species ?? null);
 
   /** Catalogue des espèces de l'environnement affiché (#88, #189). */
   protected readonly catalog = computed(() => panelCatalog(this.environment(), this.careMode()));
@@ -453,6 +471,17 @@ export class PopulationSection {
 
   protected slideLabel(id: SpeciesId): string {
     return speciesSliderLabel(id);
+  }
+
+  protected followName(id: SpeciesId): string {
+    return followLabel(id);
+  }
+
+  /** « Suivre » (#893) : la caméra suit un animal de l'espèce ; sans effet sans animal. */
+  protected followSpecies(id: SpeciesId): void {
+    if (this.population()[id] > 0) {
+      this.follow.follow(id);
+    }
   }
 
   /** Liste « Trier par » : tri choisi (valeur inconnue ignorée). */
