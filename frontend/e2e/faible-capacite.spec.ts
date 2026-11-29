@@ -47,4 +47,18 @@ test.describe('Mode faible capacité (ADR 0194)', () => {
     await ready(page);
     expect(errors).toEqual([]);
   });
+
+  test('qualité fine : rendu fin par défaut, « Pixel art » donne les gros pixels (ADR 0195)', async ({
+    page,
+  }) => {
+    await page.goto('/?seed=1&qualite=fine');
+    await ready(page);
+    const host = page.locator('app-aquarium-host');
+    await expect(host).toHaveAttribute('data-aqfish-filter', 'aucun');
+    await page.keyboard.press('p');
+    await expect(host).toHaveAttribute('data-aqfish-filter', 'pixel');
+    expect(await page.evaluate(() => localStorage.getItem('aqfish.gros-pixels'))).toBe('pixel');
+    // L'ancien choix (« pixel » voulait dire « couleurs de la palette ») n'est pas touché.
+    expect(await page.evaluate(() => localStorage.getItem('aqfish.filtre'))).toBeNull();
+  });
 });

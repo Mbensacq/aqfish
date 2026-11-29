@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { FINE_QUALITY, SIMPLE_QUALITY } from '../../render/render-quality';
 import {
+  COARSE_PIXELS_STORAGE_KEY,
+  RENDER_FILTER_STORAGE_KEY,
+} from '../../core/render-filter/render-filter';
+import { FINE_QUALITY, setRenderQuality, SIMPLE_QUALITY } from '../../render/render-quality';
+import {
+  defaultRenderFilter,
   LOW_CAPACITY_STORAGE_KEY,
   readStoredLowCapacity,
+  renderFilterStorageKey,
   startupQuality,
   writeStoredLowCapacity,
   type LowCapacityStorage,
@@ -72,5 +78,20 @@ describe('startupQuality', () => {
     expect(startupQuality({ ...base, lowCapacity: true, param: 'fine' })).toBe(FINE_QUALITY);
     expect(startupQuality({ ...base, param: 'faible' })).toBe(SIMPLE_QUALITY);
     expect(startupQuality({ ...base, param: 'autre' })).toBe(FINE_QUALITY);
+  });
+});
+
+describe('choix « Pixel art » selon la qualité (ADR 0195)', () => {
+  it('rendu simple : clé et défaut d’avant', () => {
+    setRenderQuality(SIMPLE_QUALITY);
+    expect(renderFilterStorageKey()).toBe(RENDER_FILTER_STORAGE_KEY);
+    expect(defaultRenderFilter()).toBe('pixel');
+  });
+
+  it('qualité fine : clé à part, rendu fin par défaut', () => {
+    setRenderQuality(FINE_QUALITY);
+    expect(renderFilterStorageKey()).toBe(COARSE_PIXELS_STORAGE_KEY);
+    expect(defaultRenderFilter()).toBe('aucun');
+    setRenderQuality(SIMPLE_QUALITY);
   });
 });

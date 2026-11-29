@@ -17,6 +17,13 @@ export const DEFAULT_RENDER_FILTER: RenderFilter = 'pixel';
 /** Clé du choix mémorisé dans le stockage du navigateur. */
 export const RENDER_FILTER_STORAGE_KEY = 'aqfish.filtre';
 
+/**
+ * Clé du choix en qualité fine (ADR 0195), où « Pixel art » ne fait plus que grossir les
+ * pixels : distincte de `RENDER_FILTER_STORAGE_KEY`, pour que l'ancien choix « pixel » (qui
+ * voulait dire « couleurs de la palette ») n'impose pas les gros pixels.
+ */
+export const COARSE_PIXELS_STORAGE_KEY = 'aqfish.gros-pixels';
+
 /** Sous-ensemble de `Storage` utilisé ici (remplaçable par un double dans les tests). */
 export interface FilterStorage {
   getItem(key: string): string | null;
@@ -42,12 +49,15 @@ export function toggleRenderFilter(filter: RenderFilter): RenderFilter {
  * Choix mémorisé, ou `null` s'il n'y en a pas, s'il est invalide ou si le stockage est
  * indisponible (absent ou levant une exception).
  */
-export function readStoredRenderFilter(storage: FilterStorage | null): RenderFilter | null {
+export function readStoredRenderFilter(
+  storage: FilterStorage | null,
+  key = RENDER_FILTER_STORAGE_KEY,
+): RenderFilter | null {
   if (!storage) {
     return null;
   }
   try {
-    const value = storage.getItem(RENDER_FILTER_STORAGE_KEY);
+    const value = storage.getItem(key);
     return isRenderFilter(value) ? value : null;
   } catch {
     return null;
@@ -61,12 +71,13 @@ export function readStoredRenderFilter(storage: FilterStorage | null): RenderFil
 export function writeStoredRenderFilter(
   storage: FilterStorage | null,
   filter: RenderFilter,
+  key = RENDER_FILTER_STORAGE_KEY,
 ): boolean {
   if (!storage) {
     return false;
   }
   try {
-    storage.setItem(RENDER_FILTER_STORAGE_KEY, filter);
+    storage.setItem(key, filter);
     return true;
   } catch {
     return false;
@@ -82,6 +93,7 @@ export function initialRenderFilter(
   fromUrl: RenderFilter | null,
   stored: RenderFilter | null,
   capture: boolean,
+  fallback: RenderFilter = DEFAULT_RENDER_FILTER,
 ): RenderFilter {
   if (fromUrl !== null) {
     return fromUrl;
@@ -89,5 +101,5 @@ export function initialRenderFilter(
   if (!capture && stored !== null) {
     return stored;
   }
-  return DEFAULT_RENDER_FILTER;
+  return fallback;
 }
