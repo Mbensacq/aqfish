@@ -12166,10 +12166,10 @@
           "note": "Verdict OK, 0 bug, captures c335 publiées (hiver/automne ajoutées, side-suivi non déterministe)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T16:25:18.428Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T16:53:26.658Z",
+          "note": "PR #925 fusionnée → v1.36.6 (release CI OK), #883 et #910 fermées, CI main verte ; PR #911/#923/#924 laissées à Mathis (validation-mathis)"
         }
       },
       "metriques": {}
