@@ -12148,10 +12148,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T13:53:21.503Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T13:54:47.565Z",
+          "note": "Issue #910 : Rétro sprint 48, backlog v1.37 #905 à #909 (S)"
         }
       },
       "metriques": {}
