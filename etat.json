@@ -11950,10 +11950,10 @@
           "note": "Verdict OK, 0 bug, captures c329 publiées (190/192 identiques, 2 à ±1 px)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T01:10:17.299Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T01:38:41.649Z",
+          "note": "PR #897 fusionnée → v1.36.0 (release CI OK), #889 fermée, CI main verte, aucune dette créée ; suppression de branche refusée"
         }
       },
       "metriques": {}
