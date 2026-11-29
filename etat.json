@@ -11929,7 +11929,7 @@
       "type": "fonctionnalite",
       "issue": 889,
       "pr": 897,
-      "version": null,
+      "version": "v1.36.0",
       "phases": {
         "planif": {
           "statut": "termine",
