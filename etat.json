@@ -12164,6 +12164,12 @@
           "debut": "2026-11-29T15:37:32.221Z",
           "fin": "2026-11-29T16:24:43.025Z",
           "note": "Verdict OK, 0 bug, captures c335 publiées (hiver/automne ajoutées, side-suivi non déterministe)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T16:25:18.428Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
