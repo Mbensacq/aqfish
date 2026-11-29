@@ -1,0 +1,73 @@
+// Proposition du mode faible capacité (ADR 0194) : cartel plein de la charte (`docs/INTERFACE.md`),
+// sous le tableau de bord de l'eau, au centre ; il ne couvre aucune commande.
+
+@use '../panel-layout' as layout;
+
+:host {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  z-index: 3;
+  width: min(380px, calc(100vw - 2 * #{layout.$space-4}));
+  transform: translateX(-50%);
+}
+
+.low-capacity-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: layout.$space-2;
+  padding: layout.$space-3 layout.$space-4;
+  border-top: 2px solid layout.$brass;
+  border-radius: layout.$radius-window;
+  background: layout.$panel-background;
+  color: layout.$panel-ink;
+  font-family: layout.$font-text;
+}
+
+.low-capacity-suggestion__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.low-capacity-suggestion__text {
+  margin: 0;
+  color: layout.$panel-ink-muted;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.low-capacity-suggestion__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: layout.$space-2;
+}
+
+.low-capacity-suggestion__primary,
+.low-capacity-suggestion__secondary {
+  min-height: 36px;
+  padding: 0 layout.$space-3;
+  border-radius: layout.$radius-control;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.low-capacity-suggestion__primary {
+  border: 0;
+  background: layout.$brass;
+  color: layout.$on-brass;
+  font-weight: 700;
+}
+
+.low-capacity-suggestion__secondary {
+  border: 1px solid layout.$panel-border;
+  background: transparent;
+  color: layout.$panel-ink;
+}
+
+.low-capacity-suggestion__primary:focus-visible,
+.low-capacity-suggestion__secondary:focus-visible {
+  outline: layout.$focus-ring-width solid layout.$focus-ring-color;
+  outline-offset: 2px;
+}

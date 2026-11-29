@@ -76,13 +76,8 @@ import {
   DEAD_FLOAT_ROLL,
   type FishPose,
 } from './fish-layer';
-import {
-  createFishGeometry,
-  FRAY_ATTRIBUTE,
-  SPOT_ATTRIBUTE,
-  UNFRAYED_RANK,
-  UNSPOTTED_RANK,
-} from './fish-model';
+import { FRAY_ATTRIBUTE, SPOT_ATTRIBUTE, UNFRAYED_RANK, UNSPOTTED_RANK } from './fish-model';
+import { createFishGeometry } from './fish-geometry';
 import { FIN_ROT_MAX, FIN_ROT_VISIBLE_AT } from '../sim/fin-rot';
 import { VELVET_MAX, VELVET_VISIBLE_AT } from '../sim/velvet';
 import { FUNGUS_MAX, FUNGUS_VISIBLE_AT } from '../sim/fungus';

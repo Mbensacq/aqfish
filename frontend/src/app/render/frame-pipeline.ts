@@ -4,7 +4,8 @@ import type { RenderFilter } from '../core/render-filter/render-filter';
 import { DirectPass } from './direct-pass';
 import { PalettePass } from './palette-pass';
 import type { PhotoPixels } from './photo-capture';
-import { PIXEL_SIZE, type Size } from './pixel-art';
+import type { Size } from './pixel-art';
+import { renderQuality } from './render-quality';
 
 /**
  * Sous-ensemble de `WebGLRenderer` utilisé par la vue. Permet de remplacer le renderer
@@ -56,6 +57,8 @@ export class FramePipeline {
   private height = 0;
   /** Taille de la cible basse résolution (tenue à jour dans les deux modes). */
   private target: Size = { width: 1, height: 1 };
+  /** Pixels CSS par pixel de scène appliqués aux cibles (`renderQuality`). */
+  private pixelSize = renderQuality().pixelSize;
 
   constructor(
     private readonly renderer: AquariumRenderer,
@@ -92,14 +95,17 @@ export class FramePipeline {
   resize(width: number, height: number): boolean {
     const w = Math.max(0, Math.floor(width));
     const h = Math.max(0, Math.floor(height));
-    if (w === this.width && h === this.height) {
+    // Taille du pixel de scène (ADR 0194) : lue à chaque image, elle peut grossir en cours de route.
+    const pixel = renderQuality().pixelSize;
+    if (w === this.width && h === this.height && pixel === this.pixelSize) {
       return false;
     }
     this.width = w;
     this.height = h;
+    this.pixelSize = pixel;
     if (this.hasSize()) {
       this.renderer.setSize(w, h, false);
-      this.target = this.palette.setSize(w, h, this.pixelRatio);
+      this.target = this.palette.setSize(w, h, this.pixelRatio, pixel);
     }
     return true;
   }
@@ -128,7 +134,7 @@ export class FramePipeline {
     if (this.currentFilter === 'aucun') {
       frame.setResolution(this.width * this.pixelRatio, this.height * this.pixelRatio);
       // Sans filtre, une bulle garde la taille d'un pixel de scène du mode pixel art.
-      frame.setPointScale(PIXEL_SIZE * this.pixelRatio);
+      frame.setPointScale(this.pixelSize * this.pixelRatio);
       // Translucides mélangés en linéaire dans une cible, comme en pixel art (#40).
       this.direct.setSize(this.width, this.height, this.pixelRatio);
       this.renderer.setRenderTarget(this.direct.target);

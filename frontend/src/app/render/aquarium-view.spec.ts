@@ -34,6 +34,7 @@ import { SAND_THICKNESS } from '../sim/tank';
 import { DECOR_NIGHT_TINT, NIGHT_FLAT_BRIGHTNESS, TONE_PENALTY_OFF } from './night-shade';
 import { OVERCAST_FADE_SECONDS, RAIN_OVERCAST_BRIGHTNESS, RAIN_TONES } from './overcast';
 import { environmentTonePenalties } from './palette-pass';
+import { FINE_QUALITY, setRenderQuality, SIMPLE_QUALITY } from './render-quality';
 
 /** Double du renderer WebGL qui consigne les appels (jsdom n'a pas WebGL). */
 class RecordingRenderer implements AquariumRenderer {
@@ -124,6 +125,26 @@ describe('AquariumView (pipeline pixel art)', () => {
       [300, 200],
       [100, 10],
       [100, 10],
+    ]);
+  });
+
+  it('la taille du pixel de scène change les cibles à l’image suivante (ADR 0194)', () => {
+    view.resize(900, 600);
+    view.renderFrame();
+    setRenderQuality({ ...FINE_QUALITY, pixelSize: 2 });
+    try {
+      expect(view.resize(900, 600)).toBe(true);
+      view.renderFrame();
+      expect(view.resize(900, 600)).toBe(false);
+      expect(view.camera.aspect).toBeCloseTo(450 / 300, 10);
+    } finally {
+      setRenderQuality(SIMPLE_QUALITY);
+    }
+    expect(renderer.targetSizes.filter((t) => t !== null)).toEqual([
+      [300, 200],
+      [300, 200],
+      [450, 300],
+      [450, 300],
     ]);
   });
 

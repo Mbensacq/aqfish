@@ -3,14 +3,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
 import { HiddenInterfaceState } from '../hidden-interface/hidden-interface-state';
 import { MoonOptionState } from '../moon-option/moon-option-state';
+import { RenderQualityState } from '../render-quality/render-quality-state';
 import { SectionLegend, SettingMark } from '../settings-window/settings-search-filter';
 
 /**
  * Section « Affichage » du panneau « Réglages » (#762, catégorie « Affichage » de la fenêtre,
  * `docs/INTERFACE.md` section 2) : la pluie sur le bassin (#106), sortie de la section
  * « Journée ». Ailleurs qu'au bassin, une note dit qu'il n'y pleut pas. Puis « Lune » (#856 :
- * cycle lunaire des nuits) et « Masquer
- * l'interface » (#725, à la place du mode immersif) : tout disparaît sauf le bac.
+ * cycle lunaire des nuits), « Masquer l'interface » (#725, à la place du mode immersif) :
+ * tout disparaît sauf le bac, et « Mode faible capacité » (ADR 0194) : graphismes simples.
  *
  * L'hôte est le `fieldset` de la section, posé par le panneau (ADR 0161).
  */
@@ -42,6 +43,14 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
       />
       Masquer l’interface
     </label>
+    <label class="control-panel__check" appSetting="Mode faible capacité" data-low-capacity>
+      <input type="checkbox" [checked]="quality.lowCapacity()" (change)="onLowCapacity($event)" />
+      Mode faible capacité
+    </label>
+    <p class="control-panel__note">
+      Graphismes simples, plus fluides sur les ordinateurs modestes. La page se recharge, le bac est
+      conservé.
+    </p>
   `,
 })
 export class DisplaySection {
@@ -61,6 +70,13 @@ export class DisplaySection {
 
   /** « Lune » (#856) : le cycle lunaire fait varier la clarté des nuits ; choix mémorisé. */
   protected readonly moonOption = inject(MoonOptionState);
+
+  /** « Mode faible capacité » (ADR 0194) : choix mémorisé, appliqué en rechargeant la page. */
+  protected readonly quality = inject(RenderQualityState);
+
+  protected onLowCapacity(event: Event): void {
+    this.quality.setLowCapacity((event.target as HTMLInputElement).checked);
+  }
 
   protected onMoon(event: Event): void {
     this.moonOption.setEnabled((event.target as HTMLInputElement).checked);

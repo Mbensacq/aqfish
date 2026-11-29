@@ -283,16 +283,17 @@ export class PalettePass {
 
   /**
    * Adapte les cibles à une surface d'affichage de `width` × `height` pixels CSS rendue avec
-   * `pixelRatio` pixels physiques par pixel CSS. Renvoie la taille des cibles.
+   * `pixelRatio` pixels physiques par pixel CSS, `pixelSize` pixels CSS par pixel de scène
+   * (ADR 0194). Renvoie la taille des cibles.
    */
-  setSize(width: number, height: number, pixelRatio: number): Size {
-    const size = lowResolutionSize(width, height);
+  setSize(width: number, height: number, pixelRatio: number, pixelSize = PIXEL_SIZE): Size {
+    const size = lowResolutionSize(width, height, pixelSize);
     this.target.setSize(size.width, size.height);
     this.paletteTarget.setSize(size.width, size.height);
     this.material.uniforms['uSceneSize'].value = [size.width, size.height];
     this.upscaleMaterial.uniforms['uImageSize'].value = [size.width, size.height];
     const ratio = Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1;
-    this.upscaleMaterial.uniforms['uPixelScale'].value = PIXEL_SIZE * ratio;
+    this.upscaleMaterial.uniforms['uPixelScale'].value = pixelSize * ratio;
     return size;
   }
 

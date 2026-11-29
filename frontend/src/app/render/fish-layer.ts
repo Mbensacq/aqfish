@@ -37,9 +37,9 @@ import {
   SILHOUETTES,
   SPOT_ATTRIBUTE,
   SPOT_COLOR,
-  createFishGeometry,
   modelBodyLength,
 } from './fish-model';
+import { createFishGeometry } from './fish-geometry';
 
 /** Nombre maximal de poissons d'une espèce affichés (capacité des `InstancedMesh`). */
 export const MAX_FISH_PER_SPECIES = 256;

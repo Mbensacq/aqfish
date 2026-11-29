@@ -306,7 +306,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     group: 'Préférences',
     title: 'Affichage',
     explanation:
-      'Ce que l’on voit autour des animaux : la pluie, la lune, et l’interface à masquer.',
+      'Ce que l’on voit autour des animaux : la pluie, la lune, l’interface à masquer et la qualité des graphismes.',
     sections: ['affichage'],
     controls: [
       setting('Pluie', 'affichage', 'La pluie sur le bassin.', ['météo', 'averse']),
@@ -320,6 +320,12 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
         'affichage',
         'Tout disparaît sauf le bac ; I ou Échap pour revenir.',
         ['immersif', 'immersion', 'plein écran', 'cacher'],
+      ),
+      setting(
+        'Mode faible capacité',
+        'affichage',
+        'Graphismes simples pour les ordinateurs modestes.',
+        ['qualité', 'performances', 'lent', 'fluidité', 'vieux pc', 'graphismes'],
       ),
     ],
   },

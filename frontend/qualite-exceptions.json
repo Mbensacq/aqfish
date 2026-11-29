@@ -12,7 +12,6 @@
     "max-params": 6
   },
   "render/fish-model.ts": {
-    "max-lines": 633,
     "max-params": 8
   },
   "render/free-camera-touch.ts": {

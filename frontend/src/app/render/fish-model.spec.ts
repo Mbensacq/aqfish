@@ -16,7 +16,6 @@ import {
   buildVoxelMesh,
   CLOWN_FISH,
   CORYDORA_FISH,
-  createFishGeometry,
   FROG_FISH,
   GUPPY_FEMALE_FISH,
   GUPPY_MALE_FISH,
@@ -33,6 +32,7 @@ import {
   voxelSpotRank,
   type VoxelMeshData,
 } from './fish-model';
+import { createFishGeometry } from './fish-geometry';
 import { ENVIRONMENT_IDS, environmentById } from '../sim/environment';
 import {
   ENVIRONMENT_TONE_COLORS,

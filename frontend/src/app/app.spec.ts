@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { isCaptureReady, resetCaptureReady } from './core/capture/capture-ready';
 import type { AquariumRenderer } from './render/aquarium-view';
+import { setRenderQuality, SIMPLE_QUALITY } from './render/render-quality';
 import { AQUARIUM_RENDERER_FACTORY } from './ui/aquarium-host/aquarium-host';
 import { COMMANDS_HELP_STORE, createFallbackStore } from './ui/commands-help/commands-help-store';
 import { EXCLUSIVE_PANELS } from './ui/exclusive-panels/exclusive-panels';
@@ -31,6 +32,8 @@ describe('App', () => {
   });
 
   afterEach(() => {
+    // La racine règle la qualité du rendu (ADR 0194) : état de module, remis à zéro.
+    setRenderQuality(SIMPLE_QUALITY);
     vi.restoreAllMocks();
     resetCaptureReady();
   });
