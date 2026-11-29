@@ -1,6 +1,6 @@
-# Captures c328
-- Branche : cycle/c328-retro-sprint-47 (PR #896)
-- Commit : cd91f7ad1cd8ee7d4555d7b0ed8170fb629cbd0a
-- Graine : celle de captures.spec.ts (par défaut)
-- Durée : 7,4 min, 187 tests passés, 192 images
-- Comparaison : 192/192 identiques à latest (c327), diff -rq
+Branche : cycle/c329-groupe-poisson-rouge
+PR : #897
+Commit : 59e573864bed63ce65f914ea189df5e57f4f2924
+Graine : celle par défaut des captures
+Temps : captures en 7,1 min (187 tests)
+Écart avec c328 : three-quarter-guide et three-quarter-salvinia (±1 sur ~12 pixels, bruit de rendu)
