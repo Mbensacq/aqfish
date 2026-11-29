@@ -36,17 +36,32 @@ const STORAGE_STATE = {
   ],
 };
 
+/**
+ * Délai global d'une exécution en CI, en minutes (#887, docs/PIEGES.md). Une part e2e
+ * bloquée attendait le `timeout-minutes: 45` du job puis était annulée sans rapport ni nom
+ * de test. Sous ce délai, Playwright s'arrête lui-même en erreur, le rapport HTML est publié
+ * et `e2e/rapporteur-delai-global.ts` nomme le test en cours. 35 min : au-dessus des 30 min
+ * qu'une part peut durer d'après `scripts/parts-e2e.test.mjs`, et ~10 min sous le délai du
+ * job pour l'installation (npm ci, Chromium) ; `scripts/delai-global-e2e.test.mjs` vérifie
+ * cette marge. Sans effet en local (`npm run verify` enchaîne toutes les parts).
+ */
+const GLOBAL_TIMEOUT_MINUTES = 35;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
   forbidOnly: isCI,
+  globalTimeout: isCI ? GLOBAL_TIMEOUT_MINUTES * 60_000 : 0,
   retries: isCI ? 1 : 0,
   workers: 1,
   timeout: 120_000,
   expect: { timeout: 60_000 },
   // `list` en CI : durée de chaque test dans le journal de la part, pour rééquilibrer les
   // parts (#281, docs/PIEGES.md).
-  reporter: isCI ? [['github'], ['list'], ['html', { open: 'never' }]] : [['list']],
+  // `e2e/rapporteur-delai-global.ts` : nomme le test en cours si le délai global est atteint.
+  reporter: isCI
+    ? [['github'], ['list'], ['html', { open: 'never' }], ['./e2e/rapporteur-delai-global.ts']]
+    : [['list'], ['./e2e/rapporteur-delai-global.ts']],
   use: {
     baseURL: BASE_URL,
     storageState: STORAGE_STATE,

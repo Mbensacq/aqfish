@@ -6,6 +6,23 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Part e2e de la CI bloquée jusqu'au délai du job, annulée sans rapport** (cycle 334, #887) :
+  sur `main` (6c6c320), la part 5/7 est restée dans « Tests de bout en bout » jusqu'au
+  `timeout-minutes: 45` du job, puis a été annulée : aucun journal utile, aucun rapport HTML,
+  aucun test nommé ; le même code passait en ~9 min sur la PR et à la relance. Garde-fou :
+  `globalTimeout` de Playwright à **35 min en CI** (`GLOBAL_TIMEOUT_MINUTES`,
+  `playwright.config.ts`) : Playwright s'arrête seul, en erreur, avec « Timed out waiting
+  35m for the test suite to run », et le rapport HTML publié par l'étape `if: failure()`.
+  Piège dans le piège : Playwright 1.63 range le test en cours parmi les « did not run »
+  **sans le nommer** ; `e2e/rapporteur-delai-global.ts` (rapporteur ajouté en CI et en local)
+  imprime alors « Délai global atteint (#887). Tests en cours à l'arrêt : » suivi de
+  `[e2e] › fichier:ligne › titre`. Seuil : au-dessus des 30 min admises
+  par part (`scripts/parts-e2e.test.mjs`), au moins 5 min sous le délai du job
+  (`scripts/delai-global-e2e.test.mjs` lit les deux et échoue si l'écart se resserre, par
+  exemple si le job est abaissé dans `ci.yml` sans toucher au délai global). Inactif en local
+  (`npm run verify` enchaîne toutes les parts). Le job `captures` (30 min) n'est pas couvert :
+  ce délai unique dépasse le sien. Si la part bloque de nouveau, lire le test interrompu dans
+  le journal avant de relancer. (2026-11-29)
 - **Écart d'un niveau sur les coins arrondis du bandeau de l'horloge : pas les polices**
   (cycle 320, #868) : à la revue de #867, `three-quarter-salvinia.png` et
   `paludarium-three-quarter-oeufs.png` de c316 différaient de c315 sur une bande
