@@ -11974,10 +11974,10 @@
           "note": "Issue #892 : types de nourriture selon le régime (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T01:40:15.700Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T03:01:56.304Z",
+          "note": "PR #898 : types de nourriture selon le régime (#892), CI verte (12/12)"
         }
       },
       "metriques": {}
