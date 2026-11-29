@@ -21,6 +21,7 @@
     "test:mutation": "stryker run"
   },
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "packageManager": "npm@10.9.4",
   "dependencies": {
     "@angular/common": "^21.2.0",
