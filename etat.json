@@ -12130,10 +12130,10 @@
           "note": "Verdict OK, 0 bug, captures c334 publiées (identiques sauf side-suivi non déterministe)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T13:23:32.737Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T13:52:43.634Z",
+          "note": "PR #904 fusionnée → v1.36.5 (release CI OK), #887 fermée, CI main verte"
         }
       },
       "metriques": {}
