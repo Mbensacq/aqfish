@@ -12158,6 +12158,12 @@
           "debut": "2026-11-29T13:55:28.020Z",
           "fin": "2026-11-29T15:36:51.574Z",
           "note": "PR #925 : nénuphars de saison (#883 piste 1) + ROADMAP v1.36/v1.37, CI verte ; complexité max 24 (species, treatment), plus longue fonction 96 l. (room)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T15:37:32.221Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
