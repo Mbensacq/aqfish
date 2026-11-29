@@ -12076,10 +12076,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T10:08:19.979Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T10:08:43.184Z",
+          "note": "Issue #894 : Journal du bac, vue par jour et filtre (S)"
         }
       },
       "metriques": {}
