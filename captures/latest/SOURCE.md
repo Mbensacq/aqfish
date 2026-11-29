@@ -1,10 +1,6 @@
-# Captures c332
-
-- Branche : cycle/c332-dette-suivi-nourriture
-- PR : #902
-- Commit : 6ab39b07
-- Graine : 42 (celle par défaut des captures)
-- Temps : fixé par le mode capture
-- Les 5 angles par défaut sont identiques octet pour octet à la série précédente.
-- Différences : `front-nourriture-pastilles` (voulu, pastilles plus lisibles) ; `side-suivi` (quelques dizaines de pixels sur plantes/rocher, présent aussi sur main : instabilité de la caméra suivie, pas un effet de la PR) ; `three-quarter-salvinia` (identique à main : série précédente périmée).
-- Nouvelles : `bureau-population-suivi`, `alerte-animaux`, `trajectoires-top`, `trajectoires-nourriture-top`.
+Cycle 333 — QA
+- Branche : cycle/c333-journal-par-jour, PR #903, commit 5538a6f
+- Issue : #894 (journal du bac par jour et filtre)
+- Graine et temps : ceux de `npm run captures` (graine par défaut, heure figée)
+- Série : 191 captures ; identiques à la série précédente sauf `side-suivi` et `paludarium-three-quarter-oeufs`, qui varient d'une exécution à l'autre sur la même branche (non déterministes, hors périmètre de la PR).
+- Journal : `dev/journal-jours-1280.png`, `dev/journal-jours-390.png`
