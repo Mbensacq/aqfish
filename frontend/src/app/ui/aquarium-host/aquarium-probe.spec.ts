@@ -38,6 +38,7 @@ const PUBLISHED_ATTRIBUTES = [
   'data-aqfish-fond',
   'data-aqfish-fond-pause',
   'data-aqfish-food',
+  'data-aqfish-food-kinds',
   'data-aqfish-food-style',
   'data-aqfish-fouling',
   'data-aqfish-fouling-cells',
@@ -170,8 +171,12 @@ describe('AquariumProbe (#693)', () => {
     probe.publishTick(world);
     probe.publishFood(world);
     probe.publishFood(world);
-    expect(write).toHaveBeenCalledTimes(2);
+    // Pas, nombre de granulés et leurs types (#892) : une écriture chacun.
+    expect(write).toHaveBeenCalledTimes(3);
     expect(element.getAttribute(TICK_ATTRIBUTE)).toBe(String(world.tick));
+    expect(element.getAttribute('data-aqfish-food-kinds')).toBe(
+      `paillettes:${world.food.length};pastilles:0;proies:0`,
+    );
   });
 
   it('heure au centième, 23,999 publiée « 0.00 », écrite seulement si elle change', () => {
