@@ -12124,10 +12124,10 @@
           "note": "PR #904 : globalTimeout 35 min en CI + rapporteur du test en cours, CI verte"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T12:56:17.625Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T13:22:55.765Z",
+          "note": "Verdict OK, 0 bug, captures c334 publiées (identiques sauf side-suivi non déterministe)"
         }
       },
       "metriques": {}
