@@ -12046,10 +12046,10 @@
           "note": "Issue #901 + #899 : lot de dette (dette à 31 > 30), #894 reportée (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T07:51:45.408Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T08:54:53.794Z",
+          "note": "PR #902 : lot de dette #901 + #899 (classe tile-button, Mutable<FollowStep>, capture tuiles Population, pastilles lisibles, foodTarget mesuré non optimisé), CI verte"
         }
       },
       "metriques": {}
