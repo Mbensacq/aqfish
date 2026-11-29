@@ -61,3 +61,11 @@
     background: layout.$food-proies;
   }
 }
+
+// Téléphone étroit (320 à 480 px, comme la barre, #722) : marges de 2 px, pour que la barre
+// tienne encore sur deux lignes avec ce bouton (« Album » passait à la ligne à 320 px).
+@media (max-width: 480px) {
+  .food-kind-picker__toggle {
+    padding: 4px 2px;
+  }
+}
