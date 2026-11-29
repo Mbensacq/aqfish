@@ -12202,10 +12202,10 @@
           "note": "Verdict OK, 0 bug, captures c336 publiées (front-tapotement ajoutée ; salvinia 11 px venu de main)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T18:38:47.474Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T19:11:36.503Z",
+          "note": "PR #936 fusionnée → v1.37.0 (release CI OK), #905 fermée ; CI main verte sur e690b120 (#937 fusionnée par Mathis, CI de 389e4ee3 annulée par concurrence) ; suppression de la branche refusée par l'environnement"
         }
       },
       "metriques": {}
