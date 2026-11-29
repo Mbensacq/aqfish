@@ -66,6 +66,7 @@ const PUBLISHED_ATTRIBUTES = [
   'data-aqfish-shape',
   'data-aqfish-speed',
   'data-aqfish-tank',
+  'data-aqfish-tapotement',
   'data-aqfish-target',
   'data-aqfish-tick',
   'data-aqfish-treatment',
@@ -84,6 +85,7 @@ function published(element: HTMLElement): string[] {
 function publishAll(probe: AquariumProbe, world: World): void {
   probe.publishTick(world);
   probe.publishFood(world);
+  probe.publishGlassTap(1, 2);
   probe.publishLightRays(0.5, 3.7);
   probe.publishLamp(1);
   probe.publishHour(12);
@@ -148,6 +150,11 @@ describe('AquariumProbe (#693)', () => {
   it('chaque attribut déclaré dans aquarium-attributes est publié par la sonde', () => {
     const declared = Object.values(attributes).sort();
     expect(declared).toEqual(PUBLISHED_ATTRIBUTES);
+  });
+
+  it('tapotement sur la vitre (#905) : tapotements récents et animaux qui sursautent', () => {
+    probe.publishGlassTap(6, 3);
+    expect(element.getAttribute('data-aqfish-tapotement')).toBe('6;3');
   });
 
   it('occupation du bac (#809) : pourcentage entier, « inf » sans eau', () => {

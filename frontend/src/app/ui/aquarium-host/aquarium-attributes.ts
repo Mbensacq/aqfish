@@ -22,6 +22,11 @@ export const FILTER_ATTRIBUTE = 'data-aqfish-filter';
 /** Attribut du composant hôte exposant le nombre de granulés de nourriture du monde (#67). */
 export const FOOD_ATTRIBUTE = 'data-aqfish-food';
 /**
+ * Attribut du composant hôte exposant le dernier tapotement sur la vitre (#905) :
+ * `tapotements récents;animaux qui sursautent`.
+ */
+export const GLASS_TAP_ATTRIBUTE = 'data-aqfish-tapotement';
+/**
  * Attribut du composant hôte exposant le type des granulés du monde (#892), dans l'ordre de
  * `FOOD_KINDS` : `paillettes:n;pastilles:n;proies:n`.
  */

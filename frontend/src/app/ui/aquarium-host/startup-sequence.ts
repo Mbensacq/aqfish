@@ -33,7 +33,7 @@ import { DEFAULT_ROOM, type Room } from '../../sim/room';
 import { hasShareFragment, readShare } from '../../sim/share-link';
 import { isSimSpeed, type SimSpeed } from '../../sim/sim-speed';
 import { isWaterKit } from '../../sim/water-test';
-import { advanceToWithFeedings } from '../../sim/world';
+import { advanceToWithFeedings, frontGlassCenter, tapWorldGlassInPlace } from '../../sim/world';
 import type { SaveSettings } from '../../sim/save';
 import type { MutableWorld, World } from '../../sim/world-types';
 import type { AquariumProbe } from './aquarium-probe';
@@ -292,7 +292,8 @@ export class StartupSequence {
 
   /**
    * Monde neuf décrit par l'URL (`createStartupWorld`), amené en capture au temps demandé
-   * avec les dépôts de nourriture de `nourrir=` (#67), chacun à son temps simulé.
+   * avec les dépôts de nourriture de `nourrir=` (#67), chacun à son temps simulé, puis le
+   * tapotement de `tapotement=1` (#905).
    */
   private createWorld(params: CaptureParams): MutableWorld {
     const { ports } = this;
@@ -304,6 +305,10 @@ export class StartupSequence {
     const world = params.capture
       ? advanceToWithFeedings(created.world, params.time, params.feedings, ports.dayClock())
       : created.world;
+    // Tapotement de `tapotement=1` (#905), en capture : au temps de capture, onde visible.
+    if (params.capture && params.glassTap) {
+      tapWorldGlassInPlace(world, frontGlassCenter(world));
+    }
     // Test de l'eau de `test-eau=` (#564), hors capture : résultat déjà prêt.
     if (!params.capture && isWaterKit(params.waterTest)) {
       ports.controllers().waterCare.presetWaterTest(world, params.waterTest);

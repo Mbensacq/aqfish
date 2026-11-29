@@ -6,7 +6,7 @@
     "max-params": 6
   },
   "render/aquarium-view.ts": {
-    "max-lines": 634
+    "max-lines": 632
   },
   "render/coral-model.ts": {
     "max-params": 6
@@ -156,7 +156,7 @@
     "max-lines-per-function": 88
   },
   "sim/world.ts": {
-    "max-lines": 1376,
+    "max-lines": 1372,
     "max-params": 6
   },
   "ui/aquarium-host/aquarium-host.ts": {

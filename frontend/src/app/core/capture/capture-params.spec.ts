@@ -51,6 +51,7 @@ describe('parseCaptureParams', () => {
       fouling: 0,
       shape: null,
       starved: false,
+      glassTap: false,
       ich: false,
       waterTest: null,
       finRot: false,
@@ -342,6 +343,14 @@ describe('parseCaptureParams', () => {
     }
     expect(parseCaptureParams('?capture=1').starved).toBe(false);
     expect(DEFAULT_CAPTURE_PARAMS.starved).toBe(false);
+  });
+
+  it('lit le tapotement : tapotement=1 seulement, sinon aucun (#905)', () => {
+    expect(parseCaptureParams('?capture=1&tapotement=1').glassTap).toBe(true);
+    for (const value of ['0', 'oui', 'true', '']) {
+      expect(parseCaptureParams(`?capture=1&tapotement=${value}`).glassTap).toBe(false);
+    }
+    expect(DEFAULT_CAPTURE_PARAMS.glassTap).toBe(false);
   });
 
   it('lit le distributeur : distributeur=h1,h2… (1 à 4 heures), sinon aucun (#583)', () => {

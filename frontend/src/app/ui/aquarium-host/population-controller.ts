@@ -13,7 +13,8 @@ import { roomPopulationLimits } from '../../sim/room-limits';
 import type { SpeciesId } from '../../sim/species';
 import { populationOf } from '../../sim/tank-capacity';
 import { capacityLimits, tankCapacity } from '../../sim/tank-capacity-limits';
-import { feedInPlace } from '../../sim/world';
+import type { GlassTapPoint } from '../../sim/glass-tap';
+import { feedInPlace, tapWorldGlassInPlace, worldHasGlass } from '../../sim/world';
 import type { MutableWorld } from '../../sim/world-types';
 import { FoodKindStore } from '../food-kind-picker/food-kind-store';
 import type { AquariumProbe } from './aquarium-probe';
@@ -107,6 +108,21 @@ export class PopulationController {
       ports.records().refreshFirstTankPath(world);
       ports.scheduleFrame();
     }
+  }
+
+  /**
+   * Tapotement sur la vitre au point `tap` (#905, `tapWorldGlassInPlace`) : publié, puis image
+   * redemandée. Sans effet en capture, avant le démarrage ou sur un bassin (sans vitre).
+   */
+  tapGlass(tap: GlassTapPoint): void {
+    const { ports } = this;
+    const world = ports.world();
+    if (!world || ports.isCapture() || !worldHasGlass(world)) {
+      return;
+    }
+    const startled = tapWorldGlassInPlace(world, tap);
+    ports.probe.publishGlassTap(world.glassTap?.recent.length ?? 0, startled);
+    ports.scheduleFrame();
   }
 
   /**

@@ -39,6 +39,7 @@ import {
 import { freshPh } from './water-ph';
 import { waterQuality } from './water-quality';
 import { stepWellbeingInPlace } from './wellbeing';
+import { stepGlassTapInPlace } from './world-glass-tap';
 import type { Entity, Mutable, MutableWorld } from './world-types';
 
 /**
@@ -206,7 +207,8 @@ export function stepDiseasesInPlace(world: MutableWorld, dt: number): void {
 
 /**
  * Santé (issue #208) : sur la faim de fin de pas (après les repas) et l'eau du pas (pH
- * compris, issue #236), sans hasard ; à santé pleine, la nage reste exactement celle d'avant.
+ * compris, issue #236), sans hasard, puis stress des tapotements sur la vitre (#905) ; à
+ * santé pleine, la nage reste exactement celle d’avant.
  */
 export function stepHealthStageInPlace(world: MutableWorld, dt: number): void {
   stepWellbeingInPlace(
@@ -217,6 +219,8 @@ export function stepHealthStageInPlace(world: MutableWorld, dt: number): void {
     world.water.ph,
     catappaActive(world.water.catappa),
   );
+  // Tapotements répétés sur la vitre (issue #905) : sans tapotement, aucun effet.
+  stepGlassTapInPlace(world, dt);
 }
 
 function speciesById(species: SpeciesId): SpeciesDefinition {

@@ -11,6 +11,7 @@ import { FeederLayer } from './feeder-layer';
 import { DecorLayer } from './decor-layer';
 import type { EffectLayer, SceneLayer } from './effect-layer';
 import { CurrentIndicatorLayer } from './current-indicator-layer';
+import { GlassTapLayer } from './glass-tap-layer';
 import { FloatingLeafLayer } from './floating-leaf-layer';
 import { FishLayer, MAX_FISH_PER_SPECIES } from './fish-layer';
 import { EggLayer } from './egg-layer';
@@ -18,6 +19,7 @@ import { ExuviaLayer } from './exuvia-layer';
 import type { Egg } from '../sim/eggs';
 import type { FoodPellet } from '../sim/food';
 import type { Exuvia } from '../sim/shrimp-molt';
+import type { GlassTapState } from '../sim/glass-tap';
 import { FoodLayer } from './food-layer';
 import { LilyPadLayer } from './lily-pad-layer';
 import { RainLayer } from './rain-layer';
@@ -33,6 +35,8 @@ export interface GroundFrame {
   readonly hatchTime: number;
   readonly exuviae: readonly Exuvia[] | undefined;
   readonly time: number;
+  /** Dernier tapotement sur la vitre (#905) ; absent : aucune onde. */
+  readonly glassTap?: GlassTapState;
 }
 
 /**
@@ -89,6 +93,8 @@ export class ViewLayers {
    * identifiants des couches antérieures, et donc le tri des objets opaques, ne changent pas.
    */
   readonly exuviae: ExuviaLayer;
+  /** Onde du tapotement sur la vitre (#905) : créée et ajoutée après les exuvies, même raison. */
+  readonly glassTap: GlassTapLayer;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
   readonly all: readonly SceneLayer[];
 
@@ -121,6 +127,7 @@ export class ViewLayers {
     this.catappa = new CatappaLayer(water);
     this.feeder = new FeederLayer(dimensions);
     this.exuviae = new ExuviaLayer();
+    this.glassTap = new GlassTapLayer(water);
     this.all = this.sceneOrder();
     for (const layer of this.all) {
       this.world.scene.add(layer.object);
@@ -148,6 +155,7 @@ export class ViewLayers {
       this.alertHighlight,
       this.room,
       this.exuviae,
+      this.glassTap,
     ];
   }
 
@@ -169,6 +177,15 @@ export class ViewLayers {
     this.feeder.setBrightness(brightness);
     this.algae.setBrightness(brightness);
     this.fouling.setBrightness(brightness);
+    this.glassTap.setBrightness(brightness);
+  }
+
+  /** Couches posées d'après le monde : granulés, œufs, exuvies, onde du tapotement (#905). */
+  updateGround(ground: GroundFrame): void {
+    this.food.update(ground.food);
+    this.eggs.update(ground.eggs, ground.hatchTime);
+    this.exuviae.update(ground.exuviae, ground.time);
+    this.glassTap.update(ground.glassTap, ground.time);
   }
 
   /** Taille de la surface de rendu (pixels) des couches dont les traits en dépendent. */

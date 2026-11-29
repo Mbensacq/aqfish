@@ -62,6 +62,10 @@
  * date à t = 0 (faim maximale, santé au plancher : nage ralentie, couleurs ternies). Toute
  * autre valeur ou absent : animaux nourris et en bonne santé (séries existantes inchangées).
  *
+ * Paramètre facultatif `tapotement=1` (issue #905) : en mode capture, tapotement sur la vitre
+ * avant, en son centre, au temps de capture : onde visible et poissons proches qui sursautent.
+ * Toute autre valeur ou absent : aucun tapotement (séries existantes inchangées).
+ *
  * Paramètre facultatif `courant=doux|fort` (issue #460) : en mode capture, courant de cette
  * force à t = 0 (`setWorldCurrentInPlace`). La force n'est pas vérifiée ici : l'application
  * ignore une valeur inconnue ; absent, courant coupé (séries existantes inchangées).
@@ -236,6 +240,8 @@ export interface CaptureParams {
   readonly shape: string | null;
   /** Vrai pour `affames=1` : animaux affamés de longue date à t = 0 (issue #208). */
   readonly starved: boolean;
+  /** Vrai pour `tapotement=1` : tapotement sur la vitre avant au temps de capture (#905). */
+  readonly glassTap: boolean;
   /** Vrai pour `points-blancs=1` : poissons atteints des points blancs à t = 0 (issue #366). */
   readonly ich: boolean;
   /**
@@ -401,6 +407,7 @@ export const DEFAULT_CAPTURE_PARAMS: CaptureParams = {
   fouling: 0,
   shape: null,
   starved: false,
+  glassTap: false,
   ich: false,
   waterTest: null,
   finRot: false,
@@ -471,6 +478,7 @@ export function parseCaptureParams(search: string): CaptureParams {
     fouling: parseAlgae(params.get('encrassement')),
     shape: params.get('forme'),
     starved: params.get('affames') === '1',
+    glassTap: params.get('tapotement') === '1',
     ich: params.get('points-blancs') === '1',
     waterTest: params.get('test-eau'),
     finRot: params.get('pourriture') === '1',

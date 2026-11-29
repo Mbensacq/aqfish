@@ -246,6 +246,7 @@ export class FramePainter {
     ground.eggs = world.eggs;
     ground.exuviae = world.exuviae;
     ground.time = world.time;
+    ground.glassTap = world.glassTap;
     view.updateGround(ground);
     view.updateDecor(time);
     this.updateLight(view, time, visiblePondSeason(world));

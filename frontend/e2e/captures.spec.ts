@@ -282,6 +282,8 @@ test.describe('Captures', () => {
     // Animaux affamés de longue date (#208) : santé au plancher, couleurs ternies.
     { name: 'side-affames', query: 'affames=1&camera=side' },
     { name: 'three-quarter-affames', query: 'affames=1' },
+    // Tapotement sur la vitre (#905) : onde claire au centre de la vitre avant.
+    { name: 'front-tapotement', query: 'tapotement=1&camera=front' },
     // Points blancs (#366) : voxels clairs sur le corps et les nageoires des poissons malades.
     { name: 'front-points-blancs', query: 'points-blancs=1&camera=front' },
     { name: 'three-quarter-points-blancs', query: 'points-blancs=1' },
