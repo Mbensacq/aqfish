@@ -11938,10 +11938,10 @@
           "note": "Issue #889 : règle de groupe du poisson rouge + #883 saison visible (dette, S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-28T23:43:04.663Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T00:30:01.689Z",
+          "note": "PR #897 : règle de groupe du poisson rouge (#889) + #883 pistes 2-3, CI verte ; #883 piste 1 (teinte saisonnière) non faite"
         }
       },
       "metriques": {}
