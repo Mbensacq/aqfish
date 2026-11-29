@@ -1,6 +1,6 @@
 # 0193 — Prototype de rendu plus fin : silhouettes générées et taille du pixel
 
-- Statut : proposée, choix de Mathis attendu (finesse ×2 ou ×3)
+- Statut : acceptée (choix de Mathis du 2026-11-29 : ×3)
 - Date : 2026-11-29
 - Auteur : Mathis
 
@@ -72,18 +72,26 @@ restant rendue derrière lui.
 
 ## Décision
 
-En attente du choix de Mathis sur les planches. Quelle que soit l'option :
+Mathis retient la finesse ×3, en sachant qu'au-delà, à zoom normal, un voxel deviendrait plus
+petit qu'un pixel d'écran : le réalisme se gagne ensuite par la lumière, la palette, les
+proportions et le mouvement, pas par plus de voxels.
 
-1. Les gabarits sont **générés** à partir des proportions (`fish-shape.ts`), plus dessinés à la
-   main ; les données de forme de chaque espèce sont sourcées ou marquées « approximation de
-   jeu ».
-2. La taille du pixel devient un **réglage** (qualité haute ou basse, lot #921), au lieu d'une
-   constante.
-3. Les nageoires du corps sont fines (une couche), et l'épaisseur se calcule par voxel plutôt
-   que par colonne quand la finesse le permet.
-4. La palette s'élargit pour les robes (décision du 2026-11-29), avec une ADR à part.
+1. **Modèles en ×3**, **générés** à partir des proportions (`fish-shape.ts`), plus dessinés à la
+   main ; données de forme sourcées ou marquées « approximation de jeu ».
+2. **Taille du pixel adaptative** : 1 si la fluidité tient, 2 puis 3 sinon. Elle devient un
+   réglage d'exécution au lieu d'une constante.
+3. **Bouton « Mode faible capacité »** (demande de Mathis) : pixel 3, gabarits actuels (×1),
+   effets réduits, choix mémorisé sur l'appareil. Les gabarits dessinés à la main sont donc
+   conservés pour ce mode.
+4. **Ombres et palette élargie** en priorité après le branchement : les poissons paraissent
+   plats aujourd'hui, c'est le plus gros gain de réalisme. Palette : ADR à part.
+5. Nageoires du corps fines (une couche) ; épaisseur par voxel quand la finesse le permet.
+6. **Modèle ×6** pour le seul animal suivi en vue rapprochée, plus tard.
 
 ## Conséquences
 
-- Les lots « formes fidèles » des 30 espèces sont créés après le choix, un par groupe d'espèces.
+- Lots #926 à #934, dans l'ordre : branchement, pixel adaptatif et bouton (#926) ; ombres et
+  palette (#927) ; formes fidèles des 29 espèces par groupes (#928 à #933) ; ×6 en vue
+  rapprochée (#934). Ils viennent après les lots grand public #912 à #922.
+- Le lot #921 ne traite plus que le fonctionnement hors ligne.
 - Les empreintes de non-régression ne changent pas : la simulation n'est pas touchée.
