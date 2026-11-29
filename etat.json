@@ -12086,6 +12086,12 @@
           "debut": "2026-11-29T10:09:22.163Z",
           "fin": "2026-11-29T10:50:28.190Z",
           "note": "PR #903 : journal du bac par jour (en-tête jour, saison, nombre), panneau extrait, CI verte"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T10:51:08.923Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
