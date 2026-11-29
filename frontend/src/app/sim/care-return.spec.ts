@@ -15,7 +15,9 @@ import {
   type EnvironmentId,
 } from './environment';
 import { NO_FISH, populationCounts, setPopulationInPlace, SPECIES_IDS } from './population';
-import { speciesSheet } from './species-sheet';
+import { addWarnings, addWarningText } from './add-warnings';
+import { sheetRows, speciesSheet } from './species-sheet';
+import { capacityLimits } from './tank-capacity-limits';
 import type { SpeciesId } from './species';
 import { sampleWater } from './water-quality';
 import { WATER_TEMPERATURES, waterLiters } from './water';
@@ -148,6 +150,30 @@ describe('animaux inadaptés au retour en mode soins (#278, lot 2)', () => {
     });
     expect(unsuitableReasonText(list[0])).toMatch(/^Groupe trop petit/);
     expect(unsuitableAnimals(tank('tropical', { neon: minGroup }))).toEqual([]);
+  });
+
+  it('poisson rouge seul en 120 L (#889) : ni « Groupe trop petit », ni refus de capacité', () => {
+    // Scénario S3 (ADR 0190) : un poisson rouge dans 120 L, le deuxième refusé par l'OATA.
+    expect(speciesSheet('rouge').minGroup.value).toBe(1);
+    expect(sheetRows('rouge').find((r) => r.field === 'minGroup')?.value).toBe('peut vivre seul');
+    const alone = tank('eaufroide', { rouge: 1 }, { liters: 120 });
+    expect(addWarnings('rouge', 1, 120, { rouge: 1 }, ['rouge'])).toEqual([]);
+    expect(unsuitableAnimals(alone)).toEqual([]);
+    const capacity = capacityLimits(
+      { liters: 120, population: [{ species: 'rouge', count: 1 }] },
+      ['rouge'],
+      { ...NO_FISH, rouge: 10 },
+    );
+    expect(capacity.limits.rouge).toBe(1);
+    // Aucun effectif ne déclenche l'avertissement de groupe : seul le volume reste contrôlé.
+    for (const count of [1, 2, 5]) {
+      const kinds = addWarnings('rouge', count, 1000, { rouge: count }, ['rouge']).map(
+        (w) => w.kind,
+      );
+      expect(kinds, String(count)).not.toContain('groupe');
+    }
+    const [volume] = addWarnings('rouge', 1, 60, { rouge: 1 }, ['rouge']);
+    expect(addWarningText(volume)).toMatch(/^Bac trop petit pour des poissons rouges/);
   });
 
   it('température hors de la plage tolérée, bornes comprises', () => {

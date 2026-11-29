@@ -154,8 +154,8 @@ function applySampleDiseases(world: MutableWorld, params: CaptureParams): void {
 
 /**
  * Vie et équipement d'exemple de capture à t = 0 : courant de `courant=` (#460), saison du
- * bassin de `saison=` (#864), alevins (#459) et jeunes (#876), œufs (#478), feuilles de catappa (#239),
- * distributeur plein (#583).
+ * bassin de `saison=` (#864), alevins (#459) et jeunes (#876), œufs (#478), feuilles de
+ * catappa (#239), distributeur plein (#583).
  */
 function applyCaptureLife(world: MutableWorld, params: CaptureParams): void {
   if (isCurrentLevel(params.current)) {

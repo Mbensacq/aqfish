@@ -403,8 +403,10 @@ test.describe('Captures', () => {
       name: 'bassin-side-poissons-rouges',
       query: 'environnement=bassin&camera=side&population=koi:5,rouge:6',
     },
-    // Saisons du bassin (#864) : en hiver (4 °C), les koïs se tiennent au fond ; en été (24 °C),
-    // nage normale. Vues de côté, comme `bassin-side`.
+    // Saisons du bassin (#864) : eau à 4 °C en hiver, 24 °C en été. À t = 0, les poissons sont
+    // à leur position de naissance : le repos dû au froid ne les mène au fond qu'en nageant
+    // (`coldRest`, `sim/pond-season.ts`), la capture ne le montre donc pas (#883). Vues de
+    // côté, comme `bassin-side`.
     { name: 'bassin-side-hiver', query: 'environnement=bassin&camera=side&saison=hiver' },
     { name: 'bassin-side-ete', query: 'environnement=bassin&camera=side&saison=ete' },
     { name: 'bassin-front', query: 'environnement=bassin&camera=front' },

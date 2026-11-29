@@ -37,9 +37,9 @@ export interface WaterSettingsPorts {
 /**
  * Réglages de l'eau du bac affiché par l'utilisateur : changement d'eau (#207), chauffage,
  * éclairage et lampe (#476, #584), distributeur (#583), catappa (#239), courant (#460),
- * saisons du bassin (#864) et tâches d'entretien sans geste (#513). Chacun est suivi d'un relevé, d'un enregistrement et
- * d'une image. Sorti de l'hôte au lot 10 de l'assainissement (#696), sans changement de
- * comportement.
+ * saisons du bassin (#864) et tâches d'entretien sans geste (#513). Chacun est suivi d'un
+ * relevé, d'un enregistrement et d'une image. Sorti de l'hôte au lot 10 de l'assainissement
+ * (#696), sans changement de comportement.
  */
 export class WaterSettingsController {
   constructor(private readonly ports: WaterSettingsPorts) {}
