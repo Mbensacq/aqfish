@@ -2263,3 +2263,9 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   Remesuré sur deux séries (`main` 43dc561 et la PR #898, `--mesurer`) : ~9 min estimées par
   part. Avant de conclure qu'il faut une 8e part ou scinder des fichiers, comparer
   l'estimation au temps réel des parts (`N passed (X.Xm)` en fin de journal). (2026-11-29)
+- **Une PR fusionnée sans changement de version n'est pas publiée** (2026-11-29, #935 et #937) :
+  `release.yml` ne construit et ne déploie le site que si la version de
+  `frontend/package.json` n'a pas encore de tag. Deux PR de Mathis fusionnées à 1.37.0 sont
+  restées dans `main` sans arriver sur le site. Toute PR qui change ce que l'on voit fixe une
+  version neuve (et `package-lock.json`, champs `version` des lignes 3 et 9), sinon elle
+  attend la prochaine. Un nouveau fichier e2e entre aussi dans `e2e/durees.json`. (2026-11-29)
