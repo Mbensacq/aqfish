@@ -12016,10 +12016,10 @@
           "note": "PR #900 : suivre un animal avec la caméra (#893), CI verte ; durees.json remesuré (parts estimées 30 min pour ~9 min réelles)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T06:02:57.187Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T07:20:08.158Z",
+          "note": "Verdict OK, 0 bug, captures c331 publiées (+ side-suivi)"
         }
       },
       "metriques": {}
