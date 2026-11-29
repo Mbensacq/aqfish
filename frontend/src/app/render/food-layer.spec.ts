@@ -26,8 +26,10 @@ import {
   FOOD_DEPTH_BIAS,
   FOOD_FACE_SHADING,
   FOOD_OUTLINE_COLOR,
+  FOOD_KIND_SHADE_COLORS,
   FOOD_SHADE_COLORS,
   FoodLayer,
+  KIND_THICKNESS,
   shadedVoxelGeometry,
   withDepthBias,
 } from './food-layer';
@@ -306,6 +308,37 @@ describe('render/food-layer', () => {
     expect(layer.voxelSide).toBe(foodVoxelSide(40));
     layer.update([]);
     expect(layer.voxelCounts).toEqual([0, 0, 0]);
+  });
+
+  it('pastilles végétales (#899) : plaquettes deux fois plus épaisses, verts clairs de la palette', () => {
+    const flake = (id: number, kind?: FoodPellet['kind']): FoodPellet => ({
+      id,
+      x: 0,
+      y: 0,
+      z: 0,
+      vy: 0,
+      age: 0,
+      floatY: 0,
+      floatTime: 0,
+      restY: 0,
+      kind,
+    });
+    const id = [...Array(64).keys()].find((n) => foodLook(n).shape === 'grain')!;
+    const flocon = FOOD_SHAPES.indexOf('flocon');
+    const matrix = new Matrix4();
+    const scale = new Vector3();
+    layer.setPixelsPerMeter(600);
+    layer.update([flake(id, 'pastilles')]);
+    expect(layer.voxelCounts[flocon]).toBe(1);
+    layer.voxels[flocon].getMatrixAt(0, matrix);
+    const [, thickness] = foodVoxelDimensions('flocon', foodLook(id).size, 600);
+    expect(KIND_THICKNESS.pastilles).toBe(2);
+    expect(scale.setFromMatrixScale(matrix).y).toBeCloseTo(2 * thickness, 7);
+    expect(KIND_THICKNESS.paillettes ?? 1).toBe(1);
+    for (const hex of FOOD_KIND_SHADE_COLORS.pastilles) {
+      expect(PALETTE_COLORS).toContain(hex);
+      expect([PALETTE.vegetation, PALETTE.vegetationClaire]).not.toContain(hex);
+    }
   });
 
   it('aspect stable : un granulé garde sa forme et sa nuance quand les autres disparaissent', () => {
