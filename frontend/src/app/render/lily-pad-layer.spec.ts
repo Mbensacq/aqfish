@@ -15,7 +15,9 @@ import {
   LILY_PAD_SHADOW_COLOR,
   LILY_PAD_SHADOW_OFFSET,
   LILY_PAD_SHADOW_RENDER_ORDER,
+  LILY_PAD_SEASON_LOOKS,
   LilyPadLayer,
+  lilyPadSeasonLook,
   lilyPadShadowInto,
 } from './lily-pad-layer';
 import {
@@ -346,5 +348,71 @@ describe('createLilyPadOutlineMaterial', () => {
     expect(material.side).toBe(1); // BackSide
     expect(material.vertexShader).toContain('attribute vec3 offset');
     material.dispose();
+  });
+});
+
+describe('LilyPadLayer : saisons du bassin (issue #883)', () => {
+  let layer: LilyPadLayer;
+
+  beforeEach(() => {
+    layer = new LilyPadLayer(POND.dimensions);
+    layer.setPads(PADS);
+  });
+
+  afterEach(() => layer.dispose());
+
+  /** Échelles des feuilles et des ombres, et visibilité des fleurs, nénuphar par nénuphar. */
+  function looks(): { leaf: number; shadow: number; flower: boolean | null }[] {
+    return PADS.map((_, n) => ({
+      leaf: layer.object.getObjectByName(`nenuphar-${n}`)!.scale.x,
+      shadow: layer.object.getObjectByName(`nenuphar-${n}-ombre`)!.scale.x,
+      flower: layer.object.getObjectByName(`nenuphar-${n}-fleur`)?.visible ?? null,
+    }));
+  }
+
+  it('printemps et été : allure d’origine, comme hors saisons', () => {
+    const original = looks();
+    expect(original.every((l) => l.leaf === 1 && l.shadow === 1)).toBe(true);
+    for (const season of ['printemps', 'ete', null] as const) {
+      layer.setSeason(season);
+      expect(looks()).toEqual(original);
+    }
+  });
+
+  it('automne et hiver : feuilles et ombres réduites, plus aucune fleur', () => {
+    for (const season of ['automne', 'hiver'] as const) {
+      layer.setSeason(season);
+      const scale = LILY_PAD_SEASON_LOOKS[season].leafScale;
+      for (const look of looks()) {
+        expect(look.leaf).toBe(scale);
+        expect(look.shadow).toBe(scale);
+        expect(look.flower === null || look.flower === false).toBe(true);
+      }
+    }
+    expect(LILY_PAD_SEASON_LOOKS.hiver.leafScale).toBeLessThan(
+      LILY_PAD_SEASON_LOOKS.automne.leafScale,
+    );
+    expect(LILY_PAD_SEASON_LOOKS.automne.leafScale).toBeLessThan(1);
+    expect(LILY_PAD_SEASON_LOOKS.hiver.leafScale).toBeGreaterThan(0);
+  });
+
+  it('retour au printemps : fleurs et tailles rétablies', () => {
+    const original = looks();
+    layer.setSeason('hiver');
+    layer.setSeason('printemps');
+    expect(looks()).toEqual(original);
+  });
+
+  it('la saison est gardée par setPads', () => {
+    layer.setSeason('hiver');
+    layer.setPads(PADS);
+    expect(layer.season).toBe(LILY_PAD_SEASON_LOOKS.hiver);
+    expect(looks().every((l) => l.leaf === LILY_PAD_SEASON_LOOKS.hiver.leafScale)).toBe(true);
+    expect(looks().some((l) => l.flower === true)).toBe(false);
+  });
+
+  it('lilyPadSeasonLook : null donne l’allure d’origine', () => {
+    expect(lilyPadSeasonLook(null)).toEqual({ leafScale: 1, flowers: true });
+    expect(lilyPadSeasonLook('hiver')).toBe(LILY_PAD_SEASON_LOOKS.hiver);
   });
 });

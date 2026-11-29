@@ -413,9 +413,12 @@ test.describe('Captures', () => {
     // Saisons du bassin (#864) : eau à 4 °C en hiver, 24 °C en été. À t = 0, les poissons sont
     // à leur position de naissance : le repos dû au froid ne les mène au fond qu'en nageant
     // (`coldRest`, `sim/pond-season.ts`), la capture ne le montre donc pas (#883). Vues de
-    // côté, comme `bassin-side`.
+    // côté, comme `bassin-side`. Les nénuphars montrent la saison (#883) : sans fleurs et
+    // réduits en automne et en hiver, d'origine au printemps et en été.
     { name: 'bassin-side-hiver', query: 'environnement=bassin&camera=side&saison=hiver' },
     { name: 'bassin-side-ete', query: 'environnement=bassin&camera=side&saison=ete' },
+    { name: 'bassin-top-hiver', query: 'environnement=bassin&saison=hiver' },
+    { name: 'bassin-top-automne', query: 'environnement=bassin&saison=automne' },
     { name: 'bassin-front', query: 'environnement=bassin&camera=front' },
     { name: 'bassin-bottom', query: 'environnement=bassin&camera=bottom' },
     // Pluie (#106) : gouttes et ronds à la surface, de dessus et en trois-quarts.

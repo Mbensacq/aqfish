@@ -8,6 +8,7 @@ import {
   type DayLight,
 } from '../../sim/daylight';
 import { createWorld } from '../../sim/world';
+import { setWorldSeasonInPlace, setWorldSeasonsInPlace } from '../../sim/pond-season';
 import type { MutableWorld } from '../../sim/world-types';
 import { FollowStore } from '../follow/follow-store';
 import type { AquariumProbe } from './aquarium-probe';
@@ -58,8 +59,11 @@ class FakeView {
     this.lights++;
     this.lastMoon = light.moon;
   }
-  updateFlowers(): void {
+  /** Saison reçue par le dernier `updateFlowers` (#883). */
+  lastSeason: string | null | undefined;
+  updateFlowers(_hour: number, season: string | null): void {
     this.other++;
+    this.lastSeason = season;
   }
   updateLightRays(): void {
     this.other++;
@@ -272,6 +276,23 @@ describe('FramePainter (#696)', () => {
     painter.relight();
     painter.frame(64);
     expect(view.lastMoon).toBe(1);
+  });
+
+  it('saisons du bassin (#883) : nénuphars de la saison, recalculés quand elle change', () => {
+    clock = createDayClock(12, 1200, true);
+    painter.frame(16);
+    expect(view.lastSeason).toBeNull();
+    world = createWorld(7, [], [], [], 'bassin') as MutableWorld;
+    setWorldSeasonInPlace(world, 'hiver');
+    painter.frame(32);
+    expect(view.lights).toBe(2);
+    expect(view.lastSeason).toBe('hiver');
+    painter.frame(48);
+    expect(view.lights).toBe(2);
+    setWorldSeasonsInPlace(world, false);
+    painter.frame(64);
+    expect(view.lights).toBe(3);
+    expect(view.lastSeason).toBeNull();
   });
 
   it("suit l'heure qui avance au-delà de LIGHT_HOUR_STEP", () => {

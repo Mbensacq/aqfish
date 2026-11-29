@@ -18,6 +18,7 @@ import type { TankFouling } from '../sim/fouling';
 import type { DayLight } from '../sim/daylight';
 import { environmentDataWater, type Environment } from '../sim/environment';
 import { flowerOpenness, lilyPadLayout } from '../sim/lily-pads';
+import type { PondSeason } from '../sim/pond-season';
 import { seededFeatures } from '../sim/world';
 import type { DecorItem } from '../sim/decor';
 import { clampRoom, DEFAULT_ROOM, isRoomAvailable, type Room, type RoomBlock } from '../sim/room';
@@ -525,12 +526,15 @@ export class AquariumView {
 
   /**
    * Ouvre ou ferme les fleurs des nénuphars selon l'heure `hour` (`flowerOpenness`, issue
-   * #104) : à appeler avec `updateLight`, à la même heure.
+   * #104) : à appeler avec `updateLight`, à la même heure. `season` : saison du bassin
+   * (`visiblePondSeason`, issue #883), qui réduit les feuilles et retire les fleurs en automne
+   * et en hiver ; `null` (défaut) hors saisons.
    * @throws RangeError si `hour` n'est pas un réel fini.
    */
-  updateFlowers(hour: number): void {
+  updateFlowers(hour: number, season: PondSeason | null = null): void {
     if (!this.disposed) {
       this.layers.lilyPads.setOpenness(flowerOpenness(hour));
+      this.layers.lilyPads.setSeason(season);
     }
   }
 
@@ -1043,14 +1047,12 @@ export class AquariumView {
 
   /** Position courante de la caméra (exposée pour les tests de bout en bout). */
   cameraPosition(): Vec3 {
-    const p = this.camera.position;
-    return [p.x, p.y, p.z];
+    return this.camera.position.toArray();
   }
 
   /** Cible courante de la caméra (exposée pour les tests de bout en bout). */
   cameraTarget(): Vec3 {
-    const t = this.controls.target;
-    return [t.x, t.y, t.z];
+    return this.controls.target.toArray();
   }
 
   /**

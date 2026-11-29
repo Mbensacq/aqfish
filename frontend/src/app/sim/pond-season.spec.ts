@@ -24,6 +24,7 @@ import {
   setWorldSeasonsInPlace,
   START_DAY_OF_YEAR,
   trendOfDay,
+  visiblePondSeason,
   WARMEST_DAY_OF_YEAR,
 } from './pond-season';
 import { parseWorld, serializeWorld } from './save';
@@ -389,5 +390,31 @@ describe('saisons du bassin : paramètre de capture saison= (issue #864)', () =>
   it('waterSample ne reprend le jour de départ qu’avec une température ambiante', () => {
     const water = worldAt('tropical', 0).water;
     expect(waterSample(water, 'tropical', 0, 22).seasonStartDay).toBeUndefined();
+  });
+});
+
+describe('saisons du bassin : saison montrée à l’image (issue #883)', () => {
+  it('au bassin, la saison du jour courant', () => {
+    const world = worldAt('bassin', 0) as MutableWorld;
+    expect(visiblePondSeason(world)).toBe('printemps');
+    for (const season of ['printemps', 'ete', 'automne', 'hiver'] as const) {
+      setWorldSeasonInPlace(world, season);
+      expect(visiblePondSeason(world)).toBe(season);
+    }
+  });
+
+  it('suit le calendrier au fil du temps, passage d’année compris', () => {
+    const base = { environment: 'bassin', seasonStartDay: 333 } as const;
+    expect(visiblePondSeason({ ...base, time: 0 })).toBe('automne');
+    expect(visiblePondSeason({ ...base, time: 1 * DAY })).toBe('hiver');
+    expect(visiblePondSeason({ ...base, time: 40 * DAY })).toBe('hiver');
+    expect(visiblePondSeason({ ...base, time: Number.NaN })).toBe('automne');
+  });
+
+  it('null hors du bassin ou saisons coupées', () => {
+    expect(visiblePondSeason(worldAt('tropical', 0))).toBeNull();
+    const off = worldAt('bassin', 0) as MutableWorld;
+    setWorldSeasonsInPlace(off, false);
+    expect(visiblePondSeason(off)).toBeNull();
   });
 });

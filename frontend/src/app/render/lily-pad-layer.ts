@@ -11,6 +11,7 @@ import {
 } from 'three';
 
 import { lilyPadPose, type LilyPad, type LilyPadPose } from '../sim/lily-pads';
+import type { PondSeason } from '../sim/pond-season';
 import { SAND_THICKNESS, WATER_LEVEL_RATIO, type TankDimensions } from '../sim/tank';
 import {
   createOutlineMaterial,
@@ -135,6 +136,35 @@ export function createLilyPadOutlineMaterial(): ShaderMaterial {
   });
 }
 
+/** Allure des nénuphars selon la saison du bassin (issue #883). */
+export interface LilyPadSeasonLook {
+  /** Échelle des feuilles et de leurs ombres (1 : taille d'origine). */
+  readonly leafScale: number;
+  /** Fleurs affichées. */
+  readonly flowers: boolean;
+}
+
+/**
+ * Allure de chaque saison (issue #883) : au printemps et en été, nénuphars d'origine (captures
+ * par défaut inchangées, le monde démarre au printemps) ; en automne, plus de fleurs et des
+ * feuilles qui se replient ; en hiver, quelques petites feuilles seulement, la plante
+ * passant la saison au fond. Approximation de jeu pour un nymphéa rustique.
+ */
+export const LILY_PAD_SEASON_LOOKS: Readonly<Record<PondSeason, LilyPadSeasonLook>> = {
+  printemps: { leafScale: 1, flowers: true },
+  ete: { leafScale: 1, flowers: true },
+  automne: { leafScale: 0.8, flowers: false },
+  hiver: { leafScale: 0.5, flowers: false },
+};
+
+/** Allure hors saisons (autres environnements, saisons coupées) : celle d'origine. */
+const NO_SEASON_LOOK: LilyPadSeasonLook = { leafScale: 1, flowers: true };
+
+/** Allure des nénuphars pour la saison `season` (`null` : hors saisons). */
+export function lilyPadSeasonLook(season: PondSeason | null): LilyPadSeasonLook {
+  return season === null ? NO_SEASON_LOOK : LILY_PAD_SEASON_LOOKS[season];
+}
+
 interface Petal {
   readonly tilt: Group;
   /** Rang de la couronne dans `PETAL_RINGS`. */
@@ -145,6 +175,8 @@ interface PlacedPad {
   readonly pad: LilyPad;
   readonly leaf: Group;
   readonly shadow: Mesh;
+  /** Fleur posée sur la feuille (`fleur`, `lotus`), `null` pour une feuille seule. */
+  readonly flower: Group | null;
 }
 
 export class LilyPadLayer {
@@ -192,6 +224,7 @@ export class LilyPadLayer {
   private geometries: BufferGeometry[] = [];
   private pads: PlacedPad[] = [];
   private readonly pose: LilyPadPose = { x: 0, z: 0, rotation: 0 };
+  private seasonLook = NO_SEASON_LOOK;
 
   /** `surfaceY` : hauteur de la surface de l'eau (celle de `waterVolume(dims)` par défaut). */
   constructor(
@@ -237,18 +270,49 @@ export class LilyPadLayer {
         m.renderOrder = DECOR_RENDER_ORDER;
         leaf.add(m);
       }
-      if (pad.kind !== 'feuille') {
-        leaf.add(this.buildFlower(pad, name));
+      const flower = pad.kind === 'feuille' ? null : this.buildFlower(pad, name);
+      if (flower !== null) {
+        leaf.add(flower);
       }
       const shadow = new Mesh(shadowGeometry, this.shadowMaterial);
       shadow.name = `${name}-ombre`;
       shadow.position.y = SAND_THICKNESS + LILY_PAD_SHADOW_LIFT;
       shadow.renderOrder = LILY_PAD_SHADOW_RENDER_ORDER;
       this.object.add(leaf, shadow);
-      this.pads.push({ pad, leaf, shadow });
+      this.pads.push({ pad, leaf, shadow, flower });
     });
     this.update(0);
     this.setOpenness(this.openness);
+    this.applySeasonLook();
+  }
+
+  /**
+   * Allure de la saison du bassin `season` (`lilyPadSeasonLook`, issue #883) : taille des
+   * feuilles et de leurs ombres, fleurs visibles ou non. `null` : allure d'origine. Conservée
+   * par `setPads`. Sans allocation.
+   */
+  setSeason(season: PondSeason | null): void {
+    const look = lilyPadSeasonLook(season);
+    if (look !== this.seasonLook) {
+      this.seasonLook = look;
+      this.applySeasonLook();
+    }
+  }
+
+  /** Allure de saison appliquée (tests). */
+  get season(): LilyPadSeasonLook {
+    return this.seasonLook;
+  }
+
+  private applySeasonLook(): void {
+    const { leafScale, flowers } = this.seasonLook;
+    for (const { leaf, shadow, flower } of this.pads) {
+      leaf.scale.setScalar(leafScale);
+      shadow.scale.setScalar(leafScale);
+      if (flower !== null) {
+        flower.visible = flowers;
+      }
+    }
   }
 
   /**

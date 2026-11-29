@@ -21,6 +21,7 @@ import {
 import { EGG_HATCH_TIME } from '../../sim/eggs';
 import { LAMP_FADE_HOURS, waterLampAt, withLampInto } from '../../sim/lamp';
 import { gameDayAt, withMoonInto } from '../../sim/moon';
+import { visiblePondSeason, type PondSeason } from '../../sim/pond-season';
 import type { Mutable, MutableWorld, World } from '../../sim/world-types';
 import { refreshDue } from '../dashboard-frame/refresh-pace';
 import { FollowDriver } from '../follow/follow-driver';
@@ -111,6 +112,8 @@ export class FramePainter {
   private litLamp: number | null = null;
   /** Clarté lunaire appliquée en dernier (`updateLight`, #856). */
   private litMoon: number | null = null;
+  /** Saison du bassin appliquée en dernier aux nénuphars (`updateLight`, #883). */
+  private litSeason: PondSeason | null = null;
   /** Tampon de la lumière du jour, réécrit à chaque recalcul (aucune allocation). */
   private readonly light = createDayLight();
   /** Contexte des gestes passé à `updateFish`, réécrit à chaque image (#433). */
@@ -245,7 +248,7 @@ export class FramePainter {
     ground.time = world.time;
     view.updateGround(ground);
     view.updateDecor(time);
-    this.updateLight(view, time);
+    this.updateLight(view, time, visiblePondSeason(world));
   }
 
   /**
@@ -279,9 +282,9 @@ export class FramePainter {
 
   /**
    * Éclairage de l'heure courante, recalculé seulement si l'heure a bougé d'au moins
-   * `LIGHT_HOUR_STEP` (ou après une bascule de l'horloge) ; l'heure exposée suit.
+   * `LIGHT_HOUR_STEP` (ou après une bascule de l'horloge ou de la saison) ; l'heure exposée suit.
    */
-  private updateLight(view: AquariumView, time: number): void {
+  private updateLight(view: AquariumView, time: number, season: PondSeason | null): void {
     const clock = this.ports.dayClock();
     const hour = hourAt(clock, time);
     const lamp = this.lampAt(hour);
@@ -291,16 +294,19 @@ export class FramePainter {
       this.litHour === null ||
       Math.abs(hour - this.litHour) >= LIGHT_HOUR_STEP ||
       lamp !== this.litLamp ||
-      moon !== this.litMoon
+      moon !== this.litMoon ||
+      season !== this.litSeason
     ) {
       this.litHour = hour;
       this.litLamp = lamp;
       this.litMoon = moon;
+      this.litSeason = season;
       // Lampe du bac (#584) : ajoutée à la lumière du jour, sans jamais l'assombrir ; puis la
       // lune, qui n'agit que la nuit (une lampe allumée l'efface).
       const light = withLampInto(lightAtInto(hour, this.light), lamp);
       view.updateLight(withMoonInto(light, moon));
-      view.updateFlowers(hour);
+      // Nénuphars de la saison du bassin (#883) : feuilles réduites, fleurs retirées.
+      view.updateFlowers(hour, season);
       view.updateLightRays(hour);
       this.dayPhase.set(dayPhaseAt(hour));
       this.clockHour.set(snapHour(hour));

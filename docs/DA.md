@@ -56,13 +56,13 @@ clair, flancs plus sombres), sans liseré ; contraste avec le sable et la roche 
 
 ## Environnements visés
 
-| Environnement            | Ambiance                                                                  | Habitants possibles                                                    |
-| ------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Bac tropical d'eau douce | Bac planté, lumière chaude                                                | Néons, guppys, corydoras, scalaires, crevettes                         |
-| Bassin extérieur à koïs  | Vue de dessus privilégiée, nénuphars, lotus, pluie, feuilles qui flottent | Koïs, poissons rouges, grenouilles en bordure                          |
-| Paludarium               | Partie terrestre et partie aquatique, mousses, racines                    | Sonneurs orientaux et tritons à ventre de feu (terre et eau, ADR 0065) |
-| Bac d'eau froide         | Eau fraîche plus sombre, sans courant ni bulles, sable, plantes au fond   | Axolotls seuls (ADR 0065)                                              |
-| Récif marin              | Coraux colorés, lumière bleutée                                           | Poissons-clowns, chirurgiens, anémones                                 |
+| Environnement            | Ambiance                                                                                                                                   | Habitants possibles                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Bac tropical d'eau douce | Bac planté, lumière chaude                                                                                                                 | Néons, guppys, corydoras, scalaires, crevettes                         |
+| Bassin extérieur à koïs  | Vue de dessus privilégiée, nénuphars, lotus, pluie, feuilles qui flottent ; nénuphars réduits et sans fleurs en automne et en hiver (#883) | Koïs, poissons rouges, grenouilles en bordure                          |
+| Paludarium               | Partie terrestre et partie aquatique, mousses, racines                                                                                     | Sonneurs orientaux et tritons à ventre de feu (terre et eau, ADR 0065) |
+| Bac d'eau froide         | Eau fraîche plus sombre, sans courant ni bulles, sable, plantes au fond                                                                    | Axolotls seuls (ADR 0065)                                              |
+| Récif marin              | Coraux colorés, lumière bleutée                                                                                                            | Poissons-clowns, chirurgiens, anémones                                 |
 
 Les espèces sont décrites de façon **déclarative** (taille, silhouette, motifs, couleurs,
 comportement, environnements compatibles, température), puis leurs modèles sont générés par
