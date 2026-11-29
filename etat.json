@@ -12044,6 +12044,12 @@
           "debut": "2026-11-29T07:50:33.784Z",
           "fin": "2026-11-29T07:51:07.697Z",
           "note": "Issue #901 + #899 : lot de dette (dette à 31 > 30), #894 reportée (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T07:51:45.408Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
