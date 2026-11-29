@@ -11984,6 +11984,12 @@
           "debut": "2026-11-29T03:02:33.025Z",
           "fin": "2026-11-29T04:28:39.345Z",
           "note": "Verdict OK, 0 bug, captures c330 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T04:29:11.024Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
