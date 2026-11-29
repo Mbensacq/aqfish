@@ -38,24 +38,18 @@ import type { TreatmentReadout } from '../../sim/treatment-text';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
 import { DASHBOARD_COLORS } from './dashboard-frame';
 import { FeederPanel } from './feeder-panel';
+import { JournalPanel } from './journal-panel';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { publishHostHeight } from '../publish-host-height';
 import {
   levelIconPixels,
   LEVEL_ICON_GRID,
-  JOURNAL_ICON_PIXELS,
   MAINTENANCE_ICON_PIXELS,
   REVIEW_ICON_PIXELS,
 } from './level-icons';
 import type { ReviewPoint } from '../../sim/bilan';
-import {
-  filterJournalLines,
-  JOURNAL_EMPTY_TEXT,
-  JOURNAL_FILTER_LABELS,
-  JOURNAL_FILTERS,
-  type JournalFilter,
-  type JournalLine,
-} from '../../sim/journal';
+import type { JournalFilter, JournalLine } from '../../sim/journal';
+import type { JournalView } from '../../sim/journal-days';
 import {
   JOURNAL_FILTER_STORAGE,
   readJournalFilter,
@@ -349,54 +343,16 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
           </p>
         }
         @if (journalShown(); as lines) {
-          <div data-journal-detail>
-            <!-- Filtre par famille (#655) : boutons à bascule, un seul enfoncé. -->
-            <p class="status__filters" role="group" aria-label="Filtrer le journal">
-              @for (filter of journalFilters; track filter) {
-                <button
-                  type="button"
-                  class="status__why"
-                  [attr.data-journal-filter]="filter"
-                  [attr.aria-pressed]="journalFilter() === filter"
-                  (click)="chooseJournalFilter(filter)"
-                >
-                  {{ journalFilterLabels[filter] }}
-                </button>
-              }
-            </p>
-            <!-- Bilan de reproduction (#677), en tête de la famille « Reproduction ». -->
-            @if (journalFilter() === 'reproduction' && reproduction(); as line) {
-              <p class="status__review-empty" data-reproduction-summary>{{ line }}</p>
-            }
-            @if (lines.length > 0) {
-              <!-- Sans numéro (#592) : la liste va du plus récent au plus ancien, le jour date. -->
-              <ul class="status__review-list status__journal-list">
-                @for (line of lines; track $index) {
-                  <li
-                    class="status__journal-line"
-                    [attr.data-journal-kind]="line.kind"
-                    [attr.data-journal-group]="line.group"
-                  >
-                    <svg
-                      class="status__icon"
-                      aria-hidden="true"
-                      [attr.viewBox]="'0 0 ' + iconGrid + ' ' + iconGrid"
-                      shape-rendering="crispEdges"
-                    >
-                      @for (pixel of journalIcons[line.group]; track $index) {
-                        <rect [attr.x]="pixel[0]" [attr.y]="pixel[1]" width="1" height="1" />
-                      }
-                    </svg>
-                    <span
-                      ><b>Jour {{ line.day }} :</b> {{ line.text }}</span
-                    >
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p class="status__review-empty" data-journal-empty>{{ journalEmpty }}</p>
-            }
-          </div>
+          <!-- Journal (#581) : présentation, filtre et lignes (#655, #894). -->
+          <app-journal-panel
+            data-journal-detail
+            [lines]="lines"
+            [filter]="journalFilter()"
+            [view]="journalView()"
+            [reproduction]="reproduction()"
+            (filterChosen)="chooseJournalFilter($event)"
+            (viewChosen)="journalView.set($event)"
+          />
         } @else {
           <!-- Occupation du bac (#809, ADR 0172), en tête des points. -->
           @if (capacityLine(); as line) {
@@ -468,7 +424,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
       </p>
     }
   </section>`,
-  imports: [FeederPanel],
+  imports: [FeederPanel, JournalPanel],
   styleUrl: './dashboard-status.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -568,22 +524,19 @@ export class DashboardStatus {
    */
   readonly journalFilter = signal<JournalFilter>(readJournalFilter(this.journalFilterStorage));
 
+  /** Présentation du journal (#894) : liste datée ou par jour, gardée au repli du bilan. */
+  readonly journalView = signal<JournalView>('liste');
+
   /** Alerte dépliée (une à la fois), `null` : aucune. */
   readonly expanded = signal<AlertId | null>(null);
 
   protected readonly iconGrid = LEVEL_ICON_GRID;
   protected readonly maintenanceIcon = MAINTENANCE_ICON_PIXELS;
   protected readonly reviewIcon = REVIEW_ICON_PIXELS;
-  protected readonly journalFilters = JOURNAL_FILTERS;
-  protected readonly journalFilterLabels = JOURNAL_FILTER_LABELS;
-  protected readonly journalIcons = JOURNAL_ICON_PIXELS;
-  protected readonly journalEmpty = JOURNAL_EMPTY_TEXT;
-  /** Lignes du journal déplié, filtrées (#655) ; `null` : replié ou sans journal. */
-  protected readonly journalShown = computed(() => {
-    const lines =
-      this.reviewOpen() && this.journalTab() && this.reviewOf() !== null ? this.journal() : null;
-    return lines === null ? null : filterJournalLines(lines, this.journalFilter());
-  });
+  /** Lignes du journal déplié (filtrées par `JournalPanel`) ; `null` : replié ou sans journal. */
+  protected readonly journalShown = computed(() =>
+    this.reviewOpen() && this.journalTab() && this.reviewOf() !== null ? this.journal() : null,
+  );
   protected readonly summary = maintenanceSummary;
   /** Points du bilan déplié, relus à chaque relevé de l'eau ; `null` : replié. */
   protected readonly review = computed(() => {

@@ -12,7 +12,8 @@ import { fermerReglages, ouvrirReglages } from './outils-panneau';
  * l'interface s'y ajoute. Le journal s'ouvre depuis le bilan, se filtre par type, et tient
  * sur un téléphone sans texte coupé ni empiéter sur le centre du bac. Le bilan de reproduction
  * des sept derniers jours (#677) s'affiche dans le bilan et sous le filtre « Reproduction », et
- * le filtre choisi survit au rechargement.
+ * le filtre choisi survit au rechargement. La vue « Par jour » (#894) regroupe les lignes sous
+ * un en-tête par jour de jeu, au clavier comme à la souris.
  */
 async function openWithJournal(page: Page, days = 0): Promise<string[]> {
   const errors: string[] = [];
@@ -155,6 +156,90 @@ test('390 × 844 : journal filtré lisible, sans texte coupé, centre du bac dé
   await lines(page).last().scrollIntoViewIfNeeded();
   await expect(lines(page).last()).toBeInViewport();
   await expect(detail).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+test('journal par jour (#894) : présentation et filtre au clavier, en-têtes par jour', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const errors = await openWithJournal(page);
+  const byDay = page.getByRole('button', { name: 'Par jour' });
+  await expect(page.getByRole('group', { name: 'Présentation du journal' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Liste' })).toHaveAttribute('aria-pressed', 'true');
+  // Clavier : le bouton « Journal » a le focus après le clic ; Tab mène à « Liste » puis à
+  // « Par jour », qu'Entrée choisit.
+  await page.locator('[data-journal]').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Liste' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(byDay).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(byDay).toHaveAttribute('aria-pressed', 'true');
+  const heads = page.locator('[data-journal-day-head]');
+  await expect(heads).toHaveText([
+    'Jour 3 · printemps · 3 événements',
+    'Jour 2 · printemps · 1 événement',
+    'Jour 1 · printemps · 2 événements',
+  ]);
+  await expect(
+    page.getByRole('group', { name: 'Jour 3 · printemps · 3 événements' }),
+  ).toBeVisible();
+  // Lignes sans date répétée : le jour est dans l'en-tête.
+  await expect(page.locator('[data-journal-day="2"] li')).toHaveText([
+    'Naissance : 2 alevins (Guppy)',
+  ]);
+  const captureDir = process.env['CAPTURE_DIR'];
+  if (captureDir) {
+    // Capture de face (angle `front` du contrat de capture) ; le journal reste déplié.
+    await page.locator('[data-preset="front"]').click();
+    await page.screenshot({ path: `${captureDir}/journal-jours-1280.png` });
+  }
+  // Filtre au clavier (Espace) : seule la famille choisie reste, regroupée par jour.
+  const care = page.getByRole('button', { name: 'Entretien', exact: true });
+  await care.focus();
+  await page.keyboard.press('Space');
+  await expect(care).toHaveAttribute('aria-pressed', 'true');
+  await expect(heads).toHaveText([
+    'Jour 3 · printemps · 3 événements',
+    'Jour 1 · printemps · 1 événement',
+  ]);
+  await page.getByRole('button', { name: 'Alertes', exact: true }).click();
+  await expect(heads).toHaveCount(0);
+  await expect(page.locator('[data-journal-empty]')).toHaveText('Rien à signaler.');
+  await page.getByRole('button', { name: 'Tout', exact: true }).click();
+  await page.getByRole('button', { name: 'Liste' }).click();
+  await expect(page.locator('[data-journal-days]')).toHaveCount(0);
+  await expect(lines(page)).toHaveCount(6);
+  expect(errors).toEqual([]);
+});
+
+test('390 × 844 : journal par jour lisible, en-têtes entiers, centre du bac dégagé (#894)', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openWithJournal(page, 40);
+  await page.locator('[data-journal-view="jours"]').click();
+  // Une séance par jour (jours 4 à 43), l'éclosion le jour 44 : 44 jours, journal plein compris.
+  await expect(page.locator('[data-journal-day-head]')).toHaveCount(44);
+  await expect(page.locator('[data-journal-day-head]').first()).toHaveText(
+    'Jour 44 · été · 1 événement',
+  );
+  await checkPhoneLayout(page, [
+    ...(await page.locator('[data-journal-day-head]').all()).slice(0, 4),
+    ...(await lines(page).all()).slice(0, 4),
+    ...(await page.locator('[data-journal-filter], [data-journal-view]').all()),
+  ]);
+  const captureDir = process.env['CAPTURE_DIR'];
+  if (captureDir) {
+    await page.locator('[data-preset="front"]').click();
+    await page.screenshot({ path: `${captureDir}/journal-jours-390.png` });
+  }
+  // Les jours défilent : le premier jour reste atteignable.
+  const oldest = page.locator('[data-journal-day="1"]');
+  await oldest.scrollIntoViewIfNeeded();
+  await expect(oldest).toBeInViewport();
   expect(errors).toEqual([]);
 });
 

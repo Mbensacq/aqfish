@@ -25,6 +25,7 @@ import dashboardSurface from './dashboard-frame/_dashboard-surface.scss' with { 
 import dashboardFrame from './dashboard-frame/dashboard-frame.scss' with { loader: 'text' };
 import dashboardStatus from './dashboard-frame/dashboard-status.scss' with { loader: 'text' };
 import feederPanel from './dashboard-frame/feeder-panel.scss' with { loader: 'text' };
+import journalPanel from './dashboard-frame/journal-panel.scss' with { loader: 'text' };
 import waterHistoryChart from './dashboard-frame/water-history-chart.scss' with { loader: 'text' };
 import dayIndicator from './day-indicator/day-indicator.scss' with { loader: 'text' };
 import decorBadge from './decor-badge/decor-badge.scss' with { loader: 'text' };
@@ -77,6 +78,7 @@ const SHEETS: Readonly<Record<string, string>> = {
   'dashboard-frame/dashboard-frame.scss': dashboardFrame,
   'dashboard-frame/dashboard-status.scss': dashboardStatus,
   'dashboard-frame/feeder-panel.scss': feederPanel,
+  'dashboard-frame/journal-panel.scss': journalPanel,
   'dashboard-frame/water-history-chart.scss': waterHistoryChart,
   'day-indicator/day-indicator.scss': dayIndicator,
   'food-kind-picker/food-kind-picker.scss': foodKindPicker,

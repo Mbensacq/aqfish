@@ -401,6 +401,64 @@ describe('rappel d’entretien (#513)', () => {
     expect(kinds()).toEqual(['naissance', 'seance', 'ponte']);
   });
 
+  it('journal par jour (#894) : en-tête par jour, filtre appliqué, présentation gardée', () => {
+    const { host, root, flush } = mount();
+    host.reviewOf.set(() => []);
+    host.journal.set([
+      { kind: 'naissance', group: 'reproduction', day: 14, text: 'Naissance : 2 alevins (Guppy)' },
+      { kind: 'seance', group: 'entretien', day: 14, text: 'Séance d’entretien terminée' },
+      { kind: 'ponte', group: 'reproduction', day: 2, text: 'Ponte : 3 œufs (Corydora)' },
+    ]);
+    flush();
+    root.querySelector<HTMLElement>('[data-review]')!.click();
+    flush();
+    root.querySelector<HTMLElement>('[data-journal]')!.click();
+    flush();
+    const views = [...root.querySelectorAll<HTMLElement>('[data-journal-view]')];
+    expect(views.map((button) => button.textContent!.trim())).toEqual(['Liste', 'Par jour']);
+    expect(views.map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+    expect(root.querySelector('[data-journal-days]')).toBeNull();
+    views[1]!.click();
+    flush();
+    const heads = (): string[] =>
+      [...root.querySelectorAll('[data-journal-day-head]')].map((head) => head.textContent!.trim());
+    expect(heads()).toEqual(['Jour 14 · été · 2 événements', 'Jour 2 · printemps · 1 événement']);
+    const day = root.querySelector('[data-journal-day="14"]')!;
+    expect(day.getAttribute('role')).toBe('group');
+    expect(day.getAttribute('aria-label')).toBe('Jour 14 · été · 2 événements');
+    expect(day.getAttribute('data-journal-season')).toBe('ete');
+    // Le jour est dans l'en-tête : les lignes ne le répètent pas.
+    expect([...day.querySelectorAll('li')].map((item) => item.textContent!.trim())).toEqual([
+      'Naissance : 2 alevins (Guppy)',
+      'Séance d’entretien terminée',
+    ]);
+    root.querySelector<HTMLElement>('[data-journal-filter="entretien"]')!.click();
+    flush();
+    expect(heads()).toEqual(['Jour 14 · été · 1 événement']);
+    // Aucune ligne de la famille : pas d'en-tête, « rien à signaler ».
+    root.querySelector<HTMLElement>('[data-journal-filter="alertes"]')!.click();
+    flush();
+    expect(heads()).toEqual([]);
+    expect(root.querySelector('[data-journal-empty]')?.textContent?.trim()).toBe(
+      'Rien à signaler.',
+    );
+    // Bilan replié puis rouvert : la présentation reste « Par jour ».
+    root.querySelector<HTMLElement>('[data-journal-filter="tout"]')!.click();
+    root.querySelector<HTMLElement>('[data-review]')!.click();
+    root.querySelector<HTMLElement>('[data-review]')!.click();
+    flush();
+    root.querySelector<HTMLElement>('[data-journal]')!.click();
+    flush();
+    expect(root.querySelector('[data-journal-view="jours"]')!.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(heads()).toHaveLength(2);
+    root.querySelector<HTMLElement>('[data-journal-view="liste"]')!.click();
+    flush();
+    expect(root.querySelector('[data-journal-days]')).toBeNull();
+    expect(root.querySelectorAll('[data-journal-detail] li')).toHaveLength(3);
+  });
+
   it('filtre du journal (#677) : retenu au rechargement ; valeur inconnue : « Tout »', () => {
     const storage = memoryStorage();
     TestBed.overrideComponent(StatusHost, {
