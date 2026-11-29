@@ -12184,10 +12184,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T16:54:05.273Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T16:54:56.712Z",
+          "note": "Issue #905 : Réaction des poissons au tapotement sur la vitre (S) ; idées #912-#934 en attente de #923/#924"
         }
       },
       "metriques": {}
