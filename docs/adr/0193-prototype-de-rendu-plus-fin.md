@@ -37,8 +37,9 @@ Dessiner à la main 30 espèces à 20 ou 30 colonnes, avec leurs variantes, n'es
 
 ## Résultats
 
-Planches comparatives (actuel, ×2 avec pixel 2, ×3 avec pixel 1), en vue par défaut et en vue
-rapprochée, rendues avec `buildVoxelMesh` et la palette du projet : PR de ce prototype.
+Planches comparatives (actuel, ×2 avec pixel 2, ×3 avec pixel 1), rendues avec
+`buildVoxelMesh` et la palette du projet : `docs/prototypes/rendu-fin/vue-par-defaut.png` et
+`vue-rapprochee.png`.
 
 | Espèce | Faces : actuel | ×2 | ×3 |
 |---|---|---|---|
@@ -49,14 +50,24 @@ rapprochée, rendues avec `buildVoxelMesh` et la palette du projet : PR de ce pr
 Fluidité de l'application en rendu logiciel (SwiftShader, proche d'un vieux PC sans carte
 graphique), bac de départ, selon la seule taille du pixel :
 
-MESURES
+| Taille du pixel | 1280 × 720 | 1920 × 1080 |
+|---|---|---|
+| 3 (actuel) | 18,3 images/s | 10,0 images/s |
+| 2 | 11,8 images/s | 6,6 images/s |
+| 1 | 4,9 images/s | 2,3 images/s |
+
+Mesure : build de développement, Chromium sans tête avec SwiftShader, 8 s après 6 s de
+chargement, conteneur partagé. Seuls les **rapports** comptent : pixel 2 coûte environ 35 % de
+fluidité, pixel 1 environ 75 %. Le surcoût des faces (×4 à ×8 par poisson) n'est pas compté ici :
+à mesurer au premier lot. Le guide du débutant était ouvert au premier lancement, la scène
+restant rendue derrière lui.
 
 ## Options
 
 | Option | Pour | Contre |
 |---|---|---|
 | ×2, pixel 2 | Espèces reconnaissables à zoom normal ; coût raisonnable (≈ 2,3 fois plus de pixels, ≈ 4 fois plus de faces par poisson) | Le néon reste petit à zoom normal |
-| ×3, pixel 1 | Détail maximal (barbillons, drapeau du guppy) | ≈ 9 fois plus de pixels et ≈ 8 fois plus de faces ; le grain pixel art disparaît presque à zoom normal |
+| ×3, pixel 1 | Détail maximal (barbillons, drapeau du guppy) | ≈ 9 fois plus de pixels et ≈ 8 fois plus de faces ; 2 à 5 images/s en rendu logiciel : **inutilisable sur un vieux PC** sans repli ; le grain pixel art disparaît presque à zoom normal |
 | Mixte : ×3, pixel 2 | Détail visible en vue rapprochée, grain conservé | Détail perdu à zoom normal |
 
 ## Décision
