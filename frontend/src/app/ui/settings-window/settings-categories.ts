@@ -355,7 +355,8 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     id: 'sauvegarde',
     group: 'Données',
     title: 'Sauvegarde et partage',
-    explanation: 'Le bac s’enregistre tout seul ; on peut aussi le partager ou le copier.',
+    explanation:
+      'Le bac s’enregistre tout seul ; on peut aussi le partager, le copier ou recommencer à zéro.',
     sections: ['sauvegarde'],
     controls: [
       setting('Partager ce bac', 'sauvegarde', 'Un lien qui ouvre ce bac chez quelqu’un d’autre.', [
@@ -372,6 +373,12 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
         'charger',
         'ouvrir',
       ]),
+      setting(
+        'Recommencer à zéro',
+        'sauvegarde',
+        'Effacer le bac et repartir d’un aquarium neuf.',
+        ['réinitialiser', 'remise à zéro', 'nouveau', 'effacer', 'reset'],
+      ),
     ],
   },
 ];
