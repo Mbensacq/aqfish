@@ -12010,10 +12010,10 @@
           "note": "Issue #893 : suivre un animal avec la caméra (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T05:01:30.509Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T06:02:20.265Z",
+          "note": "PR #900 : suivre un animal avec la caméra (#893), CI verte ; durees.json remesuré (parts estimées 30 min pour ~9 min réelles)"
         }
       },
       "metriques": {}
