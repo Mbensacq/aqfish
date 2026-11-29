@@ -12118,10 +12118,10 @@
           "note": "Issue #887 : globalTimeout Playwright sous le délai du job e2e (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T12:12:14.707Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T12:55:39.898Z",
+          "note": "PR #904 : globalTimeout 35 min en CI + rapporteur du test en cours, CI verte"
         }
       },
       "metriques": {}
