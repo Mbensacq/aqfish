@@ -12112,10 +12112,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T12:10:55.891Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T12:11:34.499Z",
+          "note": "Issue #887 : globalTimeout Playwright sous le délai du job e2e (S)"
         }
       },
       "metriques": {}
