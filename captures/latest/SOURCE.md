@@ -1,6 +1,5 @@
-Cycle 333 — QA
-- Branche : cycle/c333-journal-par-jour, PR #903, commit 5538a6f
-- Issue : #894 (journal du bac par jour et filtre)
+Cycle 334 — QA
+- Branche : cycle/c334-delai-global-e2e, PR #904, commit bdf632f4
+- Issue : #887 (globalTimeout Playwright)
 - Graine et temps : ceux de `npm run captures` (graine par défaut, heure figée)
-- Série : 191 captures ; identiques à la série précédente sauf `side-suivi` et `paludarium-three-quarter-oeufs`, qui varient d'une exécution à l'autre sur la même branche (non déterministes, hors périmètre de la PR).
-- Journal : `dev/journal-jours-1280.png`, `dev/journal-jours-390.png`
+- Série : 191 captures ; identiques au pixel près à la série du cycle 333 sauf `side-suivi` (déjà signalée non déterministe au cycle 333, hors périmètre).
