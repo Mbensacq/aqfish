@@ -151,6 +151,14 @@ jamais eu d'aquarium doit pouvoir commencer ici et apprendre à s'occuper de ses
    concentrations en mg/L et scénarios de référence (un bac stable en vrai l'est dans le jeu, et
    inversement), selon `docs/ECOSYSTEME.md`. Lots #727 à #733, après #721 à #725, #698 et #699.
 
+10. **Édition grand public et éducative (décision du 2026-11-29)** : premier public, la personne
+   qui se renseigne avant d'acheter un poisson (site d'une association) ; bacs de départ stables
+   avec l'entretien normal, une quinzaine de plantes, nourritures selon le régime et broutage des
+   invertébrés, accueil à deux portes, verdict « avant d'acheter », module intégrable, repérage
+   des animaux, français et anglais, hors ligne, selon
+   `docs/EDITION-GRAND-PUBLIC.md`. Lots `idee-mathis` #912 à #922, dans l'ordre du § 10 de ce document ; puis rendu
+   fin en ×3, pixel adaptatif et bouton « mode faible capacité » (ADR 0193, lots #926 à #934).
+
 Toute valeur biologique est sourcée (référence consultable) ou marquée « approximation de jeu » ;
 ce qui n'a pas pu être vérifié est signalé, jamais présenté comme réel. Planif replace les
 sprints à la rétro : la stabilisation de v1.0 reste prévue en fin de parcours, la date peut
