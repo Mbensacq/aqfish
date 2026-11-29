@@ -2229,3 +2229,13 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   tablette, l'aide-mémoire (posé à 129 px) suit alors `--aqfish-frame-height`. Mesurer les
   boîtes (`e2e/tableau-de-bord.spec.ts`, #881), pas seulement le débordement de la fenêtre.
   (2026-11-28)
+- **Barre des vues pleine à 320 px : tout nouveau bouton fait passer « Album » sur une 3e
+  ligne** (cycle 330, #892) : le bouton du type de nourriture (26 px) suffisait à faire
+  échouer `cadrage-panneaux.spec.ts` (320 × 568, panneaux qui recouvrent la barre). Il est
+  resserré à 2 px de marge sous 480 px. Il reste ~5 px sur la 2e ligne à 320 px : un autre
+  bouton dans la barre demandera de la place ailleurs. Lancer `cadrage-panneaux*.spec.ts`
+  avant toute PR qui touche la barre. Autre piège du même cycle : un attribut ajouté à la
+  sonde (`aquarium-attributes.ts`) change le contrat de `aquarium-probe.spec.ts` et les
+  relevés de `aquarium-host.attributs.spec.ts` (à mettre à jour, en commit séparé), et un
+  fichier e2e nouveau doit entrer dans `e2e/durees.json` (sinon il compte ~110 s et la part
+  la plus chargée dépasse 30 min). (2026-11-29)
