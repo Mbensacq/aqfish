@@ -135,7 +135,7 @@
 
   .control-panel__step,
   .control-panel__number,
-  .control-panel__sheet-toggle {
+  .control-panel__tile-button {
     box-sizing: border-box;
     height: 28px;
     border: 1px solid layout.$panel-border;
@@ -179,8 +179,9 @@
       width: 24px;
     }
 
-    // Souris : « Fiche » tient dans la ligne du nom (16 px). Tactile : 28 px, comme « − ».
-    .control-panel__sheet-toggle {
+    // Souris : « Fiche » et « Suivre » tiennent dans la ligne du nom (16 px). Tactile : 28 px,
+    // comme « − ».
+    .control-panel__tile-button {
       height: 20px;
       margin: -2px 0;
     }
@@ -334,11 +335,12 @@
   }
 }
 
-// Bouton « Fiche », listes à deux colonnes et statut en petit.
+// Boutons de tête de tuile, listes à deux colonnes et statut en petit.
 @mixin sheet {
-  // Fiches d'espèces (#237) : bouton discret à côté du nom ; la fiche elle-même a ses styles
-  // (`species-sheet.scss`, #255). La liste et le statut servent aussi à la pièce (#306).
-  .control-panel__sheet-toggle {
+  // Boutons de tête de tuile, discrets à côté du nom : « Fiche » (#237) et « Suivre » (#893,
+  // #901). La fiche elle-même a ses styles (`species-sheet.scss`, #255). La liste et le statut
+  // servent aussi à la pièce (#306).
+  .control-panel__tile-button {
     flex: none;
     padding: 0 8px;
     font-size: 11px;

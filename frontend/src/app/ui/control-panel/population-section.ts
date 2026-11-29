@@ -195,7 +195,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
             </label>
             <button
               type="button"
-              class="control-panel__sheet-toggle"
+              class="control-panel__tile-button"
               [attr.aria-label]="'Fiche : ' + entry.name"
               [attr.aria-expanded]="openSheet() === id"
               [attr.aria-controls]="'fiche-' + id"
@@ -208,7 +208,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
             <!-- Suivi par la caméra (#893) : le premier animal vivant de l'espèce. -->
             <button
               type="button"
-              class="control-panel__sheet-toggle"
+              class="control-panel__tile-button"
               [attr.aria-label]="followName(id)"
               [attr.aria-pressed]="followed() === id"
               [attr.aria-disabled]="population()[id] <= 0"
