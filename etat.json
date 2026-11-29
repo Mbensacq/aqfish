@@ -12778,6 +12778,19 @@
         "statut": "termine",
         "note": "8 cycles, 0 alerte"
       }
+    },
+    "2026-11-29": {
+      "metriques": {
+        "cycles": 7,
+        "livres": 7,
+        "version": "v1.36.1",
+        "tests": null,
+        "couvertureLignes": null,
+        "lignesCode": 173966,
+        "bugsOuverts": 0,
+        "ciMain": "success",
+        "mutation": null
+      }
     }
   }
 }
