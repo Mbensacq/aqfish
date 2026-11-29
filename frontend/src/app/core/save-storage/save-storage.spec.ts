@@ -1,4 +1,5 @@
 import {
+  clearStoredSave,
   isQuotaError,
   LEGACY_SAVE_STORAGE_KEY,
   readStoredSave,
@@ -114,5 +115,35 @@ describe('isQuotaError', () => {
     ['QuotaExceededError', false],
   ])('%s → %s', (error, expected) => {
     expect(isQuotaError(error)).toBe(expected);
+  });
+});
+
+describe('clearStoredSave', () => {
+  it('efface la sauvegarde et garde la copie au schéma 1', () => {
+    const storage = memoryStorage();
+    storage.data.set(SAVE_STORAGE_KEY, 'bac');
+    storage.data.set(LEGACY_SAVE_STORAGE_KEY, 'ancien');
+    const withRemove = { ...storage, removeItem: (key: string) => storage.data.delete(key) };
+    expect(clearStoredSave(withRemove)).toBe(true);
+    expect(storage.data.has(SAVE_STORAGE_KEY)).toBe(false);
+    expect(storage.data.get(LEGACY_SAVE_STORAGE_KEY)).toBe('ancien');
+  });
+
+  it('réussit aussi sans sauvegarde à effacer', () => {
+    const storage = memoryStorage();
+    expect(clearStoredSave({ ...storage, removeItem: () => undefined })).toBe(true);
+  });
+
+  it('échoue proprement sans stockage, sans effacement ou si l’accès est refusé', () => {
+    expect(clearStoredSave(null)).toBe(false);
+    expect(clearStoredSave(memoryStorage())).toBe(false);
+    expect(
+      clearStoredSave({
+        ...throwingStorage,
+        removeItem: () => {
+          throw new DOMException('refusé', 'SecurityError');
+        },
+      }),
+    ).toBe(false);
   });
 });

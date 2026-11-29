@@ -1,5 +1,6 @@
 // Section « Sauvegarde » (#70, #426, #697) : règles communes du panneau
 // (`_panel-controls.scss`), dans son ordre.
+@use '../panel-layout' as layout;
 @use 'panel-controls' as controls;
 
 @include controls.base;
@@ -7,3 +8,17 @@
 @include controls.texts;
 
 @include controls.rows;
+
+// « Recommencer à zéro » : confirmation dans le flux de la section, filet de danger.
+.save-section__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 2px solid layout.$state-danger;
+}
+
+.control-panel__button.save-section__danger {
+  border-color: layout.$state-danger;
+  color: layout.$state-danger;
+}

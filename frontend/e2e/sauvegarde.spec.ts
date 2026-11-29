@@ -47,6 +47,29 @@ async function openPanel(page: Page): Promise<void> {
 }
 
 test.describe('Sauvegarde (#70)', () => {
+  test('« Recommencer à zéro » efface le bac et repart d’un aquarium neuf', async ({ page }) => {
+    const errors = await open(page);
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-save', 'active');
+    const neuf = await hostEl(page).getAttribute('data-aqfish-population');
+    await ouvrirReglages(page, 'Population');
+    await page.getByRole('button', { name: 'Retirer un guppy' }).click();
+    await expect(hostEl(page)).not.toHaveAttribute('data-aqfish-population', neuf!);
+    const modifie = await hostEl(page).getAttribute('data-aqfish-population');
+    await openPanel(page);
+    await page.getByRole('button', { name: 'Recommencer à zéro' }).click();
+    // « Annuler » : rien n'est effacé, le bac modifié reste affiché.
+    await page.getByRole('button', { name: 'Annuler' }).click();
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-population', modifie!);
+    await page.getByRole('button', { name: 'Recommencer à zéro' }).click();
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Effacer et recommencer' }).click(),
+    ]);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-population', neuf!);
+    expect(errors).toEqual([]);
+  });
+
   test('recharger la page conserve la population, le temps et la vitesse', async ({ page }) => {
     const errors = await open(page);
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-save', 'active');

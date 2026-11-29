@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
 import type { SaveMessage, SaveStatus } from '../../core/save-storage/save-storage';
 import { MAX_SAVE_LENGTH } from '../../sim/save';
@@ -21,7 +21,8 @@ export function saveStatusText(status: SaveStatus | null): string {
 /**
  * Section « Sauvegarde » du panneau « Réglages » (#70, #426 ; sortie du panneau au #697) :
  * état de la sauvegarde automatique, « Partager ce bac » et son lien, « Exporter »,
- * « Importer » (fichier refusé avant lecture s'il est trop gros) et message de l'hôte.
+ * « Importer » (fichier refusé avant lecture s'il est trop gros), « Recommencer à zéro »
+ * (confirmé dans la page) et message de l'hôte.
  *
  * L'hôte est le `fieldset` de la section, posé par le panneau (ADR 0161).
  */
@@ -71,6 +72,41 @@ export function saveStatusText(status: SaveStatus | null): string {
         (change)="onFile($event)"
       />
     </div>
+    <!-- « Recommencer à zéro » : en deux temps, la confirmation dans la page (jamais de
+       boîte de dialogue du navigateur). -->
+    @if (confirmingRestart()) {
+      <div class="save-section__confirm" role="group" aria-labelledby="sauvegarde-recommencer">
+        <p class="control-panel__note" id="sauvegarde-recommencer">
+          Le bac actuel et toute la pièce seront effacés de ce navigateur, sans retour possible.
+          Exportez-les d’abord pour les garder.
+        </p>
+        <div class="control-panel__buttons">
+          <button
+            type="button"
+            class="control-panel__button save-section__danger"
+            data-restart-confirm
+            (click)="confirmRestart()"
+          >
+            Effacer et recommencer
+          </button>
+          <button type="button" class="control-panel__button" (click)="cancelRestart()">
+            Annuler
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="control-panel__buttons">
+        <button
+          type="button"
+          class="control-panel__button"
+          appSetting="Recommencer à zéro"
+          data-restart
+          (click)="confirmingRestart.set(true)"
+        >
+          Recommencer à zéro
+        </button>
+      </div>
+    }
     <!-- Lien de partage (#426) : celui du bac affiché seul, après « Partager ce bac ». -->
     @if (shareLink(); as link) {
       <input
@@ -111,6 +147,11 @@ export class SaveSection {
   readonly importRequested = output<string>();
   /** Fichier choisi refusé avant lecture (trop gros, illisible) : raison, en français. */
   readonly importRejected = output<string>();
+  /** « Effacer et recommencer » confirmé : aquarium neuf au rechargement. */
+  readonly restartRequested = output<void>();
+
+  /** Vrai pendant la confirmation de « Recommencer à zéro ». */
+  protected readonly confirmingRestart = signal(false);
 
   protected readonly statusText = computed(() => saveStatusText(this.saveStatus()));
 
@@ -140,6 +181,17 @@ export class SaveSection {
       return;
     }
     this.importRequested.emit(text);
+  }
+
+  /** Confirme « Recommencer à zéro » : l'hôte efface la sauvegarde et recharge. */
+  protected confirmRestart(): void {
+    this.confirmingRestart.set(false);
+    this.restartRequested.emit();
+  }
+
+  /** Abandonne « Recommencer à zéro » : rien n'est effacé. */
+  protected cancelRestart(): void {
+    this.confirmingRestart.set(false);
   }
 
   /** Champ du lien de partage (#426) : tout sélectionné au focus, prêt à copier. */

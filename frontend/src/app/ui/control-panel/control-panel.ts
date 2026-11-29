@@ -397,6 +397,7 @@ export { sliderHour } from './day-section';
             (shareRequested)="shareRequested.emit()"
             (importRequested)="importRequested.emit($event)"
             (importRejected)="importRejected.emit($event)"
+            (restartRequested)="restartRequested.emit()"
           ></fieldset>
         </section>
       </app-settings-window>
@@ -565,6 +566,8 @@ export class ControlPanel implements SettingsSearchFilter {
   readonly importRequested = output<string>();
   /** Fichier choisi refusé avant lecture (trop gros, illisible) : raison, en français. */
   readonly importRejected = output<string>();
+  /** « Recommencer à zéro » confirmé dans la section Sauvegarde. */
+  readonly restartRequested = output<void>();
   /** Déplié par l'utilisateur, pour replier un panneau voisin (#136, #722). */
   readonly opened = output<void>();
   /**

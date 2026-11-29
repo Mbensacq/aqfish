@@ -169,6 +169,7 @@
       (shareRequested)="aquarium.shareTank()"
       (importRequested)="aquarium.importSave($event)"
       (importRejected)="aquarium.rejectImport($event)"
+      (restartRequested)="aquarium.saves.restart()"
     />
     <!-- Séance d'entretien guidée (#604) : carte non modale, le bac reste manipulable. -->
     <app-care-session

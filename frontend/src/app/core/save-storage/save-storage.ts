@@ -22,6 +22,8 @@ export const LEGACY_SAVE_STORAGE_KEY = 'aqfish.sauvegarde.schema1';
 export interface SaveStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  /** Absent des doubles qui n'en ont pas besoin : effacer échoue alors proprement. */
+  removeItem?(key: string): void;
 }
 
 /**
@@ -70,6 +72,24 @@ export function writeStoredSave(storage: SaveStorage | null, text: string): Save
     return 'active';
   } catch (error) {
     return isQuotaError(error) ? 'plein' : 'indisponible';
+  }
+}
+
+/**
+ * Efface la sauvegarde automatique (bouton « Recommencer ») : au prochain démarrage, un
+ * aquarium neuf est créé. La copie au schéma 1 (`LEGACY_SAVE_STORAGE_KEY`), réservée aux
+ * anciennes versions de l'application, n'est pas touchée. Renvoie `false` sans stockage, si
+ * le stockage ne sait pas effacer ou s'il refuse l'accès ; ne lève jamais.
+ */
+export function clearStoredSave(storage: SaveStorage | null): boolean {
+  if (!storage || typeof storage.removeItem !== 'function') {
+    return false;
+  }
+  try {
+    storage.removeItem(SAVE_STORAGE_KEY);
+    return storage.getItem(SAVE_STORAGE_KEY) === null;
+  } catch {
+    return false;
   }
 }
 

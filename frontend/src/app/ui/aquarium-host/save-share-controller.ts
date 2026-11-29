@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 
 import {
+  clearStoredSave,
   readStoredSave,
   type SaveMessage,
   type SaveStatus,
@@ -133,6 +134,11 @@ export class SaveShareController {
   readonly shareOffer = signal<ShareOffer | null>(null);
   /** Aquarium relu du lien, en attente de confirmation (jamais appliqué sans elle). */
   private pendingShare: ImportedSave | null = null;
+  /**
+   * Vrai après « Recommencer » : plus aucune sauvegarde automatique, pour que la page qui se
+   * recharge ne réécrive pas l'aquarium qu'on vient d'effacer (`pagehide`, onglet masqué).
+   */
+  private restarting = false;
 
   constructor(private readonly ports: SaveSharePorts) {}
 
@@ -174,7 +180,7 @@ export class SaveShareController {
    */
   saveNow(): SaveStatus | null {
     const world = this.ports.world();
-    if (!world || this.ports.isCapture()) {
+    if (!world || this.ports.isCapture() || this.restarting) {
       return null;
     }
     let status: SaveStatus;
@@ -241,6 +247,29 @@ export class SaveShareController {
   /** Fichier refusé avant lecture (taille, lecture impossible) : la raison est affichée. */
   rejectImport(text: string): void {
     this.message.set({ kind: 'erreur', text: `Import refusé : ${text}.` });
+  }
+
+  /**
+   * Bouton « Recommencer » confirmé : efface la sauvegarde automatique, coupe les suivantes,
+   * puis recharge la page sans paramètres ni lien partagé ; le démarrage crée alors un
+   * aquarium neuf. Si le stockage refuse l'effacement, rien n'est rechargé et un message le
+   * dit. Sans effet en mode capture ou avant le démarrage.
+   */
+  restart(): void {
+    const win = this.ports.document.defaultView;
+    if (!win || !this.canImport()) {
+      return;
+    }
+    this.restarting = true;
+    if (!clearStoredSave(this.ports.storage)) {
+      this.restarting = false;
+      this.message.set({
+        kind: 'erreur',
+        text: 'Impossible d’effacer la sauvegarde de ce navigateur : aquarium conservé.',
+      });
+      return;
+    }
+    win.location.replace(win.location.pathname);
   }
 
   /**

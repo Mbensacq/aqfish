@@ -237,6 +237,7 @@ describe('fonctions du panneau de contrôle', () => {
     (shareRequested)="shares = shares + 1"
     (importRequested)="imports.push($event)"
     (importRejected)="rejections.push($event)"
+    (restartRequested)="restarts = restarts + 1"
     (populationChanged)="requests.push($event)"
     (speedChanged)="events.push(['vitesse', $event])"
     (hourChanged)="events.push(['heure', $event])"
@@ -383,6 +384,7 @@ class TestHost {
   readonly saveMessage = signal<SaveMessage | null>(null);
   readonly shareLink = signal<string | null>(null);
   shares = 0;
+  restarts = 0;
   exports = 0;
   readonly imports: string[] = [];
   readonly rejections: string[] = [];
@@ -1388,6 +1390,7 @@ describe('ControlPanel', () => {
       },
       { section: '« Exporter » et « Importer » (#70)', count: 2 },
       { section: '« Partager ce bac » (#426)', count: 1 },
+      { section: '« Recommencer à zéro »', count: 1 },
       { section: 'mode du bac (#278)', count: 1 },
       { section: '« Masquer l’interface » (#725)', count: 1 },
       { section: '« Réduire les mouvements » (#406)', count: 1 },
@@ -2214,6 +2217,23 @@ describe('ControlPanel', () => {
       expect(field?.readOnly).toBe(true);
       expect(field?.value).toBe('https://exemple.test/#partage=1.z.AAAA');
       expect(field?.getAttribute('aria-label')).toBe('Lien de partage');
+    });
+
+    it('« Recommencer à zéro » demande confirmation dans la page avant d’émettre', async () => {
+      await openPanel();
+      button('Recommencer à zéro').click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.restarts).toBe(0);
+      expect(section().textContent).toMatch(/sans retour possible/);
+      button('Annuler').click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.restarts).toBe(0);
+      button('Recommencer à zéro').click();
+      await fixture.whenStable();
+      button('Effacer et recommencer').click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.restarts).toBe(1);
+      expect(button('Recommencer à zéro')).toBeDefined();
     });
 
     it('« Importer » ouvre le choix de fichier (champ JSON masqué)', async () => {

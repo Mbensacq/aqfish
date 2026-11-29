@@ -15,6 +15,9 @@ import {
 class MemoryStorage implements SaveStorage {
   readonly data = new Map<string, string>();
   refuse = false;
+  removeItem(key: string): void {
+    this.data.delete(key);
+  }
   getItem(key: string): string | null {
     return this.data.get(key) ?? null;
   }
@@ -137,5 +140,61 @@ describe('SaveShareController (#696)', () => {
 
   it('shareBase : sans requête ni fragment', () => {
     expect(shareBase('https://a.test/x/?seed=1#partage=z.A')).toBe('https://a.test/x/');
+  });
+  describe('restart (« Recommencer à zéro »)', () => {
+    let replace: ReturnType<typeof vi.fn>;
+
+    function createWithLocation(): void {
+      replace = vi.fn();
+      const fakeDocument = {
+        defaultView: { location: { pathname: '/aqfish/', replace } },
+      } as unknown as Document;
+      saves = new SaveShareController({
+        document: fakeDocument,
+        storage,
+        world: () => world,
+        hasView: () => true,
+        isCapture: () => capture,
+        isStopped: () => false,
+        settings: () => DEFAULT_SAVE_SETTINGS,
+        saveText: (w) => text(w),
+        beforeExport: () => undefined,
+        beforeAutosave: () => undefined,
+        load: (result) => loaded.push(result),
+        tankCount: () => 1,
+        publishSave: (status) => published.push(status),
+        onCleanup: (cleanup) => cleanups.push(cleanup),
+      });
+    }
+
+    it('efface la sauvegarde, coupe les suivantes et recharge sans paramètres', () => {
+      createWithLocation();
+      expect(saves.saveNow()).toBe('active');
+      saves.restart();
+      expect(storage?.getItem(SAVE_STORAGE_KEY)).toBeNull();
+      expect(replace).toHaveBeenCalledWith('/aqfish/');
+      // La page qui se recharge ne réécrit pas l'aquarium effacé (pagehide, onglet masqué).
+      expect(saves.saveNow()).toBeNull();
+      expect(storage?.getItem(SAVE_STORAGE_KEY)).toBeNull();
+    });
+
+    it('sans effacement possible, garde l’aquarium et le dit', () => {
+      // Stockage sans effacement (double minimal, comme certains anciens navigateurs).
+      const memory = storage!;
+      memory.removeItem = () => undefined;
+      memory.setItem(SAVE_STORAGE_KEY, 'texte');
+      createWithLocation();
+      saves.restart();
+      expect(replace).not.toHaveBeenCalled();
+      expect(saves.message()?.kind).toBe('erreur');
+      expect(saves.saveNow()).toBe('active');
+    });
+
+    it('ne fait rien en mode capture', () => {
+      capture = true;
+      createWithLocation();
+      saves.restart();
+      expect(replace).not.toHaveBeenCalled();
+    });
   });
 });

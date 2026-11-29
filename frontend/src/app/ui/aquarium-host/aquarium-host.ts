@@ -524,7 +524,7 @@ export class AquariumHost {
    * Sauvegarde automatique, export, import et partage par lien (#70, #426, #696) :
    * `SaveShareController`.
    */
-  private readonly saves = new SaveShareController({
+  readonly saves = new SaveShareController({
     document: this.document,
     storage: this.saveStorage,
     world: () => this.currentWorld,
