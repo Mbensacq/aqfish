@@ -11942,6 +11942,12 @@
           "debut": "2026-11-28T23:43:04.663Z",
           "fin": "2026-11-29T00:30:01.689Z",
           "note": "PR #897 : règle de groupe du poisson rouge (#889) + #883 pistes 2-3, CI verte ; #883 piste 1 (teinte saisonnière) non faite"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T00:30:39.127Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
