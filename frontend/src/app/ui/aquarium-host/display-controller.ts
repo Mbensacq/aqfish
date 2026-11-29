@@ -18,6 +18,7 @@ import { clampRoom, DEFAULT_ROOM, type Room } from '../../sim/room';
 import { roomLayoutBlocks } from '../../sim/room-layout';
 import type { RoomState } from '../../sim/room-state';
 import type { AquariumProbe } from './aquarium-probe';
+import { renderFilterStorageKey } from '../render-quality/render-quality-pref';
 
 /** Ce dont l'affichage du bac a besoin de l'hôte (#696). */
 export interface DisplayPorts {
@@ -113,7 +114,7 @@ export class DisplayController {
       ports.scheduleFrame();
     }
     if (!ports.isCapture()) {
-      writeStoredRenderFilter(ports.filterStorage(), filter);
+      writeStoredRenderFilter(ports.filterStorage(), filter, renderFilterStorageKey());
     }
   }
 

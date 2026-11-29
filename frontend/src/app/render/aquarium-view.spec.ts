@@ -129,14 +129,21 @@ describe('AquariumView (pipeline pixel art)', () => {
   });
 
   it('la taille du pixel de scène change les cibles à l’image suivante (ADR 0194)', () => {
+    // Pixel art : gros pixels (3) dans les deux qualités ; la taille adaptative s'applique au
+    // rendu fin (« aucun » en qualité fine, ADR 0195).
     view.resize(900, 600);
     view.renderFrame();
     setRenderQuality({ ...FINE_QUALITY, pixelSize: 2 });
     try {
+      // Le changement de filtre applique tout de suite la nouvelle taille (aspect à jour).
+      expect(view.setFilter('aucun')).toBe(true);
+      expect(view.camera.aspect).toBeCloseTo(450 / 300, 10);
+      expect(view.resize(900, 600)).toBe(false);
+      view.renderFrame();
+      // La taille adaptative grossit en cours de route : prise à l'image suivante.
+      setRenderQuality({ ...FINE_QUALITY, pixelSize: 3 });
       expect(view.resize(900, 600)).toBe(true);
       view.renderFrame();
-      expect(view.resize(900, 600)).toBe(false);
-      expect(view.camera.aspect).toBeCloseTo(450 / 300, 10);
     } finally {
       setRenderQuality(SIMPLE_QUALITY);
     }
@@ -145,6 +152,37 @@ describe('AquariumView (pipeline pixel art)', () => {
       [300, 200],
       [450, 300],
       [450, 300],
+      [300, 200],
+      [300, 200],
+    ]);
+  });
+
+  it('qualité fine : « Pixel art » grossit les pixels, « aucun » garde la palette (ADR 0195)', () => {
+    setRenderQuality(FINE_QUALITY);
+    try {
+      const fine = new AquariumView({
+        canvas: document.createElement('canvas'),
+        rendererFactory: () => renderer,
+        pixelRatio: 1,
+        preset: 'three-quarter',
+        interactive: false,
+        filter: 'aucun',
+      });
+      fine.resize(900, 600);
+      fine.renderFrame();
+      expect(fine.setFilter('pixel')).toBe(true);
+      expect(fine.camera.aspect).toBeCloseTo(300 / 200, 10);
+      fine.renderFrame();
+      fine.dispose();
+    } finally {
+      setRenderQuality(SIMPLE_QUALITY);
+    }
+    // Palette dans les deux cas : cible pleine résolution (pixel 1), puis gros pixels.
+    expect(renderer.targetSizes.filter((t) => t !== null).slice(-4)).toEqual([
+      [900, 600],
+      [900, 600],
+      [300, 200],
+      [300, 200],
     ]);
   });
 

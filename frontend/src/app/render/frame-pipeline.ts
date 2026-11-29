@@ -5,7 +5,7 @@ import { DirectPass } from './direct-pass';
 import { PalettePass } from './palette-pass';
 import type { PhotoPixels } from './photo-capture';
 import type { Size } from './pixel-art';
-import { renderQuality } from './render-quality';
+import { displayedPixelSize, usesDirectRender } from './render-quality';
 
 /**
  * Sous-ensemble de `WebGLRenderer` utilisé par la vue. Permet de remplacer le renderer
@@ -57,8 +57,8 @@ export class FramePipeline {
   private height = 0;
   /** Taille de la cible basse résolution (tenue à jour dans les deux modes). */
   private target: Size = { width: 1, height: 1 };
-  /** Pixels CSS par pixel de scène appliqués aux cibles (`renderQuality`). */
-  private pixelSize = renderQuality().pixelSize;
+  /** Pixels CSS par pixel de scène appliqués aux cibles (`displayedPixelSize`). */
+  private pixelSize: number;
 
   constructor(
     private readonly renderer: AquariumRenderer,
@@ -67,6 +67,7 @@ export class FramePipeline {
   ) {
     renderer.setPixelRatio(pixelRatio);
     this.palette = new PalettePass();
+    this.pixelSize = displayedPixelSize(currentFilter);
   }
 
   /** Filtre de rendu courant. */
@@ -80,6 +81,12 @@ export class FramePipeline {
       return false;
     }
     this.currentFilter = filter;
+    // En qualité fine, « Pixel art » change la taille du pixel (ADR 0195) : cibles à jour tout de
+    // suite, pour que la caméra prenne le bon rapport d'aspect.
+    const pixel = displayedPixelSize(filter);
+    if (pixel !== this.pixelSize) {
+      this.applyTargets(pixel);
+    }
     return true;
   }
 
@@ -95,19 +102,24 @@ export class FramePipeline {
   resize(width: number, height: number): boolean {
     const w = Math.max(0, Math.floor(width));
     const h = Math.max(0, Math.floor(height));
-    // Taille du pixel de scène (ADR 0194) : lue à chaque image, elle peut grossir en cours de route.
-    const pixel = renderQuality().pixelSize;
+    // Taille du pixel de scène (ADR 0194, 0195) : lue à chaque image, elle peut changer en route.
+    const pixel = displayedPixelSize(this.currentFilter);
     if (w === this.width && h === this.height && pixel === this.pixelSize) {
       return false;
     }
     this.width = w;
     this.height = h;
+    this.applyTargets(pixel);
+    return true;
+  }
+
+  /** Recrée les cibles pour la taille de pixel `pixel` (sans taille : la mémorise seulement). */
+  private applyTargets(pixel: number): void {
     this.pixelSize = pixel;
     if (this.hasSize()) {
-      this.renderer.setSize(w, h, false);
-      this.target = this.palette.setSize(w, h, this.pixelRatio, pixel);
+      this.renderer.setSize(this.width, this.height, false);
+      this.target = this.palette.setSize(this.width, this.height, this.pixelRatio, pixel);
     }
-    return true;
   }
 
   /** Taille non nulle : une image rendue maintenant est une image complète. */
@@ -120,7 +132,7 @@ export class FramePipeline {
    * de scène, pour ne pas déformer l'image), le canvas sans filtre.
    */
   aspectSize(): Size {
-    return this.currentFilter === 'pixel'
+    return !usesDirectRender(this.currentFilter)
       ? this.target
       : { width: this.width, height: this.height };
   }
@@ -131,7 +143,7 @@ export class FramePipeline {
       return false;
     }
     frame.prepare();
-    if (this.currentFilter === 'aucun') {
+    if (usesDirectRender(this.currentFilter)) {
       frame.setResolution(this.width * this.pixelRatio, this.height * this.pixelRatio);
       // Sans filtre, une bulle garde la taille d'un pixel de scène du mode pixel art.
       frame.setPointScale(this.pixelSize * this.pixelRatio);

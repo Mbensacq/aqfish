@@ -52,6 +52,7 @@ import type { TankReadoutsController } from './tank-readouts-controller';
 import type { TankRoomController } from './tank-room-controller';
 import { loadWallpaperConfig } from './wallpaper-config';
 import type { WaterCareController } from './water-care-controller';
+import { defaultRenderFilter, renderFilterStorageKey } from '../render-quality/render-quality-pref';
 
 /**
  * Horloge de départ (ADR 0018) : `heure=` la fige à cette heure ; sans elle, figée à midi
@@ -377,8 +378,11 @@ export class StartupSequence {
     ports.signals.filter.set(
       initialRenderFilter(
         params.filter,
-        params.capture ? null : readStoredRenderFilter(browserStorage(win)),
+        params.capture
+          ? null
+          : readStoredRenderFilter(browserStorage(win), renderFilterStorageKey()),
         params.capture,
+        defaultRenderFilter(),
       ),
     );
     ports.setPixelRatio(params.capture || ports.isWallpaper() ? 1 : win.devicePixelRatio || 1);

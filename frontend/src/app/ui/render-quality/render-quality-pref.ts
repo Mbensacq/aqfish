@@ -1,5 +1,11 @@
+import {
+  COARSE_PIXELS_STORAGE_KEY,
+  DEFAULT_RENDER_FILTER,
+  RENDER_FILTER_STORAGE_KEY,
+  type RenderFilter,
+} from '../../core/render-filter/render-filter';
 import type { RenderQuality } from '../../render/render-quality';
-import { FINE_QUALITY, SIMPLE_QUALITY } from '../../render/render-quality';
+import { FINE_QUALITY, renderQuality, SIMPLE_QUALITY } from '../../render/render-quality';
 
 /**
  * Mode « faible capacité » (ADR 0194) : choix mémorisé à part de la sauvegarde du monde, et
@@ -81,4 +87,17 @@ export function startupQuality(context: QualityContext): RenderQuality {
     return SIMPLE_QUALITY;
   }
   return FINE_QUALITY;
+}
+
+/**
+ * Clé du choix « Pixel art » pour la qualité courante (ADR 0195) : en qualité fine, le bouton
+ * ne fait plus que grossir les pixels et son choix est rangé à part.
+ */
+export function renderFilterStorageKey(): string {
+  return renderQuality().paletteAlways ? COARSE_PIXELS_STORAGE_KEY : RENDER_FILTER_STORAGE_KEY;
+}
+
+/** Filtre sans choix mémorisé : rendu fin en qualité fine, pixel art sinon (ADR 0195). */
+export function defaultRenderFilter(): RenderFilter {
+  return renderQuality().paletteAlways ? 'aucun' : DEFAULT_RENDER_FILTER;
 }
