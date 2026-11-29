@@ -12073,7 +12073,7 @@
       "type": "fonctionnalite",
       "issue": 894,
       "pr": 903,
-      "version": null,
+      "version": "v1.36.4",
       "phases": {
         "planif": {
           "statut": "termine",
