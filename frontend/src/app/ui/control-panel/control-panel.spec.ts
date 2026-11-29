@@ -1390,6 +1390,7 @@ describe('ControlPanel', () => {
       { section: '« Partager ce bac » (#426)', count: 1 },
       { section: 'mode du bac (#278)', count: 1 },
       { section: '« Masquer l’interface » (#725)', count: 1 },
+      { section: '« Mode faible capacité » (ADR 0194)', count: 1 },
       { section: '« Réduire les mouvements » (#406)', count: 1 },
       { section: "« Sons d'ambiance » et volume (#411)", count: 2 },
       { section: '« Courant » (#460)', count: 1 },

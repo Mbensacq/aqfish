@@ -33,6 +33,8 @@ import { ViewPresetsBar } from './ui/view-presets-bar/view-presets-bar';
 import { FreeCameraPad } from './ui/free-camera-pad/free-camera-pad';
 import { FollowBadge } from './ui/follow/follow-badge';
 import { HiddenInterfaceHint } from './ui/hidden-interface/hidden-interface-hint';
+import { LowCapacitySuggestion } from './ui/render-quality/low-capacity-suggestion';
+import { RenderQualityState } from './ui/render-quality/render-quality-state';
 import {
   HiddenInterfaceState,
   listenToHiddenInterface,
@@ -78,6 +80,7 @@ import type { GuidePage } from './sim/care-guide';
     FreeCameraPad,
     FollowBadge,
     HiddenInterfaceHint,
+    LowCapacitySuggestion,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -90,6 +93,8 @@ import type { GuidePage } from './sim/care-guide';
 })
 export class App {
   private readonly win = inject(DOCUMENT).defaultView;
+  /** Qualité du rendu (ADR 0194), réglée avant la création de la vue. */
+  private readonly renderQuality = inject(RenderQualityState);
   private readonly params = parseCaptureParams(this.win?.location.search ?? '');
   /** Mode capture : interface masquée. */
   private readonly capture = this.params.capture;
@@ -122,6 +127,7 @@ export class App {
   protected readonly hiddenInterface = inject(HiddenInterfaceState);
 
   constructor() {
+    this.renderQuality.applyStartup();
     // Première visite (#240, ADR 0072) : le guide s'ouvre une fois, jamais en mode capture
     // ni en fond d'écran (#279).
     if (this.interfaceShown) {

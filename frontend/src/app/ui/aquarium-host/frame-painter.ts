@@ -4,6 +4,7 @@ import type { CameraPreset } from '../../core/capture/capture-params';
 import { markCaptureReady } from '../../core/capture/capture-ready';
 import { wallpaperOrbitAngle } from '../../core/wallpaper/wallpaper';
 import type { AquariumView } from '../../render/aquarium-view';
+import { observeFrame } from '../../render/render-quality';
 import type { GroundFrame } from '../../render/view-layers';
 import { hasAlgae } from '../../sim/algae';
 import { hasLandedFood } from '../../sim/behaviors';
@@ -141,6 +142,16 @@ export class FramePainter {
     return this.readySignaledFlag;
   }
 
+  /**
+   * Taille de pixel adaptative (ADR 0194) : chaque image est mesurée, jamais en capture (image
+   * figée) ni en fond d'écran (images volontairement limitées).
+   */
+  private adaptPixel(timestamp: number, skip: boolean): void {
+    if (!skip) {
+      observeFrame(timestamp);
+    }
+  }
+
   /** L'éclairage sera recalculé à la prochaine image (horloge ou vue changée). */
   relight(): void {
     this.litHour = null;
@@ -165,6 +176,7 @@ export class FramePainter {
       return;
     }
     const orbitDt = capture ? 0 : this.stepRealTime(view, timestamp);
+    this.adaptPixel(timestamp, capture || wallpaper);
     const canvas = ports.canvas();
     if (view.resize(canvas.clientWidth, canvas.clientHeight)) {
       ports.probe.publishCamera(ports.view());

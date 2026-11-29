@@ -1,11 +1,6 @@
-import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { Color } from 'three';
 
-import type {
-  SilhouetteId,
-  SpeciesColors,
-  SpeciesDefinition,
-  SpeciesVariant,
-} from '../sim/species';
+import type { SilhouetteId, SpeciesColors, SpeciesDefinition } from '../sim/species';
 import { PALETTE } from './palette';
 import {
   emitBodyVoxels,
@@ -896,43 +891,6 @@ function roleColors(colors: SpeciesColors): RoleColors {
     }
   }
   return { linear, pale };
-}
-
-/**
- * Géométrie Three.js du corps ou de la queue d'une apparence d'espèce (par défaut :
- * l'apparence par défaut de l'espèce, `silhouette` et `colors`).
- */
-export function createFishGeometry(
-  def: SpeciesDefinition,
-  part: 'body' | 'tail',
-  variant: Pick<SpeciesVariant, 'silhouette' | 'scale' | 'colors'> = {
-    silhouette: def.silhouette,
-    scale: 1,
-    colors: def.colors,
-  },
-): BufferGeometry {
-  const template = SILHOUETTES[variant.silhouette];
-  const size = voxelSize(def, template, variant.scale);
-  const data =
-    part === 'body'
-      ? buildVoxelMesh(
-          template.body,
-          template.bodyDepth,
-          variant.colors,
-          size,
-          'center',
-          template.bodyColumnDepths,
-          template.paired,
-        )
-      : buildVoxelMesh(template.tail, template.tailDepth, variant.colors, size, 'right');
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
-  geometry.setAttribute('normal', new BufferAttribute(data.normals, 3));
-  geometry.setAttribute('color', new BufferAttribute(data.colors, 3));
-  geometry.setAttribute(SPOT_ATTRIBUTE, new BufferAttribute(data.spots, 1));
-  geometry.setAttribute(FRAY_ATTRIBUTE, new BufferAttribute(data.frays, 1));
-  geometry.computeBoundingSphere();
-  return geometry;
 }
 
 function templateWidth(rows: readonly string[]): number {
