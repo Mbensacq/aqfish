@@ -9,8 +9,12 @@ import { returnToCareInPlace } from '../../sim/care-return';
 import { isSpeciesId, setPopulationInPlace } from '../../sim/population';
 import { roomPopulationLimits } from '../../sim/room-limits';
 import type { SpeciesId } from '../../sim/species';
+import { FoodKindStore } from '../food-kind-picker/food-kind-store';
 import { capacityLimits, tankCapacity } from '../../sim/tank-capacity-limits';
 import { populationOf } from '../../sim/tank-capacity';
+import { inject } from '@angular/core';
+
+import type { FoodKind } from '../../sim/food-kind';
 import { feedInPlace } from '../../sim/world';
 import type { MutableWorld } from '../../sim/world-types';
 import type { AquariumProbe } from './aquarium-probe';
@@ -39,6 +43,9 @@ export interface PopulationPorts {
  * comportement.
  */
 export class PopulationController {
+  /** Type de nourriture choisi au panneau de nourrissage (#892) : contexte d'injection requis. */
+  private readonly foodKinds = inject(FoodKindStore);
+
   constructor(private readonly ports: PopulationPorts) {}
 
   /**
@@ -90,13 +97,13 @@ export class PopulationController {
    * Sans effet en mode capture (image figée : les dépôts passent par `nourrir=`), avant le
    * démarrage, ou pour un point hors du bac.
    */
-  feed(x: number, z: number): void {
+  feed(x: number, z: number, kind: FoodKind = this.foodKinds.kind()): void {
     const { ports } = this;
     const world = ports.world();
     if (!world || ports.isCapture() || !Number.isFinite(x) || !Number.isFinite(z)) {
       return;
     }
-    if (feedInPlace(world, x, z) > 0) {
+    if (feedInPlace(world, x, z, kind) > 0) {
       ports.probe.publishFood(ports.world());
       ports.records().refreshFirstTankPath(world);
       ports.scheduleFrame();

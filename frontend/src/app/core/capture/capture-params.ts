@@ -15,6 +15,8 @@
  * seulement, séparés par des virgules ; chacun `t` (centre du bac) ou `t:x:z` (temps simulé
  * en secondes, position en mètres dans le repère du bac). Exemple : `nourrir=10,25:0.2:0.05`.
  * Les entrées invalides sont ignorées ; absent, aucun dépôt (séries existantes inchangées).
+ * `nourriture=` (issue #892) donne le type de ces dépôts : `paillettes` (défaut), `pastilles`
+ * ou `proies`.
  *
  * Paramètre facultatif `population=` (issue #69) : effectifs par espèce, appliqués à t = 0
  * dans l'ordre donné (`sim/population.ts`, bornes comprises), séparés par des virgules ;
@@ -184,6 +186,7 @@ import { isFoodStyle, type FoodStyle } from '../food-style/food-style';
 import { isRenderFilter, type RenderFilter } from '../render-filter/render-filter';
 import { parseWallpaperFps } from '../wallpaper/wallpaper';
 import { feederHours } from '../../sim/auto-feeder';
+import { DEFAULT_FOOD_KIND, isFoodKind, type FoodKind } from '../../sim/food-kind';
 
 // Points de vue : définis dans un module neutre (#97), réexportés pour les appelants du contrat.
 export { CAMERA_PRESETS, type CameraPreset } from '../camera-preset/camera-preset';
@@ -371,6 +374,8 @@ export interface CaptureFeeding {
   readonly time: number;
   readonly x: number;
   readonly z: number;
+  /** Type de nourriture de `nourriture=` (issue #892) ; absent : paillettes. */
+  readonly kind?: FoodKind;
 }
 
 /** Nombre maximal de dépôts lus dans `nourrir=` (les suivants sont ignorés). */
@@ -456,7 +461,7 @@ export function parseCaptureParams(search: string): CaptureParams {
     filter: parseFilter(params.get('filtre')),
     hour: parseHour(params.get('heure')),
     moonPhase: parseMoonPhase(params.get('lune')),
-    feedings: parseFeedings(params.get('nourrir')),
+    feedings: parseFeedings(params.get('nourrir'), params.get('nourriture')),
     population: parsePopulation(params.get('population')),
     foodStyle: parseFoodStyle(params.get('granules')),
     rain: params.get('pluie') === '1',
@@ -695,10 +700,12 @@ const DECIMAL_PATTERN = /^-?\d+(\.\d+)?$/;
  * `MAX_CAPTURE_TIME_SECONDS` ; position : réels (un point hors du bac est ignoré par la
  * simulation). Entrée invalide : ignorée.
  */
-function parseFeedings(raw: string | null): readonly CaptureFeeding[] {
+function parseFeedings(raw: string | null, kindRaw: string | null): readonly CaptureFeeding[] {
   if (raw === null) {
     return [];
   }
+  // Type de nourriture de `nourriture=` (issue #892) : absent ou invalide, paillettes.
+  const kind = isFoodKind(kindRaw) ? kindRaw : DEFAULT_FOOD_KIND;
   const feedings: CaptureFeeding[] = [];
   for (const entry of raw.split(',')) {
     const parts = entry.split(':');
@@ -712,7 +719,7 @@ function parseFeedings(raw: string | null): readonly CaptureFeeding[] {
     if (time < 0 || time > MAX_CAPTURE_TIME_SECONDS) {
       continue;
     }
-    feedings.push({ time, x, z });
+    feedings.push(kind === DEFAULT_FOOD_KIND ? { time, x, z } : { time, x, z, kind });
     if (feedings.length === MAX_CAPTURE_FEEDINGS) {
       break;
     }

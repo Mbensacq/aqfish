@@ -29,6 +29,7 @@ import waterHistoryChart from './dashboard-frame/water-history-chart.scss' with 
 import dayIndicator from './day-indicator/day-indicator.scss' with { loader: 'text' };
 import decorBadge from './decor-badge/decor-badge.scss' with { loader: 'text' };
 import decorEditor from './decor-editor/decor-editor.scss' with { loader: 'text' };
+import foodKindPicker from './food-kind-picker/food-kind-picker.scss' with { loader: 'text' };
 import firstTankPath from './first-tank-path/first-tank-path.scss' with { loader: 'text' };
 import freeCameraPad from './free-camera-pad/free-camera-pad.scss' with { loader: 'text' };
 import hiddenInterfaceHint from './hidden-interface/hidden-interface-hint.scss' with {
@@ -78,6 +79,7 @@ const SHEETS: Readonly<Record<string, string>> = {
   'dashboard-frame/feeder-panel.scss': feederPanel,
   'dashboard-frame/water-history-chart.scss': waterHistoryChart,
   'day-indicator/day-indicator.scss': dayIndicator,
+  'food-kind-picker/food-kind-picker.scss': foodKindPicker,
   'decor-badge/decor-badge.scss': decorBadge,
   'decor-editor/decor-editor.scss': decorEditor,
   'first-tank-path/first-tank-path.scss': firstTankPath,

@@ -8,6 +8,7 @@ import {
   type RockCell,
   type RockModel,
 } from './decor';
+import type { FoodKind } from './food-kind';
 import { woodModel } from './wood';
 import { SAND_THICKNESS, waterVolume, type Box3 } from './tank';
 import { terrainHeightAt, type TerrainSettings } from './terrain';
@@ -66,6 +67,8 @@ export interface FoodPellet {
   readonly floatTime: number;
   /** Altitude où le granulé se pose : sable ou dessus d'un rocher, plus `FOOD_RADIUS`. */
   readonly restY: number;
+  /** Type de nourriture (issue #892, `sim/food-kind.ts`) ; absent : paillettes. */
+  readonly kind?: FoodKind;
 }
 
 type MutablePellet = { -readonly [K in keyof FoodPellet]: FoodPellet[K] };

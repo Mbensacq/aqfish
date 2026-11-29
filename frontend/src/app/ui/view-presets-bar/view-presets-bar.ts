@@ -4,6 +4,7 @@ import type { CameraPreset } from '../../core/capture/capture-params';
 import { VIEW_COMMAND_PRESETS, commandKey, keyCommand } from '../../core/commands/commands';
 import { isTypingContext } from '../../core/keyboard/keyboard';
 import { MIDNIGHT_HOUR, NOON_HOUR } from '../../sim/daylight';
+import { FoodKindPicker } from '../food-kind-picker/food-kind-picker';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { TOOLBAR_ICON_PIXELS } from './toolbar-icons';
 
@@ -188,6 +189,8 @@ export function presetForKey(key: string): CameraPreset | null {
       <app-pixel-icon class="view-presets-bar__icon" [pixels]="icons.nourrir" />
       Nourrir
     </button>
+    <!-- Panneau de nourrissage (#892) : type de nourriture des dépôts suivants. -->
+    <app-food-kind-picker />
     <!-- Outils d'entretien (#722, venus de la fenêtre des réglages) : raclette (#476), un clic
          sur une vitre retire la plaque d'algues visée ; sécateur (#477), un clic sur une plante
          à tige la taille. État affiché fourni par l'hôte. -->
@@ -251,7 +254,7 @@ export function presetForKey(key: string): CameraPreset | null {
       {{ photoNotice() ?? '' }}
     </p>
   </div>`,
-  imports: [PixelIcon],
+  imports: [PixelIcon, FoodKindPicker],
   styleUrl: './view-presets-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onKeydown($event)' },

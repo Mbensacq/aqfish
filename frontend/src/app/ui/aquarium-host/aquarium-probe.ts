@@ -1,5 +1,7 @@
 import type { SaveStatus } from '../../core/save-storage/save-storage';
 import type { FeederState } from '../../sim/auto-feeder';
+import type { FoodPellet } from '../../sim/food';
+import { FOOD_KINDS, pelletKind } from '../../sim/food-kind';
 import type { TankFouling } from '../../sim/fouling';
 import type { TreatmentReadout } from '../../sim/treatment-text';
 import type { WaterReadout } from '../../sim/water-quality';
@@ -25,6 +27,7 @@ import {
   FILTER_ATTRIBUTE,
   FILTER_BACTERIA_ATTRIBUTE,
   FOOD_ATTRIBUTE,
+  FOOD_KINDS_ATTRIBUTE,
   FOOD_STYLE_ATTRIBUTE,
   FOULING_ATTRIBUTE,
   FOULING_CELLS_ATTRIBUTE,
@@ -132,6 +135,7 @@ export class AquariumProbe {
     }
     this.food = world.food.length;
     this.set(FOOD_ATTRIBUTE, String(world.food.length));
+    this.set(FOOD_KINDS_ATTRIBUTE, foodKindCounts(world.food));
   }
 
   /** Rayons (#567) : force au centième et temps à la seconde entière, s'ils changent. */
@@ -397,4 +401,11 @@ export class AquariumProbe {
   publishWallpaperPaused(hidden: boolean): void {
     this.set(WALLPAPER_PAUSED_ATTRIBUTE, hidden ? '1' : '0');
   }
+}
+
+/** Effectifs des granulés par type (#892) : `paillettes:n;pastilles:n;proies:n`. */
+function foodKindCounts(food: readonly FoodPellet[]): string {
+  return FOOD_KINDS.map(
+    (kind) => `${kind}:${food.filter((p) => pelletKind(p) === kind).length}`,
+  ).join(';');
 }

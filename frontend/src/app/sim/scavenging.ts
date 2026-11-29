@@ -1,4 +1,5 @@
-import { isHungry, satiate } from './feeding';
+import { isHungry } from './feeding';
+import { dietOf, pelletKind, satiateWith } from './food-kind';
 import { landingAge, pelletMass, type FoodPellet } from './food';
 import type { SheetField } from './sheet-field';
 import { approx, sourced } from './sheet-field';
@@ -62,8 +63,8 @@ export function scavengeFoodInPlace(
       return mass;
     }
     mass += pelletMass(food[index]);
+    animal.hunger = satiateWith(animal.hunger, dietOf(animal.species), pelletKind(food[index]));
     food.splice(index, 1);
-    animal.hunger = satiate(animal.hunger);
   }
   return mass;
 }

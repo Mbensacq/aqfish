@@ -1,0 +1,63 @@
+// Panneau de nourrissage (#892) : un bouton à pastille colorée à côté de « Nourrir » ; ouvert,
+// les trois types au-dessus de la barre. Mêmes boutons que la barre (charte #721, #724).
+@use '../panel-layout' as layout;
+
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.food-kind-picker__toggle,
+.food-kind-picker__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: layout.$radius-control;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: layout.$panel-raised;
+  }
+}
+
+.food-kind-picker__choice[aria-pressed='true'] {
+  border-color: layout.$brass;
+  color: layout.$brass;
+}
+
+.food-kind-picker__panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid layout.$panel-rule;
+  border-radius: layout.$radius-window;
+  background: layout.$panel-background;
+  transform: translateX(-50%);
+}
+
+// Pastille carrée de la couleur du type (pixel art : bord net, sans arrondi).
+.food-kind-picker__swatch {
+  width: 10px;
+  height: 10px;
+  border: 1px solid layout.$panel-border;
+  background: layout.$food-paillettes;
+
+  &[data-kind='pastilles'] {
+    background: layout.$food-pastilles;
+  }
+
+  &[data-kind='proies'] {
+    background: layout.$food-proies;
+  }
+}
