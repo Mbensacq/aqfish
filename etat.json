@@ -12220,10 +12220,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T23:41:52.878Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-29T23:42:42.037Z",
+          "note": "Issue #940 : Grand public 1a/11, catalogue des plantes et fixation, découpé de #912 (M)"
         }
       },
       "metriques": {}
