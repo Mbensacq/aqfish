@@ -62,8 +62,8 @@ dureté) dévoilés à la demande. Pas de profils séparés.
 
 - Voxels plus fins pour les animaux, les plantes et le décor, et pixel d'écran plus petit, pour
   que les détails soient visibles à zoom normal. Prototype en finesse ×2 et ×3 sur le néon, le
-  guppy et la koï, choix de Mathis sur captures et mesure de fluidité sur un vieux PC : ADR
-  dédiée. **Les lots de cette section attendent cette ADR.**
+  guppy et la koï, puis choix de Mathis : **×3**, taille du pixel adaptative et bouton « mode
+  faible capacité » (ADR 0193, lots #926 à #934).
 - Pixel art conservé (aucun lissage, contours), **palette élargie** pour des robes fidèles.
 - Formes fidèles : silhouettes générées à partir des proportions réelles de chaque espèce
   (profil, vue de dessus, nageoires), et non plus dessinées en lignes de caractères. Données
@@ -110,8 +110,7 @@ dureté) dévoilés à la demande. Pas de profils séparés.
 
 ## 9. Qualité et usage en établissement
 
-- Mode « qualité basse » garanti, choisi automatiquement si l'image tombe sous un seuil de
-  fluidité, et réglable à la main.
+- Bouton « mode faible capacité » et taille du pixel adaptative (ADR 0193, #926).
 - Fonctionnement hors ligne après une première visite (application web installable).
 - Page « À propos » : ce qu'est aqfish, comment il est fait, licence (AGPL-3.0 pour le code,
   CC BY-SA 4.0 pour les textes), confidentialité (aucune donnée collectée, sauvegarde locale
@@ -130,7 +129,7 @@ dureté) dévoilés à la demande. Pas de profils séparés.
 7. Module intégrable (§ 3).
 8. Repérer les animaux (§ 4).
 9. Internationalisation français et anglais (§ 3).
-10. Qualité basse et hors ligne (§ 9).
+10. Hors ligne (§ 9).
 11. Page « À propos » et sources visibles (§ 9).
 
-Issues : #912 à #922, dans cet ordre. Les lots du rendu plus fin (§ 5) sont créés après l'ADR du prototype.
+Issues : #912 à #922, dans cet ordre, puis le rendu plus fin (§ 5) : #926 à #934.
