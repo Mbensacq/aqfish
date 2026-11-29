@@ -11972,6 +11972,12 @@
           "debut": "2026-11-29T01:39:16.523Z",
           "fin": "2026-11-29T01:39:39.644Z",
           "note": "Issue #892 : types de nourriture selon le régime (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-29T01:40:15.700Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
