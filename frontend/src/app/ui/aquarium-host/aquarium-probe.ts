@@ -7,6 +7,7 @@ import type { TreatmentReadout } from '../../sim/treatment-text';
 import type { WaterReadout } from '../../sim/water-quality';
 import type { World } from '../../sim/world-types';
 import {
+  GLASS_TAP_ATTRIBUTE,
   ALERT_HIGHLIGHT_ATTRIBUTE,
   ALGAE_ATTRIBUTE,
   CAMERA_ATTRIBUTE,
@@ -324,6 +325,11 @@ export class AquariumProbe {
   /** Rendu des granulés (#117). */
   publishFoodStyle(style: string): void {
     this.set(FOOD_STYLE_ATTRIBUTE, style);
+  }
+
+  /** Dernier tapotement sur la vitre (#905) : tapotements récents et animaux qui sursautent. */
+  publishGlassTap(recent: number, startled: number): void {
+    this.set(GLASS_TAP_ATTRIBUTE, `${recent};${startled}`);
   }
 
   /** Raclette en main (#476). */

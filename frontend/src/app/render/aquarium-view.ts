@@ -362,9 +362,7 @@ export class AquariumView {
    */
   updateGround(ground: GroundFrame): void {
     if (!this.disposed) {
-      this.layers.food.update(ground.food);
-      this.layers.eggs.update(ground.eggs, ground.hatchTime);
-      this.layers.exuviae.update(ground.exuviae, ground.time);
+      this.layers.updateGround(ground);
     }
   }
 

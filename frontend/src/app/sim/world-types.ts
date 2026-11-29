@@ -8,6 +8,7 @@ import type { Egg } from './eggs';
 import type { EnvironmentId } from './environment';
 import type { FirstTankPathState } from './first-tank-path';
 import type { FoodPellet } from './food';
+import type { GlassTapState } from './glass-tap';
 import type { FoodKind } from './food-kind';
 import type { SavedJournal } from './journal';
 import type { MaintenanceState } from './maintenance';
@@ -169,6 +170,11 @@ export interface World {
    * reposent au sol puis se dissolvent. Absentes tant qu'aucune n'est dans le bac.
    */
   readonly exuviae?: readonly Exuvia[];
+  /**
+   * Dernier tapotement sur la vitre et tapotements récents (issue #905, `sim/glass-tap.ts`) :
+   * transitoire, jamais sauvegardé, absent tant qu'aucun tapotement n'agit.
+   */
+  readonly glassTap?: GlassTapState;
 }
 
 /** Copie de `T` sans `readonly` (premier niveau seulement). */

@@ -91,6 +91,7 @@ import {
 import { eatMassInPlace, feedingBand, foodTarget, type FeedingBand } from './feeding';
 import { DEFAULT_FOOD_KIND, tagLastPelletsInPlace, type FoodKind } from './food-kind';
 export { refillWorldFeederInPlace, setWorldFeederInPlace } from './world-feeder';
+export { frontGlassCenter, tapWorldGlassInPlace, worldHasGlass } from './world-glass-tap';
 import {
   birthBounds,
   broodIndexAt,
@@ -104,6 +105,7 @@ import {
   isFry,
   type BroodConditions,
 } from './fry';
+import { afterSwimInPlace } from './swim-aftermath';
 import {
   ageEggsInPlace,
   clutchSize,
@@ -175,10 +177,8 @@ import { waterQuality } from './water-quality';
 import { applyTreatmentInPlace, type TreatmentKind, type TreatmentOutcome } from './treatment';
 import { starveInPlace } from './wellbeing';
 import {
-  applyCurrentInPlace,
   currentVelocity,
   isCurrentLevel,
-  isRiverSpecies,
   type CurrentLevel,
   type CurrentVelocity,
 } from './water-current';
@@ -928,11 +928,7 @@ function swimOneInPlace(
     pass.grazing,
     guarding,
   );
-  if (pass.flowing) {
-    const river = isRiverSpecies(fish.species);
-    const margin = SPECIES[fish.species].wallMargin;
-    applyCurrentInPlace(fish, pass.flow.x, pass.flow.z, dt, river, bounds, margin);
-  }
+  afterSwimInPlace(fish, world, pass, bounds, dt);
 }
 
 /**

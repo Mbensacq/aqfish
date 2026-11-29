@@ -5,7 +5,7 @@ import { syncRoom, type RoomState } from '../../sim/room-state';
 import { realWaterLiters } from '../../sim/tank-water-volume';
 import { createWorld } from '../../sim/world';
 import type { MutableWorld, World } from '../../sim/world-types';
-import { FOOD_ATTRIBUTE } from './aquarium-attributes';
+import { FOOD_ATTRIBUTE, GLASS_TAP_ATTRIBUTE } from './aquarium-attributes';
 import { AquariumProbe } from './aquarium-probe';
 import { PopulationController } from './population-controller';
 
@@ -120,6 +120,27 @@ describe('PopulationController (#696)', () => {
     world = null;
     animals.feed(0, 0);
     expect(calls).toEqual([]);
+  });
+
+  it('tapotement sur la vitre (#905) : posé, publié, nouvelle image', () => {
+    const neon = world!.entities[0];
+    animals.tapGlass({ x: neon.x, y: neon.y, z: neon.z });
+    expect(world!.glassTap?.recent).toEqual([world!.time]);
+    expect(element.getAttribute(GLASS_TAP_ATTRIBUTE)).toMatch(/^1;[12]$/);
+    expect(calls).toEqual(['image']);
+  });
+
+  it('aucun tapotement en capture, avant le démarrage ou sur un bassin', () => {
+    capture = true;
+    animals.tapGlass({ x: 0, y: 0.1, z: 0.1 });
+    capture = false;
+    world = createWorld(5, [], [], [], 'bassin') as MutableWorld;
+    animals.tapGlass({ x: 0, y: 0.1, z: 0.1 });
+    expect(world.glassTap).toBeUndefined();
+    world = null;
+    animals.tapGlass({ x: 0, y: 0.1, z: 0.1 });
+    expect(calls).toEqual([]);
+    expect(element.getAttribute(GLASS_TAP_ATTRIBUTE)).toBeNull();
   });
 
   it('passe en mode décor puis revient en soins, avec relevés, sauvegarde et image', () => {

@@ -1,5 +1,6 @@
 import type { AquariumView } from '../../render/aquarium-view';
 import type { DecorPick } from '../../render/decor-pick';
+import type { PickedRay } from '../../render/view-picker';
 import { createWorld } from '../../sim/world';
 import type { MutableWorld } from '../../sim/world-types';
 import { PRUNER_ATTRIBUTE, SCRAPER_ATTRIBUTE } from './aquarium-attributes';
@@ -14,11 +15,15 @@ const RAY = {
 /** Double de la vue : rend le choix et le rayon demandés par le test. */
 class FakeView {
   pick: DecorPick = null;
-  ray: typeof RAY | null = RAY;
+  ray: PickedRay | null = RAY;
+  surface: { x: number; z: number } | null = { x: 1, z: 2 };
+  pickWaterSurface(): { x: number; z: number } | null {
+    return this.surface;
+  }
   pickDecor(): DecorPick {
     return this.pick;
   }
-  pickRay(): typeof RAY | null {
+  pickRay(): PickedRay | null {
     return this.ray;
   }
 }
@@ -67,7 +72,10 @@ describe('TankToolsController (#696)', () => {
         cutPlant: (index) => calls.push(`coupe:${index}`) > 0,
         isSiphoning: () => siphoning,
       },
-      feed: (x, z) => calls.push(`nourrir:${x},${z}`),
+      animals: {
+        feed: (x, z) => calls.push(`nourrir:${x},${z}`),
+        tapGlass: (tap) => calls.push(`tapotement:${tap.z.toFixed(3)}`),
+      },
     });
   });
 
@@ -157,5 +165,46 @@ describe('TankToolsController (#696)', () => {
     expect(tools.scrapeAlong(RAY.origin, RAY.direction)).toBe(-1);
     expect(tools.netAlong(RAY.origin, RAY.direction)).toBe(false);
     expect(calls).toEqual(['réglage', 'réglage', 'réglage']);
+  });
+
+  describe('tapotement sur la vitre (#905)', () => {
+    /** Rayon horizontal vers la vitre avant, à mi-hauteur de l'eau. */
+    const FRONT: PickedRay = { origin: [0, 0.12, 5], direction: [0, 0, -1] };
+
+    it('clic sur la vitre, hors surface et décor : tapotement au point d’entrée', () => {
+      view.surface = null;
+      view.ray = FRONT;
+      tools.canvasClick(view as unknown as AquariumView, 10, 10);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]).toMatch(/^tapotement:0\.\d{3}$/);
+    });
+
+    it('clic qui vise la surface : il nourrit, aucun tapotement', () => {
+      view.ray = FRONT;
+      click();
+      expect(calls).toEqual(['nourrir:1,2']);
+    });
+
+    it('clic sur un élément du décor : aucun tapotement', () => {
+      view.surface = null;
+      view.ray = FRONT;
+      view.pick = { kind: 'item', index: 0 };
+      tools.canvasClick(view as unknown as AquariumView, 10, 10);
+      expect(calls).toEqual([]);
+    });
+
+    it('rayon qui manque les vitres : aucun tapotement', () => {
+      view.surface = null;
+      tools.canvasClick(view as unknown as AquariumView, 10, 10);
+      expect(calls).toEqual([]);
+    });
+
+    it('tuyau du siphon en main : aucun tapotement', () => {
+      view.surface = null;
+      view.ray = FRONT;
+      siphoning = true;
+      tools.canvasClick(view as unknown as AquariumView, 10, 10);
+      expect(calls).toEqual([]);
+    });
   });
 });

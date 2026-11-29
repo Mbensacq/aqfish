@@ -2,6 +2,9 @@ import { signal } from '@angular/core';
 
 import type { AquariumView } from '../../render/aquarium-view';
 import type { DecorPick } from '../../render/decor-pick';
+import { glassEntryPoint } from '../../render/glass-pick';
+import { environmentWater } from '../../sim/environment';
+import type { GlassTapPoint } from '../../sim/glass-tap';
 import { addPruneEntry, type Journal } from '../../sim/journal';
 import type { MaintenanceTask } from '../../sim/maintenance';
 import { netTarget } from '../../sim/mortality';
@@ -43,7 +46,11 @@ export interface TankToolsPorts {
     isSiphoning(): boolean;
   };
   /** Dépôt de granulés au point visé de la surface (#67). */
-  feed(x: number, z: number): void;
+  /** Nourrissage au point (x, z) de la surface, et tapotement sur la vitre (#905). */
+  readonly animals: {
+    feed(x: number, z: number): void;
+    tapGlass(tap: GlassTapPoint): void;
+  };
 }
 
 /**
@@ -156,6 +163,27 @@ export class TankToolsController {
       // Épuisette (#582) : un clic sur un corps le retire au lieu de nourrir.
       const ray = view.pickRay(x, y);
       this.netted = ray !== null && this.netAlong(ray.origin, ray.direction);
+    } else if (!this.ports.care.isSiphoning()) {
+      this.tapAt(view, x, y);
+    }
+  }
+
+  /**
+   * Tapotement sur la vitre (#905) : seulement si le clic ne vise ni la surface de l'eau (il
+   * nourrit), ni un élément du décor, et que le rayon entre dans l'eau par une vitre.
+   */
+  private tapAt(view: AquariumView, x: number, y: number): void {
+    const world = this.ports.world();
+    const ray = view.pickRay(x, y);
+    if (!world || !ray || view.pickWaterSurface(x, y) !== null) {
+      return;
+    }
+    if (view.pickDecor(x, y)?.kind === 'item') {
+      return;
+    }
+    const point = glassEntryPoint(ray.origin, ray.direction, environmentWater(world));
+    if (point !== null) {
+      this.ports.animals.tapGlass(point);
     }
   }
 
@@ -169,7 +197,7 @@ export class TankToolsController {
     this.netted = false;
     const siphoning = ports.care.isSiphoning();
     if (!netted && !siphoning && !ports.editor.editing() && !this.scraping() && !this.pruning()) {
-      ports.feed(x, z);
+      ports.animals.feed(x, z);
     }
   }
 

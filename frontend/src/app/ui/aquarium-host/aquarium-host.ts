@@ -409,7 +409,7 @@ export class AquariumHost {
       cutPlant: (index) => this.cutCarePlant(index),
       isSiphoning: () => this.care.isSiphoning(),
     },
-    feed: (x, z) => this.feed(x, z),
+    animals: { feed: (x, z) => this.feed(x, z), tapGlass: (tap) => this.animals.tapGlass(tap) },
   });
   /** Vrai tant que la raclette est en main (#476) : un clic sur le bac racle. */
   readonly scraping = this.tools.scraping;
