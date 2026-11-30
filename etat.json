@@ -12376,10 +12376,10 @@
           "note": "PR #951 : dette plantes/algues sans allocation ni calcul répété + code mort food-kind (#950, #946.1), CI verte ; strongPlantCapacity mesuré 0,06 % d'un pas, pas de cache ; e2e local interrompu, vert en CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-30T09:42:24.420Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T10:02:32.872Z",
+          "note": "Verdict OK, 0 bug, captures c341 publiées (195/196 identiques, side-suivi connu #945), mutation hors de portée"
         }
       },
       "metriques": {}
