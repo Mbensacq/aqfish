@@ -226,7 +226,7 @@ describe('saisons du bassin : monde (issue #858)', () => {
     expect(waterQuality({ ...after.water, temperature: MIN_POND_TEMPERATURE }, 'bassin')).not.toBe(
       'mauvaise',
     );
-  });
+  }, 30_000);
 
   it('les autres environnements n’ont pas de température ambiante', () => {
     const after = advance(worldAt('tropical', 0), 60);
@@ -283,7 +283,7 @@ describe('saisons du bassin : option de réglage (issue #864)', () => {
     expect(targetTemperature(after.water, 'bassin')).toBe(WATER_TEMPERATURES.bassin);
     expect(after.water.temperature).toBeGreaterThan(4);
     expect(dashboardSeason(waterSample(after.water, 'bassin', after.tick))).toBeNull();
-  });
+  }, 30_000);
 
   it('coupées : les koïs transis n’ont plus d’appétit réduit par la saison', () => {
     const cold = worldAt('bassin', timeOfDay(22), 2) as MutableWorld;

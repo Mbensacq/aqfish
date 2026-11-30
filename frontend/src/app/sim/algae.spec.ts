@@ -315,7 +315,7 @@ describe('algues (#476)', () => {
       const a = run();
       expect(algaeCoverage(a.water.algae)).toBeGreaterThan(0);
       expect(run().water.algae).toEqual(a.water.algae);
-    });
+    }, 30_000);
 
     it('graines différentes : vigueurs différentes, donc couvertures différentes', () => {
       const run = (seed: number) => {

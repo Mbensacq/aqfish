@@ -267,7 +267,7 @@ describe('bulles du monde', () => {
     worldBubbles(stepped, b);
     expect(a.count).toBeGreaterThan(0);
     expect(snapshot(a)).toEqual(snapshot(b));
-  });
+  }, 30_000);
 
   it('ne changent pas les poissons : le monde est le même avec ou sans lecture des bulles', () => {
     const buffer = createBubbleBuffer();

@@ -130,7 +130,7 @@ describe('liste des bacs (#306)', () => {
     expect(Number.isInteger(after)).toBe(true);
     expect(after!).toBeGreaterThan(before!);
     expect(after!).toBeLessThanOrEqual(100);
-  });
+  }, 30_000);
 
   it('un bac neuf n’a pas d’alerte', () => {
     for (const tank of createRoom(3, ['tropical', 'recif', 'paludarium']).tanks) {

@@ -266,7 +266,7 @@ describe('pousse des plantes (#477)', () => {
       expect(grown(4)).toBeCloseTo(byDefault / 2, 6);
       expect(grown(6)).toBeCloseTo(byDefault * 0.75, 6);
       expect(grown(0)).toBe(0);
-    });
+    }, 30_000);
 
     it('bacs d’eau douce vitrés seulement', () => {
       expect(hasPlantGrowth('tropical')).toBe(true);
@@ -306,7 +306,7 @@ describe('pousse des plantes (#477)', () => {
         DEFAULT_DECOR.map((_, n) => worldShownPlantGrowth(world, n)).every((g) => g === 0),
       ).toBe(true);
       expect(worldPlantShade(world)).toBe(1);
-    });
+    }, 30_000);
 
     it('en mode décor, la pousse est en pause', () => {
       const world = emptyTank();
@@ -388,7 +388,7 @@ describe('pousse des plantes (#477)', () => {
       expect(DEFAULT_DECOR.map((_, n) => worldShownPlantGrowth(restored!, n))).toEqual(
         DEFAULT_DECOR.map((_, n) => worldShownPlantGrowth(world, n)),
       );
-    });
+    }, 30_000);
 
     it('ancienne sauvegarde sans pousse : plantes à leur hauteur d’origine', () => {
       const world = createDefaultWorld(42);

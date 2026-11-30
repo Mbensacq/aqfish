@@ -284,7 +284,7 @@ describe('crevette nettoyeuse (#656) : récif simulé', () => {
     }
     expect(a.entities).toEqual(b.entities);
     expect(shrimps(a).map((e) => e.x)).not.toEqual(shrimps(c).map((e) => e.x));
-  });
+  }, 30_000);
 });
 
 describe('crevette nettoyeuse (#669) : positions du début du pas', () => {

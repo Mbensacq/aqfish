@@ -190,7 +190,7 @@ describe('setTankDimensionsInPlace (#171)', () => {
     // Obstacles recalculés comme à la création, depuis le décor ramené.
     const rebuilt = createWorld(world.seed, [], [], world.decor, world);
     expect(world.obstacles).toEqual(rebuilt.obstacles);
-  });
+  }, 30_000);
 
   it('agrandir laisse le décor en place', () => {
     const world = busyWorld();

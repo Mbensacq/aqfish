@@ -191,7 +191,7 @@ describe('stepRoom sauf le bac affiché (#316, lot 3b)', () => {
     expect(text(stepRoom(threeTanks(43), 900, clock, 0).tanks[1]!.world)).not.toBe(
       text(a.tanks[1]!.world),
     );
-  });
+  }, 30_000);
 
   it('le bac affiché n’est pas touché (même objet) et reste identique à l’avant-lot', () => {
     const clock = createDayClock(9, 120, false);

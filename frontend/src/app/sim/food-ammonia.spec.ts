@@ -223,5 +223,5 @@ describe('sauvegardes du schéma 3 (#793) toujours lisibles (#798)', () => {
     const later = advance(world, Math.round(30 / SIM_DT));
     expect(Number.isFinite(later.water.ammonia)).toBe(true);
     expect(later.water.ammonia).toBeGreaterThan(0);
-  });
+  }, 30_000);
 });

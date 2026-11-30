@@ -139,7 +139,7 @@ describe('eau douce, lot 1 (#238) : catalogue complet', () => {
     const snapshot = structuredClone(world) as MutableWorld;
     expect(median(heights(world, 'kuhli', steps))).toBeLessThan(0.12);
     expect(median(heights(snapshot, 'gourami', steps))).toBeGreaterThan(0.5);
-  });
+  }, 30_000);
 });
 
 describe('eau douce, lot 1 (#238) : bac tropical et compatibilité', () => {

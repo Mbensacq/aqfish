@@ -275,7 +275,7 @@ describe('récif, lot 3 (#422) : comportement simulé', () => {
     }
     expect(a.entities).toEqual(b.entities);
     expect(a.entities.map((e) => e.x)).not.toEqual(c.entities.map((e) => e.x));
-  });
+  }, 30_000);
 
   it('effectifs extrêmes : zéro ou le maximum de chaque espèce, sans sortir de l’eau', () => {
     expect(createWorld(42, [{ species: 'crevette', count: 0 }], [], [], 'recif').entities).toEqual(

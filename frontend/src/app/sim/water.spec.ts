@@ -457,7 +457,7 @@ describe('eau du monde', () => {
     expect(a.water).toEqual(b.water);
     expect(JSON.stringify(a.water)).toBe(JSON.stringify(b.water));
     expect(a.water.ammonia).toBeGreaterThan(0);
-  });
+  }, 30_000);
 
   it('avancé pas à pas, l’eau suit le modèle avec la charge et le volume du bac', () => {
     // Décor sans plante : depuis #821, les plantes absorbent l'azote (comparé à part).

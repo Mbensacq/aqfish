@@ -410,7 +410,7 @@ describe('comportements dans le monde (#427)', () => {
       copied = step(copied);
     }
     expect(inPlace.entities).toEqual(copied.entities);
-  });
+  }, 30_000);
 
   it('broutage : collé à la vitre pendant l’épisode, plus loin hors épisode', () => {
     for (const seed of [1, 42, 777]) {

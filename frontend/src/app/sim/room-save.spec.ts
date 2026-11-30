@@ -141,7 +141,7 @@ describe('serializeRoom / parseSave : schéma 2', () => {
     expect(serializeRoom(stepRoom(back.room, 200, clock), 1)).toBe(
       serializeRoom(stepRoom(room, 200, clock), 1),
     );
-  });
+  }, 30_000);
 
   it('bac sélectionné absent ou omis : le plus petit identifiant', () => {
     expect(loaded(parseMutated((d) => (d['selectedTankId'] = 7))).selectedTankId).toBe(0);

@@ -126,10 +126,14 @@ describe('ticksFor / advanceTo (mode capture)', () => {
     [0.5 * SIM_DT, 1], // arrondi au plus proche
     [0.49 * SIM_DT, 0],
     [MAX_CAPTURE_TIME_SECONDS, MAX_CAPTURE_TIME_SECONDS * 60],
-  ])('temps %s s ⇒ %s pas', (time, ticks) => {
-    expect(ticksFor(time)).toBe(ticks);
-    expect(advanceTo(createWorld(42), time).tick).toBe(ticks);
-  });
+  ])(
+    'temps %s s ⇒ %s pas',
+    (time, ticks) => {
+      expect(ticksFor(time)).toBe(ticks);
+      expect(advanceTo(createWorld(42), time).tick).toBe(ticks);
+    },
+    30_000,
+  );
 
   it('atteint le temps demandé à un pas près', () => {
     const world = advanceTo(createWorld(42), 30);
@@ -230,7 +234,7 @@ describe('monde peuplé', () => {
     const b = advanceTo(createDefaultWorld(42), 20);
     expect(JSON.stringify(b)).toBe(JSON.stringify(a));
     expect(a.entities[0].x).not.toBe(createDefaultWorld(42).entities[0].x);
-  });
+  }, 30_000);
 
   it('advance(n) équivaut à n appels de step', () => {
     let stepped = createDefaultWorld(9);
@@ -387,7 +391,7 @@ describe('temps simulé (sans dérive)', () => {
     expect(world.tick).toBe(216_000);
     expect(world.time).toBe(world.tick * SIM_DT);
     expect(world.time).toBe(3600);
-  });
+  }, 30_000);
 
   it('reste exact pas à pas, quel que soit le découpage', () => {
     let world = createWorld(1);

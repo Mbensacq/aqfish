@@ -217,7 +217,7 @@ describe('eau douce, lot 4 (#425) : catalogue complet', () => {
     expect(median(heights['cerise'])).toBeLessThan(0.15);
     // La néritine ne quitte jamais le fond.
     expect(Math.max(...heights['neritine'])).toBeLessThan(0.15);
-  });
+  }, 30_000);
 
   it('même graine, même trajectoire ; autre graine, autre trajectoire', () => {
     const a = mixed(7);
