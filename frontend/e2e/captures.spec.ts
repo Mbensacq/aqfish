@@ -347,6 +347,9 @@ test.describe('Captures', () => {
     // Distributeur automatique (#583) : petit boîtier gris sur le bord arrière gauche du bac.
     { name: 'three-quarter-distributeur', query: 'distributeur=9,18' },
     { name: 'side-distributeur', query: 'distributeur=9,18&camera=side' },
+    // Anticipation du repas (#906) : heure figée 5 s avant la ration de midi, néons et guppys
+    // groupés sous la surface, en retrait du coin du distributeur ; corydoras au fond.
+    { name: 'three-quarter-distributeur-attente', query: 'distributeur=12&heure=11.9' },
     // Animal mort (#582) : corps grisé, ventre en l'air, remonté flotter sous la surface.
     { name: 'side-mort', query: 'mort=1&camera=side' },
     { name: 'front-mort', query: 'mort=1&camera=front' },

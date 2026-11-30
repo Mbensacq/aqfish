@@ -1379,6 +1379,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Rassembler des poissons sous le distributeur : point visé dans un coin, groupe dispersé**
+  (cycle 339, #906) : le point de chute (`feederSpot`) est à 3 cm de la vitre arrière et près
+  du bord gauche. Visé tel quel, l'évitement des parois l'emporte (comme l'anémone, #150) :
+  les néons longeaient la vitre et finissaient à 40 cm du point, guère mieux que sans
+  distributeur. Les places visées sont ramenées à 10 cm des bornes de nage
+  (`ANTICIPATION_WALL_CLEARANCE`) : distance moyenne au point de chute sous 20 cm, contre 50 à
+  65 cm sans attente. Le pilotage de banc (`schoolSteeringInPlace`) ne sert pas à attirer vers
+  un point : il est ignoré pour les espèces sans banc. (2026-11-30)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et

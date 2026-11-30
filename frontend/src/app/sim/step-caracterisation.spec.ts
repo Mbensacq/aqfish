@@ -110,7 +110,9 @@ const EXPECTED: Record<string, readonly string[]> = {
     '0219c440830a0322',
     'c0a066ec4e4c165c',
   ],
-  distributeur: ['d2c1d6c867114c24', '9950f1acbdd9dbd6', 'd4f6cbe599a6e65f', 'c02fe56e00269cfa'],
+  // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
+  // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes).
+  distributeur: ['6123920752708cdd', '1b01fc9cb35640d0', 'b9c44cf1b8d9409b', '9d81546bc0e8299f'],
   'courant+nourri': [
     'c6a8cf44f7436186',
     'a75ff206f91f6058',
