@@ -12364,10 +12364,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-30T09:05:04.859Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T09:05:35.432Z",
+          "note": "Issue #950 : dette sim, allocations par pas plantes/algues + code mort food-kind (S)"
         }
       },
       "metriques": {}
