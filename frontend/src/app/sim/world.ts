@@ -17,6 +17,11 @@ import { deadBody, stepDeadInPlace } from './mortality';
 import { stepDeathsInPlace } from './world-deaths';
 import { speciesBehavior } from './behaviors';
 import { behaviorTargetInto, computeBehaviorTargets } from './world-behavior-targets';
+import {
+  anticipationTargetInto,
+  mealAnticipationInto,
+  type MealAnticipation,
+} from './feeding-anticipation';
 import { bubbleSourceFor, fillBubbles, type BubbleBuffer } from './bubbles';
 import {
   clutchGuardInto,
@@ -824,6 +829,8 @@ interface SwimPass {
   neighbors: readonly WalkerNeighbor[];
   /** Le dernier point visé est un broutage (`swimmerTarget`). */
   grazing: boolean;
+  /** Attente du repas au distributeur (issue #906), facteur nul sans distributeur. */
+  meal: MealAnticipation;
   /** Masses de nourriture mangée (`settleSwimmersInPlace`) et pourrie (`stepFoodStage`) du pas. */
   eaten: number;
   decayed: number;
@@ -848,6 +855,7 @@ const PASS: SwimPass = {
   flowing: false,
   neighbors: [],
   grazing: false,
+  meal: { factor: 0, x: 0, z: 0 },
   eaten: 0,
   decayed: 0,
 };
@@ -882,6 +890,7 @@ function prepareSwimPass(
   currentPlace = pass.place;
   currentKey = pass.key;
   pass.behaving = computeBehaviorTargets(world, fishes, boundsOfFish);
+  pass.meal = mealAnticipationInto(world, clock, pass.meal);
   pass.fryPresent = fishes.some(isFry);
   pass.plants = pass.fryPresent ? fryPlants(world.decor) : NO_PLANTS;
   pass.flow = worldCurrentVelocity(world, CURRENT_SCRATCH);
@@ -937,8 +946,9 @@ function swimOneInPlace(
 /**
  * Point visé par le nageur d'indice `i`, par priorité croissante : nourriture (issue #68),
  * anémone (#150), garde de la ponte (le gardien ignore tout le reste, #670) ; sans point visé,
- * celui de son comportement (#427, `pass.grazing` vrai pour un broutage), puis, pour un alevin,
- * les plantes (#459). `null` : nage libre.
+ * sa place sous le distributeur à l'approche d'un repas (#906), puis celui de son
+ * comportement (#427, `pass.grazing` vrai pour un broutage), puis, pour un alevin, les
+ * plantes (#459). `null` : nage libre.
  */
 function swimmerTarget(
   world: MutableWorld,
@@ -976,6 +986,9 @@ function swimmerTarget(
     target = guardTarget(pass.guard, pass.guardHome, world.time, GUARD_TARGET, floorY);
   }
   pass.grazing = false;
+  if (target === null) {
+    target = anticipationTargetInto(fish, pass.meal, bounds, MEAL_TARGET);
+  }
   if (target === null && pass.behaving) {
     target = behaviorTargetInto(i, BEHAVIOR_TARGET);
     pass.grazing = target !== null && speciesBehavior(fish.species)?.kind === 'broutage';
@@ -1304,6 +1317,7 @@ export function birthYoungInPlace(
 }
 
 const BEHAVIOR_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
+const MEAL_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
 
 /**
  * Faims du début du pas en mode décor (#278), réutilisées d'un pas à l'autre.
