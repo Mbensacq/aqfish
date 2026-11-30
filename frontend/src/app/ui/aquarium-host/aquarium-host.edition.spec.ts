@@ -247,4 +247,37 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
     expect(host().room().items).toEqual([SHELF]);
     expect(host().deleteSelectedDecor()).toBe(false);
   });
+
+  it('épiphyte lâchée sur le sable (#940) : refusée en cartel, rien n’est ajouté', async () => {
+    useLoader(() => initDecorPhysics());
+    await editWithPhysics();
+    host().setDecorTool('anubias');
+    const count = host().world!.decor.length;
+    host().editAt({ kind: 'sand', x: 0, z: 0.12 });
+    expect(host().world!.decor).toHaveLength(count);
+    expect(host().decorRefused()).toEqual(expect.stringContaining('Anubias barteri var. nana'));
+    expect(host().decorSelection()).toBeNull();
+  });
+
+  it('épiphyte et clic sur un rocher (#940) : posée sur le rocher, avec son espèce', async () => {
+    useLoader(() => initDecorPhysics());
+    await editWithPhysics();
+    host().setDecorTool('anubias');
+    host().editAt({ kind: 'item', index: 0 });
+    const item = host().world!.decor.at(-1)!;
+    expect(item).toMatchObject({ kind: 'plant', form: 'tuft', species: 'anubias-nana' });
+    expect(item.elevation ?? 0).toBeGreaterThan(0.01);
+    expect(host().decorRefused()).toBe(false);
+    expect(savedDecor()?.at(-1)?.species).toBe('anubias-nana');
+  });
+
+  it('épiphyte sans moteur de chute (#940) : posée sur le sable, donc refusée', async () => {
+    await create();
+    host().setDecorEditing(true);
+    host().setDecorTool('fougere');
+    const count = host().world!.decor.length;
+    host().editAt({ kind: 'item', index: 0 });
+    expect(host().world!.decor).toHaveLength(count);
+    expect(host().decorRefused()).toEqual(expect.stringContaining('Microsorum pteropus'));
+  });
 });

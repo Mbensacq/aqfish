@@ -32,6 +32,13 @@ describe('decorEditorHint', () => {
     expect(decorEditorHint('rock', 0, false)).toContain('Glissez');
   });
 
+  it('dit qu’une épiphyte se pose sur un bois ou une roche (#940)', () => {
+    expect(decorEditorHint('anubias', null, false)).toBe(
+      'Cliquez sur un bois ou une roche pour poser : anubias (Anubias barteri var. nana), épiphyte qui pourrit enterrée dans le sable.',
+    );
+    expect(decorEditorHint('fougere', null, false)).toContain('Microsorum pteropus');
+  });
+
   it('dit pourquoi une pose a été refusée, avant tout le reste', () => {
     expect(decorEditorHint('rock', 2, false, true)).toContain('refusée');
     expect(decorEditorHint('select', null, true, true)).toContain('chevaucherait');
@@ -63,6 +70,8 @@ describe('decorEditorHint', () => {
       'wood',
       'tall',
       'tuft',
+      'anubias',
+      'fougere',
       'floating',
     ]);
   });
@@ -98,7 +107,7 @@ class TestHost {
   readonly roomCount = signal(3);
   readonly selection = signal<number | null>(null);
   readonly count = signal(10);
-  readonly refused = signal(false);
+  readonly refused = signal<boolean | string>(false);
   readonly dimensions = signal<TankDimensions | null>(DEFAULT_TANK);
   readonly environment = signal<EnvironmentId>('tropical');
   readonly dims: TankDimensions[] = [];
@@ -137,11 +146,15 @@ describe('DecorEditor', () => {
       'Bois flotté',
       'Grande plante',
       'Touffe',
+      'Anubias',
+      'Fougère de Java',
       'Salvinia flottante',
     ]);
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual([
       'false',
       'true',
+      'false',
+      'false',
       'false',
       'false',
       'false',
@@ -204,6 +217,14 @@ describe('DecorEditor', () => {
     expect(host().scales.length).toBe(5);
     key('ArrowRight', root().querySelector('input')!);
     expect(host().rotations.length).toBe(4);
+  });
+
+  it('affiche tel quel le texte d’un refus de fixation (#940)', async () => {
+    host().refused.set('Pose refusée. Anubias nain · Anubias barteri var. nana');
+    await fixture.whenStable();
+    expect(root().querySelector('[data-decor-hint]')?.textContent?.trim()).toBe(
+      'Pose refusée. Anubias nain · Anubias barteri var. nana',
+    );
   });
 
   it('affiche le refus d’une pose', async () => {

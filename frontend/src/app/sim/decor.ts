@@ -9,6 +9,7 @@ import {
   plantModel,
   type PlantForm,
 } from './plant';
+import { isPlantSpeciesId, plantSpecies, type PlantSpeciesId } from './plant-species';
 import { DEFAULT_TANK, SAND_THICKNESS, type TankDimensions } from './tank';
 import { WOOD_SINK_RATIO, woodModel } from './wood';
 
@@ -63,6 +64,11 @@ export interface DecorItem {
    * `inert` (la clé n'est écrite que pour `limestone`).
    */
   readonly material?: RockMaterial;
+  /**
+   * Espèce d'une plante (`sim/plant-species.ts`, issue #940), interdite aux autres types ; de
+   * la même forme que la plante. Absente : l'espèce par défaut de sa forme (`plantSpeciesOf`).
+   */
+  readonly species?: PlantSpeciesId;
 }
 
 export const MIN_DECOR_SCALE = 0.25;
@@ -78,6 +84,7 @@ const ITEM_KEYS: readonly string[] = [
   'form',
   'elevation',
   'material',
+  'species',
 ];
 
 /**
@@ -119,8 +126,29 @@ function shapeProblems(item: Record<string, unknown>): string[] {
       problems.push(`${key} doit être un réel fini (reçu : ${String(v)})`);
     }
   }
-  problems.push(...materialProblems(item));
+  problems.push(...materialProblems(item), ...speciesProblems(item));
   return problems;
+}
+
+/**
+ * Problèmes d'espèce (issue #940) : réservée aux plantes, identifiant du catalogue, de la même
+ * forme que la plante.
+ */
+function speciesProblems(item: Record<string, unknown>): string[] {
+  if (!('species' in item)) {
+    return [];
+  }
+  const species = item['species'];
+  if (item['kind'] !== 'plant') {
+    return ['species est réservée aux plantes'];
+  }
+  if (!isPlantSpeciesId(species)) {
+    return [`espèce de plante inconnue : ${String(species)}`];
+  }
+  const form = plantSpecies(species).form;
+  return form === item['form']
+    ? []
+    : [`l’espèce ${species} a la forme ${form} (reçu : ${String(item['form'])})`];
 }
 
 /** Problèmes de matière (issue #733) : réservée aux rochers, valeur de `ROCK_MATERIALS`. */
@@ -185,13 +213,15 @@ export function parseDecorItems(value: unknown, dims: TankDimensions = DEFAULT_T
     throw new RangeError(problems.join(' ; '));
   }
   return (value as DecorItem[]).map(
-    ({ kind, x, z, rotation, scale, seed, form, elevation, material }) => {
+    ({ kind, x, z, rotation, scale, seed, form, elevation, material, species }) => {
       const base: DecorItem =
         form === undefined
           ? { kind, x, z, rotation, scale, seed }
           : { kind, x, z, rotation, scale, seed, form };
       // Matière inerte : clé omise, comme une sauvegarde antérieure à l'issue #733.
-      const item = material === 'limestone' ? { ...base, material } : base;
+      const rock = material === 'limestone' ? { ...base, material } : base;
+      // Espèce absente : celle par défaut de la forme, sans clé écrite (issue #940).
+      const item = species === undefined ? rock : { ...rock, species };
       return elevation === undefined ? item : withElevation(item, elevation);
     },
   );

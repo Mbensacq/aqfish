@@ -1,6 +1,8 @@
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import type { DecorItem } from './decor';
 import type { PlantForm } from './plant';
+import { DEFAULT_SPECIES_BY_FORM, plantSpecies, plantSpeciesOf } from './plant-species';
+import type { PlantKind } from './plant-species-data';
 import { isGrowingPlant, plantLimits, type PlantGrowth } from './plant-growth';
 import { assertTimeStep } from './time-step';
 import { AMMONIA_PER_LOAD_LITER } from './water';
@@ -28,8 +30,7 @@ import { MAX_PH, PH_DROP_PER_LOAD_LITER } from './water-ph';
  * `DEFAULT_DAY_LENGTH_SECONDS`.
  */
 
-/** Type de plante, pour l'absorption (`docs/ECOSYSTEME.md` § 3.3). */
-export type PlantKind = 'flottante' | 'rapide' | 'lente';
+export type { PlantKind } from './plant-species-data';
 
 /**
  * Absorption d'azote d'une couverture pleine, en mg d'azote par m² et par jour :
@@ -46,14 +47,14 @@ export const PLANT_UPTAKE_MG_N_PER_M2_DAY: Readonly<Record<PlantKind, number>> =
 };
 
 /**
- * Type de chaque forme de plante du décor : les plantes à tige (`tall`) poussent vite, les
- * touffes (`tuft`) lentement (**approximation de jeu**) ; le radeau de salvinia (`floating`,
- * issue #824) est une plante flottante.
+ * Type de chaque forme de plante du décor sans espèce écrite : celui de l'espèce par défaut de
+ * la forme (`DEFAULT_SPECIES_BY_FORM`, issue #940) ; tige rapide, touffe lente, radeau de
+ * salvinia flottant, comme avant le catalogue.
  */
 export const PLANT_FORM_KIND: Readonly<Record<PlantForm, PlantKind>> = {
-  tall: 'rapide',
-  tuft: 'lente',
-  floating: 'flottante',
+  tall: plantSpecies(DEFAULT_SPECIES_BY_FORM.tall).kind,
+  tuft: plantSpecies(DEFAULT_SPECIES_BY_FORM.tuft).kind,
+  floating: plantSpecies(DEFAULT_SPECIES_BY_FORM.floating).kind,
 };
 
 /**
@@ -155,7 +156,10 @@ export function plantUptakeCapacity(
   for (const item of decor) {
     if (item.kind === 'plant' && item.form !== undefined) {
       perDay +=
-        plantMass(item, growth, surface) * PLANT_UPTAKE_MG_N_PER_M2_DAY[PLANT_FORM_KIND[item.form]];
+        plantMass(item, growth, surface) *
+        PLANT_UPTAKE_MG_N_PER_M2_DAY[
+          plantSpeciesOf({ form: item.form, species: item.species }).kind
+        ];
     }
   }
   return (perDay * Math.min(1, light)) / DEFAULT_DAY_LENGTH_SECONDS;

@@ -19,6 +19,7 @@ import {
   type Place,
 } from './environment';
 import type { PlantForm } from './plant';
+import { plantSpecies, type PlantSpeciesId } from './plant-species';
 import { MAX_SAVE_DECOR } from './save';
 import { createWorld, seededObstacleCount } from './world';
 import type { MutableWorld, World } from './world-types';
@@ -61,9 +62,20 @@ export interface DecorChoice {
   readonly form?: PlantForm;
   /** Matière d'un rocher (issue #733) ; absente : inerte. */
   readonly material?: RockMaterial;
+  /** Espèce d'une plante (issue #940) ; absente : l'espèce par défaut de sa forme. */
+  readonly species?: PlantSpeciesId;
 }
 
-export const DECOR_CHOICE_IDS = ['rock', 'limestone', 'wood', 'tall', 'tuft', 'floating'] as const;
+export const DECOR_CHOICE_IDS = [
+  'rock',
+  'limestone',
+  'wood',
+  'tall',
+  'tuft',
+  'anubias',
+  'fougere',
+  'floating',
+] as const;
 export type DecorChoiceId = (typeof DECOR_CHOICE_IDS)[number];
 
 /**
@@ -84,6 +96,15 @@ export const DECOR_CATALOG: Readonly<Record<DecorChoiceId, DecorChoice>> = {
   wood: { id: 'wood', name: 'Bois flotté', kind: 'wood' },
   tall: { id: 'tall', name: 'Grande plante', kind: 'plant', form: 'tall' },
   tuft: { id: 'tuft', name: 'Touffe', kind: 'plant', form: 'tuft' },
+  // Épiphytes (issue #940) : à poser sur un bois ou une roche (`sim/plant-anchor.ts`).
+  anubias: { id: 'anubias', name: 'Anubias', kind: 'plant', form: 'tuft', species: 'anubias-nana' },
+  fougere: {
+    id: 'fougere',
+    name: 'Fougère de Java',
+    kind: 'plant',
+    form: 'tuft',
+    species: 'fougere-java',
+  },
   floating: { id: 'floating', name: 'Salvinia flottante', kind: 'plant', form: 'floating' },
 };
 
@@ -96,6 +117,18 @@ export function floatAtSurface(item: DecorItem, environment: Place): DecorItem {
     return item;
   }
   return withElevation(item, floatingPlantElevation(item, environmentWater(environment).maxY));
+}
+
+/**
+ * Vrai si `tool` pose une épiphyte (issue #940) : un clic sur un rocher ou un bois l'y pose
+ * au lieu de le sélectionner.
+ */
+export function isEpiphyteTool(tool: unknown): tool is DecorChoiceId {
+  if (!isDecorChoiceId(tool)) {
+    return false;
+  }
+  const { species } = DECOR_CATALOG[tool];
+  return species !== undefined && plantSpecies(species).anchor === 'epiphyte';
 }
 
 /** Vrai si `value` est un identifiant du catalogue. */
@@ -161,12 +194,13 @@ export function addDecorItem(
   }
   const seed = nextDecorSeed(worldSeed, decor);
   const rotation = createPrng(seed).next() * 2 * Math.PI;
-  const { kind, form, material } = DECOR_CATALOG[choice];
+  const { kind, form, material, species } = DECOR_CATALOG[choice];
   const bare: DecorItem =
     form === undefined
       ? { kind, x, z, rotation, scale: 1, seed }
       : { kind, x, z, rotation, scale: 1, seed, form };
-  const placed: DecorItem = material === undefined ? bare : { ...bare, material };
+  const rock: DecorItem = material === undefined ? bare : { ...bare, material };
+  const placed: DecorItem = species === undefined ? rock : { ...rock, species };
   const p = clampDecorPosition(placed, x, z, environment);
   if (p === null) {
     return null;
