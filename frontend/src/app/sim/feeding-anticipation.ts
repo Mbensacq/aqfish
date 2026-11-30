@@ -31,7 +31,7 @@ export const ANTICIPATION_SECONDS = 120;
  */
 export const SURFACE_FEEDER_MIN_RATIO = 0.9;
 /** Rayon du groupe sous le distributeur : écart maximal des places visées, en mètres. */
-export const ANTICIPATION_SPREAD = 0.06;
+export const ANTICIPATION_SPREAD = 0.09;
 /**
  * Arrivé à moins de cette distance horizontale de sa place, en mètres, le poisson nage
  * librement dans le groupe au lieu de tourner autour d'un point (et le banc l'espace).
@@ -43,12 +43,15 @@ export const ANTICIPATION_HOVER_RADIUS = 0.04;
  * la vitre au lieu de revenir, `docs/PIEGES.md`) ; le groupe se tient donc un peu en retrait.
  */
 export const ANTICIPATION_WALL_CLEARANCE = 0.1;
-/** Profondeur visée sous le haut de la nage, en mètres : juste sous la surface. */
-export const ANTICIPATION_DEPTH = 0.03;
+/** Profondeur visée sous le haut de la nage, en mètres : sous la surface, bien visible. */
+export const ANTICIPATION_DEPTH = 0.05;
+/** Épaisseur du groupe sous cette profondeur, en mètres : les places s'étagent. */
+export const ANTICIPATION_LAYER = 0.1;
 /** Conjugué du nombre d'or : rangs et angles bien répartis d'un identifiant au suivant. */
 const GOLDEN = 0.618_033_988_749_895;
-/** Second facteur d'étalement (rayon de la place), indépendant du rang. */
+/** Facteurs d'étalement du rayon et de la hauteur de la place, indépendants du rang. */
 const SPREAD_FACTOR = 0.754_877_666_246_693;
+const LAYER_FACTOR = 0.569_840_290_998_053;
 
 /** Attente d'un repas dans le bac : facteur, et point de chute des rations (x, z). */
 export interface MealAnticipation {
@@ -146,9 +149,9 @@ export function anticipatesMeal(species: SpeciesId): boolean {
  * Place visée par `fish` sous le distributeur, écrite dans `out`, ou `null` : espèce qui
  * n'attend pas, facteur encore sous le rang du poisson (le groupe se forme peu à peu, chacun
  * à son tour, tous à l'heure), ou poisson déjà à sa place (`ANTICIPATION_HOVER_RADIUS`).
- * La place, dans un disque de `ANTICIPATION_SPREAD` autour du point de chute, juste sous le
- * haut de la nage, reste dans les bornes `hard` de `bounds`, à `ANTICIPATION_WALL_CLEARANCE`
- * des vitres.
+ * La place, dans un disque de `ANTICIPATION_SPREAD` autour du point de chute, étagée sous le
+ * haut de la nage (`ANTICIPATION_DEPTH`, `ANTICIPATION_LAYER`), reste dans les bornes `hard`
+ * de `bounds`, à `ANTICIPATION_WALL_CLEARANCE` des vitres.
  */
 export function anticipationTargetInto(
   fish: Fish,
@@ -168,7 +171,8 @@ export function anticipationTargetInto(
   const { hard } = bounds;
   out.x = clampInside(meal.x + Math.cos(angle) * radius, hard.minX, hard.maxX);
   out.z = clampInside(meal.z + Math.sin(angle) * radius, hard.minZ, hard.maxZ);
-  out.y = clamp(hard.maxY - ANTICIPATION_DEPTH, hard.minY, hard.maxY);
+  const depth = ANTICIPATION_DEPTH + ANTICIPATION_LAYER * fraction(fish.id * LAYER_FACTOR);
+  out.y = clamp(hard.maxY - depth, hard.minY, hard.maxY);
   const dx = out.x - fish.x;
   const dz = out.z - fish.z;
   return dx * dx + dz * dz < ANTICIPATION_HOVER_RADIUS * ANTICIPATION_HOVER_RADIUS ? null : out;
