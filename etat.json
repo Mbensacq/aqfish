@@ -12296,6 +12296,12 @@
           "debut": "2026-11-30T04:55:20.339Z",
           "fin": "2026-11-30T04:55:56.492Z",
           "note": "Issue #906 : anticipation du repas au distributeur (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T04:56:34.329Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
