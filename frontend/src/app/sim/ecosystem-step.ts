@@ -116,7 +116,7 @@ function stepEcosystemInPlace(world: MutableWorld, dt: number, liters: number): 
     animal.hunger = growHunger(animal.hunger, SPECIES[animal.species], dt);
   }
   stepLivingWaterInPlace(world, dt, liters);
-  stepAlgaeStageInPlace(world, dt);
+  stepAlgaeStageInPlace(world, dt, liters);
   stepPlantsStageInPlace(world, dt, liters);
   stepHealthStageInPlace(world, dt);
   growFryInPlace(animals, dt);

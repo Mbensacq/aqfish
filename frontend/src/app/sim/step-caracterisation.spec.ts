@@ -131,7 +131,7 @@ const EXPECTED: Record<string, readonly string[]> = {
     '19691760b3ad847a',
     '01c632dfa507f909',
   ],
-  algues: ['36c213731f5404d1', 'bb2fee06ba43f376', 'ec00289f75458369', 'f27ec9d21c6cff4c'],
+  algues: ['3cb9663080f9aa62', 'e9b7698a8b6aa342', 'b0ee20e7b3bf7b09', 'd2170698a0e33e1a'],
 };
 
 /** Monde de départ modifié par `setup`. */

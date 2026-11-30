@@ -23,7 +23,7 @@ describe('decorEditorHint', () => {
     expect(decorEditorHint('limestone', null, false)).toContain('tire le pH vers 7,8');
     expect(decorEditorHint('wood', null, false)).toContain('approximation de jeu');
     expect(decorEditorHint('tall', null, false)).toBe(
-      'Cliquez sur le sable pour poser : grande plante.',
+      'Cliquez sur le sable pour poser : grande plante. Lumière : moyen · mangée par : koï, poisson rouge.',
     );
     expect(decorEditorHint('tuft', null, false)).toContain('touffe');
     expect(decorEditorHint('select', null, false)).toContain('sélectionner');
@@ -34,9 +34,16 @@ describe('decorEditorHint', () => {
 
   it('dit qu’une épiphyte se pose sur un bois ou une roche (#940)', () => {
     expect(decorEditorHint('anubias', null, false)).toBe(
-      'Cliquez sur un bois ou une roche pour poser : anubias (Anubias barteri var. nana), épiphyte qui pourrit enterrée dans le sable.',
+      'Cliquez sur un bois ou une roche pour poser : anubias (Anubias barteri var. nana), épiphyte qui pourrit enterrée dans le sable. Lumière : faible, tolère l’ombre · mangée par : aucun animal du jeu.',
     );
     expect(decorEditorHint('fougere', null, false)).toContain('Microsorum pteropus');
+  });
+
+  it('donne la ligne de cartel d’une plante : lumière et animaux qui la mangent (#948)', () => {
+    expect(decorEditorHint('floating', null, false)).toContain(
+      'Lumière : fort, pousse mal sous un éclairage court · mangée par : aucun animal du jeu.',
+    );
+    expect(decorEditorHint('rock', null, false)).not.toContain('Lumière');
   });
 
   it('dit pourquoi une pose a été refusée, avant tout le reste', () => {
