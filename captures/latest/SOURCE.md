@@ -1,6 +1,6 @@
-Cycle 341, QA
-Branche : cycle/c341-dette-plantes-algues
-PR : #951
-Commit : e14db8a1
-Série : captures de base ; comparaison octet à octet avec c340 : 195/196 identiques, side-suivi.png diffère (non reproductible connu, #945).
+Cycle 342, QA
+Branche : cycle/c342-ci-stable-side-suivi
+PR : #954
+Commit : 15834678
+Série : 196 captures ; comparaison octet à octet avec c341 : 193 identiques. side-suivi.png change (attendu : #945, mouvements réduits ; régénérée deux fois, identique : reproductible). paludarium-three-quarter-oeufs et three-quarter-salvinia : 11 pixels du bandeau HUD (zone 921,13-925,79), bruit sans lien avec la PR.
 Date : 2026-11-30
