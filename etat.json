@@ -12461,6 +12461,24 @@
         }
       },
       "metriques": {}
+    },
+    "344": {
+      "numero": 344,
+      "date": "2026-11-30",
+      "debut": "2026-11-30T15:17:22.052Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T15:17:22.052Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
