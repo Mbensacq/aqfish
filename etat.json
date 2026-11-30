@@ -12418,10 +12418,10 @@
           "note": "Verdict OK, 0 bug, captures c342 publiées (193/196 identiques, side-suivi attendu, 2 bruits HUD 11 px)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-30T12:54:34.857Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T13:23:04.757Z",
+          "note": "PR #954 fusionnée → v1.37.7 (release CI OK, CI main verte du premier coup) ; #952 #945 #953 fermées ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
