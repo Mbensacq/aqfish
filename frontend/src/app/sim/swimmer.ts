@@ -111,6 +111,11 @@ export interface Fish {
    */
   readonly dropsy?: number;
   /**
+   * Carence alimentaire, dans [0, 1] (`sim/food-deficiency.ts`, issue #943) : monte avec la
+   * nourriture inadaptée au régime ; absente : aucune.
+   */
+  readonly deficiency?: number;
+  /**
    * Âge de l'alevin, en secondes simulées, dans [0, `FRY_GROWTH_TIME`) (`sim/fry.ts`, issue
    * #459) ; absent : adulte. Lecture seule pour le rendu (`fryScale`).
    */

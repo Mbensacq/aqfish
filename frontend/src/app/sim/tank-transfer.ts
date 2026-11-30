@@ -118,6 +118,8 @@ export function transferFish(
     hunger: fish.hunger,
     health: fish.health,
     ...diseasesOf(fish),
+    // Carence alimentaire (#943) : elle suit l'animal, comme sa santé.
+    ...(fish.deficiency === undefined ? {} : { deficiency: fish.deficiency }),
     bornAt,
   });
   arrival.nextFishId = id + 1;

@@ -572,6 +572,24 @@ l'alcalinité ; **un bac récifal ne peut jamais recevoir de cuivre**.
   compressées comme le temps) ;
 - seuils de maladie et d'alerte inchangés (§ 12, moteur d'eau, et `sim/water-quality.ts`).
 
+**Types de nourriture dans le jeu** (issues #892 et #943, ADR 0192 et 0196,
+`sim/food-kind-catalog.ts`) : toutes **approximations de jeu** ; l'ordre suit la pratique
+aquariophile courante (non vérifiée dans une source primaire, à sourcer).
+- Familles : flottante ou coulante (paillettes, granulés flottants, pastilles végétales,
+  granulés coulants), végétale (flocons de spiruline, légumes blanchis), congelée ou vivante
+  (artémias, daphnies, vers de vase).
+- Où ils restent : les granulés flottants ne coulent pas ; paillettes et spiruline flottent
+  quelques secondes puis coulent lentement (2,5 et 1,5 cm/s) ; artémias et daphnies dérivent
+  dans la colonne d'eau (0,8 cm/s) ; granulés coulants, pastilles, légumes et vers coulent
+  aussitôt (5 à 10 cm/s).
+- Pourriture : 30 à 45 s de jeu au fond (ou à la surface) avant de se décomposer ; vers de vase
+  et légumes chargent l'eau une fois et demie plus qu'un aliment sec, artémias et daphnies 1,2
+  fois.
+- Régime : la nourriture végétale convient aux herbivores, l'animale aux carnivores, les
+  aliments secs à tous ; une nourriture inadaptée calme moins la faim et donne une carence
+  (santé, nage et couleurs). Aucun dosage n'est imposé ; la fiche conseille ce qui est mangé
+  en deux minutes.
+
 **Algues dans le jeu** (issue #476, ADR 0109, `sim/algae.ts`) : toutes **approximations de
 jeu**, sauf mention.
 - Durée d'éclairage par bac, de 0 à 24 h par jour, 8 h par défaut ; au-delà de 10 h, les

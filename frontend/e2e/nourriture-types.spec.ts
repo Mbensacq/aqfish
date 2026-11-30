@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Types de nourriture selon le régime (#892) : le panneau de nourrissage, à côté de
- * « Nourrir », propose paillettes, pastilles végétales et proies congelées ; tout se fait au
- * clavier, et le type choisi est celui des dépôts suivants (bouton et touche `G`).
+ * Types de nourriture selon le régime (#892) et par famille (#943) : le panneau de
+ * nourrissage, à côté de « Nourrir », propose neuf types en trois familles (flottante ou
+ * coulante, végétale, congelée ou vivante), chacun avec son cartel ; tout se fait au clavier,
+ * et le type choisi est celui des dépôts suivants (bouton et touche `G`).
  */
 test.describe('Types de nourriture (#892)', () => {
-  test('le panneau expose les trois types au clavier et le choix vaut pour les dépôts', async ({
+  test('le panneau expose les types par famille au clavier et le choix vaut pour les dépôts', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -24,10 +25,15 @@ test.describe('Types de nourriture (#892)', () => {
 
     const panel = page.getByRole('group', { name: 'Type de nourriture' });
     const choices = panel.getByRole('button');
-    await expect(choices).toHaveCount(3);
+    await expect(choices).toHaveCount(9);
     await expect(choices.nth(0)).toHaveAccessibleName(/Paillettes, pour les omnivores/);
-    await expect(choices.nth(1)).toHaveAccessibleName(/Pastilles végétales, pour les herbivores/);
-    await expect(choices.nth(2)).toHaveAccessibleName(/Proies congelées, pour les carnivores/);
+    await expect(choices.nth(2)).toHaveAccessibleName(/Pastilles végétales, pour les herbivores/);
+    await expect(choices.nth(3)).toHaveAccessibleName(
+      /Granulés coulants, pour les poissons de fond/,
+    );
+    await expect(choices.nth(8)).toHaveAccessibleName(/Proies congelées.*, pour les carnivores/);
+    await expect(panel.getByRole('group', { name: 'Congelée ou vivante' })).toBeVisible();
+    await expect(choices.nth(3)).toContainText('Coulent aussitôt');
     await expect(choices.nth(0)).toHaveAttribute('aria-pressed', 'true');
 
     // Échap ferme et rend le focus au bouton.
@@ -41,14 +47,18 @@ test.describe('Types de nourriture (#892)', () => {
     await expect(panel).toBeVisible();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    await expect(choices.nth(1)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(choices.nth(2)).toBeFocused();
     await page.keyboard.press('Space');
     await expect(panel).toHaveCount(0);
     await expect(toggle).toHaveAccessibleName(/Type de nourriture : Pastilles végétales/);
 
     // Touche G : le dépôt est fait de pastilles.
     await page.keyboard.press('g');
-    await expect(host).toHaveAttribute('data-aqfish-food-kinds', /paillettes:0;pastilles:[1-9]/);
+    await expect(host).toHaveAttribute(
+      'data-aqfish-food-kinds',
+      /paillettes:0;granules-flottants:0;pastilles:[1-9]/,
+    );
 
     // Proies, puis le bouton « Nourrir » : les deux types coexistent.
     await toggle.click();
@@ -56,7 +66,7 @@ test.describe('Types de nourriture (#892)', () => {
     await page.getByRole('button', { name: /Nourrir.*touche G/ }).click();
     await expect(host).toHaveAttribute(
       'data-aqfish-food-kinds',
-      /paillettes:0;pastilles:[1-9]\d*;proies:[1-9]/,
+      /paillettes:0;granules-flottants:0;pastilles:[1-9]\d*;.*;proies:[1-9]/,
     );
     expect(errors).toEqual([]);
   });

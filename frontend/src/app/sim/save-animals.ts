@@ -12,9 +12,11 @@ import {
   type Egg,
   type EggSurface,
 } from './eggs';
-import { FOOD_MAX_FLOAT_SECONDS, FOOD_MIN_FLOAT_SECONDS, FOOD_SINK_SPEED, MAX_FOOD } from './food';
+import { FOOD_MAX_FLOAT_SECONDS, FOOD_MIN_FLOAT_SECONDS, MAX_FOOD } from './food';
 import type { FoodPellet } from './food';
+import { isDeficiencyValue } from './food-deficiency';
 import { DEFAULT_FOOD_KIND, isFoodKind } from './food-kind';
+import { MAX_FOOD_SINK_SPEED } from './food-kind-catalog';
 import { FRY_GROWTH_TIME, hasFry, isFryAge } from './fry';
 import { HEALTH_FLOOR, HEALTH_START } from './health-scale';
 import { DEAD_MAX_AGE, isDeadAge, type DeadAnimal } from './mortality';
@@ -265,7 +267,10 @@ function parseFish(item: unknown, context: AnimalContext): Entity | string {
     }
   }
   const extra =
-    readDiseases(item, fish, environment) ?? readGrowth(item, fish) ?? readBirth(item, fish);
+    readDiseases(item, fish, environment) ??
+    readGrowth(item, fish) ??
+    readBirth(item, fish) ??
+    readDeficiency(item, fish);
   if (extra !== null) {
     return extra;
   }
@@ -344,6 +349,25 @@ function readBirth(
   return null;
 }
 
+/**
+ * Carence alimentaire (issue #943, `sim/food-deficiency.ts`) : facultative, absente pour un
+ * animal bien nourri et dans toute sauvegarde antérieure ; présente, nombre dans [0, 1].
+ */
+function readDeficiency(
+  item: Record<string, unknown>,
+  fish: Record<string, number | string>,
+): string | null {
+  const deficiency = own(item, 'deficiency');
+  if (deficiency === undefined) {
+    return null;
+  }
+  if (!isDeficiencyValue(deficiency)) {
+    return 'deficiency hors de [0, 1]';
+  }
+  fish['deficiency'] = deficiency;
+  return null;
+}
+
 /** Bornes d'un poisson de l'espèce dans le lieu, contrôlées dans cet ordre. */
 function fishRangeRules(species: SpeciesId, place: Place): readonly Rule<Fish>[] {
   const def = SPECIES[species];
@@ -415,7 +439,7 @@ function foodRangeRules(
       valid: (p) => isNumberIn(p.restY, water.minY, p.floatY),
       message: 'restY hors de [fond, floatY]',
     },
-    { valid: (p) => isNumberIn(p.vy, -FOOD_SINK_SPEED, 0), message: 'vy hors bornes' },
+    { valid: (p) => isNumberIn(p.vy, -MAX_FOOD_SINK_SPEED, 0), message: 'vy hors bornes' },
     { valid: (p) => isNumberIn(p.age, 0, MAX_DURATION_SECONDS), message: 'age hors bornes' },
     {
       valid: (p) => isNumberIn(p.floatTime, FOOD_MIN_FLOAT_SECONDS, FOOD_MAX_FLOAT_SECONDS),

@@ -2269,3 +2269,12 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   restées dans `main` sans arriver sur le site. Toute PR qui change ce que l'on voit fixe une
   version neuve (et `package-lock.json`, champs `version` des lignes 3 et 9), sinon elle
   attend la prochaine. Un nouveau fichier e2e entre aussi dans `e2e/durees.json`. (2026-11-29)
+- **Un granulé qui ne coule jamais est hors d'atteinte des poissons** (cycle 338, #943) :
+  l'évitement de la surface tient les nageurs sous le niveau de l'eau, et la prise compte la
+  distance au granulé ramené dans les bornes `hard` (`EAT_DISTANCE`, 2 cm) : des néons
+  nourris de granulés flottants mouraient de faim, granulés à portée de vue. Les paillettes
+  s'en sortent parce qu'elles coulent après 1,5 à 3 s. Correctif : `SURFACE_REACH` (4 cm)
+  pour les seuls granulés qui ne coulent pas (`sim/feeding.ts`). Autre piège du cycle : un
+  corydoras affamé jusqu'au plancher de santé tombe malade et ne se rétablit plus en dix
+  minutes même nourri ; un test de rétablissement affaiblit sans aller au plancher (6 min de
+  jeûne, santé ~0,6). (2026-11-30)

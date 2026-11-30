@@ -1,5 +1,6 @@
-// Panneau de nourrissage (#892) : un bouton à pastille colorée à côté de « Nourrir » ; ouvert,
-// les trois types au-dessus de la barre. Mêmes boutons que la barre (charte #721, #724).
+// Panneau de nourrissage (#892, #943) : un bouton à pastille colorée à côté de « Nourrir » ;
+// ouvert, les types groupés par famille au-dessus de la barre, chacun avec son cartel. Mêmes
+// boutons que la barre (charte #721, #724).
 @use '../panel-layout' as layout;
 
 :host {
@@ -27,6 +28,40 @@
   }
 }
 
+.food-kind-picker__choice {
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+
+.food-kind-picker__choice .food-kind-picker__swatch {
+  margin-top: 3px;
+}
+
+.food-kind-picker__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.food-kind-picker__cartel {
+  color: layout.$panel-ink-muted;
+  font-size: 0.85em;
+}
+
+.food-kind-picker__family {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.food-kind-picker__family-title {
+  margin: 4px 6px 0;
+  color: layout.$brass;
+  font-size: 0.85em;
+}
+
 .food-kind-picker__choice[aria-pressed='true'] {
   border-color: layout.$brass;
   color: layout.$brass;
@@ -44,6 +79,10 @@
   border-radius: layout.$radius-window;
   background: layout.$panel-background;
   transform: translateX(-50%);
+  // Neuf types et leur cartel (#943) : largeur bornée à l'écran, défilement si trop haut.
+  width: min(320px, calc(100vw - 16px));
+  max-height: 70vh;
+  overflow-y: auto;
 }
 
 // Pastille carrée de la couleur du type (pixel art : bord net, sans arrondi).
@@ -52,6 +91,7 @@
   height: 10px;
   border: 1px solid layout.$panel-border;
   background: layout.$food-paillettes;
+  flex: none;
 
   &[data-kind='pastilles'] {
     background: layout.$food-pastilles;
@@ -59,6 +99,30 @@
 
   &[data-kind='proies'] {
     background: layout.$food-proies;
+  }
+
+  &[data-kind='granules-flottants'] {
+    background: layout.$food-granules-flottants;
+  }
+
+  &[data-kind='granules-coulants'] {
+    background: layout.$food-granules-coulants;
+  }
+
+  &[data-kind='spiruline'] {
+    background: layout.$food-spiruline;
+  }
+
+  &[data-kind='legumes'] {
+    background: layout.$food-legumes;
+  }
+
+  &[data-kind='artemias'] {
+    background: layout.$food-artemias;
+  }
+
+  &[data-kind='daphnies'] {
+    background: layout.$food-daphnies;
   }
 }
 

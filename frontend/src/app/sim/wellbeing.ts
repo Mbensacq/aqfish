@@ -3,6 +3,7 @@ import { finRotHealthStress } from './fin-rot';
 import { velvetHealthStress } from './velvet';
 import { fungusHealthStress } from './fungus';
 import { dropsyHealthStress } from './dropsy';
+import { deficiencyHealthStress } from './food-deficiency';
 import { starvesWithoutFood } from './grazing';
 import { HEALTH_FLOOR, HEALTH_START } from './health-scale';
 import type { SpeciesDefinition } from './species';
@@ -127,6 +128,8 @@ export interface WellbeingSubject {
   readonly fungus?: number;
   /** Progression de l'hydropisie (`sim/dropsy.ts`, issue #565). */
   readonly dropsy?: number;
+  /** Carence alimentaire (`sim/food-deficiency.ts`, issue #943) ; absente : aucune. */
+  readonly deficiency?: number;
 }
 
 /**
@@ -139,7 +142,8 @@ export interface WellbeingSubject {
  * (`ichHealthStress`) aux autres causes, la pourriture des nageoires (`finRot`, issue #485)
  * aussi (`finRotHealthStress`), comme le velours (`velvet`, issue #532, `velvetHealthStress`)
  * et les champignons (`fungus`, issue #548, `fungusHealthStress`), comme l'hydropisie
- * (`dropsy`, issue #565, `dropsyHealthStress`).
+ * (`dropsy`, issue #565, `dropsyHealthStress`), et la carence alimentaire (`deficiency`, issue
+ * #943, `deficiencyHealthStress`).
  */
 export function stepWellbeingInPlace<S extends WellbeingSubject>(
   animals: readonly S[],
@@ -157,7 +161,8 @@ export function stepWellbeingInPlace<S extends WellbeingSubject>(
       finRotHealthStress(animal.finRot) +
       velvetHealthStress(animal.velvet) +
       fungusHealthStress(animal.fungus) +
-      dropsyHealthStress(animal.dropsy);
+      dropsyHealthStress(animal.dropsy) +
+      deficiencyHealthStress(animal.deficiency);
     const floor = catappa && likesAcidWater(animal.species) ? CATAPPA_HEALTH_FLOOR : HEALTH_FLOOR;
     animal.health = stepHealth(animal.health, stress, dt, floor);
   }

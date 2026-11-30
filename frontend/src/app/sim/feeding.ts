@@ -1,13 +1,15 @@
 import type { Vec3 } from './flocking';
 import { PELLET_SATIATION } from './feeding-constants';
-import { pelletMass, type FoodPellet } from './food';
+import { pelletMass, sinkSpeed, type FoodPellet } from './food';
+import { eatForDeficiencyInPlace } from './food-deficiency';
 import {
   dietOf,
-  hasKind,
+  hasNutrition,
   pelletKind,
-  preferredKind,
+  pelletNutrition,
+  preferredNutrition,
   satiateWith,
-  type FoodKind,
+  type FoodNutrition,
 } from './food-kind';
 import { obstacleBound, obstacleDistance, type Obstacle } from './obstacles';
 import type { FeedingParams, SpeciesDefinition, SpeciesId } from './species';
@@ -45,6 +47,12 @@ export const EAT_DISTANCE = 0.02;
  * droite ; il le verra en contournant l'obstacle au gré de sa nage).
  */
 export const SIGHT_CLEARANCE_RATIO = 0.5;
+/**
+ * Portée verticale d'une gobée à la surface, en mètres (#943) : un poisson mange un granulé
+ * flottant à moins de `SURFACE_REACH` sous lui (sans quoi l'évitement de la surface le tient
+ * hors d'atteinte). Approximation de jeu.
+ */
+export const SURFACE_REACH = 0.04;
 /** Pas d'échantillonnage du segment de visibilité, en mètres. */
 export const SIGHT_STEP = 0.01;
 
@@ -201,10 +209,15 @@ export function nearestPellet(
   }
 }
 
-/** Carré de la distance de `fish` au granulé `p` ramené dans les bornes de nage `hard`. */
+/**
+ * Carré de la distance de `fish` au granulé `p` ramené dans les bornes de nage `hard`. Un
+ * granulé qui ne coule pas (granulés flottants, #943) se gobe à la surface : l'écart vertical
+ * ne compte qu'au-delà de `SURFACE_REACH` sous lui.
+ */
 function pelletDistanceSq(fish: Feeder, p: FoodPellet, hard: Box3): number {
   const dx = clamp(p.x, hard.minX, hard.maxX) - fish.x;
-  const dy = clamp(p.y, hard.minY, hard.maxY) - fish.y;
+  const rise = clamp(p.y, hard.minY, hard.maxY) - fish.y;
+  const dy = rise > 0 && sinkSpeed(p) === 0 ? Math.max(0, rise - SURFACE_REACH) : rise;
   const dz = clamp(p.z, hard.minZ, hard.maxZ) - fish.z;
   return dx * dx + dy * dy + dz * dz;
 }
@@ -230,11 +243,12 @@ export function foodTarget(
   }
   const clearance = SIGHT_CLEARANCE_RATIO * def.wallMargin;
   const radius = def.feeding.perceptionRadius;
-  // Régime (issue #892) : la nourriture de son régime d'abord, s'il en voit ; sinon la plus proche.
-  const preferred = preferredKind(dietOf(def.id));
+  // Régime (issues #892, #943) : la nourriture de son régime d'abord, s'il en voit ; sinon la
+  // plus proche.
+  const preferred = preferredNutrition(dietOf(def.id));
   let index = -1;
-  if (preferred !== 'paillettes' && hasKind(food, preferred)) {
-    const others = otherKindsMask(food, preferred);
+  if (preferred !== null && hasNutrition(food, preferred)) {
+    const others = otherNutritionMask(food, preferred);
     index = nearestPellet(fish, food, band, hard, radius, others, obstacles, clearance);
   }
   if (index < 0) {
@@ -253,12 +267,15 @@ export function foodTarget(
 /** Poisson modifiable par les repas. */
 export interface MutableFeeder extends Feeder {
   hunger: number;
+  /** Carence alimentaire (`sim/food-deficiency.ts`, issue #943) ; absente : aucune. */
+  deficiency?: number;
 }
 
 /**
  * Repas d'un pas, **en place** : dans l'ordre de `fishes` (identifiants), chaque poisson
  * affamé mange le granulé le plus proche à moins de `EAT_DISTANCE` (dans sa tranche d'eau),
- * qui disparaît : deux poissons ne mangent jamais le même granulé. Renvoie la **masse** des
+ * qui disparaît : deux poissons ne mangent jamais le même granulé ; un granulé inadapté à son
+ * régime lui donne une carence (`sim/food-deficiency.ts`, #943). Renvoie la **masse** des
  * granulés mangés (somme des `pelletMass`, 0 si aucun) : la nourriture mangée fait
  * l'ammoniaque des déchets (issue #798). L'ordre des granulés restants est conservé.
  */
@@ -280,7 +297,10 @@ export function eatMassInPlace<F extends MutableFeeder>(
     const index = nearestPellet(fish, food, bandOf(fish), hardOf(fish), EAT_DISTANCE, taken);
     if (index >= 0) {
       taken[index] = 1;
-      fish.hunger = satiateWith(fish.hunger, dietOf(fish.species), pelletKind(food[index]));
+      const diet = dietOf(fish.species);
+      const kind = pelletKind(food[index]);
+      fish.hunger = satiateWith(fish.hunger, diet, kind);
+      eatForDeficiencyInPlace(fish, diet, kind);
       eaten++;
     }
   }
@@ -305,15 +325,15 @@ function removeTakenInPlace(food: FoodPellet[], taken: Uint8Array): number {
 const NO_OBSTACLES: readonly Obstacle[] = Object.freeze([]);
 const SCRATCH: Vec3 = { x: 0, y: 0, z: 0 };
 
-/** Granulés d'un autre type que `kind`, marqués (tampon de module, réutilisé). */
+/** Granulés d'une autre nutrition que `nutrition`, marqués (tampon de module, réutilisé). */
 let othersScratch = new Uint8Array(0);
 
-function otherKindsMask(food: readonly FoodPellet[], kind: FoodKind): Uint8Array {
+function otherNutritionMask(food: readonly FoodPellet[], nutrition: FoodNutrition): Uint8Array {
   if (othersScratch.length < food.length) {
     othersScratch = new Uint8Array(2 * food.length);
   }
   for (let i = 0; i < food.length; i++) {
-    othersScratch[i] = pelletKind(food[i]) === kind ? 0 : 1;
+    othersScratch[i] = pelletNutrition(food[i]) === nutrition ? 0 : 1;
   }
   return othersScratch;
 }

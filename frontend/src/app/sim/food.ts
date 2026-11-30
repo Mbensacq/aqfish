@@ -8,7 +8,7 @@ import {
   type RockCell,
   type RockModel,
 } from './decor';
-import type { FoodKind } from './food-kind';
+import { FOOD_KIND_INFO, type FoodKind, type FoodKindInfo } from './food-kind-catalog';
 import { woodModel } from './wood';
 import { SAND_THICKNESS, waterVolume, type Box3 } from './tank';
 import { terrainHeightAt, type TerrainSettings } from './terrain';
@@ -58,7 +58,7 @@ export interface FoodPellet {
   readonly x: number;
   readonly y: number;
   readonly z: number;
-  /** Vitesse verticale : `-FOOD_SINK_SPEED` pendant la chute, 0 sinon. */
+  /** Vitesse verticale : `-sinkSpeed` de son type pendant la chute, 0 sinon. */
   readonly vy: number;
   readonly age: number;
   /** Altitude de flottaison (surface de l'eau moins `FOOD_RADIUS`). */
@@ -73,14 +73,44 @@ export interface FoodPellet {
 
 type MutablePellet = { -readonly [K in keyof FoodPellet]: FoodPellet[K] };
 
-/** Âge auquel le granulé se pose : flottaison puis chute de `floatY` à `restY`. */
-export function landingAge(pellet: FoodPellet): number {
-  return pellet.floatTime + Math.max(0, pellet.floatY - pellet.restY) / FOOD_SINK_SPEED;
+/** Fiche du type du granulé (`sim/food-kind-catalog.ts`) ; sans type : paillettes. */
+function infoOf(pellet: Pick<FoodPellet, 'kind'>): FoodKindInfo {
+  return FOOD_KIND_INFO[pellet.kind ?? 'paillettes'];
 }
 
-/** Âge auquel le granulé disparaît. */
+/**
+ * Durée de flottaison effective (issue #943) : celle tirée au dépôt pour un type qui flotte
+ * d'abord (paillettes), 0 pour un type qui coule aussitôt (granulés coulants, proies).
+ */
+export function floatSeconds(pellet: FoodPellet): number {
+  return infoOf(pellet).floatsFirst ? pellet.floatTime : 0;
+}
+
+/** Vitesse de chute du granulé, en m/s, selon son type ; 0 s'il reste à la surface. */
+export function sinkSpeed(pellet: Pick<FoodPellet, 'kind'>): number {
+  return infoOf(pellet).sinkSpeed;
+}
+
+/**
+ * Âge auquel le granulé se pose : flottaison puis chute de `floatY` à `restY`. `Infinity`
+ * pour un type qui ne coule pas (granulés flottants, #943) : il ne se pose jamais.
+ */
+export function landingAge(pellet: FoodPellet): number {
+  const speed = sinkSpeed(pellet);
+  if (speed <= 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return floatSeconds(pellet) + Math.max(0, pellet.floatY - pellet.restY) / speed;
+}
+
+/**
+ * Âge auquel le granulé disparaît (pourri) : `groundSeconds` de son type après s'être posé,
+ * ou après sa flottaison s'il ne coule pas.
+ */
 export function expiryAge(pellet: FoodPellet): number {
-  return landingAge(pellet) + FOOD_GROUND_SECONDS;
+  const info = infoOf(pellet);
+  const settled = info.sinkSpeed > 0 ? landingAge(pellet) : floatSeconds(pellet);
+  return settled + info.groundSeconds;
 }
 
 /** Vrai si le granulé est posé (sable ou rocher). */
@@ -249,13 +279,15 @@ export function dropFoodInPlace(
 
 /**
  * Fait vieillir les granulés de `dt` secondes, **en place** et sans allocation : flottaison,
- * chute à vitesse constante, arrêt à `restY`, puis retrait après `FOOD_GROUND_SECONDS`.
+ * chute à vitesse constante, arrêt à `restY`, puis retrait après `groundSeconds`, à la
+ * vitesse et aux durées de leur type (`sim/food-kind-catalog.ts`, #943).
  * L'altitude est une fonction fermée de l'âge (aucun cumul d'erreur sur la position).
  * L'ordre des granulés restants est conservé. Courant (issue #460) : avec `water`, un granulé
  * qui flotte ou coule dérive à la vitesse de l'eau (`currentX`, `currentZ`, m/s), dans `water`.
  *
- * Renvoie la masse des granulés retirés pendant le pas (somme des `pelletMass`, 0 si aucun) :
- * nourriture non mangée qui se décompose dans l'eau (issue #638, `sim/food-decay.ts`).
+ * Renvoie la masse des granulés retirés pendant le pas (somme des `pelletMass`, chacune
+ * multipliée par la charge `rotLoad` de son type, #943 ; 0 si aucun) : nourriture non mangée
+ * qui se décompose dans l'eau (issue #638, `sim/food-decay.ts`).
  */
 export function stepFoodInPlace(
   food: FoodPellet[],
@@ -271,13 +303,15 @@ export function stepFoodInPlace(
     const pellet = item as MutablePellet;
     pellet.age += dt;
     if (pellet.age >= expiryAge(pellet)) {
-      decayed += pelletMass(pellet);
+      decayed += pelletMass(pellet) * infoOf(pellet).rotLoad;
       continue;
     }
-    const fall = FOOD_SINK_SPEED * Math.max(0, pellet.age - pellet.floatTime);
-    const sinking = pellet.age > pellet.floatTime && pellet.floatY - fall > pellet.restY;
+    const speed = sinkSpeed(pellet);
+    const floating = floatSeconds(pellet);
+    const fall = speed * Math.max(0, pellet.age - floating);
+    const sinking = speed > 0 && pellet.age > floating && pellet.floatY - fall > pellet.restY;
     pellet.y = Math.max(pellet.restY, pellet.floatY - fall);
-    pellet.vy = sinking ? -FOOD_SINK_SPEED : 0;
+    pellet.vy = sinking ? -speed : 0;
     if (water !== null && pellet.y > pellet.restY) {
       // Courant (issue #460) : le granulé qui flotte ou coule suit l'eau ; posé, il reste.
       pellet.x = clamp(pellet.x + currentX * dt, water.minX, water.maxX);

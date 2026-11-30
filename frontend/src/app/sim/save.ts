@@ -329,7 +329,7 @@ function savedDeadPart(world: World): Pick<SavedWorld, 'dead'> {
   };
 }
 
-/** Poisson enregistré (schéma 1) : champs numériques, santé, maladies et âge d'alevin. */
+/** Poisson enregistré (schéma 1) : champs numériques, santé, maladies, âge d'alevin, carence. */
 function savedFish(fish: Fish): SavedFish {
   const saved: Record<string, number | string> = { id: fish.id, species: fish.species };
   for (const key of FISH_NUMBER_KEYS) {
@@ -350,6 +350,10 @@ function savedFish(fish: Fish): SavedFish {
   if (fish.bornAt !== undefined) {
     // Naissance (#857) : absente, l'âge est tiré de la graine à la relecture comme au départ.
     saved['bornAt'] = fish.bornAt;
+  }
+  if (fish.deficiency !== undefined) {
+    // Carence alimentaire (#943) : écrite seulement pour un animal qui en a eu une.
+    saved['deficiency'] = fish.deficiency;
   }
   return saved as unknown as SavedFish;
 }

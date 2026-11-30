@@ -182,7 +182,8 @@ describe('AquariumProbe (#693)', () => {
     expect(write).toHaveBeenCalledTimes(3);
     expect(element.getAttribute(TICK_ATTRIBUTE)).toBe(String(world.tick));
     expect(element.getAttribute('data-aqfish-food-kinds')).toBe(
-      `paillettes:${world.food.length};pastilles:0;proies:0`,
+      `paillettes:${world.food.length};granules-flottants:0;pastilles:0;granules-coulants:0` +
+        ';spiruline:0;legumes:0;artemias:0;daphnies:0;proies:0',
     );
   });
 

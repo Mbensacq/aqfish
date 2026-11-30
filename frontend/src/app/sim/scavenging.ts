@@ -1,4 +1,5 @@
 import { isHungry } from './feeding';
+import { eatForDeficiencyInPlace } from './food-deficiency';
 import { dietOf, pelletKind, satiateWith } from './food-kind';
 import { landingAge, pelletMass, type FoodPellet } from './food';
 import type { SheetField } from './sheet-field';
@@ -39,6 +40,8 @@ export function isScavenger(species: SpeciesId): boolean {
 export interface ScavengingAnimal {
   readonly species: SpeciesId;
   hunger: number;
+  /** Carence alimentaire (`sim/food-deficiency.ts`, issue #943) ; absente : aucune. */
+  deficiency?: number;
 }
 
 /**
@@ -63,7 +66,10 @@ export function scavengeFoodInPlace(
       return mass;
     }
     mass += pelletMass(food[index]);
-    animal.hunger = satiateWith(animal.hunger, dietOf(animal.species), pelletKind(food[index]));
+    const diet = dietOf(animal.species);
+    const kind = pelletKind(food[index]);
+    animal.hunger = satiateWith(animal.hunger, diet, kind);
+    eatForDeficiencyInPlace(animal, diet, kind);
     food.splice(index, 1);
   }
   return mass;
