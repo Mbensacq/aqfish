@@ -1,1 +1,6 @@
-Branche cycle/c340-plantes-lumiere-broutage, PR #949, commit 7637a1ac, graine par défaut, 201 captures (196 tests captures verts, 7,6 min).
+Cycle 341, QA
+Branche : cycle/c341-dette-plantes-algues
+PR : #951
+Commit : e14db8a1
+Série : captures de base ; comparaison octet à octet avec c340 : 195/196 identiques, side-suivi.png diffère (non reproductible connu, #945).
+Date : 2026-11-30
