@@ -12266,6 +12266,12 @@
           "debut": "2026-11-30T01:56:06.288Z",
           "fin": "2026-11-30T02:54:39.164Z",
           "note": "PR #944 : familles de nourriture, compétition et carences (#943), CI verte ; empreintes et 5 angles inchangés ; capture three-quarter-nourriture-coulants"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T02:55:17.685Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
