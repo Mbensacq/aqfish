@@ -716,6 +716,44 @@ d'avant pour tous : le type par défaut ne change aucun comportement. Un affamé
 nourriture de son régime s'il en voit une à portée, sinon la plus proche. Ce qui n'est pas
 mangé pourrit comme avant.
 
+## Plantes : catalogue et fixation (#940, ADR 0195)
+
+Catalogue du lot 1a de #912 (`sim/plant-species-data.ts`), consulté le 2026-11-30. Seize
+espèces robustes et courantes ; forme voxel provisoire (`tall`, `tuft`, `floating`) en
+attendant le lot 4 (#915). « approx. » : **approximation de jeu** (aucune source consultée
+pendant le cycle ; à sourcer espèce par espèce, Tropica et Flowgrow en priorité). Les
+mangeurs sont des données seules (broutage : partie B de #912) et tous en approximation sauf
+l'anubias. Espèces envahissantes de la liste de l'Union (dont _Pistia stratiotes_, _Salvinia
+molesta_) écartées.
+
+Désaccord affiché : lumière de l'anubias « faible » (Tropica [P1]) contre « faible à fort »
+(Flowgrow [P2]) ; le jeu retient « faible », la plante tolérant les deux.
+
+| Espèce                   | Nom scientifique                       | Type      | Lumière | Fixation | Mangée par         | Source type                                 | Source lumière                       | Source fixation | Source mangeurs                          |
+| ------------------------ | -------------------------------------- | --------- | ------- | -------- | ------------------ | ------------------------------------------- | ------------------------------------ | --------------- | ---------------------------------------- |
+| Anubias nain             | _Anubias barteri_ var. _nana_          | lente     | faible  | épiphyte | —                  | [P1], [P2]                                  | [P1] (Flowgrow [P2] : faible à fort) | [P1], [P2]      | [P1] : « pas mangée par les herbivores » |
+| Fougère de Java          | _Microsorum pteropus_                  | lente     | faible  | épiphyte | —                  | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Mousse de Java           | _Taxiphyllum barbieri_                 | lente     | faible  | épiphyte | —                  | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Cryptocoryne de Wendt    | _Cryptocoryne wendtii_                 | lente     | faible  | sol      | —                  | [P3] (croissance « moyenne », rangée lente) | approx. ([P3] : champ vide)          | approx.         | approx.                                  |
+| Plante-épée de l’Amazone | _Echinodorus grisebachii_ « Bleherae » | lente     | moyen   | sol      | —                  | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Sagittaire naine         | _Sagittaria subulata_                  | lente     | moyen   | sol      | —                  | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Vallisnérie spiralée     | _Vallisneria spiralis_                 | rapide    | moyen   | sol      | —                  | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Hygrophile polysperme    | _Hygrophila polysperma_                | rapide    | moyen   | sol      | —                  | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Élodée dense             | _Egeria densa_                         | rapide    | moyen   | sol      | koï, poisson rouge | [P4] (125 mg N/m²/j)                        | approx.                              | approx.         | approx.                                  |
+| Élodée du Canada         | _Elodea canadensis_                    | rapide    | moyen   | sol      | koï, poisson rouge | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Cornifle immergé         | _Ceratophyllum demersum_               | rapide    | moyen   | sol      | poisson rouge      | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Ludwigia rampante        | _Ludwigia repens_                      | rapide    | fort    | sol      | —                  | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Cabomba                  | _Cabomba caroliniana_                  | rapide    | fort    | sol      | poisson rouge      | approx.                                     | approx.                              | approx.         | approx.                                  |
+| Salvinia                 | _Salvinia natans_                      | flottante | fort    | surface  | —                  | [P4] (_Salvinia_ 406)                       | approx.                              | approx.         | approx.                                  |
+| Petite lentille d’eau    | _Lemna minor_                          | flottante | moyen   | surface  | koï, poisson rouge | [P4] (292)                                  | approx.                              | approx.         | approx.                                  |
+| Phyllanthus flottant     | _Phyllanthus fluitans_                 | flottante | fort    | surface  | —                  | approx.                                     | approx.                              | approx.         | approx.                                  |
+
+Règle de fixation (ADR 0195) : une épiphyte est refusée sur le sable, acceptée sur un bois ou
+une roche (rhizome « à fixer sur une pierre ou une racine, pourrit s'il est enterré » [P1],
+[P2]) ; une plante de sol est acceptée dans le sable ; une flottante reste à la surface. Les
+plantes des décors antérieurs à #940 prennent l'espèce par défaut de leur forme : élodée dense
+(`tall`), cryptocoryne de Wendt (`tuft`), salvinia (`floating`).
+
 ## Non vérifié et désaccords
 
 1. Néon : 21–25 °C (Seriously Fish 2026) / 26,5–29 °C (ancien texte) / 21–29 °C (importateur) /
@@ -862,3 +900,10 @@ remplacer par une source primaire.
 68. Reptiles Magazine, « Chinese Fire-bellied Newt » — https://reptilesmagazine.com/Frog-Amphibian-Species/Chinese-Fire-bellied-Newt/ _(secondaire, rédaction ; consultée le 2026-11-25, #813 : 20 gallons pour quatre tritons au plus)_
 69. Reptiles Magazine, « Oriental Fire-bellied Toad » — https://reptilesmagazine.com/Frog-Amphibian-Species/Oriental-Fire-bellied-Toad/ _(secondaire, rédaction ; consultée le 2026-11-25, #813 : 10 gallons pour un couple au plus, partie sèche et partie en eau)_
 70. amphibiancare.com, « Fire-Bellied Toad » (2008) — https://www.amphibiancare.com/frogs/caresheets/firebelliedtoad.html _(secondaire, sans auteur ; consultée le 2026-11-25, #813 : 15 gallons, 61 × 30 × 30 cm, pour cinq adultes ; berge sur la moitié aux deux tiers du sol)_
+
+### Plantes (#940)
+
+- P1. Tropica, « Anubias barteri nana » — https://tropica.com/en/plants/plantdetails/Anubiasbarterinana(101YLS)/4546 _(moyenne : producteur horticole de référence ; consultée le 2026-11-30 : lumière faible, croissance lente, à fixer sur pierre ou racine, rhizome à ne pas enterrer, pas mangée par les poissons herbivores)_
+- P2. Flowgrow, « Anubias barteri var. nana » — https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-nana _(moyenne : base aquariophile ; consultée le 2026-11-30 : épiphyte, croissance lente, lumière faible à forte)_
+- P3. Tropica, « Cryptocoryne wendtii 'Tropica' » — https://tropica.com/en/plants/plantdetails/Cryptocorynewendtii'Tropica'(109EXL)/4565 _(moyenne ; consultée le 2026-11-30 : croissance moyenne, champ « lumière » vide)_
+- P4. The Krib, « Nitrate consumption » (Reddy et De Busk 1985) — https://thekrib.com/Plants/Fertilizer/nitrate-chart.html _(secondaire, déjà citée par `docs/ECOSYSTEME.md`)_

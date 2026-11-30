@@ -15,12 +15,15 @@ import {
   isDecorEditable,
   isDecorPoseAllowed,
   isDecorTool,
+  isEpiphyteTool,
+  type DecorChoiceId,
   moveDecorItem,
   removeDecorItem,
   rotateDecorItem,
   scaleDecorItem,
   setDecorInPlace,
 } from '../../sim/decor-edit';
+import { plantAnchorRefusal } from '../../sim/plant-anchor';
 import { decorFallScene, releaseUnsupportedDecor, type DecorFall } from '../../sim/decor-release';
 import type { EnvironmentId, Place } from '../../sim/environment';
 import type { RoomItemKind } from '../../sim/room';
@@ -114,10 +117,11 @@ export class DecorEditingController {
   readonly count = signal(0);
   /**
    * Vrai si la dernière pose demandée (glissement, rotation, échelle, #168) a été refusée
-   * parce qu'elle pénétrait un autre élément ; effacé à la sélection suivante ou à la pose
-   * acceptée suivante.
+   * parce qu'elle pénétrait un autre élément, ou texte du refus d'une épiphyte lâchée sur le
+   * sable (`plantAnchorRefusal`, #940) ; effacé à la sélection suivante ou à la pose acceptée
+   * suivante.
    */
-  readonly refused = signal(false);
+  readonly refused = signal<boolean | string>(false);
   /** État du moteur de chute (#170), chargé à la première ouverture de l'éditeur. */
   readonly physics = signal<DecorPhysicsState>('absent');
   /**
@@ -274,8 +278,9 @@ export class DecorEditingController {
   /**
    * Clic en mode édition (#167) : un élément touché est sélectionné ; un point du sable reçoit
    * l'élément de l'outil courant (qui est alors sélectionné), ou, avec l'outil `select`,
-   * désélectionne ; un clic hors du bac désélectionne. Décor masqué (masqué pendant
-   * l'édition) : rien n'est posé (#176). Sans effet hors du mode édition.
+   * désélectionne ; un clic hors du bac désélectionne. Avec une épiphyte (#940), un clic sur
+   * un rocher ou un bois l'y pose. Décor masqué (masqué pendant l'édition) : rien n'est posé
+   * (#176). Sans effet hors du mode édition.
    */
   editAt(pick: DecorPick): void {
     const world = this.ports.world();
@@ -285,17 +290,29 @@ export class DecorEditingController {
     if (pick === null) {
       return this.select(null);
     }
-    if (pick.kind === 'item') {
-      return this.select(pick.index);
-    }
     const tool = this.tool();
+    if (pick.kind === 'item') {
+      // Une épiphyte se pose sur le rocher ou le bois visé (#940).
+      const target = world.decor[pick.index];
+      return isEpiphyteTool(tool) && target !== undefined && target.kind !== 'plant'
+        ? this.addAt(world, tool, target.x, target.z)
+        : this.select(pick.index);
+    }
     if (pick.kind === 'room-item' || pick.kind === 'floor') {
       return this.editRoomAt(pick, tool);
     }
     if (tool === 'select' || isRoomTool(tool) || !this.ports.decorVisible()) {
       return this.select(null);
     }
-    const decor = addDecorItem(world.decor, tool, pick.x, pick.z, world.seed, world);
+    this.addAt(world, tool, pick.x, pick.z);
+  }
+
+  /**
+   * Pose un élément `choice` du catalogue en (x, z) par une chute (#167, #170), qui est alors
+   * sélectionné ; une épiphyte qui finit sur le sable n'est pas posée (#940).
+   */
+  private addAt(world: MutableWorld, choice: DecorChoiceId, x: number, z: number): void {
+    const decor = addDecorItem(world.decor, choice, x, z, world.seed, world);
     if (!decor) {
       return this.select(null);
     }
@@ -303,7 +320,14 @@ export class DecorEditingController {
     const drop = this.dropItem(decor, index, world);
     // Un élément ajouté peut chevaucher (#167) ; sa chute ne doit pas l'aggraver.
     const allowed = isDecorPoseAllowed(decor, drop.decor, index);
-    this.apply(allowed ? drop.decor : decor, index);
+    const posed = allowed ? drop.decor : decor;
+    const refusal = plantAnchorRefusal(posed, index);
+    if (refusal !== null) {
+      this.select(null);
+      this.refused.set(refusal);
+      return;
+    }
+    this.apply(posed, index);
     this.playDrop(index, allowed ? drop.path : []);
   }
 
@@ -377,8 +401,8 @@ export class DecorEditingController {
 
   /**
    * Fin du glissement (#168) : la pose est enregistrée si elle ne pénètre aucun autre élément
-   * (`isDecorPoseAllowed`) ; sinon, ou si le geste est abandonné, l'élément revient à sa
-   * dernière pose valide.
+   * (`isDecorPoseAllowed`) et, pour une épiphyte, ne finit pas sur le sable (#940) ; sinon, ou
+   * si le geste est abandonné, l'élément revient à sa dernière pose valide.
    */
   endDrag(index: number, commit: boolean): void {
     const world = this.ports.world();
@@ -391,15 +415,15 @@ export class DecorEditingController {
     const drop = commit
       ? this.dropItem(drag.preview, index, world)
       : { decor: drag.preview, path: [] };
-    const allowed = isDecorPoseAllowed(world.decor, drop.decor, index);
-    if (commit && this.editing() && allowed) {
+    const refusal = commit ? dropRefusal(world.decor, drop.decor, index) : false;
+    if (commit && this.editing() && refusal === false) {
       this.apply(drop.decor, index);
       this.playDrop(index, drop.path);
       return;
     }
     const last = world.decor[index];
     this.ports.view()?.previewDecorMove(index, last.x, last.z);
-    this.refused.set(commit && !allowed);
+    this.refused.set(refusal);
     this.ports.scheduleFrame();
   }
 
@@ -594,4 +618,20 @@ export class DecorEditingController {
     this.ports.saveNow();
     this.ports.scheduleFrame();
   }
+}
+
+/**
+ * Refus de la pose `next[index]` après un lâcher : `false` si elle est acceptée, `true` si elle
+ * pénètre un autre élément (`isDecorPoseAllowed`), texte du refus d'une épiphyte qui finit sur
+ * le sable (`plantAnchorRefusal`, #940).
+ */
+function dropRefusal(
+  previous: readonly DecorItem[],
+  next: readonly DecorItem[],
+  index: number,
+): boolean | string {
+  if (!isDecorPoseAllowed(previous, next, index)) {
+    return true;
+  }
+  return plantAnchorRefusal(next, index) ?? false;
 }

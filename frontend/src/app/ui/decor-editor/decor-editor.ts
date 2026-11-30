@@ -17,6 +17,7 @@ import {
   type DecorChoiceId,
   type DecorTool,
 } from '../../sim/decor-edit';
+import { plantSpecies } from '../../sim/plant-species';
 import { MAX_ROOM_ITEMS, ROOM_ITEM_KINDS, type RoomItemKind } from '../../sim/room';
 import { ROOM_CATALOG } from '../../sim/room-furniture';
 import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
@@ -155,9 +156,17 @@ export function decorEditorHint(
   return decorPoseHint(tool as DecorChoiceId);
 }
 
-/** Consigne de pose d'un élément du catalogue, suivie de son effet sur l'eau s'il en a un. */
+/**
+ * Consigne de pose d'un élément du catalogue, suivie de son effet sur l'eau s'il en a un ; une
+ * épiphyte (issue #940) se pose en visant un bois ou une roche.
+ */
 function decorPoseHint(choice: DecorChoiceId): string {
-  const pose = `Cliquez sur le sable pour poser : ${DECOR_CATALOG[choice].name.toLowerCase()}.`;
+  const { name, species } = DECOR_CATALOG[choice];
+  if (species !== undefined && plantSpecies(species).anchor === 'epiphyte') {
+    const { scientificName } = plantSpecies(species);
+    return `Cliquez sur un bois ou une roche pour poser : ${name.toLowerCase()} (${scientificName}), épiphyte qui pourrit enterrée dans le sable.`;
+  }
+  const pose = `Cliquez sur le sable pour poser : ${name.toLowerCase()}.`;
   const note = DECOR_WATER_NOTES[choice];
   return note === undefined ? pose : `${pose} ${note}`;
 }
@@ -309,8 +318,11 @@ export class DecorEditor {
   readonly selection = input<number | null>(null);
   /** Nombre d'éléments du décor (fourni par l'hôte). */
   readonly count = input(0);
-  /** Vrai si la dernière pose a été refusée (chevauchement, fourni par l'hôte). */
-  readonly refused = input(false);
+  /**
+   * Dernière pose refusée (fourni par l'hôte) : `true` pour un chevauchement, texte du refus
+   * pour la fixation d'une épiphyte (issue #940).
+   */
+  readonly refused = input<boolean | string>(false);
   /** Vrai si le dernier élément lâché a été posé sans chute (moteur absent, fourni par l'hôte). */
   readonly grounded = input(false);
   /**
@@ -358,18 +370,23 @@ export class DecorEditor {
   protected readonly max = MAX_DECOR_ITEMS;
   protected readonly roomMax = MAX_ROOM_ITEMS;
   protected readonly poseCommands = DECOR_POSE_COMMANDS;
-  protected readonly hint = computed(() =>
-    decorEditorHint(
+  protected readonly hint = computed(() => {
+    const refused = this.refused();
+    // Refus de fixation d'une épiphyte (#940) : son cartel, affiché tel quel.
+    if (typeof refused === 'string') {
+      return refused;
+    }
+    return decorEditorHint(
       this.tool(),
       this.selection(),
       isRoomTool(this.tool())
         ? this.roomCount() >= MAX_ROOM_ITEMS
         : this.count() >= MAX_DECOR_ITEMS,
-      this.refused(),
+      refused,
       this.grounded(),
       this.roomSelected(),
-    ),
-  );
+    );
+  });
 
   constructor() {
     const doc = inject(DOCUMENT);
