@@ -12452,6 +12452,12 @@
           "debut": "2026-11-30T14:10:09.054Z",
           "fin": "2026-11-30T14:46:20.606Z",
           "note": "Verdict OK, 0 bug, captures c343 publiées (199/202 identiques, side-suivi + téléphone attendus, 1 bruit HUD 11 px)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T14:47:06.974Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
