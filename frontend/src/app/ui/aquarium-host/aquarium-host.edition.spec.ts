@@ -127,6 +127,17 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
     expect(host().decorSelection()).toBe(host().world!.decor.length - 1);
   });
 
+  it('pose d’un élément : curiosité posée à son temps ; au chargement, aucune (#908)', async () => {
+    await create();
+    expect(host().world!.novelty).toBeUndefined();
+    host().setDecorEditing(true);
+    host().editAt({ kind: 'sand', x: 0, z: 0.1 });
+    const world = host().world!;
+    expect(world.decor.at(-1)).toMatchObject({ kind: 'rock', x: 0, z: 0.1 });
+    expect(world.novelty?.at).toBe(world.time);
+    expect(world.novelty?.spheres.length).toBeGreaterThan(0);
+  });
+
   it('moteur en chargement : posé sur le sable, sans message de moteur absent', async () => {
     await create();
     host().setDecorEditing(true);

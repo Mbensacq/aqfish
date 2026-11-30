@@ -34,6 +34,7 @@ import { hasShareFragment, readShare } from '../../sim/share-link';
 import { isSimSpeed, type SimSpeed } from '../../sim/sim-speed';
 import { isWaterKit } from '../../sim/water-test';
 import { advanceToWithFeedings, frontGlassCenter, tapWorldGlassInPlace } from '../../sim/world';
+import { noticeDecorInPlace } from '../../sim/world-novelty';
 import type { SaveSettings } from '../../sim/save';
 import type { MutableWorld, World } from '../../sim/world-types';
 import type { AquariumProbe } from './aquarium-probe';
@@ -292,8 +293,8 @@ export class StartupSequence {
 
   /**
    * Monde neuf décrit par l'URL (`createStartupWorld`), amené en capture au temps demandé
-   * avec les dépôts de nourriture de `nourrir=` (#67), chacun à son temps simulé, puis le
-   * tapotement de `tapotement=1` (#905).
+   * avec les dépôts de nourriture de `nourrir=` (#67), chacun à son temps simulé, et la pose
+   * de `nouveaute=1` (#908), puis le tapotement de `tapotement=1` (#905).
    */
   private createWorld(params: CaptureParams): MutableWorld {
     const { ports } = this;
@@ -303,7 +304,7 @@ export class StartupSequence {
     const created = createStartupWorld(params, ports.signals.room());
     ports.signals.room.set(created.room);
     const world = params.capture
-      ? advanceToWithFeedings(created.world, params.time, params.feedings, ports.dayClock())
+      ? advanceCaptureWorld(created.world, params, ports.dayClock())
       : created.world;
     // Tapotement de `tapotement=1` (#905), en capture : au temps de capture, onde visible.
     if (params.capture && params.glassTap) {
@@ -485,4 +486,27 @@ export class StartupSequence {
     doc.addEventListener('visibilitychange', onVisibility);
     ports.onCleanup(() => doc.removeEventListener('visibilitychange', onVisibility));
   }
+}
+
+/** Délai entre la pose de `nouveaute=1` et le temps de capture, en secondes simulées (#908). */
+const NOVELTY_CAPTURE_DELAY = 5;
+
+/**
+ * Monde de capture amené au temps `params.time` avec ses dépôts de nourriture (#67). Avec
+ * `nouveaute=1` (#908), le dernier élément du décor est posé `NOVELTY_CAPTURE_DELAY` secondes
+ * avant (au plus tôt à t = 0) : les curieux sont en train de l'inspecter à la capture.
+ */
+function advanceCaptureWorld(world: World, params: CaptureParams, clock: DayClock): MutableWorld {
+  const { time, feedings } = params;
+  if (!params.novelty || world.decor.length === 0) {
+    return advanceToWithFeedings(world, time, feedings, clock) as MutableWorld;
+  }
+  const posedAt = Math.max(0, time - NOVELTY_CAPTURE_DELAY);
+  const before = feedings.filter((feeding) => feeding.time <= posedAt);
+  const after = feedings.filter((feeding) => feeding.time > posedAt);
+  const posed = structuredClone(
+    advanceToWithFeedings(world, posedAt, before, clock),
+  ) as MutableWorld;
+  noticeDecorInPlace(posed, posed.decor.length - 1);
+  return advanceToWithFeedings(posed, time, after, clock) as MutableWorld;
 }

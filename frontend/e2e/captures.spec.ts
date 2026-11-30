@@ -289,6 +289,13 @@ test.describe('Captures', () => {
     { name: 'three-quarter-affames', query: 'affames=1' },
     // Tapotement sur la vitre (#905) : onde claire au centre de la vitre avant.
     { name: 'front-tapotement', query: 'tapotement=1&camera=front' },
+    // Décor nouvellement posé (#908) : 5 s après la pose du dernier élément, les koïs du bassin
+    // viennent l'inspecter ; dans le bac tropical, les néons s'en tiennent écartés.
+    { name: 'three-quarter-nouveaute', query: 'nouveaute=1' },
+    {
+      name: 'bassin-three-quarter-nouveaute',
+      query: 'environnement=bassin&camera=three-quarter&nouveaute=1',
+    },
     // Points blancs (#366) : voxels clairs sur le corps et les nageoires des poissons malades.
     { name: 'front-points-blancs', query: 'points-blancs=1&camera=front' },
     { name: 'three-quarter-points-blancs', query: 'points-blancs=1' },

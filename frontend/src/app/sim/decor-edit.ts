@@ -226,7 +226,8 @@ export function removeDecorItem(decor: readonly DecorItem[], index: number): Dec
 /**
  * Remplace le décor de `world` (modifié en place) par `decor` : ses obstacles sont recalculés
  * comme à la création (`createWorld` : décor, puis éléments tirés de la graine). Les
- * poissons, la nourriture et le temps ne changent pas ; un poisson recouvert par un élément
+ * poissons, la nourriture et le temps ne changent pas, la curiosité d'une pose récente
+ * (`world.novelty`, issue #908) est effacée ; un poisson recouvert par un élément
  * ajouté en est sorti au pas suivant (filet de sécurité de `stepFish`).
  * @throws RangeError si un élément est invalide, ou si le monde a des obstacles explicites
  * (hors décor et éléments tirés de la graine), qui seraient perdus.
@@ -238,6 +239,8 @@ export function setDecorInPlace(world: MutableWorld, decor: readonly DecorItem[]
   const rebuilt = createWorld(world.seed, [], [], decor, world);
   world.decor = rebuilt.decor;
   world.obstacles = rebuilt.obstacles;
+  // Curiosité d'une pose (issue #908) : l'éditeur la pose après coup ; un autre décor l'efface.
+  delete world.novelty;
 }
 
 /** Copie de `world` dont le décor est `decor` (`setDecorInPlace`) ; `world` n'est pas modifié. */

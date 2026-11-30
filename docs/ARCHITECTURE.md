@@ -65,12 +65,14 @@ simulation testable et les captures reproductibles.
      (`sim/feeding-anticipation.ts`, #906), alevins, courant, voisins de la crevette ;
   4. nage de chaque animal dans l'ordre du tableau (`swimOneInPlace`, point visé par
      `swimmerTarget`) : marcheur, amphibie ou nageur, puis fuite d'un tapotement sur la vitre
-     et courant (`afterSwimInPlace`, `sim/swim-aftermath.ts`, #905) ;
+     (#905) ou, sinon, curiosité pour un décor nouvellement posé (`sim/novelty.ts`, #908,
+     ADR 0198), et courant (`afterSwimInPlace`, `sim/swim-aftermath.ts`) ;
   5. distances minimales et repas (`settleSwimmersInPlace`), granulés (`stepFoodStage`) ;
   6. mode décor : faim rendue, fin du pas ; sinon vie du bac (`stepLifeInPlace`) :
      alevins, eau, algues (pousse, puis broutage, #833), plantes, maladies (points blancs, velours, champignons,
      traitement, pourriture des nageoires, hydropisie), santé puis stress des tapotements sur la
-     vitre (`sim/world-step-life.ts`, `sim/world-glass-tap.ts`, #905),
+     vitre (`sim/world-step-life.ts`, `sim/world-glass-tap.ts`, #905), retrait de la curiosité
+     finie (`sim/world-novelty.ts`, #908),
      puis population (`stepPopulationInPlace` : corps, décès, mise bas, œufs).
      L'état de la nage vit dans un tampon de module (`PASS`) : aucune allocation par pas, pas
      non réentrant. Caractérisation des branches hors bacs par défaut :

@@ -52,6 +52,7 @@ describe('parseCaptureParams', () => {
       shape: null,
       starved: false,
       glassTap: false,
+      novelty: false,
       ich: false,
       waterTest: null,
       finRot: false,
@@ -343,6 +344,14 @@ describe('parseCaptureParams', () => {
     }
     expect(parseCaptureParams('?capture=1').starved).toBe(false);
     expect(DEFAULT_CAPTURE_PARAMS.starved).toBe(false);
+  });
+
+  it('lit la pose récente : nouveaute=1 seulement, sinon aucune (#908)', () => {
+    expect(parseCaptureParams('?capture=1&nouveaute=1').novelty).toBe(true);
+    for (const value of ['0', 'oui', '']) {
+      expect(parseCaptureParams(`?capture=1&nouveaute=${value}`).novelty).toBe(false);
+    }
+    expect(DEFAULT_CAPTURE_PARAMS.novelty).toBe(false);
   });
 
   it('lit le tapotement : tapotement=1 seulement, sinon aucun (#905)', () => {

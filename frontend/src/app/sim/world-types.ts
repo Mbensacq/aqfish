@@ -9,6 +9,7 @@ import type { EnvironmentId } from './environment';
 import type { FirstTankPathState } from './first-tank-path';
 import type { FoodPellet } from './food';
 import type { GlassTapState } from './glass-tap';
+import type { NoveltyState } from './novelty';
 import type { FoodKind } from './food-kind';
 import type { SavedJournal } from './journal';
 import type { MaintenanceState } from './maintenance';
@@ -175,6 +176,11 @@ export interface World {
    * transitoire, jamais sauvegardé, absent tant qu'aucun tapotement n'agit.
    */
   readonly glassTap?: GlassTapState;
+  /**
+   * Élément du décor nouvellement posé dans l'éditeur (issue #908, `sim/novelty.ts`) :
+   * éphémère, effacé à tout remplacement du décor, jamais sauvegardé, absent sans pose récente.
+   */
+  readonly novelty?: NoveltyState;
 }
 
 /** Copie de `T` sans `readonly` (premier niveau seulement). */

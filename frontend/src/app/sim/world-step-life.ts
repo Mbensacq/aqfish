@@ -43,6 +43,7 @@ import { freshPh } from './water-ph';
 import { waterQuality } from './water-quality';
 import { stepWellbeingInPlace } from './wellbeing';
 import { stepGlassTapInPlace } from './world-glass-tap';
+import { forgetNoveltyInPlace } from './world-novelty';
 import type { Entity, Mutable, MutableWorld } from './world-types';
 
 /**
@@ -241,6 +242,8 @@ export function stepHealthStageInPlace(world: MutableWorld, dt: number): void {
   );
   // Tapotements répétés sur la vitre (issue #905) : sans tapotement, aucun effet.
   stepGlassTapInPlace(world, dt);
+  // Curiosité d'une pose (issue #908) : retirée quand elle n'agit plus.
+  forgetNoveltyInPlace(world);
 }
 
 function speciesById(species: SpeciesId): SpeciesDefinition {
