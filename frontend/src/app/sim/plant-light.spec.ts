@@ -96,6 +96,17 @@ describe('stepPlantGrowthInPlace selon le besoin de lumière (#948)', () => {
     return growth?.[String(item.seed)] ?? 0;
   }
 
+  it('un facteur seul vaut ce facteur à lumière pleine ; les conditions ne sont que lues (#950)', () => {
+    const conditions = Object.freeze({ factor: 0.4, light: 1 });
+    for (const item of [egeria, ludwigia]) {
+      const alone = stepPlantGrowthInPlace(undefined, [item], DAY, SURFACE, 0.4);
+      const given = stepPlantGrowthInPlace(undefined, [item], DAY, SURFACE, conditions);
+      expect(given).toEqual(alone);
+      expect(alone?.[String(item.seed)]).toBeGreaterThan(0);
+    }
+    expect(stepPlantGrowthInPlace(undefined, [egeria], DAY, SURFACE, 0)).toBeUndefined();
+  });
+
   it('à lumière pleine, même pousse qu’avant (#948 ne change rien au bac par défaut)', () => {
     const before = stepPlantGrowthInPlace(undefined, [tall(41)], DAY, SURFACE, 1);
     const after = stepPlantGrowthInPlace(undefined, [egeria], DAY, SURFACE, {
