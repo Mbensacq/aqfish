@@ -703,7 +703,7 @@ test.describe('Captures', () => {
     const badge = page.locator('[data-follow-badge]');
     await expect(badge.locator('[data-follow-mood]')).toHaveAttribute('data-mood', 'paisible');
     await poserSourisAuRepos(page);
-    await badge.screenshot({
+    await page.screenshot({
       path: join(OUTPUT_DIR, 'telephone-suivi-humeur.png'),
       animations: 'disabled',
     });

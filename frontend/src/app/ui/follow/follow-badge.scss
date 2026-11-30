@@ -18,6 +18,12 @@
     right: layout.$edge;
     left: layout.$edge;
   }
+
+  // Téléphone : « Pharmacie » occupe la droite juste sous le cadre haut (pharmacy.scss, 32 px
+  // de haut) ; l'indicateur passe dessous pour que l'humeur (#909) ne soit pas masquée.
+  @media (max-width: 480px) {
+    @include dashboard.below-top-slot(48px);
+  }
 }
 
 .follow-badge {
