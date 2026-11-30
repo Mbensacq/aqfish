@@ -12476,6 +12476,12 @@
           "debut": "2026-11-30T15:17:22.052Z",
           "fin": "2026-11-30T15:17:54.198Z",
           "note": "Issue #908 : curiosité pour un décor nouvellement posé (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T15:18:35.279Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
