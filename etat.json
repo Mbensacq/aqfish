@@ -12308,6 +12308,12 @@
           "debut": "2026-11-30T05:57:25.705Z",
           "fin": "2026-11-30T06:37:12.792Z",
           "note": "Verdict OK, 0 bug, e2e local interrompu (CI verte), captures c339 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T06:37:55.585Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
