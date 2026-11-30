@@ -12448,10 +12448,10 @@
           "note": "PR #955 : humeur de l'animal suivi (#909), CI verte ; dernier événement lu dans le monde (journal hors monde, aquarium-host à sa limite) ; indicateur sous « Pharmacie » sur téléphone ; pied de page d'attribution ajouté par l'environnement au corps de la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-30T14:10:09.054Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T14:46:20.606Z",
+          "note": "Verdict OK, 0 bug, captures c343 publiées (199/202 identiques, side-suivi + téléphone attendus, 1 bruit HUD 11 px)"
         }
       },
       "metriques": {}
