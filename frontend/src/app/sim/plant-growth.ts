@@ -4,6 +4,8 @@ import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { decorElevation, plantBaseY, type DecorItem } from './decor';
 import type { EnvironmentId } from './environment';
 import { plantModel, type PlantForm } from './plant';
+import { lightScaleOf } from './plant-light';
+import { plantSpeciesOf } from './plant-species';
 import { assertTimeStep } from './time-step';
 
 /**
@@ -141,11 +143,23 @@ export function shownGrowth(
 }
 
 /**
+ * Conditions de pousse d'un pas : `factor` (dans [0, 1]) ralentit toutes les plantes (sel,
+ * éclairage court, manque d'azote, comme avant #948) et contient déjà la lumière `light` (dans
+ * [0, 1], `plantLightFactor`), que chaque espèce module selon son besoin (`sim/plant-light.ts`).
+ */
+export interface PlantGrowthConditions {
+  readonly factor: number;
+  readonly light: number;
+}
+
+/**
  * Fait pousser de `dt` secondes les plantes `tall` de `decor`, **en modifiant** `growth`
  * (créé au premier voxel de pousse) ; la surface de l'eau est à l'altitude `surface`.
  * Renvoie la pousse (même objet, ou `undefined` si rien ne pousse : aucun champ écrit).
- * `factor` (dans [0, 1], 1 par défaut) ralentit la pousse : sel dans l'eau (effet secondaire,
- * `sim/side-effects.ts`) ; à 0, rien ne pousse.
+ * `conditions` : un facteur seul (dans [0, 1], 1 par défaut, lumière pleine : sel dans l'eau,
+ * `sim/side-effects.ts` ; à 0, rien ne pousse), ou facteur et lumière (`PlantGrowthConditions`,
+ * issue #948) : une espèce à faible besoin pousse mieux à l'ombre, une espèce à fort besoin
+ * moins, et dépérit sous la moitié de la lumière (sa pousse recule, jamais sous zéro).
  * @throws RangeError si `dt` n'est pas un pas de temps valide.
  */
 export function stepPlantGrowthInPlace(
@@ -153,26 +167,68 @@ export function stepPlantGrowthInPlace(
   decor: readonly DecorItem[],
   dt: number,
   surface: number,
-  factor = 1,
+  conditions: number | PlantGrowthConditions = 1,
 ): MutablePlantGrowth | undefined {
   assertTimeStep(dt);
-  if (!(factor > 0)) {
-    return growth;
-  }
+  const { factor, light } =
+    typeof conditions === 'number' ? { factor: conditions, light: 1 } : conditions;
   let out = growth;
   for (const item of decor) {
     if (!isGrowingPlant(item)) {
       continue;
     }
-    const { cap, rate, key } = plantLimits(item, surface);
-    const now = out?.[key] ?? 0;
-    if (now >= cap) {
-      continue;
+    const scale = lightScaleOf(
+      plantSpeciesOf({ form: 'tall', species: item.species }).light,
+      light,
+    );
+    if (scale < 0) {
+      declineInPlace(out, item, surface, scale * dt);
+    } else if (factor > 0 && scale > 0) {
+      out = growInPlace(out, item, surface, scale === 1 ? factor : factor * scale, dt);
     }
-    out ??= {};
-    out[key] = Math.min(cap, now + (factor === 1 ? rate * dt : rate * factor * dt));
   }
   return out;
+}
+
+/**
+ * Pousse `item` de `factor` × son rythme pendant `dt`, bornée à son plafond ; crée `growth` au
+ * besoin. Même calcul qu'avant #948 (`rate · dt` à facteur 1, `rate · factor · dt` sinon).
+ */
+function growInPlace(
+  growth: MutablePlantGrowth | undefined,
+  item: DecorItem,
+  surface: number,
+  factor: number,
+  dt: number,
+): MutablePlantGrowth | undefined {
+  const { cap, rate, key } = plantLimits(item, surface);
+  const now = growth?.[key] ?? 0;
+  if (now >= cap) {
+    return growth;
+  }
+  const out = growth ?? {};
+  out[key] = Math.min(cap, now + (factor === 1 ? rate * dt : rate * factor * dt));
+  return out;
+}
+
+/** Recul de la pousse de `item` de `amount` (négatif) × son rythme ; retirée à zéro. */
+function declineInPlace(
+  growth: MutablePlantGrowth | undefined,
+  item: DecorItem,
+  surface: number,
+  amount: number,
+): void {
+  const { rate, key } = plantLimits(item, surface);
+  const now = growth?.[key];
+  if (growth === undefined || now === undefined) {
+    return;
+  }
+  const next = now + rate * amount;
+  if (next > 0) {
+    growth[key] = next;
+  } else {
+    delete growth[key];
+  }
 }
 
 /**

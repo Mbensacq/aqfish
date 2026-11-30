@@ -1,4 +1,5 @@
 import { algaeGrowth, cachedAlgaePatches, hasAlgae, lightingOf, stepAlgaeInPlace } from './algae';
+import { algaeCompetitionFactor, strongPlantCapacity } from './algae-competition';
 import { catappaActive } from './catappa';
 import { stepDecorWaterInPlace } from './decor-water';
 import { ichStress, stepIchInPlace } from './disease';
@@ -9,6 +10,7 @@ import { addDecayedFoodInPlace, addEatenFoodInPlace } from './food-decay';
 import { grazeAlgaeInPlace } from './grazing';
 import { stepFungusInPlace } from './fungus';
 import { deadLoad } from './mortality';
+import { grazePlantsInPlace } from './plant-grazing';
 import {
   hasPlantGrowth,
   plantLightFactor,
@@ -121,16 +123,25 @@ function addBodyDecayInPlace(
 
 /**
  * Algues (issue #476) : sans hasard, sur les nitrates de fin de pas ; sans pousse (éclairage
- * normal, eau propre), rien n'est calculé ni écrit. Puis les brouteurs les mangent (#833,
+ * normal, eau propre), rien n'est calculé ni écrit. Les plantes rapides et flottantes dans
+ * `liters` litres (défaut : ceux du bac) freinent leur pousse (#948, `sim/algae-competition.ts`). Puis les brouteurs les mangent (#833,
  * `sim/grazing.ts`) ; sans algues, rien n'est calculé.
  */
-export function stepAlgaeStageInPlace(world: MutableWorld, dt: number): void {
+export function stepAlgaeStageInPlace(
+  world: MutableWorld,
+  dt: number,
+  liters = waterLiters(environmentWater(world)),
+): void {
   if (!hasAlgae(world.environment)) {
     return;
   }
   const water = world.water as MutableWaterState;
   if (algaeGrowth(lightingOf(water), water.nitrate) > 0) {
-    stepAlgaeInPlace(water, dt, cachedAlgaePatches(world.seed, environmentWater(world)));
+    const box = environmentWater(world);
+    const competition = algaeCompetitionFactor(
+      strongPlantCapacity(world.decor, water.plantGrowth, box.maxY, liters),
+    );
+    stepAlgaeInPlace(water, dt, cachedAlgaePatches(world.seed, box), competition);
   }
   if (water.algae !== undefined) {
     grazeAlgaeInPlace(water, world.entities as Mutable<Entity>[], dt);
@@ -142,7 +153,8 @@ export function stepAlgaeStageInPlace(world: MutableWorld, dt: number): void {
  * du bac), l'ammonium d'abord, selon leur masse et la lumière (`sim/plant-uptake.ts`), sur
  * l'eau de fin de pas, avant les algues du pas suivant ; puis les plantes à tige poussent sans
  * hasard, jusqu'à la surface, ralenties par le sel (effet secondaire, #549), un éclairage
- * court (lampe, #584) et le manque d'azote (#821).
+ * court (lampe, #584) et le manque d'azote (#821), chaque espèce selon son besoin de lumière
+ * (#948, `sim/plant-light.ts`) ; enfin les animaux qui les mangent les grignotent (#948).
  */
 export function stepPlantsStageInPlace(
   world: MutableWorld,
@@ -167,11 +179,13 @@ export function stepPlantsStageInPlace(
     world.decor,
     dt,
     surface,
-    plantGrowthFactor(water) * light * nitrogenGrowthFactor(water),
+    { factor: plantGrowthFactor(water) * light * nitrogenGrowthFactor(water), light },
   );
   if (growth !== undefined && water.plantGrowth === undefined) {
     water.plantGrowth = growth;
   }
+  // Plantes mangées (#948) : après la pousse du pas ; une pousse rongée à zéro est retirée.
+  grazePlantsInPlace(growth, world.decor, world.entities, dt, surface);
 }
 
 /**

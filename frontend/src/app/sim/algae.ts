@@ -209,16 +209,20 @@ export interface AlgaeWater {
 /**
  * Avance les algues d'un pas `dt`, **en modifiant** `water` : chaque plaque gagne
  * `pousse × vigueur × dt / (ALGAE_FULL_DAYS jours)`, plafonnée à 1. Sans pousse, rien n'est
- * écrit (une eau sans algues reste sans champ `algae`). Renvoie `water`.
+ * écrit (une eau sans algues reste sans champ `algae`). `competition` (dans ]0, 1], 1 par
+ * défaut) freine la pousse : concurrence des plantes (#948, `sim/algae-competition.ts`).
+ * Renvoie `water`.
  * @throws RangeError si `dt` n’est pas un pas valide.
  */
 export function stepAlgaeInPlace<T extends AlgaeWater>(
   water: T,
   dt: number,
   patches: readonly AlgaePatch[],
+  competition = 1,
 ): T {
   assertTimeStep(dt);
-  const growth = algaeGrowth(lightingOf(water), water.nitrate);
+  const base = algaeGrowth(lightingOf(water), water.nitrate);
+  const growth = competition === 1 ? base : base * competition;
   if (growth <= 0) {
     return water;
   }

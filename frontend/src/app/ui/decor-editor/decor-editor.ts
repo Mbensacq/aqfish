@@ -17,7 +17,8 @@ import {
   type DecorChoiceId,
   type DecorTool,
 } from '../../sim/decor-edit';
-import { plantSpecies } from '../../sim/plant-species';
+import { plantCartelLine } from '../../sim/plant-cartel';
+import { plantSpecies, plantSpeciesOf } from '../../sim/plant-species';
 import { MAX_ROOM_ITEMS, ROOM_ITEM_KINDS, type RoomItemKind } from '../../sim/room';
 import { ROOM_CATALOG } from '../../sim/room-furniture';
 import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
@@ -157,16 +158,18 @@ export function decorEditorHint(
 }
 
 /**
- * Consigne de pose d'un élément du catalogue, suivie de son effet sur l'eau s'il en a un ; une
+ * Consigne de pose d'un élément du catalogue, suivie, pour une plante, de sa ligne de cartel
+ * (lumière et animaux qui la mangent, #948), puis de son effet sur l'eau s'il en a un ; une
  * épiphyte (issue #940) se pose en visant un bois ou une roche.
  */
 function decorPoseHint(choice: DecorChoiceId): string {
-  const { name, species } = DECOR_CATALOG[choice];
+  const { name, species, form } = DECOR_CATALOG[choice];
+  const cartel = form === undefined ? '' : ` ${plantCartelLine(plantSpeciesOf({ form, species }))}`;
   if (species !== undefined && plantSpecies(species).anchor === 'epiphyte') {
     const { scientificName } = plantSpecies(species);
-    return `Cliquez sur un bois ou une roche pour poser : ${name.toLowerCase()} (${scientificName}), épiphyte qui pourrit enterrée dans le sable.`;
+    return `Cliquez sur un bois ou une roche pour poser : ${name.toLowerCase()} (${scientificName}), épiphyte qui pourrit enterrée dans le sable.${cartel}`;
   }
-  const pose = `Cliquez sur le sable pour poser : ${name.toLowerCase()}.`;
+  const pose = `Cliquez sur le sable pour poser : ${name.toLowerCase()}.${cartel}`;
   const note = DECOR_WATER_NOTES[choice];
   return note === undefined ? pose : `${pose} ${note}`;
 }
