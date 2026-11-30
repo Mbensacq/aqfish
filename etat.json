@@ -12440,6 +12440,12 @@
           "debut": "2026-11-30T13:23:44.667Z",
           "fin": "2026-11-30T13:24:15.229Z",
           "note": "Issue #909 : Humeur de l'animal suivi (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T13:25:00.397Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
