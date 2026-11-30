@@ -170,8 +170,9 @@ export function stepPlantGrowthInPlace(
   conditions: number | PlantGrowthConditions = 1,
 ): MutablePlantGrowth | undefined {
   assertTimeStep(dt);
-  const { factor, light } =
-    typeof conditions === 'number' ? { factor: conditions, light: 1 } : conditions;
+  // Sans objet intermédiaire (#950) : aucune allocation par pas.
+  const factor = typeof conditions === 'number' ? conditions : conditions.factor;
+  const light = typeof conditions === 'number' ? 1 : conditions.light;
   let out = growth;
   for (const item of decor) {
     if (!isGrowingPlant(item)) {

@@ -16,6 +16,7 @@ import {
   plantLightFactor,
   stepPlantGrowthInPlace,
   type MutablePlantGrowth,
+  type PlantGrowthConditions,
 } from './plant-growth';
 import {
   absorbNitrogenInPlace,
@@ -124,22 +125,20 @@ function addBodyDecayInPlace(
 /**
  * Algues (issue #476) : sans hasard, sur les nitrates de fin de pas ; sans pousse (éclairage
  * normal, eau propre), rien n'est calculé ni écrit. Les plantes rapides et flottantes dans
- * `liters` litres (défaut : ceux du bac) freinent leur pousse (#948, `sim/algae-competition.ts`). Puis les brouteurs les mangent (#833,
- * `sim/grazing.ts`) ; sans algues, rien n'est calculé.
+ * `liters` litres (défaut : ceux du bac) freinent leur pousse (#948,
+ * `sim/algae-competition.ts`). Puis les brouteurs les mangent (#833, `sim/grazing.ts`) ; sans
+ * algues, rien n'est calculé.
  */
-export function stepAlgaeStageInPlace(
-  world: MutableWorld,
-  dt: number,
-  liters = waterLiters(environmentWater(world)),
-): void {
+export function stepAlgaeStageInPlace(world: MutableWorld, dt: number, liters?: number): void {
   if (!hasAlgae(world.environment)) {
     return;
   }
   const water = world.water as MutableWaterState;
   if (algaeGrowth(lightingOf(water), water.nitrate) > 0) {
+    // Boîte d'eau calculée une seule fois par pas (#950), aussi pour les litres par défaut.
     const box = environmentWater(world);
     const competition = algaeCompetitionFactor(
-      strongPlantCapacity(world.decor, water.plantGrowth, box.maxY, liters),
+      strongPlantCapacity(world.decor, water.plantGrowth, box.maxY, liters ?? waterLiters(box)),
     );
     stepAlgaeInPlace(water, dt, cachedAlgaePatches(world.seed, box), competition);
   }
@@ -156,21 +155,18 @@ export function stepAlgaeStageInPlace(
  * court (lampe, #584) et le manque d'azote (#821), chaque espèce selon son besoin de lumière
  * (#948, `sim/plant-light.ts`) ; enfin les animaux qui les mangent les grignotent (#948).
  */
-export function stepPlantsStageInPlace(
-  world: MutableWorld,
-  dt: number,
-  liters = waterLiters(environmentWater(world)),
-): void {
+export function stepPlantsStageInPlace(world: MutableWorld, dt: number, liters?: number): void {
   if (!hasPlantGrowth(world.environment)) {
     return;
   }
   const water = world.water as MutableWaterState;
-  const surface = environmentWater(world).maxY;
+  const box = environmentWater(world);
+  const surface = box.maxY;
   const light = plantLightFactor(lightingOf(water));
   const absorbed = absorbNitrogenInPlace(
     water,
     plantUptakeCapacity(world.decor, water.plantGrowth, surface, light),
-    liters,
+    liters ?? waterLiters(box),
     dt,
   );
   water.ph = phAfterUptake(water.ph, absorbed, freshPh(world.environment));
@@ -179,13 +175,23 @@ export function stepPlantsStageInPlace(
     world.decor,
     dt,
     surface,
-    { factor: plantGrowthFactor(water) * light * nitrogenGrowthFactor(water), light },
+    growthConditions(plantGrowthFactor(water) * light * nitrogenGrowthFactor(water), light),
   );
   if (growth !== undefined && water.plantGrowth === undefined) {
     water.plantGrowth = growth;
   }
   // Plantes mangées (#948) : après la pousse du pas ; une pousse rongée à zéro est retirée.
   grazePlantsInPlace(growth, world.decor, world.entities, dt, surface);
+}
+
+/** Conditions de pousse réutilisées d'un pas à l'autre (#950) : aucune allocation par pas. */
+const GROWTH_CONDITIONS = { factor: 1, light: 1 };
+
+/** `GROWTH_CONDITIONS` remplies de `factor` et `light` (objet partagé, lu aussitôt). */
+function growthConditions(factor: number, light: number): PlantGrowthConditions {
+  GROWTH_CONDITIONS.factor = factor;
+  GROWTH_CONDITIONS.light = light;
+  return GROWTH_CONDITIONS;
 }
 
 /**

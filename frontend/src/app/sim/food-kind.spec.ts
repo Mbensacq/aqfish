@@ -9,11 +9,9 @@ import {
   DIET_MISMATCH_SATIATION,
   FOOD_KINDS,
   dietOf,
-  hasKind,
   isFoodKind,
   kindSatiation,
   pelletKind,
-  preferredKind,
   satiateWith,
   tagLastPelletsInPlace,
   type FoodKind,
@@ -59,10 +57,7 @@ describe('régimes des espèces (#892)', () => {
     }
   });
 
-  it('le régime donne le type de nourriture propre ; sans espèce, omnivore', () => {
-    expect(preferredKind('herbivore')).toBe('pastilles');
-    expect(preferredKind('carnivore')).toBe('proies');
-    expect(preferredKind('omnivore')).toBe('paillettes');
+  it('le régime de l’espèce ; sans espèce, omnivore', () => {
     expect(dietOf(undefined)).toBe('omnivore');
     expect(dietOf('neritine')).toBe('herbivore');
     expect(dietOf('axolotl')).toBe('carnivore');
@@ -164,9 +159,6 @@ describe('dépôt typé (#892)', () => {
     tagLastPelletsInPlace(food, 0, 'proies');
     tagLastPelletsInPlace(food, 10, 'paillettes');
     expect(food.map(pelletKind)).toEqual(['paillettes', 'pastilles', 'pastilles']);
-    expect(hasKind(food, 'pastilles')).toBe(true);
-    expect(hasKind(food, 'proies')).toBe(false);
-    expect(hasKind([], 'paillettes')).toBe(false);
   });
 
   it('feedInPlace dépose le type demandé ; par défaut, des granulés sans type', () => {
@@ -178,7 +170,7 @@ describe('dépôt typé (#892)', () => {
     expect(plain.food.every((p) => !('kind' in p))).toBe(true);
     // Hors du bac : rien n'est déposé ni typé.
     expect(feedInPlace(world, 50, 0, 'proies')).toBe(0);
-    expect(hasKind(world.food, 'proies')).toBe(false);
+    expect(world.food.some((p) => pelletKind(p) === 'proies')).toBe(false);
   });
 });
 

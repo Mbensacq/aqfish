@@ -20,9 +20,9 @@ import {
   type NitrogenWater,
 } from './plant-uptake';
 import { parseWorld, serializeWorld } from './save';
-import type { MutableWaterState } from './water';
+import { waterLiters, type MutableWaterState } from './water';
 import { cloneWorld, createDefaultWorld, createWorld } from './world';
-import { stepPlantsStageInPlace } from './world-step-life';
+import { stepAlgaeStageInPlace, stepPlantsStageInPlace } from './world-step-life';
 import type { MutableWorld } from './world-types';
 
 /** Plantes actives (#821, ADR 0175) : absorption, masse, pousse liée à l'azote. */
@@ -209,6 +209,22 @@ describe('plantes dans le pas du bac (#821)', () => {
 
     expect(world.water.ammonia).toBe(1);
     expect(world.water.nitrate).toBe(20);
+  });
+
+  it('litres par défaut : ceux du bac, comme s’ils étaient donnés (#950)', () => {
+    const decor = [TALL, plant('tall', 102)];
+    const byDefault = tankWith(decor, 14);
+    const given = tankWith(decor, 14);
+    const liters = waterLiters(environmentWater(given));
+    for (let i = 0; i < 60; i++) {
+      stepAlgaeStageInPlace(byDefault, 60);
+      stepPlantsStageInPlace(byDefault, 60);
+      stepAlgaeStageInPlace(given, 60, liters);
+      stepPlantsStageInPlace(given, 60, liters);
+    }
+    expect(byDefault.water.plantGrowth).toBeDefined();
+    expect(byDefault.water.algae).toBeDefined();
+    expect(JSON.stringify(byDefault.water)).toBe(JSON.stringify(given.water));
   });
 
   it('bac planté éclairé : l’ammoniaque et les nitrates baissent ; sans plante, rien ne bouge', () => {
