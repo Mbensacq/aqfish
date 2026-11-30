@@ -12472,10 +12472,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-30T15:17:22.052Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T15:17:54.198Z",
+          "note": "Issue #908 : curiosité pour un décor nouvellement posé (S)"
         }
       },
       "metriques": {}
