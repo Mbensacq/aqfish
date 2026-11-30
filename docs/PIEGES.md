@@ -6,6 +6,24 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Tests unitaires lourds sans délai explicite : les trouver tous d'un coup** (cycle 342,
+  #952) : `feeding-anticipation` (0,4 à 0,6 s en local) et `crevette-nettoyeuse` ont dépassé le
+  délai de 5 s de Vitest sur la CI (5,6 s), puis sur `main` après fusion : un runner chargé
+  ralentit d'un facteur ~10. Plutôt que de les corriger un par un, lancer
+  `npx vitest run --globals --testTimeout=250 --reporter=json --outputFile=/tmp/t.json src/app/sim`
+  (~5 min) : seuls les tests **sans** délai explicite et plus longs que 250 ms échouent ; leur
+  donner `}, 30_000);` sans toucher aux assertions, et partager entre tests une simulation
+  coûteuse recalculée à l'identique (`runFor` de `feeding-anticipation.spec.ts`). Au seuil de
+  200 à 300 ms la liste varie d'un passage à l'autre (bruit de la machine) : prendre l'union
+  de deux passages. 32 tests de `sim/` corrigés ainsi au c342. (2026-11-30)
+- **Capture hors mode capture avec suivi d'animal : lissage exponentiel jamais atteint**
+  (cycle 342, #945) : `side-suivi.png` changeait d'une exécution à l'autre (7 000 pixels, plantes
+  et rochers décalés). La caméra suiveuse rejoint l'animal par `1 − e^(−dt/τ)` au temps réel
+  (`render/follow-camera.ts`) : elle n'arrive jamais, et attendre que `data-aqfish-target` (au
+  millième) ne bouge plus laisse un reste d'écart, surtout sur la distance, qui n'est pas
+  publiée. La capture émule `reducedMotion: 'reduce'` : cible et distance posées d'un coup.
+  Toute capture d'un mouvement lissé au temps réel fait de même, ou attend un état final exact
+  publié. (2026-11-30)
 - **Part e2e de la CI bloquée jusqu'au délai du job, annulée sans rapport** (cycle 334, #887) :
   sur `main` (6c6c320), la part 5/7 est restée dans « Tests de bout en bout » jusqu'au
   `timeout-minutes: 45` du job, puis a été annulée : aucun journal utile, aucun rapport HTML,
