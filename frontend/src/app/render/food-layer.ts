@@ -55,16 +55,36 @@ export const FOOD_SHADE_COLORS: readonly string[] = [
  */
 export const FOOD_KIND_SHADE_COLORS: Readonly<Record<FoodKind, readonly string[]>> = {
   paillettes: FOOD_SHADE_COLORS,
+  // Familles de #943 : granulés flottants dorés, granulés coulants bruns (lisibles sur le
+  // sable clair), spiruline vert sombre, légumes chair pâle et peau verte, artémias roses,
+  // daphnies brun-rouge.
+  'granules-flottants': [PALETTE.koiOr, FOOD_TONES.granuleOcre, PALETTE.koiOrange],
   pastilles: [PALETTE.vegetationLumineuse, PALETTE.grenouilleVert, PALETTE.vegetationLumineuse],
+  'granules-coulants': [
+    FOOD_TONES.granuleBrun,
+    FOOD_TONES.granuleBrunRouge,
+    FOOD_TONES.granuleBrun,
+  ],
+  spiruline: [PALETTE.vegetationClaire, PALETTE.vegetation, PALETTE.vegetationClaire],
+  legumes: [PALETTE.sableClair, PALETTE.grenouilleVert, PALETTE.sableClair],
+  artemias: [PALETTE.poissonRose, PALETTE.koiOrange, PALETTE.poissonRose],
+  daphnies: [FOOD_TONES.granuleBrunRouge, PALETTE.tritonOrange, FOOD_TONES.granuleBrunRouge],
   proies: [PALETTE.koiRouge, FOOD_TONES.granuleBrunRouge, PALETTE.neonRouge],
 };
 
 /**
- * Forme imposée par type (issue #892) : une pastille est une plaquette (`flocon`), une proie
- * un petit bloc (`grain`) ; les paillettes gardent la forme tirée de l'identifiant.
+ * Forme imposée par type (issues #892, #943) : pastilles, spiruline et légumes en plaquettes
+ * (`flocon`), granulés et proies en petits blocs (`grain`), artémias et daphnies en éclats fins
+ * (`paillette`) ; les paillettes gardent la forme tirée de l'identifiant.
  */
 export const KIND_SHAPES: Readonly<Partial<Record<FoodKind, FoodShape>>> = {
+  'granules-flottants': 'grain',
   pastilles: 'flocon',
+  'granules-coulants': 'grain',
+  spiruline: 'flocon',
+  legumes: 'flocon',
+  artemias: 'paillette',
+  daphnies: 'paillette',
   proies: 'grain',
 };
 
@@ -75,6 +95,7 @@ export const KIND_SHAPES: Readonly<Partial<Record<FoodKind, FoodShape>>> = {
  */
 export const KIND_THICKNESS: Readonly<Partial<Record<FoodKind, number>>> = {
   pastilles: 2,
+  legumes: 2,
 };
 
 function colorsByKind(): Record<FoodKind, readonly Color[]> {

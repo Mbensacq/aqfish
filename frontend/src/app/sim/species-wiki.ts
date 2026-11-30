@@ -1,4 +1,5 @@
 import { environmentById, type EnvironmentId } from './environment';
+import { feedingLine } from './feeding-advice';
 import { SPECIES_LABELS } from './species-catalog';
 import { cohabitation, COHABITATION_STATUS, feedingRows, type CareRow } from './species-care';
 import { detailRows, sheetNotes, sheetRows, type DetailRow, type SheetRow } from './species-sheet';
@@ -43,6 +44,8 @@ export interface WikiSheet {
    * avec leurs unités, tirés des lignes de la fiche (même sourçage, détaillé plus bas).
    */
   readonly cartel: string;
+  /** Ligne « quoi et combien donner » du cartel (#943, `sim/feeding-advice.ts`). */
+  readonly feeding: string;
   /** Lignes de la fiche (`sheetRows`), chacune avec le texte de son statut de sourçage. */
   readonly rows: readonly SheetRow[];
   /** Fiche complète (#484) : dureté, durée de vie, seuils azotés du jeu (`detailRows`). */
@@ -139,6 +142,7 @@ export function wikiSheet(id: SpeciesId): WikiSheet {
     name,
     scientificName,
     cartel: cartelLine(rows),
+    feeding: feedingLine(id),
     rows,
     details: detailRows(id),
     notes: sheetNotes(id),

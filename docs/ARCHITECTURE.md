@@ -200,7 +200,10 @@ simulation testable et les captures reproductibles.
   `feed` / `feedInPlace` (5 par dépôt, 60 au plus, hasard tiré une fois au dépôt sur un flux
   séparé), puis vieillis à chaque pas après les poissons (flottaison, chute à vitesse
   constante en forme fermée de l'âge, repos sur le sable ou le dessus d'un rocher, retrait).
-  `advanceToWithFeedings` rejoue des dépôts datés (paramètre de capture `nourrir=`). Un
+  `advanceToWithFeedings` rejoue des dépôts datés (paramètre de capture `nourrir=`). Chute,
+  durée et charge de pourriture dépendent du type du granulé (`sim/food-kind-catalog.ts`,
+  #943, ADR 0196), lues à la volée ; la carence d'un animal nourri d'un type inadapté est dans
+  `sim/food-deficiency.ts`. Un
   granulé non mangé retiré se décompose (#638, ADR 0145, `sim/food-decay.ts`) :
   `stepFoodInPlace` renvoie la masse retirée (`pelletMass`, tirée de `foodLook`), ajoutée à
   l'ammoniaque avant le pas d'eau (`addDecayedFoodInPlace`), hors mode décor. Un granulé
