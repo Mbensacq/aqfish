@@ -1,2 +1,2 @@
-Branche cycle/c343-humeur-suivi, PR #955, commit 444221b8, graine par défaut, cycle 343.
-QA : 199/202 identiques à c342 ; différences : side-suivi (attendu, ligne Humeur), telephone-suivi-humeur (nouvelle capture), paludarium-three-quarter-oeufs (11 px de bruit HUD).
+Cycle 344 — PR #956, branche cycle/c344-curiosite-decor-pose, commit 1a2a7db, graine par défaut des captures, 199 captures + 2 nouvelles (nouveaute).
+199/204 identiques à la série précédente ; 3 écarts de 11-12 px (HUD, bruit) ; 2 séries nouveaute attendues.
