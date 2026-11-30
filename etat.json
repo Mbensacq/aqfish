@@ -12230,6 +12230,12 @@
           "debut": "2026-11-29T23:43:24.778Z",
           "fin": "2026-11-30T00:40:24.054Z",
           "note": "PR #941 : catalogue de 16 espèces de plantes et fixation des épiphytes (#940), CI verte ; empreintes et three-quarter inchangées ; e2e locaux laissés à la CI"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T00:41:01.668Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
