@@ -12512,6 +12512,12 @@
           "debut": "2026-11-30T23:41:48.595Z",
           "fin": "2026-11-30T23:42:14.723Z",
           "note": "Issue #907 : nid de bulles du gourami (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T23:42:48.437Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
