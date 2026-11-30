@@ -12482,6 +12482,12 @@
           "debut": "2026-11-30T15:18:35.279Z",
           "fin": "2026-11-30T16:23:01.205Z",
           "note": "PR #956 : curiosité pour un décor posé (#908), CI verte (e2e complet en CI, local interrompu à 266/589 sans échec) ; capture nouveaute=1 ; pied de page d'attribution ajouté par l'environnement au corps de la PR, non retirable"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T16:23:43.006Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
