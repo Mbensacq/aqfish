@@ -12433,7 +12433,7 @@
       "type": "fonctionnalite",
       "issue": 909,
       "pr": 955,
-      "version": null,
+      "version": "v1.38.0",
       "phases": {
         "planif": {
           "statut": "termine",
