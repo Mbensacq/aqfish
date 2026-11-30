@@ -12289,7 +12289,7 @@
       "type": "fonctionnalite",
       "issue": 906,
       "pr": 947,
-      "version": null,
+      "version": "v1.37.4",
       "phases": {
         "planif": {
           "statut": "termine",
