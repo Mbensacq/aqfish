@@ -1,7 +1,7 @@
-# Captures c338
-
-- Branche : cycle/c338-familles-nourriture
-- PR : #944
-- Commit : 00376c12
-- Graine : celle des captures (identique aux séries précédentes)
-- Temps : 2026-11-30 (npm run captures, 5 angles identiques à la série précédente ; nouveautés : three-quarter-nourriture-coulants ; wiki-fiche modifiées par la ligne « À donner » ; side-suivi non reproductible, voir bug)
+Cycle 339 — QA
+- Branche : cycle/c339-anticipation-repas
+- PR : #947 (issue #906)
+- Commit : 35b290733498a9192b67d64a86f2ac728ce22de8
+- Graine : par défaut du contrat de capture
+- Temps : horloge figée (heure=11.9 pour la capture d'attente)
+- Écart avec la série précédente : nouvelle three-quarter-distributeur-attente ; three-quarter-salvinia diffère à l'octet près sans écart visible (flaky connu de la série)
