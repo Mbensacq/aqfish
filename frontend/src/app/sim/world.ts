@@ -15,7 +15,8 @@ import {
 import { createFrog, stepFrog } from './frog';
 import { deadBody, stepDeadInPlace } from './mortality';
 import { stepDeathsInPlace } from './world-deaths';
-import { behaviorTarget, hasLandedFood, speciesBehavior, type BehaviorContext } from './behaviors';
+import { speciesBehavior } from './behaviors';
+import { behaviorTargetInto, computeBehaviorTargets } from './world-behavior-targets';
 import { bubbleSourceFor, fillBubbles, type BubbleBuffer } from './bubbles';
 import {
   clutchGuardInto,
@@ -878,7 +879,9 @@ function prepareSwimPass(
   pass.bondRank = 0;
   pass.guard = clutchGuardInto(fishes, world.eggs, GUARD);
   pass.guardHome = pass.guard.index < 0 ? null : nearestHome(pass.homes, pass.guard);
-  pass.behaving = computeBehaviorTargets(world, fishes, pass.place, pass.key);
+  currentPlace = pass.place;
+  currentKey = pass.key;
+  pass.behaving = computeBehaviorTargets(world, fishes, boundsOfFish);
   pass.fryPresent = fishes.some(isFry);
   pass.plants = pass.fryPresent ? fryPlants(world.decor) : NO_PLANTS;
   pass.flow = worldCurrentVelocity(world, CURRENT_SCRATCH);
@@ -973,12 +976,9 @@ function swimmerTarget(
     target = guardTarget(pass.guard, pass.guardHome, world.time, GUARD_TARGET, floorY);
   }
   pass.grazing = false;
-  if (target === null && pass.behaving && behaviorFlags[i] === 1) {
-    BEHAVIOR_TARGET.x = behaviorPoints[3 * i];
-    BEHAVIOR_TARGET.y = behaviorPoints[3 * i + 1];
-    BEHAVIOR_TARGET.z = behaviorPoints[3 * i + 2];
-    target = BEHAVIOR_TARGET;
-    pass.grazing = speciesBehavior(fish.species)?.kind === 'broutage';
+  if (target === null && pass.behaving) {
+    target = behaviorTargetInto(i, BEHAVIOR_TARGET);
+    pass.grazing = target !== null && speciesBehavior(fish.species)?.kind === 'broutage';
   }
   if (target === null && pass.fryPresent && fish.growth !== undefined) {
     target = fryTarget(fish, pass.plants, world.time, bounds, FRY_TARGET);
@@ -1303,88 +1303,7 @@ export function birthYoungInPlace(
   return fry;
 }
 
-/** Points visés des comportements (issue #427), réutilisés d'un pas à l'autre. */
-let behaviorPoints = new Float64Array(0);
-/** 1 : le poisson de même rang a un point visé de comportement à ce pas. */
-let behaviorFlags = new Uint8Array(0);
 const BEHAVIOR_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
-const BEHAVIOR_SCRATCH: Vec3 = { x: 0, y: 0, z: 0 };
-const NO_FISHES: readonly Entity[] = Object.freeze([]);
-const NO_OBSTACLES: readonly Obstacle[] = Object.freeze([]);
-/**
- * Contexte des comportements, réécrit à chaque pas (#433) plutôt que recréé ; vidé de ses
- * tableaux après usage pour ne pas retenir le dernier monde.
- */
-const BEHAVIOR_CTX: { -readonly [K in keyof BehaviorContext]: BehaviorContext[K] } = {
-  seed: 0,
-  time: 0,
-  landedFood: false,
-  fishes: NO_FISHES,
-  obstacles: NO_OBSTACLES,
-};
-
-/**
- * Remplit `behaviorPoints` et `behaviorFlags` pour les poissons nageurs dont l'espèce a un
- * comportement (`sim/behaviors.ts`), sur les positions du début du pas ; renvoie `false` sans
- * rien calculer si aucun poisson n'est concerné. Tampons de module, comme `hungerKept`.
- */
-function computeBehaviorTargets(
-  world: World,
-  fishes: readonly Entity[],
-  place: Place,
-  key: string,
-): boolean {
-  let any = false;
-  for (const fish of fishes) {
-    if (speciesBehavior(fish.species) !== null) {
-      any = true;
-      break;
-    }
-  }
-  if (!any) {
-    return false;
-  }
-  if (behaviorFlags.length < fishes.length) {
-    behaviorFlags = new Uint8Array(2 * fishes.length);
-    behaviorPoints = new Float64Array(6 * fishes.length);
-  }
-  const ctx = BEHAVIOR_CTX;
-  ctx.seed = world.seed;
-  ctx.time = world.time;
-  ctx.landedFood = hasLandedFood(world.food);
-  ctx.fishes = fishes;
-  ctx.obstacles = world.obstacles;
-  for (let i = 0; i < fishes.length; i++) {
-    const fish = fishes[i];
-    const def = SPECIES[fish.species];
-    behaviorFlags[i] = 0;
-    if (
-      speciesBehavior(fish.species) === null ||
-      def.walker !== undefined ||
-      def.amphibian !== undefined
-    ) {
-      continue;
-    }
-    const bounds = boundsAt(fish.species, place, key);
-    const point = behaviorTarget(
-      fish,
-      def.bodyLength,
-      def.wallMargin,
-      bounds,
-      ctx,
-      BEHAVIOR_SCRATCH,
-    );
-    if (point !== null) {
-      behaviorFlags[i] = 1;
-      behaviorPoints[3 * i] = point.x;
-      behaviorPoints[3 * i + 1] = point.y;
-      behaviorPoints[3 * i + 2] = point.z;
-    }
-  }
-  ctx.fishes = NO_FISHES;
-  ctx.obstacles = NO_OBSTACLES;
-  return true;
-}
 
 /**
  * Faims du début du pas en mode décor (#278), réutilisées d'un pas à l'autre.
