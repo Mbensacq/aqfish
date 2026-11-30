@@ -84,14 +84,6 @@ export function preferredNutrition(diet: Diet): FoodNutrition | null {
 }
 
 /**
- * Type de référence du régime `diet` (issue #892) : pastilles végétales pour un herbivore,
- * proies pour un carnivore, paillettes pour un omnivore.
- */
-export function preferredKind(diet: Diet): FoodKind {
-  return diet === 'herbivore' ? 'pastilles' : diet === 'carnivore' ? 'proies' : 'paillettes';
-}
-
-/**
  * Vrai si le type `kind` est inadapté au régime `diet` : nourriture animale pour un
  * herbivore, végétale pour un carnivore. Un aliment mixte ou un omnivore : jamais.
  */
@@ -134,16 +126,6 @@ export function tagLastPelletsInPlace<T extends KindTagged>(
   for (let i = Math.max(0, food.length - count); i < food.length; i++) {
     food[i] = { ...food[i], kind };
   }
-}
-
-/** Vrai si `food` contient au moins un granulé de type `kind`. */
-export function hasKind(food: readonly KindTagged[], kind: FoodKind): boolean {
-  for (const pellet of food) {
-    if (pelletKind(pellet) === kind) {
-      return true;
-    }
-  }
-  return false;
 }
 
 /** Vrai si `food` contient au moins un granulé de nutrition `nutrition`. */
