@@ -12469,7 +12469,7 @@
       "type": "fonctionnalite",
       "issue": 908,
       "pr": 956,
-      "version": null,
+      "version": "v1.38.1",
       "phases": {
         "planif": {
           "statut": "termine",
