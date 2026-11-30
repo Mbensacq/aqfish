@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 
 import { DASHBOARD_COLORS } from '../dashboard-frame/dashboard-frame';
 import { followingText } from './follow-label';
+import { MOOD_ICON_SIZE, moodView } from './follow-mood';
 import { FollowStore } from './follow-store';
 
 /**
  * Indicateur du suivi d'un animal (#893), sous le cadre haut du tableau de bord tant que la
- * caméra suit : quel animal, et « Arrêter de suivre ». Échap arrête aussi le suivi, où que
- * soit le focus. Rien n'est affiché sans suivi.
+ * caméra suit : quel animal, son humeur (#909 : icône en pixels et mot, toujours ensemble) et
+ * « Arrêter de suivre ». Échap arrête aussi le suivi, où que soit le focus. Rien n'est affiché
+ * sans suivi.
  */
 @Component({
   selector: 'app-follow-badge',
@@ -15,7 +17,25 @@ import { FollowStore } from './follow-store';
   template: `
     @if (text(); as line) {
       <p class="follow-badge" role="status" data-follow-badge [attr.data-follow-id]="id()">
-        {{ line }}
+        <span class="follow-badge__text">{{ line }}</span>
+        @if (mood(); as shown) {
+          <span
+            [class]="'follow-badge__mood follow-badge__mood--' + shown.mood"
+            data-follow-mood
+            [attr.data-mood]="shown.mood"
+          >
+            <svg
+              class="follow-badge__icon"
+              role="img"
+              [attr.aria-label]="'Humeur : ' + shown.label"
+              [attr.viewBox]="viewBox"
+              shape-rendering="crispEdges"
+            >
+              <path [attr.d]="shown.path" fill="currentColor" />
+            </svg>
+            Humeur : {{ shown.label }}
+          </span>
+        }
         <button
           type="button"
           class="follow-badge__stop"
@@ -37,6 +57,7 @@ import { FollowStore } from './follow-store';
 export class FollowBadge {
   protected readonly store = inject(FollowStore);
   protected readonly colors = DASHBOARD_COLORS;
+  protected readonly viewBox = `0 0 ${MOOD_ICON_SIZE} ${MOOD_ICON_SIZE}`;
   /** Texte affiché, `null` sans suivi. */
   protected readonly text = computed(() => {
     const request = this.store.request();
@@ -44,6 +65,12 @@ export class FollowBadge {
   });
   /** Identifiant de l'animal suivi (tests de bout en bout), absent avant son choix. */
   protected readonly id = computed(() => this.store.request()?.id ?? null);
+  /** Humeur affichée (#909), `null` avant le choix de l'animal. */
+  protected readonly mood = computed(() => {
+    const request = this.store.request();
+    const mood = this.store.mood();
+    return request === null || mood === null ? null : moodView(mood, request.species);
+  });
 
   /** Échap : arrête le suivi s'il y en a un. */
   protected onEscape(): void {

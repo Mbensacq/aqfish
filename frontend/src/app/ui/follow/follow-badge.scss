@@ -18,12 +18,20 @@
     right: layout.$edge;
     left: layout.$edge;
   }
+
+  // Téléphone : « Pharmacie » occupe la droite juste sous le cadre haut (pharmacy.scss, 32 px
+  // de haut) ; l'indicateur passe dessous pour que l'humeur (#909) ne soit pas masquée.
+  @media (max-width: 480px) {
+    @include dashboard.below-top-slot(48px);
+  }
 }
 
 .follow-badge {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 4px 8px;
   margin: 0;
   padding: 4px 4px 4px 12px;
   border: 1px solid layout.$panel-border;
@@ -46,4 +54,40 @@
   &:hover {
     border-color: layout.$brass;
   }
+}
+
+// Humeur de l'animal suivi (#909) : icône en pixels et mot, dans la couleur d'état de la charte
+// (toujours doublée du mot, docs/INTERFACE.md) ; contrastes vérifiés par panel-contrast.spec.ts.
+.follow-badge__mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.follow-badge__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.follow-badge__mood--malade {
+  color: layout.$state-danger;
+}
+
+.follow-badge__mood--affame {
+  color: layout.$state-watch;
+}
+
+.follow-badge__mood--craintif {
+  color: layout.$state-watch;
+}
+
+.follow-badge__mood--curieux {
+  color: layout.$panel-ink;
+}
+
+.follow-badge__mood--paisible {
+  color: layout.$state-good;
 }

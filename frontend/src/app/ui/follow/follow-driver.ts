@@ -1,6 +1,7 @@
 import type { AquariumView } from '../../render/aquarium-view';
 import { firstOfSpecies, followedFish, shownPositionInto } from '../../render/follow-camera';
-import type { World } from '../../sim/world-types';
+import { moodBilanInto, moodOf, type MoodBilan } from '../../sim/mood';
+import type { Mutable, World } from '../../sim/world-types';
 import type { FollowStore } from './follow-store';
 
 /**
@@ -8,13 +9,21 @@ import type { FollowStore } from './follow-store';
  * image, lit sa position affichée et fait avancer la caméra (`CameraController.stepFollow`).
  * Le suivi s'arrête (la demande est effacée) si l'espèce n'a plus d'animal, si l'animal meurt
  * ou quitte le bac affiché, si un geste ou un préréglage l'a interrompu, ou en vue non
- * interactive (capture, fond d'écran). Sans allocation par image.
+ * interactive (capture, fond d'écran). Publie aussi l'humeur de l'animal suivi (#909). Sans
+ * allocation par image.
  */
 export class FollowDriver {
   /** Position affichée de l'animal suivi, réécrite à chaque image. */
   private readonly point: [number, number, number] = [0, 0, 0];
   /** Vrai entre le début du suivi par la caméra et son arrêt. */
   private active = false;
+  /** Bilan d'humeur du bac (#909), réécrit à chaque image. */
+  private readonly bilan: Mutable<MoodBilan> = {
+    time: 0,
+    glassTap: undefined,
+    foodInWater: false,
+    deadInTank: false,
+  };
 
   constructor(private readonly store: FollowStore) {}
 
@@ -55,6 +64,10 @@ export class FollowDriver {
     }
     const fish = followedFish(world.entities, id);
     const point = fish === null ? null : shownPositionInto(fish, alpha, this.point);
+    if (fish !== null) {
+      // Humeur (#909) : lecture seule du monde ; le signal ne notifie qu'au changement.
+      this.store.mood.set(moodOf(fish, moodBilanInto(world, this.bilan)));
+    }
     if (!view.cameras.stepFollow(point, realDt, smooth)) {
       this.active = false;
       this.store.stop();

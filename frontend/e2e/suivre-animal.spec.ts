@@ -11,6 +11,7 @@ import { fermerReglages, ouvrirReglages } from './outils-panneau';
 const hostEl = (page: Page) => page.locator('app-aquarium-host');
 const section = (page: Page) => page.locator('[data-section="population"]');
 const badge = (page: Page) => page.locator('[data-follow-badge]');
+const mood = (page: Page) => badge(page).locator('[data-follow-mood]');
 const tileFollow = (page: Page) => section(page).locator('[data-follow-species="neon"]');
 
 async function open(page: Page): Promise<string[]> {
@@ -111,6 +112,27 @@ test.describe('Suivre un animal avec la caméra (#893)', () => {
     await stop.focus();
     await page.keyboard.press('Enter');
     await expect(badge(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('humeur (#909) : affichée avec son icône, mise à jour après un nourrissage', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await ouvrirReglages(page, 'Population');
+    await tileFollow(page).click();
+    await fermerReglages(page);
+    // Bac neuf, néon rassasié et en bonne santé, aucune nourriture : paisible.
+    await expect(mood(page)).toHaveAttribute('data-mood', 'paisible');
+    await expect(mood(page)).toContainText('Humeur : paisible');
+    await expect(mood(page).getByRole('img', { name: 'Humeur : paisible' })).toBeVisible();
+
+    // Nourrir (touche G) : des granulés dans l'eau, le néon devient curieux.
+    await page.keyboard.press('g');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-food', /^[1-9]/);
+    await expect(mood(page)).toHaveAttribute('data-mood', 'curieux');
+    await expect(mood(page)).toContainText('Humeur : curieux');
+    await expect(mood(page).getByRole('img', { name: 'Humeur : curieux' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
