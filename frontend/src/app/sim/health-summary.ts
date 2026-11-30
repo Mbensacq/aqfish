@@ -300,6 +300,14 @@ function tallyDiseases(counts: HealthCounts, animal: HealthSubject): number {
   return shown;
 }
 
+/** Vrai si `animal` montre au moins une maladie (stade visible), comme le compte « malades ». */
+export function showsDisease(animal: HealthSubject): boolean {
+  return DISEASE_RULES.some((rule) => {
+    const stage = rule.stage(animal);
+    return stage !== null && rule.shown.includes(stage);
+  });
+}
+
 /** Ajoute la faim de `animal` si elle compte (`hungerCounts`) ; renvoie s'il est affamé. */
 function tallyHunger(tally: HealthTally, animal: HealthSubject): boolean {
   if (!hungerCounts(SPECIES[animal.species])) {

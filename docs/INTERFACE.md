@@ -41,6 +41,9 @@ Contrastes à vérifier par `ui/panel-contrast.spec.ts` (texte ≥ 4,5:1, focus 
 indicatives sur `#1b1f23` : encre ≈ 13:1, secondaire ≈ 7,5:1, laiton ≈ 7:1, danger ≈ 5:1.
 Les couleurs de niveau du tableau de bord de l'eau (ADR 0059) passent aux trois couleurs
 d'état ci-dessus.
+L'humeur de l'animal suivi (#909) aussi : malade en danger, affamé et craintif à surveiller,
+paisible en bon, curieux à l'encre, toujours avec son mot et une icône en pixels de 7 × 7
+(`ui/follow/follow-mood.ts`, contraste vérifié par le même test).
 
 Pourquoi garder une interface sombre : c'est un choix de sujet, pas un réflexe. On regarde
 un aquarium dans une pièce peu éclairée ; une interface claire éblouirait à côté du bac. Mais

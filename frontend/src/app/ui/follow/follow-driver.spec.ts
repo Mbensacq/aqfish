@@ -2,7 +2,7 @@ import type { AquariumView } from '../../render/aquarium-view';
 import type { Vec3 } from '../../render/camera-presets';
 import type { Fish } from '../../sim/swimmer';
 import { createWorld } from '../../sim/world';
-import type { World } from '../../sim/world-types';
+import type { MutableWorld, World } from '../../sim/world-types';
 import { FollowDriver } from './follow-driver';
 import { FollowStore } from './follow-store';
 
@@ -63,6 +63,21 @@ describe('FollowDriver : suivi d’un animal à chaque image (#893)', () => {
     // Image suivante : même animal, sans nouveau début de suivi.
     driver.step(view, world, 1, 1 / 60, true);
     expect(cameras.started).toBe(1);
+  });
+
+  it('humeur (#909) : publiée à chaque image, relue du monde, effacée à l’arrêt', () => {
+    expect(store.mood()).toBeNull();
+    store.follow('guppy');
+    driver.step(view, world, 1, 1 / 60, true);
+    expect(store.mood()).toBe('paisible');
+    // Un granulé dans l'eau (seul leur nombre compte) : curieux à l'image suivante.
+    (world as MutableWorld).food = [{} as World['food'][number]];
+    driver.step(view, world, 1, 1 / 60, true);
+    expect(store.mood()).toBe('curieux');
+    store.stop();
+    expect(store.mood()).toBeNull();
+    driver.step(view, world, 1, 1 / 60, true);
+    expect(store.mood()).toBeNull();
   });
 
   it('mouvements réduits : le pas de suivi est demandé sans lissage', () => {

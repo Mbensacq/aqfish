@@ -687,6 +687,29 @@ test.describe('Captures', () => {
     expect(errors).toEqual([]);
   });
 
+  // Humeur de l'animal suivi (#909) à 390 px : néon suivi, simulation à l'arrêt dès t = 0,
+  // mouvements réduits (#945, cadre posé d'un coup). Photo de l'indicateur seul : « Caméra :
+  // suit un néon », icône et mot de l'humeur (paisible), « Arrêter de suivre ».
+  test('téléphone, humeur de l’animal suivi', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/?seed=${SEED}&camera=three-quarter&heure=12&vitesse=0`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await ouvrirReglages(page, 'Population');
+    await page.locator('[data-section="population"] [data-follow-species="neon"]').click();
+    await fermerReglages(page);
+    const badge = page.locator('[data-follow-badge]');
+    await expect(badge.locator('[data-follow-mood]')).toHaveAttribute('data-mood', 'paisible');
+    await poserSourisAuRepos(page);
+    await badge.screenshot({
+      path: join(OUTPUT_DIR, 'telephone-suivi-humeur.png'),
+      animations: 'disabled',
+    });
+    expect(errors).toEqual([]);
+  });
+
   // Tuiles Population (#901) : néon suivi (« Suivre » en laiton) et guppy sans animal
   // (« Suivre » estompé), 1280 × 720, simulation à l'arrêt dès t = 0. Photo des deux tuiles.
   test('tuiles Population avec une espèce suivie et une espèce sans animal', async ({ page }) => {

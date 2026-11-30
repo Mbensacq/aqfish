@@ -1,7 +1,11 @@
 import { contrastRatio, parseHex, type Rgb } from './dashboard-frame/contrast';
 import { DASHBOARD_COLORS } from './dashboard-frame/dashboard-frame';
 
+import { MOODS } from '../sim/mood';
+import { MOOD_TONES } from './follow/follow-mood';
+
 import panelLayout from './_panel-layout.scss' with { loader: 'text' };
+import followBadgeStyle from './follow/follow-badge.scss' with { loader: 'text' };
 
 /**
  * Contrastes de la charte « la salle d'aquarium » (#407, #721), calculés sur les valeurs
@@ -172,6 +176,16 @@ describe('contraste du texte ≥ 4,5:1 (#407, #721)', () => {
     );
     // Les filets et bords séparent, ils ne se lisent pas : un texte de cette couleur échouerait.
     expect(contrastRatio(hex('panel-border'), panel)).toBeLessThan(4.5);
+  });
+});
+
+describe('humeur de l’animal suivi (#909)', () => {
+  it.each(MOODS)('%s : couleur de la charte, lisible sur le fond de l’indicateur', (mood) => {
+    const tone = MOOD_TONES[mood];
+    // La feuille de l'indicateur pose bien ce jeton sur la classe de l'humeur.
+    const rule = new RegExp(`\\.follow-badge__mood--${mood} \\{\\s*color: layout\\.\\$${tone};`);
+    expect(followBadgeStyle).toMatch(rule);
+    expect(contrastRatio(hex(tone), hex('panel-background'))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
