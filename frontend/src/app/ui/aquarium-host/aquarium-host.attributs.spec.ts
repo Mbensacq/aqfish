@@ -164,7 +164,9 @@ describe('AquariumHost : attributs publiés (caractérisation, #693)', () => {
       'data-aqfish-feeder': 'aucun',
       'data-aqfish-filter': 'pixel',
       'data-aqfish-food': '0',
-      'data-aqfish-food-kinds': 'paillettes:0;pastilles:0;proies:0',
+      'data-aqfish-food-kinds':
+        'paillettes:0;granules-flottants:0;pastilles:0;granules-coulants:0' +
+        ';spiruline:0;legumes:0;artemias:0;daphnies:0;proies:0',
       'data-aqfish-food-style': 'voxels',
       'data-aqfish-fouling': '0;0',
       'data-aqfish-fouling-cells': '0;0',
@@ -212,7 +214,9 @@ describe('AquariumHost : attributs publiés (caractérisation, #693)', () => {
       'data-aqfish-feeder': 'aucun',
       'data-aqfish-filter': 'aucun',
       'data-aqfish-food': '5',
-      'data-aqfish-food-kinds': 'paillettes:5;pastilles:0;proies:0',
+      'data-aqfish-food-kinds':
+        'paillettes:5;granules-flottants:0;pastilles:0;granules-coulants:0' +
+        ';spiruline:0;legumes:0;artemias:0;daphnies:0;proies:0',
       'data-aqfish-food-style': 'points',
       'data-aqfish-fouling': '0;0',
       'data-aqfish-fouling-cells': '0;0',
@@ -275,7 +279,9 @@ describe('AquariumHost : attributs publiés (caractérisation, #693)', () => {
       'data-aqfish-feeder': 'aucun',
       'data-aqfish-filter': 'pixel',
       'data-aqfish-food': '0',
-      'data-aqfish-food-kinds': 'paillettes:0;pastilles:0;proies:0',
+      'data-aqfish-food-kinds':
+        'paillettes:0;granules-flottants:0;pastilles:0;granules-coulants:0' +
+        ';spiruline:0;legumes:0;artemias:0;daphnies:0;proies:0',
       'data-aqfish-food-style': 'voxels',
       'data-aqfish-fouling': '0;0',
       'data-aqfish-fouling-cells': '0;0',
@@ -328,7 +334,9 @@ describe('AquariumHost : attributs publiés (caractérisation, #693)', () => {
       'data-aqfish-feeder': 'aucun',
       'data-aqfish-filter': 'pixel',
       'data-aqfish-food': '0',
-      'data-aqfish-food-kinds': 'paillettes:0;pastilles:0;proies:0',
+      'data-aqfish-food-kinds':
+        'paillettes:0;granules-flottants:0;pastilles:0;granules-coulants:0' +
+        ';spiruline:0;legumes:0;artemias:0;daphnies:0;proies:0',
       'data-aqfish-food-style': 'voxels',
       'data-aqfish-fouling': '0;0',
       'data-aqfish-fouling-cells': '0;0',

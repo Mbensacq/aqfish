@@ -28,7 +28,7 @@ export const FOOD_ATTRIBUTE = 'data-aqfish-food';
 export const GLASS_TAP_ATTRIBUTE = 'data-aqfish-tapotement';
 /**
  * Attribut du composant hôte exposant le type des granulés du monde (#892), dans l'ordre de
- * `FOOD_KINDS` : `paillettes:n;pastilles:n;proies:n`.
+ * `FOOD_KINDS` : `paillettes:n;granules-flottants:n;…;proies:n`.
  */
 export const FOOD_KINDS_ATTRIBUTE = 'data-aqfish-food-kinds';
 /** Attribut du composant hôte exposant le rendu des granulés (`points` ou `voxels`, #117). */

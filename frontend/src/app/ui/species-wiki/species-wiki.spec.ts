@@ -265,6 +265,8 @@ describe('SpeciesWiki, lot 2/2 (#291)', () => {
     expect(q('[data-wiki-compare="temperature"]')!.textContent).toContain('Bac : 24,0 °C');
     expect(q('[data-wiki-compare="ph"]')!.textContent).toContain('Bac : 7,0');
     expect(all('[data-wiki-feeding]')).toHaveLength(4);
+    // Cartel « quoi et combien donner » (#943), en une ligne.
+    expect(q('[data-wiki-feeding-line]')!.textContent).toMatch(/^\s*À donner : .+ deux minutes/);
     expect(all('[data-wiki-mate="avoid"]').map((m) => m.getAttribute('data-species'))).toEqual([
       'koi',
       'axolotl',

@@ -25,7 +25,7 @@ describe('FoodKindPicker', () => {
     expect(root.querySelector('[role="group"]')).toBeNull();
   });
 
-  it('ouvre les trois types, choisit, referme et rend le focus', () => {
+  it('ouvre les neuf types groupés par famille, choisit, referme et rend le focus', () => {
     const { root, store, detect } = setup();
     const toggle = root.querySelector<HTMLButtonElement>('[data-food-kind-toggle]')!;
     toggle.click();
@@ -33,16 +33,46 @@ describe('FoodKindPicker', () => {
     const choices = root.querySelectorAll<HTMLButtonElement>('[data-food-kind]');
     expect([...choices].map((b) => b.dataset['foodKind'])).toEqual([
       'paillettes',
+      'granules-flottants',
       'pastilles',
+      'granules-coulants',
+      'spiruline',
+      'legumes',
+      'artemias',
+      'daphnies',
       'proies',
     ]);
     expect(choices[0].getAttribute('aria-pressed')).toBe('true');
-    choices[2].click();
+    const proies = root.querySelector<HTMLButtonElement>('[data-food-kind="proies"]')!;
+    proies.click();
     detect();
     expect(store.kind()).toBe('proies');
     expect(root.querySelector('[role="group"]')).toBeNull();
     expect(document.activeElement === toggle || !toggle.isConnected).toBe(true);
     expect(toggle.getAttribute('aria-label')).toContain('Proies congelées');
+  });
+
+  it('chaque famille a son titre, et chaque type son cartel d’une ligne (#943)', () => {
+    const { root, detect } = setup();
+    root.querySelector<HTMLButtonElement>('[data-food-kind-toggle]')!.click();
+    detect();
+    const families = root.querySelectorAll<HTMLElement>('[data-food-family]');
+    expect([...families].map((f) => f.dataset['foodFamily'])).toEqual([
+      'seche',
+      'vegetale',
+      'vivante',
+    ]);
+    expect([...families].map((f) => f.querySelector('p')!.textContent!.trim())).toEqual([
+      'Flottante ou coulante',
+      'Végétale',
+      'Congelée ou vivante',
+    ]);
+    const sinking = root.querySelector<HTMLButtonElement>('[data-food-kind="granules-coulants"]')!;
+    expect(sinking.closest('[data-food-family]')!.getAttribute('data-food-family')).toBe('seche');
+    expect(sinking.textContent).toContain('Granulés coulants');
+    expect(sinking.textContent).toContain('poissons de fond');
+    expect(sinking.getAttribute('aria-label')).toBe('Granulés coulants, pour les poissons de fond');
+    expect(sinking.getAttribute('aria-description')).toContain('Coulent aussitôt');
   });
 
   it('Échap ferme sans changer le choix', () => {

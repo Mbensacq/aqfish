@@ -91,6 +91,7 @@ export function wikiAddCount(
               <span class="species-wiki__latin">{{ view.scientificName }}</span>
             </h3>
             <p class="species-wiki__cartel" data-wiki-cartel>{{ view.cartel }}</p>
+            <p class="species-wiki__cartel" data-wiki-feeding-line>{{ view.feeding }}</p>
             @for (item of view.notes; track item.text) {
               <p class="species-wiki__warning" data-wiki-note>
                 {{ item.text }}
