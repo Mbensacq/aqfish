@@ -12274,10 +12274,10 @@
           "note": "Verdict OK, 1 bug hors périmètre (#945, capture side-suivi flaky), captures c338 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-30T04:26:03.339Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T04:54:41.402Z",
+          "note": "PR #944 fusionnée → v1.37.3 (release CI OK, CI main verte), #943 fermée ; dette #946 ; #939 laissée à Mathis (validation-mathis)"
         }
       },
       "metriques": {}
