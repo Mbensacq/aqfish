@@ -12397,7 +12397,7 @@
       "type": "retro",
       "issue": 953,
       "pr": 954,
-      "version": null,
+      "version": "v1.37.7",
       "phases": {
         "planif": {
           "statut": "termine",
