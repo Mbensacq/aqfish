@@ -12508,10 +12508,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-30T23:41:48.595Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T23:42:14.723Z",
+          "note": "Issue #907 : nid de bulles du gourami (M)"
         }
       },
       "metriques": {}
