@@ -73,7 +73,7 @@ describe('mode du bac (#278)', () => {
     expect(later.entities.map((fish) => fish.x)).not.toEqual(start.entities.map((fish) => fish.x));
     // En mode soins, le même bac évolue (sinon le test ne prouverait rien).
     expect(careState(advance(troubledWorld(), 600))).not.toEqual(careState(troubledWorld()));
-  });
+  }, 30_000);
 
   it('en mode décor, aucune alerte, même eau mauvaise et animaux affamés', () => {
     expect(worstAlert(troubledWorld())).not.toBeNull();
@@ -98,7 +98,7 @@ describe('mode du bac (#278)', () => {
     const resumed = advance(back, 300);
     expect(careState(resumed)).not.toEqual(careState(before));
     expect(resumed.water).toEqual(advance(before, 300).water);
-  });
+  }, 30_000);
 
   it('déterminisme : même graine, même découpage indifférent, en mode décor', () => {
     const start = withMode(createDefaultWorld(5, 'recif'), 'decor');
@@ -161,7 +161,7 @@ describe('mode du bac (#278)', () => {
         expect(fish.y).toBeLessThanOrEqual(hard.maxY + 1e-6);
       }
     }
-  });
+  }, 30_000);
 
   it('catalogue du décor : toutes les espèces, celles du bac d’abord, aucune exclue (#262)', () => {
     for (const environment of ENVIRONMENT_IDS) {

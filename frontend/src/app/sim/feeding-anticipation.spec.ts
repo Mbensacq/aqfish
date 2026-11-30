@@ -223,12 +223,29 @@ describe('anticipation du repas au distributeur (#906)', () => {
       { species: 'corydora', count: 4 },
     ] as const;
     const steps = 1200; // 20 s simulées
+    /**
+     * Bacs avec et sans distributeur après `steps` pas juste avant la ration, calculés une fois
+     * par graine et partagés entre les tests (#952) : c'est le coût de ce fichier.
+     */
+    const runs = new Map<number, { readonly waiting: World; readonly free: World }>();
+    const runFor = (seed: number) => {
+      let run = runs.get(seed);
+      if (run === undefined) {
+        const clock = frozenAt(JUST_BEFORE_NOON);
+        run = {
+          waiting: advance(tank(population, true, seed), steps, clock),
+          free: advance(tank(population, false, seed), steps, clock),
+        };
+        runs.set(seed, run);
+      }
+      return run;
+    };
 
+    // Délai explicite (#952) : trois graines × deux bacs × 1 200 pas, ~0,5 s en local mais
+    // jusqu'à 5,6 s sur un runner chargé de la CI (`docs/PIEGES.md`, délai de 5 s de Vitest).
     it('juste avant la ration, néons et guppys se rassemblent sous le distributeur', () => {
-      const clock = frozenAt(JUST_BEFORE_NOON);
       for (const seed of [1, 7, 42]) {
-        const waiting = advance(tank(population, true, seed), steps, clock);
-        const free = advance(tank(population, false, seed), steps, clock);
+        const { waiting, free } = runFor(seed);
         for (const species of ['neon', 'guppy'] as const) {
           expect(meanDistanceToSpot(waiting, species), `${species}, graine ${seed}`).toBeLessThan(
             0.6 * meanDistanceToSpot(free, species),
@@ -236,12 +253,10 @@ describe('anticipation du repas au distributeur (#906)', () => {
           expect(meanDistanceToSpot(waiting, species)).toBeLessThan(0.2);
         }
       }
-    });
+    }, 30_000);
 
     it('les corydoras (fond, nocturnes) nagent exactement comme sans distributeur', () => {
-      const clock = frozenAt(JUST_BEFORE_NOON);
-      const waiting = advance(tank(population, true), steps, clock);
-      const free = advance(tank(population, false), steps, clock);
+      const { waiting, free } = runFor(1);
       const corydoras = (world: World) => world.entities.filter((f) => f.species === 'corydora');
       expect(corydoras(waiting)).toEqual(corydoras(free));
     });

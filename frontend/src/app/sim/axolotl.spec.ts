@@ -351,7 +351,7 @@ describe('axolotl : sauvegarde et autres environnements (#130)', () => {
       const parsed = parseWorld(serializeWorld(world));
       expect(parsed.ok && advance(parsed.world, 300)).toEqual(advance(world, 300));
     }
-  });
+  }, 30_000);
 
   it('les poissons ignorent les axolotls : un néon nage de même avec ou sans eux', () => {
     const neons = createWorld(42, [{ species: 'neon', count: 4 }]);

@@ -308,7 +308,7 @@ describe('returnToCareInPlace (#278, lot 2)', () => {
     expect(populationCounts(paused).clown).toBe(1);
     // Ensuite, la simulation reprend : l'eau et la faim évoluent de nouveau.
     expect(careState(advance(paused, 600))).not.toEqual(careState(paused));
-  });
+  }, 30_000);
 
   it('doublons, espèces absentes et inconnues ignorés', () => {
     const world = decorWorld(17);

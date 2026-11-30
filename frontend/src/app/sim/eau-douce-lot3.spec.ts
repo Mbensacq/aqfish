@@ -245,7 +245,7 @@ describe('eau douce, lot 3 (#391) : catalogue complet', () => {
       expect(fish.y).toBeGreaterThanOrEqual(water.minY);
       expect(fish.y).toBeLessThanOrEqual(water.maxY);
     }
-  });
+  }, 30_000);
 
   it('poissons d’eau douce : sensibles aux points blancs comme les autres', () => {
     for (const id of NEW) {

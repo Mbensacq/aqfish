@@ -114,7 +114,7 @@ describe('garde de la ponte par le poisson-clown (#670)', () => {
     }
     // Le poisson tourne autour du point visé : borne lâche (environ une longueur de corps).
     expect(worst).toBeLessThan(GUARD_RADIUS + 0.06);
-  });
+  }, 30_000);
 
   it('sans ponte, la nage est celle d’avant, à l’octet', () => {
     const plain = cloneWorld(createDefaultWorld(7, 'recif'));
@@ -208,7 +208,7 @@ describe('garde de la ponte par le poisson-clown (#670)', () => {
     const bare = cloneWorld(later);
     bare.eggs = undefined;
     expect(trace(later, 10)).toBe(trace(bare, 10));
-  });
+  }, 30_000);
 
   it('sauvegarde : aucun champ ajouté, un monde rechargé garde le même gardien', () => {
     const world = reefWithClutch();

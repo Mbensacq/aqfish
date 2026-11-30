@@ -103,5 +103,5 @@ describe('charognards (#836)', () => {
     expect(withScavengers).toBeGreaterThan(0);
     expect(withScavengers).toBeLessThan(0.75 * without);
     expect(again).toBe(withScavengers);
-  });
+  }, 30_000);
 });

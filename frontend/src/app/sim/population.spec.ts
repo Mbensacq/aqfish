@@ -487,7 +487,7 @@ describe('déterminisme', () => {
     changed = setPopulation(changed, 'guppy', GUPPY.maxPopulation);
     changed = advance(changed, 300);
     expect(of(changed, 'neon')).toEqual(of(untouched, 'neon'));
-  });
+  }, 30_000);
 
   it('ajouter des néons ne change pas la trajectoire des guppys ni des corydoras', () => {
     const start = advance(createDefaultWorld(42), 300);
