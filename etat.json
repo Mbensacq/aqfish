@@ -12262,10 +12262,10 @@
           "note": "Issue #943 : Grand public 2a/11, familles de nourriture (M), découpé de #913"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-30T01:56:06.288Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T02:54:39.164Z",
+          "note": "PR #944 : familles de nourriture, compétition et carences (#943), CI verte ; empreintes et 5 angles inchangés ; capture three-quarter-nourriture-coulants"
         }
       },
       "metriques": {}
