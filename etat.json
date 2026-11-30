@@ -12380,6 +12380,12 @@
           "debut": "2026-11-30T09:42:24.420Z",
           "fin": "2026-11-30T10:02:32.872Z",
           "note": "Verdict OK, 0 bug, captures c341 publiées (195/196 identiques, side-suivi connu #945), mutation hors de portée"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T10:03:23.764Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
