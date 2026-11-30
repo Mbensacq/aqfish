@@ -12226,10 +12226,10 @@
           "note": "Issue #940 : Grand public 1a/11, catalogue des plantes et fixation, découpé de #912 (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-11-29T23:43:24.778Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-11-30T00:40:24.054Z",
+          "note": "PR #941 : catalogue de 16 espèces de plantes et fixation des épiphytes (#940), CI verte ; empreintes et three-quarter inchangées ; e2e locaux laissés à la CI"
         }
       },
       "metriques": {}
