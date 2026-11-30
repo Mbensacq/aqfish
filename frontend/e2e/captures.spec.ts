@@ -659,9 +659,14 @@ test.describe('Captures', () => {
 
   // Suivi d'un animal (#893) : angle side, néon suivi depuis la tuile Population, simulation à
   // l'arrêt dès t = 0 ; la cible de la caméra a rejoint l'animal (cadre centré sur lui).
+  // Mouvements réduits (#945) : sans eux, la caméra rejoint l'animal par un lissage
+  // exponentiel au temps réel, qui ne l'atteint jamais tout à fait ; la photo saisissait un
+  // reste d'écart différent à chaque exécution (cible stable au millième, distance non). Avec
+  // eux, cible et distance sont posées d'un coup sur leur valeur finale : image reproductible.
   test('angle side sur un animal suivi', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/?seed=${SEED}&camera=side&heure=12&vitesse=0`);
     await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
     await ouvrirReglages(page, 'Population');
