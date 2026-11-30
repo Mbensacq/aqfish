@@ -27,6 +27,7 @@ import { plantAnchorRefusal } from '../../sim/plant-anchor';
 import { decorFallScene, releaseUnsupportedDecor, type DecorFall } from '../../sim/decor-release';
 import type { EnvironmentId, Place } from '../../sim/environment';
 import type { RoomItemKind } from '../../sim/room';
+import { noticeDecorInPlace } from '../../sim/world-novelty';
 import type { MutableWorld, World } from '../../sim/world-types';
 import { isRoomTool, type EditorTool } from '../decor-editor/decor-editor';
 import type { DecorPhysicsState } from './aquarium-probe';
@@ -328,6 +329,8 @@ export class DecorEditingController {
       return;
     }
     this.apply(posed, index);
+    // Les curieux viennent inspecter l'élément posé (#908).
+    noticeDecorInPlace(world, index);
     this.playDrop(index, allowed ? drop.path : []);
   }
 
@@ -418,6 +421,7 @@ export class DecorEditingController {
     const refusal = commit ? dropRefusal(world.decor, drop.decor, index) : false;
     if (commit && this.editing() && refusal === false) {
       this.apply(drop.decor, index);
+      noticeDecorInPlace(world, index);
       this.playDrop(index, drop.path);
       return;
     }

@@ -1,4 +1,5 @@
 import { fleeGlassTapInPlace } from './glass-tap';
+import { steerNoveltyInPlace } from './novelty';
 import { SPECIES } from './species';
 import type { SwimBounds } from './swimmer';
 import { applyCurrentInPlace, isRiverSpecies, type CurrentVelocity } from './water-current';
@@ -12,17 +13,20 @@ export interface SwimFlow {
 
 /**
  * Suites du pas de nage d'un nageur (`swimOneInPlace`, `sim/world.ts`), dans cet ordre : fuite
- * du dernier tapotement sur la vitre (issue #905, sans effet hors fuite), puis courant (issue
- * #460, sans effet eau immobile). `time` : temps du monde au début du pas.
+ * du dernier tapotement sur la vitre (issue #905, sans effet hors fuite) ou, sinon, curiosité
+ * pour un décor nouvellement posé (issue #908, sans effet sans pose récente), puis courant
+ * (issue #460, sans effet eau immobile). `time` : temps du monde au début du pas.
  */
 export function afterSwimInPlace(
   fish: Mutable<Entity>,
-  world: Pick<World, 'glassTap' | 'time'>,
+  world: Pick<World, 'glassTap' | 'novelty' | 'time'>,
   current: SwimFlow,
   bounds: SwimBounds,
   dt: number,
 ): void {
-  fleeGlassTapInPlace(fish, world.glassTap, world.time, dt);
+  if (!fleeGlassTapInPlace(fish, world.glassTap, world.time, dt)) {
+    steerNoveltyInPlace(fish, world.novelty, world.time, dt);
+  }
   if (current.flowing) {
     const river = isRiverSpecies(fish.species);
     const margin = SPECIES[fish.species].wallMargin;

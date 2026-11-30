@@ -66,6 +66,10 @@
  * avant, en son centre, au temps de capture : onde visible et poissons proches qui sursautent.
  * Toute autre valeur ou absent : aucun tapotement (séries existantes inchangées).
  *
+ * Paramètre facultatif `nouveaute=1` (issue #908) : en mode capture, dernier élément du décor
+ * posé 5 s simulées avant le temps de capture : les curieux viennent l'inspecter. Toute autre
+ * valeur ou absent : aucune pose (séries existantes inchangées).
+ *
  * Paramètre facultatif `courant=doux|fort` (issue #460) : en mode capture, courant de cette
  * force à t = 0 (`setWorldCurrentInPlace`). La force n'est pas vérifiée ici : l'application
  * ignore une valeur inconnue ; absent, courant coupé (séries existantes inchangées).
@@ -242,6 +246,8 @@ export interface CaptureParams {
   readonly starved: boolean;
   /** Vrai pour `tapotement=1` : tapotement sur la vitre avant au temps de capture (#905). */
   readonly glassTap: boolean;
+  /** Vrai pour `nouveaute=1` : dernier élément du décor posé 5 s avant la capture (#908). */
+  readonly novelty: boolean;
   /** Vrai pour `points-blancs=1` : poissons atteints des points blancs à t = 0 (issue #366). */
   readonly ich: boolean;
   /**
@@ -408,6 +414,7 @@ export const DEFAULT_CAPTURE_PARAMS: CaptureParams = {
   shape: null,
   starved: false,
   glassTap: false,
+  novelty: false,
   ich: false,
   waterTest: null,
   finRot: false,
@@ -479,6 +486,7 @@ export function parseCaptureParams(search: string): CaptureParams {
     shape: params.get('forme'),
     starved: params.get('affames') === '1',
     glassTap: params.get('tapotement') === '1',
+    novelty: params.get('nouveaute') === '1',
     ich: params.get('points-blancs') === '1',
     waterTest: params.get('test-eau'),
     finRot: params.get('pourriture') === '1',
