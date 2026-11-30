@@ -12332,6 +12332,12 @@
           "debut": "2026-11-30T07:07:03.648Z",
           "fin": "2026-11-30T07:07:45.396Z",
           "note": "Issue #948 : Grand public 1b/11, croissance/broutage/algues des plantes (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-11-30T07:08:29.678Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
