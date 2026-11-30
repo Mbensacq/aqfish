@@ -13083,6 +13083,19 @@
         "statut": "termine",
         "note": "7 cycles, 0 alerte"
       }
+    },
+    "2026-11-30": {
+      "metriques": {
+        "cycles": 8,
+        "livres": 8,
+        "version": "v1.37.3",
+        "tests": null,
+        "couvertureLignes": null,
+        "lignesCode": 179888,
+        "bugsOuverts": 1,
+        "ciMain": "success",
+        "mutation": null
+      }
     }
   }
 }
