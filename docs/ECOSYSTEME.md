@@ -251,10 +251,10 @@ normal du harnais (repas « juste ce qu'il faut » chaque minute simulée, 30 % 
 | Tropical, entretien normal, 90 j                   | bonne        | —                         | —                     | 0,36 (j 5)   | 0,13 (j 21) | 17,0 (j 84) | 1          | 0           | 24 → 24 |
 | Tropical, sans changement d'eau, 90 j              | mauvaise     | 26,4                      | 50,9                  | 0,36 (j 5)   | 0,13 (j 12) | 71,8 (j 90) | 0,20       | 1           | 24 → 24 |
 | Tropical, population doublée, 90 j                 | à surveiller | 3,4                       | —                     | 0,80 (j 5)   | 0,29 (j 42) | 39,8 (j 84) | 1          | 1           | 48 → 48 |
-| Bassin, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,08 (j 35)  | 0,03 (j 49) | 4,1 (j 84)  | 1          | 0           | 3 → 3   |
-| Bassin, sans changement d'eau, 180 j               | à surveiller | 104,5                     | —                     | 0,08 (j 29)  | 0,03 (j 42) | 34,7        | 1          | 0           | 3 → 3   |
-| Bassin, population doublée, 180 j                  | bonne        | —                         | —                     | 0,16 (j 35)  | 0,06 (j 49) | 8,3         | 1          | 0           | 6 → 6   |
-| Bassin, population doublée, sans changement, 180 j | mauvaise     | 53,3                      | 104,5                 | 0,16 (j 29)  | 0,06 (j 42) | 69,4        | 0,20       | 0           | 6 → 6   |
+| Bassin, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,20 (j 35)  | 0,08 (j 49) | 10,6 (j 84) | 1          | 0           | 3 → 3   |
+| Bassin, sans changement d'eau, 180 j               | mauvaise     | 41,8                      | 81,6                  | 0,20 (j 29)  | 0,08 (j 43) | 89,5        | 0,20       | 0           | 3 → 3   |
+| Bassin, population doublée, 90 j                   | à surveiller | 55,9                      | —                     | 0,40 (j 35)  | 0,15 (j 49) | 21,1 (j 84) | 1          | 0           | 6 → 6   |
+| Bassin, population doublée, sans changement, 180 j | mauvaise     | 21,9                      | 41,8                  | 0,40 (j 29)  | 0,15 (j 43) | 100 (j 101) | 0,20       | 0           | 6 → 6   |
 
 Lecture et limites :
 
@@ -270,11 +270,15 @@ Lecture et limites :
   après l'ajout de nombreux poissons d'un coup : PetMD, « New tank syndrome »), algues, nitrates
   à deux fois le seuil. Avant #963 il passait « mauvaise » vers le 56e jour ; les radeaux le
   retiennent « à surveiller » sur 90 jours (borne des tests : nitrates ≥ 1,5 fois le seuil).
-- **Bassin** : sans changement d'eau, « à surveiller » vers le 105e jour (borne : 30 à 180) ;
-  population doublée et sans changement d'eau, deux fois plus vite (53 jours). Avec l'entretien
-  normal, **la population doublée reste « bonne »** sur 180 jours : six koïs dans 834 L ne
-  dégradent pas l'eau dans le modèle, alors que la capacité du jeu elle-même en demande 1 440 L
-  (240 L par koï, ADR 0173). La charge des koïs relève du modèle, hors de #962 : #964.
+- **Bassin** (charge des koïs recalée par #974, ADR 0201 : chaque koï charge l'eau comme son
+  besoin de capacité, 240 L, au taux du bac tropical de départ ; relevés ci-dessus au 2026-12-01,
+  après ce recalage) : avec l'entretien normal, « bonne » sur 90 jours, nitrates à 10,6 mg/L
+  (53 % du seuil « à surveiller », testé à 90 % au plus). Sans changement d'eau, « à surveiller »
+  vers le 42e jour (borne : 30 à 180 ; 105e avant le recalage) et « mauvaise » vers le 82e, les
+  koïs s'affaiblissant quand le pH tombe. **Population doublée** (six koïs dans 834 L, 172 % de la
+  capacité), entretien normal : nitrates « à surveiller » au 56e jour (test : avant 90 jours ;
+  elle restait « bonne » 180 jours avant le recalage, à 8,3 mg/L) ; sans changement d'eau, deux
+  fois plus vite (22 jours). La part des repas, elle, suit encore la faim (partie B de #964).
 - **Un repas par jour de jeu** (`docs/EDITION-GRAND-PUBLIC.md` § 8) n'est pas tenable avec la
   faim du jeu (un guppy a faim en 150 s, un jour de jeu dure 1 200 s) : la santé tombe à 0,20 sans
   dégrader l'eau. Le harnais garde son repas « juste ce qu'il faut » chaque minute simulée ; aligner la faim sur le jour de jeu est une question de modèle (#964).
@@ -309,7 +313,7 @@ Lecture et limites :
   « mauvaise » avant six mois ; les poissons s'affaiblissent (santé 0,20) quand le pH de l'eau de
   mer descend sans changement d'eau (« old tank syndrome »). Population doublée et sans changement
   d'eau : deux fois plus vite (26 jours). Avec l'entretien normal, la population doublée
-  (14 poissons, 140 % de la capacité) reste « bonne » : même limite de charge que le bassin (#964).
+  (14 poissons, 140 % de la capacité) reste « bonne » : limite de charge comme le bassin avant #974.
 - **Eau froide** : sans changement d'eau, les composés restent sous les seuils un an durant, mais
   l'eau s'acidifie (pH 6,4 à six mois, sous le toléré de l'axolotl, 6,5 à 8 : `sim/water-ph.ts`) et
   les axolotls s'affaiblissent entre le 3e et le 6e mois (test). Population doublée, sans

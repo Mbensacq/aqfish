@@ -331,9 +331,15 @@ export function freshWater(environment: EnvironmentId): WaterState {
  * (issue #836) : la crevette cerise mesure 3 cm (FishKeeper,
  * https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/cherry-shrimp), son modèle 10 cm.
  * Sans elle, dix crevettes pesaient dans l'eau autant que dix poissons de 10 cm.
+ *
+ * Koï (#974, ADR 0201) : longueur de charge de 19,6 cm pour un modèle de 14 cm, soit une charge
+ * de 60,2 : son besoin de capacité (240 L) au taux du bac tropical de départ (0,251 de charge par
+ * litre demandé). Une koï mange 1 à 4 % de son poids par jour (Pond Informer) et en rejette
+ * 3 à 5 % en ammoniaque (Global Seafood Alliance) : le cube de son modèle la sous-estimait.
  */
 const LOAD_BODY_LENGTHS: Readonly<Partial<Record<SpeciesId, number>>> = Object.freeze({
   cerise: 0.03,
+  koi: 0.196,
 });
 
 /**
