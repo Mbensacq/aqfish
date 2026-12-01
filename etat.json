@@ -12766,10 +12766,10 @@
           "note": "Issue #974 : charge des koïs sourcée et recalée, ADR d'abord (M), partie A découpée de #964 (L)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T13:54:31.048Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T14:53:48.159Z",
+          "note": "PR #975 : charge des koïs recalée (ADR 0201, 60,2/koï = besoin de capacité au taux tropical), bassin doublé dégradé j 56, départ « bonne » ; CI verte ; empreintes bassin changées (voulu) ; qualité : aucune fonction ajoutée, 0 exception"
         }
       },
       "metriques": {}
