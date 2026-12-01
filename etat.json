@@ -12692,6 +12692,12 @@
           "debut": "2026-12-01T10:27:25.445Z",
           "fin": "2026-12-01T10:27:50.881Z",
           "note": "Issue #963 : deux radeaux de salvinia, marge des nitrates du tropical (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T10:28:33.603Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
