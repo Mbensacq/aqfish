@@ -12724,10 +12724,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T12:27:09.290Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T12:27:33.122Z",
+          "note": "Issue #967 : bacs de départ stables, paludarium, récif et eau froide (M)"
         }
       },
       "metriques": {}
