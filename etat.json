@@ -12520,10 +12520,10 @@
           "note": "PR #957 : nid de bulles du gourami (#907), CI verte (2e passage : délais des tests lourds) ; captures c345 top-nid/side-nid ; pied de page d'attribution ajouté par l'environnement au corps de la PR, non retirable"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T00:43:56.883Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T01:13:26.396Z",
+          "note": "Verdict OK, 0 bug, 10 tests e2e ajoutés, captures c345 publiées (201/204 identiques, 2 nouvelles, 1 bruit HUD)"
         }
       },
       "metriques": {}
