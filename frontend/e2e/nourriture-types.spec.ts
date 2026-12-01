@@ -79,4 +79,30 @@ test.describe('Types de nourriture (#892)', () => {
     );
     expect(errors).toEqual([]);
   });
+  test('invertébrés (#959, QA) : calcium et nourriture pour crevettes se déposent (touche G), sans erreur', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/?vitesse=0');
+    const host = page.locator('app-aquarium-host');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    const toggle = page.locator('[data-food-kind-toggle]');
+    const panel = page.getByRole('group', { name: 'Type de nourriture' });
+
+    await toggle.click();
+    await panel.getByRole('button', { name: /Complément calcium/ }).click();
+    await expect(toggle).toHaveAccessibleName(/Type de nourriture : Complément calcium/);
+    await page.keyboard.press('g');
+    await expect(host).toHaveAttribute('data-aqfish-food-kinds', /calcium:[1-9]/);
+
+    await toggle.click();
+    await panel.getByRole('button', { name: /Nourriture pour crevettes/ }).click();
+    await page.keyboard.press('g');
+    await expect(host).toHaveAttribute(
+      'data-aqfish-food-kinds',
+      /crevettes:[1-9]\d*;calcium:[1-9]/,
+    );
+    expect(errors).toEqual([]);
+  });
 });
