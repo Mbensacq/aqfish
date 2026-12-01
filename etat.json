@@ -12613,7 +12613,7 @@
       "type": "dette",
       "issue": 946,
       "pr": 966,
-      "version": null,
+      "version": "v1.38.5",
       "phases": {
         "planif": {
           "statut": "termine",
