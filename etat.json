@@ -12668,6 +12668,12 @@
           "debut": "2026-12-01T09:26:11.876Z",
           "fin": "2026-12-01T09:56:16.950Z",
           "note": "Verdict OK, 0 bug, captures c349 publiées (206/207 identiques ; salvinia connue ; e2e via CI)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T09:56:57.760Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
