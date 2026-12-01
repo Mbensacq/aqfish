@@ -189,6 +189,11 @@ test.describe('Captures', () => {
       name: 'three-quarter-nourriture-coulants',
       query: `${RESTING_FOOD}&nourriture=granules-coulants`,
     },
+    // Spéciale invertébrés (#959) : complément calcium (blanc cassé, plaquettes), posé au fond.
+    {
+      name: 'three-quarter-nourriture-calcium',
+      query: `${RESTING_FOOD}&nourriture=calcium`,
+    },
     // Fouille des corydoras (#427, ADR 0106) : quatre dépôts à 8 s, encore posés au temps de
     // capture ; les corydoras en épisode ont le nez au sable (vue de face : la vue de côté
     // les cache derrière les plantes).

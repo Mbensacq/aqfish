@@ -19,8 +19,9 @@ import { assertTimeStep } from './time-step';
  *   crevettes (Garnelio) ;
  * - **faim** : une néritine n'a pas d'autre nourriture que les algues et les pastilles : sans
  *   elles, sa faim compte dans sa santé et sa mortalité (`starvesWithoutFood`, Aquarium
- *   Breeder). Les crevettes vivent aussi du biofilm, non simulé : leur faim reste sans effet
- *   (charognards et colonie : tranche 2 de #732).
+ *   Breeder). Depuis l'issue #959, les crevettes cerises aussi : sans algues, sans restes au
+ *   fond (`sim/scavenging.ts`) ni nourriture d'appoint (nourriture pour crevettes, complément
+ *   calcium), elles s'affaiblissent au même seuil et avec les mêmes conséquences.
  *
  * Le biofilm n'existe pas encore dans le jeu : aucun brouteur ne le mange.
  */
@@ -66,7 +67,9 @@ export const GRAZERS: Readonly<Partial<Record<SpeciesId, Grazer>>> = Object.free
   cerise: {
     rate: approx(1 / 600),
     hardAlgae: sourced(false, `${GARNELIO} (ne viennent pas à bout des algues dures)`),
-    starves: approx(false),
+    // Algues, restes et nourriture d'appoint (Garnelio) ; le biofilm n'est pas simulé : sans
+    // eux, la colonie s'affaiblit comme la néritine (#959, seuil : approximation de jeu).
+    starves: approx(true),
   },
 });
 
@@ -87,7 +90,7 @@ export function grazerOf(species: SpeciesId): Grazer | undefined {
   return GRAZERS[species];
 }
 
-/** Vrai si la faim de l'espèce compte quand elle n'a rien à manger (néritine). */
+/** Vrai si la faim de l'espèce compte quand elle n'a rien à manger (néritine, crevette cerise). */
 export function starvesWithoutFood(species: SpeciesId): boolean {
   return GRAZERS[species]?.starves.value === true;
 }

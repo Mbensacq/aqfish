@@ -25,7 +25,7 @@ describe('FoodKindPicker', () => {
     expect(root.querySelector('[role="group"]')).toBeNull();
   });
 
-  it('ouvre les neuf types groupés par famille, choisit, referme et rend le focus', () => {
+  it('ouvre les onze types groupés par famille, choisit, referme et rend le focus', () => {
     const { root, store, detect } = setup();
     const toggle = root.querySelector<HTMLButtonElement>('[data-food-kind-toggle]')!;
     toggle.click();
@@ -41,6 +41,8 @@ describe('FoodKindPicker', () => {
       'artemias',
       'daphnies',
       'proies',
+      'crevettes',
+      'calcium',
     ]);
     expect(choices[0].getAttribute('aria-pressed')).toBe('true');
     const proies = root.querySelector<HTMLButtonElement>('[data-food-kind="proies"]')!;
@@ -61,11 +63,13 @@ describe('FoodKindPicker', () => {
       'seche',
       'vegetale',
       'vivante',
+      'invertebres',
     ]);
     expect([...families].map((f) => f.querySelector('p')!.textContent!.trim())).toEqual([
       'Flottante ou coulante',
       'Végétale',
       'Congelée ou vivante',
+      'Spéciale invertébrés',
     ]);
     const sinking = root.querySelector<HTMLButtonElement>('[data-food-kind="granules-coulants"]')!;
     expect(sinking.closest('[data-food-family]')!.getAttribute('data-food-family')).toBe('seche');
@@ -73,6 +77,23 @@ describe('FoodKindPicker', () => {
     expect(sinking.textContent).toContain('poissons de fond');
     expect(sinking.getAttribute('aria-label')).toBe('Granulés coulants, pour les poissons de fond');
     expect(sinking.getAttribute('aria-description')).toContain('Coulent aussitôt');
+  });
+
+  it('la famille spéciale invertébrés groupe et explique la nourriture des crevettes et le calcium (#959)', () => {
+    const { root, detect } = setup();
+    root.querySelector<HTMLButtonElement>('[data-food-kind-toggle]')!.click();
+    detect();
+    const family = root.querySelector<HTMLElement>('[data-food-family="invertebres"]')!;
+    const kinds = [...family.querySelectorAll<HTMLElement>('[data-food-kind]')].map(
+      (b) => b.dataset['foodKind'],
+    );
+    expect(kinds).toEqual(['crevettes', 'calcium']);
+    const shrimp = family.querySelector<HTMLButtonElement>('[data-food-kind="crevettes"]')!;
+    expect(shrimp.getAttribute('aria-label')).toBe('Nourriture pour crevettes, pour les crevettes');
+    expect(shrimp.getAttribute('aria-description')).toContain('coulent');
+    const calcium = family.querySelector<HTMLButtonElement>('[data-food-kind="calcium"]')!;
+    expect(calcium.getAttribute('aria-label')).toBe('Complément calcium, pour les escargots');
+    expect(calcium.textContent).toContain('tient au fond');
   });
 
   it('Échap ferme sans changer le choix', () => {

@@ -53,71 +53,71 @@ ionisée) reproduit la table de Boyd à l'arrondi près (ex. 26 °C, pH 8,0 : 0,
 
 ### 1.1 Préparation de l'eau
 
-| Produit | Usage | Dose | Effet sur l'eau | Risques | Source |
-|---|---|---|---|---|---|
-| Conditionneur au thiosulfate de sodium (déchloreur simple ; compositions des marques non vérifiées) | Neutraliser chlore et chloramine | Selon étiquette | Chlore → 0 ; avec la chloramine, libère de l'ammoniaque | Pic d'ammoniaque dans un bac sans biofiltre mûr si chloramine | Merck (maladies environnementales) |
-| Conditionneur liant l'ammoniaque (type Seachem Prime) | Déchlorer, déchloraminer, détoxifier temporairement NH₃/NO₂ | 5 mL / 200 L ; double dose si chloramine élevée ; jusqu'à 5× en urgence nitrite ; ½ dose si > 30 °C | Retire ≈ 1 mg/L d'ammoniaque, 4 mg/L de chloramine ou 5 mg/L de chlore par dose (texte d'étiquette reproduit par un revendeur) ; détoxification ≈ 48 h revendiquée, non vérifiée de façon indépendante. Dans le jeu (#795) : une dose lie 0,5 mg/L pendant 2 journées, la moitié de l'étiquette (approximation de jeu définitive, `AMMONIA_BINDER_CAPACITY`) | Fausse lecture élevée d'ammoniaque avec les tests de Nessler | Étiquette Seachem via revendeurs (secondaire) ; UF/IFAS FA16 |
-| Bactéries nitrifiantes (Stability, Quick Start, SafeStart, Denitrol…) | Accélérer le cyclage | Stability : 5 mL/40 L le 1er jour puis 5 mL/80 L/jour 7 jours ; Quick Start : 10 mL/38 L (sources secondaires) | Aucun effet chimique immédiat | Efficacité variable, non vérifiée de façon indépendante | Étiquettes via revendeurs (secondaire) |
-| Eau osmosée / déminéralisée | Baisser GH/KH, eau de récif | — | GH, KH, conductivité ≈ 0 | Jamais pure pour des poissons ni des amphibiens | UF/IFAS VM86 ; Merck |
-| Reminéralisants GH/KH | Remonter GH/KH d'une eau osmosée | non vérifié | ↑ GH, ↑ conductivité | — | non vérifié |
+| Produit                                                                                             | Usage                                                       | Dose                                                                                                           | Effet sur l'eau                                                                                                                                                                                                                                                                                                                                              | Risques                                                       | Source                                                       |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------ |
+| Conditionneur au thiosulfate de sodium (déchloreur simple ; compositions des marques non vérifiées) | Neutraliser chlore et chloramine                            | Selon étiquette                                                                                                | Chlore → 0 ; avec la chloramine, libère de l'ammoniaque                                                                                                                                                                                                                                                                                                      | Pic d'ammoniaque dans un bac sans biofiltre mûr si chloramine | Merck (maladies environnementales)                           |
+| Conditionneur liant l'ammoniaque (type Seachem Prime)                                               | Déchlorer, déchloraminer, détoxifier temporairement NH₃/NO₂ | 5 mL / 200 L ; double dose si chloramine élevée ; jusqu'à 5× en urgence nitrite ; ½ dose si > 30 °C            | Retire ≈ 1 mg/L d'ammoniaque, 4 mg/L de chloramine ou 5 mg/L de chlore par dose (texte d'étiquette reproduit par un revendeur) ; détoxification ≈ 48 h revendiquée, non vérifiée de façon indépendante. Dans le jeu (#795) : une dose lie 0,5 mg/L pendant 2 journées, la moitié de l'étiquette (approximation de jeu définitive, `AMMONIA_BINDER_CAPACITY`) | Fausse lecture élevée d'ammoniaque avec les tests de Nessler  | Étiquette Seachem via revendeurs (secondaire) ; UF/IFAS FA16 |
+| Bactéries nitrifiantes (Stability, Quick Start, SafeStart, Denitrol…)                               | Accélérer le cyclage                                        | Stability : 5 mL/40 L le 1er jour puis 5 mL/80 L/jour 7 jours ; Quick Start : 10 mL/38 L (sources secondaires) | Aucun effet chimique immédiat                                                                                                                                                                                                                                                                                                                                | Efficacité variable, non vérifiée de façon indépendante       | Étiquettes via revendeurs (secondaire)                       |
+| Eau osmosée / déminéralisée                                                                         | Baisser GH/KH, eau de récif                                 | —                                                                                                              | GH, KH, conductivité ≈ 0                                                                                                                                                                                                                                                                                                                                     | Jamais pure pour des poissons ni des amphibiens               | UF/IFAS VM86 ; Merck                                         |
+| Reminéralisants GH/KH                                                                               | Remonter GH/KH d'une eau osmosée                            | non vérifié                                                                                                    | ↑ GH, ↑ conductivité                                                                                                                                                                                                                                                                                                                                         | —                                                             | non vérifié                                                  |
 
 ### 1.2 pH, KH, GH, conductivité
 
-| Produit | Usage | Dose | Effet sur l'eau | Risques | Source |
-|---|---|---|---|---|---|
-| Bicarbonate de sodium | Remonter KH et pH | ≈ 30 mg/L par +1 °dKH (calcul stœchiométrique, pas une dose d'étiquette) | ↑ KH, ↑ pH (plafonne vers 8,2–8,3), ↑ sodium | Hausse de pH = ↑ NH₃ toxique | Calcul (1 °dKH = 17,8 mg/L CaCO₃) |
-| Corail concassé / aragonite | Tampon lent | non vérifié | ↑ KH, ↑ GH lentement | Inadapté aux poissons d'eau douce et acide | non vérifié |
-| Feuilles de catappa (badamier) | Tanins, légère acidification, eau ambrée | Seachem : 1–2 feuilles / 20 L | ↓ pH modeste, amorti par le KH ; coloration brune | Effet fort seulement en eau peu tamponnée | Seachem ; Nugroho et al. |
-| Bois (mopani, racines), cônes d'aulne, tourbe, acides humiques | Eau « blackwater » | non vérifié | ↓ pH, ↓ KH (tourbe), couleur | Crash de pH si KH très bas | non vérifié |
-| CO₂ (plantes) | Fertilisation | non vérifié | ↓ pH | CO₂ > 40 mg/L toxique ; attention la nuit | Merck |
-| Tampons commerciaux pH Up/Down | Corriger le pH | non vérifié | Variable ; certains « pH Down » seraient phosphatés (marque précise non vérifiée) | Yo-yo de pH, algues si phosphates | non vérifié |
+| Produit                                                        | Usage                                    | Dose                                                                     | Effet sur l'eau                                                                   | Risques                                    | Source                            |
+| -------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------- |
+| Bicarbonate de sodium                                          | Remonter KH et pH                        | ≈ 30 mg/L par +1 °dKH (calcul stœchiométrique, pas une dose d'étiquette) | ↑ KH, ↑ pH (plafonne vers 8,2–8,3), ↑ sodium                                      | Hausse de pH = ↑ NH₃ toxique               | Calcul (1 °dKH = 17,8 mg/L CaCO₃) |
+| Corail concassé / aragonite                                    | Tampon lent                              | non vérifié                                                              | ↑ KH, ↑ GH lentement                                                              | Inadapté aux poissons d'eau douce et acide | non vérifié                       |
+| Feuilles de catappa (badamier)                                 | Tanins, légère acidification, eau ambrée | Seachem : 1–2 feuilles / 20 L                                            | ↓ pH modeste, amorti par le KH ; coloration brune                                 | Effet fort seulement en eau peu tamponnée  | Seachem ; Nugroho et al.          |
+| Bois (mopani, racines), cônes d'aulne, tourbe, acides humiques | Eau « blackwater »                       | non vérifié                                                              | ↓ pH, ↓ KH (tourbe), couleur                                                      | Crash de pH si KH très bas                 | non vérifié                       |
+| CO₂ (plantes)                                                  | Fertilisation                            | non vérifié                                                              | ↓ pH                                                                              | CO₂ > 40 mg/L toxique ; attention la nuit  | Merck                             |
+| Tampons commerciaux pH Up/Down                                 | Corriger le pH                           | non vérifié                                                              | Variable ; certains « pH Down » seraient phosphatés (marque précise non vérifiée) | Yo-yo de pH, algues si phosphates          | non vérifié                       |
 
 ### 1.3 Sels et minéraux
 
-| Produit | Usage | Dose | Effet sur l'eau | Risques | Source |
-|---|---|---|---|---|---|
-| Sel non iodé (NaCl) | Parasites externes, stress, nitrite | 0,1–0,3 % transport ; 0,5–1 % bain de plusieurs heures ; 3 % trempage 30 s–10 min ; 5 g/L une semaine à ≥ 24 °C contre l'ich si l'espèce le tolère | ↑ conductivité, ↑ chlorure ; ne s'évapore pas | Tétras et poissons électriques ; corydoras et loches (sensibilité citée par l'usage, non vérifiée) | UF/IFAS VM86 ; Merck |
-| Sel contre le nitrite | Prévenir/traiter la méthémoglobinémie | Chlorure ≥ 6× (UF/IFAS) à ≥ 10× (SRAC) le nitrite | ↑ Cl⁻ | Idem | UF/IFAS ; SRAC 462 |
-| Chlorure de calcium | Chlorure + calcium | non vérifié | ↑ GH, ↑ Cl⁻ | — | Practical Fishkeeping (vulgarisation, secondaire) |
-| Sulfate de magnésium (sel d'Epsom) | Soutien (constipation, œdème) selon l'usage amateur | **non vérifié** (seule donnée : bain court 30 g/L MgSO₄ + 7 g/L NaCl, 5–10 min, cas unique cité par un blog) | ↑ GH (Mg), ↑ conductivité | Hypermagnésémie possible | Source secondaire |
-| Sel de mer synthétique (récif) | Eau de mer | Viser 35 ‰ (densité ≈ 1,026) | Na, Cl, Mg, Ca, KH… | Ne jamais utiliser du sel de table en récif | Holmes-Farley ; UF/IFAS |
+| Produit                            | Usage                                               | Dose                                                                                                                                               | Effet sur l'eau                               | Risques                                                                                            | Source                                            |
+| ---------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Sel non iodé (NaCl)                | Parasites externes, stress, nitrite                 | 0,1–0,3 % transport ; 0,5–1 % bain de plusieurs heures ; 3 % trempage 30 s–10 min ; 5 g/L une semaine à ≥ 24 °C contre l'ich si l'espèce le tolère | ↑ conductivité, ↑ chlorure ; ne s'évapore pas | Tétras et poissons électriques ; corydoras et loches (sensibilité citée par l'usage, non vérifiée) | UF/IFAS VM86 ; Merck                              |
+| Sel contre le nitrite              | Prévenir/traiter la méthémoglobinémie               | Chlorure ≥ 6× (UF/IFAS) à ≥ 10× (SRAC) le nitrite                                                                                                  | ↑ Cl⁻                                         | Idem                                                                                               | UF/IFAS ; SRAC 462                                |
+| Chlorure de calcium                | Chlorure + calcium                                  | non vérifié                                                                                                                                        | ↑ GH, ↑ Cl⁻                                   | —                                                                                                  | Practical Fishkeeping (vulgarisation, secondaire) |
+| Sulfate de magnésium (sel d'Epsom) | Soutien (constipation, œdème) selon l'usage amateur | **non vérifié** (seule donnée : bain court 30 g/L MgSO₄ + 7 g/L NaCl, 5–10 min, cas unique cité par un blog)                                       | ↑ GH (Mg), ↑ conductivité                     | Hypermagnésémie possible                                                                           | Source secondaire                                 |
+| Sel de mer synthétique (récif)     | Eau de mer                                          | Viser 35 ‰ (densité ≈ 1,026)                                                                                                                       | Na, Cl, Mg, Ca, KH…                           | Ne jamais utiliser du sel de table en récif                                                        | Holmes-Farley ; UF/IFAS                           |
 
 ### 1.4 Médicaments et antiparasitaires
 
-| Produit | Usage | Dose | Effet sur l'eau | Risques | Source |
-|---|---|---|---|---|---|
-| Formol (formaline 37 %) | Protozoaires, monogènes, oomycètes | 15–25 mg/L bain prolongé (25 mg/L = 1 mL/10 gal US) ; ½ dose 12,5 mg/L espèces sensibles ; 250 mg/L 30 min max (≤ 170 mg/L > 25 °C) | Consomme l'oxygène | Cancérogène ; paraformaldéhyde si stocké < 7 °C ; fausse lecture NH₃ (Nessler) | Merck ; UF/IFAS FA006 |
-| Vert de malachite | Ich, protozoaires, champignons | 0,10 mg/L bain indéfini ; ou 0,05–0,2 mg/L + formol 15–50 mg/L | Colore l'eau | Cancérogène ; interdit pour les poissons de consommation (UE, FDA) | Texas A&M CIR920 ; aquariumscience.org ; EFSA |
-| Sera costapur | Ich, protozoaires | 1 mL / 40 L jours 1 et 3 (+5 et 7 si grave) | Formaldéhyde 20,6 mg/mL + oxalate de vert de malachite 1,8 mg/mL | Médicament vétérinaire sans ordonnance pour poissons d'ornement (fiche UE) | Notice Sera ; base UE |
-| Sulfate de cuivre (eau douce) | Ich, protozoaires, algues | mg/L CuSO₄ = alcalinité totale / 100 ; jamais si alcalinité < 50 mg/L | — | Toxique pour invertébrés, escargots, amphibiens ; mortel en eau douce acide ou douce | Merck ; Texas A&M |
-| Cuivre libre (eau de mer : Cupramine, sulfate de cuivre) | Cryptocaryon, Amyloodinium | Cu²⁺ 0,15–0,20 mg/L atteint en 2–4 jours, maintenu 3–6 semaines ; Cupramine 0,5 mg/L (0,25 en eau douce) 14 jours | Inhibe la nitrification à 0,3 mg/L | Invertébrés et coraux tués ; certains poissons meurent < 0,15 mg/L | Merck ; UF/IFAS FA164/FA165 ; Seachem |
-| Permanganate de potassium | Protozoaires, bactéries, champignons externes | 2 mg/L (≥ 4 h) ; ajouter par paliers de 2 mg/L selon la demande en permanganate | Eau rose → brune quand il est consommé | Pas plus d'une fois par semaine ; plus toxique en eau salée, déconseillé en marin | Merck ; Texas A&M |
-| Peroxyde d'hydrogène 35 % | Columnaris externe, branchies, œufs (Saprolegnia) | Dose pour poissons d'ornement : non vérifiée | Libère de l'oxygène | Espèces sensibles | Merck |
-| Praziquantel (Sera, JBL, eSHa, PraziPro…) | Monogènes (Dactylogyrus, Gyrodactylus), cestodes | 5 mg/L bain prolongé | Aucun | Large marge de sécurité rapportée (étude vietnamienne : 2,5–10 mg/L sans effet visible 72 h) | Merck |
-| Métronidazole (Seachem MetroPlex) | Hexamita, flagellés intestinaux | Merck : 50 mg/kg PO 5 jours dans la nourriture ; MetroPlex : 1–2 mesures / 40 L toutes les 48 h jusqu'à 3 semaines | — | Antimicrobien : ordonnance en UE (section 7) | Merck ; Seachem |
-| Kanamycine (Seachem KanaPlex) | Bactéries Gram− | 1 mesure / 20 L toutes les 48 h, 3 doses max | — | Antibiotique : ordonnance en UE | Seachem |
-| Oxytétracycline | Gram−, columnaris | 55–83 mg/kg/jour 10 jours (aliment) | — | Résistances fréquentes ; ordonnance | Merck |
-| Florfénicol | Columnaris systémique, streptocoques | Aliment médicamenteux | — | Ordonnance | Merck |
-| Érythromycine | Gram+ (Streptococcus) | 100 mg/kg 10–21 jours (aliment, aquaculture) | — | Ordonnance ; appétence | Merck |
-| Nifurpirinol (Sera Baktopur Direct, JBL Furanol, Furapond, Aquafuran) | Infections bactériennes externes | Baktopur Direct 0,55 mg/L ; Furanol 0,17–0,25 mg/L (bains longs) | Nuit aux bactéries du filtre (FAQ JBL) | Statut de vente libre contesté (section 7) | Vetofish ; JBL |
-| Acriflavine (Sera mycopur, avec cuivre selon revendeurs) | Champignons, frai | 1 mL / 20 L / jour, 3 jours | Colore | Cuivre → invertébrés | Notice Sera |
-| JBL Ektol fluid (chlorure de benzalkonium + bleu de méthylène) | Bactéries externes | 10 mL / 50 L ; demi-dose si KH < 8 °dKH | Colore en bleu | — | JBL |
-| JBL Punktol Plus | Ich | 10 mL / 100 L, tous les 2 jours pendant ≈ 15 jours (8 doses) ; « sans cuivre » | — | Principe actif non publié | JBL |
-| Diflubenzuron / lufénuron | Argulus, Lernaea | Lufénuron ≈ 0,1 mg/L (cas clinique koï) | — | Tue tous les crustacés (crevettes) ; diflubenzuron : pesticide restreint aux États-Unis | Merck ; cas clinique |
-| Chloroquine | Cryptocaryon | 10 mg/L 2–3 semaines | — | Usage vétérinaire | UF/IFAS FA164 |
-| Itraconazole | Chytridiomycose (amphibiens) | 0,01 % bain 5 min/jour 10–11 jours (Merck) ; 0,0025 % 6 jours efficace (étude PMC) | — | Toxique pour les têtards ; mortalité chez certaines espèces à 0,01 % | Merck ; PMC4151600 |
-| API Melafix (huile de mélaleuca 1 %) | « Antibactérien naturel » | 5 mL / 38 L / jour, 7 jours | — | Efficacité non démontrée dans les sources consultées : classer en « croyance » | Étiquette API (DailyMed) |
+| Produit                                                               | Usage                                             | Dose                                                                                                                                | Effet sur l'eau                                                  | Risques                                                                                      | Source                                        |
+| --------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Formol (formaline 37 %)                                               | Protozoaires, monogènes, oomycètes                | 15–25 mg/L bain prolongé (25 mg/L = 1 mL/10 gal US) ; ½ dose 12,5 mg/L espèces sensibles ; 250 mg/L 30 min max (≤ 170 mg/L > 25 °C) | Consomme l'oxygène                                               | Cancérogène ; paraformaldéhyde si stocké < 7 °C ; fausse lecture NH₃ (Nessler)               | Merck ; UF/IFAS FA006                         |
+| Vert de malachite                                                     | Ich, protozoaires, champignons                    | 0,10 mg/L bain indéfini ; ou 0,05–0,2 mg/L + formol 15–50 mg/L                                                                      | Colore l'eau                                                     | Cancérogène ; interdit pour les poissons de consommation (UE, FDA)                           | Texas A&M CIR920 ; aquariumscience.org ; EFSA |
+| Sera costapur                                                         | Ich, protozoaires                                 | 1 mL / 40 L jours 1 et 3 (+5 et 7 si grave)                                                                                         | Formaldéhyde 20,6 mg/mL + oxalate de vert de malachite 1,8 mg/mL | Médicament vétérinaire sans ordonnance pour poissons d'ornement (fiche UE)                   | Notice Sera ; base UE                         |
+| Sulfate de cuivre (eau douce)                                         | Ich, protozoaires, algues                         | mg/L CuSO₄ = alcalinité totale / 100 ; jamais si alcalinité < 50 mg/L                                                               | —                                                                | Toxique pour invertébrés, escargots, amphibiens ; mortel en eau douce acide ou douce         | Merck ; Texas A&M                             |
+| Cuivre libre (eau de mer : Cupramine, sulfate de cuivre)              | Cryptocaryon, Amyloodinium                        | Cu²⁺ 0,15–0,20 mg/L atteint en 2–4 jours, maintenu 3–6 semaines ; Cupramine 0,5 mg/L (0,25 en eau douce) 14 jours                   | Inhibe la nitrification à 0,3 mg/L                               | Invertébrés et coraux tués ; certains poissons meurent < 0,15 mg/L                           | Merck ; UF/IFAS FA164/FA165 ; Seachem         |
+| Permanganate de potassium                                             | Protozoaires, bactéries, champignons externes     | 2 mg/L (≥ 4 h) ; ajouter par paliers de 2 mg/L selon la demande en permanganate                                                     | Eau rose → brune quand il est consommé                           | Pas plus d'une fois par semaine ; plus toxique en eau salée, déconseillé en marin            | Merck ; Texas A&M                             |
+| Peroxyde d'hydrogène 35 %                                             | Columnaris externe, branchies, œufs (Saprolegnia) | Dose pour poissons d'ornement : non vérifiée                                                                                        | Libère de l'oxygène                                              | Espèces sensibles                                                                            | Merck                                         |
+| Praziquantel (Sera, JBL, eSHa, PraziPro…)                             | Monogènes (Dactylogyrus, Gyrodactylus), cestodes  | 5 mg/L bain prolongé                                                                                                                | Aucun                                                            | Large marge de sécurité rapportée (étude vietnamienne : 2,5–10 mg/L sans effet visible 72 h) | Merck                                         |
+| Métronidazole (Seachem MetroPlex)                                     | Hexamita, flagellés intestinaux                   | Merck : 50 mg/kg PO 5 jours dans la nourriture ; MetroPlex : 1–2 mesures / 40 L toutes les 48 h jusqu'à 3 semaines                  | —                                                                | Antimicrobien : ordonnance en UE (section 7)                                                 | Merck ; Seachem                               |
+| Kanamycine (Seachem KanaPlex)                                         | Bactéries Gram−                                   | 1 mesure / 20 L toutes les 48 h, 3 doses max                                                                                        | —                                                                | Antibiotique : ordonnance en UE                                                              | Seachem                                       |
+| Oxytétracycline                                                       | Gram−, columnaris                                 | 55–83 mg/kg/jour 10 jours (aliment)                                                                                                 | —                                                                | Résistances fréquentes ; ordonnance                                                          | Merck                                         |
+| Florfénicol                                                           | Columnaris systémique, streptocoques              | Aliment médicamenteux                                                                                                               | —                                                                | Ordonnance                                                                                   | Merck                                         |
+| Érythromycine                                                         | Gram+ (Streptococcus)                             | 100 mg/kg 10–21 jours (aliment, aquaculture)                                                                                        | —                                                                | Ordonnance ; appétence                                                                       | Merck                                         |
+| Nifurpirinol (Sera Baktopur Direct, JBL Furanol, Furapond, Aquafuran) | Infections bactériennes externes                  | Baktopur Direct 0,55 mg/L ; Furanol 0,17–0,25 mg/L (bains longs)                                                                    | Nuit aux bactéries du filtre (FAQ JBL)                           | Statut de vente libre contesté (section 7)                                                   | Vetofish ; JBL                                |
+| Acriflavine (Sera mycopur, avec cuivre selon revendeurs)              | Champignons, frai                                 | 1 mL / 20 L / jour, 3 jours                                                                                                         | Colore                                                           | Cuivre → invertébrés                                                                         | Notice Sera                                   |
+| JBL Ektol fluid (chlorure de benzalkonium + bleu de méthylène)        | Bactéries externes                                | 10 mL / 50 L ; demi-dose si KH < 8 °dKH                                                                                             | Colore en bleu                                                   | —                                                                                            | JBL                                           |
+| JBL Punktol Plus                                                      | Ich                                               | 10 mL / 100 L, tous les 2 jours pendant ≈ 15 jours (8 doses) ; « sans cuivre »                                                      | —                                                                | Principe actif non publié                                                                    | JBL                                           |
+| Diflubenzuron / lufénuron                                             | Argulus, Lernaea                                  | Lufénuron ≈ 0,1 mg/L (cas clinique koï)                                                                                             | —                                                                | Tue tous les crustacés (crevettes) ; diflubenzuron : pesticide restreint aux États-Unis      | Merck ; cas clinique                          |
+| Chloroquine                                                           | Cryptocaryon                                      | 10 mg/L 2–3 semaines                                                                                                                | —                                                                | Usage vétérinaire                                                                            | UF/IFAS FA164                                 |
+| Itraconazole                                                          | Chytridiomycose (amphibiens)                      | 0,01 % bain 5 min/jour 10–11 jours (Merck) ; 0,0025 % 6 jours efficace (étude PMC)                                                  | —                                                                | Toxique pour les têtards ; mortalité chez certaines espèces à 0,01 %                         | Merck ; PMC4151600                            |
+| API Melafix (huile de mélaleuca 1 %)                                  | « Antibactérien naturel »                         | 5 mL / 38 L / jour, 7 jours                                                                                                         | —                                                                | Efficacité non démontrée dans les sources consultées : classer en « croyance »               | Étiquette API (DailyMed)                      |
 
 ### 1.5 Entretien et équipement
 
-| Produit | Usage | Dose | Effet sur l'eau | Risques | Source |
-|---|---|---|---|---|---|
-| Charbon actif | Retirer médicaments, colorants, tanins, chlore | — | ↓ médicaments, ↓ couleur | À retirer pendant tout traitement | Merck (amphibiens) ; PubMed 18817004 |
-| Tests réactifs liquides / bandelettes | Mesurer NH₃/NH₄⁺, NO₂, NO₃, pH, KH, GH, Cl₂, Cu | — | — | Nessler faussé par formol et conditionneurs ; préférer salicylate. Dans le jeu (#564, ADR 0131) : kits pH, ammoniaque, nitrites, nitrates et dureté dans la pharmacie, résultat après 10 s simulées arrondi aux paliers de couleur (approximation de jeu) | UF/IFAS FA16 ; Merck |
-| Aération / pompe à air | O₂, dégazage du CO₂ | — | ↑ O₂, ↓ CO₂, ↑ pH léger | Sursaturation si fuite d'air côté aspiration | Merck |
-| Chauffage / refroidisseur | Température stable | — | — | Panne de thermostat : mortalité | Merck |
-| Stérilisateur UV | Eau verte, pathogènes libres | non vérifié | — | Peut dégrader certains médicaments (non vérifié) | non vérifié |
-| Bac de quarantaine / hôpital | Isoler les nouveaux venus, traiter | 4–6 semaines (koï), 30 jours | — | — | UC Davis ; gouvernement de Colombie-Britannique ; Merck |
+| Produit                               | Usage                                           | Dose                         | Effet sur l'eau          | Risques                                                                                                                                                                                                                                                   | Source                                                  |
+| ------------------------------------- | ----------------------------------------------- | ---------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Charbon actif                         | Retirer médicaments, colorants, tanins, chlore  | —                            | ↓ médicaments, ↓ couleur | À retirer pendant tout traitement                                                                                                                                                                                                                         | Merck (amphibiens) ; PubMed 18817004                    |
+| Tests réactifs liquides / bandelettes | Mesurer NH₃/NH₄⁺, NO₂, NO₃, pH, KH, GH, Cl₂, Cu | —                            | —                        | Nessler faussé par formol et conditionneurs ; préférer salicylate. Dans le jeu (#564, ADR 0131) : kits pH, ammoniaque, nitrites, nitrates et dureté dans la pharmacie, résultat après 10 s simulées arrondi aux paliers de couleur (approximation de jeu) | UF/IFAS FA16 ; Merck                                    |
+| Aération / pompe à air                | O₂, dégazage du CO₂                             | —                            | ↑ O₂, ↓ CO₂, ↑ pH léger  | Sursaturation si fuite d'air côté aspiration                                                                                                                                                                                                              | Merck                                                   |
+| Chauffage / refroidisseur             | Température stable                              | —                            | —                        | Panne de thermostat : mortalité                                                                                                                                                                                                                           | Merck                                                   |
+| Stérilisateur UV                      | Eau verte, pathogènes libres                    | non vérifié                  | —                        | Peut dégrader certains médicaments (non vérifié)                                                                                                                                                                                                          | non vérifié                                             |
+| Bac de quarantaine / hôpital          | Isoler les nouveaux venus, traiter              | 4–6 semaines (koï), 30 jours | —                        | —                                                                                                                                                                                                                                                         | UC Davis ; gouvernement de Colombie-Britannique ; Merck |
 
 ## 2. Préparation de l'eau
 
@@ -132,6 +132,7 @@ toxiques pour les poissons » : effets nocifs dès 0,02 mg/L de chlore, mortalit
 - Intoxication chronique : nageoires effilochées, excès de mucus, yeux troubles, léthargie.
 
 Pour le jeu :
+
 - chaque changement d'eau du robinet non traitée ajoute du chlore ; la teneur dépend de la ville
   et n'a pas été vérifiée pour la France : en faire un réglage ;
 - un conditionneur ramène le chlore à 0 instantanément ;
@@ -174,11 +175,11 @@ syndrome » (Merck) : alcalinité ≈ 0, pH < 6, ammoniaque totale élevée, lé
 **Fraction d'ammoniaque sous forme NH₃** (fraction décimale de l'ammoniaque totale ; Boyd, Global
 Seafood Alliance, d'après Emerson et al. 1975) :
 
-| pH \ °C | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32 |
-|---|---|---|---|---|---|---|---|---|---|
-| 7,2 | 0,004 | 0,005 | 0,006 | 0,007 | 0,008 | 0,009 | 0,011 | 0,012 | 0,015 |
-| 7,6 | 0,011 | 0,013 | 0,015 | 0,017 | 0,020 | 0,023 | 0,027 | 0,031 | 0,036 |
-| 8,0 | 0,028 | 0,033 | 0,038 | 0,043 | 0,049 | 0,057 | 0,065 | 0,075 | 0,087 |
+| pH \ °C | 16    | 18    | 20    | 22    | 24    | 26    | 28    | 30    | 32    |
+| ------- | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- |
+| 7,2     | 0,004 | 0,005 | 0,006 | 0,007 | 0,008 | 0,009 | 0,011 | 0,012 | 0,015 |
+| 7,6     | 0,011 | 0,013 | 0,015 | 0,017 | 0,020 | 0,023 | 0,027 | 0,031 | 0,036 |
+| 8,0     | 0,028 | 0,033 | 0,038 | 0,043 | 0,049 | 0,057 | 0,065 | 0,075 | 0,087 |
 
 À pH 9 et 20 °C, 28,4 % de l'ammoniaque totale est sous forme NH₃ (New Mexico State University,
 d'après Francis-Floyd et al.). NH₃ non ionisé ≈ 100 fois plus toxique que l'ammonium : lésions
@@ -193,18 +194,20 @@ pKa = 0,09018 + 2729,92 / T(K) (forme d'Emerson et al. 1975, constantes citées 
 recherche, puis recoupées avec la table ci-dessus ; à confirmer dans l'article d'origine).
 
 **Acidifiants naturels.**
-- *Feuilles de catappa* : Seachem indique qu'elles libèrent « des tanins et d'autres composés
+
+- _Feuilles de catappa_ : Seachem indique qu'elles libèrent « des tanins et d'autres composés
   organiques qui aident à maintenir un pH plus bas et teintent doucement l'eau », 1–2 feuilles
   pour 20 L. Étude sur le Betta (Nugroho et al., Biosaintifika) : pH 6,73 avec un extrait à
   960 ppm ; un autre chiffre (pH 5,05 à 625 ppm) circule via un site secondaire. Les deux sont
   incohérents : à vérifier dans l'article. Effet réel mais modeste, fortement amorti par le KH.
-- *Bois, aulne, tourbe, acides humiques* : effets qualitatifs connus, aucune quantification
+- _Bois, aulne, tourbe, acides humiques_ : effets qualitatifs connus, aucune quantification
   fiable trouvée (non vérifié).
 
 **Alcalinisants.**
-- *Bicarbonate de sodium* : calcul stœchiométrique (1 °dKH = 17,8 mg/L CaCO₃ = 0,357 mmol/L de
+
+- _Bicarbonate de sodium_ : calcul stœchiométrique (1 °dKH = 17,8 mg/L CaCO₃ = 0,357 mmol/L de
   HCO₃⁻, soit ≈ 30 mg/L de NaHCO₃).
-- *Corail / aragonite* : dissolution lente, d'autant plus forte que le pH est bas ; non quantifié.
+- _Corail / aragonite_ : dissolution lente, d'autant plus forte que le pH est bas ; non quantifié.
 
 **Conversions de dureté (standard).** 1 °dGH = 10 mg/L de CaO = 17,8 mg/L CaCO₃ ; 1 °dKH =
 17,8 mg/L CaCO₃ ; 1 meq/L d'alcalinité = 2,8 °dKH = 50 mg/L CaCO₃ (cohérent avec Holmes-Farley :
@@ -213,6 +216,7 @@ recherche, puis recoupées avec la table ci-dessus ; à confirmer dans l'article
 ## 4. Sels et minéraux
 
 **Sel non iodé (NaCl)** (UF/IFAS, Francis-Floyd, VM86) :
+
 - trempage à 3 % (30 g/L) de 30 s à 10 min, en retirant le poisson dès qu'il perd l'équilibre et
   se retourne ;
 - bain de 0,5–1 % de 30 min à plusieurs heures ;
@@ -220,6 +224,7 @@ recherche, puis recoupées avec la table ci-dessus ; à confirmer dans l'article
 - 0,01–0,2 % (0,1–2 g/L) en traitement permanent en circuit fermé.
 
 Autres données :
+
 - les tétras ne tolèrent pas bien le sel, ni les poissons à sens électrique (UF/IFAS) ;
 - contre l'ich : 5 g/L pendant une semaine à ≥ 24 °C « si l'espèce le tolère » (Merck) ;
 - étude PMC12178657 : bain à 30 g/L pendant 30 min à 20 °C, stress léger et de courte durée,
@@ -250,6 +255,7 @@ médicamenteuse et injection pour les infections internes. Le diagnostic réel p
 microscopique d'un raclage de mucus ou d'une biopsie de branchie.
 
 ### 5.1 Points blancs (Ichthyophthirius multifiliis)
+
 - **Symptômes** : points blancs sur la peau et les nageoires (aucun si seules les branchies sont
   atteintes), mortalité soudaine élevée (Merck).
 - **Cycle** : un traitement ne tue que les formes libres (thérontes) ; d'où des traitements
@@ -265,25 +271,30 @@ microscopique d'un raclage de mucus ou d'une biopsie de branchie.
 - **Sans traitement** : mortalité soudaine et élevée (Merck).
 
 ### 5.2 Velours (Oodinium / Piscinoodinium ; Amyloodinium en mer)
+
 En mer : cuivre libre 0,15–0,20 mg/L (UF/IFAS FA165). En eau douce : traitements spécifiques
 non vérifiés.
+
 - Dans le jeu (issue #532, ADR 0124) : voile doré après une incubation, sous l'effet du même
   stress que les points blancs, contagion lente ; seul le médicament du panneau « Soins » le
   fait reculer (aucun produit propre au velours en eau douce n'est vérifié). Sel et chaleur
   n'agissent pas : approximation de jeu, pour distinguer les deux maladies. Délais : approximations.
 
 ### 5.3 Costia, Chilodonella, Trichodina
+
 Signes : respiration rapide, « piping » en surface, excès de mucus, frottements (flashing),
 amaigrissement. Traitement : formol ou CuSO₄ en eau douce ; formol ou Cu²⁺ en mer (Merck). Le sel
 à 0,5–1 % en bain de plusieurs heures élimine certains protozoaires externes (UF/IFAS).
 
 ### 5.4 Vers plats branchiaux et cutanés (Dactylogyrus, Gyrodactylus)
+
 Gyrodactylus est vivipare (peau, yeux) ; les ancyrocéphalidés pondent des œufs et parasitent les
 branchies. Signes : excès de mucus, frottements, amaigrissement ; poissons rouges et koïs
 prédisposés. Traitement de choix : praziquantel 5 mg/L en bain prolongé ; formol en alternative.
 Les organophosphates (0,25 mg/L) sont abandonnés au profit du praziquantel (Merck).
 
 ### 5.5 Vers de l'ancre (Lernaea) et poux (Argulus)
+
 Crustacés avec stades libres. Merck : diflubenzuron (restreint aux États-Unis). Mayer et al.
 (Journal of Exotic Pet Medicine, 2013), koïs avec Argulus : lufénuron, un comprimé de 409,8 mg
 pour 3 785 L (≈ 0,1 mg/L), une fois par semaine pendant 5 semaines, sans réapparition pendant
@@ -291,9 +302,11 @@ plus de 13 mois. Ces produits tuent tous les crustacés (crevettes) ; le praziqu
 sur eux.
 
 ### 5.6 Champignons (Saprolegnia, oomycètes)
+
 Formol : « une certaine efficacité » (Merck) ; peroxyde d'hydrogène approuvé par la FDA contre
 la saprolégniose des œufs (Merck) ; acriflavine (Sera mycopur : 1 mL/20 L/jour, 3 jours).
 Facteur favorisant sourcé : une température basse ou inadaptée (Merck).
+
 - Dans le jeu (issue #548, ADR 0128) : touffes de coton blanc grisâtre (description d'usage,
   non vérifiée), seulement sur un animal blessé (signes d'une autre maladie) ou affaibli
   (santé basse), jamais sur un animal sain en eau propre ; pas de contagion. Le médicament du
@@ -301,6 +314,7 @@ Facteur favorisant sourcé : une température basse ou inadaptée (Merck).
   Délais et taux : approximations de jeu. La basse température n'est pas modélisée.
 
 ### 5.7 Pourriture des nageoires, columnaris, Aeromonas, hydropisie
+
 - Aeromonas est l'infection bactérienne la plus courante des poissons d'aquarium d'eau douce
   (Merck). Signes : taches de sang, ulcères, abdomen gonflé (« hydropisie », écailles en pomme
   de pin), nageoires effilochées, yeux exorbités. Le choix de l'antibiotique demande un test de
@@ -325,7 +339,9 @@ Facteur favorisant sourcé : une température basse ou inadaptée (Merck).
   Délais et vitesses : approximations de jeu (aucune source consultée ne les chiffre).
 
 ### 5.8 Exophtalmie et yeux troubles : la question du « collyre »
+
 Il n'existe **pas de collyre standard** pour poissons dans les sources vétérinaires consultées.
+
 - **Causes (Merck)** : infection systémique, mauvaise qualité d'eau, sursaturation gazeuse (bulles
   dans la cornée, les nageoires, les branchies), traumatisme. Exposition chronique au chlore :
   cornées troubles.
@@ -339,15 +355,18 @@ Il n'existe **pas de collyre standard** pour poissons dans les sources vétérin
   (Merck). Sel d'Epsom contre le pop-eye : pratique amateur, non vérifiée.
 
 ### 5.9 Hexamita, vers intestinaux
+
 Métronidazole dans la nourriture, 50 mg/kg pendant 5 jours (Merck) ; MetroPlex en bain selon
 Seachem. Cestodes : praziquantel (Merck). Nématodes : lévamisole, fenbendazole : doses non
 vérifiées.
 
 ### 5.10 Vessie natatoire, constipation
+
 Chez les cyprinidés (poissons rouges, koïs), la vessie natatoire est à deux chambres (Merck).
 Causes et traitements chiffrés (jeûne, pois, Epsom) : non vérifiés.
 
 ### 5.11 Intoxications (Merck)
+
 - **Ammoniaque** : NH₃ > 1 mg/L, pH > 8 ; léthargie, anorexie, nage convulsive, poisson assombri.
 - **Nitrite** : > 0,1 mg/L ; piping, branchies et sang brun foncé ; chlorure (sel) et changement
   d'eau.
@@ -356,6 +375,7 @@ Causes et traitements chiffrés (jeûne, pois, Epsom) : non vérifiés.
 - **Zinc** : pièces de monnaie, acier galvanisé, pH acide. **H₂S** : vase anoxique remuée.
 
 ### 5.12 Stress, blessures
+
 Une blessure de la peau complique l'osmorégulation (Merck) ; le sel à 0,1–0,3 % favorise le mucus
 (UF/IFAS). Bénéfice des « protège-mucus » (ex. API Stress Coat, 5 mL/38 L, source secondaire) :
 non démontré.
@@ -407,6 +427,7 @@ non démontré.
 ## 8. Amphibiens : axolotl, tritons, grenouilles
 
 **Axolotl (eau froide)**
+
 - Loh 2015 (WSAVA/VIN) : 15–18 °C, pH 7,4–7,6, NH₃ 0, NO₂ 0, NO₃ < 10 mg/L (tolérances : 4–24 °C,
   pH 6,5–8,0, TAN < 2,0, nitrite < 0,5, nitrate < 110 mg/L, salinité < 15 g/L).
 - Chapitre de laboratoire (PMC10948202) : 16–18 °C idéal, pièce toujours sous 24 °C.
@@ -422,6 +443,7 @@ filtration sur charbon ; pas d'eau distillée ; au moins 10 % de l'eau changée 
 un bac établi ; la peau absorbe facilement les toxiques.
 
 **Chytridiomycose (Batrachochytrium dendrobatidis)**
+
 - Traitement (Merck) : itraconazole en bain à 0,01 %, 5 min/jour pendant 10–11 jours ;
   terbinafine à 0,01 % (tamponnée au bicarbonate à pH 7,2–7,4), 5 min/jour pendant 5 jours ;
   voriconazole en pulvérisation à 125 mg/L pendant 7 jours.
@@ -476,6 +498,7 @@ de sel pour l'axolotl (6 g/L selon un distributeur australien : non vérifié).
 nitrate < 70 mg/L, alcalinité > 250 mg/L CaCO₃.
 
 **Ich marin (Cryptocaryon irritans), UF/IFAS FA164**
+
 - Cuivre : Cu²⁺ 0,15–0,20 mg/L pendant 3–6 semaines, atteint progressivement en 2–3 jours (Merck :
   0,05 ppm/jour pour atteindre 0,15–0,2 mg/L en 3–4 jours), contrôlé au moins deux fois par jour.
 - Hyposalinité : 15 g/L pendant 21–30 jours, en baissant de 5–10 g/L par jour. Inefficace contre
@@ -500,20 +523,21 @@ l'alcalinité ; **un bac récifal ne peut jamais recevoir de cuivre**.
 > France, compatibilité, désaccords entre sources. En cas d'écart, `docs/ESPECES.md` prévaut
 > jusqu'à vérification.
 
-| Espèce / groupe | Température | pH | Dureté | NH₃ / NO₂ / NO₃ | Salinité | Source |
-|---|---|---|---|---|---|---|
-| Néon (Paracheirodon innesi) | 20–26 °C | 5,0–7,0 | dH 1–2 (FishBase, sujets sauvages) ; 1–12 dGH (Seriously Fish, `docs/ESPECES.md`, retenu par le jeu, #484) | 0 / 0 / < 20 mg/L (Merck, eau douce) | Ne tolère pas le sel (tétras, UF/IFAS) | FishBase |
-| Guppy (Poecilia reticulata) | 18–28 °C (FishBase) ; 17–28 °C (Seriously Fish) | 7,0–8,0 (FishBase) ; 7,0–8,5 (SF) | dH 9–19 (FishBase) ; 8–30 dGH (SF) | idem | Tolère l'eau saumâtre | FishBase ; Seriously Fish |
-| Corydoras paleatus | 22–26 °C (Seriously Fish) ; d'autres sites : 18–24 °C (désaccord) | 6,0–7,0 | 0–12 dGH | idem | Sensibilité au sel non vérifiée | Seriously Fish |
-| Koï (Cyprinus carpio) | 18–25 °C optimum | éviter < 5,5 et > 8,5 ; 7,0–7,4 cité | non vérifié | idem | 0,1–0,3 % temporaire | VIN/WSAVA |
-| Axolotl | 15–18 °C (16–18 °C ; pièce < 24 °C) | 7,4–7,6 (Loh) ; 7,1–7,6 (UKY) | non vérifié | 0 / 0 / < 10 mg/L | 0 (MEAMS) ou eau reconstituée à 1,38 g/L NaCl (UKY) : désaccord | WSAVA/VIN ; PMC ; UKY |
-| Grenouilles, tritons aquatiques | non vérifié | non vérifié | non vérifié | 0 / 0 / bas (Merck amphibiens) | non vérifié | Merck (général) |
-| Poisson-clown (Amphiprion ocellaris) | 24–28 °C | 8,3 | — | NH₃ < 0,1 ppm | Densité 1,025 | TFH Magazine (FishBase non consulté) |
-| Chirurgien bleu (Paracanthurus hepatus) | non vérifié par FishBase ; paramètres récif 24–28 °C | 7,8–8,5 | — | idem | 35 ‰ | Holmes-Farley (récif) |
+| Espèce / groupe                         | Température                                                       | pH                                   | Dureté                                                                                                     | NH₃ / NO₂ / NO₃                      | Salinité                                                        | Source                               |
+| --------------------------------------- | ----------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------- | ------------------------------------ |
+| Néon (Paracheirodon innesi)             | 20–26 °C                                                          | 5,0–7,0                              | dH 1–2 (FishBase, sujets sauvages) ; 1–12 dGH (Seriously Fish, `docs/ESPECES.md`, retenu par le jeu, #484) | 0 / 0 / < 20 mg/L (Merck, eau douce) | Ne tolère pas le sel (tétras, UF/IFAS)                          | FishBase                             |
+| Guppy (Poecilia reticulata)             | 18–28 °C (FishBase) ; 17–28 °C (Seriously Fish)                   | 7,0–8,0 (FishBase) ; 7,0–8,5 (SF)    | dH 9–19 (FishBase) ; 8–30 dGH (SF)                                                                         | idem                                 | Tolère l'eau saumâtre                                           | FishBase ; Seriously Fish            |
+| Corydoras paleatus                      | 22–26 °C (Seriously Fish) ; d'autres sites : 18–24 °C (désaccord) | 6,0–7,0                              | 0–12 dGH                                                                                                   | idem                                 | Sensibilité au sel non vérifiée                                 | Seriously Fish                       |
+| Koï (Cyprinus carpio)                   | 18–25 °C optimum                                                  | éviter < 5,5 et > 8,5 ; 7,0–7,4 cité | non vérifié                                                                                                | idem                                 | 0,1–0,3 % temporaire                                            | VIN/WSAVA                            |
+| Axolotl                                 | 15–18 °C (16–18 °C ; pièce < 24 °C)                               | 7,4–7,6 (Loh) ; 7,1–7,6 (UKY)        | non vérifié                                                                                                | 0 / 0 / < 10 mg/L                    | 0 (MEAMS) ou eau reconstituée à 1,38 g/L NaCl (UKY) : désaccord | WSAVA/VIN ; PMC ; UKY                |
+| Grenouilles, tritons aquatiques         | non vérifié                                                       | non vérifié                          | non vérifié                                                                                                | 0 / 0 / bas (Merck amphibiens)       | non vérifié                                                     | Merck (général)                      |
+| Poisson-clown (Amphiprion ocellaris)    | 24–28 °C                                                          | 8,3                                  | —                                                                                                          | NH₃ < 0,1 ppm                        | Densité 1,025                                                   | TFH Magazine (FishBase non consulté) |
+| Chirurgien bleu (Paracanthurus hepatus) | non vérifié par FishBase ; paramètres récif 24–28 °C              | 7,8–8,5                              | —                                                                                                          | idem                                 | 35 ‰                                                            | Holmes-Farley (récif)                |
 
 ## 12. Règles de simulation proposées (simplifications de jeu)
 
 **Moteur d'eau**
+
 1. Fraction NH₃ : table de Boyd ou formule d'Emerson (section 3). Dommage branchial si NH₃ > 0,05
    mg/L, mortalité des sensibles vers 2,0 mg/L (UF/IFAS).
 2. Toxicité effective du nitrite = NO₂ × f(rapport Cl⁻/NO₂⁻) ; protection complète à ≥ 10:1,
@@ -532,6 +556,7 @@ l'alcalinité ; **un bac récifal ne peut jamais recevoir de cuivre**.
    toute dose thérapeutique.
 
 **Traitements des points blancs dans le jeu** (issue #361, ADR 0091, `sim/treatment.ts`) :
+
 - sel 5 g/L, efficace seulement à 24 °C ou plus (Merck) ; refusé au-delà (surdosage) ;
   prudence affichée pour tétras (UF/IFAS), corydoras et loches (non vérifié) ;
 - médicament « formol + vert de malachite » au rythme de la notice Sera (une dose tous les deux
@@ -548,6 +573,7 @@ l'alcalinité ; **un bac récifal ne peut jamais recevoir de cuivre**.
 **Effets secondaires des traitements dans le jeu** (issue #549, ADR 0126,
 `sim/side-effects.ts`) : affichés dans la pharmacie et au focus des boutons « Sel » et
 « Médicament », avant le geste.
+
 - Sel → plantes : pousse des plantes à tige ralentie de 10 % par g/L, moitié à 5 g/L
   (sensibilité affirmée par des sources amateurs, § 4, non vérifiée : **approximation de jeu**).
 - Médicament → filtre : un filtre encore en maturation mûrit 25 % moins vite tant que le
@@ -558,6 +584,7 @@ l'alcalinité ; **un bac récifal ne peut jamais recevoir de cuivre**.
 
 **Pollution liée à la nourriture dans le jeu** (issue #798, ADR 0168, `sim/food-decay.ts`,
 `sim/water.ts`) :
+
 - nourriture **mangée** : 4 % de son poids rendu en ammoniaque, milieu de la fourchette de 3 à
   5 % donnée pour une nourriture à 30–55 % de protéines (Global Seafood Alliance, « Flow rate
   estimation for RAS » [64] : 16 % de la protéine est de l'azote, la moitié n'est pas retenue
@@ -575,9 +602,16 @@ l'alcalinité ; **un bac récifal ne peut jamais recevoir de cuivre**.
 **Types de nourriture dans le jeu** (issues #892 et #943, ADR 0192 et 0196,
 `sim/food-kind-catalog.ts`) : toutes **approximations de jeu** ; l'ordre suit la pratique
 aquariophile courante (non vérifiée dans une source primaire, à sourcer).
+
 - Familles : flottante ou coulante (paillettes, granulés flottants, pastilles végétales,
   granulés coulants), végétale (flocons de spiruline, légumes blanchis), congelée ou vivante
-  (artémias, daphnies, vers de vase).
+  (artémias, daphnies, vers de vase), spéciale invertébrés (nourriture pour crevettes,
+  complément calcium pour escargots ; issue #959, ADR 0200).
+- Spéciale invertébrés : la nourriture pour crevettes (granulés minuscules, aliment complet)
+  coule aussitôt et peut être prise par les poissons de fond rapides ; le complément calcium
+  (bloc végétal minéralisé) coule et tient 90 s de jeu au fond, deux fois plus qu'une pastille.
+  Crevettes cerises et néritines s'affaiblissent sans algues, restes ni nourriture d'appoint,
+  au même seuil que les poissons (faim maximale).
 - Où ils restent : les granulés flottants ne coulent pas ; paillettes et spiruline flottent
   quelques secondes puis coulent lentement (2,5 et 1,5 cm/s) ; artémias et daphnies dérivent
   dans la colonne d'eau (0,8 cm/s) ; granulés coulants, pastilles, légumes et vers coulent
@@ -592,6 +626,7 @@ aquariophile courante (non vérifiée dans une source primaire, à sourcer).
 
 **Algues dans le jeu** (issue #476, ADR 0109, `sim/algae.ts`) : toutes **approximations de
 jeu**, sauf mention.
+
 - Durée d'éclairage par bac, de 0 à 24 h par jour, 8 h par défaut ; au-delà de 10 h, les
   algues poussent (8 à 10 h par jour est l'ordre de grandeur courant de l'aquariophilie :
   **non vérifié** dans une source primaire, à sourcer).
@@ -615,6 +650,7 @@ jeu**, sauf mention.
 
 **Encrassement visible dans le jeu** (issue #607, ADR 0141, `sim/fouling.ts`) : toutes
 **approximations de jeu**, aucune tirée d'une source.
+
 - Un voile de dépôts monte sur les vitres et sur le sable : aucun pendant 3 jours de jeu après
   le dernier geste, puis à plein en 21 jours de plus en eau propre.
 - Au-delà du seuil « à surveiller » des nitrates (20 unités de jeu), il monte plus vite, jusqu'à
@@ -624,6 +660,7 @@ jeu**, sauf mention.
 
 **Plantes qui poussent dans le jeu** (issue #477, ADR 0110, `sim/plant-growth.ts`) : toutes
 **approximations de jeu**, aucune tirée d'une source.
+
 - Seules les grandes plantes à tige poussent, dans les bacs vitrés d'eau douce (tropical,
   eau froide, paludarium) ; ni touffes, ni bassin, ni récif.
 - Rythme moyen de 6 voxels (environ 5 cm à l'échelle 1) par jour simulé, vigueur de 0,7 à 1,3
@@ -642,6 +679,7 @@ jeu**, sauf mention.
   sur l'eau ni sur les animaux dans le jeu.
 
 **Plantes actives** (issue #821, ADR 0175, `sim/plant-uptake.ts`, `docs/ECOSYSTEME.md` § 3.3) :
+
 - Absorption d'azote d'une couverture pleine, en mg d'azote par m² et par jour (Reddy et De
   Busk 1985, bacs extérieurs de 700–900 L en été, cités par The Krib) : flottante 406
   (_Salvinia_), rapide 125 (_Egeria densa_) ; lente 31 : **approximation de jeu** (le quart
@@ -657,6 +695,7 @@ jeu**, sauf mention.
 - Pas encore de plantes actives au bassin ni au récif.
 
 **Refuge des alevins** (issue #823, ADR 0176, `sim/fry.ts`) :
+
 - Un alevin est protégé selon la masse des plantes à moins de 12 cm de lui : protection
   proportionnelle jusqu'à 0,03 m² (une touffe dense d'environ 17 × 17 cm), pleine au-delà,
   nulle sans plante : **approximation de jeu**. Les guides d'élevage du guppy conseillent des
@@ -667,6 +706,7 @@ jeu**, sauf mention.
   **approximation de jeu**.
 
 **Roches et bois** (issue #733, ADR 0181, `sim/decor-water.ts`, `docs/ECOSYSTEME.md` § 2) :
+
 - Roche **calcaire** (choisie dans l'éditeur : « Roche calcaire ») : relève la dureté et tire le
   pH vers 7,8, jamais au-delà, et ne se dissout plus au-dessus de pH 8,4 ; plus vite avec de la
   surface et du courant, en quelques mois pour un bloc en eau calme (aquariumscience.org,
@@ -773,40 +813,40 @@ tamponnée seulement) ; 26 cuivre aminé (Cupramine) en quarantaine marine ; 27 
 
 ## Bibliographie
 
-Les entrées marquées *(secondaire)* sont des boutiques, forums, blogs ou sites commerciaux : à
+Les entrées marquées _(secondaire)_ sont des boutiques, forums, blogs ou sites commerciaux : à
 remplacer par une source primaire.
 
 1. Merck Veterinary Manual, maladies environnementales des animaux aquatiques — https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/environmental-diseases-of-aquatic-animals-in-aquatic-systems
 2. Global Seafood Alliance, sels minéraux et déséquilibres ioniques — https://www.globalseafood.org/advocate/mineral-salts-correct-ionic-imbalances-in-culture-water/
 3. UF/IFAS EDIS VM007 — https://edis.ifas.ufl.edu/VM007
 4. Merck Veterinary Manual, maladies des poissons — https://www.merckvetmanual.com/all-other-pets/fish/disorders-and-diseases-of-fish
-5. PetPlace, problèmes oculaires des poissons — https://www.petplace.com/article/fish/general/common-eye-problems-of-pet-fish *(secondaire)*
+5. PetPlace, problèmes oculaires des poissons — https://www.petplace.com/article/fish/general/common-eye-problems-of-pet-fish _(secondaire)_
 6. Vetofish, règlement UE 2019/6 — https://www.vetofish.com/reglementation/reglement-ue-2019-6-medicaments-veterinaires/
 7. Légifrance, arrêté du 22 juillet 2015 — https://www.legifrance.gouv.fr/loda/id/JORFTEXT000031142007
-8. Bulk Reef Supply, Seachem Prime — https://www.bulkreefsupply.com/prime-complete-concentrated-water-conditioner-seachem.html *(secondaire)*
-9. Amazon, Seachem Prime — https://www.amazon.com/Seachem-Prime-Fresh-Saltwater-Conditioner/dp/B00025694O *(secondaire)*
-10. Aquaforest, Seachem Prime — https://aquaforestaquarium.com/products/seachem-prime-water-conditioner *(secondaire)*
-11. Amazon, Seachem Prime — https://www.amazon.com/Seachem-Prime-Fresh-Saltwater-Conditioner/dp/B0BNMR4P9Q *(secondaire)*
-12. Reptile Knowledge, API Quick Start et Stress Coat — https://www.reptileknowledge.com/reptile-pedia/how-do-you-use-api-quick-start-and-stress-coat *(secondaire)*
+8. Bulk Reef Supply, Seachem Prime — https://www.bulkreefsupply.com/prime-complete-concentrated-water-conditioner-seachem.html _(secondaire)_
+9. Amazon, Seachem Prime — https://www.amazon.com/Seachem-Prime-Fresh-Saltwater-Conditioner/dp/B00025694O _(secondaire)_
+10. Aquaforest, Seachem Prime — https://aquaforestaquarium.com/products/seachem-prime-water-conditioner _(secondaire)_
+11. Amazon, Seachem Prime — https://www.amazon.com/Seachem-Prime-Fresh-Saltwater-Conditioner/dp/B0BNMR4P9Q _(secondaire)_
+12. Reptile Knowledge, API Quick Start et Stress Coat — https://www.reptileknowledge.com/reptile-pedia/how-do-you-use-api-quick-start-and-stress-coat _(secondaire)_
 13. Seachem, feuilles de catappa — https://www.seachem.com/catappa-leaves-sm.php
 14. Merck Veterinary Manual, parasites protistes des poissons — https://www.merckvetmanual.com/multimedia/table/protistan-parasites-of-fish
 15. SRAC 462, nitrite en étang — https://agrilife.org/fisheries/files/2013/09/SRAC-Publication-No.-0462-%E2%80%93-Nitrite-in-Fish-Ponds.pdf
-16. Practical Fishkeeping, questions sur le nitrite — https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-nitrite/ *(secondaire)*
-17. Betta Science, sel d'Epsom et sel — https://www.bettascience.com/epsom-salt-and-regular-salt-to-treat-freshwater-fish/ *(secondaire)*
+16. Practical Fishkeeping, questions sur le nitrite — https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-nitrite/ _(secondaire)_
+17. Betta Science, sel d'Epsom et sel — https://www.bettascience.com/epsom-salt-and-regular-salt-to-treat-freshwater-fish/ _(secondaire)_
 18. UF/IFAS FA006 — https://ask.ifas.ufl.edu/publication/FA006
 19. Merck Veterinary Manual, considérations thérapeutiques en aquaculture — https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquaculture/therapeutic-considerations-in-aquaculture
 20. EFSA, vert de malachite — https://www.efsa.europa.eu/en/press/news/160727
-21. aquariumscience.org, médicaments contre l'ich — https://aquariumscience.org/index.php/10-2-2-4-ich-medications-in-more-depth/ *(secondaire : pas d'auteur nommé)*
+21. aquariumscience.org, médicaments contre l'ich — https://aquariumscience.org/index.php/10-2-2-4-ich-medications-in-more-depth/ _(secondaire : pas d'auteur nommé)_
 22. Texas A&M, Ichthyophthirius multifiliis (CIR920) — https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/Ichthyophthirius-multifiliis-White-Spot-Infections-in-Fish.pdf
-23. Aquaristikshop, Sera costapur F — https://www.aquaristikshop.com/aquaristic/Sera-costapur-F/387016/ *(secondaire)*
+23. Aquaristikshop, Sera costapur F — https://www.aquaristikshop.com/aquaristic/Sera-costapur-F/387016/ _(secondaire)_
 24. Base européenne des médicaments vétérinaires — https://medicines.health.europa.eu/veterinary/en/600000097999
 25. Seachem Cupramine — https://seachem.my/products/seachem-cupramine
 26. Permanganate de potassium pour les infections externes des poissons — https://www.researchgate.net/publication/270172233_Potassium_permanganate_for_the_treatment_of_external_infections_of_fish
 27. Seachem, dosage MetroPlex — https://seachem.zendesk.com/hc/en-us/articles/115001003394-Info-Seachem-MetroPlex-Dosing-Instructions
 28. Seachem, dosage KanaPlex — https://seachem.zendesk.com/hc/en-us/articles/115001045873-Info-Seachem-KanaPlex-Dosing-Instructions
 29. JBL, FAQ — https://www.jbl.de/en/faq/show_faq?faqid=183&glossary_id=66&country=mg
-30. GreenAqua, Sera mycopur — https://greenaqua.hu/en/sera-mycopur-50-ml.html *(secondaire)*
-31. Aquaristikshop, Sera mycopur — https://www.aquaristikshop.com/aquaristic/Sera-mycopur/387021/ *(secondaire)*
+30. GreenAqua, Sera mycopur — https://greenaqua.hu/en/sera-mycopur-50-ml.html _(secondaire)_
+31. Aquaristikshop, Sera mycopur — https://www.aquaristikshop.com/aquaristic/Sera-mycopur/387021/ _(secondaire)_
 32. JBL Ektol fluid plus 250 — https://www.jbl.de/en/products/detail/8343/jbl-ektol-fluid-plus-250?country=us
 33. JBL Ektol fluid plus 125 — https://www.jbl.de/en/products/detail/5564/jbl-ektol-fluid-plus-125
 34. JBL Punktol Plus 125 — https://www.jbl.de/en/products/detail/5589/jbl-punktol-plus-125
@@ -819,7 +859,7 @@ remplacer par une source primaire.
 41. Merck Veterinary Manual, gestion des poissons d'aquarium — https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/management-of-aquarium-fish
 42. UF/IFAS FA165 — https://ask.ifas.ufl.edu/publication/FA165
 43. Merck Veterinary Manual, maladies parasitaires des poissons — https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/parasitic-diseases-of-fish
-44. NAVLE exam, parasites aquatiques — https://navleexam.com/blog/aquatic-parasites-internal-external-including-monogenea-argulus-and-laernea-navle-study-guide *(secondaire)*
+44. NAVLE exam, parasites aquatiques — https://navleexam.com/blog/aquatic-parasites-internal-external-including-monogenea-argulus-and-laernea-navle-study-guide _(secondaire)_
 45. Merck Veterinary Manual, maladies bactériennes en aquaculture — https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquaculture/bacterial-diseases-in-aquaculture
 46. PubMed 18817004 (itraconazole, axolotls) — https://pubmed.ncbi.nlm.nih.gov/18817004/
 47. Merck Veterinary Manual, environnement des amphibiens — https://www.merckvetmanual.com/exotic-and-laboratory-animals/amphibians/environment-and-husbandry-for-amphibians
@@ -831,17 +871,18 @@ remplacer par une source primaire.
 53. Merck Veterinary Manual, maladies infectieuses des amphibiens — https://www.merckvetmanual.com/exotic-and-laboratory-animals/amphibians/infectious-diseases-of-amphibians
 54. Amphibian Ark, manuel des maladies, chapitre 8 — https://www.amphibianark.org/fileadmin/uploads/aark/Husbandry_Library/Amphibian-Disease-Manual-Chapter-8-Disease-Treatment.pdf
 55. Veterinary Key, amphibiens — https://veteriankey.com/amphibians/
-56. Petco, fiche axolotl — https://www.petco.com/content/content-hub/home/articlePages/caresheets/axolotl.html *(secondaire)*
-57. Aquarium Industries, Mexican Walking Fish — https://www.aquariumindustries.com.au/wp-content/uploads/2015/03/Mexican-Walking-Fish_Health-Guide.pdf *(secondaire)*
+56. Petco, fiche axolotl — https://www.petco.com/content/content-hub/home/articlePages/caresheets/axolotl.html _(secondaire)_
+57. Aquarium Industries, Mexican Walking Fish — https://www.aquariumindustries.com.au/wp-content/uploads/2015/03/Mexican-Walking-Fish_Health-Guide.pdf _(secondaire)_
 58. UC Davis, herpèsvirus de la koï — https://healthtopics.vetmed.ucdavis.edu/health-topics/koi-herpesvirus-khv
 59. Gouvernement de Colombie-Britannique, KHV — https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/animal-disease/khv_updated_20240227.pdf
-60. Koiquanta, manuel des maladies de la koï — https://koiquanta.com/koi-disease-reference-manual/ *(secondaire)*
+60. Koiquanta, manuel des maladies de la koï — https://koiquanta.com/koi-disease-reference-manual/ _(secondaire)_
 61. Texas A&M, Cryptocaryon irritans — https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/Cryptocaryon-irritans-Infections-Marine-White-Spot-Disease-in-Fish.pdf
-62. Reef Central, forum — https://reefcentral.com/forums/showthread.php?t=2383310 *(secondaire : forum)*
-63. Reefs.com, magazine — https://reefs.com/magazine/aquarium-fish-news-from-the-warfront-with-cryptocaryon-irritans-part-three-of-five/ *(secondaire)*
+62. Reef Central, forum — https://reefcentral.com/forums/showthread.php?t=2383310 _(secondaire : forum)_
+63. Reefs.com, magazine — https://reefs.com/magazine/aquarium-fish-news-from-the-warfront-with-cryptocaryon-irritans-part-three-of-five/ _(secondaire)_
 64. Global Seafood Alliance, « Flow rate estimation for RAS » — https://www.globalseafood.org/advocate/flow-rate-estimation-for-ras/
 
 **Dureté de l'eau dans le jeu** (issue #484, ADR 0113, `sim/water-hardness.ts`) :
+
 - GH et KH de l'eau du robinet du jeu : **approximations de jeu** (tropical 10 / 6, bassin
   12 / 8, paludarium 8 / 5, eau froide 14 / 8), sauf le KH du récif (8, dans les 7–11 dKH de
   Holmes-Farley, § 3) ; GH du récif : ordre de grandeur de l'eau de mer (350 °dGH).

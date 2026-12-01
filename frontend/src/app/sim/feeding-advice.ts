@@ -24,6 +24,19 @@ const KINDS_BY_DIET = {
   },
 } as const satisfies Record<string, Record<'bottom' | 'open', readonly FoodKind[]>>;
 
+/**
+ * Invertébrés nourris de la famille spéciale (issue #959) : la nourriture pour crevettes
+ * d'abord pour la crevette cerise, la pastille végétale puis le complément calcium pour la
+ * néritine (sa coquille). Approximation de jeu, d'après les aliments des fiches
+ * (`sim/species-care.ts`, FishKeeper).
+ */
+const INVERTEBRATE_KINDS: Readonly<Partial<Record<SpeciesId, readonly FoodKind[]>>> = Object.freeze(
+  {
+    cerise: ['crevettes', 'pastilles'],
+    neritine: ['pastilles', 'calcium'],
+  },
+);
+
 /** Vrai si l'espèce `id` mange au fond (tranche d'eau sous `BOTTOM_FEEDER_MAX_RATIO`). */
 export function isBottomFeeder(id: SpeciesId): boolean {
   return SPECIES[id].feeding.maxHeightRatio <= BOTTOM_FEEDER_MAX_RATIO;
@@ -31,6 +44,10 @@ export function isBottomFeeder(id: SpeciesId): boolean {
 
 /** Types de nourriture conseillés pour `id`, le plus adapté d'abord. */
 export function recommendedKinds(id: SpeciesId): readonly FoodKind[] {
+  const invertebrate = INVERTEBRATE_KINDS[id];
+  if (invertebrate !== undefined) {
+    return invertebrate;
+  }
   const kinds = KINDS_BY_DIET[dietOf(id)];
   return isBottomFeeder(id) ? kinds.bottom : kinds.open;
 }

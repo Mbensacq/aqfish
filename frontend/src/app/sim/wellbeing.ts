@@ -70,8 +70,9 @@ export function feedsOnPellets(def: SpeciesDefinition): boolean {
 
 /**
  * Vrai si la faim de l'espèce compte dans sa santé et sa mortalité : elle mange les granulés
- * (`feedsOnPellets`), ou c'est un brouteur sans autre ressource que les algues et les
- * pastilles (néritine, `starvesWithoutFood`, issue #833).
+ * (`feedsOnPellets`), ou c'est un brouteur sans autre ressource que les algues, les restes et
+ * la nourriture d'appoint (néritine, issue #833 ; crevette cerise, issue #959 ;
+ * `starvesWithoutFood`).
  */
 export function hungerCounts(def: SpeciesDefinition): boolean {
   return feedsOnPellets(def) || starvesWithoutFood(def.id);
