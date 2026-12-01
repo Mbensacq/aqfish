@@ -551,5 +551,6 @@ export class DecorLayer {
     this.selected = null;
     this.corals = 0;
     this.anemones = 0;
+    this.shadows = 0;
   }
 }

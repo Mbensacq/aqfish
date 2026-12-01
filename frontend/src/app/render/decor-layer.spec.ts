@@ -14,6 +14,7 @@ import { coralBaseY, coralLayout, coralModel } from '../sim/corals';
 import { DEFAULT_DECOR, decorBaseY, type DecorItem } from '../sim/decor';
 import { REEF } from '../sim/environment';
 import { plantModel } from '../sim/plant';
+import { TROPICAL_DECOR } from '../sim/tropical-decor';
 import {
   DECOR_RENDER_ORDER,
   DecorLayer,
@@ -48,6 +49,15 @@ describe('DecorLayer', () => {
     });
     expect(layer.plantCount).toBe(DEFAULT_DECOR.filter((d) => d.kind === 'plant').length);
     layer.dispose();
+  });
+
+  it('radeaux flottants (#963) : ombres non comptées, compte remis à zéro à la libération', () => {
+    const layer = new DecorLayer();
+    layer.setDecor(TROPICAL_DECOR);
+    expect(layer.count).toBe(TROPICAL_DECOR.length);
+    layer.dispose();
+    expect(layer.count).toBe(0);
+    expect(layer.object.children).toHaveLength(0);
   });
 
   it('un bois flotté : groupe « bois-n » sur le sable, voxels et coque, sans ondulation', () => {
