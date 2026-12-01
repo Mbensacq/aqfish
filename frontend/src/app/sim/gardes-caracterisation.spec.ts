@@ -213,7 +213,9 @@ describe('caractérisation : readJournal et isEntry (#686, lot 6)', () => {
     // Sortes « vieillesse » (#857) puis « mue » (#859) ajoutées : nouvelles entrées valides.
     // Sorte « anniversaire » (#877) ajoutée : ses entrées sans âge atteint sont refusées ;
     // sans elle, l'empreinte reste '0a4fcb069dcc82' (validation des autres sortes inchangée).
-    expect(hash.digest()).toBe('007752498a1c64');
+    // Sorte « nid » (#907) ajoutée : nouvelles entrées valides (espèce, sans effectif) ; sans
+    // elle, l'empreinte reste '007752498a1c64' (vérifié en l'excluant de la boucle).
+    expect(hash.digest()).toBe('04fb7365ce71ee');
   });
 });
 
