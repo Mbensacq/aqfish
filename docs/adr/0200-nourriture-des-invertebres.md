@@ -47,3 +47,9 @@ restes posés au fond (`sim/scavenging.ts`, ADR 0180).
   déjà les charognards : scénarios de `docs/ECOSYSTEME.md` § 4 inchangés.
 - Anciennes sauvegardes : lues sans changement (types connus, champ `kind` facultatif).
 - Le biofilm reste non simulé.
+- Captures : outre la nouvelle vue `three-quarter-nourriture-calcium`, `front-mues.png` et
+  `top-mues.png` changent (constat de la QA, #961) : la scène « mues » contient des crevettes
+  dont la faim compte désormais, ce qui modifie leurs déplacements au temps de capture.
+- Le bloc de complément calcium, d'abord très discret (quelques pixels), est une tablette deux
+  fois plus large depuis le cycle 348 (#961), mêmes couleurs de la palette : voir
+  `KIND_FOOTPRINT` dans `render/food-layer.ts`.

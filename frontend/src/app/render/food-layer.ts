@@ -105,6 +105,15 @@ export const KIND_THICKNESS: Readonly<Partial<Record<FoodKind, number>>> = {
   calcium: 2,
 };
 
+/**
+ * Largeur des voxels par type (x et z), en multiple de celle de la forme (#961) : le complément
+ * calcium est une tablette, plus large qu'une plaquette de pastille, lisible de loin. Sans
+ * entrée : 1.
+ */
+export const KIND_FOOTPRINT: Readonly<Partial<Record<FoodKind, number>>> = {
+  calcium: 2,
+};
+
 function colorsByKind(): Record<FoodKind, readonly Color[]> {
   const out = {} as Record<FoodKind, readonly Color[]>;
   for (const kind of FOOD_KINDS) {
@@ -493,14 +502,16 @@ export class FoodLayer {
         this.pixelsPerMeter,
         this.voxelDims,
       );
-      const sx = dims[0];
-      const sy = dims[1] * (KIND_THICKNESS[FOOD_KINDS[this.kinds[i]]] ?? 1);
-      const sz = dims[2];
+      const kind = FOOD_KINDS[this.kinds[i]];
+      const footprint = KIND_FOOTPRINT[kind] ?? 1;
+      const sx = dims[0] * footprint;
+      const sy = dims[1] * (KIND_THICKNESS[kind] ?? 1);
+      const sz = dims[2] * footprint;
       this.translation.set(array[3 * i], array[3 * i + 1] + sy / 2, array[3 * i + 2]);
       this.rotation.setFromAxisAngle(this.up, this.turns[i]);
       this.matrix.compose(this.translation, this.rotation, this.scale.set(sx, sy, sz));
       mesh.setMatrixAt(slot, this.matrix);
-      mesh.setColorAt(slot, this.kindColors[FOOD_KINDS[this.kinds[i]]][this.shades[i]]);
+      mesh.setColorAt(slot, this.kindColors[kind][this.shades[i]]);
     }
     this.voxels.forEach((mesh, index) => {
       mesh.count = this.instanceCounts[index];

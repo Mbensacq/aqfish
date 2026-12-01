@@ -82,4 +82,37 @@ describe('couche du nid de bulles (#907)', () => {
     expect(layer.brightness).toBe(0.5);
     layer.dispose();
   });
+
+  it('ne repose matrices et couleurs que si le nid change (#958)', () => {
+    const layer = new BubbleNestLayer(WATER);
+    layer.update(nest(), 0);
+    const version = () => layer.mesh.instanceMatrix.version;
+    const placed = version();
+    const color = layer.mesh.material as unknown as { color: Color };
+    let copies = 0;
+    const copy = color.color.copy.bind(color.color);
+    color.color.copy = (c: Color) => {
+      copies++;
+      return copy(c);
+    };
+    layer.update(nest(), 5);
+    expect(version()).toBe(placed);
+    expect(copies).toBe(0);
+    layer.update(nest({ x: 0.2 }), 6);
+    expect(version()).toBeGreaterThan(placed);
+    const moved = version();
+    layer.update(nest({ x: 0.2, phase: 'abandonne', since: 6 }), 6);
+    expect(version()).toBe(moved);
+    expect(copies).toBe(1);
+    // Moins de bulles en se défaisant : reposées ; masquée puis réaffichée : reposées aussi.
+    layer.update(nest({ x: 0.2, phase: 'abandonne', since: 6 }), 6 + NEST_DISSOLVE_SECONDS / 2);
+    expect(layer.count).toBeLessThan(NEST_BUBBLES);
+    expect(version()).toBeGreaterThan(moved);
+    layer.update(undefined, 0);
+    expect(layer.count).toBe(0);
+    layer.update(nest({ x: 0.2 }), 0);
+    expect(layer.count).toBe(NEST_BUBBLES);
+    expect(layer.object.visible).toBe(true);
+    layer.dispose();
+  });
 });
