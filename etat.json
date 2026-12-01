@@ -12730,10 +12730,10 @@
           "note": "Issue #967 : bacs de départ stables, paludarium, récif et eau froide (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T12:28:13.719Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T13:11:27.111Z",
+          "note": "PR #973 : bacs de départ paludarium/récif/eau froide stables 90 j, CI verte ; partiel : contre-épreuves du paludarium et population doublée (entretien normal) non dégradées, limite du modèle → #972"
         }
       },
       "metriques": {}
