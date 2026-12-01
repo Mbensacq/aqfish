@@ -12694,10 +12694,10 @@
           "note": "Issue #963 : deux radeaux de salvinia, marge des nitrates du tropical (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T10:28:33.603Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T11:33:23.458Z",
+          "note": "PR #971 : deux radeaux de salvinia dans le tropical de départ (NO3 17,0/20), CI verte ; 119 empreintes ok mises à jour, dorée room-state gardée ; contre-épreuve doublée recalée (commit séparé) ; correctif compteur d'ombres DecorLayer"
         }
       },
       "metriques": {}
