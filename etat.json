@@ -12526,10 +12526,10 @@
           "note": "Verdict OK, 0 bug, 10 tests e2e ajoutés, captures c345 publiées (201/204 identiques, 2 nouvelles, 1 bruit HUD)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T01:14:02.910Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T01:45:07.694Z",
+          "note": "PR #957 fusionnée → v1.38.2 (release CI OK, CI main verte) ; #907 fermée ; dette #958 ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
