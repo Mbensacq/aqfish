@@ -12620,6 +12620,12 @@
           "debut": "2026-12-01T06:07:22.087Z",
           "fin": "2026-12-01T06:07:54.019Z",
           "note": "Issue #946 : lot dette nourriture (#946 + #961 + #958) (S/M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T06:08:30.811Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
