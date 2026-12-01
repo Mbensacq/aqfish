@@ -12756,7 +12756,7 @@
       "debut": "2026-12-01T13:53:09.693Z",
       "type": "fonctionnalite",
       "issue": 974,
-      "pr": null,
+      "pr": 975,
       "version": null,
       "phases": {
         "planif": {
