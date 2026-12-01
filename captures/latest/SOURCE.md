@@ -1,5 +1,5 @@
-# Captures du cycle 345
-- Branche : cycle/c345-nid-de-bulles (PR #957, issue #907)
-- Commit : 8f71ee70
-- Graine : 1 (voir e2e/captures.spec.ts), temps propre de chaque série
-- Série : 204 images ; 201 identiques à c344 à l'octet, 2 nouvelles (top-nid, side-nid), 1 bruit HUD (three-quarter-guide, 12 pixels dans l'encart d'horloge)
+# Captures c346
+- Branche : cycle/c346-nourriture-invertebres (PR #960)
+- Commit : 9e2abc9b (code), tests QA en plus
+- Graine : celle des captures par défaut ; temps : celui du mode capture
+- 207 images ; différences avec c345 : three-quarter-nourriture-calcium (nouvelle), front-mues et top-mues (crevettes : la faim agit désormais)
