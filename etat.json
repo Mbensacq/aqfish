@@ -12740,6 +12740,12 @@
           "debut": "2026-12-01T13:12:08.639Z",
           "fin": "2026-12-01T13:21:19.568Z",
           "note": "Verdict RÉSERVES (contre-épreuves paludarium non tenues, limite modèle → #972), 0 bug, captures c351 complètes publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T13:22:00.282Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
