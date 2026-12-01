@@ -12670,10 +12670,10 @@
           "note": "Verdict OK, 0 bug, captures c349 publiées (206/207 identiques ; salvinia connue ; e2e via CI)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T09:56:57.760Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T10:26:46.246Z",
+          "note": "PR #970 fusionnée → v1.38.6 (release CI OK, CI main verte) ; #942 et #969 fermées ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
