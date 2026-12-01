@@ -12734,6 +12734,12 @@
           "debut": "2026-12-01T12:28:13.719Z",
           "fin": "2026-12-01T13:11:27.111Z",
           "note": "PR #973 : bacs de départ paludarium/récif/eau froide stables 90 j, CI verte ; partiel : contre-épreuves du paludarium et population doublée (entretien normal) non dégradées, limite du modèle → #972"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T13:12:08.639Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
