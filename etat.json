@@ -12548,6 +12548,12 @@
           "debut": "2026-12-01T01:45:49.893Z",
           "fin": "2026-12-01T01:46:37.214Z",
           "note": "Issue #959 : Grand public 2b/11, nourriture et broutage des crevettes et escargots (M), découpé de #913"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T01:47:14.625Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
