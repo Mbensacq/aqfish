@@ -12742,10 +12742,10 @@
           "note": "Verdict RÉSERVES (contre-épreuves paludarium non tenues, limite modèle → #972), 0 bug, captures c351 complètes publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T13:22:00.282Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T13:52:20.717Z",
+          "note": "PR #973 fusionnée → v1.39.1 (release CI OK, CI main verte) ; #967 fermée, réserve QA acceptée (suivi #972) ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
