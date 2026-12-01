@@ -12605,6 +12605,24 @@
         }
       },
       "metriques": {}
+    },
+    "348": {
+      "numero": 348,
+      "date": "2026-12-01",
+      "debut": "2026-12-01T06:07:22.087Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T06:07:22.087Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
