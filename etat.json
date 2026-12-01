@@ -12628,10 +12628,10 @@
           "note": "PR #966 : lot dette nourriture (#946 #961 #958), CI verte ; code mort déjà absent, carence sans repas tranchée (voulu), nid/mues identiques à l'octet, seule calcium change ; pied d'attribution ajouté par l'environnement au corps de la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T07:23:16.036Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T08:01:45.393Z",
+          "note": "Verdict OK, 0 bug, captures c348 publiées (calcium voulu ; salvinia ~11 px identique sur main)"
         }
       },
       "metriques": {}
