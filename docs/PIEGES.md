@@ -1460,6 +1460,15 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   cycle entier pour un tel changement, mesuré d'abord par un scénario jetable
   (`createWorld(…, decor, 'tropical')`), et suivre les pièges des empreintes (ci-dessous) : ne
   remplacer que les lignes `ok …` des caractérisations, jamais l'empreinte dorée. (2026-12-01)
+  **Fait** au cycle 350 (#963) : 119 empreintes `ok …` remplacées par script depuis le diff de
+  l'échec (aucun refus changé) ; les tests qui parlent de création ou de boucle de pas (empreinte
+  dorée de `room-state`, seuil de nitrates d'`ecosystem-step`) gardent le décor d'avant
+  (`createWorld(…, DEFAULT_DECOR, 'tropical')`), ceux qui parlent du monde par défaut passent à
+  `TROPICAL_DECOR`. Un redimensionnement remonte les plantes flottantes avec la surface : une
+  comparaison « décor inchangé » doit passer par `floatAtSurface`.
+- **`DecorLayer.clear` ne remettait pas à zéro le compte des ombres flottantes** (cycle 350,
+  #963) : après `dispose` d'une vue qui affichait des radeaux, `decorCount` valait −2. Tout
+  compteur d'un calque se remet à zéro dans `clear`. (2026-12-01)
 - **Scénarios d'écosystème : jours de 20 minutes, azote en secondes** (cycle 288, #799 ;
   **résolu** cycle 289, #805, ADR 0170) : l'azote était calé en secondes sur le tableau de
   bord, l'entretien et la maturation du filtre en jours de jeu (1 200 s). Désormais

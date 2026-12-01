@@ -19,6 +19,7 @@ import {
   type EnvironmentId,
 } from './environment';
 import { DEFAULT_DECOR, validateDecorItem } from './decor';
+import { TROPICAL_DECOR } from './tropical-decor';
 import { CHIRURGIEN, CLOWN, CORYDORA, GUPPY, NEON } from './species';
 import { DEFAULT_TANK, SAND_THICKNESS, WATER_LEVEL_RATIO, waterVolume } from './tank';
 import { terrainAt, terrainMaxRise } from './terrain';
@@ -41,7 +42,8 @@ describe('environnements', () => {
   it('le bac tropical est l’environnement par défaut, avec le bac d’avant #87', () => {
     expect(DEFAULT_ENVIRONMENT_ID).toBe('tropical');
     expect(TROPICAL_TANK.dimensions).toBe(DEFAULT_TANK);
-    expect(TROPICAL_TANK.decor).toBe(DEFAULT_DECOR);
+    expect(TROPICAL_TANK.decor).toBe(TROPICAL_DECOR);
+    expect(TROPICAL_TANK.decor.slice(0, DEFAULT_DECOR.length)).toEqual(DEFAULT_DECOR);
     expect(TROPICAL_TANK.population).toEqual(
       [NEON, GUPPY, CORYDORA].map((def) => ({ species: def.id, count: def.defaultPopulation })),
     );

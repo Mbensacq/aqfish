@@ -8,7 +8,8 @@ import {
   feedAnimalsInPlace,
   MEAN_PELLET_MASS,
 } from './ecosystem-step';
-import { environmentWater } from './environment';
+import { DEFAULT_DECOR } from './decor';
+import { environmentById, environmentWater } from './environment';
 import { PELLET_SATIATION } from './feeding';
 import { EATEN_FOOD_AMMONIA } from './food-decay';
 import { startFilterCyclingInPlace } from './filter-maturation';
@@ -61,7 +62,10 @@ describe('avance écosystème à gros pas (#799)', () => {
   it(
     'le pas long suit le pas fin à 3 % près sur un jour de bac peuplé, nourri au départ',
     () => {
-      const coarse = tropical();
+      // Décor d'avant #963 (sans radeaux de salvinia, qui retirent une part des nitrates) :
+      // le seuil de signification ci-dessous porte sur l'azote produit, pas sur les plantes.
+      const population = environmentById('tropical').population;
+      const coarse = cloneWorld(createWorld(7, population, [], DEFAULT_DECOR, 'tropical'));
       feedAnimalsInPlace(coarse);
       const fine = cloneWorld(coarse);
 

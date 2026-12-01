@@ -105,10 +105,10 @@ const SCENARIOS: Record<string, () => World> = {
  */
 const EXPECTED: Record<string, readonly string[]> = {
   'decor+distributeur': [
-    'cd98f67eba26a4ca',
-    'b63637076e0a3ea7',
-    '0219c440830a0322',
-    'c0a066ec4e4c165c',
+    'a9edc366abe515de',
+    '6a2d7b2fdf5c4163',
+    '93113c98007d6596',
+    '7c2a5eec50671948',
   ],
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes).
@@ -121,17 +121,17 @@ const EXPECTED: Record<string, readonly string[]> = {
   ],
   rivaux: ['95514027671f5007', 'ae24ffa376e42c7f', 'b1dc3d4906705cf9', '364b566bb7770857'],
   // Alevins : naissance `bornAt` posée à la mise bas (#857, ADR 0187).
-  alevins: ['1c7792459c076c45', '88be8d61ea4b20c3', '554d70ddb252b825', 'fadcedc6e027fa90'],
-  oeufs: ['67daa3ebdb3d802b', '68383128fe05b97e', 'e7c50fc697e8b3da', '191149883b683c92'],
+  alevins: ['45cbe1c49590c11e', '9c28cfbaab4fc360', '734c5ed6729a8f2c', '9d6a82223e95af46'],
+  oeufs: ['189ed294bef501c0', '421c9f6636a9a60a', '3a1d8090ebedb5de', '4d00ff70650f3c0c'],
   'oeufs+recif': ['78a65971c655f7e3', '5981a8c45050e9ea', '045139668f08355a', '1dbe5dfaee4fd14e'],
-  maladies: ['0eef066187b89eeb', '3e9b97b08e71f420', '67a8d734709fef10', '602ba9a522baa28b'],
+  maladies: ['9f5c86618fb8bfab', '1e59e6c5b4c8dbdf', '5e620f6d64f92d3f', '4df35ae0fa42126a'],
   'mortalite+corps': [
-    '603e5f3fb4d070ff',
-    '5457c498002f18f8',
-    '19691760b3ad847a',
-    '01c632dfa507f909',
+    'a963880dff6d10d1',
+    'e12acbdefcef7418',
+    '3db5f7da8527666e',
+    '4cdebbe9e02c0563',
   ],
-  algues: ['3cb9663080f9aa62', 'e9b7698a8b6aa342', 'b0ee20e7b3bf7b09', 'd2170698a0e33e1a'],
+  algues: ['ab6d5e82bd52ef3e', '41004224fa4cc19a', '70c4ccc156056161', '3691458370c9d7d9'],
 };
 
 /** Monde de départ modifié par `setup`. */

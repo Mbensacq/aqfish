@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { CAMERA_FOV_DEG } from '../src/app/render/camera-presets';
 import { SAVE_STORAGE_KEY } from '../src/app/core/save-storage/save-storage';
-import { DEFAULT_DECOR } from '../src/app/sim/decor';
+import { TROPICAL_DECOR } from '../src/app/sim/tropical-decor';
 import { SAND_THICKNESS } from '../src/app/sim/tank';
 import { selectedTankWorld } from './outils-sauvegarde';
 import { ouvrirReglages } from './outils-panneau';
@@ -85,7 +85,7 @@ test.describe('Roche calcaire (#733)', () => {
     await page.mouse.click(x, y);
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length + 1),
+      String(TROPICAL_DECOR.length + 1),
     );
     expect(await lastSavedItem(page)).toMatchObject({ kind: 'rock', material: 'limestone' });
     if (process.env['CAPTURE_DIR']) {
@@ -96,7 +96,7 @@ test.describe('Roche calcaire (#733)', () => {
     await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length + 1),
+      String(TROPICAL_DECOR.length + 1),
     );
     expect(await lastSavedItem(page)).toMatchObject({ kind: 'rock', material: 'limestone' });
     expect(errors).toEqual([]);

@@ -7,6 +7,7 @@ import {
   validateDecorItem,
   type DecorItem,
 } from './decor';
+import { TROPICAL_DECOR } from './tropical-decor';
 import {
   addDecorItem,
   canPlaceDecorAt,
@@ -262,9 +263,9 @@ describe('setDecorInPlace et withDecor', () => {
     const world = createDefaultWorld(42);
     const decor = removeDecorItem(world.decor, 0)!;
     const next = withDecor(world, decor);
-    expect(world.decor.length).toBe(DEFAULT_DECOR.length);
-    expect(next.decor.length).toBe(DEFAULT_DECOR.length - 1);
-    expect(next.obstacles.length).toBe(DEFAULT_DECOR.length - 1);
+    expect(world.decor.length).toBe(TROPICAL_DECOR.length);
+    expect(next.decor.length).toBe(TROPICAL_DECOR.length - 1);
+    expect(next.obstacles.length).toBe(TROPICAL_DECOR.length - 1);
   });
 
   it('refuse un monde à obstacles explicites et un élément invalide', () => {
@@ -273,7 +274,7 @@ describe('setDecorInPlace et withDecor', () => {
     const world = createDefaultWorld(1) as MutableWorld;
     const bad = { ...DEFAULT_DECOR[0], scale: 99 };
     expect(() => setDecorInPlace(world, [bad])).toThrow(RangeError);
-    expect(world.decor).toEqual(DEFAULT_DECOR);
+    expect(world.decor).toEqual(TROPICAL_DECOR);
   });
 
   // Délai explicite (#244, docs/PIEGES.md) : ≈ 1,6 s en local, bien plus en CI lente.

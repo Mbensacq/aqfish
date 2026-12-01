@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { initDecorPhysics } from '../src/app/core/decor-physics/decor-physics';
-import { DEFAULT_DECOR, type DecorItem } from '../src/app/sim/decor';
+import { type DecorItem } from '../src/app/sim/decor';
+import { TROPICAL_DECOR } from '../src/app/sim/tropical-decor';
 import { decorDropScene, settleDecorItem } from '../src/app/sim/decor-drop';
 import { addDecorItem } from '../src/app/sim/decor-edit';
 import { createDayClock } from '../src/app/sim/daylight';
@@ -27,8 +28,8 @@ import {
 /** Décor par défaut + un petit rocher posé sur le rocher 2 (élévation non nulle). */
 async function stackedDecor(): Promise<DecorItem[]> {
   const dropper = await initDecorPhysics();
-  const support = DEFAULT_DECOR[2];
-  const added = addDecorItem(DEFAULT_DECOR, 'rock', support.x, support.z, 7, 'tropical');
+  const support = TROPICAL_DECOR[2];
+  const added = addDecorItem(TROPICAL_DECOR, 'rock', support.x, support.z, 7, 'tropical');
   if (!added) throw new Error('ajout attendu');
   const index = added.length - 1;
   const small = added.map((item, n) => (n === index ? { ...item, scale: 0.6 } : item));

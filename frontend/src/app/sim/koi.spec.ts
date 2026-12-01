@@ -11,7 +11,7 @@ import { POND, TROPICAL_TANK, livesIn } from './environment';
 import { obstacleDistance } from './obstacles';
 import { boundsFor, createDefaultWorld, createWorld, advanceInPlace } from './world';
 import type { MutableWorld } from './world-types';
-import { DEFAULT_DECOR } from './decor';
+import { TROPICAL_DECOR } from './tropical-decor';
 import type { Vec3 } from './flocking';
 
 /** Robe (indice d'apparence) de chaque koï du monde. */
@@ -146,7 +146,7 @@ describe('koï (#88)', () => {
         42,
         [NEON, GUPPY, CORYDORA].map((d) => ({ species: d.id, count: d.defaultPopulation })),
         [],
-        DEFAULT_DECOR,
+        TROPICAL_DECOR,
       ),
     );
   });
