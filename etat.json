@@ -12518,6 +12518,12 @@
           "debut": "2026-11-30T23:42:48.437Z",
           "fin": "2026-12-01T00:43:21.253Z",
           "note": "PR #957 : nid de bulles du gourami (#907), CI verte (2e passage : délais des tests lourds) ; captures c345 top-nid/side-nid ; pied de page d'attribution ajouté par l'environnement au corps de la PR, non retirable"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T00:43:56.883Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
