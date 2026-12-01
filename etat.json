@@ -12584,6 +12584,12 @@
           "debut": "2026-12-01T04:04:50.069Z",
           "fin": "2026-12-01T04:05:29.407Z",
           "note": "Issue #962 : Grand public 3a/11, bac de départ stable tropical et bassin (M), découpé de #914"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T04:06:06.156Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
