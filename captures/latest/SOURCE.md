@@ -1,3 +1,3 @@
-# Captures c351
-Branche cycle/c351-bacs-depart-stables-3b, PR #973, commit 03bd3843, graine par défaut. Série complète (202 captures).
-La PR ne change que des tests et la documentation : aucun pixel ne devait bouger. Les 11 fichiers qui diffèrent de latest (c350) sont exactement les 9 non régénérées de c350 (série interrompue) plus paludarium-three-quarter-oeufs (bandeau, piège connu) et three-quarter-wiki-fiche ; ils sont maintenant à jour. Les 5 angles de chaque milieu sont identiques à c350.
+# Captures c352
+Branche cycle/c352-charge-des-kois, PR #975, commit d04ef670, graine par défaut. Série complète (207 captures, 8,2 min).
+La PR ne change que la charge de chimie (water.ts), des tests et la documentation : aucun pixel de scène ne devait bouger. 206 fichiers identiques à latest (c351) au pixel près, dont les 5 angles de chaque milieu et bassin-three-quarter (critère de l'issue) ; seul three-quarter-wiki-fiche diffère (panneau Wiki, texte d'interface, non touché par la PR).
