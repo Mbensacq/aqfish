@@ -12664,10 +12664,10 @@
           "note": "PR #970 : fixation des plantes (#942) + ROADMAP v1.38/v1.39, CI verte ; complexité max 24 (sim/treatment.ts), plus longue fonction 96 l (sim/room.ts) ; ids d'espèce gardés (données sérialisées), e2e laissés à la CI ; pied d'attribution ajouté par l'environnement au corps de la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T09:26:11.876Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T09:56:16.950Z",
+          "note": "Verdict OK, 0 bug, captures c349 publiées (206/207 identiques ; salvinia connue ; e2e via CI)"
         }
       },
       "metriques": {}
