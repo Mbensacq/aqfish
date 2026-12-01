@@ -71,9 +71,9 @@ export const FOOD_KIND_SHADE_COLORS: Readonly<Record<FoodKind, readonly string[]
   daphnies: [FOOD_TONES.granuleBrunRouge, PALETTE.tritonOrange, FOOD_TONES.granuleBrunRouge],
   proies: [PALETTE.koiRouge, FOOD_TONES.granuleBrunRouge, PALETTE.neonRouge],
   // Spéciale invertébrés (#959) : nourriture pour crevettes orange (grains minuscules),
-  // complément calcium blanc cassé aux flancs gris de roche, lisible sur le sable clair.
+  // complément calcium blanc cassé aux flancs de roche sombre, lisible sur le sable clair.
   crevettes: [PALETTE.tritonOrange, FOOD_TONES.granuleBrunRouge, PALETTE.tritonOrange],
-  calcium: [PALETTE.koiBlanc, PALETTE.roche, PALETTE.koiBlanc],
+  calcium: [PALETTE.koiBlanc, PALETTE.rocheSombre, PALETTE.koiBlanc],
 };
 
 /**
