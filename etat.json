@@ -12662,6 +12662,12 @@
           "debut": "2026-12-01T08:34:42.888Z",
           "fin": "2026-12-01T09:25:33.091Z",
           "note": "PR #970 : fixation des plantes (#942) + ROADMAP v1.38/v1.39, CI verte ; complexité max 24 (sim/treatment.ts), plus longue fonction 96 l (sim/room.ts) ; ids d'espèce gardés (données sérialisées), e2e laissés à la CI ; pied d'attribution ajouté par l'environnement au corps de la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T09:26:11.876Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
