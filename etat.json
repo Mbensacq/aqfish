@@ -12596,6 +12596,12 @@
           "debut": "2026-12-01T05:27:59.432Z",
           "fin": "2026-12-01T05:35:57.145Z",
           "note": "Verdict OK, 0 bug, captures c347 publiées (aucune différence visible), pas de test e2e à ajouter"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T05:36:34.583Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
