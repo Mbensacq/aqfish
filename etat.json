@@ -12800,6 +12800,12 @@
           "debut": "2026-12-01T23:41:56.486Z",
           "fin": "2026-12-01T23:42:32.854Z",
           "note": "Issue #972 : charge des sonneurs et des axolotls recalée (M), ADR d'abord, suite de #974"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T23:43:09.791Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
