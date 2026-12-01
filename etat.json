@@ -12656,6 +12656,12 @@
           "debut": "2026-12-01T08:32:40.553Z",
           "fin": "2026-12-01T08:34:06.669Z",
           "note": "Issue #969 : Rétro sprint 50, plan du sprint 51 (#963 #967 #964 #968), Dev sur #942 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T08:34:42.888Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
