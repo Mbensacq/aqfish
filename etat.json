@@ -12713,6 +12713,24 @@
         }
       },
       "metriques": {}
+    },
+    "351": {
+      "numero": 351,
+      "date": "2026-12-01",
+      "debut": "2026-12-01T12:27:09.290Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T12:27:09.290Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
