@@ -12524,6 +12524,12 @@
           "debut": "2026-12-01T00:43:56.883Z",
           "fin": "2026-12-01T01:13:26.396Z",
           "note": "Verdict OK, 0 bug, 10 tests e2e ajoutés, captures c345 publiées (201/204 identiques, 2 nouvelles, 1 bruit HUD)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T01:14:02.910Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
