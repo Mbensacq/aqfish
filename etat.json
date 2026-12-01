@@ -12796,10 +12796,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T23:41:56.486Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T23:42:32.854Z",
+          "note": "Issue #972 : charge des sonneurs et des axolotls recalée (M), ADR d'abord, suite de #974"
         }
       },
       "metriques": {}
