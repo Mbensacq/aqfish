@@ -12778,10 +12778,10 @@
           "note": "Verdict OK, 0 bug, verify vert (600 e2e), captures c352 publiées (206/207 identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T16:32:36.633Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T17:03:37.470Z",
+          "note": "PR #975 fusionnée → v1.39.2 (release CI OK, CI main verte) ; #974 fermée ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
