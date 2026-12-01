@@ -12626,6 +12626,12 @@
           "debut": "2026-12-01T06:08:30.811Z",
           "fin": "2026-12-01T07:22:40.374Z",
           "note": "PR #966 : lot dette nourriture (#946 #961 #958), CI verte ; code mort déjà absent, carence sans repas tranchée (voulu), nid/mues identiques à l'octet, seule calcium change ; pied d'attribution ajouté par l'environnement au corps de la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T07:23:16.036Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
