@@ -1452,6 +1452,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   Comparer au pas fin coûte cher : 72 000 pas pour un jour de jeu, et la CI (couverture v8)
   est environ 18 fois plus lente qu'en local ; au premier essai, deux tests ont dépassé les 5 s
   par défaut de Vitest. Comparer sur un jour au plus, et donner un délai explicite.
+- **Changer le bac de départ (décor ou population de `createDefaultWorld`) déplace une
+  trentaine de tests** (cycle 347, #962) : deux radeaux ajoutés au décor tropical ont fait échouer
+  30 tests de `src/app/sim` (empreintes de `non-regression`, `step-caracterisation`,
+  `save-caracterisation`, empreinte dorée de `room-state`, tests qui comparent le monde par
+  défaut à `DEFAULT_DECOR`), sans compter l'interface, l'e2e et toutes les captures. Prévoir un
+  cycle entier pour un tel changement, mesuré d'abord par un scénario jetable
+  (`createWorld(…, decor, 'tropical')`), et suivre les pièges des empreintes (ci-dessous) : ne
+  remplacer que les lignes `ok …` des caractérisations, jamais l'empreinte dorée. (2026-12-01)
 - **Scénarios d'écosystème : jours de 20 minutes, azote en secondes** (cycle 288, #799 ;
   **résolu** cycle 289, #805, ADR 0170) : l'azote était calé en secondes sur le tableau de
   bord, l'entretien et la maturation du filtre en jours de jeu (1 200 s). Désormais

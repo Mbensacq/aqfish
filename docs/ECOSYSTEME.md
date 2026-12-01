@@ -234,6 +234,45 @@ plantes actives et les populations par défaut sous la capacité (ADR 0173) :
 | S12 récif       | bonne        | —                         | 0,17         | 0,06     | 8,6      | 1          | 0           | 8,01     |
 | S12 eau froide  | bonne        | —                         | 0,05         | 0,02     | 0,7      | 1          | 0           | 7,41     |
 
+**Bacs de départ, tropical et bassin** (#962, lot 3a de l'édition grand public,
+`docs/EDITION-GRAND-PUBLIC.md` § 8) : tests de `sim/ecosystem-starter-tanks.spec.ts`. Entretien
+normal du harnais (repas « juste ce qu'il faut » chaque minute simulée, 30 % d'eau tous les
+7 jours de jeu), bac de départ tel quel, graine 1. Relevés au 2026-12-01 :
+
+| Bac de départ                                      | Pire qualité | 1er jour « à surveiller » | 1er jour « mauvaise » | Pic NH₃/NH₄⁺ | Pic NO₂⁻    | Pic NO₃⁻    | Santé min. | Algues max. | Animaux |
+| -------------------------------------------------- | ------------ | ------------------------- | --------------------- | ------------ | ----------- | ----------- | ---------- | ----------- | ------- |
+| Tropical, entretien normal, 90 j                   | bonne        | —                         | —                     | 0,40 (j 5)   | 0,15 (j 21) | 20,0 (j 84) | 1          | 0           | 24 → 24 |
+| Tropical, sans changement d'eau, 90 j              | mauvaise     | 22,9                      | 43,8                  | 0,40 (j 5)   | 0,15 (j 39) | 84,1 (j 90) | 0,20       | 1           | 24 → 24 |
+| Tropical, population doublée, 90 j                 | mauvaise     | 3,0                       | 55,7                  | 0,84 (j 6)   | 0,31 (j 42) | 42,6 (j 84) | 0,20       | 1           | 48 → 48 |
+| Bassin, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,08 (j 35)  | 0,03 (j 49) | 4,1 (j 84)  | 1          | 0           | 3 → 3   |
+| Bassin, sans changement d'eau, 180 j               | à surveiller | 104,5                     | —                     | 0,08 (j 29)  | 0,03 (j 42) | 34,7        | 1          | 0           | 3 → 3   |
+| Bassin, population doublée, 180 j                  | bonne        | —                         | —                     | 0,16 (j 35)  | 0,06 (j 49) | 8,3         | 1          | 0           | 6 → 6   |
+| Bassin, population doublée, sans changement, 180 j | mauvaise     | 53,3                      | 104,5                 | 0,16 (j 29)  | 0,06 (j 42) | 69,4        | 0,20       | 0           | 6 → 6   |
+
+Lecture et limites :
+
+- **Tropical** : « bonne » sur 90 jours, aucun mort, NH₃ et NO₂ loin des seuils, mais le pic de
+  nitrates (19,99 mg/L) frôle le seuil « à surveiller » (20). Le bac est stable **sans marge**.
+  Mesure faite pendant #962 : deux radeaux de salvinia ajoutés au décor de départ ramènent le pic
+  à 17,0 mg/L (sans toucher au modèle) ; ce changement modifie le monde par défaut, donc une
+  trentaine d'empreintes et de caractérisations (`non-regression`, `step-caracterisation`,
+  `save-caracterisation`, `room-state`…) et toutes les captures : il est reporté à #963.
+- **Contre-épreuves tropicales** : sans changement d'eau, les nitrates s'accumulent (≈ 1 mg/L par
+  jour de jeu) : « à surveiller » vers la 3e semaine, « mauvaise » vers la 6e. Bornes des tests :
+  14 à 42 jours, puis avant 90 jours, d'après la dilution des nitrates par les changements d'eau
+  hebdomadaires (aquariumscience.org, « Safe nitrate levels »). Population doublée : le filtre
+  est débordé, pic de nitrites « à surveiller » dès le 3e jour (borne : 7 jours, « mini-cycle »
+  après l'ajout de nombreux poissons d'un coup : PetMD, « New tank syndrome »), puis « mauvaise »
+  avant 3 mois.
+- **Bassin** : sans changement d'eau, « à surveiller » vers le 105e jour (borne : 30 à 180) ;
+  population doublée et sans changement d'eau, deux fois plus vite (53 jours). Avec l'entretien
+  normal, **la population doublée reste « bonne »** sur 180 jours : six koïs dans 834 L ne
+  dégradent pas l'eau dans le modèle, alors que la capacité du jeu elle-même en demande 1 440 L
+  (240 L par koï, ADR 0173). La charge des koïs relève du modèle, hors de #962 : #964.
+- **Un repas par jour de jeu** (`docs/EDITION-GRAND-PUBLIC.md` § 8) n'est pas tenable avec la
+  faim du jeu (un guppy a faim en 150 s, un jour de jeu dure 1 200 s) : la santé tombe à 0,20 sans
+  dégrader l'eau. Le harnais garde son repas « juste ce qu'il faut » chaque minute simulée ; aligner la faim sur le jour de jeu est une question de modèle (#964).
+
 **Brouteurs** (#833, ADR 0179) : S10 est un test vert. Deux néritines dans un bac tropical
 sans algues, jamais nourries : faim pleine et santé au plancher en un jour de jeu, puis mortes
 au pas fin (mortalité active) en moins d'une heure simulée ; avec toutes les plaques à 0,6,
@@ -309,6 +348,8 @@ le changement voulu et expliquées dans la PR, sauvegardes anciennes toujours li
 - Aquarium Breeder, « Nerite snails » : https://aquariumbreeder.com/nerite-snails-detailed-guide-care-diet-and-breeding/
 - Practical Fishkeeping, « What can I keep with shrimp? » : https://www.practicalfishkeeping.co.uk/features/what-can-i-keep-with-shrimp/
 - aquariumscience.org, « Rocks » : https://aquariumscience.org/index.php/14-3-rocks
+- aquariumscience.org, « Safe nitrate levels » : https://aquariumscience.org/index.php/5-4-safe-nitrate-levels
+- PetMD, « New tank syndrome » : https://www.petmd.com/fish/infectious-parasitic/c_fi_new_tank_syndrome
 
 Sources secondaires (associations, sites spécialisés, compilations de forums citant des
 études) : à recouper avec une source primaire quand il en existe une, comme le demande

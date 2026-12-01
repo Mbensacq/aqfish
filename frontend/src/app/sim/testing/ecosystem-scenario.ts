@@ -74,6 +74,11 @@ export interface ScenarioRecord {
   readonly nitrate: ScenarioPeak;
   /** Pire qualité de l'eau rencontrée. */
   readonly worstQuality: WaterQuality;
+  /**
+   * Premier jour de jeu (fractionnaire) où l'eau n'est plus « bonne » (« à surveiller » ou
+   * pire, #962) ; `null` : jamais.
+   */
+  readonly firstWatchDay: number | null;
   /** Premier jour de jeu (fractionnaire) où l'eau est « mauvaise » ; `null` : jamais. */
   readonly firstBadDay: number | null;
   /** Santé la plus basse d'un animal. */
@@ -133,6 +138,7 @@ function periodInSteps(name: string, seconds: number): number {
 class Recorder {
   private readonly peaks = { ammonia: NO_PEAK, nitrite: NO_PEAK, nitrate: NO_PEAK };
   private worst = 0;
+  private firstWatchDay: number | null = null;
   private firstBadDay: number | null = null;
   private minHealth = 1;
   private maxAlgae = 0;
@@ -145,6 +151,9 @@ class Recorder {
     }
     const quality = waterQuality(world.water, world.environment);
     this.worst = Math.max(this.worst, WATER_QUALITIES.indexOf(quality));
+    if (this.firstWatchDay === null && quality !== 'bonne') {
+      this.firstWatchDay = day;
+    }
     if (this.firstBadDay === null && quality === 'mauvaise') {
       this.firstBadDay = day;
     }
@@ -158,6 +167,7 @@ class Recorder {
     return {
       ...this.peaks,
       worstQuality: WATER_QUALITIES[this.worst],
+      firstWatchDay: this.firstWatchDay,
       firstBadDay: this.firstBadDay,
       minHealth: this.minHealth,
       maxAlgae: this.maxAlgae,
