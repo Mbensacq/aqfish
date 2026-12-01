@@ -70,6 +70,10 @@ export const FOOD_KIND_SHADE_COLORS: Readonly<Record<FoodKind, readonly string[]
   artemias: [PALETTE.poissonRose, PALETTE.koiOrange, PALETTE.poissonRose],
   daphnies: [FOOD_TONES.granuleBrunRouge, PALETTE.tritonOrange, FOOD_TONES.granuleBrunRouge],
   proies: [PALETTE.koiRouge, FOOD_TONES.granuleBrunRouge, PALETTE.neonRouge],
+  // Spéciale invertébrés (#959) : nourriture pour crevettes orange (grains minuscules),
+  // complément calcium blanc cassé aux flancs de roche sombre, lisible sur le sable clair.
+  crevettes: [PALETTE.tritonOrange, FOOD_TONES.granuleBrunRouge, PALETTE.tritonOrange],
+  calcium: [PALETTE.koiBlanc, PALETTE.rocheSombre, PALETTE.koiBlanc],
 };
 
 /**
@@ -86,6 +90,8 @@ export const KIND_SHAPES: Readonly<Partial<Record<FoodKind, FoodShape>>> = {
   artemias: 'paillette',
   daphnies: 'paillette',
   proies: 'grain',
+  crevettes: 'grain',
+  calcium: 'flocon',
 };
 
 /**
@@ -96,6 +102,7 @@ export const KIND_SHAPES: Readonly<Partial<Record<FoodKind, FoodShape>>> = {
 export const KIND_THICKNESS: Readonly<Partial<Record<FoodKind, number>>> = {
   pastilles: 2,
   legumes: 2,
+  calcium: 2,
 };
 
 function colorsByKind(): Record<FoodKind, readonly Color[]> {

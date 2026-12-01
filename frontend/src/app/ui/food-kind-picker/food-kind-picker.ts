@@ -30,6 +30,8 @@ export const FOOD_KIND_HINTS: Readonly<Record<FoodKind, string>> = Object.freeze
   artemias: 'pour les carnivores',
   daphnies: 'pour les carnivores',
   proies: 'pour les carnivores',
+  crevettes: 'pour les crevettes',
+  calcium: 'pour les escargots',
 });
 
 /** Choix du panneau : type, libellé, cartel et nom accessible. */
@@ -59,8 +61,8 @@ const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
 }));
 
 /**
- * Panneau de nourrissage (issues #892, #943) : un bouton à côté de « Nourrir » ouvre les types
- * de nourriture, groupés par famille (flottante ou coulante, végétale, congelée ou vivante),
+ * Panneau de nourrissage (issues #892, #943, #959) : un bouton à côté de « Nourrir » ouvre les types
+ * de nourriture, groupés par famille (flottante ou coulante, végétale, congelée ou vivante, spéciale invertébrés),
  * chacun expliqué en une ligne (cartel, `docs/INTERFACE.md`) ; le choix vaut pour les
  * dépôts suivants. Clavier : Entrée ou Espace ouvre et choisit, Échap ferme et rend le focus
  * au bouton.

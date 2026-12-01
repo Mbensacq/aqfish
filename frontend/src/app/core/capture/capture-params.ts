@@ -15,8 +15,8 @@
  * seulement, séparés par des virgules ; chacun `t` (centre du bac) ou `t:x:z` (temps simulé
  * en secondes, position en mètres dans le repère du bac). Exemple : `nourrir=10,25:0.2:0.05`.
  * Les entrées invalides sont ignorées ; absent, aucun dépôt (séries existantes inchangées).
- * `nourriture=` (issue #892) donne le type de ces dépôts : `paillettes` (défaut), `pastilles`
- * ou `proies`.
+ * `nourriture=` (issue #892) donne le type de ces dépôts : un type de `FOOD_KINDS`
+ * (`paillettes` par défaut, `pastilles`, `proies`, `calcium`…).
  *
  * Paramètre facultatif `population=` (issue #69) : effectifs par espèce, appliqués à t = 0
  * dans l'ordre donné (`sim/population.ts`, bornes comprises), séparés par des virgules ;

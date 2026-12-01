@@ -79,7 +79,7 @@
   border-radius: layout.$radius-window;
   background: layout.$panel-background;
   transform: translateX(-50%);
-  // Neuf types et leur cartel (#943) : largeur bornée à l'écran, défilement si trop haut.
+  // Onze types et leur cartel (#943, #959) : largeur bornée à l'écran, défilement si trop haut.
   width: min(320px, calc(100vw - 16px));
   max-height: 70vh;
   overflow-y: auto;
@@ -123,6 +123,14 @@
 
   &[data-kind='daphnies'] {
     background: layout.$food-daphnies;
+  }
+
+  &[data-kind='crevettes'] {
+    background: layout.$food-crevettes;
+  }
+
+  &[data-kind='calcium'] {
+    background: layout.$food-calcium;
   }
 }
 

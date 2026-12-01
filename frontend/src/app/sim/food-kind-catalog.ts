@@ -3,8 +3,9 @@
  * seules, sans logique ni dépendance, lues par la chute des granulés (`sim/food.ts`), les
  * repas (`sim/food-kind.ts`) et le panneau de nourrissage (`ui/food-kind-picker`).
  *
- * Trois familles : **flottante ou coulante** (aliments secs), **végétale**, **congelée ou
- * vivante**. Pour chaque type : où il reste dans l'eau (`layer`), comment il tombe
+ * Quatre familles : **flottante ou coulante** (aliments secs), **végétale**, **congelée ou
+ * vivante** et **spéciale invertébrés** (issue #959 : nourriture pour crevettes, complément
+ * calcium pour escargots). Pour chaque type : où il reste dans l'eau (`layer`), comment il tombe
  * (`floatsFirst`, `sinkSpeed`), combien de temps il reste posé avant de pourrir
  * (`groundSeconds`), ce qu'il charge l'eau en pourrissant (`rotLoad`) et ce qu'il nourrit
  * (`nutrition`, comparée au régime de l'espèce).
@@ -28,12 +29,14 @@ export const FOOD_KINDS = [
   'artemias',
   'daphnies',
   'proies',
+  'crevettes',
+  'calcium',
 ] as const;
 
 export type FoodKind = (typeof FOOD_KINDS)[number];
 
 /** Familles, dans l'ordre du panneau. */
-export const FOOD_FAMILIES = ['seche', 'vegetale', 'vivante'] as const;
+export const FOOD_FAMILIES = ['seche', 'vegetale', 'vivante', 'invertebres'] as const;
 
 export type FoodFamily = (typeof FOOD_FAMILIES)[number];
 
@@ -42,6 +45,7 @@ export const FOOD_FAMILY_LABELS: Readonly<Record<FoodFamily, string>> = Object.f
   seche: 'Flottante ou coulante',
   vegetale: 'Végétale',
   vivante: 'Congelée ou vivante',
+  invertebres: 'Spéciale invertébrés',
 });
 
 /** Où la nourriture reste dans l'eau : à la surface, dans la colonne d'eau ou au fond. */
@@ -175,6 +179,32 @@ export const FOOD_KIND_INFO: Readonly<Record<FoodKind, FoodKindInfo>> = Object.f
     groundSeconds: 30,
     rotLoad: 1.5,
     cartel: 'Larves rouges qui coulent : riches, pour les carnivores ; pourrissent vite.',
+  },
+  // Spéciale invertébrés (#959) : granulés minuscules qui coulent, mangés au fond par les
+  // crevettes ; les poissons de fond rapides peuvent les prendre avant elles (`sim/feeding.ts`).
+  crevettes: {
+    label: 'Nourriture pour crevettes',
+    family: 'invertebres',
+    layer: 'fond',
+    nutrition: 'mixte',
+    floatsFirst: false,
+    sinkSpeed: FAST_SINK,
+    groundSeconds: 45,
+    rotLoad: 1,
+    cartel: 'Granulés minuscules qui coulent : pour les crevettes, une pincée au fond.',
+  },
+  // Complément calcium (#959) : bloc végétal minéralisé qui tient longtemps au fond sans se
+  // défaire ; nourrit les escargots herbivores comme une pastille.
+  calcium: {
+    label: 'Complément calcium',
+    family: 'invertebres',
+    layer: 'fond',
+    nutrition: 'vegetale',
+    floatsFirst: false,
+    sinkSpeed: FAST_SINK,
+    groundSeconds: 90,
+    rotLoad: 1,
+    cartel: 'Bloc minéral qui coule et tient au fond : pour les escargots et leur coquille.',
   },
 });
 
