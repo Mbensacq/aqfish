@@ -12592,10 +12592,10 @@
           "note": "PR #965 : bacs de départ tropical et bassin stables 90 j + contre-épreuves (#962), CI verte ; partiel : recomposition tropicale reportée à #963 (30 tests à déplacer), koïs doublés et repas/jour à #964 ; pied d'attribution ajouté par l'environnement au corps de la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T05:27:59.432Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T05:35:57.145Z",
+          "note": "Verdict OK, 0 bug, captures c347 publiées (aucune différence visible), pas de test e2e à ajouter"
         }
       },
       "metriques": {}
