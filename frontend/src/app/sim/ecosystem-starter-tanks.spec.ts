@@ -120,6 +120,38 @@ describe('bacs de départ stables, tropical et bassin (#962)', () => {
     SCENARIO_TIMEOUT_MS,
   );
 
+  it(
+    'bassin à population doublée, entretien normal : dégradé en moins de 90 jours (charge des koïs, #974)',
+    () => {
+      const record = runScenario({
+        world: starter('bassin', 2),
+        care: NORMAL_CARE,
+        days: STABLE_DAYS,
+      });
+
+      expect(record.firstWatchDay).not.toBeNull();
+      expect(record.firstWatchDay).toBeLessThan(STABLE_DAYS);
+      expect(record.nitrate.value).toBeGreaterThanOrEqual(COMPOUND_THRESHOLDS.nitrate.watch);
+    },
+    SCENARIO_TIMEOUT_MS,
+  );
+
+  it(
+    'bassin de départ, entretien normal : nitrates au plus à 90 % du seuil « à surveiller » (#974)',
+    () => {
+      const record = runScenario({
+        world: createDefaultWorld(1, 'bassin'),
+        care: NORMAL_CARE,
+        days: STABLE_DAYS,
+      });
+
+      expect(record.nitrate.value).toBeLessThanOrEqual(
+        NITRATE_MARGIN * COMPOUND_THRESHOLDS.nitrate.watch,
+      );
+    },
+    SCENARIO_TIMEOUT_MS,
+  );
+
   it('le bac tropical de départ reste sous la capacité : un néon de plus y entre encore', () => {
     const world = createDefaultWorld(1, 'tropical');
     const liters = realWaterLiters(world);

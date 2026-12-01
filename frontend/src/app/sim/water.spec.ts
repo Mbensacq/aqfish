@@ -3,6 +3,7 @@ import { ENVIRONMENT_IDS, environmentById, environmentWater } from './environmen
 import { stepPlantGrowthInPlace, type MutablePlantGrowth } from './plant-growth';
 import { setPopulation } from './population';
 import { SPECIES } from './species';
+import { populationNeedLiters, populationOf } from './tank-capacity';
 import {
   AMMONIA_PER_LOAD_LITER,
   changeWater,
@@ -126,12 +127,29 @@ describe('waterLoad et waterLiters', () => {
   });
 
   it('charge au cube de la taille : un habitant de la taille de référence compte pour 1', () => {
-    const koi = (SPECIES.koi.bodyLength / REFERENCE_BODY_LENGTH) ** 3;
+    const rouge = (SPECIES.rouge.bodyLength / REFERENCE_BODY_LENGTH) ** 3;
     const neon = (SPECIES.neon.bodyLength / REFERENCE_BODY_LENGTH) ** 3;
-    expect(waterLoad([{ species: 'koi' }])).toBeCloseTo(koi, 12);
-    expect(waterLoad([{ species: 'koi' }, { species: 'neon' }])).toBeCloseTo(koi + neon, 12);
-    // Un koï (14 cm) pèse bien plus qu'un néon (6 cm) : plus de 10 fois.
-    expect(koi / neon).toBeGreaterThan(10);
+    expect(waterLoad([{ species: 'rouge' }])).toBeCloseTo(rouge, 12);
+    expect(waterLoad([{ species: 'rouge' }, { species: 'neon' }])).toBeCloseTo(rouge + neon, 12);
+    expect(rouge / neon).toBeGreaterThan(1);
+  });
+
+  it('koï : longueur de charge de 19,6 cm, au-delà de son modèle (#974, ADR 0201)', () => {
+    const koi = waterLoad([{ species: 'koi' }]);
+    expect(koi).toBeCloseTo((0.196 / REFERENCE_BODY_LENGTH) ** 3, 12);
+    expect(koi).toBeGreaterThan((SPECIES.koi.bodyLength / REFERENCE_BODY_LENGTH) ** 3);
+    // Plus de 30 néons : une koï adulte rejette bien plus d'azote qu'un petit poisson tropical.
+    expect(koi / waterLoad([{ species: 'neon' }])).toBeGreaterThan(30);
+  });
+
+  it('koï : charge par litre demandé par la capacité égale à celle du bac tropical de départ, à 1 % près (#974)', () => {
+    const tropical = createDefaultWorld(1, 'tropical');
+    const tropicalRate =
+      waterLoad(tropical.entities) / populationNeedLiters(populationOf(tropical));
+    const koiRate =
+      waterLoad([{ species: 'koi' }]) / populationNeedLiters([{ species: 'koi', count: 1 }]);
+    expect(koiRate / tropicalRate).toBeGreaterThan(0.99);
+    expect(koiRate / tropicalRate).toBeLessThan(1.01);
   });
 
   it('litres d’une boîte d’eau', () => {
