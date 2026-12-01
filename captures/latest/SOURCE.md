@@ -1,2 +1,5 @@
-Cycle 344 — PR #956, branche cycle/c344-curiosite-decor-pose, commit 1a2a7db, graine par défaut des captures, 199 captures + 2 nouvelles (nouveaute).
-199/204 identiques à la série précédente ; 3 écarts de 11-12 px (HUD, bruit) ; 2 séries nouveaute attendues.
+# Captures du cycle 345
+- Branche : cycle/c345-nid-de-bulles (PR #957, issue #907)
+- Commit : 8f71ee70
+- Graine : 1 (voir e2e/captures.spec.ts), temps propre de chaque série
+- Série : 204 images ; 201 identiques à c344 à l'octet, 2 nouvelles (top-nid, side-nid), 1 bruit HUD (three-quarter-guide, 12 pixels dans l'encart d'horloge)
