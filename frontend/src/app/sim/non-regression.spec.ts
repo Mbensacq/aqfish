@@ -39,9 +39,10 @@ const FEEDINGS = [
 const EXPECTED: Record<string, readonly string[]> = {
   tropical: ['04dcceef275690', '0d4af213d23398', '094b4237abc31c'],
   'tropical+nourri': ['035da488d22611', '1532f5b6725fbe', '17c63f352d8524'],
-  // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186).
-  bassin: ['1c813421dc97db', '01afb0fb98a3ec', '0e68903b86b69d'],
-  'bassin+nourri': ['1d2f82c9ff70f3', '1e2acc3ec6a318', '1a35819f525809'],
+  // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs
+  // recalée sur leur besoin de capacité (#974, ADR 0201).
+  bassin: ['035158887e1e41', '0ef07632c3abe1', '17f71b6cbcb61b'],
+  'bassin+nourri': ['1cdab2dd913291', '1db4b18bc01866', '16e9f298990c0d'],
   paludarium: ['01d1aa2f8ca936', '05a20e33a26f3e', '0695e31a4be244'],
   'paludarium+nourri': ['136b46892345a9', '0359b17f92e775', '07e92d66e258d1'],
   recif: ['1604a58713acdb', '12292b8d19f16e', '0cd70b9bae44de'],

@@ -722,13 +722,19 @@ const GROUPS = [
   'schéma 2 : ',
 ] as const;
 
+/**
+ * Résultats attendus. Les sauvegardes qui contiennent le bassin (« réelle bassin », « autre
+ * monde », « bac », « schéma 2 », « réelle avec others ») ont changé avec la charge des koïs
+ * (#974, ADR 0201) : l'eau du bassin avancé de 150 pas n'est plus la même ; les refus, eux, sont
+ * identiques.
+ */
 const EXPECTED: Record<string, string> = {
   'réelle tropical': 'ok 31a00cc4 a7e29df5',
-  'réelle bassin': 'ok c26134fb e78d7b8d',
+  'réelle bassin': 'ok 98d6b5e8 4642bfc7',
   'réelle paludarium': 'ok 884af1c1 6e3d3a70',
   'réelle recif': 'ok 77a65b61 30e096ec',
   'réelle eaufroide': 'ok d9a07ac5 c6833d8b',
-  'réelle avec others': 'ok b8ad804a c5a700f6',
+  'réelle avec others': 'ok 646e1fef 43ad21ec',
   'schéma 1 : format absent': 'refus : ce fichier n’est pas une sauvegarde aqfish',
   'schéma 1 : format autre': 'refus : ce fichier n’est pas une sauvegarde aqfish',
   'schéma 1 : schéma 3': 'refus : version de sauvegarde inconnue (3, version 1 attendue)',
@@ -1003,15 +1009,15 @@ const EXPECTED: Record<string, string> = {
     'refus : autre environnement bassin : dimensions non réglables dans l’environnement bassin',
   'autre monde : dimensions infinies':
     'refus : autre environnement bassin : dimensions non réglables dans l’environnement bassin',
-  'autre monde : shape rectangle': 'ok b8ad804a c5a700f6',
+  'autre monde : shape rectangle': 'ok 646e1fef 43ad21ec',
   'autre monde : shape inconnue':
     'refus : autre environnement bassin : forme de bassin inconnue (« étoile »)',
-  'autre monde : shape haricot': 'ok 9a7f4c5f 475f0e0f',
+  'autre monde : shape haricot': 'ok 00208d86 a766107f',
   'autre monde : tick absent':
     'refus : autre environnement bassin : tick doit être un entier dans [0, 2147483648]',
   'autre monde : tick négatif':
     'refus : autre environnement bassin : tick doit être un entier dans [0, 2147483648]',
-  'autre monde : tick 2^31': 'ok 17dfbedf 7b31fef7',
+  'autre monde : tick 2^31': 'ok 7d810006 60f7d4a7',
   'autre monde : tick 2^31 + 1':
     'refus : autre environnement bassin : tick doit être un entier dans [0, 2147483648]',
   'autre monde : tick réel':
@@ -1027,19 +1033,19 @@ const EXPECTED: Record<string, string> = {
   'autre monde : decor texte': 'refus : autre environnement bassin : decor doit être une liste',
   'autre monde : decor trop long':
     'refus : autre environnement bassin : trop d’éléments de décor (65, 64 au plus)',
-  'autre monde : decor vide': 'ok 9766d477 635a6815',
+  'autre monde : decor vide': 'ok 6499e8ee 3a8b7061',
   'autre monde : decor invalide':
     'refus : autre environnement bassin : décor : élément 0 : kind inconnu : licorne ; élément 0 : x doit être un réel fini (reçu : undefined) ; élément 0 : z doit être un réel fini (reçu : undefined) ; élément 0 : rotation doit être un réel fini (reçu : undefined) ; élément 0 : scale doit être un réel fini (reçu : undefined) ; élément 0 : seed doit être un réel fini (reçu : undefined)',
-  'autre monde : careMode decor': 'ok 376914c5 7b0702f3',
+  'autre monde : careMode decor': 'ok bd6ad552 da8f9ab9',
   'autre monde : careMode inconnu':
     'refus : autre environnement bassin : mode de bac inconnu (« libre »)',
-  'autre monde : current fort': 'ok 65f0eb34 b6424e94',
+  'autre monde : current fort': 'ok d4471907 4d4ef746',
   'autre monde : current coupe':
     'refus : autre environnement bassin : force de courant inconnue (« coupe »)',
   'autre monde : current inconnu':
     'refus : autre environnement bassin : force de courant inconnue (7)',
   'autre monde : fish texte': 'refus : autre environnement bassin : fish doit être une liste',
-  'autre monde : fish vide': 'ok cb47a20f 2664d57f',
+  'autre monde : fish vide': 'ok 658dd476 79ce78ef',
   'autre monde : fish trop':
     'refus : autre environnement bassin : trop de poissons (999, 60 au plus)',
   'autre monde : poisson id absent':
@@ -1052,7 +1058,7 @@ const EXPECTED: Record<string, string> = {
     'refus : autre environnement bassin : poisson 0 : espèce inconnue (« dragon »)',
   'autre monde : poisson espèce absente':
     'refus : autre environnement bassin : poisson 0 : espèce inconnue (absente)',
-  'autre monde : poisson espèce d’un autre lieu': 'ok b8ad804a c5a700f6',
+  'autre monde : poisson espèce d’un autre lieu': 'ok 646e1fef 43ad21ec',
   'autre monde : poisson x absent':
     'refus : autre environnement bassin : poisson 0 : x doit être un nombre fini',
   'autre monde : poisson y absent':
@@ -1125,7 +1131,7 @@ const EXPECTED: Record<string, string> = {
     'refus : autre environnement bassin : poisson 0 : ppitch doit être un nombre fini',
   'autre monde : poisson pphase infini':
     'refus : autre environnement bassin : poisson 0 : pphase doit être un nombre fini',
-  'autre monde : poisson health absente': 'ok b8ad804a c5a700f6',
+  'autre monde : poisson health absente': 'ok 646e1fef 43ad21ec',
   'autre monde : poisson health texte':
     'refus : autre environnement bassin : poisson 0 : health doit être un nombre fini',
   'autre monde : poisson health basse':
@@ -1138,8 +1144,8 @@ const EXPECTED: Record<string, string> = {
     'refus : autre environnement bassin : poisson 0 : position précédente hors de la zone de nage',
   'autre monde : poisson yaw 4':
     'refus : autre environnement bassin : poisson 0 : yaw hors de [-π, π]',
-  'autre monde : poisson yaw π': 'ok d02c0104 237df846',
-  'autre monde : poisson yaw π+ε': 'ok 4b164a83 06cae71d',
+  'autre monde : poisson yaw π': 'ok ffc87df1 64e352fc',
+  'autre monde : poisson yaw π+ε': 'ok 084a3a7a 26028fe9',
   'autre monde : poisson yaw π+1e-11':
     'refus : autre environnement bassin : poisson 0 : yaw hors de [-π, π]',
   'autre monde : poisson pyaw 4':
@@ -1170,15 +1176,15 @@ const EXPECTED: Record<string, string> = {
     'refus : autre environnement bassin : poisson 0 : rng doit être un entier 32 bits non signé',
   'autre monde : poisson rng 2^32':
     'refus : autre environnement bassin : poisson 0 : rng doit être un entier 32 bits non signé',
-  'autre monde : poisson ich 0': 'ok ac18a28c cc014ba0',
+  'autre monde : poisson ich 0': 'ok 3f36d949 c25f3b4a',
   'autre monde : poisson ich -1':
     'refus : autre environnement bassin : poisson 0 : ich hors de [0, 900]',
-  'autre monde : poisson finRot 0': 'ok 11d7b0ae b73d3fcc',
+  'autre monde : poisson finRot 0': 'ok 5e88c533 ae1e706e',
   'autre monde : poisson finRot texte':
     'refus : autre environnement bassin : poisson 0 : finRot hors de [0, 1200]',
-  'autre monde : poisson velvet 0': 'ok f48f3bfe 37107634',
-  'autre monde : poisson fungus 0': 'ok e013d1da e304413c',
-  'autre monde : poisson dropsy 0': 'ok ff62d4ff 9071f705',
+  'autre monde : poisson velvet 0': 'ok fef86483 9fcf0c56',
+  'autre monde : poisson fungus 0': 'ok 342ce33f 784a0f1e',
+  'autre monde : poisson dropsy 0': 'ok 540ef526 d2e40d51',
   'autre monde : poisson dropsy 1e9':
     'refus : autre environnement bassin : poisson 0 : dropsy hors de [0, 2400]',
   'autre monde : poisson growth 0':
@@ -1216,7 +1222,7 @@ const EXPECTED: Record<string, string> = {
   'autre monde : poissons tous invalides':
     'refus : autre environnement bassin : poisson 0 : doit être un objet ; autre environnement bassin : poisson 1 : doit être un objet ; autre environnement bassin : poisson 2 : doit être un objet ; autre environnement bassin : poisson 3 : doit être un objet ; autre environnement bassin : poisson 4 : doit être un objet ; …',
   'autre monde : food texte': 'refus : autre environnement bassin : food doit être une liste',
-  'autre monde : food vide': 'ok 93fa562f 1f8cf4b5',
+  'autre monde : food vide': 'ok b1398a96 72ba9901',
   'autre monde : food trop':
     'refus : autre environnement bassin : trop de granulés (999, 60 au plus)',
   'autre monde : granulé pas objet':
@@ -1262,7 +1268,7 @@ const EXPECTED: Record<string, string> = {
   'autre monde : granulés en double':
     'refus : autre environnement bassin : granulé 1 : id doit être un entier positif ou nul',
   'autre monde : eggs texte': 'refus : autre environnement bassin : eggs doit être une liste',
-  'autre monde : eggs vide': 'ok b8ad804a c5a700f6',
+  'autre monde : eggs vide': 'ok 646e1fef 43ad21ec',
   'autre monde : eggs trop': 'refus : autre environnement bassin : trop d’œufs (31, 30 au plus)',
   'autre monde : œuf pas objet': 'refus : autre environnement bassin : œuf 0 : doit être un objet',
   'autre monde : œuf espèce sans œufs':
@@ -1276,7 +1282,7 @@ const EXPECTED: Record<string, string> = {
   'autre monde : œuf âge': 'refus : autre environnement bassin : œuf 0 : age hors de [0, 180[',
   'autre monde : œuf surface':
     'refus : autre environnement bassin : œuf 0 : surface inconnue (« toit »)',
-  'autre monde : œufs valides': 'ok 43ab158b 82cf136d',
+  'autre monde : œufs valides': 'ok 20f6ab88 07f40057',
   'autre monde : maintenance texte':
     'refus : autre environnement bassin : maintenance doit être un objet',
   'autre monde : waterHistory texte':
@@ -1289,15 +1295,15 @@ const EXPECTED: Record<string, string> = {
     'refus : autre environnement bassin : distributeur impossible dans l’environnement bassin',
   'autre monde : feeder heures':
     'refus : autre environnement bassin : feeder.hours doit lister 1 à 4 heures distinctes dans [0, 23]',
-  'autre monde : mortality true': 'ok 92cc3345 0a505da7',
+  'autre monde : mortality true': 'ok 49e73ae2 00cbd1b9',
   'autre monde : mortality false':
     'refus : autre environnement bassin : mortality doit valoir true (reçu : false)',
   'autre monde : mortality texte':
     'refus : autre environnement bassin : mortality doit valoir true (reçu : « oui »)',
   'autre monde : dead texte': 'refus : autre environnement bassin : dead doit être une liste',
-  'autre monde : dead vide': 'ok b8ad804a c5a700f6',
+  'autre monde : dead vide': 'ok 646e1fef 43ad21ec',
   'autre monde : water texte': 'refus : autre environnement bassin : eau : doit être un objet',
-  'autre monde : water sans pH': 'ok 6b1c1140 2cbdb674',
+  'autre monde : water sans pH': 'ok 326fb5b0 a22dad4b',
   'autre monde : water température':
     'refus : autre environnement bassin : eau : temperature doit être un nombre dans [0, 40]',
   'autre monde : ordre : seed, dimensions, tick, compteurs':
@@ -1323,12 +1329,12 @@ const EXPECTED: Record<string, string> = {
   'bac : dimensions texte': 'refus : bac 0 : dimensions doit être un objet',
   'bac : dimensions incomplètes': 'refus : bac 0 : dimensions : depth doit être un nombre fini',
   'bac : dimensions infinies': 'refus : bac 0 : dimensions : depth doit être un nombre fini',
-  'bac : shape rectangle': 'ok c197e7a7 e308368c',
+  'bac : shape rectangle': 'ok b289c0fc b70f7823',
   'bac : shape inconnue': 'refus : bac 0 : forme de bassin inconnue (« étoile »)',
   'bac : shape haricot': 'refus : bac 0 : forme non réglable dans l’environnement tropical',
   'bac : tick absent': 'refus : bac 0 : tick doit être un entier dans [0, 2147483648]',
   'bac : tick négatif': 'refus : bac 0 : tick doit être un entier dans [0, 2147483648]',
-  'bac : tick 2^31': 'ok 4e010154 b996d913',
+  'bac : tick 2^31': 'ok adad8193 613fac10',
   'bac : tick 2^31 + 1': 'refus : bac 0 : tick doit être un entier dans [0, 2147483648]',
   'bac : tick réel': 'refus : bac 0 : tick doit être un entier dans [0, 2147483648]',
   'bac : nextFishId absent': 'refus : bac 0 : nextFishId doit être un entier 32 bits non signé',
@@ -1339,16 +1345,16 @@ const EXPECTED: Record<string, string> = {
     'refus : bac 0 : nextFoodId doit être un entier positif ou nul ; bac 0 : granulé 3 : identifiant 3 ≥ nextFoodId ; bac 0 : granulé 4 : identifiant 4 ≥ nextFoodId',
   'bac : decor texte': 'refus : bac 0 : decor doit être une liste',
   'bac : decor trop long': 'refus : bac 0 : trop d’éléments de décor (65, 64 au plus)',
-  'bac : decor vide': 'ok 8748dbba f9860051',
+  'bac : decor vide': 'ok 02222f59 e05adc96',
   'bac : decor invalide':
     'refus : bac 0 : décor : élément 0 : kind inconnu : licorne ; élément 0 : x doit être un réel fini (reçu : undefined) ; élément 0 : z doit être un réel fini (reçu : undefined) ; élément 0 : rotation doit être un réel fini (reçu : undefined) ; élément 0 : scale doit être un réel fini (reçu : undefined) ; élément 0 : seed doit être un réel fini (reçu : undefined)',
-  'bac : careMode decor': 'ok 9524003e e8e3d0f7',
+  'bac : careMode decor': 'ok 878882cd daff3e84',
   'bac : careMode inconnu': 'refus : bac 0 : mode de bac inconnu (« libre »)',
-  'bac : current fort': 'ok 3d72200b e68aecb6',
+  'bac : current fort': 'ok 63bc3700 38e0216d',
   'bac : current coupe': 'refus : bac 0 : force de courant inconnue (« coupe »)',
   'bac : current inconnu': 'refus : bac 0 : force de courant inconnue (7)',
   'bac : fish texte': 'refus : bac 0 : fish doit être une liste',
-  'bac : fish vide': 'ok c92835e4 6e8aaeb7',
+  'bac : fish vide': 'ok c47e92a3 67ae5a44',
   'bac : fish trop': 'refus : bac 0 : trop de poissons (999, 60 au plus)',
   'bac : poisson id absent': 'refus : bac 0 : poisson 0 : id doit être un entier 32 bits non signé',
   'bac : poisson pas objet': 'refus : bac 0 : poisson 0 : doit être un objet',
@@ -1395,7 +1401,7 @@ const EXPECTED: Record<string, string> = {
   'bac : poisson pyaw infini': 'refus : bac 0 : poisson 0 : pyaw doit être un nombre fini',
   'bac : poisson ppitch infini': 'refus : bac 0 : poisson 0 : ppitch doit être un nombre fini',
   'bac : poisson pphase infini': 'refus : bac 0 : poisson 0 : pphase doit être un nombre fini',
-  'bac : poisson health absente': 'ok c197e7a7 e308368c',
+  'bac : poisson health absente': 'ok b289c0fc b70f7823',
   'bac : poisson health texte': 'refus : bac 0 : poisson 0 : health doit être un nombre fini',
   'bac : poisson health basse': 'refus : bac 0 : poisson 0 : health hors de [plancher, 1]',
   'bac : poisson health haute': 'refus : bac 0 : poisson 0 : health hors de [plancher, 1]',
@@ -1403,8 +1409,8 @@ const EXPECTED: Record<string, string> = {
   'bac : poisson px hors zone':
     'refus : bac 0 : poisson 0 : position précédente hors de la zone de nage',
   'bac : poisson yaw 4': 'refus : bac 0 : poisson 0 : yaw hors de [-π, π]',
-  'bac : poisson yaw π': 'ok 3fe21563 490d7d00',
-  'bac : poisson yaw π+ε': 'ok 0109a1dc 014635c5',
+  'bac : poisson yaw π': 'ok 6a60f2e8 f2ed7297',
+  'bac : poisson yaw π+ε': 'ok ad5b768b 1658a72a',
   'bac : poisson yaw π+1e-11': 'refus : bac 0 : poisson 0 : yaw hors de [-π, π]',
   'bac : poisson pyaw 4': 'refus : bac 0 : poisson 0 : pyaw hors de [-π, π]',
   'bac : poisson pitch 3': 'refus : bac 0 : poisson 0 : pitch hors bornes',
@@ -1420,13 +1426,13 @@ const EXPECTED: Record<string, string> = {
   'bac : poisson hunger 2': 'refus : bac 0 : poisson 0 : hunger hors de [0, 1]',
   'bac : poisson rng réel': 'refus : bac 0 : poisson 0 : rng doit être un entier 32 bits non signé',
   'bac : poisson rng 2^32': 'refus : bac 0 : poisson 0 : rng doit être un entier 32 bits non signé',
-  'bac : poisson ich 0': 'ok c43d05ad 4b934782',
+  'bac : poisson ich 0': 'ok 3b6127da 31c2bcc9',
   'bac : poisson ich -1': 'refus : bac 0 : poisson 0 : ich hors de [0, 900]',
-  'bac : poisson finRot 0': 'ok 46e96d8b 38c62398',
+  'bac : poisson finRot 0': 'ok f8923e80 fd24ca7f',
   'bac : poisson finRot texte': 'refus : bac 0 : poisson 0 : finRot hors de [0, 1200]',
-  'bac : poisson velvet 0': 'ok 280f1bab 4cc575f8',
-  'bac : poisson fungus 0': 'ok 80e2b54f 59b24db4',
-  'bac : poisson dropsy 0': 'ok 8eb5839c d7678069',
+  'bac : poisson velvet 0': 'ok 0a68dd20 599e12df',
+  'bac : poisson fungus 0': 'ok addb1754 75ebf7bb',
+  'bac : poisson dropsy 0': 'ok c146d64b 91725c5e',
   'bac : poisson dropsy 1e9': 'refus : bac 0 : poisson 0 : dropsy hors de [0, 2400]',
   'bac : poisson growth 0': 'refus : bac 0 : poisson 0 : l’espèce neon n’a pas d’alevins',
   'bac : poisson growth -1': 'refus : bac 0 : poisson 0 : l’espèce neon n’a pas d’alevins',
@@ -1457,7 +1463,7 @@ const EXPECTED: Record<string, string> = {
   'bac : poissons tous invalides':
     'refus : bac 0 : poisson 0 : doit être un objet ; bac 0 : poisson 1 : doit être un objet ; bac 0 : poisson 2 : doit être un objet ; bac 0 : poisson 3 : doit être un objet ; bac 0 : poisson 4 : doit être un objet ; …',
   'bac : food texte': 'refus : bac 0 : food doit être une liste',
-  'bac : food vide': 'ok 50211bea 3f5c460b',
+  'bac : food vide': 'ok 27a43989 5b44e658',
   'bac : food trop': 'refus : bac 0 : trop de granulés (999, 60 au plus)',
   'bac : granulé pas objet': 'refus : bac 0 : granulé 0 : doit être un objet',
   'bac : granulé id absent': 'refus : bac 0 : granulé 0 : id doit être un nombre fini',
@@ -1483,7 +1489,7 @@ const EXPECTED: Record<string, string> = {
     'refus : bac 0 : granulé 0 : id doit être un entier positif ou nul',
   'bac : granulés en double': 'refus : bac 0 : granulé 1 : id doit être un entier positif ou nul',
   'bac : eggs texte': 'refus : bac 0 : eggs doit être une liste',
-  'bac : eggs vide': 'ok c197e7a7 e308368c',
+  'bac : eggs vide': 'ok b289c0fc b70f7823',
   'bac : eggs trop': 'refus : bac 0 : trop d’œufs (31, 30 au plus)',
   'bac : œuf pas objet': 'refus : bac 0 : œuf 0 : doit être un objet',
   'bac : œuf espèce sans œufs': 'refus : bac 0 : œuf 0 : espèce sans œufs (« neon »)',
@@ -1492,22 +1498,22 @@ const EXPECTED: Record<string, string> = {
   'bac : œuf position texte': 'refus : bac 0 : œuf 0 : position hors de l’eau',
   'bac : œuf âge': 'refus : bac 0 : œuf 0 : age hors de [0, 180[',
   'bac : œuf surface': 'refus : bac 0 : œuf 0 : surface inconnue (« toit »)',
-  'bac : œufs valides': 'ok e89df80e 5e3797b3',
+  'bac : œufs valides': 'ok 007f9d5d 200979b0',
   'bac : maintenance texte': 'refus : bac 0 : maintenance doit être un objet',
   'bac : waterHistory texte': 'refus : bac 0 : waterHistory doit être un objet',
   'bac : journal texte': 'refus : bac 0 : journal doit être un objet',
   'bac : firstTankPath texte': 'refus : bac 0 : firstTankPath doit être un objet',
   'bac : feeder texte': 'refus : bac 0 : feeder doit être un objet',
-  'bac : feeder valide': 'ok 253d4278 01a68ec3',
+  'bac : feeder valide': 'ok 6a8c2547 1e66f600',
   'bac : feeder heures':
     'refus : bac 0 : feeder.hours doit lister 1 à 4 heures distinctes dans [0, 23]',
-  'bac : mortality true': 'ok a6282492 d5e92337',
+  'bac : mortality true': 'ok ee8b5381 cf0ccec4',
   'bac : mortality false': 'refus : bac 0 : mortality doit valoir true (reçu : false)',
   'bac : mortality texte': 'refus : bac 0 : mortality doit valoir true (reçu : « oui »)',
   'bac : dead texte': 'refus : bac 0 : dead doit être une liste',
-  'bac : dead vide': 'ok c197e7a7 e308368c',
+  'bac : dead vide': 'ok b289c0fc b70f7823',
   'bac : water texte': 'refus : bac 0 : eau : doit être un objet',
-  'bac : water sans pH': 'ok a33c9887 445ae230',
+  'bac : water sans pH': 'ok 2d8fd55c 04e8adc7',
   'bac : water température': 'refus : bac 0 : eau : temperature doit être un nombre dans [0, 40]',
   'bac : ordre : seed, dimensions, tick, compteurs':
     'refus : bac 0 : seed doit être un entier 32 bits non signé ; bac 0 : dimensions doit être un objet ; bac 0 : tick doit être un entier dans [0, 2147483648] ; bac 0 : nextFishId doit être un entier 32 bits non signé ; bac 0 : nextFoodId doit être un entier positif ou nul ; …',
@@ -1537,14 +1543,14 @@ const EXPECTED: Record<string, string> = {
   'riche : espèce au nom long': 'refus : poisson 0 : espèce inconnue (« xxxxxxxxxxxxxxxxxxxx… »)',
   'riche : espèce objet': 'refus : poisson 0 : espèce inconnue (object)',
   'riche : mode décor : espèce d’ailleurs': 'ok ce3bc7c5 6549c84e',
-  'schéma 2 : réelle': 'ok c197e7a7 e308368c',
+  'schéma 2 : réelle': 'ok b289c0fc b70f7823',
   'schéma 2 : schéma 4': 'refus : version de sauvegarde inconnue (4, version 1, 2 ou 3 attendue)',
   'schéma 2 : seed': 'refus : seed doit être un entier 32 bits non signé',
   'schéma 2 : tick': 'refus : tick doit être un entier dans [0, 2147483648]',
   'schéma 2 : nextTankId': 'refus : nextTankId doit être un entier 32 bits non signé',
   'schéma 2 : selectedTankId texte': 'refus : selectedTankId doit être un entier 32 bits non signé',
-  'schéma 2 : selectedTankId absent': 'ok c197e7a7 e308368c',
-  'schéma 2 : selectedTankId inconnu': 'ok c197e7a7 e308368c',
+  'schéma 2 : selectedTankId absent': 'ok b289c0fc b70f7823',
+  'schéma 2 : selectedTankId inconnu': 'ok b289c0fc b70f7823',
   'schéma 2 : tanks texte': 'refus : tanks doit être une liste',
   'schéma 2 : tanks vide': 'refus : nombre de bacs hors de [1, 32] (0)',
   'schéma 2 : tanks trop': 'refus : nombre de bacs hors de [1, 32] (99)',
@@ -1567,7 +1573,7 @@ const EXPECTED: Record<string, string> = {
   'schéma 2 : deux bassins au jardin': 'refus : un seul bac au jardin',
   'schéma 2 : placement au jardin': 'refus : bac 1 : placement interdit au jardin',
   'schéma 2 : world trop volumineux': 'refus : bac 0 : world trop volumineux (256 Kio au plus)',
-  'schéma 2 : bac placement valide': 'ok 785dcb15 b6ef86ce',
+  'schéma 2 : bac placement valide': 'ok 46933032 c16fa9b5',
   'schéma 2 : bac placement niveau': 'refus : bac 0 : position-invalide',
   'schéma 2 : bac placement invalide':
     'refus : bac 0 : placement.supportId doit être null ou un entier 32 bits non signé ; bac 0 : placement.x et placement.z doivent être des mètres au centimètre ; bac 0 : placement.quarter doit être 0, 1, 2 ou 3 ; bac 0 : placement.level doit être un entier de 0 à 2',
@@ -1577,15 +1583,15 @@ const EXPECTED: Record<string, string> = {
   'schéma 2 : bac id ≥ nextTankId': 'refus : bac 50 : identifiant ≥ nextTankId',
   'schéma 2 : furniture texte': 'refus : furniture doit être une liste',
   'schéma 2 : furniture sans compteur': 'refus : nextFurnitureId manquant',
-  'schéma 2 : furniture valide': 'ok 3fc4bfbf e06ed492',
-  'schéma 2 : furniture vide': 'ok c197e7a7 e308368c',
+  'schéma 2 : furniture valide': 'ok bf5bc29c a28a9199',
+  'schéma 2 : furniture vide': 'ok b289c0fc b70f7823',
   'schéma 2 : furniture trop': 'refus : trop de meubles (99, 24 au plus)',
   'schéma 2 : meuble pas objet': 'refus : meuble 0 : doit être un objet',
   'schéma 2 : meuble invalide':
     'refus : meuble 0 : id, kind (commode, etagere-bacs, etagere-animalerie), x, z ou quarter invalide',
   'schéma 2 : nextFurnitureId texte':
     'refus : nextFurnitureId doit être un entier 32 bits non signé',
-  'schéma 2 : nextFurnitureId seul': 'ok c8deafcb 0b4600de',
+  'schéma 2 : nextFurnitureId seul': 'ok e2091580 2cf77045',
   'schéma 2 : ordre : seed, tick, nextTankId, selectedTankId, settings':
     'refus : seed doit être un entier 32 bits non signé ; tick doit être un entier dans [0, 2147483648] ; nextTankId doit être un entier 32 bits non signé ; selectedTankId doit être un entier 32 bits non signé ; settings doit être un objet',
   'schéma 2 : ordre : settings, tanks, furniture, nextFurnitureId':
@@ -1595,20 +1601,20 @@ const EXPECTED: Record<string, string> = {
   'schéma 2 : settings tableau': 'refus : settings doit être un objet',
   'schéma 2 : vitesse inconnue': 'refus : vitesse inconnue (3)',
   'schéma 2 : vitesse texte': 'refus : vitesse inconnue (« 1 »)',
-  'schéma 2 : vitesse 0': 'ok 0f46d78c 8af03b89',
+  'schéma 2 : vitesse 0': 'ok 56943d97 a1a00ef6',
   'schéma 2 : horloge absente':
     'refus : heure de l’horloge hors de [0, 24) ; durée de la journée hors de [60, 86400] s ; horloge : frozen doit être un booléen',
   'schéma 2 : horloge texte':
     'refus : heure de l’horloge hors de [0, 24) ; durée de la journée hors de [60, 86400] s ; horloge : frozen doit être un booléen',
   'schéma 2 : heure 24': 'refus : heure de l’horloge hors de [0, 24)',
-  'schéma 2 : heure 23.99': 'ok 9ca62719 81de24a0',
+  'schéma 2 : heure 23.99': 'ok d631b680 3d9a0ebd',
   'schéma 2 : heure -1': 'refus : heure de l’horloge hors de [0, 24)',
   'schéma 2 : journée 59': 'refus : durée de la journée hors de [60, 86400] s',
-  'schéma 2 : journée 86400': 'ok c7ea8a32 48bdbb4d',
+  'schéma 2 : journée 86400': 'ok 8d188ee3 70a8899c',
   'schéma 2 : frozen texte': 'refus : horloge : frozen doit être un booléen',
   'schéma 2 : foodStyle inconnu': 'refus : rendu des granulés inconnu (« cubes »)',
-  'schéma 2 : foodStyle absent': 'ok c197e7a7 e308368c',
-  'schéma 2 : room absente': 'ok c197e7a7 e308368c',
+  'schéma 2 : foodStyle absent': 'ok b289c0fc b70f7823',
+  'schéma 2 : room absente': 'ok b289c0fc b70f7823',
   'schéma 2 : room texte': 'refus : pièce : doit être un objet',
   'schéma 2 : room texte et vitesse': 'refus : vitesse inconnue (3) ; pièce : doit être un objet',
   'schéma 2 : room et horloge':
