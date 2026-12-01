@@ -1,56 +1,30 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_DECOR } from './decor';
-import { environmentById, type EnvironmentId } from './environment';
+import { environmentById } from './environment';
 import { parseWorld, serializeWorld } from './save';
 import { canAdd, populationOf } from './tank-capacity';
 import { realWaterLiters } from './tank-water-volume';
+import { NORMAL_CARE, runScenario } from './testing/ecosystem-scenario';
 import {
-  NORMAL_CARE,
-  runScenario,
-  type ScenarioCare,
-  type ScenarioRecord,
-} from './testing/ecosystem-scenario';
+  expectGood,
+  ids,
+  NITRATE_MARGIN,
+  NO_WATER_CHANGE,
+  SCENARIO_TIMEOUT_MS,
+  STABLE_DAYS,
+  starter,
+} from './testing/starter-tanks';
 import { COMPOUND_THRESHOLDS } from './water-quality';
 import { createDefaultWorld, createWorld } from './world';
-import type { World } from './world-types';
 
 /**
  * Bacs de départ stables, tropical et bassin à koïs (issue #962, lot 3a de l'édition grand
  * public, `docs/EDITION-GRAND-PUBLIC.md` § 8) : 90 jours de jeu d'entretien normal sans
  * dégradation, et contre-épreuves (sans changement d'eau, population doublée) qui dégradent le
- * bac dans un délai réaliste. Relevés dans `docs/ECOSYSTEME.md` § 4.
+ * bac dans un délai réaliste. Relevés dans `docs/ECOSYSTEME.md` § 4. Paludarium, récif et eau
+ * froide : `ecosystem-starter-tanks-3b.spec.ts` (#967).
  */
-
-/** Délai d'un scénario long (voir `ecosystem-scenarios.spec.ts`, #839). */
-const SCENARIO_TIMEOUT_MS = 30_000;
-
-/** Durée de la preuve de stabilité, en jours de jeu. */
-const STABLE_DAYS = 90;
-
-/** Entretien sans changement d'eau : les mêmes repas que l'entretien normal. */
-const NO_WATER_CHANGE: ScenarioCare = { feedEverySeconds: NORMAL_CARE.feedEverySeconds };
-
-/** Monde de départ de `environment`, population multipliée par `factor`. */
-function starter(environment: EnvironmentId, factor = 1): World {
-  const env = environmentById(environment);
-  const population = env.population.map((p) => ({ species: p.species, count: p.count * factor }));
-  return createWorld(1, population, [], env.decor, environment);
-}
-
-function ids(world: World): number[] {
-  return world.entities.map((e) => e.id);
-}
-
-function expectGood(record: ScenarioRecord, start: World): void {
-  expect(record.worstQuality).toBe('bonne');
-  expect(record.firstWatchDay).toBeNull();
-  expect(record.ammonia.value).toBeLessThan(COMPOUND_THRESHOLDS.ammonia.watch);
-  expect(record.nitrite.value).toBeLessThan(COMPOUND_THRESHOLDS.nitrite.watch);
-  expect(record.nitrate.value).toBeLessThan(COMPOUND_THRESHOLDS.nitrate.watch);
-  expect(record.minHealth).toBe(1);
-  expect(ids(record.world)).toEqual(ids(start));
-}
 
 describe('bacs de départ stables, tropical et bassin (#962)', () => {
   it.each(['tropical', 'bassin'] as const)(
@@ -73,7 +47,9 @@ describe('bacs de départ stables, tropical et bassin (#962)', () => {
         days: STABLE_DAYS,
       });
 
-      expect(record.nitrate.value).toBeLessThanOrEqual(0.9 * COMPOUND_THRESHOLDS.nitrate.watch);
+      expect(record.nitrate.value).toBeLessThanOrEqual(
+        NITRATE_MARGIN * COMPOUND_THRESHOLDS.nitrate.watch,
+      );
     },
     SCENARIO_TIMEOUT_MS,
   );
