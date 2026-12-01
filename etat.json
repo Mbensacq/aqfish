@@ -12749,6 +12749,24 @@
         }
       },
       "metriques": {}
+    },
+    "352": {
+      "numero": 352,
+      "date": "2026-12-01",
+      "debut": "2026-12-01T13:53:09.693Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T13:53:09.693Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
