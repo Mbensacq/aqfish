@@ -175,6 +175,13 @@ Verdict par couple d'espèces, avec sa raison : **compatible**, **avec précauti
 | Bois flotté                                            | Tanins, légère baisse du pH. **Fait** (#733, ADR 0181) : pH vers 6,5, lentement, sans teinte                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | À sourcer                                                                                                                                                                        |
 | Changement d'eau                                       | Retire une part de tout ce qui est dissous (existant)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | —                                                                                                                                                                                |
 
+**Carence alimentaire** (#943, ADR 0196 ; tranché au cycle 348, #946) : la carence d'un
+animal nourri d'un type inadapté ne se résorbe **que par des repas adaptés ou mixtes**, jamais
+avec le temps seul. Un animal carencé qu'on cesse de nourrir reste carencé : sans repas, rien ne
+lui rend ce qui lui manque, et c'est déjà la faim qui le fait souffrir. Comportement voulu : le
+remède est de lui donner la nourriture de son régime (la fiche de l'espèce dit laquelle), pas
+d'attendre. Approximation de jeu, sans source chiffrée.
+
 ### 3.4 Unités réelles et temps long
 
 - Les concentrations passent en **mg/L** (ammoniaque totale, nitrites, nitrates), pour que les

@@ -61,3 +61,9 @@ simulation d'un bac nourri de paillettes ne doivent pas changer.
 - La carence n'a pas encore d'alerte propre au tableau de bord : elle se voit par la santé
   (alerte existante, couleurs ternies).
 - Crevettes, escargots et complément calcium : partie B de #913.
+- Un animal carencé qu'on cesse de nourrir **reste carencé** : la carence ne se résorbe que
+  par des repas adaptés ou mixtes, jamais avec le temps seul. Tranché au cycle 348 (#946) :
+  comportement voulu, le jeu invite à donner la nourriture du régime plutôt qu'à attendre ; un
+  animal à jeun souffre déjà de la faim. Documenté dans `docs/ECOSYSTEME.md` § 3.3.
+- `preferredKind` et `hasKind` (ADR 0192) ont laissé place à `preferredNutrition` et
+  `hasNutrition` ; elles n'existent plus dans `sim/food-kind.ts` (vérifié au cycle 348, #946).
