@@ -12632,6 +12632,12 @@
           "debut": "2026-12-01T07:23:16.036Z",
           "fin": "2026-12-01T08:01:45.393Z",
           "note": "Verdict OK, 0 bug, captures c348 publiées (calcium voulu ; salvinia ~11 px identique sur main)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T08:02:30.485Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
