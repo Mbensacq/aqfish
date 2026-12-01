@@ -12736,10 +12736,10 @@
           "note": "PR #973 : bacs de départ paludarium/récif/eau froide stables 90 j, CI verte ; partiel : contre-épreuves du paludarium et population doublée (entretien normal) non dégradées, limite du modèle → #972"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T13:12:08.639Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T13:21:19.568Z",
+          "note": "Verdict RÉSERVES (contre-épreuves paludarium non tenues, limite modèle → #972), 0 bug, captures c351 complètes publiées"
         }
       },
       "metriques": {}
