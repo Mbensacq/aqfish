@@ -12560,6 +12560,12 @@
           "debut": "2026-12-01T03:01:25.731Z",
           "fin": "2026-12-01T03:33:39.252Z",
           "note": "Verdict OK, 0 bug, 1 test e2e ajouté, captures c346 publiées (mues : positions des crevettes changées, attendu)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T03:34:17.621Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
