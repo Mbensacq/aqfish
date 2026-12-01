@@ -12598,10 +12598,10 @@
           "note": "Verdict OK, 0 bug, captures c347 publiées (aucune différence visible), pas de test e2e à ajouter"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T05:36:34.583Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T06:06:42.356Z",
+          "note": "PR #965 fusionnée → v1.38.4 (release CI OK, CI main verte) ; #962 fermée ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
