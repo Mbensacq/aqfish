@@ -1,8 +1,4 @@
-# Captures c349
-
-- Branche : cycle/c349-fixation-plantes
-- PR : #970
-- Commit : b4fa563c7f79c68919bdc8a5f1b8b6c76da834ce
-- Graine : celle de captures.spec.ts (par défaut)
-- Durée : 7,3 min, 202 tests
-- Comparaison : 206/207 images identiques au pixel près à la série précédente ; three-quarter-salvinia diffère (variation connue, déjà vue sur main au c348)
+# Captures c350
+Branche cycle/c350-radeaux-salvinia, PR #971, commit 09df404b, graine par défaut.
+Série interrompue par le délai (9 captures finales non régénérées, reprises de c349 : alerte-animaux, front-tableau-de-bord-chlore, tablette/telephone-tableau-de-bord-alerte, *-salvinia, trajectoires-*).
+Tropical : deux radeaux de salvinia visibles (three-quarter.png). Bassin, paludarium, récif, eau froide identiques au pixel près à c349, sauf paludarium-three-quarter-oeufs (11 px de bandeau, piège connu).
