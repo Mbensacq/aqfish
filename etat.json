@@ -12539,7 +12539,7 @@
       "date": "2026-12-01",
       "debut": "2026-12-01T01:45:49.893Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 959,
       "pr": null,
       "version": null,
       "phases": {
