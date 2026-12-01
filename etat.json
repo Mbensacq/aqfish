@@ -12634,10 +12634,10 @@
           "note": "Verdict OK, 0 bug, captures c348 publiées (calcium voulu ; salvinia ~11 px identique sur main)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T08:02:30.485Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T08:32:00.283Z",
+          "note": "PR #966 fusionnée → v1.38.5 (release CI OK, CI main verte) ; #946 #961 #958 fermées ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
