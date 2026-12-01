@@ -12700,10 +12700,10 @@
           "note": "PR #971 : deux radeaux de salvinia dans le tropical de départ (NO3 17,0/20), CI verte ; 119 empreintes ok mises à jour, dorée room-state gardée ; contre-épreuve doublée recalée (commit séparé) ; correctif compteur d'ombres DecorLayer"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T11:34:05.684Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T11:54:07.209Z",
+          "note": "Verdict OK, 0 bug, captures c350 publiées (tropical seul change ; série locale partielle, CI e2e verte)"
         }
       },
       "metriques": {}
