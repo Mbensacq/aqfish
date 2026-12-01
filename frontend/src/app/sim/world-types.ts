@@ -1,4 +1,5 @@
 import type { Anemone, AnemoneHome } from './anemones';
+import type { BubbleNest } from './bubble-nest';
 import type { FeederState } from './auto-feeder';
 import type { CareMode } from './care-mode';
 import type { CoralColony } from './corals';
@@ -181,6 +182,11 @@ export interface World {
    * éphémère, effacé à tout remplacement du décor, jamais sauvegardé, absent sans pose récente.
    */
   readonly novelty?: NoveltyState;
+  /**
+   * Nid de bulles d'un gourami mâle (issue #907, `sim/bubble-nest.ts`) : absent tant qu'aucun
+   * nid n'est en construction, achevé ou en train de se défaire ; sauvegardé.
+   */
+  readonly bubbleNest?: BubbleNest;
 }
 
 /** Copie de `T` sans `readonly` (premier niveau seulement). */

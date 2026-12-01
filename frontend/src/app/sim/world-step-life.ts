@@ -44,6 +44,7 @@ import { waterQuality } from './water-quality';
 import { stepWellbeingInPlace } from './wellbeing';
 import { stepGlassTapInPlace } from './world-glass-tap';
 import { forgetNoveltyInPlace } from './world-novelty';
+import { stepBubbleNestInPlace } from './world-bubble-nest';
 import type { Entity, Mutable, MutableWorld } from './world-types';
 
 /**
@@ -244,6 +245,8 @@ export function stepHealthStageInPlace(world: MutableWorld, dt: number): void {
   stepGlassTapInPlace(world, dt);
   // Curiosité d'une pose (issue #908) : retirée quand elle n'agit plus.
   forgetNoveltyInPlace(world);
+  // Nid de bulles du gourami (issue #907), sur la faim et la santé de fin de pas.
+  stepBubbleNestInPlace(world, dt);
 }
 
 function speciesById(species: SpeciesId): SpeciesDefinition {

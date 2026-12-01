@@ -299,6 +299,7 @@ export class TankRecordsController {
       ...(world.eggs === undefined ? {} : { eggs: world.eggs }),
       ...(world.dead === undefined ? {} : { dead: world.dead }),
       ...(world.exuviae === undefined ? {} : { exuviae: world.exuviae }),
+      ...(world.bubbleNest === undefined ? {} : { bubbleNest: world.bubbleNest }),
       alerts: worldAlerts(world),
     };
     if (watch === undefined) {

@@ -391,6 +391,24 @@ test.describe('Captures', () => {
     });
   }
 
+  // Nid de bulles du gourami nain (#907) : eau à 26 °C et poissons rassasiés à t = 0 (`nid=1`),
+  // nid achevé à 120 s (temps propre : le `time=` commun passerait devant), dessus et côté.
+  for (const camera of ['top', 'side'] as const) {
+    test(`angle ${camera}-nid`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(
+        `/?capture=1&seed=${SEED}&camera=${camera}&time=120&${FRESHWATER_LOT1}&nid=1`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${camera}-nid.png`),
+        animations: 'disabled',
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Nourriture non mangée (#638) : bac sans poissons, à 62 s. La ration du centre (t = 0) s'est
   // décomposée (disparue, son ammoniaque dans l'eau) ; celle du rocher (t = 25) est posée et se
   // décompose à son tour une demi-minute après. Temps propre : à 30 s, rien n'a encore expiré.

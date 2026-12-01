@@ -40,6 +40,7 @@ import {
   starveWorldInPlace,
   velvetWorldInPlace,
 } from '../../sim/world';
+import { readyNestWorldInPlace } from '../../sim/world-bubble-nest';
 import type { MutableWorld } from '../../sim/world-types';
 
 /**
@@ -155,7 +156,7 @@ function applySampleDiseases(world: MutableWorld, params: CaptureParams): void {
 /**
  * Vie et équipement d'exemple de capture à t = 0 : courant de `courant=` (#460), saison du
  * bassin de `saison=` (#864), alevins (#459) et jeunes (#876), œufs (#478), feuilles de
- * catappa (#239), distributeur plein (#583).
+ * catappa (#239), distributeur plein (#583), bac prêt pour un nid de bulles (#907).
  */
 function applyCaptureLife(world: MutableWorld, params: CaptureParams): void {
   if (isCurrentLevel(params.current)) {
@@ -178,6 +179,9 @@ function applyCaptureLife(world: MutableWorld, params: CaptureParams): void {
   }
   if (params.feeder !== null) {
     setWorldFeederInPlace(world, params.feeder);
+  }
+  if (params.bubbleNest) {
+    readyNestWorldInPlace(world);
   }
 }
 

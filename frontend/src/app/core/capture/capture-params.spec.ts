@@ -53,6 +53,7 @@ describe('parseCaptureParams', () => {
       starved: false,
       glassTap: false,
       novelty: false,
+      bubbleNest: false,
       ich: false,
       waterTest: null,
       finRot: false,
