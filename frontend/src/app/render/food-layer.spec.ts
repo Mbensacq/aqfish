@@ -29,6 +29,7 @@ import {
   FOOD_KIND_SHADE_COLORS,
   FOOD_SHADE_COLORS,
   FoodLayer,
+  KIND_FOOTPRINT,
   KIND_THICKNESS,
   shadedVoxelGeometry,
   withDepthBias,
@@ -335,6 +336,17 @@ describe('render/food-layer', () => {
     expect(KIND_THICKNESS.pastilles).toBe(2);
     expect(scale.setFromMatrixScale(matrix).y).toBeCloseTo(2 * thickness, 7);
     expect(KIND_THICKNESS.paillettes ?? 1).toBe(1);
+    // Complément calcium (#961) : tablette deux fois plus large, aussi épaisse qu'une pastille.
+    expect(KIND_FOOTPRINT.pastilles ?? 1).toBe(1);
+    const flakeScale = scale.setFromMatrixScale(matrix).clone();
+    layer.update([]);
+    layer.update([flake(id, 'calcium')]);
+    layer.voxels[flocon].getMatrixAt(0, matrix);
+    scale.setFromMatrixScale(matrix);
+    expect(KIND_FOOTPRINT.calcium).toBe(2);
+    expect(scale.x).toBeCloseTo(2 * flakeScale.x, 7);
+    expect(scale.z).toBeCloseTo(2 * flakeScale.z, 7);
+    expect(scale.y).toBeCloseTo(flakeScale.y, 7);
     for (const hex of FOOD_KIND_SHADE_COLORS.pastilles) {
       expect(PALETTE_COLORS).toContain(hex);
       expect([PALETTE.vegetation, PALETTE.vegetationClaire]).not.toContain(hex);
