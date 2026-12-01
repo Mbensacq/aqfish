@@ -12688,10 +12688,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T10:27:25.445Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T10:27:50.881Z",
+          "note": "Issue #963 : deux radeaux de salvinia, marge des nitrates du tropical (M)"
         }
       },
       "metriques": {}
