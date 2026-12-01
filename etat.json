@@ -12580,10 +12580,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T04:04:50.069Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T04:05:29.407Z",
+          "note": "Issue #962 : Grand public 3a/11, bac de départ stable tropical et bassin (M), découpé de #914"
         }
       },
       "metriques": {}
