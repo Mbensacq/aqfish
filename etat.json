@@ -13424,6 +13424,19 @@
         "statut": "termine",
         "note": "8 cycles, 0 alerte"
       }
+    },
+    "2026-12-01": {
+      "metriques": {
+        "cycles": 8,
+        "livres": 8,
+        "version": "v1.38.3",
+        "tests": 7108,
+        "couvertureLignes": 98.39,
+        "lignesCode": 183647,
+        "bugsOuverts": 0,
+        "ciMain": "success",
+        "mutation": null
+      }
     }
   }
 }
