@@ -50,3 +50,11 @@ se relire, et la simulation des décors existants ne doit pas changer.
   ce cas n'est pas refusé dans cette tranche.
 - Croissance selon la lumière, broutage et concurrence avec les algues lisent ce catalogue
   dans la partie B de #912.
+- Suites de revue (#942) : le texte du refus suit le mode de fixation de l'espèce
+  (`anchorRefusalText`) ; un rocher ou un bois ne compte comme support que s'il est à portée
+  de la base de la plante (sa plus grande sphère plus les tolérances de contact), sinon la
+  plante est comptée sur le sable. L'outil de l'éditeur `fougere` devient `java-fern`
+  (identifiant de code, jamais sérialisé). Les **identifiants d'espèce** (`fougere-java`,
+  `sagittaire`…) restent les noms courants français : ce sont des valeurs de données écrites
+  dans les sauvegardes et les liens de partage, pas des identifiants de code ; les traduire
+  imposerait une migration de lecture sans gain pour le joueur.

@@ -285,7 +285,7 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
   it('épiphyte sans moteur de chute (#940) : posée sur le sable, donc refusée', async () => {
     await create();
     host().setDecorEditing(true);
-    host().setDecorTool('fougere');
+    host().setDecorTool('java-fern');
     const count = host().world!.decor.length;
     host().editAt({ kind: 'item', index: 0 });
     expect(host().world!.decor).toHaveLength(count);
