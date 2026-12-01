@@ -73,7 +73,7 @@ export const DECOR_CHOICE_IDS = [
   'tall',
   'tuft',
   'anubias',
-  'fougere',
+  'java-fern',
   'floating',
 ] as const;
 export type DecorChoiceId = (typeof DECOR_CHOICE_IDS)[number];
@@ -98,8 +98,8 @@ export const DECOR_CATALOG: Readonly<Record<DecorChoiceId, DecorChoice>> = {
   tuft: { id: 'tuft', name: 'Touffe', kind: 'plant', form: 'tuft' },
   // Épiphytes (issue #940) : à poser sur un bois ou une roche (`sim/plant-anchor.ts`).
   anubias: { id: 'anubias', name: 'Anubias', kind: 'plant', form: 'tuft', species: 'anubias-nana' },
-  fougere: {
-    id: 'fougere',
+  'java-fern': {
+    id: 'java-fern',
     name: 'Fougère de Java',
     kind: 'plant',
     form: 'tuft',

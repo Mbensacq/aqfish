@@ -36,7 +36,7 @@ describe('decorEditorHint', () => {
     expect(decorEditorHint('anubias', null, false)).toBe(
       'Cliquez sur un bois ou une roche pour poser : anubias (Anubias barteri var. nana), épiphyte qui pourrit enterrée dans le sable. Lumière : faible, tolère l’ombre · mangée par : aucun animal du jeu.',
     );
-    expect(decorEditorHint('fougere', null, false)).toContain('Microsorum pteropus');
+    expect(decorEditorHint('java-fern', null, false)).toContain('Microsorum pteropus');
   });
 
   it('donne la ligne de cartel d’une plante : lumière et animaux qui la mangent (#948)', () => {
@@ -78,7 +78,7 @@ describe('decorEditorHint', () => {
       'tall',
       'tuft',
       'anubias',
-      'fougere',
+      'java-fern',
       'floating',
     ]);
   });
