@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Types de nourriture selon le régime (#892) et par famille (#943) : le panneau de
- * nourrissage, à côté de « Nourrir », propose neuf types en trois familles (flottante ou
- * coulante, végétale, congelée ou vivante), chacun avec son cartel ; tout se fait au clavier,
+ * Types de nourriture selon le régime (#892) et par famille (#943, #959) : le panneau de
+ * nourrissage, à côté de « Nourrir », propose onze types en quatre familles (flottante ou
+ * coulante, végétale, congelée ou vivante, spéciale invertébrés), chacun avec son cartel ; tout se fait au clavier,
  * et le type choisi est celui des dépôts suivants (bouton et touche `G`).
  */
 test.describe('Types de nourriture (#892)', () => {
@@ -25,7 +25,7 @@ test.describe('Types de nourriture (#892)', () => {
 
     const panel = page.getByRole('group', { name: 'Type de nourriture' });
     const choices = panel.getByRole('button');
-    await expect(choices).toHaveCount(9);
+    await expect(choices).toHaveCount(11);
     await expect(choices.nth(0)).toHaveAccessibleName(/Paillettes, pour les omnivores/);
     await expect(choices.nth(2)).toHaveAccessibleName(/Pastilles végétales, pour les herbivores/);
     await expect(choices.nth(3)).toHaveAccessibleName(
@@ -33,6 +33,15 @@ test.describe('Types de nourriture (#892)', () => {
     );
     await expect(choices.nth(8)).toHaveAccessibleName(/Proies congelées.*, pour les carnivores/);
     await expect(panel.getByRole('group', { name: 'Congelée ou vivante' })).toBeVisible();
+    // Spéciale invertébrés (#959) : nourriture pour crevettes et complément calcium, groupés.
+    const invertebrates = panel.getByRole('group', { name: 'Spéciale invertébrés' });
+    await expect(invertebrates).toBeVisible();
+    await expect(invertebrates.getByRole('button')).toHaveCount(2);
+    await expect(choices.nth(9)).toHaveAccessibleName(
+      /Nourriture pour crevettes, pour les crevettes/,
+    );
+    await expect(choices.nth(10)).toHaveAccessibleName(/Complément calcium, pour les escargots/);
+    await expect(choices.nth(10)).toContainText('tient au fond');
     await expect(choices.nth(3)).toContainText('Coulent aussitôt');
     await expect(choices.nth(0)).toHaveAttribute('aria-pressed', 'true');
 
