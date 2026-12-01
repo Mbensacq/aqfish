@@ -59,6 +59,11 @@ export function nestBubbleSize(i: number): number {
   return NEST_BUBBLE_SIZES[ring];
 }
 
+/** Décalages et côtés des bulles, calculés une fois (#958) : `update` n'en recalcule aucun. */
+const OFFSETS_X = Float64Array.from({ length: NEST_BUBBLES }, (_, i) => nestBubbleOffset(i).dx);
+const OFFSETS_Z = Float64Array.from({ length: NEST_BUBBLES }, (_, i) => nestBubbleOffset(i).dz);
+const SIZES = Float64Array.from({ length: NEST_BUBBLES }, (_, i) => nestBubbleSize(i));
+
 export class BubbleNestLayer implements SceneLayer {
   private readonly geometry = new BoxGeometry(1, 1, 1);
   private readonly material = new MeshBasicMaterial({ color: NEST_COLOR, transparent: true });
@@ -79,6 +84,9 @@ export class BubbleNestLayer implements SceneLayer {
   private readonly scale = new Vector3();
   private brightnessFactor = 1;
   private faint = false;
+  /** Nid posé à la dernière image (nombre de bulles et centre) : rien à reposer s'il est inchangé. */
+  private placedX = Number.NaN;
+  private placedZ = Number.NaN;
 
   /** `water` : volume d'eau, dont la surface (`maxY`) porte le nid. */
   constructor(private readonly water: Box3) {
@@ -96,10 +104,14 @@ export class BubbleNestLayer implements SceneLayer {
     this.object.visible = false;
   }
 
-  /** Pose le nid du monde au temps `time`, sans allocation ; masque la couche sans nid. */
+  /**
+   * Pose le nid du monde au temps `time`, sans allocation ; masque la couche sans nid. Les
+   * matrices ne sont reposées que si le nombre de bulles ou le centre changent, les couleurs
+   * que si la phase change (#958).
+   */
   update(nest: BubbleNest | undefined, time: number): void {
     const count = nestBubbleCount(nest, time);
-    if (count === 0) {
+    if (count === 0 || nest === undefined) {
       if (this.mesh.count !== 0) {
         this.mesh.count = 0;
         this.outline.count = 0;
@@ -107,24 +119,34 @@ export class BubbleNestLayer implements SceneLayer {
       }
       return;
     }
+    if (count !== this.mesh.count || nest.x !== this.placedX || nest.z !== this.placedZ) {
+      this.placeAll(nest, count);
+    }
+    const faint = nest.phase === 'abandonne';
+    if (faint !== this.faint) {
+      this.faint = faint;
+      this.applyColors();
+    }
+    this.object.visible = true;
+  }
+
+  private placeAll(nest: BubbleNest, count: number): void {
     for (let i = 0; i < count; i++) {
-      this.place(i, nest!);
+      this.place(i, nest);
     }
     this.mesh.count = count;
     this.outline.count = count;
-    this.object.visible = true;
+    this.placedX = nest.x;
+    this.placedZ = nest.z;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.outline.instanceMatrix.needsUpdate = true;
-    this.faint = nest!.phase === 'abandonne';
-    this.applyColors();
   }
 
   private place(i: number, nest: BubbleNest): void {
-    const { dx, dz } = nestBubbleOffset(i);
-    const size = nestBubbleSize(i);
+    const size = SIZES[i];
     const height = size * NEST_BUBBLE_FLATNESS;
     // Posée sur la surface : moitié dans l'eau, moitié au-dessus.
-    this.position.set(nest.x + dx, this.water.maxY, nest.z + dz);
+    this.position.set(nest.x + OFFSETS_X[i], this.water.maxY, nest.z + OFFSETS_Z[i]);
     this.scale.set(size, height, size);
     this.matrix.compose(this.position, this.rotation, this.scale);
     this.mesh.setMatrixAt(i, this.matrix);
