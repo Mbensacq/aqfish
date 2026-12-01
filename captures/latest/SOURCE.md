@@ -1,5 +1,5 @@
-# Captures c346
-- Branche : cycle/c346-nourriture-invertebres (PR #960)
-- Commit : 9e2abc9b (code), tests QA en plus
+# Captures c347
+- Branche : cycle/c347-bacs-depart-stables (PR #965)
+- Commit : 0d14cf13
 - Graine : celle des captures par défaut ; temps : celui du mode capture
-- 207 images ; différences avec c345 : three-quarter-nourriture-calcium (nouvelle), front-mues et top-mues (crevettes : la faim agit désormais)
+- Différences avec c346 : une seule (three-quarter-minuit-guide, bruit de quelques pixels à l'arrière-plan, rendu identique à l'œil) ; la PR ne touche que des tests et la documentation
