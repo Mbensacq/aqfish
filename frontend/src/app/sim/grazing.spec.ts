@@ -134,14 +134,15 @@ describe('brouteurs d’algues (#833)', () => {
     }
   });
 
-  it('seule la faim de la néritine compte en plus des mangeurs de granulés', () => {
+  it('seules les faims de la néritine et de la crevette cerise comptent en plus des mangeurs de granulés (#959)', () => {
     expect(starvesWithoutFood('neritine')).toBe(true);
-    expect(starvesWithoutFood('cerise')).toBe(false);
+    expect(starvesWithoutFood('cerise')).toBe(true);
     expect(starvesWithoutFood('neon')).toBe(false);
+    expect(starvesWithoutFood('otocinclus')).toBe(false);
     expect(hungerCounts(SPECIES.neritine)).toBe(true);
-    expect(hungerCounts(SPECIES.cerise)).toBe(false);
+    expect(hungerCounts(SPECIES.cerise)).toBe(true);
     expect(healthStress(1, SPECIES.neritine, false)).toBe(1);
-    expect(healthStress(1, SPECIES.cerise, false)).toBe(0);
+    expect(healthStress(1, SPECIES.cerise, false)).toBe(healthStress(1, SPECIES.neritine, false));
   });
 
   it('chaque brouteur a une vitesse strictement positive et finie', () => {
