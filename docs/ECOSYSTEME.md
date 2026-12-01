@@ -279,6 +279,48 @@ Lecture et limites :
   faim du jeu (un guppy a faim en 150 s, un jour de jeu dure 1 200 s) : la santé tombe à 0,20 sans
   dégrader l'eau. Le harnais garde son repas « juste ce qu'il faut » chaque minute simulée ; aligner la faim sur le jour de jeu est une question de modèle (#964).
 
+**Bacs de départ, paludarium, récif et eau froide** (#967, lot 3b de l'édition grand public) :
+tests de `sim/ecosystem-starter-tanks-3b.spec.ts`, même harnais et même entretien que la partie A
+(aides communes dans `sim/testing/starter-tanks.ts`). Aucun des trois bacs n'a eu besoin d'être
+recomposé. Relevés au 2026-12-01 :
+
+| Bac de départ                                          | Pire qualité | 1er jour « à surveiller » | 1er jour « mauvaise » | Pic NH₃/NH₄⁺ | Pic NO₂⁻    | Pic NO₃⁻     | Santé min. | Algues max. | Animaux |
+| ------------------------------------------------------ | ------------ | ------------------------- | --------------------- | ------------ | ----------- | ------------ | ---------- | ----------- | ------- |
+| Paludarium, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,01 (j 14)  | 0,00 (j 42) | 0,0 (j 42)   | 1          | 0           | 2 → 2   |
+| Paludarium, sans changement d'eau, 365 j               | bonne        | —                         | —                     | 0,01 (j 11)  | 0,00 (j 38) | 0,0          | 1          | 0           | 2 → 2   |
+| Paludarium, population doublée, sans changement, 365 j | bonne        | —                         | —                     | 0,03 (j 13)  | 0,01 (j 38) | 0,0          | 1          | 0           | 4 → 4   |
+| Récif, entretien normal, 90 j                          | bonne        | —                         | —                     | 0,17 (j 28)  | 0,06 (j 63) | 8,6 (j 84)   | 1          | 0           | 7 → 7   |
+| Récif, sans changement d'eau, 180 j                    | mauvaise     | 50,8                      | 99,7                  | 0,17 (j 29)  | 0,06 (j 45) | 72,9 (j 180) | 0,20       | 0           | 7 → 7   |
+| Récif, population doublée, 90 j                        | bonne        | —                         | —                     | 0,33 (j 28)  | 0,12 (j 63) | 17,2 (j 84)  | 1          | 0           | 14 → 14 |
+| Récif, population doublée, sans changement, 180 j      | mauvaise     | 26,4                      | 50,8                  | 0,33 (j 29)  | 0,12 (j 45) | 100 (j 124)  | 0,20       | 0           | 14 → 14 |
+| Eau froide, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,05 (j 3)   | 0,02 (j 42) | 0,6 (j 84)   | 1          | 0           | 2 → 2   |
+| Eau froide, sans changement d'eau, 180 j               | bonne        | —                         | —                     | 0,05 (j 3)   | 0,02 (j 38) | 3,3 (j 180)  | 0,20       | 0           | 2 → 2   |
+| Eau froide, population doublée, 90 j                   | bonne        | —                         | —                     | 0,11 (j 7)   | 0,04 (j 49) | 4,0 (j 84)   | 1          | 0           | 4 → 4   |
+| Eau froide, population doublée, sans changement, 180 j | à surveiller | 104,6                     | —                     | 0,11 (j 22)  | 0,04 (j 38) | 34,5 (j 180) | 0,20       | 1           | 4 → 4   |
+
+Lecture et limites :
+
+- **Marge** : les trois bacs restent « bonne » sur 90 jours, sans mort, avec de la marge sur les
+  nitrates (récif 8,6 mg/L, 43 % du seuil « à surveiller » ; testée à 90 % au plus). Les trois
+  bacs de départ sont dans leur capacité (`tankCapacity`, test) : paludarium et eau froide y sont
+  au plus juste, un animal de plus n'y entre pas.
+- **Récif** : sans changement d'eau, nitrates « à surveiller » vers la 7e semaine (borne : 14 à
+  90 jours, même source que le tropical : aquariumscience.org, « Safe nitrate levels ») et
+  « mauvaise » avant six mois ; les poissons s'affaiblissent (santé 0,20) quand le pH de l'eau de
+  mer descend sans changement d'eau (« old tank syndrome »). Population doublée et sans changement
+  d'eau : deux fois plus vite (26 jours). Avec l'entretien normal, la population doublée
+  (14 poissons, 140 % de la capacité) reste « bonne » : même limite de charge que le bassin (#964).
+- **Eau froide** : sans changement d'eau, les composés restent sous les seuils un an durant, mais
+  l'eau s'acidifie (pH 6,4 à six mois, sous le toléré de l'axolotl, 6,5 à 8 : `sim/water-ph.ts`) et
+  les axolotls s'affaiblissent entre le 3e et le 6e mois (test). Population doublée, sans
+  changement d'eau : « à surveiller » au 105e jour (test : avant six mois). Avec l'entretien
+  normal, la population doublée reste « bonne » : charge de l'axolotl à revoir (#972).
+- **Paludarium** : aucune contre-épreuve ne le dégrade, même un an sans changement d'eau à
+  population doublée : les plantes côté eau absorbent tout l'azote des deux sonneurs (nitrates à
+  0). Les contre-épreuves du paludarium ne sont donc pas testées ; c'est une limite du modèle
+  (charge des amphibiens semi-terrestres), suivie par #972, pas un défaut de
+  composition.
+
 **Brouteurs** (#833, ADR 0179) : S10 est un test vert. Deux néritines dans un bac tropical
 sans algues, jamais nourries : faim pleine et santé au plancher en un jour de jeu, puis mortes
 au pas fin (mortalité active) en moins d'une heure simulée ; avec toutes les plaques à 0,6,
