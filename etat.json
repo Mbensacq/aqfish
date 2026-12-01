@@ -12641,6 +12641,24 @@
         }
       },
       "metriques": {}
+    },
+    "349": {
+      "numero": 349,
+      "date": "2026-12-01",
+      "debut": "2026-12-01T08:32:40.553Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-01T08:32:40.553Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
