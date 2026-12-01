@@ -70,6 +70,10 @@
  * posé 5 s simulées avant le temps de capture : les curieux viennent l'inspecter. Toute autre
  * valeur ou absent : aucune pose (séries existantes inchangées).
  *
+ * Paramètre facultatif `nid=1` (issue #907) : en mode capture, eau à 26 °C et animaux rassasiés
+ * à t = 0 : un gourami mâle adulte y bâtit son nid de bulles. Toute autre valeur ou absent :
+ * eau et faim d'origine (séries existantes inchangées).
+ *
  * Paramètre facultatif `courant=doux|fort` (issue #460) : en mode capture, courant de cette
  * force à t = 0 (`setWorldCurrentInPlace`). La force n'est pas vérifiée ici : l'application
  * ignore une valeur inconnue ; absent, courant coupé (séries existantes inchangées).
@@ -248,6 +252,8 @@ export interface CaptureParams {
   readonly glassTap: boolean;
   /** Vrai pour `nouveaute=1` : dernier élément du décor posé 5 s avant la capture (#908). */
   readonly novelty: boolean;
+  /** Vrai pour `nid=1` : eau chaude et animaux rassasiés à t = 0, pour un nid de bulles (#907). */
+  readonly bubbleNest: boolean;
   /** Vrai pour `points-blancs=1` : poissons atteints des points blancs à t = 0 (issue #366). */
   readonly ich: boolean;
   /**
@@ -415,6 +421,7 @@ export const DEFAULT_CAPTURE_PARAMS: CaptureParams = {
   starved: false,
   glassTap: false,
   novelty: false,
+  bubbleNest: false,
   ich: false,
   waterTest: null,
   finRot: false,
@@ -487,6 +494,7 @@ export function parseCaptureParams(search: string): CaptureParams {
     starved: params.get('affames') === '1',
     glassTap: params.get('tapotement') === '1',
     novelty: params.get('nouveaute') === '1',
+    bubbleNest: params.get('nid') === '1',
     ich: params.get('points-blancs') === '1',
     waterTest: params.get('test-eau'),
     finRot: params.get('pourriture') === '1',

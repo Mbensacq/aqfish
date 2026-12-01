@@ -19,6 +19,8 @@ import { copyMaintenance, readMaintenance, type MaintenanceState } from './maint
 import { copyFeeder, hasFeeder, readFeeder, type FeederState } from './auto-feeder';
 import type { DeadAnimal, DeathCause } from './mortality';
 import { parseExuviaList } from './save-exuviae';
+import { readBubbleNest } from './save-bubble-nest';
+import type { BubbleNest } from './bubble-nest';
 import type { Exuvia } from './shrimp-molt';
 import { copySavedWaterHistory, readWaterHistory, type SavedWaterHistory } from './water-history';
 import { copySavedJournal, readJournal, type SavedJournal } from './journal';
@@ -198,6 +200,8 @@ export interface SavedWorld {
   })[];
   /** Exuvies des crevettes (#859) : absentes des sauvegardes antérieures, jamais écrites vides. */
   readonly exuviae?: readonly Exuvia[];
+  /** Nid de bulles du gourami (#907) : absent des sauvegardes antérieures et sans nid. */
+  readonly bubbleNest?: BubbleNest;
 }
 
 /** Contenu d'une sauvegarde (schéma 1). */
@@ -312,6 +316,7 @@ function savedOptionalParts(world: World): Partial<SavedWorld> {
     ...(world.exuviae === undefined || world.exuviae.length === 0
       ? {}
       : { exuviae: world.exuviae.map((shell) => ({ ...shell })) }),
+    ...(world.bubbleNest === undefined ? {} : { bubbleNest: { ...world.bubbleNest } }),
   };
 }
 
@@ -540,6 +545,7 @@ const STATE_READERS = [
   ['journal', readJournal],
   ['firstTankPath', readFirstTankPath],
   ['feeder', readFeeder],
+  ['bubbleNest', readBubbleNest],
 ] as const;
 
 /** États facultatifs relus d'un monde. */
@@ -578,6 +584,7 @@ const WORLD_PART_ORDER = [
   'seasonsOff',
   'dead',
   'exuviae',
+  'bubbleNest',
 ] as const;
 
 /**

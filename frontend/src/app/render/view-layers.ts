@@ -16,6 +16,8 @@ import { FloatingLeafLayer } from './floating-leaf-layer';
 import { FishLayer, MAX_FISH_PER_SPECIES } from './fish-layer';
 import { EggLayer } from './egg-layer';
 import { ExuviaLayer } from './exuvia-layer';
+import { BubbleNestLayer } from './bubble-nest-layer';
+import type { BubbleNest } from '../sim/bubble-nest';
 import type { Egg } from '../sim/eggs';
 import type { FoodPellet } from '../sim/food';
 import type { Exuvia } from '../sim/shrimp-molt';
@@ -37,6 +39,8 @@ export interface GroundFrame {
   readonly time: number;
   /** Dernier tapotement sur la vitre (#905) ; absent : aucune onde. */
   readonly glassTap?: GlassTapState;
+  /** Nid de bulles du gourami (#907) ; absent : aucun. */
+  readonly bubbleNest?: BubbleNest;
 }
 
 /**
@@ -95,6 +99,8 @@ export class ViewLayers {
   readonly exuviae: ExuviaLayer;
   /** Onde du tapotement sur la vitre (#905) : créée et ajoutée après les exuvies, même raison. */
   readonly glassTap: GlassTapLayer;
+  /** Nid de bulles du gourami (#907) : créé et ajouté après l'onde, même raison. */
+  readonly bubbleNest: BubbleNestLayer;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
   readonly all: readonly SceneLayer[];
 
@@ -128,6 +134,7 @@ export class ViewLayers {
     this.feeder = new FeederLayer(dimensions);
     this.exuviae = new ExuviaLayer();
     this.glassTap = new GlassTapLayer(water);
+    this.bubbleNest = new BubbleNestLayer(water);
     this.all = this.sceneOrder();
     for (const layer of this.all) {
       this.world.scene.add(layer.object);
@@ -156,6 +163,7 @@ export class ViewLayers {
       this.room,
       this.exuviae,
       this.glassTap,
+      this.bubbleNest,
     ];
   }
 
@@ -178,14 +186,19 @@ export class ViewLayers {
     this.algae.setBrightness(brightness);
     this.fouling.setBrightness(brightness);
     this.glassTap.setBrightness(brightness);
+    this.bubbleNest.setBrightness(brightness);
   }
 
-  /** Couches posées d'après le monde : granulés, œufs, exuvies, onde du tapotement (#905). */
+  /**
+   * Couches posées d'après le monde : granulés, œufs, exuvies, onde du tapotement (#905), nid de
+   * bulles (#907).
+   */
   updateGround(ground: GroundFrame): void {
     this.food.update(ground.food);
     this.eggs.update(ground.eggs, ground.hatchTime);
     this.exuviae.update(ground.exuviae, ground.time);
     this.glassTap.update(ground.glassTap, ground.time);
+    this.bubbleNest.update(ground.bubbleNest, ground.time);
   }
 
   /** Taille de la surface de rendu (pixels) des couches dont les traits en dépendent. */

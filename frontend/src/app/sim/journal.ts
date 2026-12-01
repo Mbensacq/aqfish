@@ -3,7 +3,9 @@ import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { DISEASES, type DiseaseField } from './diseases';
 import { laysEggs, type Egg } from './eggs';
 import { hasFry, isFry } from './fry';
+import type { BubbleNest } from './bubble-nest';
 import { birthdayWatch, pushBirthdayEvents } from './journal-birthdays';
+import { nestWatch, pushNestEvents } from './journal-nest';
 import type { DeadAnimal } from './mortality';
 import type { Exuvia } from './shrimp-molt';
 import { SPECIES, type SpeciesId } from './species';
@@ -54,6 +56,7 @@ export const JOURNAL_KINDS = [
   'vieillesse',
   'mue',
   'anniversaire',
+  'nid',
 ] as const;
 
 export type JournalKind = (typeof JOURNAL_KINDS)[number];
@@ -94,6 +97,7 @@ export const JOURNAL_KIND_GROUPS: Readonly<Record<JournalKind, JournalGroup>> = 
   vieillesse: 'sante',
   mue: 'sante',
   anniversaire: 'sante',
+  nid: 'reproduction',
 };
 
 /** Texte d'un journal sans ligne, ou sans ligne du type choisi (#655). */
@@ -110,7 +114,7 @@ export interface JournalEntry {
   /**
    * Précision selon la sorte : maladie (`DiseaseField`) pour `maladie` et `guerison`, sorte de
    * traitement (`TreatmentKind`) pour `traitement`, espèce (`SpeciesId`) pour `ponte`,
-   * `eclosion`, `naissance`, `vieillesse` (#857), `mue` (#859) et `anniversaire` (#877), alerte (`JournalAlertId`) pour `alerte` ; absente pour
+   * `eclosion`, `naissance`, `vieillesse` (#857), `mue` (#859), `anniversaire` (#877) et `nid` (#907), alerte (`JournalAlertId`) pour `alerte` ; absente pour
    * `changementEau`, `seance`, `taille` et `eauNeuve`.
    */
   readonly detail?: string;
@@ -277,6 +281,8 @@ export interface JournalWatch {
   moltSeen: number;
   /** Années révolues de chaque animal vivant (#877) : un anniversaire n'est noté qu'une fois. */
   birthdays: Map<number, number>;
+  /** Temps d'achèvement du dernier nid de bulles noté (#907), ou `null`. */
+  nestSeen: number | null;
 }
 
 /** Ce qu'`observeJournal` lit du monde. */
@@ -290,6 +296,8 @@ export interface JournalSubject {
   readonly dead?: readonly DeadAnimal[];
   /** Exuvies du bac (#859) : chaque nouvelle mue entre au journal. */
   readonly exuviae?: readonly Exuvia[];
+  /** Nid de bulles du bac (#907) : un nid achevé entre au journal. */
+  readonly bubbleNest?: BubbleNest;
   /** Alertes du tableau de bord du bac (#592) ; absentes : aucune. */
   readonly alerts?: readonly JournalAlert[];
 }
@@ -311,6 +319,7 @@ export function watchJournal(world: JournalSubject): JournalWatch {
     deadSeen: deadIds(world.dead),
     moltSeen: lastMolt(world.exuviae, -Infinity),
     birthdays: birthdayWatch(world),
+    nestSeen: nestWatch(world.bubbleNest),
   };
 }
 
@@ -325,7 +334,7 @@ export function watchJournal(world: JournalSubject): JournalWatch {
  * n'écrit rien, et une alerte revenue moins de `JOURNAL_ALERT_REPEAT_SECONDS` après sa dernière
  * entrée de même gravité n'est pas renotée (#599). Ordre stable : maladies dans l'ordre de
  * `DISEASES`, puis pontes, puis éclosions et naissances, morts de vieillesse, mues, anniversaires
- * (#877, `sim/journal-birthdays.ts`), puis alertes dans l'ordre de `JOURNAL_ALERT_LABELS`.
+ * (#877, `sim/journal-birthdays.ts`), nid de bulles achevé (#907), puis alertes dans l'ordre de `JOURNAL_ALERT_LABELS`.
  */
 export function observeJournal(watch: JournalWatch, world: JournalSubject): JournalEntry[] {
   const time = world.time;
@@ -337,6 +346,7 @@ export function observeJournal(watch: JournalWatch, world: JournalSubject): Jour
   pushOldAgeEvents(events, time, watch, world.dead);
   pushMoltEvents(events, time, watch, world.exuviae);
   watch.birthdays = pushBirthdayEvents(events, watch.birthdays, world);
+  watch.nestSeen = pushNestEvents(events, time, watch.nestSeen, world.bubbleNest);
   pushAlertEvents(events, time, watch, world.alerts);
   return events;
 }
@@ -612,6 +622,7 @@ const SPECIES_ANIMAL_TEXTS = {
   vieillesse: (entry) =>
     `Mort de vieillesse : ${speciesLabel(entry.detail)} (${animalsText(entry)})`,
   mue: (entry) => `Mue : ${speciesLabel(entry.detail)} (${animalsText(entry)})`,
+  nid: (entry) => `Nid de bulles construit : ${speciesLabel(entry.detail)}`,
   anniversaire: (entry) => {
     const years = entry.years ?? 1;
     return `Anniversaire : ${speciesLabel(entry.detail)}, ${years} an${years > 1 ? 's' : ''} (${animalsText(entry)})`;
@@ -766,6 +777,7 @@ const ENTRY_RULES: Readonly<Record<JournalKind, (entry: JournalEntry) => boolean
   naissance: withoutSeverity(({ detail }) => isSpeciesDetail(detail)),
   vieillesse: withoutSeverity(({ detail }) => isSpeciesDetail(detail)),
   mue: withoutSeverity(({ detail }) => isSpeciesDetail(detail)),
+  nid: withoutSeverity(({ detail, count }) => isSpeciesDetail(detail) && count === undefined),
   anniversaire: ({ detail, severity, years }) =>
     severity === undefined && isSpeciesDetail(detail) && isBirthdayYears(years),
   changementEau: withoutSeverity(({ detail }) => detail === undefined),
