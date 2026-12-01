@@ -37,8 +37,8 @@ const FEEDINGS = [
  * `<environnement>+nourri`, une valeur par instant de `CHECKPOINTS`.
  */
 const EXPECTED: Record<string, readonly string[]> = {
-  tropical: ['12abca12341ad0', '0d03fa0abe8733', '0bdd48b3320374'],
-  'tropical+nourri': ['058bb8a4023c98', '0dbb5364298c81', '06b15e04ca27c0'],
+  tropical: ['04dcceef275690', '0d4af213d23398', '094b4237abc31c'],
+  'tropical+nourri': ['035da488d22611', '1532f5b6725fbe', '17c63f352d8524'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186).
   bassin: ['1c813421dc97db', '01afb0fb98a3ec', '0e68903b86b69d'],
   'bassin+nourri': ['1d2f82c9ff70f3', '1e2acc3ec6a318', '1a35819f525809'],

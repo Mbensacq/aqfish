@@ -1,5 +1,7 @@
 import { deriveSeed } from '../core/random/prng';
 import { createDayClock } from './daylight';
+import { DEFAULT_DECOR } from './decor';
+import { environmentById } from './environment';
 import { setPopulation } from './population';
 import {
   createRoom,
@@ -19,7 +21,7 @@ import {
   type RoomState,
 } from './room-state';
 import { serializeWorld } from './save';
-import { advance, changeWorldWater, createDefaultWorld, feed } from './world';
+import { advance, changeWorldWater, createDefaultWorld, createWorld, feed } from './world';
 import type { World } from './world-types';
 import { FRESH_PH } from './water-ph';
 import { NITROGEN_DAY_SCALE } from './water-units';
@@ -195,7 +197,15 @@ describe('stepRoom sauf le bac affiché (#316, lot 3b)', () => {
 
   it('le bac affiché n’est pas touché (même objet) et reste identique à l’avant-lot', () => {
     const clock = createDayClock(9, 120, false);
-    const room = threeTanks(42);
+    // Bac affiché dans le décor d'avant #963 (sans radeaux de salvinia) : l'empreinte dorée
+    // porte sur la boucle du bac affiché, pas sur le décor de départ, qui a changé depuis.
+    const start = threeTanks(42);
+    const tropical = environmentById('tropical');
+    const before963 = createWorld(42, tropical.population, [], DEFAULT_DECOR, 'tropical');
+    const room = {
+      ...start,
+      tanks: [{ ...start.tanks[0]!, world: before963 }, ...start.tanks.slice(1)],
+    };
     const stepped = stepRoom(room, 600, clock, 0);
     expect(stepped.tanks[0]!.world).toBe(room.tanks[0]!.world);
     // L'hôte avance le bac affiché seul, en place : même état, avec ou sans voisins avancés.

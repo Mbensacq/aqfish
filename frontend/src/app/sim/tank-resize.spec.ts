@@ -1,7 +1,13 @@
 import { MAX_SEED } from '../core/random/prng';
 import { bubbleSourceFor, createBubbleBuffer, DEFAULT_BUBBLE_SOURCE, MAX_BUBBLES } from './bubbles';
-import { decorFootprint, DECOR_EDGE_MARGIN, moveDecorItem, setDecorInPlace } from './decor-edit';
-import { validateDecorItem } from './decor';
+import {
+  decorFootprint,
+  DECOR_EDGE_MARGIN,
+  floatAtSurface,
+  moveDecorItem,
+  setDecorInPlace,
+} from './decor-edit';
+import { isFloatingPlant, validateDecorItem } from './decor';
 import {
   environmentWater,
   PLACE_CACHE_LIMIT,
@@ -173,9 +179,12 @@ describe('setTankDimensionsInPlace (#171)', () => {
     setTankDimensionsInPlace(world, SMALL);
     expect(world.decor).toHaveLength(before.length);
     world.decor.forEach((item, i) => {
-      const { x, z, ...rest } = item;
-      const { x: bx, z: bz, ...beforeRest } = before[i];
+      const { x, z, elevation, ...rest } = item;
+      const { x: bx, z: bz, elevation: be, ...beforeRest } = before[i];
       expect(rest).toEqual(beforeRest);
+      // Une plante flottante (radeaux du bac tropical, #963) suit la surface de l'eau ; les
+      // autres gardent leur élévation.
+      expect(elevation).toBe(isFloatingPlant(item) ? floatAtSurface(item, world).elevation : be);
       expect(validateDecorItem(item, SMALL)).toEqual([]);
       const reach = Math.max(decorFootprint(item), DECOR_EDGE_MARGIN);
       // Emprise dans le bac sur chaque axe, sauf élément plus large que le bac (centré).
@@ -196,7 +205,11 @@ describe('setTankDimensionsInPlace (#171)', () => {
     const world = busyWorld();
     const before = world.decor.map((item) => ({ ...item }));
     setTankDimensionsInPlace(world, LARGE);
-    expect(world.decor).toEqual(before);
+    // Seuls les radeaux flottants (#963) remontent avec la surface de l'eau.
+    expect(world.decor).toEqual(before.map((item) => floatAtSurface(item, world)));
+    expect(world.decor.filter((item) => !isFloatingPlant(item))).toEqual(
+      before.filter((item) => !isFloatingPlant(item)),
+    );
   });
 
   it('borne l’élévation d’un élément posé à la hauteur du bac', () => {

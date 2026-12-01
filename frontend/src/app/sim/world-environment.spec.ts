@@ -1,5 +1,6 @@
 import { createBubbleBuffer } from './bubbles';
-import { DEFAULT_DECOR, type DecorItem } from './decor';
+import { type DecorItem } from './decor';
+import { TROPICAL_DECOR } from './tropical-decor';
 import { POND, type EnvironmentId } from './environment';
 import { setPopulation } from './population';
 import { CORYDORA, GUPPY, KOI, NEON } from './species';
@@ -35,11 +36,12 @@ describe('monde et environnement (#87)', () => {
     const world = createDefaultWorld(42);
     expect(world.environment).toBe('tropical');
     expect(createDefaultWorld(42, 'tropical')).toEqual(world);
+    // Même création qu'avant #87, dans le décor de départ du bac tropical (radeaux, #963).
     const before = createWorld(
       42,
       [NEON, GUPPY, CORYDORA].map((def) => ({ species: def.id, count: def.defaultPopulation })),
       [],
-      DEFAULT_DECOR,
+      TROPICAL_DECOR,
     );
     expect(before).toEqual(world);
   });

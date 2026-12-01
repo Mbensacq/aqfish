@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { DEFAULT_DECOR, type DecorItem } from '../src/app/sim/decor';
+import { type DecorItem } from '../src/app/sim/decor';
+import { TROPICAL_DECOR } from '../src/app/sim/tropical-decor';
 import { isDecorPoseAllowed } from '../src/app/sim/decor-edit';
 import { SAND_THICKNESS } from '../src/app/sim/tank';
 import {
@@ -70,14 +71,14 @@ test.describe('Pose par gravité (#170)', () => {
     await clickTank(page, FREE_SAND);
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length + 1),
+      String(TROPICAL_DECOR.length + 1),
     );
     const added = (await savedDecor(page)).at(-1)!;
     expect(added.elevation).toBeUndefined();
     const seed = await savedWorldSeed(page);
     expectAddedItem(
       added,
-      expectedAddedItem(DEFAULT_DECOR, 'rock', FREE_SAND[0], FREE_SAND[2], seed),
+      expectedAddedItem(TROPICAL_DECOR, 'rock', FREE_SAND[0], FREE_SAND[2], seed),
     );
     expect(errors).toEqual([]);
   });
@@ -90,17 +91,17 @@ test.describe('Pose par gravité (#170)', () => {
     });
     await page.getByRole('radio', { name: 'Sélection' }).click();
     // Le rocher 2 glissé jusqu'au rocher 3, puis lâché.
-    const target = DEFAULT_DECOR[3];
+    const target = TROPICAL_DECOR[3];
     await dragTank(page, ROCK_2, [target.x, SAND_THICKNESS, target.z]);
     await expect
-      .poll(async () => (await savedDecor(page))[2]?.x ?? DEFAULT_DECOR[2].x)
-      .not.toBe(DEFAULT_DECOR[2].x);
+      .poll(async () => (await savedDecor(page))[2]?.x ?? TROPICAL_DECOR[2].x)
+      .not.toBe(TROPICAL_DECOR[2].x);
     const decor = (await savedDecor(page)) as unknown as DecorItem[];
-    expect(decor).toHaveLength(DEFAULT_DECOR.length);
+    expect(decor).toHaveLength(TROPICAL_DECOR.length);
     // Ni chevauchement nouveau, ni décor modifié ailleurs.
-    expect(isDecorPoseAllowed(DEFAULT_DECOR, decor, 2)).toBe(true);
+    expect(isDecorPoseAllowed(TROPICAL_DECOR, decor, 2)).toBe(true);
     decor.forEach((item, n) => {
-      if (n !== 2) expect(item).toEqual(DEFAULT_DECOR[n]);
+      if (n !== 2) expect(item).toEqual(TROPICAL_DECOR[n]);
     });
     await expect(page.locator('[data-decor-hint]')).not.toContainText('refusée');
     expect(errors).toEqual([]);
@@ -117,9 +118,9 @@ test.describe('Pose par gravité (#170)', () => {
     await clickTank(page, FREE_SAND);
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length + 1),
+      String(TROPICAL_DECOR.length + 1),
     );
-    expect(await count(page)).toBe(String(DEFAULT_DECOR.length + 1));
+    expect(await count(page)).toBe(String(TROPICAL_DECOR.length + 1));
     const added = (await savedDecor(page)).at(-1)!;
     expect(added.elevation).toBeUndefined();
     expect(added.x).toBeCloseTo(FREE_SAND[0], 2);
@@ -134,11 +135,11 @@ test.describe('Pose par gravité (#170)', () => {
       timeout: 60_000,
     });
     await page.getByRole('radio', { name: 'Sélection' }).click();
-    const target = DEFAULT_DECOR[3];
+    const target = TROPICAL_DECOR[3];
     await dragTank(page, ROCK_2, [target.x, SAND_THICKNESS, target.z]);
     await expect
-      .poll(async () => (await savedDecor(page))[2]?.x ?? DEFAULT_DECOR[2].x)
-      .not.toBe(DEFAULT_DECOR[2].x);
+      .poll(async () => (await savedDecor(page))[2]?.x ?? TROPICAL_DECOR[2].x)
+      .not.toBe(TROPICAL_DECOR[2].x);
     const before = await savedDecor(page);
     // Hors édition, après rechargement : mêmes poses, aucun moteur demandé.
     const engine = watchEngine(page);

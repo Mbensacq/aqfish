@@ -3,8 +3,9 @@ import type { CameraPreset } from '../core/camera-preset/camera-preset';
 import { assertAnemoneSettings, type AnemoneSettings } from './anemones';
 import { assertBankDecorSettings, type BankDecorSettings } from './bank-decor';
 import { assertCoralSettings, type CoralSettings } from './corals';
-import { DEFAULT_DECOR, parseDecor, type DecorItem } from './decor';
+import { parseDecor, type DecorItem } from './decor';
 import { assertLilyPadSettings, type LilyPadSettings } from './lily-pads';
+import { TROPICAL_DECOR } from './tropical-decor';
 import {
   ANCISTRUS,
   AXOLOTL,
@@ -181,7 +182,10 @@ const TROPICAL_ADDABLE_LOT3 = [BRAISE, MOLLY, MIEL] as const;
 /** Espèces du lot 4 d'eau douce (#425, ADR 0104), proposées de la même façon. */
 const TROPICAL_ADDABLE_LOT4 = [XIPHO, CERISE, NERITINE] as const;
 
-/** Bac tropical : le bac d'avant l'issue #87, à l'identique. */
+/**
+ * Bac tropical : le bac d'avant l'issue #87, plus deux radeaux de salvinia dans son décor de
+ * départ (issue #963, `sim/tropical-decor.ts`).
+ */
 export const TROPICAL_TANK: Environment = {
   id: 'tropical',
   name: 'Bac tropical',
@@ -195,7 +199,7 @@ export const TROPICAL_TANK: Environment = {
   defaultCamera: 'three-quarter',
   bubbles: true,
   caustics: true,
-  decor: DEFAULT_DECOR,
+  decor: TROPICAL_DECOR,
   corals: null,
   anemones: null,
   lilyPads: null,

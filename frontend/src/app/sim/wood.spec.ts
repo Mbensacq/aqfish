@@ -11,6 +11,7 @@ import {
   woodSpheres,
   type DecorItem,
 } from './decor';
+import { TROPICAL_DECOR } from './tropical-decor';
 import {
   addDecorItem,
   DECOR_CATALOG,
@@ -310,7 +311,7 @@ describe('le bois dans le décor (type « wood »)', () => {
     // Décor par défaut (rochers et plantes seulement), comme les sauvegardes d'avant #169.
     expect(DEFAULT_DECOR.some((d) => d.kind === 'wood')).toBe(false);
     const old = parseWorld(serializeWorld(createDefaultWorld(42)));
-    expect(old.ok && old.world.decor).toEqual(DEFAULT_DECOR);
+    expect(old.ok && old.world.decor).toEqual(TROPICAL_DECOR);
     const world = withDecor(createDefaultWorld(42), [...DEFAULT_DECOR, WOOD]);
     const result = parseWorld(serializeWorld(world));
     expect(result.ok).toBe(true);

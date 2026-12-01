@@ -75,13 +75,8 @@ import {
 import { freshWater } from '../../sim/water';
 import { phBands } from '../../sim/water-ph';
 import { sampleWater } from '../../sim/water-quality';
-import {
-  DEFAULT_DECOR,
-  MAX_DECOR_SCALE,
-  MIN_DECOR_SCALE,
-  withElevation,
-  type DecorItem,
-} from '../../sim/decor';
+import { MAX_DECOR_SCALE, MIN_DECOR_SCALE, withElevation, type DecorItem } from '../../sim/decor';
+import { TROPICAL_DECOR } from '../../sim/tropical-decor';
 import {
   DECOR_ROTATION_STEP,
   DECOR_SCALE_STEP,
@@ -3890,7 +3885,7 @@ describe('AquariumHost', () => {
 
     it('expose le décor ; entrer et sortir du mode édition', async () => {
       await create('?seed=42');
-      expect(element().getAttribute(DECOR_COUNT_ATTRIBUTE)).toBe(String(DEFAULT_DECOR.length));
+      expect(element().getAttribute(DECOR_COUNT_ATTRIBUTE)).toBe(String(TROPICAL_DECOR.length));
       expect(element().getAttribute(EDITING_ATTRIBUTE)).toBe('false');
       expect(element().getAttribute(DECOR_SELECTION_ATTRIBUTE)).toBe('aucun');
       expect(host().decorEditable()).toBe(true);
@@ -3908,10 +3903,10 @@ describe('AquariumHost', () => {
       await create('?seed=42');
       host().editAt({ kind: 'sand', x: 0, z: 0.1 });
       host().selectDecor(0);
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR);
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR);
       expect(host().decorSelection()).toBeNull();
       host().setDecorEditing(true);
-      host().selectDecor(DEFAULT_DECOR.length);
+      host().selectDecor(TROPICAL_DECOR.length);
       host().selectDecor(-1);
       host().selectDecor(0.5);
       expect(host().decorSelection()).toBeNull();
@@ -3923,11 +3918,11 @@ describe('AquariumHost', () => {
       host().setDecorEditing(true);
       host().editAt({ kind: 'sand', x: 0, z: 0.1 });
       const world = host().world!;
-      expect(world.decor.length).toBe(DEFAULT_DECOR.length + 1);
+      expect(world.decor.length).toBe(TROPICAL_DECOR.length + 1);
       expect(world.decor.at(-1)).toMatchObject({ kind: 'rock', x: 0, z: 0.1 });
-      expect(world.obstacles.length).toBe(DEFAULT_DECOR.length + 1);
-      expect(host().decorSelection()).toBe(DEFAULT_DECOR.length);
-      expect(element().getAttribute(DECOR_COUNT_ATTRIBUTE)).toBe(String(DEFAULT_DECOR.length + 1));
+      expect(world.obstacles.length).toBe(TROPICAL_DECOR.length + 1);
+      expect(host().decorSelection()).toBe(TROPICAL_DECOR.length);
+      expect(element().getAttribute(DECOR_COUNT_ATTRIBUTE)).toBe(String(TROPICAL_DECOR.length + 1));
       host().editAt(null);
       expect(host().decorSelection()).toBeNull();
       host().setDecorTool('tall');
@@ -3937,12 +3932,12 @@ describe('AquariumHost', () => {
       expect(host().world!.decor.at(-1)).toMatchObject({ kind: 'plant', form: 'tall' });
       host().setDecorTool('select');
       host().editAt({ kind: 'sand', x: 0.2, z: 0.1 });
-      expect(host().world!.decor.length).toBe(DEFAULT_DECOR.length + 2);
+      expect(host().world!.decor.length).toBe(TROPICAL_DECOR.length + 2);
       expect(host().decorSelection()).toBeNull();
       // Hors des bornes : rien n'est posé.
       host().setDecorTool('rock');
       host().editAt({ kind: 'sand', x: 10, z: 0 });
-      expect(host().world!.decor.length).toBe(DEFAULT_DECOR.length + 2);
+      expect(host().world!.decor.length).toBe(TROPICAL_DECOR.length + 2);
     });
 
     it('décor masqué : réaffiché en entrant en édition ; masqué pendant l’édition, rien n’est posé (#176)', async () => {
@@ -3953,12 +3948,12 @@ describe('AquariumHost', () => {
       expect(element().getAttribute(DECOR_ATTRIBUTE)).toBe('true');
       host().setDecorVisible(false);
       host().editAt({ kind: 'sand', x: 0, z: 0.1 });
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR);
-      expect(host().world!.obstacles.length).toBe(DEFAULT_DECOR.length);
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR);
+      expect(host().world!.obstacles.length).toBe(TROPICAL_DECOR.length);
       expect(host().decorSelection()).toBeNull();
       host().setDecorVisible(true);
       host().editAt({ kind: 'sand', x: 0, z: 0.1 });
-      expect(host().world!.decor.length).toBe(DEFAULT_DECOR.length + 1);
+      expect(host().world!.decor.length).toBe(TROPICAL_DECOR.length + 1);
     });
 
     it('supprime la sélection et enregistre aussitôt le décor édité', async () => {
@@ -3967,12 +3962,12 @@ describe('AquariumHost', () => {
       host().editAt({ kind: 'item', index: 2 });
       expect(host().deleteSelectedDecor()).toBe(true);
       expect(host().decorSelection()).toBeNull();
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR.filter((_, n) => n !== 2));
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR.filter((_, n) => n !== 2));
       const saved = parseSaveWorlds(saveStorage!.getItem(SAVE_STORAGE_KEY)!);
       expect(saved.ok && saved.world.decor).toEqual(host().world!.decor);
       fixture.destroy();
       await create();
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR.filter((_, n) => n !== 2));
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR.filter((_, n) => n !== 2));
     });
 
     it('environnement non éditable : refusé, et changer d’environnement quitte l’édition', async () => {
@@ -3992,15 +3987,15 @@ describe('AquariumHost', () => {
       host().editAt({ kind: 'item', index: 2 });
       expect(host().rotateSelectedDecor(1)).toBe(true);
       expect(host().world!.decor[2].rotation).toBeCloseTo(
-        DEFAULT_DECOR[2].rotation + DECOR_ROTATION_STEP,
+        TROPICAL_DECOR[2].rotation + DECOR_ROTATION_STEP,
         12,
       );
       expect(host().scaleSelectedDecor(-1)).toBe(true);
-      expect(host().world!.decor[2].scale).toBe(DEFAULT_DECOR[2].scale - DECOR_SCALE_STEP);
+      expect(host().world!.decor[2].scale).toBe(TROPICAL_DECOR[2].scale - DECOR_SCALE_STEP);
       // La sélection reste sur l'élément modifié ; les autres sont intacts.
       expect(host().decorSelection()).toBe(2);
       expect(host().world!.decor.filter((_, n) => n !== 2)).toEqual(
-        DEFAULT_DECOR.filter((_, n) => n !== 2),
+        TROPICAL_DECOR.filter((_, n) => n !== 2),
       );
       const saved = parseSaveWorlds(saveStorage!.getItem(SAVE_STORAGE_KEY)!);
       expect(saved.ok && saved.world.decor[2].scale).toBe(host().world!.decor[2].scale);
@@ -4036,12 +4031,12 @@ describe('AquariumHost', () => {
       expect(host().decorSelection()).toBe(2);
       host().moveDecorDrag(2, 0.35, 10);
       // Pendant le glissement, le monde n'a pas changé.
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR);
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR);
       host().endDecorDrag(2, true);
       const rock = host().world!.decor[2];
       expect(rock.x).toBe(0.35);
       expect(rock.z).toBeCloseTo(DEFAULT_TANK.depth / 2 - decorFootprint(rock), 12);
-      expect(host().world!.obstacles.length).toBe(DEFAULT_DECOR.length);
+      expect(host().world!.obstacles.length).toBe(TROPICAL_DECOR.length);
       const saved = parseSaveWorlds(saveStorage!.getItem(SAVE_STORAGE_KEY)!);
       expect(saved.ok && saved.world.decor[2]).toEqual(rock);
     });
@@ -4050,15 +4045,15 @@ describe('AquariumHost', () => {
       await create('?seed=42');
       host().setDecorEditing(true);
       host().startDecorDrag(2);
-      host().moveDecorDrag(2, DEFAULT_DECOR[1].x, DEFAULT_DECOR[1].z);
+      host().moveDecorDrag(2, TROPICAL_DECOR[1].x, TROPICAL_DECOR[1].z);
       host().endDecorDrag(2, true);
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR);
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR);
       expect(host().decorRefused()).toBe(true);
       // Geste abandonné (commit faux) : rien n'est enregistré, sans refus.
       host().startDecorDrag(2);
       host().moveDecorDrag(2, 0, 0.15);
       host().endDecorDrag(2, false);
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR);
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR);
       expect(host().decorRefused()).toBe(false);
       // Hors édition ou indice inexistant : ignoré.
       host().setDecorEditing(false);
@@ -4069,7 +4064,7 @@ describe('AquariumHost', () => {
       host().startDecorDrag(99);
       host().moveDecorDrag(99, 0, 0.15);
       host().endDecorDrag(99, true);
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR);
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR);
     });
 
     it('glisser pendant qu’un élément est supprimé : le glissement est abandonné', async () => {
@@ -4080,7 +4075,7 @@ describe('AquariumHost', () => {
       expect(host().deleteSelectedDecor()).toBe(true);
       host().moveDecorDrag(2, 0, 0.16);
       host().endDecorDrag(2, true);
-      expect(host().world!.decor).toEqual(DEFAULT_DECOR.filter((_, n) => n !== 2));
+      expect(host().world!.decor).toEqual(TROPICAL_DECOR.filter((_, n) => n !== 2));
     });
 
     it('capture : edition=<indice> montre la sélection ; aucune édition possible', async () => {
@@ -4125,7 +4120,7 @@ describe('AquariumHost', () => {
       setCanvasSize(800, 600);
       host().setDecorEditing(true);
       await vi.waitFor(() => expect(host().decorPhysics()).toBe('pret'));
-      const target = DEFAULT_DECOR[0];
+      const target = TROPICAL_DECOR[0];
       host().editAt({ kind: 'sand', x: target.x, z: target.z });
       const world = host().world!;
       const item = world.decor.at(-1)!;
@@ -4141,13 +4136,13 @@ describe('AquariumHost', () => {
       expect(host().world!.decor.at(-1)).toBe(item);
     });
 
-    /** Rocher ajouté sur `DEFAULT_DECOR[0]` (graine 42), moteur prêt, sélectionné. */
+    /** Rocher ajouté sur `TROPICAL_DECOR[0]` (graine 42), moteur prêt, sélectionné. */
     async function stackedRock(): Promise<{ index: number; item: DecorItem }> {
       TestBed.overrideProvider(DECOR_PHYSICS_LOADER, { useValue: () => initDecorPhysics() });
       await create('?seed=42');
       host().setDecorEditing(true);
       await vi.waitFor(() => expect(host().decorPhysics()).toBe('pret'));
-      const target = DEFAULT_DECOR[0];
+      const target = TROPICAL_DECOR[0];
       host().editAt({ kind: 'sand', x: target.x, z: target.z });
       const index = host().world!.decor.length - 1;
       const item = host().world!.decor[index];
@@ -4209,9 +4204,9 @@ describe('AquariumHost', () => {
       expect(host().scaleSelectedDecor(-1)).toBe(true);
       const rock = host().world!.decor[2];
       expect(rock).not.toHaveProperty('elevation');
-      expect([rock.x, rock.z]).toEqual([DEFAULT_DECOR[2].x, DEFAULT_DECOR[2].z]);
-      expect(rock.rotation).toBeCloseTo(DEFAULT_DECOR[2].rotation + DECOR_ROTATION_STEP, 12);
-      expect(rock.scale).toBe(DEFAULT_DECOR[2].scale - DECOR_SCALE_STEP);
+      expect([rock.x, rock.z]).toEqual([TROPICAL_DECOR[2].x, TROPICAL_DECOR[2].z]);
+      expect(rock.rotation).toBeCloseTo(TROPICAL_DECOR[2].rotation + DECOR_ROTATION_STEP, 12);
+      expect(rock.scale).toBe(TROPICAL_DECOR[2].scale - DECOR_SCALE_STEP);
     });
 
     it('moteur indisponible : posé sur le sable à la position du lâcher, avec un message', async () => {

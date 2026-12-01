@@ -2,7 +2,8 @@ import { expect, type Page } from '@playwright/test';
 
 import { CAMERA_FOV_DEG } from '../src/app/render/camera-presets';
 import { SAVE_STORAGE_KEY } from '../src/app/core/save-storage/save-storage';
-import { DEFAULT_DECOR, type DecorItem } from '../src/app/sim/decor';
+import { type DecorItem } from '../src/app/sim/decor';
+import { TROPICAL_DECOR } from '../src/app/sim/tropical-decor';
 import { addDecorItem, type DecorChoiceId } from '../src/app/sim/decor-edit';
 import { DEFAULT_TANK, SAND_THICKNESS } from '../src/app/sim/tank';
 import { selectedTankWorld } from './outils-sauvegarde';
@@ -93,7 +94,7 @@ export const FREE_SAND_2 = [0.38, SAND_THICKNESS, 0.17] as const;
 /** Hors du bac, à droite, au niveau du sable. */
 export const OUTSIDE = [DEFAULT_TANK.width / 2 + 0.12, SAND_THICKNESS, 0] as const;
 /** Cœur du rocher d'indice 2 du décor par défaut (devant à droite en trois-quarts). */
-export const ROCK_2 = [DEFAULT_DECOR[2].x, SAND_THICKNESS + 0.03, DEFAULT_DECOR[2].z] as const;
+export const ROCK_2 = [TROPICAL_DECOR[2].x, SAND_THICKNESS + 0.03, TROPICAL_DECOR[2].z] as const;
 
 export const count = (page: Page) => host(page).getAttribute('data-aqfish-decor-count');
 

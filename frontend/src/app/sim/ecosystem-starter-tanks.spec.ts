@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_DECOR } from './decor';
 import { environmentById, type EnvironmentId } from './environment';
 import { parseWorld, serializeWorld } from './save';
 import { canAdd, populationOf } from './tank-capacity';
@@ -64,6 +65,20 @@ describe('bacs de départ stables, tropical et bassin (#962)', () => {
   );
 
   it(
+    'tropical, entretien normal : pic de nitrates au plus à 90 % du seuil « à surveiller » (radeaux de salvinia, #963)',
+    () => {
+      const record = runScenario({
+        world: createDefaultWorld(1, 'tropical'),
+        care: NORMAL_CARE,
+        days: STABLE_DAYS,
+      });
+
+      expect(record.nitrate.value).toBeLessThanOrEqual(0.9 * COMPOUND_THRESHOLDS.nitrate.watch);
+    },
+    SCENARIO_TIMEOUT_MS,
+  );
+
+  it(
     'tropical sans changement d’eau : « à surveiller » en quelques semaines, « mauvaise » avant 3 mois',
     () => {
       const record = runScenario({
@@ -82,7 +97,7 @@ describe('bacs de départ stables, tropical et bassin (#962)', () => {
   );
 
   it(
-    'tropical à population doublée, entretien normal : pic de nitrites en quelques jours, algues, eau « mauvaise » avant 3 mois',
+    'tropical à population doublée, entretien normal : pic de nitrites en quelques jours, algues, nitrates bien au-dessus du seuil',
     () => {
       const record = runScenario({
         world: starter('tropical', 2),
@@ -90,9 +105,12 @@ describe('bacs de départ stables, tropical et bassin (#962)', () => {
         days: STABLE_DAYS,
       });
 
+      // Depuis #963, les radeaux de salvinia retiennent assez de nitrates pour que le bac
+      // surpeuplé reste « à surveiller » sans passer « mauvaise » en 90 jours : la surcharge se
+      // voit aux nitrites, aux algues et à des nitrates une fois et demie au-dessus du seuil.
       expect(record.firstWatchDay).toBeLessThanOrEqual(7);
-      expect(record.firstBadDay).not.toBeNull();
       expect(record.nitrite.value).toBeGreaterThanOrEqual(COMPOUND_THRESHOLDS.nitrite.watch);
+      expect(record.nitrate.value).toBeGreaterThanOrEqual(1.5 * COMPOUND_THRESHOLDS.nitrate.watch);
       expect(record.maxAlgae).toBeGreaterThan(0);
     },
     SCENARIO_TIMEOUT_MS,
@@ -142,6 +160,19 @@ describe('bacs de départ stables, tropical et bassin (#962)', () => {
       return;
     }
     expect(result.world.decor).toEqual(old.decor);
+    expect(ids(result.world)).toEqual(ids(old));
+  });
+
+  it('une sauvegarde tropicale d’avant #963 (décor sans radeaux) se relit sans radeaux ajoutés', () => {
+    const env = environmentById('tropical');
+    const old = createWorld(1, env.population, [], DEFAULT_DECOR, 'tropical');
+    const result = parseWorld(serializeWorld(old));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.world.decor).toEqual(DEFAULT_DECOR);
     expect(ids(result.world)).toEqual(ids(old));
   });
 });

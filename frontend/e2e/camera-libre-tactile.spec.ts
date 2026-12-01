@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { DEFAULT_DECOR } from '../src/app/sim/decor';
+import { TROPICAL_DECOR } from '../src/app/sim/tropical-decor';
 import { SAND_THICKNESS } from '../src/app/sim/tank';
 import {
   dragTank,
@@ -211,14 +211,14 @@ test.describe('Caméra libre au doigt, 390 × 844 (#344)', () => {
     const camera0 = await hostEl(page).getAttribute('data-aqfish-camera');
     const target0 = await hostEl(page).getAttribute('data-aqfish-target');
     await touchDragTank(page, ROCK_2, [
-      DEFAULT_DECOR[2].x - 0.08,
+      TROPICAL_DECOR[2].x - 0.08,
       SAND_THICKNESS + 0.03,
-      DEFAULT_DECOR[2].z + 0.1,
+      TROPICAL_DECOR[2].z + 0.1,
     ]);
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-decor-selected', '2');
     await expect
       .poll(async () => (await savedDecor(page))[2].x, { timeout: 60_000 })
-      .toBeLessThan(DEFAULT_DECOR[2].x - 0.04);
+      .toBeLessThan(TROPICAL_DECOR[2].x - 0.04);
     // Glisser un élément ne tourne pas la caméra libre.
     expect(await hostEl(page).getAttribute('data-aqfish-camera')).toBe(camera0);
     expect(await hostEl(page).getAttribute('data-aqfish-target')).toBe(target0);
@@ -246,7 +246,7 @@ test.describe('Caméra libre et édition, 1280 × 720 (#344)', () => {
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-editing', 'true');
     // L'édition ne quitte pas la caméra libre.
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-camera-libre', 'true');
-    const count = DEFAULT_DECOR.length;
+    const count = TROPICAL_DECOR.length;
 
     await test.step('clic sur un rocher : sélectionné, caméra immobile', async () => {
       const position = await camera(page);
@@ -259,13 +259,13 @@ test.describe('Caméra libre et édition, 1280 × 720 (#344)', () => {
     await test.step('glisser le rocher : déplacé, la vue ne tourne pas', async () => {
       const target = await hostEl(page).getAttribute('data-aqfish-target');
       await dragTank(page, ROCK_2, [
-        DEFAULT_DECOR[2].x - 0.08,
+        TROPICAL_DECOR[2].x - 0.08,
         SAND_THICKNESS + 0.03,
-        DEFAULT_DECOR[2].z + 0.1,
+        TROPICAL_DECOR[2].z + 0.1,
       ]);
       await expect
         .poll(async () => (await savedDecor(page))[2].x, { timeout: 60_000 })
-        .toBeLessThan(DEFAULT_DECOR[2].x - 0.04);
+        .toBeLessThan(TROPICAL_DECOR[2].x - 0.04);
       expect(await hostEl(page).getAttribute('data-aqfish-target')).toBe(target);
     });
 

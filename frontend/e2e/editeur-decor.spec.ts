@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 import { SAVE_STORAGE_KEY } from '../src/app/core/save-storage/save-storage';
-import { DEFAULT_DECOR, type DecorItem } from '../src/app/sim/decor';
+import { type DecorItem } from '../src/app/sim/decor';
+import { TROPICAL_DECOR } from '../src/app/sim/tropical-decor';
 import { DEFAULT_TANK, SAND_THICKNESS } from '../src/app/sim/tank';
 import {
   blockEngine,
@@ -43,18 +44,18 @@ test.describe('Éditeur de décor (#167)', () => {
     const errors = await openScene(page, '?seed=42');
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length),
+      String(TROPICAL_DECOR.length),
     );
     await startEditing(page);
     await clickTank(page, FREE_SAND);
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length + 1),
+      String(TROPICAL_DECOR.length + 1),
     );
     // L'élément posé est sélectionné.
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-selected',
-      String(DEFAULT_DECOR.length),
+      String(TROPICAL_DECOR.length),
     );
     await page.getByRole('radio', { name: 'Touffe' }).click();
     await expect(page.getByRole('radio', { name: 'Touffe' })).toHaveAttribute(
@@ -64,11 +65,11 @@ test.describe('Éditeur de décor (#167)', () => {
     await clickTank(page, FREE_SAND_2);
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length + 2),
+      String(TROPICAL_DECOR.length + 2),
     );
     await clickTank(page, OUTSIDE);
     await expect(host(page)).toHaveAttribute('data-aqfish-decor-selected', 'aucun');
-    expect(await count(page)).toBe(String(DEFAULT_DECOR.length + 2));
+    expect(await count(page)).toBe(String(TROPICAL_DECOR.length + 2));
     // En mode édition, un clic ne nourrit pas.
     await expect(host(page)).toHaveAttribute('data-aqfish-food', '0');
     expect(errors).toEqual([]);
@@ -85,7 +86,7 @@ test.describe('Éditeur de décor (#167)', () => {
     // Avec l'outil « Sélection », un clic sur le sable libre désélectionne sans rien poser.
     await clickTank(page, FREE_SAND);
     await expect(host(page)).toHaveAttribute('data-aqfish-decor-selected', 'aucun');
-    expect(await count(page)).toBe(String(DEFAULT_DECOR.length));
+    expect(await count(page)).toBe(String(TROPICAL_DECOR.length));
     await clickTank(page, ROCK_2);
     await expect(host(page)).toHaveAttribute('data-aqfish-decor-selected', '2');
     await clickTank(page, OUTSIDE);
@@ -95,7 +96,7 @@ test.describe('Éditeur de décor (#167)', () => {
     await page.keyboard.press('Delete');
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length - 1),
+      String(TROPICAL_DECOR.length - 1),
     );
     await expect(host(page)).toHaveAttribute('data-aqfish-decor-selected', 'aucun');
     // « Terminer » quitte le mode édition ; un clic sur l'eau nourrit de nouveau.
@@ -116,13 +117,13 @@ test.describe('Éditeur de décor (#167)', () => {
     await page.keyboard.press('Delete');
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length),
+      String(TROPICAL_DECOR.length),
     );
     await page.reload();
     await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length),
+      String(TROPICAL_DECOR.length),
     );
     const text = await page.evaluate((key) => localStorage.getItem(key), SAVE_STORAGE_KEY);
     expect(text).not.toBeNull();
@@ -130,13 +131,13 @@ test.describe('Éditeur de décor (#167)', () => {
     const decor = world.decor;
     // Le rocher d'indice 2 a disparu, le rocher posé est le dernier élément.
     expect(decor.map((i) => i.kind)).toEqual([
-      ...DEFAULT_DECOR.filter((_, n) => n !== 2).map((i) => i.kind),
+      ...TROPICAL_DECOR.filter((_, n) => n !== 2).map((i) => i.kind),
       'rock',
     ]);
     // Posé au point cliqué, ramené là où son emprise tient dans le bac (#59).
     // Attendu calculé depuis le catalogue, au décor de départ (l'ajout précède le retrait).
     const expected = expectedAddedItem(
-      DEFAULT_DECOR,
+      TROPICAL_DECOR,
       'rock',
       FREE_SAND[0],
       FREE_SAND[2],
@@ -149,7 +150,7 @@ test.describe('Éditeur de décor (#167)', () => {
     await clickTank(page, [FREE_SAND[0], SAND_THICKNESS + 0.03, FREE_SAND[2]]);
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-selected',
-      String(DEFAULT_DECOR.length - 1),
+      String(TROPICAL_DECOR.length - 1),
     );
     expect(errors).toEqual([]);
   });
@@ -186,18 +187,18 @@ test.describe('Éditeur de décor : déplacer, tourner, redimensionner (#168)', 
       await expect(host(page)).toHaveAttribute('data-aqfish-decor-selected', '2');
       await expect
         .poll(async () => (await savedDecor(page))[2].x, { timeout: 60_000 })
-        .not.toBeCloseTo(DEFAULT_DECOR[2].x, 2);
+        .not.toBeCloseTo(TROPICAL_DECOR[2].x, 2);
       const rock = (await savedDecor(page))[2];
-      expect(rock.x).toBeGreaterThan(DEFAULT_DECOR[2].x);
-      expect(rock.z).toBeGreaterThan(DEFAULT_DECOR[2].z);
+      expect(rock.x).toBeGreaterThan(TROPICAL_DECOR[2].x);
+      expect(rock.z).toBeGreaterThan(TROPICAL_DECOR[2].z);
       expect(Math.abs(rock.z)).toBeLessThan(DEFAULT_TANK.depth / 2);
       // La caméra n'a pas bougé, aucun élément n'a été ajouté.
       expect(await host(page).getAttribute('data-aqfish-camera')).toBe(camera);
-      expect(await count(page)).toBe(String(DEFAULT_DECOR.length));
+      expect(await count(page)).toBe(String(TROPICAL_DECOR.length));
       // Glisser dans le vide (sable libre) : la caméra tourne, rien n'est posé ni déplacé.
       await dragTank(page, FREE_SAND, [FREE_SAND[0] + 0.2, SAND_THICKNESS, FREE_SAND[2]]);
       await expect(host(page)).not.toHaveAttribute('data-aqfish-camera', camera!);
-      expect(await count(page)).toBe(String(DEFAULT_DECOR.length));
+      expect(await count(page)).toBe(String(TROPICAL_DECOR.length));
       expect((await savedDecor(page))[2]).toEqual(rock);
       expect(errors).toEqual([]);
     });
@@ -208,10 +209,10 @@ test.describe('Éditeur de décor : déplacer, tourner, redimensionner (#168)', 
       const errors = await openScene(page);
       await startEditing(page);
       // Devant la vitre avant : le rocher s'arrête contre elle, son emprise dans le bac.
-      await dragTank(page, ROCK_2, [DEFAULT_DECOR[2].x, SAND_THICKNESS + 0.03, 0.6]);
+      await dragTank(page, ROCK_2, [TROPICAL_DECOR[2].x, SAND_THICKNESS + 0.03, 0.6]);
       await expect
         .poll(async () => (await savedDecor(page))[2].z, { timeout: 60_000 })
-        .toBeGreaterThan(DEFAULT_DECOR[2].z + 0.08);
+        .toBeGreaterThan(TROPICAL_DECOR[2].z + 0.08);
       const rock = (await savedDecor(page))[2];
       expect(rock.z).toBeLessThan(DEFAULT_TANK.depth / 2 - 0.1);
       await page.keyboard.press('ArrowRight');
@@ -236,7 +237,7 @@ test.describe('Éditeur de décor : déplacer, tourner, redimensionner (#168)', 
       await expect(host(page)).toHaveAttribute('data-aqfish-decor-physics', 'indisponible', {
         timeout: 60_000,
       });
-      const target = DEFAULT_DECOR[3];
+      const target = TROPICAL_DECOR[3];
       await dragTank(page, ROCK_2, [target.x, SAND_THICKNESS + 0.03, target.z]);
       await expect(host(page)).toHaveAttribute('data-aqfish-decor-selected', '2');
       // Sauvegarde écrite à chaque modification : à défaut, on valide l'état après un geste
@@ -244,12 +245,12 @@ test.describe('Éditeur de décor : déplacer, tourner, redimensionner (#168)', 
       await dragTank(page, ROCK_2, [FREE_SAND_2[0], SAND_THICKNESS + 0.03, FREE_SAND_2[2]]);
       await expect
         .poll(async () => (await savedDecor(page))[2].z, { timeout: 60_000 })
-        .toBeGreaterThan(DEFAULT_DECOR[2].z + 0.05);
+        .toBeGreaterThan(TROPICAL_DECOR[2].z + 0.05);
       // Le rocher visé n'a pas bougé et aucun élément n'a été ajouté ni retiré.
       const saved = await savedDecor(page);
       expect(saved[3].x).toBeCloseTo(target.x, 6);
       expect(saved[3].z).toBeCloseTo(target.z, 6);
-      expect(saved).toHaveLength(DEFAULT_DECOR.length);
+      expect(saved).toHaveLength(TROPICAL_DECOR.length);
       expect(errors).toEqual([]);
     });
   });
@@ -262,14 +263,14 @@ test.describe('Éditeur de décor : déplacer, tourner, redimensionner (#168)', 
       await startEditing(page);
       const camera = await host(page).getAttribute('data-aqfish-camera');
       await touchDragTank(page, ROCK_2, [
-        DEFAULT_DECOR[2].x - 0.08,
+        TROPICAL_DECOR[2].x - 0.08,
         SAND_THICKNESS + 0.03,
-        DEFAULT_DECOR[2].z + 0.1,
+        TROPICAL_DECOR[2].z + 0.1,
       ]);
       await expect(host(page)).toHaveAttribute('data-aqfish-decor-selected', '2');
       await expect
         .poll(async () => (await savedDecor(page))[2].x, { timeout: 60_000 })
-        .toBeLessThan(DEFAULT_DECOR[2].x - 0.04);
+        .toBeLessThan(TROPICAL_DECOR[2].x - 0.04);
       expect(await host(page).getAttribute('data-aqfish-camera')).toBe(camera);
       const editor = page.getByRole('region', { name: 'Éditeur de décor' });
       for (const name of ['Tourner de −15°', 'Tourner de +15°', 'Réduire', 'Agrandir']) {

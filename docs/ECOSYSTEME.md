@@ -241,16 +241,16 @@ plantes actives et les populations par défaut sous la capacité (ADR 0173) :
 | S12 récif       | bonne        | —                         | 0,17         | 0,06     | 8,6      | 1          | 0           | 8,01     |
 | S12 eau froide  | bonne        | —                         | 0,05         | 0,02     | 0,7      | 1          | 0           | 7,41     |
 
-**Bacs de départ, tropical et bassin** (#962, lot 3a de l'édition grand public,
+**Bacs de départ, tropical et bassin** (#962, radeaux du tropical #963 ; lot 3a de l'édition grand public,
 `docs/EDITION-GRAND-PUBLIC.md` § 8) : tests de `sim/ecosystem-starter-tanks.spec.ts`. Entretien
 normal du harnais (repas « juste ce qu'il faut » chaque minute simulée, 30 % d'eau tous les
 7 jours de jeu), bac de départ tel quel, graine 1. Relevés au 2026-12-01 :
 
 | Bac de départ                                      | Pire qualité | 1er jour « à surveiller » | 1er jour « mauvaise » | Pic NH₃/NH₄⁺ | Pic NO₂⁻    | Pic NO₃⁻    | Santé min. | Algues max. | Animaux |
 | -------------------------------------------------- | ------------ | ------------------------- | --------------------- | ------------ | ----------- | ----------- | ---------- | ----------- | ------- |
-| Tropical, entretien normal, 90 j                   | bonne        | —                         | —                     | 0,40 (j 5)   | 0,15 (j 21) | 20,0 (j 84) | 1          | 0           | 24 → 24 |
-| Tropical, sans changement d'eau, 90 j              | mauvaise     | 22,9                      | 43,8                  | 0,40 (j 5)   | 0,15 (j 39) | 84,1 (j 90) | 0,20       | 1           | 24 → 24 |
-| Tropical, population doublée, 90 j                 | mauvaise     | 3,0                       | 55,7                  | 0,84 (j 6)   | 0,31 (j 42) | 42,6 (j 84) | 0,20       | 1           | 48 → 48 |
+| Tropical, entretien normal, 90 j                   | bonne        | —                         | —                     | 0,36 (j 5)   | 0,13 (j 21) | 17,0 (j 84) | 1          | 0           | 24 → 24 |
+| Tropical, sans changement d'eau, 90 j              | mauvaise     | 26,4                      | 50,9                  | 0,36 (j 5)   | 0,13 (j 12) | 71,8 (j 90) | 0,20       | 1           | 24 → 24 |
+| Tropical, population doublée, 90 j                 | à surveiller | 3,4                       | —                     | 0,80 (j 5)   | 0,29 (j 42) | 39,8 (j 84) | 1          | 1           | 48 → 48 |
 | Bassin, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,08 (j 35)  | 0,03 (j 49) | 4,1 (j 84)  | 1          | 0           | 3 → 3   |
 | Bassin, sans changement d'eau, 180 j               | à surveiller | 104,5                     | —                     | 0,08 (j 29)  | 0,03 (j 42) | 34,7        | 1          | 0           | 3 → 3   |
 | Bassin, population doublée, 180 j                  | bonne        | —                         | —                     | 0,16 (j 35)  | 0,06 (j 49) | 8,3         | 1          | 0           | 6 → 6   |
@@ -258,19 +258,18 @@ normal du harnais (repas « juste ce qu'il faut » chaque minute simulée, 30 % 
 
 Lecture et limites :
 
-- **Tropical** : « bonne » sur 90 jours, aucun mort, NH₃ et NO₂ loin des seuils, mais le pic de
-  nitrates (19,99 mg/L) frôle le seuil « à surveiller » (20). Le bac est stable **sans marge**.
-  Mesure faite pendant #962 : deux radeaux de salvinia ajoutés au décor de départ ramènent le pic
-  à 17,0 mg/L (sans toucher au modèle) ; ce changement modifie le monde par défaut, donc une
-  trentaine d'empreintes et de caractérisations (`non-regression`, `step-caracterisation`,
-  `save-caracterisation`, `room-state`…) et toutes les captures : il est reporté à #963.
+- **Tropical** : « bonne » sur 90 jours, aucun mort, NH₃ et NO₂ loin des seuils. Depuis #963,
+  deux radeaux de salvinia dans le décor de départ (`sim/tropical-decor.ts`, `DEFAULT_DECOR`
+  inchangé) ramènent le pic de nitrates de 19,99 à 17,0 mg/L : 85 % du seuil « à surveiller »
+  (20), marge testée à 90 % au plus. Les sauvegardes d'avant #963 gardent leur décor sans radeaux.
 - **Contre-épreuves tropicales** : sans changement d'eau, les nitrates s'accumulent (≈ 1 mg/L par
   jour de jeu) : « à surveiller » vers la 3e semaine, « mauvaise » vers la 6e. Bornes des tests :
   14 à 42 jours, puis avant 90 jours, d'après la dilution des nitrates par les changements d'eau
   hebdomadaires (aquariumscience.org, « Safe nitrate levels »). Population doublée : le filtre
   est débordé, pic de nitrites « à surveiller » dès le 3e jour (borne : 7 jours, « mini-cycle »
-  après l'ajout de nombreux poissons d'un coup : PetMD, « New tank syndrome »), puis « mauvaise »
-  avant 3 mois.
+  après l'ajout de nombreux poissons d'un coup : PetMD, « New tank syndrome »), algues, nitrates
+  à deux fois le seuil. Avant #963 il passait « mauvaise » vers le 56e jour ; les radeaux le
+  retiennent « à surveiller » sur 90 jours (borne des tests : nitrates ≥ 1,5 fois le seuil).
 - **Bassin** : sans changement d'eau, « à surveiller » vers le 105e jour (borne : 30 à 180) ;
   population doublée et sans changement d'eau, deux fois plus vite (53 jours). Avec l'entretien
   normal, **la population doublée reste « bonne »** sur 180 jours : six koïs dans 834 L ne

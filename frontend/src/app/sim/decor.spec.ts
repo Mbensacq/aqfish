@@ -16,6 +16,7 @@ import {
   withElevation,
   type DecorItem,
 } from './decor';
+import { TROPICAL_DECOR } from './tropical-decor';
 import type { Vec3 } from './flocking';
 import { obstacleDistance, sphereObstacle, validateObstacle, type Obstacle } from './obstacles';
 import { NEON } from './species';
@@ -206,7 +207,7 @@ describe('poissons et rochers', () => {
     (seed) => {
       const world = createDefaultWorld(seed) as MutableWorld;
       const rocks = world.obstacles;
-      expect(rocks.length).toBe(DEFAULT_DECOR.length);
+      expect(rocks.length).toBe(TROPICAL_DECOR.length);
       const n = vec();
       let inside = 0;
       let minDistance = Infinity;

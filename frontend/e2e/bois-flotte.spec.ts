@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { CAMERA_FOV_DEG } from '../src/app/render/camera-presets';
 import { SAVE_STORAGE_KEY } from '../src/app/core/save-storage/save-storage';
-import { DEFAULT_DECOR } from '../src/app/sim/decor';
+import { TROPICAL_DECOR } from '../src/app/sim/tropical-decor';
 import { SAND_THICKNESS } from '../src/app/sim/tank';
 import { selectedTankWorld } from './outils-sauvegarde';
 import { ouvrirReglages } from './outils-panneau';
@@ -115,7 +115,7 @@ test.describe('Bois flotté (#169), parcours QA', () => {
     await clickTank(page, FREE_SAND);
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length + 1),
+      String(TROPICAL_DECOR.length + 1),
     );
     const saved = await savedDecor(page);
     expect(saved.at(-1)?.kind).toBe('wood');
@@ -123,7 +123,7 @@ test.describe('Bois flotté (#169), parcours QA', () => {
     await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
     await expect(host(page)).toHaveAttribute(
       'data-aqfish-decor-count',
-      String(DEFAULT_DECOR.length + 1),
+      String(TROPICAL_DECOR.length + 1),
     );
     expect((await savedDecor(page)).at(-1)?.kind).toBe('wood');
     expect(errors).toEqual([]);
@@ -143,8 +143,8 @@ test.describe('Bois flotté (#169), parcours QA', () => {
       const errors = await openScene(page, `?capture=1&heure=0&seed=42&${query}`);
       expect(errors, query).toEqual([]);
       const decor = Number(await host(page).getAttribute('data-aqfish-decor-count'));
-      expect(decor, query).toBeGreaterThanOrEqual(DEFAULT_DECOR.length);
-      expect(decor, query).toBeLessThanOrEqual(DEFAULT_DECOR.length + 4);
+      expect(decor, query).toBeGreaterThanOrEqual(TROPICAL_DECOR.length);
+      expect(decor, query).toBeLessThanOrEqual(TROPICAL_DECOR.length + 4);
     }
   });
 });
