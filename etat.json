@@ -12550,10 +12550,10 @@
           "note": "Issue #959 : Grand public 2b/11, nourriture et broutage des crevettes et escargots (M), découpé de #913"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-01T01:47:14.625Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-01T03:00:47.815Z",
+          "note": "PR #960 : nourriture des crevettes et escargots (#959), CI verte (2e passage : e2e nourriture-types à 11 types) ; capture c346 calcium ; pied de page d'attribution ajouté par l'environnement au corps de la PR"
         }
       },
       "metriques": {}
