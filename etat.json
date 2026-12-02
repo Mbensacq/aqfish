@@ -12973,7 +12973,7 @@
       "type": "fonctionnalite",
       "issue": 981,
       "pr": 985,
-      "version": null,
+      "version": "v1.40.1",
       "phases": {
         "planif": {
           "statut": "termine",
