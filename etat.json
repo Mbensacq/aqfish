@@ -13058,6 +13058,12 @@
           "debut": "2026-12-02T14:18:32.169Z",
           "fin": "2026-12-02T15:32:18.019Z",
           "note": "PR #990 : repérer les animaux (cartel survol/toucher, légende + mise en évidence, contour du suivi, ADR 0208), CI verte ; ~850 l. hors tests"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T15:33:00.828Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
