@@ -13054,10 +13054,10 @@
           "note": "Issue #919 : repérer les animaux, cartel, légende, contour (M) ; #977 tranchée option B (ADR 0207)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T14:18:32.169Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T15:32:18.019Z",
+          "note": "PR #990 : repérer les animaux (cartel survol/toucher, légende + mise en évidence, contour du suivi, ADR 0208), CI verte ; ~850 l. hors tests"
         }
       },
       "metriques": {}
