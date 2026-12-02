@@ -12980,6 +12980,12 @@
           "debut": "2026-12-02T10:10:38.378Z",
           "fin": "2026-12-02T10:11:04.571Z",
           "note": "Issue #981 : verdict « avant d'acheter », partie A de #916 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T10:11:46.155Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
