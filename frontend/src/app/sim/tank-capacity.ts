@@ -290,8 +290,11 @@ function oneOf(species: SpeciesId): string {
   return `${feminine ? 'une' : 'un'} ${singular}`;
 }
 
-/** Règle de besoin de l'espèce, en clair, et le champ qui la source. */
-function needRule(
+/**
+ * Règle de besoin de l'espèce, en clair, et le champ qui la source (aussi lue par le verdict
+ * « avant d'acheter », #981).
+ */
+export function needRule(
   profile: CapacityProfile,
   level: CapacityLevel,
 ): { readonly text: string; readonly field: SheetField<unknown> } {

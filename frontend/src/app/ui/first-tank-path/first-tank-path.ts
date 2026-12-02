@@ -1,10 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import type { GuidePage } from '../../sim/care-guide';
 import type { FirstTankLink, FirstTankPathView } from '../../sim/first-tank-path';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
+import { PurchaseVerdict } from '../purchase-verdict/purchase-verdict';
 import { FirstTankPathPrefs } from './first-tank-path-prefs';
 
 /**
@@ -12,6 +25,8 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
  * une languette repliable, sans voile ni focus imposé, donc jamais bloquante. L'étape en cours
  * vient de `sim/first-tank-path.ts` ; chaque étape renvoie au wiki ou au guide du débutant.
  * « Masquer » désactive le parcours ; on le reprend depuis le guide du débutant.
+ * « Avant d'acheter » ouvre le verdict du bac envisagé (#981, ADR 0206), refermé au clavier
+ * avec le focus rendu au bouton.
  */
 @Component({
   selector: 'app-first-tank-path',
@@ -60,16 +75,30 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
               relais.
             </p>
           }
+          <button
+            type="button"
+            class="path__buy"
+            data-first-tank-buy
+            [attr.aria-expanded]="buyOpen()"
+            (click)="openBuy()"
+            #buyButton
+          >
+            Avant d’acheter : tester mon futur bac
+          </button>
           <button type="button" class="path__hide" data-first-tank-hide (click)="hide()">
             Masquer le parcours
           </button>
         </div>
       }
     </aside>
+    @if (buyOpen()) {
+      <app-purchase-verdict (closed)="closeBuy()" />
+    }
   }`,
-  imports: [PixelIcon],
+  imports: [PixelIcon, PurchaseVerdict],
   styleUrl: './first-tank-path.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.path-host--buy-open]': 'buyOpen()' },
 })
 export class FirstTankPath {
   /** Chevron dessiné (#724), à la place des flèches de texte ▸ ▾. */
@@ -78,6 +107,11 @@ export class FirstTankPath {
 
   private readonly prefs = inject(FirstTankPathPrefs);
   private readonly guide = inject(BeginnerGuideState);
+  private readonly injector = inject(Injector);
+  private readonly buyButton = viewChild<ElementRef<HTMLElement>>('buyButton');
+
+  /** Verdict « avant d'acheter » ouvert (#981). */
+  protected readonly buyOpen = signal(false);
 
   /** Parcours du bac affiché (`null` : non proposé pour ce bac). */
   readonly view = input<FirstTankPathView | null>(null);
@@ -94,6 +128,16 @@ export class FirstTankPath {
 
   protected hide(): void {
     this.prefs.setMode('masque');
+  }
+
+  protected openBuy(): void {
+    this.buyOpen.set(true);
+  }
+
+  /** Referme le verdict et rend le focus au bouton qui l'a ouvert. */
+  protected closeBuy(): void {
+    this.buyOpen.set(false);
+    afterNextRender(() => this.buyButton()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected follow(link: FirstTankLink): void {
