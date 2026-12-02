@@ -4354,7 +4354,8 @@ describe('AquariumHost', () => {
       const [x, , z] = element().getAttribute(CAMERA_TARGET_ATTRIBUTE)!.split(',').map(Number);
       expect(x).toBeCloseTo(0, 3);
       expect(z).toBeCloseTo(0, 3);
-    });
+      // 600 images rendues : ~5 s sur la CI chargée, au ras du délai par défaut (#987).
+    }, 20_000);
 
     it('limite les images par seconde (fps=, 30 par défaut)', async () => {
       serveConfig(null);
