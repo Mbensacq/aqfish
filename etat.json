@@ -13030,10 +13030,10 @@
           "note": "Verdict RÉSERVES (PR doc, critère 1 renvoyé à Planif, ADR 0207), 0 bug, captures partielles identiques"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T13:44:06.862Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T14:16:25.813Z",
+          "note": "PR #989 (doc, ADR 0207) fusionnée → v1.40.2 (release CI OK, main verte) ; #977 laissée ouverte, choix A/B/C à Planif ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
