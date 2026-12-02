@@ -12806,6 +12806,12 @@
           "debut": "2026-12-01T23:43:09.791Z",
           "fin": "2026-12-02T00:43:11.150Z",
           "note": "PR #976 : charge sonneurs/axolotls recalée (ADR 0202), CI verte ; eau froide OK, paludarium Partiel (sonneurs affaiblis avant 1 an, nitrates absorbés par les plantes) ; empreintes paludarium/eau froide changées (voulu) ; 0 exception"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T00:43:49.827Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
