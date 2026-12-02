@@ -144,6 +144,10 @@
  * ignorée ici, bois invalide (hors du bac, échelle hors bornes) ignoré par l'application ;
  * absent, décor par défaut (séries existantes inchangées).
  *
+ * Paramètre facultatif `plante=<espèce>` (issue #968) : en mode capture, le décor est remplacé
+ * par une seule plante de cette espèce (`sim/plant-species-data.ts`) au milieu du bac, posée
+ * sur une roche si c'est une épiphyte ; espèce inconnue ignorée, absent, décor par défaut.
+ *
  * Paramètre facultatif `bac=longueur:hauteur:profondeur` (issue #171) : en mode capture,
  * dimensions du bac en mètres (exemple : `bac=0.8:0.45:0.35`), bornées par l'application
  * (`TANK_LIMITS`) ; sans effet hors d'un environnement réglable. Entrée mal formée ou absente,
@@ -297,6 +301,11 @@ export interface CaptureParams {
   readonly editRoomSelection: number | null;
   /** Bois flottés ajoutés au décor par `bois=` (issue #169), vide si absent. */
   readonly woods: readonly CaptureWood[];
+  /**
+   * Espèce de plante de `plante=` (issue #968), seule dans le décor, vérifiée par
+   * l'application ; `null` si absent.
+   */
+  readonly plant: string | null;
   /** Dimensions du bac de `bac=` (issue #171), en mètres ; `null` si absent ou mal formé. */
   readonly tank: CaptureTank | null;
   /** Éléments lâchés dans la pièce par `meubles=` (issue #188), vide si absent. */
@@ -439,6 +448,7 @@ export const DEFAULT_CAPTURE_PARAMS: CaptureParams = {
   editSelection: null,
   editRoomSelection: null,
   woods: [],
+  plant: null,
   furniture: [],
   roomLayout: [],
   tank: null,
@@ -517,6 +527,7 @@ export function parseCaptureParams(search: string): CaptureParams {
     editSelection: parseEditSelection(params.get('edition')),
     editRoomSelection: parseEditSelection(params.get('edition-meuble')),
     woods: parseWoods(params.get('bois')),
+    plant: params.get('plante'),
     tank: parseTank(params.get('bac')),
     furniture: parseFurniture(params.get('meubles')),
     roomLayout: parseRoomLayout(params.get('bacs')),

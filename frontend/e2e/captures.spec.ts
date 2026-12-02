@@ -60,6 +60,16 @@ const RESTING_FOOD =
 const FORAGE_FOOD = 'nourrir=8:-0.4:0.15,8:0.4:0.1,8:0:0.15,8:-0.15:-0.1';
 /** Bois flotté ajouté au décor par défaut (#169) : `x:z:rotation:echelle:graine`. */
 const WOOD = 'bois=-0.02:0:-0.2:1.5:7';
+/** Espèces de plantes à touffe, chacune capturée seule (#968). */
+const TUFT_SPECIES = [
+  'anubias-nana',
+  'fougere-java',
+  'mousse-java',
+  'cryptocoryne-wendtii',
+  'echinodorus-bleheri',
+  'sagittaire',
+] as const;
+const NO_FISH = 'population=neon:0,guppy:0,corydora:0';
 const FRESHWATER_LOT1 = 'population=neon:0,guppy:0,corydora:0,rasbora:8,tetra:8,kuhli:6,gourami:2';
 const FRESHWATER_LOT2 =
   'population=neon:0,guppy:0,corydora:0,platy:4,danio:8,ancistrus:2,otocinclus:6';
@@ -220,6 +230,11 @@ test.describe('Captures', () => {
       name: 'libre-eau-douce-lot2-fond',
       query: `piece=1&${FRESHWATER_LOT2}&libre=-0.05:0.3:0.4:30:-30`,
     },
+    // Plantes à touffe (#968) : chaque espèce seule, de face, sans poissons ; épiphytes sur roche.
+    ...TUFT_SPECIES.map((species) => ({
+      name: `front-plante-${species}`,
+      query: `plante=${species}&${NO_FISH}&camera=front`,
+    })),
     // Éditeur de décor (#167) : rocher d'indice 2 sélectionné, contour clair.
     { name: 'three-quarter-edition', query: 'edition=2' },
     // Bois flotté à branches (#169) : un bois ajouté au décor par défaut, devant les rochers.

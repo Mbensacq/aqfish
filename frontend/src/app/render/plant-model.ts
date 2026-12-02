@@ -18,23 +18,54 @@ import { buildVoxelMesh, cellHash, type VoxelMeshData } from './rock-model';
 /** Rangées du bas (en voxels) toujours dans l'ombre : collet au ras du sable. */
 const SHADED_BASE_ROWS = 2;
 
+/** Couleurs (valeurs de la palette) d'une plante, par rôle de face (issue #968). */
+export interface PlantColors {
+  /** Rangées du bas, au ras du support. */
+  readonly base: string;
+  /** Tige ou rhizome : flancs et dessus. */
+  readonly stemSide: string;
+  readonly stemTop: string;
+  /** Feuille : flancs (deux teintes tachetées) et dessus. */
+  readonly leaf: string;
+  readonly leafSpot: string;
+  readonly leafTop: string;
+  /** Bout des feuilles et des tiges. */
+  readonly leafTip: string;
+  readonly stemTip: string;
+}
+
+/** Couleurs des plantes sans fiche d'espèce (tiges, radeaux) : celles d'avant #968. */
+export const DEFAULT_PLANT_COLORS: PlantColors = {
+  base: PALETTE.vegetationOmbre,
+  stemSide: PALETTE.vegetationSombre,
+  stemTop: PALETTE.vegetationClaire,
+  leaf: PALETTE.vegetationClaire,
+  leafSpot: PALETTE.vegetation,
+  leafTop: PALETTE.vegetationClaire,
+  leafTip: PALETTE.vegetationLumineuse,
+  stemTip: PALETTE.vegetationClaire,
+};
+
 /** Couleur (nom de palette résolu) d'une face d'un voxel de plante. */
-export function plantFaceColor(seed: number, cell: PlantCell, up: boolean): string {
+export function plantFaceColor(
+  seed: number,
+  cell: PlantCell,
+  up: boolean,
+  colors: PlantColors = DEFAULT_PLANT_COLORS,
+): string {
   if (cell.j < SHADED_BASE_ROWS) {
-    return PALETTE.vegetationOmbre;
+    return colors.base;
   }
   if (cell.tip) {
-    return cell.part === 'leaf' ? PALETTE.vegetationLumineuse : PALETTE.vegetationClaire;
+    return cell.part === 'leaf' ? colors.leafTip : colors.stemTip;
   }
   if (cell.part === 'stem') {
-    return up ? PALETTE.vegetationClaire : PALETTE.vegetationSombre;
+    return up ? colors.stemTop : colors.stemSide;
   }
   if (up) {
-    return PALETTE.vegetationClaire;
+    return colors.leafTop;
   }
-  return cellHash(seed, cell.i, cell.j, cell.k) < 0.4
-    ? PALETTE.vegetation
-    : PALETTE.vegetationClaire;
+  return cellHash(seed, cell.i, cell.j, cell.k) < 0.4 ? colors.leafSpot : colors.leaf;
 }
 
 /** Maillage d'une plante : maillage voxel au repos, plus de quoi l'onduler par sommet. */
@@ -48,12 +79,17 @@ export interface PlantMeshData extends VoxelMeshData {
 }
 
 /**
- * Maillage d'une plante dans son repère local (mètres, Y = 0 à la racine). Les dessous de
- * la rangée enterrée sont omis, comme pour les rochers.
+ * Maillage d'une plante dans son repère local (mètres, Y = 0 à la racine), aux couleurs
+ * `colors` (fiche de son espèce, issue #968). Les dessous de la rangée enterrée sont omis,
+ * comme pour les rochers.
  */
-export function buildPlantMesh(model: PlantModel, seed: number): PlantMeshData {
+export function buildPlantMesh(
+  model: PlantModel,
+  seed: number,
+  colors: PlantColors = DEFAULT_PLANT_COLORS,
+): PlantMeshData {
   const mesh = buildVoxelMesh(model.cells, model.voxelSize, (cell, up) =>
-    plantFaceColor(seed, cell, up),
+    plantFaceColor(seed, cell, up, colors),
   );
   const count = mesh.positions.length / 3;
   const heights = new Float32Array(count);

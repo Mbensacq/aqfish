@@ -71,6 +71,7 @@ describe('parseCaptureParams', () => {
       editSelection: null,
       editRoomSelection: null,
       woods: [],
+      plant: null,
       tank: null,
       furniture: [],
       roomLayout: [],
