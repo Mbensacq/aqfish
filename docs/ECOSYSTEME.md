@@ -69,6 +69,10 @@ deux sources sérieuses, l'OATA, et affiche le désaccord dans la fiche.
   406, _Pistia stratiotes_ 985. Les **plantes flottantes et à croissance rapide** retirent
   beaucoup plus que les plantes lentes. _Egeria_ a retiré 85 à 97 % de nitrates partant de
   1–4 mg/L en 7 jours (Reddy et al., 1987, cité).
+- Ces taux sont ceux du plein soleil d'été. **En intérieur**, sous lampes (50 à 150 µmol/m²/s,
+  l'ordre d'un aquarium planté), _Lemna minor_ absorbe 68 à 101 mg N/m²/j (Petersen et al., 2022,
+  d'après ses protéines) et 116 à 127 en chambre de culture (PLOS ONE, 2019) : 0,23 à 0,43 fois
+  le taux extérieur. Rien de chiffré pour _Salvinia_ en aquarium. Mesures et choix : ADR 0207.
 - **Méthode Walstad** (_Ecology of the Planted Aquarium_, Diana Walstad) : terre sous le sable,
   beaucoup de plantes, peu de poissons, lumière moyenne, très peu de changements d'eau ; stable
   parce que les plantes absorbent les déchets, nourries par le sol, et concurrencent les algues.
@@ -337,7 +341,9 @@ Lecture et limites :
   l'ADR 0202). Le recalage dégrade pourtant le bac : sans changement d'eau, le pH tombe sous 6 et
   les sonneurs s'affaiblissent entre six mois et un an (test), quand ils restaient en pleine
   santé un an durant avant. Que les nitrates du paludarium dépassent un jour le seuil relève de
-  l'absorption des plantes (taux de _Salvinia_ en bacs extérieurs l'été), hors de #972.
+  l'absorption des plantes (taux de _Salvinia_ en bacs extérieurs l'été), hors de #972. Même
+  recalés sur une source d'intérieur (#977, ADR 0207), les taux laissent le paludarium « bon »
+  jusqu'au 174e jour au mieux, et le bac tropical perd sa marge : choix renvoyé à Planif.
 
 **Brouteurs** (#833, ADR 0179) : S10 est un test vert. Deux néritines dans un bac tropical
 sans algues, jamais nourries : faim pleine et santé au plancher en un jour de jeu, puis mortes
@@ -409,6 +415,8 @@ le changement voulu et expliquées dans la PR, sauvegardes anciennes toujours li
 - Seriously Fish, _Paracheirodon innesi_ : https://seriouslyfish.com/species/paracheirodon-innesi
 - Global Seafood Alliance, « Flow rate estimation for RAS » : https://www.globalseafood.org/advocate/flow-rate-estimation-for-ras/
 - The Krib, « Nitrate consumption » (Reddy et De Busk, 1985 ; Reddy et al., 1987 ; autres) : https://thekrib.com/Plants/Fertilizer/nitrate-chart.html
+- Petersen et al., « Influence of Light Intensity and Spectrum on Duckweed Growth and Proteins in a Small-Scale, Re-Circulating Indoor Vertical Farm », _Plants_, 2022 : https://pmc.ncbi.nlm.nih.gov/articles/PMC9030439/
+- « Growth and nutrient removal efficiency of duckweed (_Lemna minor_) from synthetic and dumpsite leachate under artificial and natural conditions », _PLOS ONE_, 2019 : https://pmc.ncbi.nlm.nih.gov/articles/PMC6711526/
 - Fish Tank Advisor, « Walstad method » (d'après D. Walstad, _Ecology of the Planted Aquarium_) : https://fishtankadvisor.com/walstad-method/
 - Garnelio, « Shrimp and snails as a cleanup crew » : https://www.garnelio.de/en/blog/invertebrates/the-invertebrate-algae-police-shrimp-and-snails-as-a-cleanup-crew
 - Aquarium Breeder, « Nerite snails » : https://aquariumbreeder.com/nerite-snails-detailed-guide-care-diet-and-breeding/

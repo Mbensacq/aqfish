@@ -186,7 +186,9 @@ describe('contre-épreuve du paludarium de départ (charge des sonneurs, #972)',
       expect(year.minHealth).toBeLessThan(1);
       // Sous le pH toléré du sonneur (6 à 8, `sim/water-ph.ts`).
       expect(year.world.water.ph).toBeLessThan(6);
-      // Limite du modèle (ADR 0202) : les plantes côté eau absorbent encore l'azote.
+      // Limite du modèle (ADR 0202) : les plantes côté eau absorbent encore l'azote. Même
+      // recalées sur une source d'intérieur, elles le gardent « bon » au moins 174 jours, et
+      // le recalage coûte sa marge au bac tropical : choix renvoyé à Planif (#977, ADR 0207).
       expect(year.firstWatchDay).toBeNull();
     },
     SCENARIO_TIMEOUT_MS,
