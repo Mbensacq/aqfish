@@ -9,8 +9,8 @@ import type { FollowStore } from './follow-store';
  * image, lit sa position affichée et fait avancer la caméra (`CameraController.stepFollow`).
  * Le suivi s'arrête (la demande est effacée) si l'espèce n'a plus d'animal, si l'animal meurt
  * ou quitte le bac affiché, si un geste ou un préréglage l'a interrompu, ou en vue non
- * interactive (capture, fond d'écran). Publie aussi l'humeur de l'animal suivi (#909). Sans
- * allocation par image.
+ * interactive (capture, fond d'écran). Publie aussi l'humeur de l'animal suivi (#909) et
+ * contourne l'animal dans la scène (#919). Sans allocation par image.
  */
 export class FollowDriver {
   /** Position affichée de l'animal suivi, réécrite à chaque image. */
@@ -45,6 +45,7 @@ export class FollowDriver {
       if (this.active) {
         this.active = false;
         view.cameras.stepFollow(null, 0, smooth);
+        view.setFollowOutline(null);
       }
       return false;
     }
@@ -70,9 +71,12 @@ export class FollowDriver {
     }
     if (!view.cameras.stepFollow(point, realDt, smooth)) {
       this.active = false;
+      view.setFollowOutline(null);
       this.store.stop();
       return false;
     }
+    // Contour de l'animal suivi (#919), reposé à chaque image : une vue neuve le reprend.
+    view.setFollowOutline(id);
     return true;
   }
 }

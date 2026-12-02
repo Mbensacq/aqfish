@@ -107,11 +107,7 @@ export class AquariumView {
   /** Facteurs des mouvements décoratifs (#406) : `FULL_MOTION` sauf mouvements réduits. */
   private motion: MotionFactors = FULL_MOTION;
   /** Contexte des gestes passé aux couches de poissons, réécrit par `updateFish` (#433). */
-  private readonly behaviorFrame: { -readonly [K in keyof BehaviorFrame]: BehaviorFrame[K] } = {
-    time: 0,
-    landedFood: false,
-    motion: 1,
-  };
+  private readonly behaviorFrame = { time: 0, landedFood: false, motion: 1 };
   /** Horloges de l'eau et de la pluie (#409) : ralenties sans saut de phase à la bascule. */
   private readonly waterClock = new DecorClock();
   private readonly rainClock = new DecorClock();
@@ -300,6 +296,11 @@ export class AquariumView {
     if (!this.disposed) {
       this.layers.alertHighlight.setAnimals(ids);
     }
+  }
+
+  /** Contourne l'animal `id` suivi par la caméra (#919, #893) ; `null` : aucun contour. */
+  setFollowOutline(id: number | null): void {
+    this.layers.setFishOutline(id);
   }
 
   /**

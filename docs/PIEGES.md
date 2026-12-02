@@ -2333,3 +2333,11 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   environ 1 mg/L d'ammoniaque totale dans le bac tropical (part toxique loin du seuil). Les
   brouteurs gardent les mêmes algues mangées par jour (`GRAZE_SATIATION_PER_COVER` × le facteur).
   (2026-12-02)
+- **`fixture.whenStable()` sous `vi.useFakeTimers()` ne rend jamais la main** (cycle 360, #919) :
+  sans zone.js, `whenStable` attend une minuterie que Vitest a figée ; le `beforeEach` dépasse
+  10 s. Rendre le composant d'abord (`await fixture.whenStable()`), puis seulement figer les
+  minuteries et rafraîchir avec `fixture.detectChanges()`. Autre piège du cycle : tout maillage
+  ajouté sous une couche de poissons garde `FISH_RENDER_ORDER` (`lily-pad-layer.spec.ts` le
+  vérifie pour que les feuilles de nénuphar les masquent, #115), et un enfant ajouté
+  directement à `FishLayer.object` casse les tests qui en comptent les enfants (le contour,
+  ADR 0208, est accroché sous le corps). (2026-12-02)

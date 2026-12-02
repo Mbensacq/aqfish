@@ -167,6 +167,13 @@ export class ViewLayers {
     ];
   }
 
+  /** Contourne l'animal `id` dans sa couche de poissons (#919) ; `null` : aucun contour. */
+  setFishOutline(id: number | null): void {
+    for (const layer of this.fish) {
+      layer.setOutline(id);
+    }
+  }
+
   /**
    * Luminosité des couleurs plates (poissons, effets, granulés, œufs, feuilles, distributeur,
    * algues et voile, ADR 0019).

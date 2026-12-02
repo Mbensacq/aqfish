@@ -448,6 +448,21 @@ export class SpeciesWiki {
     this.openPage(id);
   }
 
+  /**
+   * Ouvre le wiki directement sur la fiche de `id` (« Fiche » du cartel d'un animal, #919),
+   * focus sur son bouton « Retour ». Signale l'ouverture (`opened`) s'il était fermé.
+   */
+  showSpecies(id: SpeciesId): void {
+    const wasOpen = this.open();
+    this.page.set(null);
+    this.query.set('');
+    this.open.set(true);
+    if (!wasOpen) {
+      this.opened.emit();
+    }
+    this.select(id);
+  }
+
   /** Ferme le wiki (fiche et recherche oubliées) ; `focusToggle` rend le focus au bouton. */
   close(focusToggle = false): void {
     this.open.set(false);

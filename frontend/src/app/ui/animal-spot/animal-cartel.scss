@@ -1,0 +1,43 @@
+// Cartel de l'animal sous le pointeur (#919) : petit cartel de musée (docs/INTERFACE.md,
+// « Le cartel »), panneau plein, aucune ombre, aucun mouvement.
+@use '../panel-layout' as layout;
+
+.animal-cartel {
+  position: fixed;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: 240px;
+  padding: 8px 10px;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-window;
+  background: layout.$panel-background;
+  color: layout.$panel-ink;
+  font: 400 13px / 1.35 layout.$font-text;
+}
+
+.animal-cartel__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.animal-cartel__latin {
+  margin: 0 0 4px;
+  color: layout.$panel-ink-muted;
+  font-style: italic;
+}
+
+// Action mineure : en lien (docs/INTERFACE.md, hiérarchie des boutons).
+.animal-cartel__sheet {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: layout.$brass;
+  font: 600 13px / 1.35 layout.$font-text;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include layout.focus-ring;
+  }
+}

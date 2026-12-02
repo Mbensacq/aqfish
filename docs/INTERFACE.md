@@ -85,6 +85,10 @@ en gras, nom scientifique en italique (et famille), une ligne utile avec des uni
 un lien vers la fiche du wiki. Exemple : « **Néon** · _Paracheirodon innesi_ · Characidae —
 Bassin de l'Amazone. Vit en banc de 6 au moins, dans une eau douce entre 20 et 26 °C. »
 Toute valeur biologique suit la règle du projet : sourcée, ou marquée « approximation de jeu ».
+Le cartel d'un animal au survol ou au toucher (#919, ADR 0208) en est la forme courte : nom
+courant en gras, nom scientifique en italique, « Fiche » en lien ; il ne bouge pas. La légende
+des espèces présentes (bouton « Légende », en bas à gauche ; ligne du haut sous 900 px) en
+reprend les deux noms, avec l'effectif en police mono.
 
 ### Ton des textes
 

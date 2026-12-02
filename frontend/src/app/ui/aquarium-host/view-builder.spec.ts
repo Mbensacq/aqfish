@@ -7,6 +7,7 @@ import { AquariumView, type AquariumRenderer } from '../../render/aquarium-view'
 import { DEFAULT_ROOM } from '../../sim/room';
 import { createWorld } from '../../sim/world';
 import type { World } from '../../sim/world-types';
+import { AnimalSpotStore } from '../animal-spot/animal-spot-store';
 import { AquariumProbe } from './aquarium-probe';
 import { ViewBuilder, type ViewControllers } from './view-builder';
 
@@ -38,6 +39,8 @@ describe('ViewBuilder (#696)', () => {
   let renderers: NullRenderer[];
   let cleanups: (() => void)[];
   let builder: ViewBuilder;
+  let spot: AnimalSpotStore;
+  let interactive: boolean;
 
   beforeEach(() => {
     world = createWorld(3, [{ species: 'neon', count: 1 }], [], [], 'tropical');
@@ -46,6 +49,8 @@ describe('ViewBuilder (#696)', () => {
     calls = [];
     renderers = [];
     cleanups = [];
+    spot = new AnimalSpotStore();
+    interactive = false;
     const controllers = {
       display: {
         decorVisible: signal(true),
@@ -82,6 +87,7 @@ describe('ViewBuilder (#696)', () => {
     } as unknown as ViewControllers;
     builder = new ViewBuilder({
       probe: new AquariumProbe(document.createElement('div')),
+      spot,
       rendererFactory: () => {
         const renderer = new NullRenderer();
         renderers.push(renderer);
@@ -96,7 +102,7 @@ describe('ViewBuilder (#696)', () => {
         calls.push('vue');
       },
       pixelRatio: () => 1,
-      interactive: () => false,
+      interactive: () => interactive,
       filter: () => 'pixel',
       setActivePreset: (preset) => presets.push(preset),
       viewCleanups: cleanups,
@@ -130,6 +136,16 @@ describe('ViewBuilder (#696)', () => {
     ]);
     expect(presets).toEqual(['top']);
     expect(cleanups.length).toBeGreaterThan(0);
+  });
+
+  it('cartel au survol (#919) : branché en vue manipulable seulement, effacé par une vue neuve', () => {
+    builder.build('front');
+    const passive = cleanups.length;
+    spot.show({ id: 1, species: 'neon', clientX: 0, clientY: 0 });
+    interactive = true;
+    builder.build('front');
+    expect(spot.spot()).toBeNull();
+    expect(cleanups.length).toBe(passive + 1);
   });
 
   it('libère la vue précédente et ses abonnements avant d’en créer une autre', () => {

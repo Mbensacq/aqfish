@@ -42,6 +42,12 @@
     }
     <!-- Suivi d'un animal par la caméra (#893) : quel animal, « Arrêter de suivre », Échap. -->
     <app-follow-badge />
+    <!-- Repérer les animaux (#919) : cartel au survol ou au toucher, légende des espèces présentes. -->
+    <app-animal-cartel (sheetRequested)="onWikiSpeciesRequested($event)" />
+    <app-species-legend
+      [population]="aquarium.population()"
+      (highlightRequested)="aquarium.highlightSpecies($event)"
+    />
     <!-- Indicateur du moment de la journée (#73). -->
     <app-day-indicator [phase]="aquarium.dayPhase()" />
     <!-- Tableau de bord (#256, #260) : eau et simulation sur le bord haut, santé et alertes au-dessus de la barre des vues ; toujours visible, sous les panneaux. En mode décor (#278), remplacé par le badge. -->

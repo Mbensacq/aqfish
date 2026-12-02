@@ -391,6 +391,25 @@ describe('SpeciesWiki, lot 2/2 (#291)', () => {
     expect(opened).toBe(1);
   });
 
+  it('showSpecies (« Fiche » du cartel, #919) : ouvre le wiki sur la fiche, focus sur « Retour »', async () => {
+    let opened = 0;
+    fixture.componentInstance.opened.subscribe(() => opened++);
+    await click('[data-wiki-toggle]');
+    fixture.componentInstance.showSpecies('corydora');
+    await fixture.whenStable();
+    expect(q('[data-wiki-sheet]')!.getAttribute('data-wiki-sheet')).toBe('corydora');
+    expect(document.activeElement).toBe(q('[data-wiki-back]'));
+    expect(opened).toBe(1);
+    // Déjà ouvert sur une page : la fiche la remplace, sans nouvel « opened ».
+    fixture.componentInstance.showPage('maladies');
+    await fixture.whenStable();
+    fixture.componentInstance.showSpecies('neon');
+    await fixture.whenStable();
+    expect(q('[data-wiki-page-view]')).toBeNull();
+    expect(q('[data-wiki-sheet]')!.getAttribute('data-wiki-sheet')).toBe('neon');
+    expect(opened).toBe(1);
+  });
+
   it('fermer puis rouvrir : la liste, pas la page', async () => {
     await click('[data-wiki-page="produits"]');
     await click('[data-wiki-toggle]');

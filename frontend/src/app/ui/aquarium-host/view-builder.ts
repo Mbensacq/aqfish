@@ -4,6 +4,8 @@ import { AquariumView, type AquariumRendererFactory } from '../../render/aquariu
 import { placeEnvironmentData } from '../../sim/environment';
 import { waterTurbidity } from '../../sim/water-quality';
 import type { World } from '../../sim/world-types';
+import { listenAnimalSpot } from '../animal-spot/animal-spot-pointer';
+import type { AnimalSpotStore } from '../animal-spot/animal-spot-store';
 import type { CareSessionController } from '../care-session/care-session-controller';
 import type { AquariumProbe } from './aquarium-probe';
 import type { DecorEditingController } from './decor-editing-controller';
@@ -47,6 +49,8 @@ export interface ViewControllers {
 /** Ce dont la création de la vue a besoin de l'hôte (#696). */
 export interface ViewBuilderPorts {
   readonly probe: AquariumProbe;
+  /** Animal montré par le cartel de survol (#919). */
+  readonly spot: AnimalSpotStore;
   readonly rendererFactory: AquariumRendererFactory;
   /** Contrôleurs, lus à l'appel (l'ordre des champs de l'hôte n'importe pas). */
   controllers(): ViewControllers;
@@ -67,7 +71,7 @@ export interface ViewBuilderPorts {
 /**
  * Création de la vue du monde affiché (#87, #343, #604, #696) : libère la précédente, crée
  * l'`AquariumView` avec le filtre, le décor, la pièce, la pluie et l'eau courants, puis
- * branche ses rappels (caméra, glissements, clics). Sortie de l'hôte au lot 10 de
+ * branche ses rappels (caméra, glissements, clics, cartel au survol). Sortie de l'hôte au lot 10 de
  * l'assainissement (#696), sans changement de comportement.
  */
 export class ViewBuilder {
@@ -153,5 +157,27 @@ export class ViewBuilder {
     // Vue neuve : aucun glissement en cours, aucun élément sélectionné.
     decorEdit.viewCreated();
     roomEdit.viewCreated();
+    this.listenSpot(view);
+  }
+
+  /**
+   * Cartel des animaux au survol ou au toucher (#919), seulement en vue manipulable ; l'animal
+   * d'une vue précédente (autre bac) n'est plus montré.
+   */
+  private listenSpot(view: AquariumView): void {
+    const { ports } = this;
+    ports.spot.clear();
+    if (!ports.interactive()) {
+      return;
+    }
+    const { decorEdit } = ports.controllers();
+    ports.viewCleanups.push(
+      listenAnimalSpot(ports.canvas(), {
+        store: ports.spot,
+        pickRay: (x, y) => view.pickRay(x, y),
+        world: () => ports.world(),
+        enabled: () => !decorEdit.editing(),
+      }),
+    );
   }
 }
