@@ -12850,10 +12850,10 @@
           "note": "Verdict OK, 0 bug, unitaires 7155 verts + CI verte (e2e local 483/600 avant délai), captures c354 publiées (190/202 identiques, écarts = nourrissage ADR 0203)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T05:03:53.057Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T05:33:26.754Z",
+          "note": "PR #978 fusionnée → v1.39.4 (release CI OK, CI main verte) ; #964 fermée ; dette #979 (JSDoc) ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
