@@ -11,6 +11,12 @@
   font: 400 13px / 1.35 layout.$font-text;
 }
 
+// Verdict « avant d'acheter » ouvert (#981) : le panneau fixe naît dans ce contexte
+// d'empilement ; il passe au-dessus des barres d'outils, sous la fenêtre des réglages.
+:host(.path-host--buy-open) {
+  z-index: 3;
+}
+
 .path {
   width: 248px;
   max-width: calc(100vw - 24px);
@@ -72,6 +78,19 @@
 .path__link {
   color: layout.$brass;
   text-decoration: underline;
+}
+
+// « Avant d'acheter » (#981) : bouton à filet, l'action principale restant celle de l'étape.
+.path__buy {
+  display: block;
+  margin-top: 8px;
+  padding: 3px 8px;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-control;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 .path__hide {

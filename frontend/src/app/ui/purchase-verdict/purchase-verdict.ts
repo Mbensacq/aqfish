@@ -1,0 +1,232 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+
+import {
+  ENVIRONMENT_IDS,
+  ENVIRONMENTS,
+  isEnvironmentId,
+  type EnvironmentId,
+} from '../../sim/environment';
+import { PLANT_SPECIES, type PlantSpeciesId } from '../../sim/plant-species';
+import {
+  PURCHASE_LEVEL_LABELS,
+  purchaseVerdict,
+  type PurchaseLine,
+} from '../../sim/purchase-verdict';
+import { speciesCatalog } from '../../sim/species-catalog';
+import type { SpeciesId } from '../../sim/species';
+
+/** Volume proposé à l'ouverture, en litres. */
+export const PURCHASE_DEFAULT_LITERS = 60;
+/** Bornes du champ de volume, en litres. */
+export const PURCHASE_MIN_LITERS = 1;
+export const PURCHASE_MAX_LITERS = 2000;
+/** Effectif maximal saisi par espèce. */
+export const PURCHASE_MAX_COUNT = 99;
+
+/** Entier de `text` borné à `[min, max]` ; texte vide ou illisible : `min`. */
+export function boundedInteger(text: string, min: number, max: number): number {
+  const value = Math.floor(Number(text));
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
+}
+
+/**
+ * Verdict « avant d'acheter » (issue #981, ADR 0206), ouvert depuis le parcours « Mon premier
+ * aquarium » : volume, milieu, animaux et plantes envisagés, puis le verdict en lignes de
+ * cartel (`sim/purchase-verdict.ts`), chacune avec sa source. Panneau non modal, entièrement au
+ * clavier : le focus va au titre à l'ouverture, Échap ou « Fermer » le referment.
+ */
+@Component({
+  selector: 'app-purchase-verdict',
+  template: `<section
+    class="buy"
+    data-purchase-verdict
+    [attr.data-level]="verdict().level"
+    aria-labelledby="avant-acheter-titre"
+  >
+    <header class="buy__header">
+      <h2 class="buy__title" id="avant-acheter-titre" tabindex="-1" #title>Avant d’acheter</h2>
+      <button type="button" class="buy__close" data-purchase-close (click)="closed.emit()">
+        Fermer
+      </button>
+    </header>
+    <p class="buy__intro">
+      Décrivez le bac envisagé : chaque ligne du verdict dit pourquoi, et d’où vient la règle.
+    </p>
+    <div class="buy__columns">
+      <div class="buy__form">
+        <label class="buy__row">
+          <span>Volume d’eau (L)</span>
+          <input
+            type="number"
+            data-purchase-liters
+            [min]="minLiters"
+            [max]="maxLiters"
+            [value]="liters()"
+            (change)="setLiters($any($event.target).value)"
+          />
+        </label>
+        <label class="buy__row">
+          <span>Milieu</span>
+          <select data-purchase-milieu (change)="setEnvironment($any($event.target).value)">
+            @for (id of environmentIds; track id) {
+              <option [value]="id" [selected]="id === environment()">
+                {{ environmentName(id) }}
+              </option>
+            }
+          </select>
+        </label>
+        <fieldset class="buy__group">
+          <legend>Animaux envisagés (nombre)</legend>
+          @for (entry of catalog(); track entry.species) {
+            <label class="buy__row buy__row--animal">
+              <span
+                ><b>{{ entry.name }}</b> · <i>{{ entry.scientificName }}</i></span
+              >
+              <input
+                type="number"
+                min="0"
+                [max]="maxCount"
+                [attr.data-purchase-count]="entry.species"
+                [value]="countOf(entry.species)"
+                (change)="setCount(entry.species, $any($event.target).value)"
+              />
+            </label>
+          }
+        </fieldset>
+        <fieldset class="buy__group">
+          <legend>Plantes envisagées</legend>
+          @for (plant of plants(); track plant.id) {
+            <label class="buy__check">
+              <input
+                type="checkbox"
+                [attr.data-purchase-plant]="plant.id"
+                [checked]="chosenPlants().includes(plant.id)"
+                (change)="togglePlant(plant.id)"
+              />
+              <span
+                ><b>{{ plant.name }}</b> · <i>{{ plant.scientificName }}</i></span
+              >
+            </label>
+          }
+        </fieldset>
+      </div>
+      <div class="buy__result">
+        <h3 class="buy__summary" data-purchase-summary aria-live="polite">
+          Verdict : {{ levelLabel(verdict().level) }}
+        </h3>
+        @if (verdict().lines.length === 0) {
+          <p class="buy__empty">Choisissez au moins un animal ou une plante.</p>
+        } @else {
+          <ul class="buy__lines" aria-label="Lignes du verdict">
+            @for (line of verdict().lines; track $index) {
+              <li
+                [class]="'buy__line buy__line--' + line.level"
+                [attr.data-topic]="line.topic"
+                [attr.data-level]="line.level"
+              >
+                <span class="buy__level">{{ levelLabel(line.level) }}</span>
+                <span class="buy__text"
+                  ><b>{{ capitalized(line.subject) }}</b> : {{ line.text }}</span
+                >
+                <span class="buy__source">{{ sourceText(line) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  </section>`,
+  styleUrl: './purchase-verdict.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(keydown.escape)': 'closed.emit()' },
+})
+export class PurchaseVerdict {
+  private readonly injector = inject(Injector);
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+
+  /** Fermeture demandée (Échap ou « Fermer »). */
+  readonly closed = output<void>();
+
+  protected readonly environmentIds = ENVIRONMENT_IDS;
+  protected readonly minLiters = PURCHASE_MIN_LITERS;
+  protected readonly maxLiters = PURCHASE_MAX_LITERS;
+  protected readonly maxCount = PURCHASE_MAX_COUNT;
+
+  protected readonly liters = signal(PURCHASE_DEFAULT_LITERS);
+  protected readonly environment = signal<EnvironmentId>('tropical');
+  private readonly counts = signal<ReadonlyMap<SpeciesId, number>>(new Map());
+  protected readonly chosenPlants = signal<readonly PlantSpeciesId[]>([]);
+
+  protected readonly catalog = computed(() => speciesCatalog(this.environment()));
+  protected readonly plants = computed(() =>
+    PLANT_SPECIES.filter((plant) => plant.habitats.includes(this.environment())),
+  );
+  protected readonly verdict = computed(() => {
+    const environment = this.environment();
+    const counts = this.counts();
+    return purchaseVerdict({
+      liters: this.liters(),
+      environment,
+      animals: this.catalog().map(({ species }) => ({ species, count: counts.get(species) ?? 0 })),
+      plants: this.chosenPlants().filter((id) => this.plants().some((plant) => plant.id === id)),
+    });
+  });
+
+  constructor() {
+    afterNextRender(() => this.title().nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected environmentName(id: EnvironmentId): string {
+    return ENVIRONMENTS[id].name;
+  }
+
+  protected levelLabel(level: PurchaseLine['level']): string {
+    return PURCHASE_LEVEL_LABELS[level];
+  }
+
+  protected capitalized(text: string): string {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  protected sourceText(line: PurchaseLine): string {
+    return line.source === 'approximation de jeu'
+      ? 'Approximation de jeu'
+      : `Source : ${line.source}`;
+  }
+
+  protected countOf(species: SpeciesId): number {
+    return this.counts().get(species) ?? 0;
+  }
+
+  protected setLiters(text: string): void {
+    this.liters.set(boundedInteger(text, PURCHASE_MIN_LITERS, PURCHASE_MAX_LITERS));
+  }
+
+  protected setEnvironment(value: string): void {
+    if (isEnvironmentId(value)) {
+      this.environment.set(value);
+    }
+  }
+
+  protected setCount(species: SpeciesId, text: string): void {
+    const next = new Map(this.counts());
+    next.set(species, boundedInteger(text, 0, PURCHASE_MAX_COUNT));
+    this.counts.set(next);
+  }
+
+  protected togglePlant(id: PlantSpeciesId): void {
+    const chosen = this.chosenPlants();
+    this.chosenPlants.set(chosen.includes(id) ? chosen.filter((p) => p !== id) : [...chosen, id]);
+  }
+}
