@@ -12893,6 +12893,24 @@
         }
       },
       "metriques": {}
+    },
+    "356": {
+      "numero": 356,
+      "date": "2026-12-02",
+      "debut": "2026-12-02T06:55:53.297Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T06:55:53.297Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
