@@ -12838,10 +12838,10 @@
           "note": "Issue #964 : faim sur le jour de jeu, ADR d'abord (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T02:54:01.720Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T04:04:35.002Z",
+          "note": "PR #978 : faim recalée sur le jour de jeu (ADR 0203, ×1/16, granulé ×16, repas quotidien dans NORMAL_CARE), CI verte ; empreintes changées (voulu), dorée room-state inchangée ; e2e local interrompu (durée), vert en CI ; 0 exception"
         }
       },
       "metriques": {}
