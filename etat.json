@@ -12880,10 +12880,10 @@
           "note": "PR #980 : setViewpoint découpé, exception room-layer retirée, JSDoc rattaché ; CI verte ; captures 207/207 identiques à c354 ; e2e local interrompu (durée), vert en CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T06:04:39.242Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T06:23:22.630Z",
+          "note": "Verdict OK, 0 bug, unitaires 7156 verts + CI verte, captures c355 publiées (206/207 identiques, 1 bruit d'antialiasing DOM)"
         }
       },
       "metriques": {}
