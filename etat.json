@@ -12908,6 +12908,12 @@
           "debut": "2026-12-02T06:55:53.297Z",
           "fin": "2026-12-02T06:57:18.262Z",
           "note": "Issue #982 : Rétro sprint 51, plan sprint 52 (#968 #981 #977 #919 #922), #916 découpée en #981, Dev sur #498 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T06:57:56.443Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
