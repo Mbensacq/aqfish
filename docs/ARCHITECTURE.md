@@ -401,6 +401,18 @@ caméra ni à la scène. Le pixel art reste le mode par défaut.
   geste sur la vue (`start` des contrôles), préréglage, caméra libre, mort ou disparition de
   l'animal, changement de bac. Jamais en capture ni en fond d'écran (vue non interactive) :
   les captures par défaut ne changent pas.
+  L'animal suivi est contourné dans la scène (#919, ADR 0208) : coque inversée jaune de la
+  couche de poissons (`render/fish-outline.ts`), posée par `FollowDriver` à chaque image
+  (`AquariumView.setFollowOutline`).
+- Repérer les animaux (#919, ADR 0208, `ui/animal-spot/`) : au survol à la souris (une recherche
+  toutes les 50 ms au plus) ou au toucher bref, `listenAnimalSpot` (branché par `ViewBuilder` en
+  vue manipulable) cherche l'animal visé le long du rayon de la caméra (`sim/animal-spot.ts`,
+  `animalUnderRay`, fonction pure) et le confie à `AnimalSpotStore` (état de vue,
+  `providedIn: 'root'`, jamais sauvegardé) ; `AnimalCartel` l'affiche (nom courant, nom
+  scientifique, « Fiche » vers le wiki, `SpeciesWiki.showSpecies`). La légende
+  (`SpeciesLegend`, en bas à gauche) liste les espèces présentes avec leur effectif ; un clic
+  met leurs individus en évidence par les repères des alertes
+  (`AlertHighlightController.highlightSpecies`, 6 s).
 - Masquer l'interface (#725, ADR 0166, à la place du mode immersif des ADR 0086, 0087, 0092,
   0094, retiré) : `ui/hidden-interface/` porte l'état partagé `HiddenInterfaceState`
   (`providedIn: 'root'`, non enregistré) et l'indication « I ou Échap pour revenir » (3 s ;
