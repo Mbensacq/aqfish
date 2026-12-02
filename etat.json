@@ -12868,10 +12868,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T05:34:07.319Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T05:34:37.191Z",
+          "note": "Issue #979 : JSDoc orphelin + complexité room-layer (S)"
         }
       },
       "metriques": {}
