@@ -12899,7 +12899,7 @@
       "date": "2026-12-02",
       "debut": "2026-12-02T06:55:53.297Z",
       "type": "retro",
-      "issue": null,
+      "issue": 982,
       "pr": null,
       "version": null,
       "phases": {
