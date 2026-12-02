@@ -13084,10 +13084,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T23:42:24.902Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T23:42:57.846Z",
+          "note": "Issue #922 : page « À propos » et sources visibles (M)"
         }
       },
       "metriques": {}
