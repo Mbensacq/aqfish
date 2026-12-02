@@ -13022,6 +13022,12 @@
           "debut": "2026-12-02T12:50:32.951Z",
           "fin": "2026-12-02T13:25:00.970Z",
           "note": "PR #989 partielle (ADR 0207 proposée) : taux d'intérieur sourcés, aucun ne satisfait les 2 critères de #977, comportement inchangé, choix A/B/C à Planif ; CI verte"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T13:25:41.398Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
