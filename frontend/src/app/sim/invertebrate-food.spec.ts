@@ -8,7 +8,7 @@ import { starvesWithoutFood } from './grazing';
 import { parseWorld, serializeWorld } from './save';
 import type { SpeciesId } from './species';
 import { advanceInPlace, createWorld, feedInPlace, ticksFor } from './world';
-import type { MutableWorld } from './world-types';
+import type { Entity, Mutable, MutableWorld } from './world-types';
 
 /**
  * Nourriture des crevettes et des escargots (issue #959, partie B de #913) : famille spéciale
@@ -41,7 +41,7 @@ function tankOf(species: SpeciesId, count: number, seed = 7): MutableWorld {
   expect(world.water.algae).toBeUndefined();
   // Animaux déjà affamés au maximum : la faim, recalée sur le jour de jeu (#964, ADR 0203),
   // mettrait plusieurs jours de jeu à y monter, trop long au pas fin.
-  for (const animal of world.entities as { hunger: number }[]) {
+  for (const animal of world.entities as Mutable<Entity>[]) {
     animal.hunger = 1;
   }
   return world;

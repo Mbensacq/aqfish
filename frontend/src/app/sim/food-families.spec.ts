@@ -32,7 +32,7 @@ import {
 import { parseWorld, serializeWorld } from './save';
 import { SPECIES, type SpeciesId } from './species';
 import { advanceInPlace, createWorld, feedInPlace, ticksFor } from './world';
-import type { MutableWorld } from './world-types';
+import type { Entity, Mutable, MutableWorld } from './world-types';
 
 /**
  * Familles de nourriture, compétition et carences (issue #943, ADR 0196) : où chaque type
@@ -94,7 +94,7 @@ function feedFor(
  * premiers.
  */
 function starveNeons(world: MutableWorld): void {
-  for (const animal of world.entities as { species: string; hunger: number }[]) {
+  for (const animal of world.entities as Mutable<Entity>[]) {
     if (animal.species === 'neon') {
       animal.hunger = 0.99;
     }
@@ -106,7 +106,7 @@ function fastSwimmersAndCorydoras(): MutableWorld {
     { species: 'neon', count: 12 },
     { species: 'corydora', count: 4 },
   ]) as MutableWorld;
-  for (const animal of world.entities as { species: string; hunger: number }[]) {
+  for (const animal of world.entities as Mutable<Entity>[]) {
     if (animal.species === 'corydora') {
       animal.hunger = 1;
     }
