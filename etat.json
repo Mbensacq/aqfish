@@ -13064,6 +13064,12 @@
           "debut": "2026-12-02T15:33:00.828Z",
           "fin": "2026-12-02T16:06:00.671Z",
           "note": "Verdict OK, 0 bug bloquant (2 nits), captures publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T16:06:42.196Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
