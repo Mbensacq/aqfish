@@ -13012,10 +13012,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T12:49:06.730Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T12:49:49.050Z",
+          "note": "Issue #977 : absorption de l'azote côté eau du paludarium, ADR d'abord (M)"
         }
       },
       "metriques": {}
