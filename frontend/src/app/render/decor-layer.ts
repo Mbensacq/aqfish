@@ -23,7 +23,7 @@ import {
   woodBaseY,
   type DecorItem,
 } from '../sim/decor';
-import { plantModel, type PlantForm } from '../sim/plant';
+import type { PlantForm } from '../sim/plant';
 import { isGrowingPlant } from '../sim/plant-growth';
 import { woodModel } from '../sim/wood';
 import { buildAnemoneMesh } from './anemone-model';
@@ -41,6 +41,7 @@ import {
   writePlantMesh,
   type PlantMeshData,
 } from './plant-model';
+import { decorPlantLook } from './tuft-species-models';
 import {
   buildRockMesh,
   createOutlineGeometry,
@@ -194,8 +195,9 @@ export class DecorLayer {
       let name: string;
       let sway: SwayingPlant | undefined;
       if (item.kind === 'plant') {
-        const model = plantModel(item.seed, item.scale, item.form as PlantForm);
-        const plant = buildPlantMesh(model, item.seed);
+        // Modèle de l'espèce pour une touffe (#968), générique sinon.
+        const { model, colors } = decorPlantLook(item);
+        const plant = buildPlantMesh(model, item.seed, colors);
         // Plante à tige (#477) : tampons prévus pour sa pousse, dessinés sur ses seuls sommets.
         data = isGrowingPlant(item)
           ? paddedPlantMesh(plant, plantVertexCapacity(item.seed, item.scale, 'tall'))

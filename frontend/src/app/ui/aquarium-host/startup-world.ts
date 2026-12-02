@@ -5,6 +5,7 @@ import type {
   CaptureWood,
 } from '../../core/capture/capture-params';
 import { hasAlgae, sampleAlgae } from '../../sim/algae';
+import { applyCapturePlant } from './capture-plant';
 import { setCareModeInPlace } from '../../sim/care-mode';
 import { validateDecorItem, type DecorItem } from '../../sim/decor';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from '../../sim/decor-edit';
@@ -91,7 +92,8 @@ export function createStartupWorld(params: CaptureParams, room: Room): StartupWo
 }
 
 /**
- * Bac de capture (#169, #171, #188) : dimensions de `bac=`, puis bois flottés de `bois=`
+ * Bac de capture (#169, #171, #188) : dimensions de `bac=`, puis plante seule de `plante=`
+ * (#968), puis bois flottés de `bois=`
  * ajoutés au décor avant la population, puis meubles de `meubles=` aux dimensions du bac.
  * Renvoie la pièce garnie.
  */
@@ -99,6 +101,7 @@ function applyCaptureTank(world: MutableWorld, params: CaptureParams, room: Room
   if (params.tank !== null) {
     setTankDimensionsInPlace(world, params.tank);
   }
+  applyCapturePlant(world, params.plant);
   applyCaptureWoods(world, params.woods);
   if (params.room && params.furniture.length > 0) {
     return applyCaptureFurniture(room, placeDimensions(world), params.furniture);
