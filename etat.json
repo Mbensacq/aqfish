@@ -12874,10 +12874,10 @@
           "note": "Issue #979 : JSDoc orphelin + complexité room-layer (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T05:35:14.338Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T06:03:54.639Z",
+          "note": "PR #980 : setViewpoint découpé, exception room-layer retirée, JSDoc rattaché ; CI verte ; captures 207/207 identiques à c354 ; e2e local interrompu (durée), vert en CI"
         }
       },
       "metriques": {}
