@@ -243,8 +243,8 @@ plantes actives et les populations par défaut sous la capacité (ADR 0173) :
 
 **Bacs de départ, tropical et bassin** (#962, radeaux du tropical #963 ; lot 3a de l'édition grand public,
 `docs/EDITION-GRAND-PUBLIC.md` § 8) : tests de `sim/ecosystem-starter-tanks.spec.ts`. Entretien
-normal du harnais (repas « juste ce qu'il faut » chaque minute simulée, 30 % d'eau tous les
-7 jours de jeu), bac de départ tel quel, graine 1. Relevés au 2026-12-01 :
+normal du harnais (repas « juste ce qu'il faut » chaque minute simulée jusqu'à #964, une fois par
+jour de jeu depuis, 30 % d'eau tous les 7 jours de jeu), bac de départ tel quel, graine 1. Relevés au 2026-12-01 :
 
 | Bac de départ                                      | Pire qualité | 1er jour « à surveiller » | 1er jour « mauvaise » | Pic NH₃/NH₄⁺ | Pic NO₂⁻    | Pic NO₃⁻    | Santé min. | Algues max. | Animaux |
 | -------------------------------------------------- | ------------ | ------------------------- | --------------------- | ------------ | ----------- | ----------- | ---------- | ----------- | ------- |
@@ -279,9 +279,16 @@ Lecture et limites :
   capacité), entretien normal : nitrates « à surveiller » au 56e jour (test : avant 90 jours ;
   elle restait « bonne » 180 jours avant le recalage, à 8,3 mg/L) ; sans changement d'eau, deux
   fois plus vite (22 jours). La part des repas, elle, suit encore la faim (partie B de #964).
-- **Un repas par jour de jeu** (`docs/EDITION-GRAND-PUBLIC.md` § 8) n'est pas tenable avec la
-  faim du jeu (un guppy a faim en 150 s, un jour de jeu dure 1 200 s) : la santé tombe à 0,20 sans
-  dégrader l'eau. Le harnais garde son repas « juste ce qu'il faut » chaque minute simulée ; aligner la faim sur le jour de jeu est une question de modèle (#964).
+- **Un repas par jour de jeu** (`docs/EDITION-GRAND-PUBLIC.md` § 8) : **fait** (#964, ADR 0203).
+  La faim monte seize fois moins vite (`HUNGER_DAY_SCALE`) : un guppy passe de rassasié à affamé
+  au maximum en deux jours de jeu, et un granulé pèse seize fois plus, pour la même ration d'azote
+  par jour de jeu. L'entretien normal du harnais (`NORMAL_CARE`) nourrit désormais une fois par
+  jour de jeu (une fois par minute simulée avant). Relevés au 2026-12-02 avec ce repas quotidien
+  (graine 1) : nitrates et santé inchangés à 0,4 mg/L près pour les cinq bacs de départ ; le pic
+  d'ammoniaque monte avec le repas donné d'un coup (tropical : 0,64 mg/L au 6e jour au lieu de
+  0,36, toujours sous le seuil ; population doublée : 1,35 mg/L, « à surveiller » dès le 1er jour
+  au lieu du 3e, dans la borne de 7 jours). Jamais nourri, le bac tropical reste en forme le
+  premier jour de jeu et s'affaiblit avant le sixième (`sim/hunger-day.spec.ts`).
 
 **Bacs de départ, paludarium, récif et eau froide** (#967, lot 3b de l'édition grand public) :
 tests de `sim/ecosystem-starter-tanks-3b.spec.ts`, même harnais et même entretien que la partie A

@@ -1,3 +1,4 @@
+import { HUNGER_DAY_SCALE } from './feeding-constants';
 import type { SheetField } from './sheet-field';
 import { approx, sourced } from './sheet-field';
 import type { SpeciesId } from './species';
@@ -74,10 +75,12 @@ export const GRAZERS: Readonly<Partial<Record<SpeciesId, Grazer>>> = Object.free
 });
 
 /**
- * Faim calmée par une couverture pleine d'une plaque mangée : une plaque entière est un repas
- * complet (approximation de jeu).
+ * Faim calmée par une couverture pleine d'une plaque mangée : une plaque entière était un repas
+ * complet (approximation de jeu), puis recalée avec la faim sur le jour de jeu
+ * (`HUNGER_DAY_SCALE`, issue #964, ADR 0203) pour que les algues mangées par jour de jeu
+ * restent les mêmes.
  */
-export const GRAZE_SATIATION_PER_COVER = 1;
+export const GRAZE_SATIATION_PER_COVER = 1 * HUNGER_DAY_SCALE;
 
 /**
  * Plaques d'algues dures, par indice dans `ALGAE_WALLS` (`sim/algae.ts`) : une sur le fond et

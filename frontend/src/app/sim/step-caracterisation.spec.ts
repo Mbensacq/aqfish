@@ -112,28 +112,28 @@ const EXPECTED: Record<string, readonly string[]> = {
   ],
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes).
-  distributeur: ['6123920752708cdd', '1b01fc9cb35640d0', 'b9c44cf1b8d9409b', '9d81546bc0e8299f'],
+  distributeur: ['60664de1b7e1307f', '050430e6cb168fea', '54c475bc3657628a', 'f5a418908c65aea6'],
   // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
   'courant+nourri': [
-    'f246da38dee563aa',
-    '87cc1939341835cd',
-    '5658aa96312d8e80',
-    'f45a85e86c773aca',
+    '59dd55603fa73f62',
+    'd93452a162b5187d',
+    '31cb075185e62375',
+    '68f05b3885895b2a',
   ],
   // Rivaux (quatre koïs) : charge des koïs recalée (#974, ADR 0201).
-  rivaux: ['fce53bd35c061a19', 'db4d8085b0605435', 'cbed20887cbb2a18', 'd76502461ef7eb2c'],
+  rivaux: ['ebdfbba38e26b079', '9d9d7c7ff32e8079', 'ea362808c1ce1bc8', '763846de35f28d44'],
   // Alevins : naissance `bornAt` posée à la mise bas (#857, ADR 0187).
-  alevins: ['45cbe1c49590c11e', '9c28cfbaab4fc360', '734c5ed6729a8f2c', '9d6a82223e95af46'],
-  oeufs: ['189ed294bef501c0', '421c9f6636a9a60a', '3a1d8090ebedb5de', '4d00ff70650f3c0c'],
-  'oeufs+recif': ['78a65971c655f7e3', '5981a8c45050e9ea', '045139668f08355a', '1dbe5dfaee4fd14e'],
-  maladies: ['9f5c86618fb8bfab', '1e59e6c5b4c8dbdf', '5e620f6d64f92d3f', '4df35ae0fa42126a'],
+  alevins: ['47795430d625c9f0', '78ef960dddf0034b', '124dae65d3f411f5', 'd6ed553326e44a4f'],
+  oeufs: ['39b0677ceb7b2fc0', '84b1994edc036c2a', '8e6b02b6a7eb9592', '351e1e9c71b84334'],
+  'oeufs+recif': ['74ddca1f3d71f1d1', '0d89555c1985246c', '774b5f20f6841ae8', '1c299ee38bd59f5b'],
+  maladies: ['f68e3801475f2be3', '28065fa50e2c975f', '110967c362efb32b', '1d86e684c63806da'],
   'mortalite+corps': [
     'a963880dff6d10d1',
     'e12acbdefcef7418',
     '3db5f7da8527666e',
     '4cdebbe9e02c0563',
   ],
-  algues: ['ab6d5e82bd52ef3e', '41004224fa4cc19a', '70c4ccc156056161', '3691458370c9d7d9'],
+  algues: ['96bacae0f8b25712', '47af919161da5be1', '13b5f52039361c48', 'c1f40267b730a8d7'],
 };
 
 /** Monde de départ modifié par `setup`. */

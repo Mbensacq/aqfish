@@ -39,6 +39,11 @@ function meanOf(world: MutableWorld, species: SpeciesId, key: 'health' | 'hunger
 function tankOf(species: SpeciesId, count: number, seed = 7): MutableWorld {
   const world = createWorld(seed, count > 0 ? [{ species, count }] : []) as MutableWorld;
   expect(world.water.algae).toBeUndefined();
+  // Animaux déjà affamés au maximum : la faim, recalée sur le jour de jeu (#964, ADR 0203),
+  // mettrait plusieurs jours de jeu à y monter, trop long au pas fin.
+  for (const animal of world.entities as { hunger: number }[]) {
+    animal.hunger = 1;
+  }
   return world;
 }
 

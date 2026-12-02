@@ -1,3 +1,4 @@
+import { HUNGER_DAY_SCALE } from './feeding-constants';
 import { SIM_DT } from './constants';
 import { DEFAULT_DECOR } from './decor';
 import { environmentWater } from './environment';
@@ -157,16 +158,17 @@ describe('sim/world : nourriture non mangée (#638)', () => {
     expect(ratio).toBeLessThan(2.5);
   });
 
-  it('surcharge pleine : environ 0,06 mg/L dans le bac tropical (granulé recalé, #805)', () => {
+  it('surcharge pleine : environ 1 mg/L dans le bac tropical (granulé recalé, #805, #964)', () => {
     const world = emptyWorldWithoutFilter();
     while (world.food.length < MAX_FOOD) {
       feedInPlace(world, 0, 0);
     }
     const ammonia = advanceTo(world, FOOD_GROUND_SECONDS + 60).water.ammonia;
     // Anciennes bornes 0,7 et 1,5 unité, converties en mg/L (#793), puis ramenées au granulé
-    // recalé sur le jour de jeu (#805).
-    expect(ammonia).toBeGreaterThan(0.35 * NITROGEN_DAY_SCALE);
-    expect(ammonia).toBeLessThan(0.75 * NITROGEN_DAY_SCALE);
+    // recalé sur le jour de jeu (#805), puis à la faim recalée (#964, ADR 0203 : granulé seize
+    // fois plus lourd). Ammoniaque totale : la part toxique reste loin du seuil.
+    expect(ammonia).toBeGreaterThan((0.35 * NITROGEN_DAY_SCALE) / HUNGER_DAY_SCALE);
+    expect(ammonia).toBeLessThan((0.75 * NITROGEN_DAY_SCALE) / HUNGER_DAY_SCALE);
   });
 
   it('ration mangée en entier : seulement l’ammoniaque des déchets (#798), rien ne pourrit', () => {
@@ -203,7 +205,8 @@ describe('sim/world : nourriture non mangée (#638)', () => {
     while (world.food.length < MAX_FOOD) {
       feedInPlace(world, 0, 0);
     }
-    const later = advanceTo(world, FOOD_GROUND_SECONDS + 1200);
+    // Granulé seize fois plus lourd (#964) : quatre jours de jeu pour que le filtre convertisse.
+    const later = advanceTo(world, FOOD_GROUND_SECONDS + 4 * 1200);
     expect(later.water.nitrate).toBeGreaterThan(0);
     expect(later.water.ammonia).toBeLessThan(0.1);
   });

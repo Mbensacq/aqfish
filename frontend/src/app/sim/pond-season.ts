@@ -1,5 +1,6 @@
 import { SIM_DT } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
+import { hungerPerSecond } from './feeding';
 import { SPECIES, type SpeciesId } from './species';
 import type { MutableWaterState } from './water';
 import type { Entity, Mutable, MutableWorld } from './world-types';
@@ -276,7 +277,7 @@ export function stepPondSeasonInPlace(world: MutableWorld, dt: number): void {
   for (const fish of fishes) {
     const appetite = coldAppetite(fish.species, water.temperature);
     if (appetite < 1) {
-      const skipped = (1 - appetite) * SPECIES[fish.species].feeding.hungerRate * dt;
+      const skipped = (1 - appetite) * hungerPerSecond(SPECIES[fish.species]) * dt;
       fish.hunger = Math.max(0, fish.hunger - skipped);
     }
   }

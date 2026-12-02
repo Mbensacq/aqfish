@@ -107,6 +107,8 @@ dureté) dévoilés à la demande. Pas de profils séparés.
   (plantes, population), jamais en assouplissant le modèle.
 - Contre-épreuves : sans changement d'eau, ou avec une population doublée, le même bac se
   dégrade dans un délai réaliste.
+- Repas : la faim est recalée sur le jour de jeu (#964, ADR 0203) ; un repas par jour suffit
+  et les scénarios de stabilité nourrissent ainsi (`NORMAL_CARE`).
 
 ## 9. Qualité et usage en établissement
 

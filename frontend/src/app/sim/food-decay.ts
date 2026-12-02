@@ -1,4 +1,5 @@
 import { MAX_CONCENTRATIONS, type MutableWaterState } from './water';
+import { HUNGER_DAY_SCALE } from './feeding-constants';
 import { NITROGEN_DAY_SCALE } from './water-units';
 
 /**
@@ -31,7 +32,7 @@ import { NITROGEN_DAY_SCALE } from './water-units';
  * sur le jour de jeu (`NITROGEN_DAY_SCALE`, #805) : les repas suivent la faim, comptée en
  * secondes, et un granulé d'environ 4 mg est plus proche d'un vrai.
  */
-export const PELLET_FOOD_MG = 31.25 * NITROGEN_DAY_SCALE;
+export const PELLET_FOOD_MG = (31.25 * NITROGEN_DAY_SCALE) / HUNGER_DAY_SCALE;
 
 /**
  * Part du poids de nourriture mangée rendue en ammoniaque : 4 %, milieu de la fourchette de

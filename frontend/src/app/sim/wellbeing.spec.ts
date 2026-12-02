@@ -1,5 +1,11 @@
 import { SIM_DT } from './constants';
-import { eatMassInPlace, HUNGER_START, PELLET_SATIATION, type FeedingBand } from './feeding';
+import {
+  eatMassInPlace,
+  HUNGER_START,
+  hungerPerSecond,
+  PELLET_SATIATION,
+  type FeedingBand,
+} from './feeding';
 import { pelletMass, type FoodPellet } from './food';
 import { parseWorld, serializeWorld } from './save';
 import { AXOLOTL, NEON, SPECIES } from './species';
@@ -273,10 +279,15 @@ describe('faim et santé dans le monde', () => {
   });
 
   it('sans repas, la faim atteint son maximum puis la santé baisse', () => {
-    const start = neons(2);
-    // Faim de départ 0,5, à 1/180 par seconde : maximale à 90 s.
+    // Faim posée pour être maximale à 90 s (la faim recalée sur le jour de jeu, #964, mettrait
+    // près d'une heure simulée à monter de 0,5 à 1 : test trop lent au pas fin).
+    const start: MutableWorld = cloneWorld(neons(2));
+    const hunger0 = 1 - 90 * hungerPerSecond(NEON);
+    for (const fish of start.entities as MutableFish[]) {
+      fish.hunger = hunger0;
+    }
     const at80 = advance(start, steps(80));
-    expect(at80.entities[0].hunger).toBeGreaterThan(HUNGER_START);
+    expect(at80.entities[0].hunger).toBeGreaterThan(hunger0);
     expect(healths(at80)).toEqual([1, 1]);
     const at150 = advance(at80, steps(70));
     for (const fish of at150.entities) {

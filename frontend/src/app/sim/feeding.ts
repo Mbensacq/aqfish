@@ -1,5 +1,5 @@
 import type { Vec3 } from './flocking';
-import { PELLET_SATIATION } from './feeding-constants';
+import { HUNGER_DAY_SCALE, PELLET_SATIATION } from './feeding-constants';
 import { pelletMass, sinkSpeed, type FoodPellet } from './food';
 import { eatForDeficiencyInPlace } from './food-deficiency';
 import {
@@ -35,7 +35,7 @@ import type { Box3 } from './tank';
 export const HUNGER_START = 0.5;
 /** Seuil au-delà duquel un poisson s'intéresse à la nourriture (et la mange). */
 export const HUNGRY_THRESHOLD = 0.3;
-export { PELLET_SATIATION } from './feeding-constants';
+export { HUNGER_DAY_SCALE, PELLET_SATIATION } from './feeding-constants';
 /**
  * Distance de prise, en mètres : un granulé est mangé quand le centre du poisson est à moins
  * de cette distance du point visé (le granulé ramené dans les bornes de nage).
@@ -72,12 +72,20 @@ export function feedingBand(feeding: FeedingParams, water: Box3): FeedingBand {
 }
 
 /**
- * Faim après `dt` secondes : `hunger + hungerRate · dt`, bornée à [0, 1]. Une valeur non
+ * Montée de la faim de `def`, par seconde simulée : `hungerRate · HUNGER_DAY_SCALE` (faim
+ * recalée sur le jour de jeu, issue #964, ADR 0203).
+ */
+export function hungerPerSecond(def: SpeciesDefinition): number {
+  return def.feeding.hungerRate * HUNGER_DAY_SCALE;
+}
+
+/**
+ * Faim après `dt` secondes : `hunger + hungerPerSecond · dt`, bornée à [0, 1]. Une valeur non
  * finie (état corrompu) repart de 0.
  */
 export function growHunger(hunger: number, def: SpeciesDefinition, dt: number): number {
   const base = Number.isFinite(hunger) ? hunger : 0;
-  return clamp(base + def.feeding.hungerRate * dt, 0, 1);
+  return clamp(base + hungerPerSecond(def) * dt, 0, 1);
 }
 
 /** Faim après un granulé mangé : `hunger − PELLET_SATIATION`, jamais négative. */

@@ -67,8 +67,15 @@ function meanHealth(world: MutableWorld, species: SpeciesId): number {
 }
 
 /** Nourrit `world` de `drops` dépôts de `kind` toutes les `PERIOD` s pendant `minutes`. */
-function feedFor(world: MutableWorld, kind: FoodKind, minutes: number, drops = 1): void {
+function feedFor(
+  world: MutableWorld,
+  kind: FoodKind,
+  minutes: number,
+  drops = 1,
+  beforeMeal?: (world: MutableWorld) => void,
+): void {
   for (let t = 0; t < minutes * 60; t += PERIOD) {
+    beforeMeal?.(world);
     for (let d = 0; d < drops; d++) {
       feedInPlace(world, 0.05 * d, 0, kind);
     }
@@ -76,12 +83,35 @@ function feedFor(world: MutableWorld, kind: FoodKind, minutes: number, drops = 1
   }
 }
 
-/** Bac de nageurs rapides (12 néons) et de quatre corydoras, poissons de fond. */
+/**
+ * Bac de nageurs rapides (12 néons) et de quatre corydoras, poissons de fond, ceux-ci déjà
+ * affamés au maximum : la faim, recalée sur le jour de jeu (#964, ADR 0203), mettrait plus d'un
+ * jour de jeu à y monter, trop long au pas fin.
+ */
+/**
+ * Néons affamés (juste sous le maximum, qui les ferait souffrir) avant chaque dépôt : chaque dépôt figure le repas d'un nouveau jour
+ * de jeu (faim recalée sur le jour de jeu, #964, ADR 0203), où les nageurs rapides arrivent les
+ * premiers.
+ */
+function starveNeons(world: MutableWorld): void {
+  for (const animal of world.entities as { species: string; hunger: number }[]) {
+    if (animal.species === 'neon') {
+      animal.hunger = 0.99;
+    }
+  }
+}
+
 function fastSwimmersAndCorydoras(): MutableWorld {
-  return createWorld(5, [
+  const world = createWorld(5, [
     { species: 'neon', count: 12 },
     { species: 'corydora', count: 4 },
   ]) as MutableWorld;
+  for (const animal of world.entities as { species: string; hunger: number }[]) {
+    if (animal.species === 'corydora') {
+      animal.hunger = 1;
+    }
+  }
+  return world;
 }
 
 describe('catalogue des familles (#943)', () => {
@@ -152,9 +182,9 @@ describe('compétition (#943)', () => {
     'corydoras nourris de flottant parmi des nageurs rapides : affaiblis ; avec des granulés coulants : rétablis',
     () => {
       const flakes = fastSwimmersAndCorydoras();
-      feedFor(flakes, 'paillettes', 6);
+      feedFor(flakes, 'paillettes', 6, 1, starveNeons);
       const floating = fastSwimmersAndCorydoras();
-      feedFor(floating, 'granules-flottants', 6);
+      feedFor(floating, 'granules-flottants', 6, 1, starveNeons);
       // Les néons, rapides, prennent ce qui flotte : rien n'arrive au fond.
       expect(meanHealth(flakes, 'corydora')).toBeLessThan(0.75);
       expect(meanHealth(floating, 'corydora')).toBeLessThan(0.75);
@@ -162,7 +192,7 @@ describe('compétition (#943)', () => {
 
       const weak = meanHealth(floating, 'corydora');
       // Ration double : les néons, affamés à leur tour, en prennent une part au passage.
-      feedFor(floating, 'granules-coulants', 10, 2);
+      feedFor(floating, 'granules-coulants', 10, 2, starveNeons);
       expect(meanHealth(floating, 'corydora')).toBeGreaterThan(weak + 0.2);
       expect(animalsOf(floating, 'corydora').every((c) => c.hunger < 1)).toBe(true);
     },

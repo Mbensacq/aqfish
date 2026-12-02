@@ -1,4 +1,5 @@
 import { SIM_DT } from './constants';
+import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import {
   EAT_DISTANCE,
   eatMassInPlace,
@@ -6,8 +7,10 @@ import {
   foodTarget,
   growHunger,
   hasLineOfSight,
+  HUNGER_DAY_SCALE,
   HUNGER_START,
   HUNGRY_THRESHOLD,
+  hungerPerSecond,
   isHungry,
   nearestPellet,
   PELLET_SATIATION,
@@ -69,11 +72,24 @@ function eatenHeights(world: World, seconds: number): { world: World; heights: n
 
 describe('sim/feeding : faim', () => {
   it('monte à la vitesse de l’espèce, bornée à 1', () => {
-    expect(growHunger(0.5, NEON, 10)).toBeCloseTo(0.5 + 10 * NEON.feeding.hungerRate, 12);
+    expect(growHunger(0.5, NEON, 10)).toBeCloseTo(0.5 + 10 * hungerPerSecond(NEON), 12);
     expect(growHunger(0.5, CORYDORA, 10)).toBeLessThan(growHunger(0.5, NEON, 10));
     expect(growHunger(0.99, NEON, 1e6)).toBe(1);
     expect(growHunger(1, NEON, SIM_DT)).toBe(1);
     expect(growHunger(0, NEON, 0)).toBe(0);
+  });
+
+  it('recalée sur le jour de jeu (#964, ADR 0203) : un repas par jour ne laisse aucune espèce affamée au maximum', () => {
+    expect(HUNGER_DAY_SCALE).toBe(1 / 16);
+    expect(hungerPerSecond(NEON)).toBe(NEON.feeding.hungerRate * HUNGER_DAY_SCALE);
+    for (const def of Object.values(SPECIES)) {
+      // Sortie d'un repas : faim sous le seuil d'intérêt ; un jour de jeu plus tard, pas au maximum.
+      expect(growHunger(HUNGRY_THRESHOLD, def, DEFAULT_DAY_LENGTH_SECONDS)).toBeLessThan(1);
+      // Jamais nourri : faim maximale atteinte au plus tôt après 1,4 jour de jeu, au plus tard 6.
+      const fromMeal = (1 - HUNGRY_THRESHOLD) / hungerPerSecond(def);
+      expect(fromMeal).toBeGreaterThan(1.39 * DEFAULT_DAY_LENGTH_SECONDS);
+      expect(1 / hungerPerSecond(def)).toBeLessThanOrEqual(6 * DEFAULT_DAY_LENGTH_SECONDS);
+    }
   });
 
   it('valeur corrompue ramenée dans [0, 1] (non finie : repart de 0)', () => {
@@ -105,7 +121,7 @@ describe('sim/feeding : faim', () => {
       stepFish(a, SIM_DT, bounds);
       stepFish(b, SIM_DT, bounds);
     }
-    expect(a.hunger).toBeCloseTo(HUNGER_START + 300 * SIM_DT * NEON.feeding.hungerRate, 9);
+    expect(a.hunger).toBeCloseTo(HUNGER_START + 300 * SIM_DT * hungerPerSecond(NEON), 9);
     expect({ ...b, hunger: a.hunger }).toEqual(a);
   });
 
