@@ -12994,10 +12994,10 @@
           "note": "Verdict OK, 0 bug, captures c358 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T11:31:53.325Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T12:48:20.270Z",
+          "note": "PR #985 fusionnée → v1.40.1 (release CI OK) ; CI main rouge (délai 5 s, test caméra auto, hors PR) → #988 fusionnée, main verte ; dette #986 ; branches non supprimées (refusé) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
