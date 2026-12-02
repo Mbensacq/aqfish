@@ -87,7 +87,10 @@ describe('brouteurs d’algues (#833)', () => {
     const snail = animal('neritine', 0.001);
     grazeAlgaeInPlace(hungry, [snail], 1000);
     expect(snail.hunger).toBe(0);
-    expect(algaeCoverage(hungry.algae)).toBeCloseTo((6 - 0.001) / 8, 12);
+    expect(algaeCoverage(hungry.algae)).toBeCloseTo(
+      (6 - 0.001 / GRAZE_SATIATION_PER_COVER) / 8,
+      12,
+    );
 
     const scarce: { algae?: readonly number[] } = { algae: [0.001, 0, 0, 0, 0, 0, 0, 0] };
     const starving = animal('ancistrus', 1);

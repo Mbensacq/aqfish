@@ -1,7 +1,7 @@
 import { SIM_DT } from './constants';
 import { DEFAULT_DECOR } from './decor';
 import { environmentWater } from './environment';
-import { eatMassInPlace, type MutableFeeder } from './feeding';
+import { eatMassInPlace, HUNGER_DAY_SCALE, type MutableFeeder } from './feeding';
 import { FOOD_GROUND_SECONDS, MAX_FOOD, pelletMass, type FoodPellet } from './food';
 import {
   addDecayedFoodInPlace,
@@ -58,8 +58,8 @@ describe('ammoniaque de la nourriture mangée (#798)', () => {
 
   it('constantes dérivées des parts : mêmes valeurs au bit près que les littéraux (#803)', () => {
     expect(DECAYED_FOOD_AMMONIA_SHARE).toBe(2 * EATEN_FOOD_AMMONIA_SHARE);
-    expect(EATEN_FOOD_AMMONIA).toBe(1.25 * NITROGEN_DAY_SCALE);
-    expect(FOOD_DECAY_AMMONIA).toBe(2.5 * NITROGEN_DAY_SCALE);
+    expect(EATEN_FOOD_AMMONIA).toBe((1.25 * NITROGEN_DAY_SCALE) / HUNGER_DAY_SCALE);
+    expect(FOOD_DECAY_AMMONIA).toBe((2.5 * NITROGEN_DAY_SCALE) / HUNGER_DAY_SCALE);
   });
 
   it('doubler la nourriture mangée double l’ammoniaque (tolérance relative 1e-12)', () => {

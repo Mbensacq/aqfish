@@ -1,4 +1,5 @@
 import {
+  NEST_ABANDON_HUNGER,
   NEST_DISSOLVE_SECONDS,
   NEST_MAX_BUILD_SECONDS,
   NEST_MIN_BUILD_SECONDS,
@@ -6,10 +7,12 @@ import {
   type BubbleNest,
   type BubbleNestState,
 } from './bubble-nest';
+import { hungerPerSecond } from './feeding';
 import { journalText, observeJournal, watchJournal } from './journal';
 import { parseWorld, serializeWorld } from './save';
+import { SPECIES } from './species';
 import { applySpeciesCountsInPlace } from './species-counts';
-import { advance, createDefaultWorld, setWorldCurrentInPlace } from './world';
+import { advance, cloneWorld, createDefaultWorld, setWorldCurrentInPlace } from './world';
 import {
   NEST_GUARD_RADIUS,
   NEST_GUARD_TURN_RATE,
@@ -59,7 +62,14 @@ describe('nid de bulles dans le bac', () => {
   it(
     'eau chaude, gourami rassasié : construction, achèvement en 1 à 3 min, abandon à la faim, puis absent',
     () => {
-      const { states } = timeline(gouramiWorld(), 300);
+      const built = timeline(gouramiWorld(), NEST_MAX_BUILD_SECONDS + 10);
+      // La faim, recalée sur le jour de jeu (#964, ADR 0203), mettrait une vingtaine de minutes
+      // simulées à atteindre le seuil d'abandon : on la pose juste en dessous, nid achevé.
+      const hungry = cloneWorld(built.world);
+      for (const fish of gouramis(hungry) as Mutable<Entity>[]) {
+        fish.hunger = NEST_ABANDON_HUNGER - 5 * hungerPerSecond(SPECIES.gourami);
+      }
+      const states = [...built.states, ...timeline(hungry, 120).states];
       expect(states[0]).toBe('construction');
       const done = states.indexOf('acheve');
       expect(done + 1).toBeGreaterThanOrEqual(NEST_MIN_BUILD_SECONDS);

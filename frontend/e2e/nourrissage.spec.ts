@@ -170,12 +170,13 @@ test.describe('Nourrissage (#67)', () => {
     // nourriture.
     expect(await countColors(page, FOOD_TONE_COLORS)).toBe(0);
 
-    await openScene(page, `${query}&nourrir=10,25`);
+    await openScene(page, `${query}&nourrir=10,28`);
     // Les poissons mangent (#68) : le compte attendu est celui de la simulation pure, avec les
-    // mêmes dépôts (5 : le dépôt de 10 s est mangé, celui de 25 s coule encore).
+    // mêmes dépôts (5 : le dépôt de 10 s est mangé, celui de 28 s coule encore ; 25 s avant la
+    // faim recalée sur le jour de jeu, #964, qui laisse le temps aux poissons encore affamés).
     const expected = advanceToWithFeedings(createDefaultWorld(42), 30, [
       { time: 10, x: 0, z: 0 },
-      { time: 25, x: 0, z: 0 },
+      { time: 28, x: 0, z: 0 },
     ]).food.length;
     expect(expected).toBeGreaterThanOrEqual(FOOD_PER_DROP);
     await expect(host(page)).toHaveAttribute('data-aqfish-food', String(expected));
@@ -184,7 +185,7 @@ test.describe('Nourrissage (#67)', () => {
     // (3 pixels CSS par pixel de scène).
     expect(await countColors(page, FOOD_TONE_COLORS)).toBeGreaterThanOrEqual(3 * 9);
 
-    await openScene(page, `${query}&nourrir=10,25`);
+    await openScene(page, `${query}&nourrir=10,28`);
     expect((await page.screenshot({ animations: 'disabled' })).equals(first)).toBe(true);
   });
 
@@ -192,7 +193,7 @@ test.describe('Nourrissage (#67)', () => {
     const query = '?capture=1&seed=42&camera=three-quarter&time=30&granules=points';
     await openScene(page, query);
     const outlineWithout = await countColor(page, FOOD_OUTLINE_COLOR);
-    await openScene(page, `${query}&nourrir=10,25`);
+    await openScene(page, `${query}&nourrir=10,28`);
     // Au moins quelques granulés de 2 × 2 pixels de scène dans les tons de la nourriture.
     expect(await countColors(page, FOOD_TONE_COLORS)).toBeGreaterThanOrEqual(4 * 9);
     // Chaque granulé est cerné d'un liseré sombre d'un pixel de scène (#83).

@@ -346,7 +346,9 @@ describe('scénarios de référence de l’écosystème (#799, #805, #807, #821,
       const bare = neriteTank(undefined);
       const grazed = neriteTank(sampleAlgae(0.6));
 
-      const starving = runScenario({ world: bare, care: {}, days: 1 });
+      // Faim recalée sur le jour de jeu (#964, ADR 0203) : de 0,5 à 1 en 2,7 jours de jeu, puis la
+      // santé tombe au plancher en 8 minutes simulées.
+      const starving = runScenario({ world: bare, care: {}, days: 4 });
       // Deux néritines mangent environ 6 plaques par jour de jeu : une demi-journée laisse des algues.
       const fed = runScenario({ world: grazed, care: {}, days: 0.5 });
 

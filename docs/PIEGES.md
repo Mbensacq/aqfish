@@ -1446,9 +1446,9 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   du pas, puis ajoute la production. À pas long, l'ammoniaque de fin de pas est donc trop haute
   d'environ `pas × AMMONIA_CONVERSION` (27 % à 60 s, 2 % à 5 s). Garder
   `ECOSYSTEM_STEP_SECONDS` petit devant 120 s, ou intégrer exactement (ce qui change le pas fin
-  et toutes les empreintes). Les repas du harnais doivent aussi tomber assez souvent : la faim
-  d'un guppy est pleine en 150 s, et une faim pleine fait chuter la santé (un repas toutes les
-  2 minutes laisse les guppys affamés).
+  et toutes les empreintes). Les repas du harnais devaient aussi tomber assez souvent (faim d'un
+  guppy pleine en 150 s) : depuis #964 (ADR 0203), la faim est recalée sur le jour de jeu et un
+  repas par jour de jeu suffit.
   Comparer au pas fin coûte cher : 72 000 pas pour un jour de jeu, et la CI (couverture v8)
   est environ 18 fois plus lente qu'en local ; au premier essai, deux tests ont dépassé les 5 s
   par défaut de Vitest. Comparer sur un jour au plus, et donner un délai explicite.
@@ -2321,3 +2321,15 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   corydoras affamé jusqu'au plancher de santé tombe malade et ne se rétablit plus en dix
   minutes même nourri ; un test de rétablissement affaiblit sans aller au plancher (6 min de
   jeûne, santé ~0,6). (2026-11-30)
+- **Recaler la faim sur le jour de jeu : les tests au pas fin qui attendaient la faim** (cycle 354,
+  #964, ADR 0203) : `HUNGER_DAY_SCALE` (1/16) fait monter la faim en jours de jeu ; les tests qui
+  avançaient le monde quelques minutes pour voir un animal affamé (santé, champignons, nid de
+  bulles, compétition des corydoras, invertébrés) **posent la faim** de départ (1, ou juste sous un
+  seuil) plutôt que de simuler une heure au pas fin. Une vitesse de faim attendue s'écrit
+  `hungerPerSecond(def)`, jamais `def.feeding.hungerRate` (valeur d'origine, avant le facteur).
+  L'empreinte dorée de `room-state.spec.ts` se garde en recalculant la faim d'avant pas à pas avec
+  l'ancienne vitesse (aucune nourriture dans ce bac) : rien d'autre n'a bougé. Le granulé pèse
+  seize fois plus (même ration d'azote par jour) : une surcharge pleine laissée à pourrir donne
+  environ 1 mg/L d'ammoniaque totale dans le bac tropical (part toxique loin du seuil). Les
+  brouteurs gardent les mêmes algues mangées par jour (`GRAZE_SATIATION_PER_COVER` × le facteur).
+  (2026-12-02)

@@ -1,3 +1,4 @@
+import { HUNGER_DAY_SCALE } from './feeding-constants';
 import { SIM_DT } from './constants';
 import { environmentWater } from './environment';
 import { addDecayedFoodInPlace, FOOD_DECAY_AMMONIA } from './food-decay';
@@ -93,7 +94,8 @@ describe('unités des composés azotés (mg/L, #793)', () => {
     const day = NITROGEN_DAY_SCALE;
     expect(AMMONIA_PER_LOAD_LITER).toBe(LEGACY.ammoniaPerLoadLiter * k * day);
     expect(RESTING_AMMONIA_PER_LOAD_LITER).toBe(LEGACY.restingAmmoniaPerLoadLiter * k * day);
-    expect(FOOD_DECAY_AMMONIA).toBe(LEGACY.foodDecayAmmonia * k * day);
+    // Granulé seize fois plus lourd depuis la faim recalée sur le jour de jeu (#964, ADR 0203).
+    expect(FOOD_DECAY_AMMONIA).toBe((LEGACY.foodDecayAmmonia * k * day) / HUNGER_DAY_SCALE);
     expect(PLANT_CUT_AMMONIA).toBe(LEGACY.plantCutAmmonia * k);
     expect(AMMONIA_BINDER_CAPACITY).toBe(LEGACY.binderCapacity * k);
   });

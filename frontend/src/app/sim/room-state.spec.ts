@@ -1,7 +1,9 @@
 import { deriveSeed } from '../core/random/prng';
+import { SIM_DT } from './constants';
 import { createDayClock } from './daylight';
 import { DEFAULT_DECOR } from './decor';
 import { environmentById } from './environment';
+import { hungerPerSecond } from './feeding';
 import { setPopulation } from './population';
 import {
   createRoom,
@@ -21,6 +23,7 @@ import {
   type RoomState,
 } from './room-state';
 import { serializeWorld } from './save';
+import { SPECIES } from './species';
 import { advance, changeWorldWater, createDefaultWorld, createWorld, feed } from './world';
 import type { World } from './world-types';
 import { FRESH_PH } from './water-ph';
@@ -235,9 +238,30 @@ describe('stepRoom sauf le bac affiché (#316, lot 3b)', () => {
     expect(FRESH_PH.tropical - water.ph).toBeLessThan(
       (FRESH_PH.tropical - BEFORE_805_PH) * NITROGEN_DAY_SCALE,
     );
-    expect(hashWorld({ ...alone, water: { ...water, ...BEFORE_798, ph: BEFORE_805_PH } })).toBe(
-      GOLDEN_HASH,
-    );
+    // Depuis #964 (ADR 0203), la faim monte seize fois moins vite : la faim d'avant est
+    // recalculée pas à pas avec l'ancienne vitesse (aucune nourriture dans ce bac), et la
+    // nouvelle vérifiée à part.
+    const startWorld = room.tanks[0]!.world;
+    const ticks = alone.tick - startWorld.tick;
+    const entities = alone.entities.map((fish, i) => {
+      const def = SPECIES[fish.species];
+      expect(fish.hunger).toBeCloseTo(
+        startWorld.entities[i]!.hunger + ticks * SIM_DT * hungerPerSecond(def),
+        9,
+      );
+      let hunger = startWorld.entities[i]!.hunger;
+      for (let t = 0; t < ticks; t++) {
+        hunger = Math.min(1, hunger + def.feeding.hungerRate * SIM_DT);
+      }
+      return { ...fish, hunger };
+    });
+    expect(
+      hashWorld({
+        ...alone,
+        entities,
+        water: { ...water, ...BEFORE_798, ph: BEFORE_805_PH },
+      }),
+    ).toBe(GOLDEN_HASH);
   });
 
   it('un identifiant inconnu avance tous les bacs', () => {

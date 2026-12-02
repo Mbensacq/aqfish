@@ -157,7 +157,11 @@ export interface DepthPreference {
  * perception des granulés et tranche d'eau où l'espèce mange.
  */
 export interface FeedingParams {
-  /** Montée de la faim, par seconde : de 0 à 1 en `1 / hungerRate` secondes. */
+  /**
+   * Montée de la faim d'origine, par seconde : de 0 à 1 en `1 / hungerRate` secondes avant le
+   * recalage sur le jour de jeu (`HUNGER_DAY_SCALE`, issue #964), soit `1 / (hungerRate ·
+   * HUNGER_DAY_SCALE)` secondes simulées (`hungerPerSecond`, `sim/feeding.ts`).
+   */
   readonly hungerRate: number;
   /** Distance maximale à laquelle un poisson affamé remarque un granulé, en mètres. */
   readonly perceptionRadius: number;

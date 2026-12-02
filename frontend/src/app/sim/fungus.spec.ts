@@ -43,7 +43,7 @@ import {
   fungusWorldInPlace,
   treatWorldInPlace,
 } from './world';
-import type { MutableWorld, World } from './world-types';
+import type { Entity, Mutable, MutableWorld, World } from './world-types';
 
 type Subject = FungusSubject & {
   health: number;
@@ -315,6 +315,11 @@ describe('monde : champignons dans la boucle à pas fixe', () => {
 
   it('bac par défaut jamais nourri : les animaux affaiblis par la faim finissent atteints', () => {
     const world = cloneWorld(createDefaultWorld(42));
+    // Jeûne de plusieurs jours de jeu déjà passé (faim recalée sur le jour de jeu, #964) :
+    // faim maximale dès le départ, comme le faisait la montée en secondes d'avant.
+    for (const animal of world.entities as Mutable<Entity>[]) {
+      animal.hunger = 1;
+    }
     advanceInPlace(world, 36_000);
     const sick = world.entities.filter((f) => f.fungus !== undefined);
     expect(sick.length).toBeGreaterThan(0);

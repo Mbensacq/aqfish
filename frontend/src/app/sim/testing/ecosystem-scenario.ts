@@ -41,12 +41,13 @@ export interface ScenarioCare {
 }
 
 /**
- * Entretien normal : un repas par minute simulée (la faim d'un guppy, pleine en 150 s, ne
- * doit jamais atteindre son maximum) et changement d'eau à la période du calendrier d'entretien
- * (`MAINTENANCE_PERIOD_DAYS.waterChange`), de la part par défaut.
+ * Entretien normal (`docs/EDITION-GRAND-PUBLIC.md` § 8) : un repas par jour de jeu (faim recalée
+ * sur le jour de jeu, issue #964, ADR 0203 ; un repas par minute simulée avant) et changement
+ * d'eau à la période du calendrier d'entretien (`MAINTENANCE_PERIOD_DAYS.waterChange`), de la
+ * part par défaut.
  */
 export const NORMAL_CARE: ScenarioCare = {
-  feedEverySeconds: 60,
+  feedEverySeconds: SCENARIO_DAY_SECONDS,
   waterChangeEveryDays: MAINTENANCE_PERIOD_DAYS.waterChange,
   waterChangeShare: WATER_CHANGE_SHARE,
 };
