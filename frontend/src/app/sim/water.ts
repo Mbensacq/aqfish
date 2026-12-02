@@ -336,10 +336,17 @@ export function freshWater(environment: EnvironmentId): WaterState {
  * de 60,2 : son besoin de capacité (240 L) au taux du bac tropical de départ (0,251 de charge par
  * litre demandé). Une koï mange 1 à 4 % de son poids par jour (Pond Informer) et en rejette
  * 3 à 5 % en ammoniaque (Global Seafood Alliance) : le cube de son modèle la sous-estimait.
+ *
+ * Axolotl et sonneur oriental (#972, ADR 0202) : même règle. Axolotl, 13,3 cm pour un modèle de
+ * 9 cm (charge 18,8 : 75 L demandés × 0,251) ; un adulte de 23 à 25 cm pèse 130 à 180 g
+ * (Lafeber Vet, « Basic Information Sheet: Axolotl »). Sonneur, 8,4 cm pour un modèle de 6 cm
+ * (charge 4,74 : 18,9 L demandés × 0,251).
  */
 const LOAD_BODY_LENGTHS: Readonly<Partial<Record<SpeciesId, number>>> = Object.freeze({
   cerise: 0.03,
   koi: 0.196,
+  axolotl: 0.133,
+  grenouille: 0.084,
 });
 
 /**

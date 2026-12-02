@@ -152,6 +152,37 @@ describe('waterLoad et waterLiters', () => {
     expect(koiRate / tropicalRate).toBeLessThan(1.01);
   });
 
+  it.each([
+    ['axolotl', 0.133],
+    ['grenouille', 0.084],
+  ] as const)(
+    '%s : longueur de charge de %s m, au-delà de son modèle (#972, ADR 0202)',
+    (species, length) => {
+      const load = waterLoad([{ species }]);
+      expect(load).toBeCloseTo((length / REFERENCE_BODY_LENGTH) ** 3, 12);
+      expect(load).toBeGreaterThan((SPECIES[species].bodyLength / REFERENCE_BODY_LENGTH) ** 3);
+    },
+  );
+
+  it.each(['axolotl', 'grenouille'] as const)(
+    '%s : charge par litre demandé égale à celle du bac tropical de départ, à 1 % près (#972)',
+    (species) => {
+      const tropical = createDefaultWorld(1, 'tropical');
+      const tropicalRate =
+        waterLoad(tropical.entities) / populationNeedLiters(populationOf(tropical));
+      const rate = waterLoad([{ species }]) / populationNeedLiters([{ species, count: 1 }]);
+      expect(rate / tropicalRate).toBeGreaterThan(0.99);
+      expect(rate / tropicalRate).toBeLessThan(1.01);
+    },
+  );
+
+  it('le triton garde la charge de son modèle (hors de #972)', () => {
+    expect(waterLoad([{ species: 'triton' }])).toBeCloseTo(
+      (SPECIES.triton.bodyLength / REFERENCE_BODY_LENGTH) ** 3,
+      12,
+    );
+  });
+
   it('litres d’une boîte d’eau', () => {
     const box = { minX: -0.5, maxX: 0.5, minY: 0, maxY: 0.2, minZ: -0.1, maxZ: 0.1 };
     expect(waterLiters(box)).toBeCloseTo(40, 9);

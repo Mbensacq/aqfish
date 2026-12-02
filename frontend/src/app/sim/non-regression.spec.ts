@@ -43,12 +43,14 @@ const EXPECTED: Record<string, readonly string[]> = {
   // recalée sur leur besoin de capacité (#974, ADR 0201).
   bassin: ['035158887e1e41', '0ef07632c3abe1', '17f71b6cbcb61b'],
   'bassin+nourri': ['1cdab2dd913291', '1db4b18bc01866', '16e9f298990c0d'],
-  paludarium: ['01d1aa2f8ca936', '05a20e33a26f3e', '0695e31a4be244'],
-  'paludarium+nourri': ['136b46892345a9', '0359b17f92e775', '07e92d66e258d1'],
+  // Paludarium et eau froide : charge des sonneurs et des axolotls recalée sur leur besoin de
+  // capacité (#972, ADR 0202).
+  paludarium: ['1bbadf71ad2301', '1cb8abc5cfc50b', '136cfa710d1087'],
+  'paludarium+nourri': ['02fa7199f38431', '1e2da1f921cec9', '1c9e348dfb486f'],
   recif: ['1604a58713acdb', '12292b8d19f16e', '0cd70b9bae44de'],
   'recif+nourri': ['1aec7289e9c32b', '07a7cce18f1c5c', '1aeb81e9b815dc'],
-  eaufroide: ['04083cbf1ad936', '1f62b259f4e178', '13c4bd69f61a9b'],
-  'eaufroide+nourri': ['0898d101f95a26', '11aecc027d48c3', '19a306c5645a31'],
+  eaufroide: ['0d2053c65f6b31', '1e4a9f6e207ea2', '0e2acaa7d78f5b'],
+  'eaufroide+nourri': ['00863bd102f210', '0bdbb960eec42b', '1938bfdf95a8ad'],
 };
 
 /**
