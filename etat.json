@@ -12814,10 +12814,10 @@
           "note": "Verdict RÉSERVES (paludarium : eau reste « bonne », limite documentée ADR 0202), 0 bug, verify vert (600 e2e), captures c353 publiées (identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T02:21:49.964Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T02:52:12.453Z",
+          "note": "PR #976 fusionnée → v1.39.3 (release CI OK, CI main verte) ; #972 fermée ; suite paludarium #977 (dette) ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
