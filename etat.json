@@ -12848,6 +12848,12 @@
           "debut": "2026-12-02T04:05:10.187Z",
           "fin": "2026-12-02T05:03:12.234Z",
           "note": "Verdict OK, 0 bug, unitaires 7155 verts + CI verte (e2e local 483/600 avant délai), captures c354 publiées (190/202 identiques, écarts = nourrissage ADR 0203)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T05:03:53.057Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
