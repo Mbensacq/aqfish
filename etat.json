@@ -12986,6 +12986,12 @@
           "debut": "2026-12-02T10:11:46.155Z",
           "fin": "2026-12-02T10:54:40.823Z",
           "note": "PR #985 : verdict « avant d'acheter » (sim/purchase-verdict + panneau depuis le parcours, ADR 0206), CI verte ; empreintes inchangées ; ~690 lignes hors tests"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T10:55:24.844Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
