@@ -23,9 +23,6 @@
   "render/rain-layer.ts": {
     "max-params": 6
   },
-  "render/room-layer.ts": {
-    "complexity": 19
-  },
   "render/terrain-mesh.ts": {
     "max-lines-per-function": 88,
     "max-depth": 5,
