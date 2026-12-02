@@ -13066,10 +13066,10 @@
           "note": "Verdict OK, 0 bug bloquant (2 nits), captures publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T16:06:42.196Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T16:40:50.107Z",
+          "note": "PR #990 fusionnée → v1.40.3 (release CI OK, main verte) ; dette #991 (légende/barre d'état, aide-mémoire, contour) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
