@@ -12982,10 +12982,10 @@
           "note": "Issue #981 : verdict « avant d'acheter », partie A de #916 (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T10:11:46.155Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T10:54:40.823Z",
+          "note": "PR #985 : verdict « avant d'acheter » (sim/purchase-verdict + panneau depuis le parcours, ADR 0206), CI verte ; empreintes inchangées ; ~690 lignes hors tests"
         }
       },
       "metriques": {}
