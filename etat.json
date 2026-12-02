@@ -12958,10 +12958,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c357 publiées (146/207 différentes, attendu : touffes)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T09:39:57.038Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T10:09:57.151Z",
+          "note": "PR #984 fusionnée → v1.40.0 (release CI OK, CI main verte) ; #968 fermée ; branche non supprimée (refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
