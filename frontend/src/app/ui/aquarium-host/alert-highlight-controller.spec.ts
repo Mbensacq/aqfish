@@ -99,4 +99,37 @@ describe('AlertHighlightController (#696)', () => {
     alerts.refresh(shown, populationCounts(shown));
     expect(alerts.alertAnimals()).not.toEqual(calm);
   });
+
+  it('légende (#919) : met en évidence tous les individus de l’espèce, puis s’efface', () => {
+    world = createWorld(
+      5,
+      [
+        { species: 'neon', count: 3 },
+        { species: 'guppy', count: 2 },
+      ],
+      [],
+      [],
+      'tropical',
+    ) as MutableWorld;
+    const neons = world.entities.filter((fish) => fish.species === 'neon').map((fish) => fish.id);
+    alerts.highlightSpecies('neon');
+    expect(view.highlighted).toEqual(neons);
+    expect(alerts.highlightedAnimals()).toBe(3);
+    vi.advanceTimersByTime(ALERT_HIGHLIGHT_MS);
+    expect(view.highlighted).toEqual([]);
+    expect(alerts.highlightedAnimals()).toBe(0);
+  });
+
+  it('légende (#919) : suit les ajouts et retraits ; espèce absente ou bac absent, rien', () => {
+    const shown = world as MutableWorld;
+    shown.entities = shown.entities.slice(1);
+    alerts.highlightSpecies('neon');
+    expect(alerts.highlightedAnimals()).toBe(2);
+    alerts.clear();
+    alerts.highlightSpecies('koi');
+    expect(alerts.highlightedAnimals()).toBe(0);
+    world = null;
+    alerts.highlightSpecies('neon');
+    expect(alerts.highlightedAnimals()).toBe(0);
+  });
 });

@@ -40,6 +40,7 @@ import {
   modelBodyLength,
 } from './fish-model';
 import { createFishGeometry } from './fish-geometry';
+import { FishOutline } from './fish-outline';
 
 /** Nombre maximal de poissons d'une espèce affichés (capacité des `InstancedMesh`). */
 export const MAX_FISH_PER_SPECIES = 256;
@@ -589,6 +590,10 @@ export class FishLayer {
   private readonly euler = new Euler(0, 0, 0, 'YZX');
   /** Échelle de l'instance : `bodyScale`, alevin (#459) ou jeune selon son âge (#876). */
   private readonly scale = new Vector3(1, 1, 1);
+  /** Contour de l'animal suivi par la caméra (#919), masqué sans lui. */
+  private readonly outline: FishOutline;
+  /** Identifiant de l'animal à contourner, `null` : aucun. */
+  private outlinedId: number | null = null;
 
   /** Apparence affichée par cette couche. */
   readonly variant: SpeciesVariant;
@@ -659,6 +664,9 @@ export class FishLayer {
       mesh.renderOrder = FISH_RENDER_ORDER;
       this.object.add(mesh);
     }
+    // Sous le corps (matrice propre identité) : les enfants de `object` restent corps et queue.
+    this.outline = new FishOutline(bodyGeometry, tailGeometry, FISH_RENDER_ORDER);
+    this.body.add(this.outline.object);
     this.halfLength = modelBodyLength(species, SILHOUETTES[variant.silhouette], variant.scale) / 2;
     this.hinge.makeTranslation(-this.halfLength, 0, 0);
   }
@@ -682,6 +690,7 @@ export class FishLayer {
     dead: readonly Fish[] = NO_DEAD,
   ): void {
     let n = 0;
+    this.outline.hide();
     for (let i = 0; i < entities.length && n < this.capacity; i++) {
       const fish = entities[i];
       if (
@@ -717,6 +726,9 @@ export class FishLayer {
       this.swing.makeRotationY(swing);
       this.tailMatrix.multiplyMatrices(this.bodyMatrix, this.hinge).multiply(this.swing);
       this.tail.setMatrixAt(n, this.tailMatrix);
+      if (fish.id === this.outlinedId) {
+        this.outline.place(this.bodyMatrix, this.tailMatrix);
+      }
       this.signsA.setXYZW(
         n,
         dullness(fish.health),
@@ -797,6 +809,19 @@ export class FishLayer {
     }
   }
 
+  /**
+   * Contourne l'animal vivant `id` s'il est de l'espèce et de l'apparence de la couche (#919,
+   * animal suivi par la caméra), à partir du prochain `update` ; `null` : aucun contour.
+   */
+  setOutline(id: number | null): void {
+    this.outlinedId = id;
+  }
+
+  /** Vrai si le dernier `update` a posé un contour (tests). */
+  get outlined(): boolean {
+    return this.outline.shown;
+  }
+
   /** Luminosité appliquée (tests). */
   get brightness(): number {
     return this.material.color.r;
@@ -853,6 +878,7 @@ export class FishLayer {
     this.object.removeFromParent();
     this.body.dispose();
     this.tail.dispose();
+    this.outline.dispose();
     this.geometries.forEach((g) => g.dispose());
     this.material.dispose();
   }

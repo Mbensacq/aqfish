@@ -6,7 +6,7 @@
     "max-params": 6
   },
   "render/aquarium-view.ts": {
-    "max-lines": 632
+    "max-lines": 631
   },
   "render/coral-model.ts": {
     "max-params": 6
@@ -156,7 +156,7 @@
     "max-params": 6
   },
   "ui/aquarium-host/aquarium-host.ts": {
-    "max-lines": 953
+    "max-lines": 952
   },
   "ui/decor-editor/decor-editor.ts": {
     "complexity": 17,

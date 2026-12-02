@@ -7,9 +7,11 @@ import {
   sameAlertTargets,
   type AlertTargets,
 } from '../../sim/alert-animals';
+import { animalsOfSpecies } from '../../sim/animal-spot';
 import { mixWarnings } from '../../sim/compatibility';
 import { environmentById } from '../../sim/environment';
 import type { PopulationCounts } from '../../sim/population';
+import type { SpeciesId } from '../../sim/species';
 import type { World } from '../../sim/world-types';
 import type { AquariumProbe } from './aquarium-probe';
 
@@ -76,6 +78,17 @@ export class AlertHighlightController {
     this.highlightedAnimals.set(ids.length);
     this.ports.probe.publishAlertHighlight(ids.length);
     this.highlightTimer = setTimeout(() => this.clear(), ALERT_HIGHLIGHT_MS);
+  }
+
+  /**
+   * Met en évidence les individus de `species` du bac affiché (légende, #919), comme une
+   * alerte : même repère, même durée ; sans effet si l'espèce n'y a aucun animal.
+   */
+  highlightSpecies(species: SpeciesId): void {
+    const world = this.ports.world();
+    if (world !== null) {
+      this.highlight(animalsOfSpecies(world.entities, species));
+    }
   }
 
   /** Fin de la mise en évidence (minuterie annulée). */

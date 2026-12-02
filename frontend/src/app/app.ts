@@ -32,6 +32,8 @@ import { SpeciesWiki } from './ui/species-wiki/species-wiki';
 import { ViewPresetsBar } from './ui/view-presets-bar/view-presets-bar';
 import { FreeCameraPad } from './ui/free-camera-pad/free-camera-pad';
 import { FollowBadge } from './ui/follow/follow-badge';
+import { AnimalCartel } from './ui/animal-spot/animal-cartel';
+import { SpeciesLegend } from './ui/animal-spot/species-legend';
 import { HiddenInterfaceHint } from './ui/hidden-interface/hidden-interface-hint';
 import { LowCapacitySuggestion } from './ui/render-quality/low-capacity-suggestion';
 import { RenderQualityState } from './ui/render-quality/render-quality-state';
@@ -40,6 +42,7 @@ import {
   listenToHiddenInterface,
 } from './ui/hidden-interface/hidden-interface-state';
 import type { GuidePage } from './sim/care-guide';
+import type { SpeciesId } from './sim/species';
 
 /**
  * Racine de l'application : le bac en 3D plein écran et, hors mode capture, l'interface
@@ -79,6 +82,8 @@ import type { GuidePage } from './sim/care-guide';
     ViewPresetsBar,
     FreeCameraPad,
     FollowBadge,
+    AnimalCartel,
+    SpeciesLegend,
     HiddenInterfaceHint,
     LowCapacitySuggestion,
   ],
@@ -241,6 +246,11 @@ export class App {
    */
   protected onWikiPageRequested(page: GuidePage): void {
     this.wiki()?.showPage(page);
+  }
+
+  /** « Fiche » du cartel d'un animal (#919) : le wiki s'ouvre sur la fiche de son espèce. */
+  protected onWikiSpeciesRequested(species: SpeciesId): void {
+    this.wiki()?.showSpecies(species);
   }
 
   /**

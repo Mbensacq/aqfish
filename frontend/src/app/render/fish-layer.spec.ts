@@ -18,6 +18,7 @@ import { TAIL_LAG } from '../sim/undulation';
 import { HEALTH_FLOOR } from '../sim/health-scale';
 import { createDefaultWorld } from '../sim/world';
 import { CAMERA_FOV_DEG, framingDistance } from './camera-presets';
+import { FOLLOW_OUTLINE_SCALE } from './fish-outline';
 import {
   attributeSlots,
   DULL_SIGN,
@@ -227,6 +228,39 @@ describe('FishLayer', () => {
     expect(layer.count).toBe(0);
     layer.update([], 0);
     expect(layer.count).toBe(0);
+  });
+
+  it('contour (#919) : posé sur le seul animal désigné, agrandi autour de lui', () => {
+    const entities = [fishAfterSteps(0, 10), fishAfterSteps(1, 10)];
+    layer.update(entities, 1);
+    expect(layer.outlined).toBe(false);
+    layer.setOutline(entities[1].id);
+    layer.update(entities, 1);
+    expect(layer.outlined).toBe(true);
+    const outline = layer.object.getObjectByName('contour-suivi')!;
+    const hull = outline.children[0] as unknown as { getMatrixAt(i: number, out: Matrix4): void };
+    const body = layer.bodyMatrixAt(1, new Matrix4());
+    hull.getMatrixAt(0, m);
+    p.setFromMatrixPosition(m);
+    expect(p.distanceTo(new Vector3().setFromMatrixPosition(body))).toBeCloseTo(0, 6);
+    const grown = new Vector3().setFromMatrixScale(m).x;
+    const own = new Vector3().setFromMatrixScale(body).x;
+    expect(grown / own).toBeCloseTo(FOLLOW_OUTLINE_SCALE, 6);
+  });
+
+  it('contour (#919) : rien pour un animal absent, d’une autre espèce, ou après « aucun »', () => {
+    const entities = [fishAfterSteps(0, 10)];
+    layer.setOutline(999);
+    layer.update(entities, 1);
+    expect(layer.outlined).toBe(false);
+    layer.setOutline(entities[0].id);
+    layer.update([{ ...entities[0], species: 'guppy' }], 1);
+    expect(layer.outlined).toBe(false);
+    layer.update(entities, 1);
+    expect(layer.outlined).toBe(true);
+    layer.setOutline(null);
+    layer.update(entities, 1);
+    expect(layer.outlined).toBe(false);
   });
 
   it('dispose retire la couche de la scène', () => {

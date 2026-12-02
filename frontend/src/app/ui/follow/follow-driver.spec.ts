@@ -33,12 +33,18 @@ describe('FollowDriver : suivi d’un animal à chaque image (#893)', () => {
   let cameras: FakeCameras;
   let view: AquariumView;
   let world: World;
+  /** Contours demandés à la vue (#919), dans l'ordre. */
+  let outlines: (number | null)[];
 
   beforeEach(() => {
     store = new FollowStore();
     driver = new FollowDriver(store);
     cameras = new FakeCameras();
-    view = { cameras } as unknown as AquariumView;
+    outlines = [];
+    view = {
+      cameras,
+      setFollowOutline: (id: number | null) => outlines.push(id),
+    } as unknown as AquariumView;
     world = createWorld(3, [
       { species: 'neon', count: 2 },
       { species: 'guppy', count: 2 },
@@ -131,6 +137,34 @@ describe('FollowDriver : suivi d’un animal à chaque image (#893)', () => {
     store.follow('guppy');
     expect(driver.step(view, null, 1, 1 / 60, true)).toBe(false);
     expect(store.request()).toEqual({ species: 'guppy', id: null });
+  });
+
+  it('contour (#919) : posé sur l’animal suivi à chaque image, retiré à l’arrêt', () => {
+    store.follow('guppy');
+    driver.step(view, world, 1, 1 / 60, true);
+    driver.step(view, world, 1, 1 / 60, true);
+    const id = guppies()[0].id;
+    expect(outlines).toEqual([id, id]);
+    store.stop();
+    driver.step(view, world, 1, 1 / 60, true);
+    expect(outlines).toEqual([id, id, null]);
+  });
+
+  it('contour (#919) : retiré quand l’animal disparaît du bac', () => {
+    store.follow('guppy');
+    driver.step(view, world, 1, 1 / 60, true);
+    const id = guppies()[0].id;
+    (world as MutableWorld).entities = world.entities.filter((f) => f.id !== id);
+    expect(driver.step(view, world, 1, 1 / 60, true)).toBe(false);
+    expect(outlines).toEqual([id, null]);
+    expect(store.request()).toBeNull();
+  });
+
+  it('aucun contour sans demande ni avant le choix de l’animal', () => {
+    driver.step(view, world, 1, 1 / 60, true);
+    store.follow('koi');
+    driver.step(view, world, 1, 1 / 60, true);
+    expect(outlines).toEqual([]);
   });
 });
 
