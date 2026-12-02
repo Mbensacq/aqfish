@@ -1,7 +1,2 @@
-# Série c356
-
-- Branche : cycle/c356-retro-sprint-51 (PR #983)
-- Commit : b1f63d05
-- Graine : 42 (défaut des captures)
-- Temps : 8,0 min, 202 tests de capture
-- Écart vs c355 : 206/207 identiques ; three-quarter-guide.png diffère de 12 pixels (texte DOM, bruit d'antialiasing)
+Branche cycle/c357-plantes-a-touffe, PR #984, commit 7d7c3ef, graine par défaut (42), rendu logiciel Chromium 1280x720, 2026-12-02T09:39:05Z.
+146/207 captures diffèrent de c356 : attendu, toute scène avec une touffe (cryptocoryne par défaut) change ; 6 nouvelles captures plante=.
