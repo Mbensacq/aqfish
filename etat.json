@@ -12812,6 +12812,12 @@
           "debut": "2026-12-02T00:43:49.827Z",
           "fin": "2026-12-02T02:21:09.998Z",
           "note": "Verdict RÉSERVES (paludarium : eau reste « bonne », limite documentée ADR 0202), 0 bug, verify vert (600 e2e), captures c353 publiées (identiques)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T02:21:49.964Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
