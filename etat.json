@@ -12956,6 +12956,12 @@
           "debut": "2026-12-02T09:27:54.911Z",
           "fin": "2026-12-02T09:39:17.030Z",
           "note": "Verdict OK, 0 bug, CI verte, captures c357 publiées (146/207 différentes, attendu : touffes)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T09:39:57.038Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
