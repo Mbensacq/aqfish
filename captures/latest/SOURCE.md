@@ -1,6 +1,6 @@
-# Captures du cycle 354
-- Branche : cycle/c354-faim-jour-de-jeu — PR #978
-- Commit : b994237e2b3c4a7a95c01f951a4657efae9cb675
+# Captures du cycle 355
+- Branche : cycle/c355-dette-room-layer — PR #980
+- Commit : 49fe5c0e76a9f01f8b849b39694d9a2e9dcddc37
 - Graine : 42 (défaut des captures)
 - Date : 2026-12-02
-- Différences avec c353 : front-fouille, front-mues, front-nourriture(-voxels), three-quarter-nourriture(-minuit/-voxels), top-mues, trajectoires-nourriture-top (rythme de faim recalé, ADR 0203) ; les 190 autres sont identiques au pixel près.
+- Différences avec c354 : 206/207 identiques au pixel près ; three-quarter-guide : 12 pixels (±1 niveau) sur les coins arrondis de deux boutons du panneau DOM, bruit d'antialiasing, sans lien avec la scène 3D.
