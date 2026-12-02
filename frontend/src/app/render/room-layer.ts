@@ -472,25 +472,41 @@ export class RoomLayer implements SceneLayer {
     for (const { shell, mesh } of this.shells) {
       mesh.visible = isShellVisible(interior, shell, x, y, z);
     }
-    const { dims, window } = this;
-    if (dims && window && this.glass && this.wood) {
-      const shown =
-        isShellVisible(interior, 'fond', x, y, z) && isWindowClear(dims, window, x, y, z);
-      this.glass.visible = shown;
-      this.wood.visible = shown;
-    }
+    this.updateWindowVisibility(interior, x, y, z);
     const right = isShellVisible(interior, 'droite', x, y, z);
-    if (dims && this.door && this.doorMesh) {
-      this.doorMesh.visible = right && isDoorClear(dims, this.door, x, y, z);
+    this.updateDoorVisibility(right, x, y, z);
+    this.updateLampVisibility(right, x, y, z);
+  }
+
+  /** Fenêtre (bois et vitre) : avec le mur du fond, si elle ne cache pas le bac. */
+  private updateWindowVisibility(interior: RoomInterior, x: number, y: number, z: number): void {
+    const { dims, window } = this;
+    if (!dims || !window || !this.glass || !this.wood) {
+      return;
     }
-    if (dims && this.lampArea) {
-      const lampShown = right && isDoorClear(dims, this.lampArea, x, y, z);
-      for (const mesh of this.fixture) {
-        mesh.visible = lampShown;
-      }
-      if (this.halo) {
-        this.halo.visible = lampShown && this.lamp > 0;
-      }
+    const shown = isShellVisible(interior, 'fond', x, y, z) && isWindowClear(dims, window, x, y, z);
+    this.glass.visible = shown;
+    this.wood.visible = shown;
+  }
+
+  /** Porte : avec le mur de droite (`right`), si elle ne cache pas le bac. */
+  private updateDoorVisibility(right: boolean, x: number, y: number, z: number): void {
+    if (this.dims && this.door && this.doorMesh) {
+      this.doorMesh.visible = right && isDoorClear(this.dims, this.door, x, y, z);
+    }
+  }
+
+  /** Applique et son halo : comme la porte, le halo seulement si la lampe est allumée. */
+  private updateLampVisibility(right: boolean, x: number, y: number, z: number): void {
+    if (!this.dims || !this.lampArea) {
+      return;
+    }
+    const lampShown = right && isDoorClear(this.dims, this.lampArea, x, y, z);
+    for (const mesh of this.fixture) {
+      mesh.visible = lampShown;
+    }
+    if (this.halo) {
+      this.halo.visible = lampShown && this.lamp > 0;
     }
   }
 

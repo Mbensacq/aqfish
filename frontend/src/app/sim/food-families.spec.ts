@@ -84,14 +84,9 @@ function feedFor(
 }
 
 /**
- * Bac de nageurs rapides (12 néons) et de quatre corydoras, poissons de fond, ceux-ci déjà
- * affamés au maximum : la faim, recalée sur le jour de jeu (#964, ADR 0203), mettrait plus d'un
- * jour de jeu à y monter, trop long au pas fin.
- */
-/**
- * Néons affamés (juste sous le maximum, qui les ferait souffrir) avant chaque dépôt : chaque dépôt figure le repas d'un nouveau jour
- * de jeu (faim recalée sur le jour de jeu, #964, ADR 0203), où les nageurs rapides arrivent les
- * premiers.
+ * Néons affamés (juste sous le maximum, qui les ferait souffrir) avant chaque dépôt : chaque
+ * dépôt figure le repas d'un nouveau jour de jeu (faim recalée sur le jour de jeu, #964,
+ * ADR 0203), où les nageurs rapides arrivent les premiers.
  */
 function starveNeons(world: MutableWorld): void {
   for (const animal of world.entities as Mutable<Entity>[]) {
@@ -101,6 +96,11 @@ function starveNeons(world: MutableWorld): void {
   }
 }
 
+/**
+ * Bac de nageurs rapides (12 néons) et de quatre corydoras, poissons de fond, ceux-ci déjà
+ * affamés au maximum : la faim, recalée sur le jour de jeu (#964, ADR 0203), mettrait plus d'un
+ * jour de jeu à y monter, trop long au pas fin.
+ */
 function fastSwimmersAndCorydoras(): MutableWorld {
   const world = createWorld(5, [
     { species: 'neon', count: 12 },
