@@ -13073,6 +13073,24 @@
         }
       },
       "metriques": {}
+    },
+    "361": {
+      "numero": 361,
+      "date": "2026-12-03",
+      "debut": "2026-12-02T23:42:24.902Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T23:42:24.902Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
