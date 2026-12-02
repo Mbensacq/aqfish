@@ -12832,10 +12832,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T02:52:51.408Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T02:53:24.602Z",
+          "note": "Issue #964 : faim sur le jour de jeu, ADR d'abord (M)"
         }
       },
       "metriques": {}
