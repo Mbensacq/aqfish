@@ -314,9 +314,10 @@ describe('coralBox : obstacle d’une colonie', () => {
 describe('coraux dans le monde', () => {
   const n: Vec3 = { x: 0, y: 0, z: 0 };
 
-  it('récif : `count` est un nombre visé, pas garanti (#159) ; graine 42 des captures : 6 colonies', () => {
-    // Décor, anémones et marges occupent le fond : des colonies sont omises après
-    // `CORAL_ATTEMPTS` essais. Le nombre obtenu ne dépasse jamais `count.max`.
+  it('récif : `count` abaissé au nombre obtenu (ADR 0204) ; graine 42 des captures : 6 colonies', () => {
+    // Décor, anémones et marges occupent le fond : pour d'autres graines, des colonies sont
+    // omises après `CORAL_ATTEMPTS` essais. Le nombre obtenu ne dépasse jamais `count.max`.
+    expect(SETTINGS.count).toEqual({ min: 6, max: 6 });
     const world = createDefaultWorld(42, 'recif');
     expect(seededFeatures(42, 'recif', world.decor).corals.length).toBe(6);
     for (const seed of SEEDS.slice(0, 40)) {
