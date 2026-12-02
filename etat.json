@@ -12950,6 +12950,12 @@
           "debut": "2026-12-02T08:43:13.382Z",
           "fin": "2026-12-02T09:27:17.658Z",
           "note": "PR #984 : modèles voxel des 6 plantes à touffe (rendu seul, ADR 0205, capture plante=), CI verte ; fluidité −1,4 % ; empreintes inchangées ; e2e local non lancé (durée), vert en CI"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T09:27:54.911Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
