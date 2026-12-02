@@ -13048,10 +13048,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T14:17:04.944Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T14:17:48.300Z",
+          "note": "Issue #919 : repérer les animaux, cartel, légende, contour (M) ; #977 tranchée option B (ADR 0207)"
         }
       },
       "metriques": {}
