@@ -13,6 +13,18 @@ import { buildRoomHull, buildRoomMesh, ROOM_COLORS, RoomLayer } from './room-lay
 
 const SHOWN: Room = { shown: true, cabinetHeight: 0.75 };
 
+/** Empreinte de la visibilité des maillages sur la grille de `setViewpoint` (#979). */
+const EMPREINTE_VISIBILITE = 1430579767;
+
+/** Hachage FNV-1a 32 bits d'une chaîne. */
+function fnv1a(text: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  }
+  return hash >>> 0;
+}
+
 /** Blocs de la pièce comptés par la couche : pièce, plinthes et moulure (#363). */
 function roomBaseCount(dims: typeof DEFAULT_TANK, room: Room): number {
   return roomBlocks(dims, room).length + roomTrimBlocks(dims, room).length;
@@ -404,6 +416,37 @@ describe('RoomLayer (#187)', () => {
     layer.setDaylight(lightAt(12));
     expect(layer.haloVisible).toBe(false);
     layer.dispose();
+  });
+
+  it('setViewpoint : visibilité de chaque maillage figée sur une grille de points de vue (#979)', () => {
+    const signature: string[] = [];
+    for (const dims of [DEFAULT_TANK, MAX_TANK]) {
+      const layer = new RoomLayer();
+      layer.setRoom(dims, SHOWN, true);
+      const inner = roomInterior(dims);
+      for (const hour of [12, 0]) {
+        layer.setDaylight(lightAt(hour));
+        for (const x of [
+          inner.minX - 0.5,
+          inner.minX + 0.1,
+          0,
+          inner.maxX - 0.1,
+          inner.maxX + 0.5,
+        ]) {
+          for (const y of [-0.5, 0.25, 1, inner.beamY + 0.5]) {
+            for (const z of [inner.minZ - 0.5, 0, 1.5, inner.maxZ + 0.5]) {
+              layer.setViewpoint(x, y, z);
+              const flags = layer.object.children.map((c) => (c.visible ? '1' : '0')).join('');
+              signature.push(`${layer.object.visible ? 1 : 0}${flags}`);
+            }
+          }
+        }
+      }
+      layer.dispose();
+    }
+    expect(signature.length).toBe(320);
+    expect(new Set(signature).size).toBeGreaterThan(4);
+    expect(fnv1a(signature.join('|'))).toBe(EMPREINTE_VISIBILITE);
   });
 
   it('porte (#363) : affichée de face et de trois-quarts, jamais vue à travers le bac', () => {
