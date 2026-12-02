@@ -12916,10 +12916,10 @@
           "note": "PR #983 : #498 tranchée (coraux récif 6, diffuseur décoratif, ADR 0204) + ROADMAP v1.40 ; CI verte ; captures inchangées ; qualite:bilan 50 fichiers/63 limites, complexité max 24 (species.ts), plus longue fonction 96 l. (room.ts) ; e2e local interrompu (durée), vert en CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T07:31:19.181Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T08:10:42.113Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c356 publiées (206/207 identiques, 12 px de bruit DOM)"
         }
       },
       "metriques": {}
