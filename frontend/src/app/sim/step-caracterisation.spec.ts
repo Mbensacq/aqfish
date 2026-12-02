@@ -113,11 +113,12 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes).
   distributeur: ['6123920752708cdd', '1b01fc9cb35640d0', 'b9c44cf1b8d9409b', '9d81546bc0e8299f'],
+  // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
   'courant+nourri': [
-    'c6a8cf44f7436186',
-    'a75ff206f91f6058',
-    'eca6392f6d22750f',
-    'a65710f21163cf42',
+    'f246da38dee563aa',
+    '87cc1939341835cd',
+    '5658aa96312d8e80',
+    'f45a85e86c773aca',
   ],
   // Rivaux (quatre koïs) : charge des koïs recalée (#974, ADR 0201).
   rivaux: ['fce53bd35c061a19', 'db4d8085b0605435', 'cbed20887cbb2a18', 'd76502461ef7eb2c'],

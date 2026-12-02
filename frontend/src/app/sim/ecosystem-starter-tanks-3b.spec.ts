@@ -19,8 +19,8 @@ import { createDefaultWorld } from './world';
  * Bacs de départ stables, paludarium, récif et eau froide (issue #967, lot 3b de l'édition
  * grand public, `docs/EDITION-GRAND-PUBLIC.md` § 8, suite de #962) : 90 jours de jeu
  * d'entretien normal sans dégradation, marge des nitrates, et contre-épreuves (sans changement
- * d'eau, population doublée) là où le modèle dégrade le bac. Relevés et limites (paludarium,
- * eau froide à population doublée) dans `docs/ECOSYSTEME.md` § 4.
+ * d'eau, population doublée) là où le modèle dégrade le bac. Relevés et limites (nitrates du
+ * paludarium absorbés par ses plantes, ADR 0202) dans `docs/ECOSYSTEME.md` § 4.
  */
 
 const MILIEUX = ['paludarium', 'recif', 'eaufroide'] as const;
@@ -105,31 +105,45 @@ describe('contre-épreuves du récif de départ (#967)', () => {
   );
 });
 
-describe('contre-épreuves de l’eau froide de départ (#967)', () => {
+describe('contre-épreuves de l’eau froide de départ (#967, charge des axolotls #972)', () => {
   it(
-    'sans changement d’eau : l’eau s’acidifie et les axolotls s’affaiblissent entre trois et six mois',
+    'sans changement d’eau : « à surveiller » en quelques semaines, l’eau s’acidifie, axolotls affaiblis avant six mois',
     () => {
-      const quarter = runScenario({
-        world: starter('eaufroide'),
-        care: NO_WATER_CHANGE,
-        days: STABLE_DAYS,
-      });
-      const half = runScenario({
+      const record = runScenario({
         world: starter('eaufroide'),
         care: NO_WATER_CHANGE,
         days: HALF_YEAR_DAYS,
       });
 
-      expect(quarter.minHealth).toBe(1);
-      expect(half.minHealth).toBeLessThan(1);
-      expect(half.world.water.ph).toBeLessThan(quarter.world.water.ph);
-      expect(half.world.water.ph).toBeLessThan(7);
+      // Même borne que le récif et le tropical (aquariumscience.org, « Safe nitrate levels »).
+      expect(record.firstWatchDay).toBeGreaterThanOrEqual(14);
+      expect(record.firstWatchDay).toBeLessThanOrEqual(STABLE_DAYS);
+      expect(record.firstBadDay).toBeGreaterThan(record.firstWatchDay!);
+      expect(record.firstBadDay).toBeLessThanOrEqual(HALF_YEAR_DAYS);
+      expect(record.world.water.ph).toBeLessThan(7);
+      expect(record.minHealth).toBeLessThan(1);
     },
     SCENARIO_TIMEOUT_MS,
   );
 
   it(
-    'population doublée, sans changement d’eau : « à surveiller » avant six mois, quand le bac de départ reste « bonne »',
+    'population doublée, entretien normal : dégradée en moins de 90 jours (#972)',
+    () => {
+      const record = runScenario({
+        world: starter('eaufroide', 2),
+        care: NORMAL_CARE,
+        days: STABLE_DAYS,
+      });
+
+      expect(record.firstWatchDay).not.toBeNull();
+      expect(record.firstWatchDay).toBeLessThan(STABLE_DAYS);
+      expect(record.nitrate.value).toBeGreaterThanOrEqual(COMPOUND_THRESHOLDS.nitrate.watch);
+    },
+    SCENARIO_TIMEOUT_MS,
+  );
+
+  it(
+    'population doublée, sans changement d’eau : dégradé au moins 1,5 fois plus tôt',
     () => {
       const single = runScenario({
         world: starter('eaufroide'),
@@ -142,9 +156,38 @@ describe('contre-épreuves de l’eau froide de départ (#967)', () => {
         days: HALF_YEAR_DAYS,
       });
 
-      expect(single.firstWatchDay).toBeNull();
       expect(doubled.firstWatchDay).not.toBeNull();
-      expect(doubled.nitrate.value).toBeGreaterThanOrEqual(COMPOUND_THRESHOLDS.nitrate.watch);
+      expect(doubled.firstWatchDay! * 1.5).toBeLessThanOrEqual(single.firstWatchDay!);
+      expect(doubled.firstBadDay! * 1.5).toBeLessThanOrEqual(single.firstBadDay!);
+    },
+    SCENARIO_TIMEOUT_MS,
+  );
+});
+
+/** Un an de jeu : horizon de la contre-épreuve du paludarium. */
+const YEAR_DAYS = 365;
+
+describe('contre-épreuve du paludarium de départ (charge des sonneurs, #972)', () => {
+  it(
+    'sans changement d’eau : l’eau s’acidifie et les sonneurs s’affaiblissent entre six mois et un an',
+    () => {
+      const half = runScenario({
+        world: starter('paludarium'),
+        care: NO_WATER_CHANGE,
+        days: HALF_YEAR_DAYS,
+      });
+      const year = runScenario({
+        world: starter('paludarium'),
+        care: NO_WATER_CHANGE,
+        days: YEAR_DAYS,
+      });
+
+      expect(half.minHealth).toBe(1);
+      expect(year.minHealth).toBeLessThan(1);
+      // Sous le pH toléré du sonneur (6 à 8, `sim/water-ph.ts`).
+      expect(year.world.water.ph).toBeLessThan(6);
+      // Limite du modèle (ADR 0202) : les plantes côté eau absorbent encore l'azote.
+      expect(year.firstWatchDay).toBeNull();
     },
     SCENARIO_TIMEOUT_MS,
   );

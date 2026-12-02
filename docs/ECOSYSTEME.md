@@ -286,21 +286,22 @@ Lecture et limites :
 **Bacs de départ, paludarium, récif et eau froide** (#967, lot 3b de l'édition grand public) :
 tests de `sim/ecosystem-starter-tanks-3b.spec.ts`, même harnais et même entretien que la partie A
 (aides communes dans `sim/testing/starter-tanks.ts`). Aucun des trois bacs n'a eu besoin d'être
-recomposé. Relevés au 2026-12-01 :
+recomposé. Relevés au 2026-12-01, paludarium et eau froide mis à jour au 2026-12-02 après le
+recalage de la charge des sonneurs et des axolotls (#972, ADR 0202) :
 
 | Bac de départ                                          | Pire qualité | 1er jour « à surveiller » | 1er jour « mauvaise » | Pic NH₃/NH₄⁺ | Pic NO₂⁻    | Pic NO₃⁻     | Santé min. | Algues max. | Animaux |
 | ------------------------------------------------------ | ------------ | ------------------------- | --------------------- | ------------ | ----------- | ------------ | ---------- | ----------- | ------- |
-| Paludarium, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,01 (j 14)  | 0,00 (j 42) | 0,0 (j 42)   | 1          | 0           | 2 → 2   |
-| Paludarium, sans changement d'eau, 365 j               | bonne        | —                         | —                     | 0,01 (j 11)  | 0,00 (j 38) | 0,0          | 1          | 0           | 2 → 2   |
-| Paludarium, population doublée, sans changement, 365 j | bonne        | —                         | —                     | 0,03 (j 13)  | 0,01 (j 38) | 0,0          | 1          | 0           | 4 → 4   |
+| Paludarium, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,04 (j 21)  | 0,01 (j 49) | 0,1 (j 49)   | 1          | 0           | 2 → 2   |
+| Paludarium, sans changement d'eau, 365 j               | bonne        | —                         | —                     | 0,04 (j 15)  | 0,01 (j 38) | 0,1          | 0,20       | 0           | 2 → 2   |
+| Paludarium, population doublée, sans changement, 365 j | bonne        | —                         | —                     | 0,09 (j 20)  | 0,04 (j 38) | 16,8 (j 365) | 0,20       | 0           | 4 → 4   |
 | Récif, entretien normal, 90 j                          | bonne        | —                         | —                     | 0,17 (j 28)  | 0,06 (j 63) | 8,6 (j 84)   | 1          | 0           | 7 → 7   |
 | Récif, sans changement d'eau, 180 j                    | mauvaise     | 50,8                      | 99,7                  | 0,17 (j 29)  | 0,06 (j 45) | 72,9 (j 180) | 0,20       | 0           | 7 → 7   |
 | Récif, population doublée, 90 j                        | bonne        | —                         | —                     | 0,33 (j 28)  | 0,12 (j 63) | 17,2 (j 84)  | 1          | 0           | 14 → 14 |
 | Récif, population doublée, sans changement, 180 j      | mauvaise     | 26,4                      | 50,8                  | 0,33 (j 29)  | 0,12 (j 45) | 100 (j 124)  | 0,20       | 0           | 14 → 14 |
-| Eau froide, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,05 (j 3)   | 0,02 (j 42) | 0,6 (j 84)   | 1          | 0           | 2 → 2   |
-| Eau froide, sans changement d'eau, 180 j               | bonne        | —                         | —                     | 0,05 (j 3)   | 0,02 (j 38) | 3,3 (j 180)  | 0,20       | 0           | 2 → 2   |
-| Eau froide, population doublée, 90 j                   | bonne        | —                         | —                     | 0,11 (j 7)   | 0,04 (j 49) | 4,0 (j 84)   | 1          | 0           | 4 → 4   |
-| Eau froide, population doublée, sans changement, 180 j | à surveiller | 104,6                     | —                     | 0,11 (j 22)  | 0,04 (j 38) | 34,5 (j 180) | 0,20       | 1           | 4 → 4   |
+| Eau froide, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,18 (j 28)  | 0,07 (j 49) | 8,5 (j 84)   | 1          | 0           | 2 → 2   |
+| Eau froide, sans changement d'eau, 180 j               | mauvaise     | 50,5                      | 99,3                  | 0,18 (j 24)  | 0,07 (j 38) | 73,1 (j 180) | 0,20       | 1           | 2 → 2   |
+| Eau froide, population doublée, 90 j                   | à surveiller | 76,9                      | —                     | 0,40 (j 28)  | 0,15 (j 42) | 20,2 (j 84)  | 1          | 0           | 4 → 4   |
+| Eau froide, population doublée, sans changement, 180 j | mauvaise     | 22,7                      | 43,4                  | 0,40 (j 25)  | 0,15 (j 39) | 100 (j 105)  | 0,20       | 1           | 4 → 4   |
 
 Lecture et limites :
 
@@ -314,16 +315,22 @@ Lecture et limites :
   mer descend sans changement d'eau (« old tank syndrome »). Population doublée et sans changement
   d'eau : deux fois plus vite (26 jours). Avec l'entretien normal, la population doublée
   (14 poissons, 140 % de la capacité) reste « bonne » : limite de charge comme le bassin avant #974.
-- **Eau froide** : sans changement d'eau, les composés restent sous les seuils un an durant, mais
-  l'eau s'acidifie (pH 6,4 à six mois, sous le toléré de l'axolotl, 6,5 à 8 : `sim/water-ph.ts`) et
-  les axolotls s'affaiblissent entre le 3e et le 6e mois (test). Population doublée, sans
-  changement d'eau : « à surveiller » au 105e jour (test : avant six mois). Avec l'entretien
-  normal, la population doublée reste « bonne » : charge de l'axolotl à revoir (#972).
-- **Paludarium** : aucune contre-épreuve ne le dégrade, même un an sans changement d'eau à
-  population doublée : les plantes côté eau absorbent tout l'azote des deux sonneurs (nitrates à
-  0). Les contre-épreuves du paludarium ne sont donc pas testées ; c'est une limite du modèle
-  (charge des amphibiens semi-terrestres), suivie par #972, pas un défaut de
-  composition.
+- **Eau froide** (charge des axolotls recalée par #972, ADR 0202, comme les koïs : besoin de
+  capacité, 75 L, au taux du bac tropical de départ) : avec l'entretien normal, « bonne » sur
+  90 jours, nitrates à 8,5 mg/L (43 % du seuil « à surveiller »). Sans changement d'eau,
+  « à surveiller » vers le 51e jour (borne : 14 à 90, comme le récif) et « mauvaise » vers le 99e ;
+  l'eau s'acidifie et les axolotls s'affaiblissent (test). **Population doublée** (quatre axolotls
+  dans 154 L), entretien normal : « à surveiller » au 77e jour (test : avant 90 jours ; elle
+  restait « bonne » avant le recalage, à 4,0 mg/L) ; sans changement d'eau, plus de deux fois
+  plus vite (23 jours).
+- **Paludarium** (charge des sonneurs recalée par #972, ADR 0202) : la qualité de l'eau reste
+  « bonne » même un an sans changement d'eau : les plantes côté eau absorbent presque tout
+  l'azote des deux sonneurs (0,3 % des nitrates d'un paludarium sans plantes restent dans l'eau,
+  13 % à population doublée ; le radeau de salvinia en retire l'essentiel, mesures dans
+  l'ADR 0202). Le recalage dégrade pourtant le bac : sans changement d'eau, le pH tombe sous 6 et
+  les sonneurs s'affaiblissent entre six mois et un an (test), quand ils restaient en pleine
+  santé un an durant avant. Que les nitrates du paludarium dépassent un jour le seuil relève de
+  l'absorption des plantes (taux de _Salvinia_ en bacs extérieurs l'été), hors de #972.
 
 **Brouteurs** (#833, ADR 0179) : S10 est un test vert. Deux néritines dans un bac tropical
 sans algues, jamais nourries : faim pleine et santé au plancher en un jour de jeu, puis mortes
