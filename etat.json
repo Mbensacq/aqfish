@@ -12872,6 +12872,12 @@
           "debut": "2026-12-02T05:34:07.319Z",
           "fin": "2026-12-02T05:34:37.191Z",
           "note": "Issue #979 : JSDoc orphelin + complexité room-layer (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T05:35:14.338Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
