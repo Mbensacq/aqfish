@@ -12929,6 +12929,24 @@
         }
       },
       "metriques": {}
+    },
+    "357": {
+      "numero": 357,
+      "date": "2026-12-02",
+      "debut": "2026-12-02T08:42:08.677Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T08:42:08.677Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
