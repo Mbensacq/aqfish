@@ -12940,10 +12940,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T08:42:08.677Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T08:42:32.735Z",
+          "note": "Issue #968 : formes et rendu des plantes à touffe (M)"
         }
       },
       "metriques": {}
