@@ -12922,10 +12922,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c356 publiées (206/207 identiques, 12 px de bruit DOM)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T08:11:20.673Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T08:41:28.791Z",
+          "note": "PR #983 fusionnée → v1.39.6 (release CI OK, CI main verte) ; #498 et #982 fermées ; branche non supprimée (API refusée) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
