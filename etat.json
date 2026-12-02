@@ -12808,10 +12808,10 @@
           "note": "PR #976 : charge sonneurs/axolotls recalée (ADR 0202), CI verte ; eau froide OK, paludarium Partiel (sonneurs affaiblis avant 1 an, nitrates absorbés par les plantes) ; empreintes paludarium/eau froide changées (voulu) ; 0 exception"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T00:43:49.827Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-02T02:21:09.998Z",
+          "note": "Verdict RÉSERVES (paludarium : eau reste « bonne », limite documentée ADR 0202), 0 bug, verify vert (600 e2e), captures c353 publiées (identiques)"
         }
       },
       "metriques": {}
