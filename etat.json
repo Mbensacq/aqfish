@@ -12821,6 +12821,24 @@
         }
       },
       "metriques": {}
+    },
+    "354": {
+      "numero": 354,
+      "date": "2026-12-02",
+      "debut": "2026-12-02T02:52:51.408Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-02T02:52:51.408Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
