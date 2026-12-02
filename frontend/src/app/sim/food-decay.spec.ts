@@ -209,7 +209,8 @@ describe('sim/world : nourriture non mangée (#638)', () => {
     const later = advanceTo(world, FOOD_GROUND_SECONDS + 4 * 1200);
     expect(later.water.nitrate).toBeGreaterThan(0);
     expect(later.water.ammonia).toBeLessThan(0.1);
-  });
+    // Délai explicite (#244, docs/PIEGES.md) : quatre jours de jeu au pas fin, lent en CI.
+  }, 60_000);
 
   it('déterministe : même graine et mêmes dépôts, même eau ; sans dépôt, eau différente', () => {
     const feedings = [
