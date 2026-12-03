@@ -134,7 +134,8 @@ describe('SettingsWindow (#722)', () => {
 
   it('Tab et Maj+Tab tournent dans la fenêtre', () => {
     const last = root().querySelector<HTMLButtonElement>('[data-contenu]')!;
-    const first = root().querySelector<HTMLButtonElement>('[data-settings-close]')!;
+    // Premier arrêt : « À propos » (#922), dans l'en-tête avant « Fermer ».
+    const first = root().querySelector<HTMLButtonElement>('[data-settings-about]')!;
     last.focus();
     expect(key(last, { key: 'Tab' }).defaultPrevented).toBe(true);
     expect(active()).toBe(first);
@@ -224,9 +225,10 @@ describe('SettingsWindow sur téléphone (#722, tranche 3)', () => {
     last.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
     );
-    expect(active()).toBe(root().querySelector('[data-settings-close]'));
-    const close = active() as HTMLElement;
-    close.dispatchEvent(
+    // Premier arrêt montré : « À propos » (#922), dans l'en-tête avant « Fermer ».
+    expect(active()).toBe(root().querySelector('[data-settings-about]'));
+    const about = active() as HTMLElement;
+    about.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }),
     );
     expect(active()).toBe(last);
