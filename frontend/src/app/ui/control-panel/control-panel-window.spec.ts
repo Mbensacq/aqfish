@@ -173,7 +173,8 @@ describe('ControlPanel : fenêtre des réglages (#722)', () => {
     expect(last.closest('[data-section]')?.getAttribute('data-section')).toBe('son');
     last.focus();
     last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-    expect(document.activeElement).toBe(root().querySelector('[data-settings-close]'));
+    // Premier arrêt : « À propos » (#922), dans l'en-tête avant « Fermer ».
+    expect(document.activeElement).toBe(root().querySelector('[data-settings-about]'));
   });
 
   it('la catégorie ouverte est gardée d’une ouverture à l’autre', async () => {
