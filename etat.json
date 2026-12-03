@@ -13264,10 +13264,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T11:11:52.051Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T11:12:32.510Z",
+          "note": "Issue #917 : accueil à deux portes et prise en main en trois bulles (M)"
         }
       },
       "metriques": {}
