@@ -13342,10 +13342,10 @@
           "note": "Issue #1002 + #1004 : lot de dette (>30 dette), retouches de revue verdict et accueil (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T14:42:27.042Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T15:14:37.101Z",
+          "note": "PR #1007 : bulle tablette hors de « Commandes » + retouches verdict/accueil (#1002, #1004), CI verte ; résumé 3 mois du bac 120 L en fait favorable (constat noté dans la PR) ; e2e local interrompu (CI 7/7 verte) ; pied d'attribution réajouté par l'environnement (piège connu)"
         }
       },
       "metriques": {}
