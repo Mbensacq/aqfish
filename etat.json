@@ -13232,6 +13232,12 @@
           "debut": "2026-12-03T09:15:36.324Z",
           "fin": "2026-12-03T09:16:17.553Z",
           "note": "Issue #996 : verdict complet, difficulté, durée de vie, trois mois accélérés (M) ; #913 déjà livrée (#943, #959)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T09:16:55.469Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
