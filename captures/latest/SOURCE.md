@@ -1,8 +1,7 @@
-# Captures c366
-- Branche : cycle/c366-accueil-prise-en-main
-- PR : #1003 (issue #917)
-- Commit : 20778aa6de1bb2b52d201a9e279f0761b8111acd
-- Graine : celle du banc (playwright.config.ts)
-- Temps : 211 tests de capture en 8 min
+# Captures du cycle 367
 
-Écart avec c365 : 37 images changent, uniquement dans l'en-tête (bouton « Prise en main » dans Commandes, « Accueil » dans Réglages). Pas d'autre pixel modifié.
+- Branche : cycle/c367-delai-tests-sim (PR #1006), commit f73bdf459292f300b9ccd2a28097fe89a2d9dba6
+- Graine : celle de `e2e/captures.spec.ts` (par défaut)
+- Série : 216 captures, 211 tests Playwright en 8,5 min
+- Comparaison avec latest (c366) : identiques au pixel près (cmp), aucun écart ; la PR ne touche que des tests
+- Le dossier `accueil/` de la série précédente (captures ad hoc du cycle 366) est conservé tel quel dans latest
