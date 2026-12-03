@@ -13204,10 +13204,10 @@
           "note": "PR #1000 : panneau « Avant d'acheter » en 390 × 844 (en-tête collé, e2e mobile), CI verte ; 2 e2e locaux instables hors périmètre (passent en relance) ; pied de page d'attribution réajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T08:07:33.167Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T08:42:29.261Z",
+          "note": "Verdict OK, 0 bug, captures publiées (215 PNG identiques à c363)"
         }
       },
       "metriques": {}
