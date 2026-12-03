@@ -65,7 +65,10 @@ describe('trois mois en accéléré (#996)', () => {
     expect(summary.lines.find((l) => l.topic === 'sante')?.level).toBe('defavorable');
   });
 
-  it('bac de 120 L et deux poissons rouges (scénario S3) : verdict et résumé défavorables, motivés', () => {
+  // Le défaut du scénario S3 est à long terme (taille adulte, 150 L) : le verdict d'achat le
+  // porte ; sur trois mois, les deux juvéniles gardent une eau « bonne » (#1002). Le résumé est
+  // donc favorable, et ce test le prouve par la simulation plutôt que de le supposer.
+  it('bac de 120 L et deux poissons rouges (scénario S3) : verdict défavorable motivé, trois mois sans alerte', () => {
     const plan: PurchasePlan = {
       liters: 120,
       environment: 'eaufroide',
@@ -83,6 +86,13 @@ describe('trois mois en accéléré (#996)', () => {
     expect(verdict.lines.find((l) => l.topic === 'taille')?.text).toMatch(/cm/);
     expect(verdict.lines.find((l) => l.topic === 'duree-de-vie')?.text).toMatch(/ans/);
     expect(summary.lines.map((l) => l.topic)).toEqual(['cycle-azote', 'eau', 'sante', 'algues']);
+    expect(summary.level).toBe('favorable');
+    const water = summary.lines.find((l) => l.topic === 'eau');
+    expect(water?.level).toBe('favorable');
+    expect(water?.text).toMatch(/« bonne » tout du long/);
+    const health = summary.lines.find((l) => l.topic === 'sante');
+    expect(health?.level).toBe('favorable');
+    expect(health?.text).toMatch(/2 sur 2/);
   });
 
   it('sans animal : cyclage seul, ni eau ni santé dans le résumé', () => {
