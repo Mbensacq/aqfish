@@ -13102,10 +13102,10 @@
           "note": "Verdict OK, 0 bug bloquant (1 attribution à retirer de la description PR, 2 nits), captures publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T01:46:33.554Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T02:26:09.718Z",
+          "note": "PR #992 fusionnée → v1.40.4 (release CI OK, main verte) ; dette #993 ; pied de page d'attribution revenu dans la description de #992 après édition REST (piège connu) ; suppression de la branche refusée par l'environnement ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
