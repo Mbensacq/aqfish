@@ -13136,6 +13136,12 @@
           "debut": "2026-12-03T03:19:33.827Z",
           "fin": "2026-12-03T04:02:16.851Z",
           "note": "Verdict OK, 0 bug, captures publiées (À propos ajoutées ; 5 angles identiques)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T04:02:52.276Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
