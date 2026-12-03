@@ -13168,10 +13168,10 @@
           "note": "PR #998 : sources de la fiche en liens, NO_DOCUMENTS partagé, roadmap v1.40/v1.41, CI verte ; point 2 de #995 reporté explicitement (c369) ; pied de page d'attribution réajouté par l'environnement à la description (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T05:17:55.581Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T05:55:10.746Z",
+          "note": "Verdict OK, 0 bug, captures publiées (seules les 2 captures de fiche diffèrent, voulu)"
         }
       },
       "metriques": {}
