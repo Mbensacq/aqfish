@@ -13238,6 +13238,12 @@
           "debut": "2026-12-03T09:16:55.469Z",
           "fin": "2026-12-03T10:05:04.112Z",
           "note": "PR #1001 : verdict complet (difficulté, entretien, matériel), trois mois en accéléré, « Voir ce bac », CI verte ; cas 120 L testé avec 2 poissons rouges (1 seul est stable, S2) ; ~1100 lignes hors tests ; pied de page d'attribution réajouté par l'environnement (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T10:05:41.944Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
