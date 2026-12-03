@@ -13210,10 +13210,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (215 PNG identiques à c363)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T08:43:14.444Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T09:14:52.239Z",
+          "note": "PR #1000 fusionnée → v1.41.0 (release CI OK, main verte) ; suppression de branche refusée par l'environnement ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
