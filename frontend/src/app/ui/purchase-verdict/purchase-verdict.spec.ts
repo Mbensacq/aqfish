@@ -94,4 +94,30 @@ describe('PurchaseVerdict (#981)', () => {
 
     expect(closedCount()).toBe(2);
   });
+
+  it('difficulté, entretien et matériel parmi les lignes du verdict (#996)', () => {
+    const { q, change } = setup();
+
+    change('[data-purchase-count="neon"]', '6');
+
+    expect(q('[data-topic="difficulte"]')?.textContent).toContain('difficulté facile');
+    expect(q('[data-topic="entretien"]')?.textContent).toContain('min par semaine');
+    expect(q('[data-topic="materiel"]')?.textContent).toContain('chauffage à thermostat');
+  });
+
+  it('trois mois en accéléré au clic, résumé effacé quand le plan change (#996)', () => {
+    const { q, root, change, fixture } = setup();
+    change('[data-purchase-count="neon"]', '6');
+
+    q('[data-purchase-forecast-run]')?.click();
+    fixture.detectChanges();
+
+    expect(q('[data-purchase-forecast-summary]')?.textContent).toContain('Après trois mois');
+    const topics = [...root.querySelectorAll('[data-purchase-forecast] li')].map((li) =>
+      li.getAttribute('data-topic'),
+    );
+    expect(topics).toEqual(['cycle-azote', 'eau', 'sante', 'algues']);
+    change('[data-purchase-count="neon"]', '7');
+    expect(q('[data-purchase-forecast-summary]')).toBeNull();
+  });
 });

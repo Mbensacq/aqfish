@@ -1,8 +1,17 @@
 import { ENVIRONMENTS, livesIn, type EnvironmentId } from './environment';
+import { plannedAnimals } from './planned-tank';
+import { careLines } from './purchase-care';
+import {
+  GAME_APPROXIMATION_LABEL,
+  purchaseLine,
+  worstLevel,
+  type PurchaseLevel,
+  type PurchaseLine,
+  type PurchaseOverall,
+} from './purchase-line';
 import { plantFieldSource, plantSpecies, type PlantSpeciesId } from './plant-species';
 import { SPECIES_LABELS } from './species-catalog';
 import { frenchNumber, publicReference, speciesSheet } from './species-sheet';
-import { SPECIES, type SpeciesId } from './species';
 import {
   canAdd,
   capacityProfile,
@@ -16,6 +25,14 @@ import { verdict } from './verdict';
 import { reasonSource, reasonText } from './verdict-matrix';
 import type { PopulationEntry } from './world-types';
 
+export {
+  GAME_APPROXIMATION_LABEL,
+  type PurchaseLevel,
+  type PurchaseLine,
+  type PurchaseOverall,
+  type PurchaseTopic,
+} from './purchase-line';
+
 /**
  * Verdict « avant d'acheter » (issue #981, partie A de #916, ADR 0206,
  * `docs/EDITION-GRAND-PUBLIC.md` § 3) : pour un bac **envisagé** (volume, milieu, animaux et
@@ -26,32 +43,6 @@ import type { PopulationEntry } from './world-types';
  * `sim/tank-capacity.ts`, règle de groupe #889 des fiches, verdict par paire `sim/verdict.ts`,
  * données des plantes) et n'en ajoute aucune.
  */
-
-/** Niveau d'une ligne ; `information` (taille, durée de vie) ne pèse pas sur le verdict. */
-export type PurchaseLevel = 'favorable' | 'precautions' | 'defavorable' | 'information';
-
-/** Sujet d'une ligne. */
-export type PurchaseTopic =
-  | 'capacite'
-  | 'volume-minimal'
-  | 'milieu'
-  | 'groupe'
-  | 'compatibilite'
-  | 'plante'
-  | 'taille'
-  | 'duree-de-vie';
-
-/** Une ligne du verdict. */
-export interface PurchaseLine {
-  readonly topic: PurchaseTopic;
-  readonly level: PurchaseLevel;
-  /** De quoi parle la ligne : « Bac », « néon », « néon et crevette », « Anubias nain ». */
-  readonly subject: string;
-  /** Raison lisible, chiffrée. */
-  readonly text: string;
-  /** Source lisible, ou « approximation de jeu ». */
-  readonly source: string;
-}
 
 /** Bac envisagé. */
 export interface PurchasePlan {
@@ -66,12 +57,9 @@ export interface PurchasePlan {
 
 /** Verdict d'ensemble : le pire niveau des lignes (hors information), et les lignes. */
 export interface PurchaseVerdict {
-  readonly level: Exclude<PurchaseLevel, 'information'>;
+  readonly level: PurchaseOverall;
   readonly lines: readonly PurchaseLine[];
 }
-
-/** Mention des données sans source consultable. */
-export const GAME_APPROXIMATION_LABEL = 'approximation de jeu';
 
 /** Libellés affichés des niveaux. */
 export const PURCHASE_LEVEL_LABELS: Readonly<Record<PurchaseLevel, string>> = {
@@ -81,21 +69,7 @@ export const PURCHASE_LEVEL_LABELS: Readonly<Record<PurchaseLevel, string>> = {
   information: 'À savoir',
 };
 
-const LEVEL_RANK: Readonly<Record<PurchaseVerdict['level'], number>> = {
-  favorable: 0,
-  precautions: 1,
-  defavorable: 2,
-};
-
-function line(
-  topic: PurchaseTopic,
-  level: PurchaseLevel,
-  subject: string,
-  text: string,
-  source: string,
-): PurchaseLine {
-  return Object.freeze({ topic, level, subject, text, source });
-}
+const line = purchaseLine;
 
 function nonNegative(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
@@ -103,18 +77,6 @@ function nonNegative(value: number): number {
 
 function litersText(liters: number): string {
   return `${frenchNumber(Math.round(liters * 10) / 10)} L`;
-}
-
-/** Animaux retenus : espèces connues, effectifs entiers strictement positifs, cumulés. */
-function normalizedAnimals(animals: readonly PopulationEntry[]): PopulationEntry[] {
-  const counts = new Map<SpeciesId, number>();
-  for (const { species, count } of animals) {
-    const n = Math.floor(nonNegative(count));
-    if (n > 0 && Object.hasOwn(SPECIES, species)) {
-      counts.set(species, (counts.get(species) ?? 0) + n);
-    }
-  }
-  return [...counts].map(([species, count]) => ({ species, count }));
 }
 
 /** Volume minimal de chaque espèce (`canAdd`, limite `volume-minimal`). */
@@ -275,13 +237,14 @@ function lifeLines({ species }: PopulationEntry): PurchaseLine[] {
 
 /**
  * Verdict « avant d'acheter » de `plan`, lignes dans l'ordre : volume minimal, capacité, milieu,
- * groupe, compatibilités, plantes, puis taille et durée de vie. Sans animal, pas de ligne de
+ * groupe, compatibilités, plantes, difficulté, entretien et matériel (#996), puis taille et
+ * durée de vie. Sans animal, pas de ligne de
  * capacité ; sans rien du tout, aucune ligne et verdict favorable.
  *
  * @throws RangeError si une plante n'est pas du catalogue (`plantSpecies`).
  */
 export function purchaseVerdict(plan: PurchasePlan): PurchaseVerdict {
-  const animals = normalizedAnimals(plan.animals);
+  const animals = plannedAnimals(plan.animals);
   const liters = nonNegative(plan.liters);
   const tank: CapacityTank = { liters, milieuLiters: liters, population: animals };
   const lines = [
@@ -291,13 +254,10 @@ export function purchaseVerdict(plan: PurchasePlan): PurchaseVerdict {
     ...animals.map(groupLine),
     ...compatibilityLines(animals),
     ...plantLines(plan, animals),
+    ...(animals.length > 0 || plan.plants.length > 0
+      ? careLines({ liters, environment: plan.environment, hasPlants: plan.plants.length > 0 })
+      : []),
     ...animals.flatMap(lifeLines),
   ];
-  let level: PurchaseVerdict['level'] = 'favorable';
-  for (const { level: own } of lines) {
-    if (own !== 'information' && LEVEL_RANK[own] > LEVEL_RANK[level]) {
-      level = own;
-    }
-  }
-  return Object.freeze({ level, lines: Object.freeze(lines) });
+  return Object.freeze({ level: worstLevel(lines), lines: Object.freeze(lines) });
 }

@@ -22,9 +22,12 @@ import {
   PURCHASE_LEVEL_LABELS,
   purchaseVerdict,
   type PurchaseLine,
+  type PurchasePlan,
 } from '../../sim/purchase-verdict';
 import { speciesCatalog } from '../../sim/species-catalog';
 import type { SpeciesId } from '../../sim/species';
+import { PurchaseForecastPanel } from './purchase-forecast';
+import { PurchaseLines } from './purchase-lines';
 
 /** Volume proposé à l'ouverture, en litres. */
 export const PURCHASE_DEFAULT_LITERS = 60;
@@ -44,7 +47,8 @@ export function boundedInteger(text: string, min: number, max: number): number {
  * Verdict « avant d'acheter » (issue #981, ADR 0206), ouvert depuis le parcours « Mon premier
  * aquarium » : volume, milieu, animaux et plantes envisagés, puis le verdict en lignes de
  * cartel (`sim/purchase-verdict.ts`), chacune avec sa source. Panneau non modal, entièrement au
- * clavier : le focus va au titre à l'ouverture, Échap ou « Fermer » le referment.
+ * clavier : le focus va au titre à l'ouverture, Échap ou « Fermer » le referment. Sous le
+ * verdict : trois mois en accéléré et « Voir ce bac » (#996, ADR 0209).
  */
 @Component({
   selector: 'app-purchase-verdict',
@@ -128,26 +132,14 @@ export function boundedInteger(text: string, min: number, max: number): number {
         @if (verdict().lines.length === 0) {
           <p class="buy__empty">Choisissez au moins un animal ou une plante.</p>
         } @else {
-          <ul class="buy__lines" aria-label="Lignes du verdict">
-            @for (line of verdict().lines; track $index) {
-              <li
-                [class]="'buy__line buy__line--' + line.level"
-                [attr.data-topic]="line.topic"
-                [attr.data-level]="line.level"
-              >
-                <span class="buy__level">{{ levelLabel(line.level) }}</span>
-                <span class="buy__text"
-                  ><b>{{ capitalized(line.subject) }}</b> : {{ line.text }}</span
-                >
-                <span class="buy__source">{{ sourceText(line) }}</span>
-              </li>
-            }
-          </ul>
+          <app-purchase-lines [lines]="verdict().lines" label="Lignes du verdict" />
+          <app-purchase-forecast [plan]="plan()" (viewed)="closed.emit()" />
         }
       </div>
     </div>
   </section>`,
   styleUrl: './purchase-verdict.scss',
+  imports: [PurchaseLines, PurchaseForecastPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(keydown.escape)': 'closed.emit()' },
 })
@@ -172,16 +164,19 @@ export class PurchaseVerdict {
   protected readonly plants = computed(() =>
     PLANT_SPECIES.filter((plant) => plant.habitats.includes(this.environment())),
   );
-  protected readonly verdict = computed(() => {
-    const environment = this.environment();
+  /** Bac envisagé saisi : animaux du milieu, plantes du milieu cochées. */
+  protected readonly plan = computed<PurchasePlan>(() => {
     const counts = this.counts();
-    return purchaseVerdict({
+    return {
       liters: this.liters(),
-      environment,
-      animals: this.catalog().map(({ species }) => ({ species, count: counts.get(species) ?? 0 })),
+      environment: this.environment(),
+      animals: this.catalog()
+        .map(({ species }) => ({ species, count: counts.get(species) ?? 0 }))
+        .filter(({ count }) => count > 0),
       plants: this.chosenPlants().filter((id) => this.plants().some((plant) => plant.id === id)),
-    });
+    };
   });
+  protected readonly verdict = computed(() => purchaseVerdict(this.plan()));
 
   constructor() {
     afterNextRender(() => this.title().nativeElement.focus(), { injector: this.injector });
@@ -193,16 +188,6 @@ export class PurchaseVerdict {
 
   protected levelLabel(level: PurchaseLine['level']): string {
     return PURCHASE_LEVEL_LABELS[level];
-  }
-
-  protected capitalized(text: string): string {
-    return text.charAt(0).toUpperCase() + text.slice(1);
-  }
-
-  protected sourceText(line: PurchaseLine): string {
-    return line.source === 'approximation de jeu'
-      ? 'Approximation de jeu'
-      : `Source : ${line.source}`;
   }
 
   protected countOf(species: SpeciesId): number {

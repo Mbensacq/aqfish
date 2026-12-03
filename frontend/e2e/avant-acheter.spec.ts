@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * Verdict « avant d'acheter » (issue #981, ADR 0206) : ouvert depuis le parcours « Mon premier
@@ -139,3 +139,71 @@ test('390 × 844 : une colonne, défilement interne, « Fermer » toujours visib
   await expect(panel).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+/**
+ * Parcours complet au clavier (#996, ADR 0209) : six néons dans 60 L, verdict complet
+ * (difficulté, entretien, matériel), trois mois en accéléré, puis « Voir ce bac » qui propose
+ * le bac au simulateur ; « Importer cet aquarium » l'ouvre.
+ */
+test('six néons dans 60 L, au clavier : verdict complet, trois mois, « Voir ce bac »', async ({
+  page,
+}, testInfo) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.setItem('aqfish.parcours-premier-bac.v1', 'ouvert');
+  });
+  await page.goto('/?seed=42');
+  await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+
+  await page.locator('[data-first-tank-buy]').focus();
+  await page.keyboard.press('Enter');
+  const panel = page.getByRole('region', { name: 'Avant d’acheter' });
+  await expect(page.getByRole('heading', { name: 'Avant d’acheter' })).toBeFocused();
+
+  // Fermer, volume (60 L par défaut), milieu (tropical par défaut), puis les néons.
+  const neon = page.locator('[data-purchase-count="neon"]');
+  await tabUntilFocused(page, neon);
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('6');
+  await page.keyboard.press('Tab');
+
+  const lines = panel.getByRole('list', { name: 'Lignes du verdict' });
+  await expect(lines.locator('[data-topic="difficulte"]')).toContainText('difficulté facile');
+  await expect(lines.locator('[data-topic="entretien"]')).toContainText('min par semaine');
+  await expect(lines.locator('[data-topic="materiel"]')).toContainText('chauffage à thermostat');
+  await expect(lines.locator('[data-topic="taille"]')).toContainText('taille adulte');
+
+  const run = panel.getByRole('button', { name: 'Lancer les trois mois' });
+  await tabUntilFocused(page, run);
+  await page.keyboard.press('Enter');
+  await expect(panel.locator('[data-purchase-forecast-summary]')).toContainText('Après trois mois');
+  const summary = panel.getByRole('list', { name: 'Résumé des trois mois' }).getByRole('listitem');
+  await expect(summary.first()).toContainText('arrivée des animaux');
+  for (const line of await summary.all()) {
+    await expect(line.locator('.buy__source')).toHaveText(/^(Source : .+|Approximation de jeu)$/);
+  }
+  await panel.screenshot({ path: testInfo.outputPath('avant-acheter-trois-mois.png') });
+
+  await page.keyboard.press('Tab');
+  await expect(panel.getByRole('button', { name: 'Voir ce bac' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel).toHaveCount(0);
+  const accept = page.getByRole('button', { name: 'Importer cet aquarium' });
+  await accept.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-share-offer]')).toHaveCount(0);
+  await expect(page.locator('app-aquarium-host')).toHaveAttribute(
+    'data-aqfish-population',
+    /^neon:6(,[a-z]+:0)*$/,
+  );
+  expect(errors).toEqual([]);
+});
+
+/** Tabule jusqu'à `target` (au plus 200 fois), puis vérifie qu'il a le focus. */
+async function tabUntilFocused(page: Page, target: Locator): Promise<void> {
+  for (let i = 0; i < 200 && !(await target.evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(target).toBeFocused();
+}
