@@ -13090,10 +13090,10 @@
           "note": "Issue #922 : page « À propos » et sources visibles (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-02T23:43:44.152Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T01:26:45.609Z",
+          "note": "PR #992 : page « À propos » (accueil + en-tête réglages) et sources cliquables, test sur tout le catalogue, CI verte ; 3 tests de Tab ajustés en commits séparés"
         }
       },
       "metriques": {}
