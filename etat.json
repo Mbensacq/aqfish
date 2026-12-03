@@ -13354,10 +13354,10 @@
           "note": "Verdict RÉSERVES, 0 bug, captures publiées (215/216 identiques, 1 bruit non reproductible) ; pied d'attribution à retirer de la PR ; e2e local non terminé (CI 7/7 verte)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T15:38:27.324Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T16:12:11.514Z",
+          "note": "PR #1007 fusionnée → v1.41.4 (release CI OK), CI main verte, #1002 et #1004 fermées ; pied d'attribution réajouté par l'environnement à la description (piège connu) ; suppression de branche refusée"
         }
       },
       "metriques": {}
