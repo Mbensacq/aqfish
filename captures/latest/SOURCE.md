@@ -1,8 +1,8 @@
-# Captures du cycle 363 (QA)
+# Captures du cycle 364
 
-- Branche : cycle/c363-sources-fiche-en-liens
-- PR : #998
-- Commit : f6decfdfa2540853b7cba16f20f58a37f34fabc1
-- Graine : 42 (harnais e2e/captures.spec.ts)
-- Temps : série complète, 210 captures en 7,7 min
-- Comparaison à latest (c362) au pixel près (cmp) : identiques sauf telephone-fiche-espece et three-quarter-fiche-chirurgien (sources en liens, voulu)
+- Branche : cycle/c364-avant-acheter-mobile
+- PR : #1000 (issue #986)
+- Commit : 2e392680bb40361b94e2d98fe9848c0a68ef4d87
+- Graine : celle du harnais (captures.spec.ts), 210 captures
+- Durée : 7,8 min
+- Comparaison : 215 fichiers PNG identiques au pixel près (cmp) à la série c363.
