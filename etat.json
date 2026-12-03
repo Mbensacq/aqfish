@@ -13312,10 +13312,10 @@
           "note": "PR #1006 : délai explicite test de budget purchase-forecast + 3 tests lourds (balayage 2 passages), CI verte ; e2e local interrompu (CI e2e 7/7 verte) ; pied de page d'attribution réajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T13:57:52.433Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T14:08:24.859Z",
+          "note": "Verdict RÉSERVES, 0 bug, captures identiques au pixel près et publiées ; pied d'attribution à retirer de la description de la PR"
         }
       },
       "metriques": {}
