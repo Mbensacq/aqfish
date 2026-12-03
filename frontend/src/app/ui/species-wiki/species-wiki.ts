@@ -29,6 +29,7 @@ import { wikiCare, wikiLists, wikiSheet } from '../../sim/species-wiki';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { PH_ZONE_COLORS } from '../dashboard-frame/dashboard-frame';
 import type { PopulationRequest } from '../control-panel/control-panel';
+import { SourceText } from '../source-text/source-text';
 
 /** Identifiant du panneau (cible de `aria-controls`). */
 export const SPECIES_WIKI_ID = 'wiki-especes';
@@ -95,7 +96,7 @@ export function wikiAddCount(
             @for (item of view.notes; track item.text) {
               <p class="species-wiki__warning" data-wiki-note>
                 {{ item.text }}
-                <small class="species-wiki__status">{{ item.status }}</small>
+                <small class="species-wiki__status"><app-source-text [text]="item.status" /></small>
               </p>
             }
             <h4 class="species-wiki__section">Comparaison avec le bac</h4>
@@ -127,7 +128,9 @@ export function wikiAddCount(
                   <dt>{{ row.label }}</dt>
                   <dd>
                     {{ row.value }}
-                    <small class="species-wiki__status" data-wiki-status>{{ row.status }}</small>
+                    <small class="species-wiki__status" data-wiki-status
+                      ><app-source-text [text]="row.status"
+                    /></small>
                   </dd>
                 </div>
               }
@@ -136,9 +139,9 @@ export function wikiAddCount(
                   <dt>{{ row.label }}</dt>
                   <dd>
                     {{ row.value }}
-                    <small class="species-wiki__status" data-wiki-detail-status>{{
-                      row.status
-                    }}</small>
+                    <small class="species-wiki__status" data-wiki-detail-status
+                      ><app-source-text [text]="row.status"
+                    /></small>
                   </dd>
                 </div>
               }
@@ -147,7 +150,9 @@ export function wikiAddCount(
                   <dt>{{ row.label }}</dt>
                   <dd>
                     {{ row.value }}
-                    <small class="species-wiki__status">{{ row.status }}</small>
+                    <small class="species-wiki__status"
+                      ><app-source-text [text]="row.status"
+                    /></small>
                   </dd>
                 </div>
               }
@@ -160,7 +165,9 @@ export function wikiAddCount(
                     <dt>{{ row.label }}</dt>
                     <dd>
                       {{ row.value }}
-                      <small class="species-wiki__status">{{ row.status }}</small>
+                      <small class="species-wiki__status"
+                        ><app-source-text [text]="row.status"
+                      /></small>
                     </dd>
                   </div>
                 }
@@ -184,7 +191,9 @@ export function wikiAddCount(
                   </li>
                 }
               </ul>
-              <small class="species-wiki__status">{{ care.cohabitation.status }} (ADR 0055)</small>
+              <small class="species-wiki__status" data-wiki-cohabitation-status
+                ><app-source-text [text]="care.cohabitation.status" /> (ADR 0055)</small
+              >
             }
             @if (lastAdded() === view.species) {
               @for (text of addTexts(); track text) {
@@ -227,7 +236,9 @@ export function wikiAddCount(
                     </div>
                   }
                 </dl>
-                <small class="species-wiki__status" data-wiki-status>{{ item.status }}</small>
+                <small class="species-wiki__status" data-wiki-status
+                  ><app-source-text [text]="item.status"
+                /></small>
               </section>
             }
             <div class="species-wiki__actions">
@@ -313,6 +324,7 @@ export function wikiAddCount(
         }
       </section>
     }`,
+  imports: [SourceText],
   styleUrl: './species-wiki.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

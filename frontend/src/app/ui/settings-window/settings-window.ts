@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import { isTypingContext } from '../../core/keyboard/keyboard';
+import { AboutState } from '../about-page/about-state';
 import { trapTab } from './focus-trap';
 import { PHONE_LAYOUT } from './phone-layout';
 import {
@@ -133,6 +134,15 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
               </ul>
             }
           </nav>
+          <button
+            type="button"
+            class="settings-window__about"
+            data-settings-about
+            aria-haspopup="dialog"
+            (click)="about.show()"
+          >
+            À propos d’aqfish
+          </button>
         </div>
       </div>
       <section
@@ -213,6 +223,8 @@ export class SettingsWindow {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  /** Page « À propos » (#922), ouverte depuis le bas de la liste des catégories. */
+  protected readonly about = inject(AboutState);
 
   protected readonly windowId = SETTINGS_WINDOW_ID;
   protected readonly groups = SETTINGS_GROUPS.map((name) => ({

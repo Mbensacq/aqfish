@@ -14,6 +14,7 @@ import { GUIDE_STEPS, helpStatusText, whyTopics, type WhyTopicId } from '../../s
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
+import { SourceText } from '../source-text/source-text';
 import { BeginnerGuideState } from './beginner-guide-state';
 
 /** Identifiant du titre du dialogue (cible de `aria-labelledby`). */
@@ -68,7 +69,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
             <h3 class="guide__step-title">{{ step.title }}</h3>
             <p>{{ step.text }}</p>
             <p class="guide__in-game"><b>Dans le jeu :</b> {{ step.inGame }}</p>
-            <small class="guide__status">{{ statusText(step.status) }}</small>
+            <small class="guide__status"
+              ><app-source-text [text]="statusText(step.status)"
+            /></small>
           </li>
         }
       </ol>
@@ -97,7 +100,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
                 @for (paragraph of topic.paragraphs; track $index) {
                   <p>{{ paragraph }}</p>
                 }
-                <small class="guide__status">{{ statusText(topic.status) }}</small>
+                <small class="guide__status"
+                  ><app-source-text [text]="statusText(topic.status)"
+                /></small>
               </div>
             }
           </li>
@@ -118,7 +123,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
       </p>
     </div>
   }`,
-  imports: [PixelIcon],
+  imports: [PixelIcon, SourceText],
   styleUrl: './beginner-guide.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

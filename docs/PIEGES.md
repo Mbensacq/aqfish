@@ -2341,3 +2341,10 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   vérifie pour que les feuilles de nénuphar les masquent, #115), et un enfant ajouté
   directement à `FishLayer.object` casse les tests qui en comptent les enfants (le contour,
   ADR 0208, est accroché sous le corps). (2026-12-02)
+- **Une source devient un lien : les tests qui comptent les boutons d'un dialogue sautent**
+  (cycle 361, #922) : depuis que les statuts « Source : … » sont rendus par `app-source-text`
+  (adresses et « documentation du projet » en liens), un dialogue qui en affiche (guide du
+  débutant, wiki) a des `a[href]` focalisables en plus des boutons. Un test qui fait un tour de
+  Tab en comptant `button` seulement n'arrive plus sur le bon élément : compter
+  `button, a[href]`. Le gabarit de `SourceText` est écrit sans blanc (`prettier-ignore`) pour
+  que le texte lu reste celui du statut à l'identique (`toHaveText` avec `^…$`). (2026-12-03)

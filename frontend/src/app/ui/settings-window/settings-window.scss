@@ -155,6 +155,28 @@
   gap: layout.$space-3;
 }
 
+// « À propos d'aqfish » (#922) : sous les catégories, en lien discret.
+.settings-window__about {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: layout.$panel-ink-muted;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:hover {
+    color: layout.$panel-ink;
+  }
+
+  &:focus-visible {
+    @include layout.focus-ring(2px);
+  }
+}
+
 // `hidden` l'emporte sur les `display` posés ici (liste ou contenu du téléphone).
 .settings-window__browse[hidden],
 .settings-window__content[hidden] {

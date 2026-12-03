@@ -13,6 +13,7 @@ import {
 import { parseCaptureParams } from './core/capture/capture-params';
 import { readWallpaperGlobal } from './core/wallpaper/wallpaper';
 import { AquariumHost } from './ui/aquarium-host/aquarium-host';
+import { AboutPage } from './ui/about-page/about-page';
 import { BeginnerGuide } from './ui/beginner-guide/beginner-guide';
 import { BeginnerGuideState } from './ui/beginner-guide/beginner-guide-state';
 import { CommandsHelp } from './ui/commands-help/commands-help';
@@ -64,6 +65,7 @@ import type { SpeciesId } from './sim/species';
 @Component({
   selector: 'app-root',
   imports: [
+    AboutPage,
     AquariumHost,
     BeginnerGuide,
     CommandsHelp,
