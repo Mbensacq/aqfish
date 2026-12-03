@@ -25,6 +25,9 @@ import { DecorBadge } from './ui/decor-badge/decor-badge';
 import { DecorEditor } from './ui/decor-editor/decor-editor';
 import { EXCLUSIVE_PANELS, firstTankPathVisible } from './ui/exclusive-panels/exclusive-panels';
 import { FirstTankPath } from './ui/first-tank-path/first-tank-path';
+import { GuidedTour } from './ui/welcome/guided-tour';
+import { Welcome } from './ui/welcome/welcome';
+import { WelcomeState } from './ui/welcome/welcome-state';
 import { Pharmacy } from './ui/pharmacy/pharmacy';
 import { PhotoAlbum } from './ui/photo-album/photo-album';
 import { ShareOffer } from './ui/share-offer/share-offer';
@@ -56,7 +59,8 @@ import type { SpeciesId } from './sim/species';
  * La pharmacie du bac (#533) l'est de même.
  * Le wiki des espèces (#287) est exclusif avec tous les autres panneaux, à toute largeur : il
  * occupe la droite de l'écran, comme « Commandes », et la place de « Réglages » sur téléphone.
- * À la première visite, le « Guide du débutant » s'ouvre une fois (#240, ADR 0072).
+ * À la toute première visite, l'accueil à deux portes s'ouvre (#917, ADR 0210) ; sinon, à la
+ * première visite d'avant l'accueil, le « Guide du débutant » s'ouvre une fois (#240, ADR 0072).
  * Le signal « prêt » du contrat de capture est émis par `AquariumHost` après la première
  * image complète (docs/ARCHITECTURE.md, « Contrat de capture »).
  * « Masquer l'interface » (#725, ADR 0166) cache tout sauf le bac : la racine relaie le
@@ -76,12 +80,14 @@ import type { SpeciesId } from './sim/species';
     DecorBadge,
     DecorEditor,
     FirstTankPath,
+    GuidedTour,
     Pharmacy,
     PhotoAlbum,
     ShareOffer,
     CareSessionPanel,
     SpeciesWiki,
     ViewPresetsBar,
+    Welcome,
     FreeCameraPad,
     FollowBadge,
     AnimalCartel,
@@ -136,9 +142,15 @@ export class App {
   constructor() {
     this.renderQuality.applyStartup();
     // Première visite (#240, ADR 0072) : le guide s'ouvre une fois, jamais en mode capture
-    // ni en fond d'écran (#279).
+    // ni en fond d'écran (#279). Toute première visite (#917, ADR 0210) : l'accueil à deux
+    // portes prend sa place, et le guide est compté comme vu (il reste dans le wiki).
     if (this.interfaceShown) {
-      inject(BeginnerGuideState).showOnFirstVisit();
+      const guide = inject(BeginnerGuideState);
+      if (inject(WelcomeState).startup(guide.firstVisit())) {
+        guide.markSeen();
+      } else {
+        guide.showOnFirstVisit();
+      }
       const stop = listenToHiddenInterface(inject(DOCUMENT), this.hiddenInterface);
       inject(DestroyRef).onDestroy(stop);
     }

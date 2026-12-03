@@ -68,6 +68,14 @@ export class BeginnerGuideState {
     }
   }
 
+  /**
+   * Compte le guide comme vu sans l'ouvrir : l'accueil à deux portes (#917) l'a remplacé à la
+   * première visite, il ne doit pas s'ouvrir à la suivante.
+   */
+  markSeen(): void {
+    this.store.write(BEGINNER_GUIDE_STORAGE_KEY, BEGINNER_GUIDE_SEEN);
+  }
+
   /** Vrai si le guide n'a jamais été montré dans ce navigateur. */
   firstVisit(): boolean {
     return this.store.read(BEGINNER_GUIDE_STORAGE_KEY) !== BEGINNER_GUIDE_SEEN;

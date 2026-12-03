@@ -181,6 +181,9 @@
       (importRejected)="aquarium.rejectImport($event)"
       (restartRequested)="aquarium.saves.restart()"
     />
+    <!-- Accueil à deux portes et prise en main en trois bulles (#917) : première visite et « Commandes ». -->
+    <app-welcome (environmentChosen)="aquarium.setEnvironment($event)" />
+    <app-guided-tour />
     <!-- Séance d'entretien guidée (#604) : carte non modale, le bac reste manipulable. -->
     <app-care-session
       [session]="aquarium.careSession()"

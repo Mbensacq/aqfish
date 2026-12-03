@@ -1,0 +1,145 @@
+// Accueil à deux portes (#917) : dialogue modal centré, comme la page « À propos », voile de la
+// charte derrière ; deux grandes portes côte à côte (empilées sur écran étroit).
+@use '../panel-layout' as layout;
+
+:host {
+  color: layout.$panel-ink;
+  font: 400 15px / 1.45 layout.$font-text;
+}
+
+// Verdict « avant d'acheter » ouvert par la première porte : au-dessus du reste, comme
+// l'accueil qu'il remplace.
+app-purchase-verdict {
+  z-index: 21;
+}
+
+.welcome__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: layout.$scrim;
+}
+
+.welcome {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 21;
+  box-sizing: border-box;
+  width: 640px;
+  max-width: calc(100vw - 2 * #{layout.$edge});
+  max-height: calc(100vh - 2 * #{layout.$space-4});
+  overflow-y: auto;
+  padding: layout.$space-4 layout.$space-5;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-window;
+  background: layout.$panel-background;
+  transform: translate(-50%, -50%);
+
+  &:focus-visible {
+    @include layout.focus-ring(2px);
+  }
+}
+
+.welcome__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.welcome__intro {
+  margin: layout.$space-2 0 layout.$space-4;
+  color: layout.$panel-ink-muted;
+}
+
+.welcome__doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: layout.$space-3;
+}
+
+.welcome__milieux {
+  display: grid;
+  gap: layout.$space-2;
+  margin: 0 0 layout.$space-3;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome__door,
+.welcome__milieu {
+  display: flex;
+  flex-direction: column;
+  gap: layout.$space-1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: layout.$space-3;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-control;
+  background: layout.$panel-raised;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  span {
+    color: layout.$panel-ink-muted;
+  }
+
+  &:hover {
+    border-color: layout.$brass;
+  }
+
+  &:focus-visible {
+    @include layout.focus-ring(2px);
+  }
+}
+
+.welcome__door {
+  min-height: 132px;
+  padding: layout.$space-4;
+
+  b {
+    color: layout.$brass;
+    font-size: 18px;
+  }
+}
+
+.welcome__back {
+  min-height: 32px;
+  padding: layout.$space-1 layout.$space-3;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-control;
+  background: layout.$panel-raised;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include layout.focus-ring(2px);
+  }
+}
+
+// Écran étroit : les portes s'empilent.
+@media (max-width: 560px) {
+  :host {
+    font-size: 14px;
+  }
+
+  .welcome {
+    padding: layout.$space-3;
+  }
+
+  .welcome__doors {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome__door {
+    min-height: 0;
+  }
+}

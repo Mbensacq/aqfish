@@ -11,6 +11,7 @@ import {
 
 import { helpSections, keyCommand, keyCommandFor } from '../../core/commands/commands';
 import { isTypingContext } from '../../core/keyboard/keyboard';
+import { WelcomeState } from '../welcome/welcome-state';
 import { COMMANDS_HELP_DEFAULT_OPEN, COMMANDS_HELP_STORE } from './commands-help-store';
 
 /** Clé de stockage de l'état de l'aide-mémoire. */
@@ -41,6 +42,7 @@ export function initialOpen(stored: string | null, defaultOpen: boolean): boolea
  * un écran étroit où il masquerait le bac (`COMMANDS_HELP_DEFAULT_OPEN`). Sur un tel écran,
  * l'application le replie quand « Réglages » s'ouvre, et inversement (`opened`, `fold`, #136).
  * Échap, le focus dans le panneau, le replie et rend le focus au bouton « Commandes » (#407).
+ * Dans l'en-tête : « Prise en main », qui réaffiche les trois bulles (#917).
  * Absent en mode capture (c'est l'application qui ne l'affiche pas).
  */
 @Component({
@@ -49,6 +51,17 @@ export function initialOpen(stored: string | null, defaultOpen: boolean): boolea
       <section class="commands-help" id="aide-commandes" aria-labelledby="aide-commandes-titre">
         <div class="commands-help__header">
           <h2 class="commands-help__title" id="aide-commandes-titre">Commandes</h2>
+          <!-- Prise en main (#917) : dans l'en-tête, pour ne pas ajouter de ligne au panneau, qui
+               doit tenir sans défiler à 1280 × 720. -->
+          <button
+            type="button"
+            class="commands-help__link"
+            aria-label="Revoir la prise en main"
+            data-help-tour
+            (click)="welcome.replayTour()"
+          >
+            Prise en main
+          </button>
           <button
             type="button"
             class="commands-help__toggle"
@@ -104,6 +117,8 @@ export class CommandsHelp {
   private readonly store = inject(COMMANDS_HELP_STORE);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  /** Prise en main (#917), réaffichée depuis l'aide-mémoire. */
+  protected readonly welcome = inject(WelcomeState);
 
   /** Aide-mémoire déplié. */
   readonly open = signal(
