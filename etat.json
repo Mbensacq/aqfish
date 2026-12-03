@@ -13316,6 +13316,12 @@
           "debut": "2026-12-03T13:57:52.433Z",
           "fin": "2026-12-03T14:08:24.859Z",
           "note": "Verdict RÉSERVES, 0 bug, captures identiques au pixel près et publiées ; pied d'attribution à retirer de la description de la PR"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T14:09:03.542Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
