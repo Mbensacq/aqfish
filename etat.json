@@ -13120,10 +13120,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T02:26:45.110Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T02:27:07.400Z",
+          "note": "Issue #993 : suites de revue de #992 (lien exact, sources fiches, capture À propos) (S)"
         }
       },
       "metriques": {}
