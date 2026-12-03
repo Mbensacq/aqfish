@@ -302,7 +302,9 @@ haut de sa section.
   (cycle 176, #513) : `exposeWater` tourne aussi après un import ou à monde figé ; y poser un
   champ optionnel casse `toEqual(world)` et `serializeWorld(host.world) === serializeWorld(advance(…))`.
   Garder l'état dérivé à part (`WeakMap` par monde) et n'écrire qu'à une action ou à la sauvegarde
-  automatique. `ng test --include=…` échoue sur les `.scss` : lancer la suite. (2026-11-08)
+  automatique. `ng test --include=<dossier>/**` échoue sur les `.scss` : viser les specs seules,
+  `ng test --watch=false --include='src/app/ui/<dossier>/*.spec.ts'` (cycle 365) ; `npx vitest`
+  direct n'initialise pas `TestBed` et fait échouer les specs de composants. (2026-11-08)
 - **Boutons d'une rangée `--halves` : trois au plus** (cycle 184, #531) : à six, les libellés se
   chevauchent sans erreur (visible sur `front-soins.png`) ; ouvrir une rangée de plus. (2026-11-09)
 - **Rangée « Outils d'entretien » du panneau : libellés courts obligatoires** (cycle 183, #530) :

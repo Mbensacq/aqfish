@@ -1062,6 +1062,34 @@ test.describe('Captures', () => {
     });
   }
 
+  // Verdict « avant d'acheter » complet (#996, ADR 0209), vue de face, bureau : six néons dans
+  // 60 L, trois mois en accéléré lancés, colonne du verdict défilée jusqu'à leur résumé.
+  // Capture d'interface, simulation à l'arrêt dès t = 0.
+  test('angle front avec le verdict « avant d’acheter » complet', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      localStorage.setItem('aqfish.guide-debutant.v1', 'vu');
+      localStorage.setItem('aqfish.parcours-premier-bac.v1', 'ouvert');
+    });
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/?seed=${SEED}&camera=front&heure=12&vitesse=0`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.locator('[data-first-tank-buy]').click();
+    await page.locator('[data-purchase-count="neon"]').fill('6');
+    await page.locator('[data-purchase-count="neon"]').press('Tab');
+    await page.locator('[data-purchase-forecast-run]').click();
+    await expect(page.locator('[data-purchase-forecast-summary]')).toBeVisible();
+    await page.locator('.buy__result').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await expect(page.locator('app-aquarium-host')).toHaveAttribute('data-aqfish-tick', '0');
+    await page.mouse.move(1270, 710);
+    await page.screenshot({
+      path: join(OUTPUT_DIR, 'front-avant-acheter.png'),
+      animations: 'disabled',
+    });
+    expect(errors).toEqual([]);
+  });
+
   // Guide du débutant et parcours du premier bac (#724, charte) : guide ouvert depuis le wiki,
   // une explication dépliée (chevron dessiné) ; puis le parcours déplié, guide refermé. De jour
   // (midi) et de nuit (minuit), bureau et téléphone ; simulation à l'arrêt dès t = 0.
