@@ -13162,10 +13162,10 @@
           "note": "Issue #997 : Rétro sprint 52, plan sprint 53 ; dette #995 pour Dev (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T04:35:02.719Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T05:17:17.014Z",
+          "note": "PR #998 : sources de la fiche en liens, NO_DOCUMENTS partagé, roadmap v1.40/v1.41, CI verte ; point 2 de #995 reporté explicitement (c369) ; pied de page d'attribution réajouté par l'environnement à la description (piège connu)"
         }
       },
       "metriques": {}
