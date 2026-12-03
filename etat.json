@@ -13244,6 +13244,12 @@
           "debut": "2026-12-03T10:05:41.944Z",
           "fin": "2026-12-03T10:40:08.836Z",
           "note": "Verdict OK, 0 bug, captures publiées (215 identiques à c364 + front-avant-acheter)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T10:40:44.977Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
