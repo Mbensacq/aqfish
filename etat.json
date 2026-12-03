@@ -13217,6 +13217,24 @@
         }
       },
       "metriques": {}
+    },
+    "365": {
+      "numero": 365,
+      "date": "2026-12-03",
+      "debut": "2026-12-03T09:15:36.324Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T09:15:36.324Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
