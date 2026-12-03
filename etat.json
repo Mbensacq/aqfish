@@ -13348,10 +13348,10 @@
           "note": "PR #1007 : bulle tablette hors de « Commandes » + retouches verdict/accueil (#1002, #1004), CI verte ; résumé 3 mois du bac 120 L en fait favorable (constat noté dans la PR) ; e2e local interrompu (CI 7/7 verte) ; pied d'attribution réajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T15:15:19.057Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T15:37:48.485Z",
+          "note": "Verdict RÉSERVES, 0 bug, captures publiées (215/216 identiques, 1 bruit non reproductible) ; pied d'attribution à retirer de la PR ; e2e local non terminé (CI 7/7 verte)"
         }
       },
       "metriques": {}
