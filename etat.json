@@ -13282,10 +13282,10 @@
           "note": "Verdict RÉSERVES, 0 bug bloquant (bulle 1/3 recouvre Commandes sur tablette, S3 ; 37 captures changent dans l'en-tête), captures publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T12:34:15.157Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T13:05:12.051Z",
+          "note": "PR #1003 fusionnée → v1.41.2 (release CI OK) ; CI main rouge : test instable purchase-forecast (délai Vitest 5 s, antérieur, sans lien) → bug #1005, pas de revert ; dette #1004 ; suppression de branche refusée"
         }
       },
       "metriques": {}
