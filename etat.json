@@ -13153,7 +13153,7 @@
       "type": "retro",
       "issue": 997,
       "pr": 998,
-      "version": null,
+      "version": "v1.40.6",
       "phases": {
         "planif": {
           "statut": "termine",
