@@ -13300,10 +13300,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T13:05:56.119Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T13:06:29.925Z",
+          "note": "Issue #1005 : test de durée instable, CI main rouge (S)"
         }
       },
       "metriques": {}
