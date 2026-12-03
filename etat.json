@@ -13196,6 +13196,12 @@
           "debut": "2026-12-03T06:38:27.902Z",
           "fin": "2026-12-03T06:38:55.106Z",
           "note": "Issue #986 : panneau « Avant d'acheter » en 390 × 844 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T06:39:32.415Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
