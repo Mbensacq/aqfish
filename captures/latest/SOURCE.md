@@ -1,8 +1,5 @@
-# Captures du cycle 364
-
-- Branche : cycle/c364-avant-acheter-mobile
-- PR : #1000 (issue #986)
-- Commit : 2e392680bb40361b94e2d98fe9848c0a68ef4d87
-- Graine : celle du harnais (captures.spec.ts), 210 captures
-- Durée : 7,8 min
-- Comparaison : 215 fichiers PNG identiques au pixel près (cmp) à la série c363.
+Branche : cycle/c365-verdict-complet-trois-mois
+PR : #1001
+Commit : 8b74796357e5a7e9fa3830aaac442002edf955e2
+Graine : celle du harnais de captures
+Durée : 7,0 min (216 captures, 215 identiques à c364, 1 nouvelle : front-avant-acheter.png)
