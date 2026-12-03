@@ -13117,7 +13117,7 @@
       "type": "dette",
       "issue": 993,
       "pr": 994,
-      "version": null,
+      "version": "v1.40.5",
       "phases": {
         "planif": {
           "statut": "termine",
