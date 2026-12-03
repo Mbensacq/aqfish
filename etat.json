@@ -13276,10 +13276,10 @@
           "note": "PR #1003 : accueil à deux portes + 3 bulles (ADR 0210), CI verte ; accueil seulement si guide jamais vu (banc inchangé) ; guide-debutant e2e adapté ; pied de page d'attribution réajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T12:12:09.054Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T12:33:33.879Z",
+          "note": "Verdict RÉSERVES, 0 bug bloquant (bulle 1/3 recouvre Commandes sur tablette, S3 ; 37 captures changent dans l'en-tête), captures publiées"
         }
       },
       "metriques": {}
