@@ -13336,10 +13336,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T14:40:59.548Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T14:41:44.638Z",
+          "note": "Issue #1002 + #1004 : lot de dette (>30 dette), retouches de revue verdict et accueil (S)"
         }
       },
       "metriques": {}
