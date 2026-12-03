@@ -7,7 +7,8 @@ import {
 } from './aging';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { SPECIES, type SpeciesId } from './species';
-import { frenchNumber, speciesSheet, statusText } from './species-sheet';
+import { frenchNumber, speciesSheet } from './species-sheet';
+import { statusView, type StatusView } from './source-reference';
 import type { World } from './world-types';
 
 /**
@@ -32,11 +33,10 @@ export const NO_AGES: AgeReadout = Object.freeze({});
 export type AgeRowField = 'age' | 'averageLifespan';
 
 /** Ligne d'âge ou de durée de vie : même forme que les lignes de fiche. */
-export interface AgeRow {
+export interface AgeRow extends StatusView {
   readonly field: AgeRowField;
   readonly label: string;
   readonly value: string;
-  readonly status: string;
 }
 
 /** Statut de l'âge : il vient de la simulation, compté en jours de jeu. */
@@ -93,7 +93,7 @@ export function ageRows(species: SpeciesId, span: AgeSpan | undefined): readonly
     field: 'averageLifespan',
     label: 'Durée de vie moyenne',
     value: lifespanText(species),
-    status: statusText(speciesSheet(species).lifespan.status),
+    ...statusView(speciesSheet(species).lifespan.status),
   };
   if (span === undefined) {
     return [average];
@@ -104,7 +104,13 @@ export function ageRows(species: SpeciesId, span: AgeSpan | undefined): readonly
       : `de ${ageText(span.youngest)} à ${ageText(span.oldest)}`;
   const late = span.oldest > lifespanSeconds(species) ? ' (le plus âgé est en fin de vie)' : '';
   return [
-    { field: 'age', label: 'Âge dans le bac', value: range + late, status: AGE_STATUS },
+    {
+      field: 'age',
+      label: 'Âge dans le bac',
+      value: range + late,
+      status: AGE_STATUS,
+      documents: [],
+    },
     average,
   ];
 }

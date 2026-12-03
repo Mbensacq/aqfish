@@ -20,6 +20,7 @@ import {
 import type { Hardness } from './water-hardness';
 import { SPECIES, type SpeciesId } from './species';
 import { formatTenth } from './water-dashboard';
+import { statusView, type StatusView } from './source-reference';
 
 /**
  * Soins d'une espèce pour le wiki, lot 2/2 (issue #291, ADR 0068) : alimentation,
@@ -287,11 +288,10 @@ const FEEDING: Readonly<Record<SpeciesId, FeedingGuide>> = {
 };
 
 /** Ligne affichée d'une section du wiki : intitulé, valeur, texte du statut. */
-export interface CareRow {
+export interface CareRow extends StatusView {
   readonly field: string;
   readonly label: string;
   readonly value: string;
-  readonly status: string;
 }
 
 /**
@@ -325,7 +325,7 @@ export function feedingRows(id: SpeciesId): readonly CareRow[] {
 }
 
 function row(field: string, label: string, value: SheetField<string>): CareRow {
-  return Object.freeze({ field, label, value: value.value, status: statusText(value.status) });
+  return Object.freeze({ field, label, value: value.value, ...statusView(value.status) });
 }
 
 /** Cohabitation avec une autre espèce. */

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 
 import { GUIDE_STEPS, helpStatusText, whyTopics, type WhyTopicId } from '../../sim/beginner-help';
+import { statusDocuments } from '../../sim/source-reference';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
@@ -70,7 +71,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
             <p>{{ step.text }}</p>
             <p class="guide__in-game"><b>Dans le jeu :</b> {{ step.inGame }}</p>
             <small class="guide__status"
-              ><app-source-text [text]="statusText(step.status)"
+              ><app-source-text
+                [text]="statusText(step.status)"
+                [documents]="documents(step.status)"
             /></small>
           </li>
         }
@@ -101,7 +104,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
                   <p>{{ paragraph }}</p>
                 }
                 <small class="guide__status"
-                  ><app-source-text [text]="statusText(topic.status)"
+                  ><app-source-text
+                    [text]="statusText(topic.status)"
+                    [documents]="documents(topic.status)"
                 /></small>
               </div>
             }
@@ -144,6 +149,7 @@ export class BeginnerGuide {
   protected readonly titleId = BEGINNER_GUIDE_TITLE_ID;
   protected readonly textId = whyTextId;
   protected readonly statusText = helpStatusText;
+  protected readonly documents = statusDocuments;
   protected readonly steps = GUIDE_STEPS;
   protected readonly topics = whyTopics();
 

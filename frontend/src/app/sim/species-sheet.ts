@@ -24,6 +24,7 @@ import {
   type SemiTerrestrialNeed,
 } from './semi-terrestrial-needs';
 import { COMPOUND_THRESHOLDS, type WaterCompound } from './water-quality';
+import { statusText, statusView, type StatusView } from './source-reference';
 
 /**
  * Fiches d'espèces (issue #237, ADR 0058) : ce dont chaque espèce a besoin, lisible avant de
@@ -37,6 +38,7 @@ import { COMPOUND_THRESHOLDS, type WaterCompound } from './water-quality';
  */
 
 export type { FieldStatus, HardnessRange, SheetField, ValueRange } from './sheet-field';
+export { PROJECT_DOCUMENTATION, publicReference, statusText } from './source-reference';
 
 /** Régime alimentaire. */
 export type Diet = 'omnivore' | 'carnivore' | 'herbivore';
@@ -813,31 +815,6 @@ function frenchRange({ min, max }: ValueRange, unit = ''): string {
   return unit === '' ? text : `${text} ${unit}`;
 }
 
-/** Documentation du projet, telle que nommée à l'écran. */
-export const PROJECT_DOCUMENTATION = 'documentation du projet';
-
-/** Chemin d'un document du dépôt (`docs/SOINS.md`), suivi de ses paragraphes éventuels. */
-const REPOSITORY_DOCUMENT = /docs\/[A-Za-z0-9_-]+\.md(?:\s*§\s*[\d.]+(?:\s*et\s*§\s*[\d.]+)*)?/g;
-
-/**
- * Référence telle qu'affichée au joueur (#302) : les chemins de documents du dépôt
- * (`docs/SOINS.md § 2 et § 14`) deviennent « documentation du projet » ; la publication
- * citée entre parenthèses est gardée. La référence complète reste dans les données, pour la
- * traçabilité et les tests.
- */
-export function publicReference(reference: string): string {
-  return reference
-    .replace(/\(via docs\//g, '(via la docs/')
-    .replace(REPOSITORY_DOCUMENT, PROJECT_DOCUMENTATION);
-}
-
-/** Texte du statut d'un champ, affiché en petit sous la valeur. */
-export function statusText(status: FieldStatus): string {
-  return status.kind === 'source'
-    ? `Source : ${publicReference(status.reference)}`
-    : 'Approximation de jeu';
-}
-
 /**
  * Ligne « Comportement » des espèces qui en ont un (issue #427, `sim/behaviors.ts`, ADR 0106).
  * Comportements connus des aquariophiles, décrits qualitativement ; aucune source n'a pu être
@@ -856,11 +833,10 @@ export const SPECIES_BEHAVIOR_TEXT: Readonly<Partial<Record<SpeciesId, SheetFiel
 export const BEHAVIOR_LABEL = 'Comportement';
 
 /** Ligne affichée d'une fiche. */
-export interface SheetRow {
+export interface SheetRow extends StatusView {
   readonly field: SheetFieldName | 'behavior';
   readonly label: string;
   readonly value: string;
-  readonly status: string;
 }
 
 /**
@@ -916,18 +892,23 @@ export function sheetRows(id: SpeciesId): readonly SheetRow[] {
             field: 'behavior',
             label: BEHAVIOR_LABEL,
             value: behavior.value,
-            status: statusText(behavior.status),
+            ...statusView(behavior.status),
           },
         ];
-  const rows: SheetRow[] = SHEET_FIELDS.map((field) => ({
-    field,
-    label: SHEET_FIELD_LABELS[field],
-    value: fieldValue(sheet, field),
-    status:
+  const rows: SheetRow[] = SHEET_FIELDS.map((field) => {
+    const view = statusView(sheet[field].status);
+    const status =
       field === 'legal'
-        ? `${statusText(sheet.legal.status)} ; ${confidenceText(sheet.legal.value.confidence)}`
-        : statusText(sheet[field].status),
-  }));
+        ? `${view.status} ; ${confidenceText(sheet.legal.value.confidence)}`
+        : view.status;
+    return {
+      field,
+      label: SHEET_FIELD_LABELS[field],
+      value: fieldValue(sheet, field),
+      ...view,
+      status,
+    };
+  });
   return [...rows, ...extra];
 }
 
@@ -943,11 +924,10 @@ export const DETAIL_FIELDS = [
 export type DetailFieldName = (typeof DETAIL_FIELDS)[number];
 
 /** Ligne de la fiche complète du wiki. */
-export interface DetailRow {
+export interface DetailRow extends StatusView {
   readonly field: DetailFieldName;
   readonly label: string;
   readonly value: string;
-  readonly status: string;
 }
 
 /** Unité affichée d'une plage de dureté. */
@@ -992,13 +972,13 @@ export function detailRows(id: SpeciesId): readonly DetailRow[] {
       field: 'hardness',
       label: hardnessLabel(hardness),
       value: frenchRange(hardness, hardnessUnit(hardness)),
-      status: statusText(sheet.hardness.status),
+      ...statusView(sheet.hardness.status),
     }),
     Object.freeze({
       field: 'lifespan',
       label: 'Durée de vie',
       value: `${min === max ? frenchNumber(min) : `${frenchNumber(min)} à ${frenchNumber(max)}`} ans`,
-      status: statusText(sheet.lifespan.status),
+      ...statusView(sheet.lifespan.status),
     }),
     ...(['ammonia', 'nitrite', 'nitrate'] as const).map((compound) =>
       Object.freeze({
@@ -1006,12 +986,18 @@ export function detailRows(id: SpeciesId): readonly DetailRow[] {
         label: `${COMPOUND_LABELS[compound]} (seuils du jeu)`,
         value: thresholdText(compound),
         status: THRESHOLD_STATUS,
+        documents: Object.freeze([]),
       }),
     ),
   ]);
 }
 
+/** Mise en garde affichée d'une fiche, avec son statut affiché (#993). */
+export interface NoteRow extends StatusView {
+  readonly text: string;
+}
+
 /** Mises en garde affichées de la fiche de `id` (#269), avec le texte de leur statut. */
-export function sheetNotes(id: SpeciesId): readonly { text: string; status: string }[] {
-  return SHEETS[id].notes.map((entry) => ({ text: entry.text, status: statusText(entry.status) }));
+export function sheetNotes(id: SpeciesId): readonly NoteRow[] {
+  return SHEETS[id].notes.map((entry) => ({ text: entry.text, ...statusView(entry.status) }));
 }

@@ -10,6 +10,19 @@ import { PROJECT_DOCUMENTATION } from '../../sim/species-sheet';
 /** Dossier de la documentation du projet, où vivent les références (`docs/ESPECES.md`…). */
 export const PROJECT_DOCUMENTATION_URL = 'https://github.com/Mbensacq/aqfish/tree/main/docs';
 
+/** Chemin d'un document du dépôt, seul accepté comme cible d'un lien (#993). */
+const DOCUMENT_PATH = /^docs\/[A-Za-z0-9_-]+\.md$/;
+
+/**
+ * Adresse d'un document du dépôt (`docs/SOINS.md`, #993), ou du dossier de la documentation
+ * si `path` manque ou n'est pas un chemin de document.
+ */
+export function projectDocumentUrl(path: string | undefined): string {
+  return path !== undefined && DOCUMENT_PATH.test(path)
+    ? `https://github.com/Mbensacq/aqfish/blob/main/${path}`
+    : PROJECT_DOCUMENTATION_URL;
+}
+
 /** Morceau d'un texte de source : texte simple (`href` nul) ou lien. */
 export interface SourceSegment {
   readonly text: string;
@@ -34,19 +47,25 @@ function plain(text: string): SourceSegment {
 
 /**
  * Découpe `text` en morceaux : chaque adresse web (sans la ponctuation qui la suit) et chaque
- * « documentation du projet » sont des liens, le reste du texte simple. Les morceaux mis bout à
- * bout redonnent `text` tel quel ; aucun morceau n'est vide.
+ * « documentation du projet » sont des liens, le reste du texte simple. La n-ième
+ * « documentation du projet » mène au n-ième document de `documents` (`docs/SOINS.md`, #993),
+ * à défaut au dossier de la documentation. Les morceaux mis bout à bout redonnent `text` tel
+ * quel ; aucun morceau n'est vide.
  */
-export function sourceSegments(text: string): readonly SourceSegment[] {
+export function sourceSegments(
+  text: string,
+  documents: readonly string[] = [],
+): readonly SourceSegment[] {
   const segments: SourceSegment[] = [];
   let from = 0;
+  let cited = 0;
   for (const match of text.matchAll(LINKABLE)) {
     const raw = match[0];
     const link = raw === PROJECT_DOCUMENTATION ? raw : raw.replace(TRAILING_PUNCTUATION, '');
     if (match.index > from) {
       segments.push(plain(text.slice(from, match.index)));
     }
-    const href = link === PROJECT_DOCUMENTATION ? PROJECT_DOCUMENTATION_URL : link;
+    const href = link === PROJECT_DOCUMENTATION ? projectDocumentUrl(documents[cited++]) : link;
     segments.push({ text: link, href });
     from = match.index + link.length;
   }
