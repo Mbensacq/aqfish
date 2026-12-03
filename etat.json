@@ -13306,10 +13306,10 @@
           "note": "Issue #1005 : test de durée instable, CI main rouge (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T13:07:08.564Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T13:57:12.897Z",
+          "note": "PR #1006 : délai explicite test de budget purchase-forecast + 3 tests lourds (balayage 2 passages), CI verte ; e2e local interrompu (CI e2e 7/7 verte) ; pied de page d'attribution réajouté par l'environnement (piège connu)"
         }
       },
       "metriques": {}
