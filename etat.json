@@ -13228,10 +13228,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T09:15:36.324Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T09:16:17.553Z",
+          "note": "Issue #996 : verdict complet, difficulté, durée de vie, trois mois accélérés (M) ; #913 déjà livrée (#943, #959)"
         }
       },
       "metriques": {}
