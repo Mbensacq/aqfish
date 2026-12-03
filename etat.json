@@ -13096,10 +13096,10 @@
           "note": "PR #992 : page « À propos » (accueil + en-tête réglages) et sources cliquables, test sur tout le catalogue, CI verte ; 3 tests de Tab ajustés en commits séparés"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T01:27:18.710Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T01:45:53.771Z",
+          "note": "Verdict OK, 0 bug bloquant (1 attribution à retirer de la description PR, 2 nits), captures publiées"
         }
       },
       "metriques": {}
