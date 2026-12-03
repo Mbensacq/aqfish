@@ -13280,6 +13280,12 @@
           "debut": "2026-12-03T12:12:09.054Z",
           "fin": "2026-12-03T12:33:33.879Z",
           "note": "Verdict RÉSERVES, 0 bug bloquant (bulle 1/3 recouvre Commandes sur tablette, S3 ; 37 captures changent dans l'en-tête), captures publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T12:34:15.157Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
