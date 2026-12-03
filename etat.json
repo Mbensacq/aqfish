@@ -13172,6 +13172,12 @@
           "debut": "2026-12-03T05:17:55.581Z",
           "fin": "2026-12-03T05:55:10.746Z",
           "note": "Verdict OK, 0 bug, captures publiées (seules les 2 captures de fiche diffèrent, voulu)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T05:55:47.717Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
