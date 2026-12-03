@@ -13192,10 +13192,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T06:38:27.902Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T06:38:55.106Z",
+          "note": "Issue #986 : panneau « Avant d'acheter » en 390 × 844 (S)"
         }
       },
       "metriques": {}
