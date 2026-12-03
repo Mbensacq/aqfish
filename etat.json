@@ -13094,6 +13094,12 @@
           "debut": "2026-12-02T23:43:44.152Z",
           "fin": "2026-12-03T01:26:45.609Z",
           "note": "PR #992 : page « À propos » (accueil + en-tête réglages) et sources cliquables, test sur tout le catalogue, CI verte ; 3 tests de Tab ajustés en commits séparés"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T01:27:18.710Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
