@@ -1,6 +1,5 @@
-# Captures du cycle 360
-- Branche : cycle/c360-reperer-animaux (PR #990), commit d34e32c6
-- Graine : 42 (harnais e2e/captures.spec.ts), `npm run captures` (188 images produites)
-- Date : 2026-12-02
-- Série partielle : 28 images du harnais absentes de cette série ; les 5 angles de base sont identiques au pixel près à la série précédente.
-- Dossier dev/ : captures de Dev (suivi avec contour, cartel, légende, 390 px et 800 px).
+# Captures du cycle 361
+- Branche : cycle/c361-a-propos-sources (PR #992), commit fb6ac349
+- Graine : 42 (harnais e2e/captures.spec.ts), `npm run captures` (208 tests, toutes les images produites)
+- Date : 2026-12-03
+- Les 5 angles de base (front, side, top, bottom, three-quarter) sont identiques au pixel près à la série précédente ; seules diffèrent les captures où l'interface est ouverte (en-tête des réglages avec « À propos », parcours, wiki, tableaux de bord).
