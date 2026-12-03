@@ -13174,10 +13174,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (seules les 2 captures de fiche diffèrent, voulu)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T05:55:47.717Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T06:37:51.615Z",
+          "note": "PR #998 fusionnée → v1.40.6 (release CI OK, main verte) ; e2e 4/7 instable relancé, bug #999 ; pied de page d'attribution réajouté par l'environnement (squash propre) ; suppression de branche refusée ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
