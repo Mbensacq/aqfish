@@ -13318,10 +13318,10 @@
           "note": "Verdict RÉSERVES, 0 bug, captures identiques au pixel près et publiées ; pied d'attribution à retirer de la description de la PR"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T14:09:03.542Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T14:40:14.954Z",
+          "note": "PR #1006 fusionnée → v1.41.3 (release CI OK), CI main verte, #1005 fermée ; pied d'attribution réajouté par l'environnement à la description (piège connu) ; suppression de branche refusée"
         }
       },
       "metriques": {}
