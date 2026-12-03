@@ -13208,6 +13208,12 @@
           "debut": "2026-12-03T08:07:33.167Z",
           "fin": "2026-12-03T08:42:29.261Z",
           "note": "Verdict OK, 0 bug, captures publiées (215 PNG identiques à c363)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T08:43:14.444Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
