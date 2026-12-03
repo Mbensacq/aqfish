@@ -299,7 +299,7 @@ describe('faim et santé dans le monde', () => {
     // assez pour l'atteindre d'ici, sans simuler une heure (test trop lent sous couverture).
     const later = advance(at150, steps(480));
     expect(healths(later)).toEqual([HEALTH_FLOOR, HEALTH_FLOOR]);
-  });
+  }, 30_000);
 
   it('la faim monte puis redescend après un repas, et la santé remonte ensuite', () => {
     const world: MutableWorld = cloneWorld(starveWorld(neons(1)));

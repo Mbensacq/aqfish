@@ -9,6 +9,8 @@ import { purchaseVerdict, type PurchasePlan } from './purchase-verdict';
 
 /** Délai imposé par l'issue #996 aux trois mois en accéléré, sur la CI. */
 const FORECAST_BUDGET_MS = 10_000;
+/** Délai Vitest du test de budget : au-dessus du budget, pour que l'assertion décide (#1005). */
+const FORECAST_TIMEOUT_MS = FORECAST_BUDGET_MS * 3;
 
 const NEONS: PurchasePlan = {
   liters: 60,
@@ -32,12 +34,16 @@ describe('trois mois en accéléré (#996)', () => {
     expect(second).toEqual(first);
   });
 
-  it(`les trois mois terminent en moins de ${FORECAST_BUDGET_MS / 1000} s`, () => {
-    const start = performance.now();
-    purchaseForecast({ ...NEONS, liters: 2000, animals: [{ species: 'neon', count: 99 }] });
+  it(
+    `les trois mois terminent en moins de ${FORECAST_BUDGET_MS / 1000} s`,
+    () => {
+      const start = performance.now();
+      purchaseForecast({ ...NEONS, liters: 2000, animals: [{ species: 'neon', count: 99 }] });
 
-    expect(performance.now() - start).toBeLessThan(FORECAST_BUDGET_MS);
-  });
+      expect(performance.now() - start).toBeLessThan(FORECAST_BUDGET_MS);
+    },
+    FORECAST_TIMEOUT_MS,
+  );
 
   it('cycle de l’azote : animaux ajoutés une fois l’eau prête, filtre mûr vers 8 semaines', () => {
     const forecast = purchaseForecast(NEONS);

@@ -16,6 +16,10 @@ haut de sa section.
   coûteuse recalculée à l'identique (`runFor` de `feeding-anticipation.spec.ts`). Au seuil de
   200 à 300 ms la liste varie d'un passage à l'autre (bruit de la machine) : prendre l'union
   de deux passages. 32 tests de `sim/` corrigés ainsi au c342. (2026-11-30)
+  Rechute au c367 (#1005) : un test de **budget** (`purchase-forecast`, budget annoncé 10 s,
+  0,28 s en local) a dépassé les 5 s par défaut (5,1 s, facteur ~18) : un test qui annonce un
+  budget doit porter un délai Vitest supérieur à ce budget, sinon le délai décide à la place de
+  l'assertion. Relancer le balayage ci-dessus dès qu'un test lourd est ajouté. (2026-12-03)
 - **Capture hors mode capture avec suivi d'animal : lissage exponentiel jamais atteint**
   (cycle 342, #945) : `side-suivi.png` changeait d'une exécution à l'autre (7 000 pixels, plantes
   et rochers décalés). La caméra suiveuse rejoint l'animal par `1 − e^(−dt/τ)` au temps réel
