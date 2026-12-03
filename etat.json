@@ -13246,10 +13246,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (215 identiques à c364 + front-avant-acheter)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T10:40:44.977Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T11:11:11.949Z",
+          "note": "PR #1001 fusionnée → v1.41.1 (release CI OK, main verte) ; dette #1002 ; suppression de branche refusée et pied de page d'attribution réajouté par l'environnement (#1001, #1002) ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
