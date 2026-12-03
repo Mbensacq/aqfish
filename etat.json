@@ -13289,6 +13289,24 @@
         }
       },
       "metriques": {}
+    },
+    "367": {
+      "numero": 367,
+      "date": "2026-12-03",
+      "debut": "2026-12-03T13:05:56.119Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T13:05:56.119Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
