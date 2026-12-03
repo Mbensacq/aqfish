@@ -106,7 +106,8 @@ test.describe('guide ouvert à la demande (#240)', () => {
     // Un tour complet de Tab, puis Maj+Tab : le focus ne sort jamais du dialogue.
     const inDialog = () =>
       page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null);
-    const count = await guide(page).locator('button').count();
+    // Boutons et liens des sources (#922) : tout ce que Tab parcourt.
+    const count = await guide(page).locator('button, a[href]').count();
     for (let i = 0; i <= count; i++) {
       await page.keyboard.press('Tab');
     }

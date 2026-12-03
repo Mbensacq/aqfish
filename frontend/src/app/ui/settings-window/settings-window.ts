@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import { isTypingContext } from '../../core/keyboard/keyboard';
+import { AboutState } from '../about-page/about-state';
 import { trapTab } from './focus-trap';
 import { PHONE_LAYOUT } from './phone-layout';
 import {
@@ -72,6 +73,18 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
       <div class="settings-window__side">
         <div class="settings-window__header">
           <h2 class="settings-window__title" id="fenetre-reglages-titre">Réglages</h2>
+          <!-- Page « À propos » (#922) : dans l'en-tête, avant « Fermer », pour ne pas ajouter
+               d'arrêt de Tab entre les catégories et leur contenu. -->
+          <button
+            type="button"
+            class="settings-window__about"
+            aria-label="À propos d’aqfish"
+            data-settings-about
+            aria-haspopup="dialog"
+            (click)="about.show()"
+          >
+            À propos
+          </button>
           <button
             type="button"
             class="settings-window__close"
@@ -213,6 +226,8 @@ export class SettingsWindow {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  /** Page « À propos » (#922), ouverte depuis l'en-tête de la fenêtre. */
+  protected readonly about = inject(AboutState);
 
   protected readonly windowId = SETTINGS_WINDOW_ID;
   protected readonly groups = SETTINGS_GROUPS.map((name) => ({

@@ -181,7 +181,7 @@ describe('aides pour débutant (#240)', () => {
       expect(new Set(titles).size).toBe(titles.length);
     });
 
-    it('statut : une source citée, ou la mention « Simplification de jeu »', () => {
+    it('statut : une source citée, ou la mention « Approximation de jeu » (#922)', () => {
       expect(helpStatusText({ kind: 'approximation' })).toBe(GAME_SIMPLIFICATION);
       expect(helpStatusText({ kind: 'source', reference: 'docs/SOINS.md § 2' })).toBe(
         'Source : documentation du projet',

@@ -14,6 +14,7 @@ import {
 
 import type { GuidePage } from '../../sim/care-guide';
 import type { FirstTankLink, FirstTankPathView } from '../../sim/first-tank-path';
+import { AboutState } from '../about-page/about-state';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
@@ -26,7 +27,7 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
  * vient de `sim/first-tank-path.ts` ; chaque étape renvoie au wiki ou au guide du débutant.
  * « Masquer » désactive le parcours ; on le reprend depuis le guide du débutant.
  * « Avant d'acheter » ouvre le verdict du bac envisagé (#981, ADR 0206), refermé au clavier
- * avec le focus rendu au bouton.
+ * avec le focus rendu au bouton. « À propos d'aqfish » ouvre la page « À propos » (#922).
  */
 @Component({
   selector: 'app-first-tank-path',
@@ -88,6 +89,15 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
           <button type="button" class="path__hide" data-first-tank-hide (click)="hide()">
             Masquer le parcours
           </button>
+          <button
+            type="button"
+            class="path__hide"
+            data-first-tank-about
+            aria-haspopup="dialog"
+            (click)="about.show()"
+          >
+            À propos d’aqfish
+          </button>
         </div>
       }
     </aside>
@@ -107,6 +117,8 @@ export class FirstTankPath {
 
   private readonly prefs = inject(FirstTankPathPrefs);
   private readonly guide = inject(BeginnerGuideState);
+  /** Page « À propos » (#922), ouverte depuis l'accueil du parcours. */
+  protected readonly about = inject(AboutState);
   private readonly injector = inject(Injector);
   private readonly buyButton = viewChild<ElementRef<HTMLElement>>('buyButton');
 

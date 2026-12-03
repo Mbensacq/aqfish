@@ -50,8 +50,11 @@ export interface GuideStep {
   readonly status: FieldStatus;
 }
 
-/** Mention des textes qui décrivent le modèle du jeu. */
-export const GAME_SIMPLIFICATION = 'Simplification de jeu';
+/**
+ * Mention des textes qui décrivent le modèle du jeu : la même que celle des fiches
+ * (« Approximation de jeu », #922), une seule mention dans toute l'application.
+ */
+export const GAME_SIMPLIFICATION = 'Approximation de jeu';
 
 const SIMPLIFICATION: FieldStatus = Object.freeze({ kind: 'approximation' });
 
@@ -59,7 +62,7 @@ function source(reference: string): FieldStatus {
   return Object.freeze({ kind: 'source', reference });
 }
 
-/** Texte affiché du statut : « Source : … » ou « Simplification de jeu ». */
+/** Texte affiché du statut : « Source : … » ou « Approximation de jeu ». */
 export function helpStatusText(status: FieldStatus): string {
   return status.kind === 'source'
     ? `Source : ${publicReference(status.reference)}`
