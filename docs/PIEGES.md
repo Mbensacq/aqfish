@@ -1021,6 +1021,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   `aqfish.guide-debutant.v1 = vu` par `storageState` ; un test qui veut la première visite
   utilise `test.use({ storageState: { cookies: [], origins: [] } })`. Un test qui vide le
   stockage (`localStorage.clear()`) doit fermer le guide (Échap) ou reposer la clé. (2026-10-28)
+- **Accueil à deux portes : seulement si le guide n'a jamais été vu** (cycle 366, #917, ADR 0210) :
+  un stockage vide ouvre l'accueil (dialogue modal) à la place du guide ; la clé du guide posée
+  par `playwright.config.ts` suffit donc à l'écarter de tous les e2e et des captures. Un test qui
+  veut le guide à la première visite pose `aqfish.accueil.v1 = vu` (`e2e/guide-debutant.spec.ts`) ;
+  un test qui vide le stockage tombe sur l'accueil (Échap le quitte, puis Échap passe les bulles).
+  Le verdict « avant d'acheter » ouvert par l'accueil n'a pas de `z-index` à lui : sans celui de
+  `welcome.scss`, « Commandes » intercepte ses clics. (2026-12-03)
 
 - **Panneau à droite à 1280 × 720 : le bac finit à 968 px** (cycle 89, #289) : en
   trois-quarts, le bord droit du bac par défaut est à x = 968 px (capture `three-quarter`) ;

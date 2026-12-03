@@ -62,6 +62,12 @@ async function shot(page: Page, name: string): Promise<void> {
 
 test.describe('première visite (#240)', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
+  // Depuis l'accueil à deux portes (#917, ADR 0210), la toute première visite ouvre l'accueil
+  // à la place du guide (`e2e/accueil.spec.ts`) : ici, l'accueil est déjà passé, le guide
+  // jamais vu.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('aqfish.accueil.v1', 'vu'));
+  });
 
   test('le guide s’ouvre une fois, se ferme au clavier, puis ne revient plus', async ({ page }) => {
     const errors = await open(page);

@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import { isTypingContext } from '../../core/keyboard/keyboard';
+import { WelcomeState } from '../welcome/welcome-state';
 import { AboutState } from '../about-page/about-state';
 import { trapTab } from './focus-trap';
 import { PHONE_LAYOUT } from './phone-layout';
@@ -84,6 +85,16 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
             (click)="about.show()"
           >
             À propos
+          </button>
+          <!-- Accueil à deux portes (#917) : rouvert d'ici, après « À propos » (premier arrêt de Tab). -->
+          <button
+            type="button"
+            class="settings-window__about settings-window__welcome"
+            data-settings-welcome
+            aria-haspopup="dialog"
+            (click)="welcome.show()"
+          >
+            Accueil
           </button>
           <button
             type="button"
@@ -228,6 +239,8 @@ export class SettingsWindow {
   private readonly injector = inject(Injector);
   /** Page « À propos » (#922), ouverte depuis l'en-tête de la fenêtre. */
   protected readonly about = inject(AboutState);
+  /** Accueil à deux portes (#917). */
+  protected readonly welcome = inject(WelcomeState);
 
   protected readonly windowId = SETTINGS_WINDOW_ID;
   protected readonly groups = SETTINGS_GROUPS.map((name) => ({

@@ -177,6 +177,11 @@
   }
 }
 
+// « Accueil » (#917) : après « À propos », même lien discret.
+.settings-window__welcome {
+  margin-left: 0;
+}
+
 // `hidden` l'emporte sur les `display` posés ici (liste ou contenu du téléphone).
 .settings-window__browse[hidden],
 .settings-window__content[hidden] {
