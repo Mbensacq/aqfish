@@ -13376,6 +13376,12 @@
           "debut": "2026-12-03T23:42:04.983Z",
           "fin": "2026-12-03T23:42:48.566Z",
           "note": "Issue #991 + #999 : lot de dette repérage des animaux, légende, aide-mémoire, e2e instable (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T23:43:33.873Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
