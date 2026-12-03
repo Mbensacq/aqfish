@@ -35,7 +35,8 @@ export const WELCOME_STORE = new InjectionToken<KeyValueStore>('WELCOME_STORE', 
  * État de l'accueil à deux portes et de la prise en main (#917, `docs/EDITION-GRAND-PUBLIC.md`
  * § 3, ADR 0210). À la toute première visite (ni accueil ni guide du débutant déjà vus),
  * l'accueil s'ouvre à la place du guide ; le quitter, par l'une ou l'autre porte, lance les
- * trois bulles, une seule fois. L'aide-mémoire « Commandes » rouvre l'un et l'autre.
+ * trois bulles, une seule fois. Les « Réglages » rouvrent l'accueil (bouton « Accueil » de
+ * l'en-tête) ; le lien « Prise en main » de l'aide-mémoire « Commandes » relance les bulles.
  */
 @Injectable({ providedIn: 'root' })
 export class WelcomeState {
@@ -62,7 +63,7 @@ export class WelcomeState {
     return false;
   }
 
-  /** Rouvre l'accueil (aide-mémoire « Commandes ») ; les bulles en cours se referment. */
+  /** Rouvre l'accueil (bouton « Accueil » des « Réglages ») ; les bulles en cours se referment. */
   show(): void {
     this.tip.set(null);
     this.open.set(true);

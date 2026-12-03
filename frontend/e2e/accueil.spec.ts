@@ -173,6 +173,18 @@ test.describe('captures de l’accueil (#917)', () => {
       await shot(page, `accueil-milieux-${viewport.name}`);
       await welcome(page).locator('[data-welcome-milieu="tropical"]').click();
       await expect(tour(page)).toBeVisible();
+      // La bulle ne recouvre pas l'aide-mémoire « Commandes », déplié par défaut (#1004).
+      const bubble = await tour(page).boundingBox();
+      const help = await page.locator('app-commands-help .commands-help').boundingBox();
+      expect(bubble).not.toBeNull();
+      if (bubble && help) {
+        const apart =
+          bubble.x + bubble.width <= help.x ||
+          help.x + help.width <= bubble.x ||
+          bubble.y + bubble.height <= help.y ||
+          help.y + help.height <= bubble.y;
+        expect(apart).toBe(true);
+      }
       await shot(page, `prise-en-main-${viewport.name}`);
       expect(errors).toEqual([]);
     });

@@ -15,6 +15,20 @@
   pointer-events: none;
 }
 
+// Tablette (640 à 1099 px) : l'aide-mémoire « Commandes », déplié par défaut, occupe la
+// droite sous le tableau de bord (`commands-help.scss`). Centrée sur toute la largeur, la bulle
+// le recouvrait (#1004) : elle se centre dans la place laissée à sa gauche, à `$edge` de lui.
+@media (min-width: 640px) and (max-width: 1099px) {
+  :host {
+    right: calc(2 * #{layout.$edge} + #{layout.$commands-help-width});
+    left: layout.$edge;
+    width: min(360px, calc(100vw - 3 * #{layout.$edge} - #{layout.$commands-help-width}));
+    max-width: none;
+    margin-inline: auto;
+    transform: none;
+  }
+}
+
 .tour {
   box-sizing: border-box;
   padding: layout.$space-3 layout.$space-4;
