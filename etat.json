@@ -13124,6 +13124,12 @@
           "debut": "2026-12-03T02:26:45.110Z",
           "fin": "2026-12-03T02:27:07.400Z",
           "note": "Issue #993 : suites de revue de #992 (lien exact, sources fiches, capture À propos) (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T02:27:43.150Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
