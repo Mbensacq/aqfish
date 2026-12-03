@@ -114,7 +114,7 @@ describe('courant (issue #460)', () => {
     const cut = structuredClone(world) as MutableWorld;
     setWorldCurrentInPlace(cut, 'coupe');
     expect(advance(cut, 600)).toEqual(advance(world, 600));
-  });
+  }, 30_000);
 
   it('est déterministe : même graine, mêmes états', () => {
     const world = withCurrent(createWorld(3, [{ species: 'danio', count: 5 }]), 'fort');

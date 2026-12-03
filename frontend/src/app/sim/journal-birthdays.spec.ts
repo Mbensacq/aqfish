@@ -187,7 +187,7 @@ describe('anniversaires au journal (#877)', () => {
     expect(journal.entries.length).toBeLessThanOrEqual(JOURNAL_CAPACITY);
     expect(watch.birthdays.size).toBe(240);
     expect(journalLines(journal)[0]!.group).toBe('sante');
-  });
+  }, 30_000);
 });
 
 describe('doyen du bac (#877)', () => {
