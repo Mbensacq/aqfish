@@ -4,7 +4,8 @@ import { sourceSegments } from './source-segments';
 
 /**
  * Texte d'un statut de sourçage (#922) : « Source : … » avec ses adresses et la documentation
- * du projet en liens (ouverts dans un nouvel onglet), ou « Approximation de jeu ». Le texte lu
+ * du projet en liens (ouverts dans un nouvel onglet ; la documentation mène au document cité,
+ * #993), ou « Approximation de jeu ». Le texte lu
  * reste celui de `text`, à l'identique.
  */
 @Component({
@@ -24,5 +25,7 @@ import { sourceSegments } from './source-segments';
 })
 export class SourceText {
   readonly text = input.required<string>();
-  protected readonly segments = computed(() => sourceSegments(this.text()));
+  /** Documents du dépôt cités par le statut, dans l'ordre (#993) : cibles des liens. */
+  readonly documents = input<readonly string[]>([]);
+  protected readonly segments = computed(() => sourceSegments(this.text(), this.documents()));
 }

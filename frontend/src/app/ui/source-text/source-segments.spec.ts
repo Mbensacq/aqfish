@@ -2,17 +2,19 @@ import { ageRows } from '../../sim/aging-text';
 import { GUIDE_STEPS, helpStatusText, whyTopics } from '../../sim/beginner-help';
 import { GUIDE_PAGES, guideView } from '../../sim/care-guide';
 import { SPECIES, type SpeciesId } from '../../sim/species';
-import { PROJECT_DOCUMENTATION } from '../../sim/species-sheet';
+import { PROJECT_DOCUMENTATION, statusDocuments } from '../../sim/source-reference';
 import { wikiCare, wikiSheet } from '../../sim/species-wiki';
 import {
   isSourcingStatus,
   PROJECT_DOCUMENTATION_URL,
+  projectDocumentUrl,
   sourceSegments,
   type SourceSegment,
 } from './source-segments';
 
 const joined = (segments: readonly SourceSegment[]): string =>
   segments.map((segment) => segment.text).join('');
+const mentions = (text: string): number => text.split(PROJECT_DOCUMENTATION).length - 1;
 const links = (segments: readonly SourceSegment[]): (string | null)[] =>
   segments.filter((segment) => segment.href !== null).map((segment) => segment.href);
 
@@ -53,6 +55,36 @@ describe('sourceSegments (#922)', () => {
       'https://b.org/y',
     ]);
     expect(segments.at(-1)).toEqual({ text: '.', href: null });
+  });
+});
+
+describe('lien vers le document cité (#993)', () => {
+  const blob = 'https://github.com/Mbensacq/aqfish/blob/main/';
+
+  it('adresse d’un document du dépôt, sinon le dossier de la documentation', () => {
+    expect(projectDocumentUrl('docs/SOINS.md')).toBe(`${blob}docs/SOINS.md`);
+    expect(projectDocumentUrl(undefined)).toBe(PROJECT_DOCUMENTATION_URL);
+    expect(projectDocumentUrl('')).toBe(PROJECT_DOCUMENTATION_URL);
+    expect(projectDocumentUrl('docs/SOINS.md § 2')).toBe(PROJECT_DOCUMENTATION_URL);
+    expect(projectDocumentUrl('../secret.md')).toBe(PROJECT_DOCUMENTATION_URL);
+    expect(projectDocumentUrl('https://exemple.org/docs/a.md')).toBe(PROJECT_DOCUMENTATION_URL);
+  });
+
+  it('la n-ième « documentation du projet » mène au n-ième document, texte inchangé', () => {
+    const text = `Source : ${PROJECT_DOCUMENTATION} (koï) ; ${PROJECT_DOCUMENTATION} (UC Davis)`;
+    const segments = sourceSegments(text, ['docs/ESPECES.md', 'docs/SOINS.md']);
+    expect(joined(segments)).toBe(text);
+    expect(links(segments)).toEqual([`${blob}docs/ESPECES.md`, `${blob}docs/SOINS.md`]);
+    expect(segments.some((segment) => segment.text.includes('docs/'))).toBe(false);
+  });
+
+  it('documents manquants : les mentions restantes mènent au dossier', () => {
+    const text = `Source : ${PROJECT_DOCUMENTATION} ; ${PROJECT_DOCUMENTATION} ; https://a.org/x`;
+    expect(links(sourceSegments(text, ['docs/SOINS.md']))).toEqual([
+      `${blob}docs/SOINS.md`,
+      PROJECT_DOCUMENTATION_URL,
+      'https://a.org/x',
+    ]);
   });
 });
 
@@ -104,14 +136,36 @@ describe('sources de toute fiche affichée (#922)', () => {
     expect(unsourced).toEqual([]);
   });
 
+  it.each(ids)('fiche de %s : un document cité par « documentation du projet »', (id) => {
+    const sheet = wikiSheet(id);
+    const items = [
+      ...sheet.rows,
+      ...sheet.details,
+      ...sheet.notes,
+      ...wikiCare(id).feeding,
+      ...ageRows(id, undefined),
+    ];
+    for (const item of items) {
+      expect(item.documents.length, item.status).toBe(mentions(item.status));
+    }
+  });
+
   it.each(GUIDE_PAGES)('page « %s » : chaque entrée sourcée ou approximation de jeu', (page) => {
     const entries = guideView(page);
     expect(entries.length).toBeGreaterThan(0);
     expect(entries.map((entry) => entry.status).filter((s) => !isSourcingStatus(s))).toEqual([]);
+    for (const entry of entries) {
+      expect(entry.documents.length, entry.status).toBe(mentions(entry.status));
+    }
   });
 
   it('guide du débutant : étapes et « Pourquoi ? » sourcés ou approximation de jeu', () => {
-    const statuses = [...GUIDE_STEPS, ...whyTopics()].map((item) => helpStatusText(item.status));
+    const items = [...GUIDE_STEPS, ...whyTopics()];
+    const statuses = items.map((item) => helpStatusText(item.status));
     expect(statuses.filter((status) => !isSourcingStatus(status))).toEqual([]);
+    for (const item of items) {
+      const status = helpStatusText(item.status);
+      expect(statusDocuments(item.status).length, status).toBe(mentions(status));
+    }
   });
 });

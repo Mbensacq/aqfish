@@ -380,15 +380,34 @@ describe('références affichées sans chemin du dépôt (#302)', () => {
     expect(publicReference(reference)).toBe(shown);
   });
 
+  /**
+   * Texte des modèles de vue, sans `documents` : les chemins des documents cités servent de
+   * cible aux liens et ne sont jamais affichés (#993, vérifié dans `ui/source-text`).
+   */
+  const displayed = (view: unknown): string =>
+    JSON.stringify(view, (key: string, value: unknown) =>
+      key === 'documents' ? undefined : value,
+    );
+
+  it('les chemins cités ne sont gardés que dans `documents`, en chemins de document seuls', () => {
+    const cited = IDS.flatMap((id) => [...sheetRows(id), ...sheetNotes(id)]).flatMap(
+      (item) => item.documents,
+    );
+    expect(cited.length).toBeGreaterThan(0);
+    for (const path of cited) {
+      expect(path).toMatch(/^docs\/[A-Za-z0-9_-]+\.md$/);
+    }
+  });
+
   it('aucun texte des fiches, du wiki ni du guide de soins ne montre « docs/… .md » ou « § »', () => {
     const shown: string[] = [];
     for (const id of IDS) {
       shown.push(...sheetRows(id).flatMap((row) => [row.value, row.status]));
       shown.push(...sheetNotes(id).flatMap((note) => [note.text, note.status]));
-      shown.push(JSON.stringify(wikiSheet(id)), JSON.stringify(wikiCare(id)));
+      shown.push(displayed(wikiSheet(id)), displayed(wikiCare(id)));
     }
     for (const page of GUIDE_PAGES) {
-      shown.push(JSON.stringify(guideView(page)));
+      shown.push(displayed(guideView(page)));
     }
     for (const text of shown) {
       expect(text).not.toMatch(/docs\/|\.md\b|§/);
@@ -445,14 +464,17 @@ describe('textes affichés, figés à la lettre (#304)', () => {
         text: 'Volume compté sur le milieu entier, berge comprise : 18,9 L pour un adulte, 18,9 L par adulte en plus, 37,9 L au moins',
         status:
           'Source : https://reptilesmagazine.com/Frog-Amphibian-Species/Oriental-Fire-bellied-Toad/ (10 gallons pour un couple, soit 18,9 L par sonneur ; désaccord : 15 gallons pour cinq adultes selon https://www.amphibiancare.com/frogs/caresheets/firebelliedtoad.html)',
+        documents: [],
       },
       {
         text: 'Semi-aquatique : un quart de berge sèche environ, eau peu profonde (une dizaine de cm)',
         status: 'Source : https://anapsid.org/bombina.html (secondaire) (milieu semi-aquatique)',
+        documents: [],
       },
       {
         text: 'Espèce choisie faute d’anoure vérifié dans la documentation du projet : paramètres à recouper',
         status: 'Source : ADR 0064',
+        documents: [],
       },
     ]);
     expect(sheetNotes('triton')).toEqual([
@@ -460,27 +482,32 @@ describe('textes affichés, figés à la lettre (#304)', () => {
         text: 'Volume compté sur le milieu entier, berge comprise : 56,8 L pour un adulte, 18,9 L par adulte en plus, 56,8 L au moins',
         status:
           'Source : https://www.petmd.com/exotic/fire-bellied-newt-care-sheet (20 gallons pour deux : 5 gallons par triton de plus, milieu entier)',
+        documents: [],
       },
       {
         text: 'Sans poissons ; éviter au-dessus de 23 °C ; préférer les sujets nés en captivité',
         status: 'Source : documentation du projet (Caudata Culture)',
+        documents: ['docs/ESPECES.md'],
       },
       // Ponte (#676) : note ajoutée, source Caudata Culture.
       {
         text: 'Reproduction : de mars à juillet, entre 15 et 23 °C, la femelle pond ses œufs un à un et replie une feuille de plante aquatique sur chacun ; dans le jeu (approximation), un couple nourri pond un œuf à la fois dans une feuille libre d’une plante, et la larve n’est pas simulée',
         status: 'Source : https://caudata.org/cc/species/Cynops/C_orientalis.shtml',
+        documents: [],
       },
     ]);
     expect(sheetNotes('kuhli')).toEqual([
       {
         text: 'Se cache dans le sable et les racines : sol fin et cachettes indispensables',
         status: 'Approximation de jeu',
+        documents: [],
       },
     ]);
     expect(sheetNotes('gourami')).toEqual([
       {
         text: 'Un couple plutôt qu’un groupe ; mâle parfois agressif envers les autres poissons à labyrinthe',
         status: 'Source : https://www.seriouslyfish.com/species/trichogaster-lalius',
+        documents: [],
       },
     ]);
   });

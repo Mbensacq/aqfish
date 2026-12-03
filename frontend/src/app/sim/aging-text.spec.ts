@@ -40,6 +40,7 @@ describe('lignes de la fiche', () => {
         label: 'Durée de vie moyenne',
         value: '4 ans',
         status: 'Approximation de jeu',
+        documents: [],
       },
     ]);
   });
@@ -51,6 +52,7 @@ describe('lignes de la fiche', () => {
       label: 'Âge dans le bac',
       value: '3 jours',
       status: AGE_STATUS,
+      documents: [],
     });
   });
 

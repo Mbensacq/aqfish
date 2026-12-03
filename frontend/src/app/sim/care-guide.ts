@@ -1,4 +1,5 @@
-import { statusText, type FieldStatus } from './species-sheet';
+import type { FieldStatus } from './species-sheet';
+import { statusView, type StatusView } from './source-reference';
 
 /**
  * Pages transversales du wiki, lot 2/2 (issue #291, ADR 0068) : produits et traitements,
@@ -462,11 +463,10 @@ export function guideEntries(page: GuidePage): readonly GuideEntry[] {
 }
 
 /** Entrée affichée : statut mis en texte. */
-export interface GuideView {
+export interface GuideView extends StatusView {
   readonly id: string;
   readonly name: string;
   readonly lines: readonly GuideLine[];
-  readonly status: string;
 }
 
 /** Modèle de vue de la page `page`. */
@@ -475,6 +475,6 @@ export function guideView(page: GuidePage): readonly GuideView[] {
     id,
     name,
     lines,
-    status: statusText(status),
+    ...statusView(status),
   }));
 }

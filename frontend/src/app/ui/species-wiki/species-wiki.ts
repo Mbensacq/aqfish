@@ -96,7 +96,9 @@ export function wikiAddCount(
             @for (item of view.notes; track item.text) {
               <p class="species-wiki__warning" data-wiki-note>
                 {{ item.text }}
-                <small class="species-wiki__status"><app-source-text [text]="item.status" /></small>
+                <small class="species-wiki__status"
+                  ><app-source-text [text]="item.status" [documents]="item.documents"
+                /></small>
               </p>
             }
             <h4 class="species-wiki__section">Comparaison avec le bac</h4>
@@ -129,7 +131,7 @@ export function wikiAddCount(
                   <dd>
                     {{ row.value }}
                     <small class="species-wiki__status" data-wiki-status
-                      ><app-source-text [text]="row.status"
+                      ><app-source-text [text]="row.status" [documents]="row.documents"
                     /></small>
                   </dd>
                 </div>
@@ -140,7 +142,7 @@ export function wikiAddCount(
                   <dd>
                     {{ row.value }}
                     <small class="species-wiki__status" data-wiki-detail-status
-                      ><app-source-text [text]="row.status"
+                      ><app-source-text [text]="row.status" [documents]="row.documents"
                     /></small>
                   </dd>
                 </div>
@@ -151,7 +153,7 @@ export function wikiAddCount(
                   <dd>
                     {{ row.value }}
                     <small class="species-wiki__status"
-                      ><app-source-text [text]="row.status"
+                      ><app-source-text [text]="row.status" [documents]="row.documents"
                     /></small>
                   </dd>
                 </div>
@@ -166,7 +168,7 @@ export function wikiAddCount(
                     <dd>
                       {{ row.value }}
                       <small class="species-wiki__status"
-                        ><app-source-text [text]="row.status"
+                        ><app-source-text [text]="row.status" [documents]="row.documents"
                       /></small>
                     </dd>
                   </div>
@@ -237,7 +239,7 @@ export function wikiAddCount(
                   }
                 </dl>
                 <small class="species-wiki__status" data-wiki-status
-                  ><app-source-text [text]="item.status"
+                  ><app-source-text [text]="item.status" [documents]="item.documents"
                 /></small>
               </section>
             }

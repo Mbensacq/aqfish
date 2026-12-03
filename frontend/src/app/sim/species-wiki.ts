@@ -2,7 +2,14 @@ import { environmentById, type EnvironmentId } from './environment';
 import { feedingLine } from './feeding-advice';
 import { SPECIES_LABELS } from './species-catalog';
 import { cohabitation, COHABITATION_STATUS, feedingRows, type CareRow } from './species-care';
-import { detailRows, sheetNotes, sheetRows, type DetailRow, type SheetRow } from './species-sheet';
+import {
+  detailRows,
+  sheetNotes,
+  sheetRows,
+  type DetailRow,
+  type NoteRow,
+  type SheetRow,
+} from './species-sheet';
 import { SPECIES, type SpeciesId } from './species';
 
 /**
@@ -51,7 +58,7 @@ export interface WikiSheet {
   /** Fiche complète (#484) : dureté, durée de vie, seuils azotés du jeu (`detailRows`). */
   readonly details: readonly DetailRow[];
   /** Mises en garde de la fiche (`sheetNotes`). */
-  readonly notes: readonly { readonly text: string; readonly status: string }[];
+  readonly notes: readonly NoteRow[];
 }
 
 const SPECIES_IDS = Object.keys(SPECIES) as SpeciesId[];

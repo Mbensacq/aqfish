@@ -85,7 +85,7 @@ test('wiki : la source d’une fiche est un lien, sinon « Approximation de jeu 
   const temperature = page.locator('[data-wiki-field="temperatureTolerated"] [data-wiki-status]');
   await expect(temperature.getByRole('link', { name: 'documentation du projet' })).toHaveAttribute(
     'href',
-    'https://github.com/Mbensacq/aqfish/tree/main/docs',
+    'https://github.com/Mbensacq/aqfish/blob/main/docs/SOINS.md',
   );
   expect(errors).toEqual([]);
 });

@@ -217,7 +217,7 @@ describe('wiki des espèces : cartel de la fiche (#724)', () => {
         ['minGroup', group],
         ['minLiters', '60 L'],
       ] as const
-    ).map(([field, value]) => ({ field, value, label: field, status: '' }));
+    ).map(([field, value]) => ({ field, value, label: field, status: '', documents: [] }));
 
   it('taille, eau, groupe et volume avec leurs unités, sans point d’exclamation', () => {
     expect(cartelLine(rows('6 individus'))).toBe(
