@@ -13361,6 +13361,24 @@
         }
       },
       "metriques": {}
+    },
+    "369": {
+      "numero": 369,
+      "date": "2026-12-04",
+      "debut": "2026-12-03T23:42:04.983Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T23:42:04.983Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
