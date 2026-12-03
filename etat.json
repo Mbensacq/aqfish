@@ -13181,6 +13181,24 @@
         }
       },
       "metriques": {}
+    },
+    "364": {
+      "numero": 364,
+      "date": "2026-12-03",
+      "debut": "2026-12-03T06:38:27.902Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T06:38:27.902Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
