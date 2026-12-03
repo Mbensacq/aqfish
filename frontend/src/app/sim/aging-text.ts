@@ -8,7 +8,7 @@ import {
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { SPECIES, type SpeciesId } from './species';
 import { frenchNumber, speciesSheet } from './species-sheet';
-import { statusView, type StatusView } from './source-reference';
+import { NO_DOCUMENTS, statusView, type StatusView } from './source-reference';
 import type { World } from './world-types';
 
 /**
@@ -109,7 +109,7 @@ export function ageRows(species: SpeciesId, span: AgeSpan | undefined): readonly
       label: 'Âge dans le bac',
       value: range + late,
       status: AGE_STATUS,
-      documents: [],
+      documents: NO_DOCUMENTS,
     },
     average,
   ];

@@ -40,9 +40,15 @@ export function referenceDocuments(reference: string): readonly string[] {
   );
 }
 
+/**
+ * Aucun document cité : tableau vide figé, partagé par tous les statuts sans document
+ * (approximation de jeu, simulation, seuils du jeu ; #995).
+ */
+export const NO_DOCUMENTS: readonly string[] = Object.freeze([]);
+
 /** Documents du dépôt cités par un statut ; aucun pour une approximation de jeu. */
 export function statusDocuments(status: FieldStatus): readonly string[] {
-  return status.kind === 'source' ? referenceDocuments(status.reference) : Object.freeze([]);
+  return status.kind === 'source' ? referenceDocuments(status.reference) : NO_DOCUMENTS;
 }
 
 /** Texte du statut d'un champ, affiché en petit sous la valeur. */

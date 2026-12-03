@@ -990,6 +990,23 @@ describe('ControlPanel', () => {
       expect(statuses).toHaveLength(12);
       expect(statuses).toContain('Approximation de jeu');
       expect(statuses).toContain('Source : documentation du projet (FishBase)');
+      // Sources en liens, comme dans le wiki (#995) : la documentation mène au document cité.
+      const links = [
+        ...region.querySelectorAll<HTMLAnchorElement>('[data-sheet-status] a.source-text__link'),
+      ];
+      expect(links.length).toBeGreaterThan(0);
+      const documentation = links.find((link) => link.textContent === 'documentation du projet');
+      expect(documentation?.href).toMatch(
+        /^https:\/\/github\.com\/Mbensacq\/aqfish\/blob\/main\/docs\/[A-Z_]+\.md$/,
+      );
+      expect(documentation?.target).toBe('_blank');
+      expect(documentation?.rel).toBe('noopener noreferrer');
+      // « Approximation de jeu » reste du texte simple.
+      const approximations = [...region.querySelectorAll('[data-sheet-status]')].filter(
+        (el) => el.textContent?.trim() === 'Approximation de jeu',
+      );
+      expect(approximations.length).toBeGreaterThan(0);
+      expect(approximations.every((el) => el.querySelector('a') === null)).toBe(true);
       button.click();
       await fixture.whenStable();
       expect(sheet()).toBeNull();
