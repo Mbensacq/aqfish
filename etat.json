@@ -13126,10 +13126,10 @@
           "note": "Issue #993 : suites de revue de #992 (lien exact, sources fiches, capture À propos) (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T02:27:43.150Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T03:18:55.771Z",
+          "note": "PR #994 : « documentation du projet » vers le document cité + capture À propos, CI verte ; point 2 (sourcer taille/plages) non fait, expliqué en « Partiel » ; pied de page d'attribution ajouté par l'environnement à la description (piège connu)"
         }
       },
       "metriques": {}
