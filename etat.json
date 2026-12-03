@@ -13198,10 +13198,10 @@
           "note": "Issue #986 : panneau « Avant d'acheter » en 390 × 844 (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T06:39:32.415Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T08:06:52.262Z",
+          "note": "PR #1000 : panneau « Avant d'acheter » en 390 × 844 (en-tête collé, e2e mobile), CI verte ; 2 e2e locaux instables hors périmètre (passent en relance) ; pied de page d'attribution réajouté par l'environnement (piège connu)"
         }
       },
       "metriques": {}
