@@ -13340,6 +13340,12 @@
           "debut": "2026-12-03T14:40:59.548Z",
           "fin": "2026-12-03T14:41:44.638Z",
           "note": "Issue #1002 + #1004 : lot de dette (>30 dette), retouches de revue verdict et accueil (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T14:42:27.042Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
