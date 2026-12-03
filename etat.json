@@ -13138,10 +13138,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (À propos ajoutées ; 5 angles identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-03T04:02:52.276Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-03T04:32:33.024Z",
+          "note": "PR #994 fusionnée → v1.40.5 (release CI OK, main verte) ; dette #995 ; pied de page d'attribution réajouté par l'environnement à la description (piège connu, squash propre) ; suppression de branche refusée ; #939 laissée à Mathis"
         }
       },
       "metriques": {}
