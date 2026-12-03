@@ -5,11 +5,13 @@ import type { CatalogEntry } from '../../sim/species-catalog';
 import { sheetNotes, sheetRows } from '../../sim/species-sheet';
 import { followLabel } from '../follow/follow-label';
 import { FollowStore } from '../follow/follow-store';
+import { SourceText } from '../source-text/source-text';
 
 /**
  * Fiche d'une espèce (#237), ouverte sous sa ligne dans la section « Population » du panneau
  * de réglages : une région titrée, les mises en garde (#269), puis chaque valeur avec son
- * statut (source ou approximation de jeu) en petit dessous, et « Fermer la fiche ».
+ * statut (source ou approximation de jeu) en petit dessous, ses adresses et la documentation
+ * du projet en liens comme dans le wiki (#995), et « Fermer la fiche ».
  *
  * Sortie du panneau (#255, #216) : le panneau garde l'état (une seule fiche ouverte) et le
  * retour du focus au bouton « Fiche » ; la fiche signale seulement sa fermeture (Échap dans
@@ -18,6 +20,7 @@ import { FollowStore } from '../follow/follow-store';
  */
 @Component({
   selector: 'app-species-sheet',
+  imports: [SourceText],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'region',
@@ -35,7 +38,9 @@ import { FollowStore } from '../follow/follow-store';
     @for (item of notes(); track item.text) {
       <p class="species-sheet__note" data-sheet-note>
         {{ item.text }}
-        <small class="species-sheet__status">{{ item.status }}</small>
+        <small class="species-sheet__status"
+          ><app-source-text [text]="item.status" [documents]="item.documents"
+        /></small>
       </p>
     }
     <dl class="species-sheet__list">
@@ -44,7 +49,9 @@ import { FollowStore } from '../follow/follow-store';
           <dt>{{ row.label }}</dt>
           <dd>
             {{ row.value }}
-            <small class="species-sheet__status" data-sheet-status>{{ row.status }}</small>
+            <small class="species-sheet__status" data-sheet-status
+              ><app-source-text [text]="row.status" [documents]="row.documents"
+            /></small>
           </dd>
         </div>
       }

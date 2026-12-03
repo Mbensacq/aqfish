@@ -24,7 +24,7 @@ import {
   type SemiTerrestrialNeed,
 } from './semi-terrestrial-needs';
 import { COMPOUND_THRESHOLDS, type WaterCompound } from './water-quality';
-import { statusText, statusView, type StatusView } from './source-reference';
+import { NO_DOCUMENTS, statusText, statusView, type StatusView } from './source-reference';
 
 /**
  * Fiches d'espèces (issue #237, ADR 0058) : ce dont chaque espèce a besoin, lisible avant de
@@ -986,7 +986,7 @@ export function detailRows(id: SpeciesId): readonly DetailRow[] {
         label: `${COMPOUND_LABELS[compound]} (seuils du jeu)`,
         value: thresholdText(compound),
         status: THRESHOLD_STATUS,
-        documents: Object.freeze([]),
+        documents: NO_DOCUMENTS,
       }),
     ),
   ]);
