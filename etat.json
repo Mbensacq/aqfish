@@ -13332,7 +13332,7 @@
       "debut": "2026-12-03T14:40:59.548Z",
       "type": "fonctionnalite",
       "issue": 1002,
-      "pr": null,
+      "pr": 1007,
       "version": null,
       "phases": {
         "planif": {
