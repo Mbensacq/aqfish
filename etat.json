@@ -13100,6 +13100,12 @@
           "debut": "2026-12-03T01:27:18.710Z",
           "fin": "2026-12-03T01:45:53.771Z",
           "note": "Verdict OK, 0 bug bloquant (1 attribution à retirer de la description PR, 2 nits), captures publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-03T01:46:33.554Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
