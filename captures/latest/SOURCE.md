@@ -1,7 +1,8 @@
-# Captures du cycle 367
+# Captures du cycle 368
 
-- Branche : cycle/c367-delai-tests-sim (PR #1006), commit f73bdf459292f300b9ccd2a28097fe89a2d9dba6
+- Branche : cycle/c368-retouches-verdict-accueil (PR #1007), commit 4d8c4b514e2e003a08daca78cf246379527c2de8
 - Graine : celle de `e2e/captures.spec.ts` (par défaut)
-- Série : 216 captures, 211 tests Playwright en 8,5 min
-- Comparaison avec latest (c366) : identiques au pixel près (cmp), aucun écart ; la PR ne touche que des tests
-- Le dossier `accueil/` de la série précédente (captures ad hoc du cycle 366) est conservé tel quel dans latest
+- Série : 216 captures, 211 tests Playwright en 9,0 min
+- Comparaison avec latest (c367) : 215 identiques au pixel près (cmp) ; `front-avant-acheter` diffère de 48 pixels (bande de 2 px de large) dans la longue exécution, mais relancée seule deux fois elle est identique à c367 : bruit de la longue exécution, pas de régression
+- La capture tablette de la bulle de prise en main (changement voulu de la PR) est dans `c368/dev/prise-en-main-tablette.png`
+- Le dossier `accueil/` de latest (captures ad hoc du cycle 366) est conservé tel quel
