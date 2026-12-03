@@ -78,7 +78,7 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
                d'arrêt de Tab entre les catégories et leur contenu. -->
           <button
             type="button"
-            class="settings-window__about"
+            class="settings-window__link"
             aria-label="À propos d’aqfish"
             data-settings-about
             aria-haspopup="dialog"
@@ -89,7 +89,7 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
           <!-- Accueil à deux portes (#917) : rouvert d'ici, après « À propos » (premier arrêt de Tab). -->
           <button
             type="button"
-            class="settings-window__about settings-window__welcome"
+            class="settings-window__link settings-window__welcome"
             data-settings-welcome
             aria-haspopup="dialog"
             (click)="welcome.show()"

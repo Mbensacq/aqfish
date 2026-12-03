@@ -69,8 +69,6 @@ export const PURCHASE_LEVEL_LABELS: Readonly<Record<PurchaseLevel, string>> = {
   information: 'À savoir',
 };
 
-const line = purchaseLine;
-
 function nonNegative(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
@@ -93,7 +91,13 @@ function minimalVolumeLines(tank: CapacityTank): PurchaseLine[] {
       // La raison de `canAdd` se termine par sa source, affichée à part ici.
       const text = check.reason.replace(` (${source})`, '');
       lines.push(
-        line('volume-minimal', 'defavorable', SPECIES_LABELS[species].singular, text, source),
+        purchaseLine(
+          'volume-minimal',
+          'defavorable',
+          SPECIES_LABELS[species].singular,
+          text,
+          source,
+        ),
       );
     }
   }
@@ -117,7 +121,7 @@ function capacityLine(tank: CapacityTank): PurchaseLine {
   const head = `${litersText(tank.liters)} : la population demande ${litersText(need)}, soit ${percent} de la capacité`;
   const text = [head, ...rules.map((rule) => rule.text)].join(' ; ');
   const source = joinedSources(rules.map((rule) => sourceLabel(rule.field)));
-  return line('capacite', ratio > 1 ? 'defavorable' : 'favorable', 'Bac', text, source);
+  return purchaseLine('capacite', ratio > 1 ? 'defavorable' : 'favorable', 'Bac', text, source);
 }
 
 /** Espèces qui ne vivent pas dans le milieu choisi (classement du jeu). */
@@ -126,7 +130,7 @@ function habitatLines(plan: PurchasePlan, animals: readonly PopulationEntry[]): 
   return animals
     .filter(({ species }) => !livesIn(plan.environment, species))
     .map(({ species }) =>
-      line(
+      purchaseLine(
         'milieu',
         'defavorable',
         SPECIES_LABELS[species].singular,
@@ -144,18 +148,18 @@ function groupLine({ species, count }: PopulationEntry): PurchaseLine {
   const source = sourceLabel(field);
   if (minGroup <= 1) {
     const alone = `peut vivre seul${feminine ? 'e' : ''}`;
-    return line('groupe', 'favorable', singular, `${alone} : aucun groupe imposé`, source);
+    return purchaseLine('groupe', 'favorable', singular, `${alone} : aucun groupe imposé`, source);
   }
   const counted = `${count} ${count === 1 ? singular : plural}`;
   return count < minGroup
-    ? line(
+    ? purchaseLine(
         'groupe',
         'precautions',
         singular,
         `groupe trop petit : ${counted}, ${minGroup} au moins conseillé${feminine ? 'e' : ''}s`,
         source,
       )
-    : line(
+    : purchaseLine(
         'groupe',
         'favorable',
         singular,
@@ -174,13 +178,17 @@ function compatibilityLines(animals: readonly PopulationEntry[]): PurchaseLine[]
       const subject = `${SPECIES_LABELS[a].singular} et ${SPECIES_LABELS[b].singular}`;
       for (const reason of verdict(a, b).reasons) {
         const level = reason.level === 'incompatible' ? 'defavorable' : 'precautions';
-        lines.push(line('compatibilite', level, subject, reasonText(reason), reasonSource(reason)));
+        lines.push(
+          purchaseLine('compatibilite', level, subject, reasonText(reason), reasonSource(reason)),
+        );
       }
     }
   }
   if (lines.length === 0 && animals.length > 1) {
     const text = 'aucune incompatibilité connue (eau, prédation, comportement) entre ces espèces';
-    lines.push(line('compatibilite', 'favorable', 'Espèces', text, GAME_APPROXIMATION_LABEL));
+    lines.push(
+      purchaseLine('compatibilite', 'favorable', 'Espèces', text, GAME_APPROXIMATION_LABEL),
+    );
   }
   return lines;
 }
@@ -192,7 +200,7 @@ function plantLines(plan: PurchasePlan, animals: readonly PopulationEntry[]): Pu
     const plant = plantSpecies(id);
     const grows = plant.habitats.includes(plan.environment);
     lines.push(
-      line(
+      purchaseLine(
         'plante',
         grows ? 'favorable' : 'defavorable',
         plant.name,
@@ -204,7 +212,9 @@ function plantLines(plan: PurchasePlan, animals: readonly PopulationEntry[]): Pu
     if (eaters.length > 0) {
       const names = eaters.map(({ species }) => SPECIES_LABELS[species].plural).join(', ');
       const source = publicReference(plantFieldSource(plant, 'eatenBy'));
-      lines.push(line('plante', 'precautions', plant.name, `mangée par les ${names}`, source));
+      lines.push(
+        purchaseLine('plante', 'precautions', plant.name, `mangée par les ${names}`, source),
+      );
     }
   }
   return lines;
@@ -218,14 +228,14 @@ function lifeLines({ species }: PopulationEntry): PurchaseLine[] {
   const years =
     min === max ? `${frenchNumber(min)} ans` : `${frenchNumber(min)} à ${frenchNumber(max)} ans`;
   return [
-    line(
+    purchaseLine(
       'taille',
       'information',
       name,
       `taille adulte : ${frenchNumber(sheet.adultSize.value)} cm`,
       sourceLabel(sheet.adultSize),
     ),
-    line(
+    purchaseLine(
       'duree-de-vie',
       'information',
       name,
