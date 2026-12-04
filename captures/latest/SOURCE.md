@@ -1,6 +1,8 @@
-# Captures c370
-- Branche : cycle/c370-retro-sprint-53 (PR #1012, docs seulement : code identique à main)
-- Commit : 1586548f
-- Graine : celle de e2e/captures.spec.ts (par défaut)
-- Durée : 8 min 38 s, 211 tests, 216 images
-- Écart avec c369 : 2 images (voir rapport QA de la PR #1012)
+# Captures du cycle 371
+
+- Branche : cycle/c371-paludarium-option-b
+- PR : #1013
+- Commit : 03a109c6
+- Graine : par défaut (celle de `npm run captures`)
+- Durée : 6,2 min, 211 tests de capture réussis, 216 images
+- Comparaison avec la série précédente : 215 identiques, 1 écart de 11 px (three-quarter-salvinia, bruit déjà vu au cycle 370)
