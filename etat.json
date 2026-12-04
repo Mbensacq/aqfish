@@ -13477,7 +13477,7 @@
       "type": "fonctionnalite",
       "issue": 918,
       "pr": 1014,
-      "version": null,
+      "version": "v1.42.1",
       "phases": {
         "planif": {
           "statut": "termine",
