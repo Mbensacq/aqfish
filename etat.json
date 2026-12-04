@@ -13594,10 +13594,10 @@
           "note": "Issue #921 : Grand public 10/11, fonctionnement hors ligne (M) ; #1017 redécoupée, suite dans #1018"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T10:46:36.879Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T11:57:10.007Z",
+          "note": "PR #1019 : hors ligne et application installable (ADR 0213), CI verte, captures 217/217 identiques ; pied d'attribution réajouté par l'environnement (piège connu)"
         }
       },
       "metriques": {}
