@@ -13480,10 +13480,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T05:06:16.335Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T05:06:55.825Z",
+          "note": "Issue #918 : module « avant d'acheter » intégrable (M)"
         }
       },
       "metriques": {}
