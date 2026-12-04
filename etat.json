@@ -13433,6 +13433,24 @@
         }
       },
       "metriques": {}
+    },
+    "371": {
+      "numero": 371,
+      "date": "2026-12-04",
+      "debut": "2026-12-04T03:09:51.005Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T03:09:51.005Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
