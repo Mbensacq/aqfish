@@ -13534,10 +13534,10 @@
           "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c373 publiées (215/216 identiques, 2 captures instables préexistantes), unitaires 7438 OK, e2e parcours+accueil 11/11"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T08:19:58.949Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T08:50:58.382Z",
+          "note": "PR #1015 fusionnée → v1.42.2 (release CI OK), CI main verte, #1009 fermée ; pied d'attribution retiré puis réajouté par l'environnement (piège connu) ; suppression de branche refusée"
         }
       },
       "metriques": {}
