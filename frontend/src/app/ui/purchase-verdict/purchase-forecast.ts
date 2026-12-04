@@ -41,7 +41,9 @@ function planKey(plan: PurchasePlan): string {
       <button type="button" data-purchase-forecast-run (click)="run()">
         Lancer les trois mois
       </button>
-      <button type="button" data-purchase-view (click)="view()">Voir ce bac</button>
+      @if (canView()) {
+        <button type="button" data-purchase-view (click)="view()">Voir ce bac</button>
+      }
     </div>
     @if (summary(); as result) {
       <p class="forecast__summary" data-purchase-forecast-summary aria-live="polite">
@@ -62,6 +64,11 @@ export class PurchaseForecastPanel {
 
   /** Bac envisagé. */
   readonly plan = input.required<PurchasePlan>();
+  /**
+   * « Voir ce bac » proposé. Faux dans le module intégrable (#918, ADR 0211) : le bac s'y ouvre
+   * par le lien « Ouvrir dans aqfish », dans un nouvel onglet, pas dans l'`iframe`.
+   */
+  readonly canView = input(true);
   /** Le bac envisagé est proposé au simulateur (le panneau peut se fermer). */
   readonly viewed = output<void>();
 

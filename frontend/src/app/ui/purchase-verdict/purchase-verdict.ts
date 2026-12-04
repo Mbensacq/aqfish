@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  input,
   output,
   signal,
   viewChild,
@@ -60,9 +61,11 @@ export function boundedInteger(text: string, min: number, max: number): number {
   >
     <header class="buy__header">
       <h2 class="buy__title" id="avant-acheter-titre" tabindex="-1" #title>Avant d’acheter</h2>
-      <button type="button" class="buy__close" data-purchase-close (click)="closed.emit()">
-        Fermer
-      </button>
+      @if (!embedded()) {
+        <button type="button" class="buy__close" data-purchase-close (click)="closed.emit()">
+          Fermer
+        </button>
+      }
     </header>
     <p class="buy__intro">
       Décrivez le bac envisagé : chaque ligne du verdict dit pourquoi, et d’où vient la règle.
@@ -133,7 +136,7 @@ export function boundedInteger(text: string, min: number, max: number): number {
           <p class="buy__empty">Choisissez au moins un animal ou une plante.</p>
         } @else {
           <app-purchase-lines [lines]="verdict().lines" label="Lignes du verdict" />
-          <app-purchase-forecast [plan]="plan()" (viewed)="closed.emit()" />
+          <app-purchase-forecast [plan]="plan()" [canView]="!embedded()" (viewed)="closed.emit()" />
         }
       </div>
     </div>
@@ -141,11 +144,18 @@ export function boundedInteger(text: string, min: number, max: number): number {
   styleUrl: './purchase-verdict.scss',
   imports: [PurchaseLines, PurchaseForecastPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(keydown.escape)': 'closed.emit()' },
+  host: { '(keydown.escape)': 'closed.emit()', '[class.buy-host--embedded]': 'embedded()' },
 })
 export class PurchaseVerdict {
   private readonly injector = inject(Injector);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+
+  /**
+   * Affiché dans le module intégrable (#918, ADR 0211) : en flux dans la page, sans « Fermer »
+   * ni « Voir ce bac », et sans prendre le focus à l'ouverture (dans une `iframe`, le focus
+   * ferait défiler la page de l'association jusqu'au module).
+   */
+  readonly embedded = input(false);
 
   /** Fermeture demandée (Échap ou « Fermer »). */
   readonly closed = output<void>();
@@ -179,7 +189,14 @@ export class PurchaseVerdict {
   protected readonly verdict = computed(() => purchaseVerdict(this.plan()));
 
   constructor() {
-    afterNextRender(() => this.title().nativeElement.focus(), { injector: this.injector });
+    afterNextRender(
+      () => {
+        if (!this.embedded()) {
+          this.title().nativeElement.focus();
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   protected environmentName(id: EnvironmentId): string {

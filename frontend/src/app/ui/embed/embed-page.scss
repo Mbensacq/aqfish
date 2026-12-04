@@ -1,0 +1,53 @@
+// Module intégrable (#918, ADR 0211) : une bande de marque, le verdict en flux, une mention
+// de confidentialité et de licence. Couleurs et espacements de la charte (`_panel-layout`).
+@use '../panel-layout' as layout;
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  padding: layout.$space-2;
+  color: layout.$panel-ink;
+  font: 400 15px / 1.4 layout.$font-text;
+}
+
+.embed__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: layout.$space-2;
+  margin-bottom: layout.$space-2;
+}
+
+.embed__brand {
+  margin: 0;
+  color: layout.$panel-ink-muted;
+  font-size: 13px;
+
+  b {
+    color: layout.$panel-ink;
+  }
+}
+
+.embed__open {
+  padding: layout.$space-1 layout.$space-3;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-control;
+  color: inherit;
+  text-decoration: none;
+}
+
+.embed__hint {
+  color: layout.$panel-ink-muted;
+  font-size: 13px;
+}
+
+.embed__footer {
+  margin-top: layout.$space-2;
+  color: layout.$panel-ink-muted;
+  font-size: 13px;
+
+  p {
+    margin: layout.$space-1 0;
+  }
+}

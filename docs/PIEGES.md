@@ -905,6 +905,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Une `iframe` locale dans une page servie par `page.route` : bloquée par Chromium**
+  (cycle 372, #918) : une page fournie par `route.fulfill` (même sous `http://association.test`)
+  est vue comme publique, et l'`iframe` vers `http://localhost:4300` échoue en
+  `net::ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS` (cadre `chrome-error://`, aucun message
+  d'erreur dans la page, le test attend 90 s un contenu vide). `context.grantPermissions(['local-network-access'])`
+  ne suffit pas pour une origine en `.test` ; il suffit pour une page servie sous
+  `http://127.0.0.1:<port>/…` (autre origine que `localhost`, donc autre site pour le
+  navigateur). Voir `e2e/integrer.spec.ts`. (2026-12-04)
 - **Survoler un animal dans un e2e : deux sources d'instabilité** (cycle 369, #999) : le test
   « pointeur hors de tout animal » échouait parfois (cartel jamais affiché). 1) Le survol
   cherchait l'animal au plus une fois par 50 ms, sans recherche différée : `mouse.move(…,
