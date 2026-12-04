@@ -1,3 +1,7 @@
-Cycle 375 — branche cycle/c375-hors-ligne, PR #1019, commit dcd73a9286705c84052ce55ad7ed00bebd63efbd.
-Graine par défaut du harnais `npm run captures`. Série complète (217 images).
-216 identiques à c374 ; three-quarter-salvinia diffère (instabilité connue, docs/PIEGES.md).
+# Captures c376
+
+- Branche : cycle/c376-dette-treatment-plant-wood
+- PR : #1021
+- Commit : 213bc33821376afb178dab98bbad092b0bb9e18d
+- Graine : celle de `npm run captures` (par défaut)
+- Résultat : 217 images ; 215 identiques à l'octet à c375 ; 2 écarts de bruit (front-avant-acheter : 48 px d'écart ≤ 2, bordure du panneau ; three-quarter-salvinia : 11 px d'écart 1, coins du bandeau d'horloge), cas connus
