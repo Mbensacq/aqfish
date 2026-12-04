@@ -1,8 +1,8 @@
 # 0207 — Absorption de l'azote par les plantes en intérieur
 
-- Statut : proposée
-- Date : 2026-12-02
-- Auteur : Dev, cycle 359, issue #977 (suite de #972, ADR 0202)
+- Statut : acceptée (option B, cycle 371)
+- Date : 2026-12-02, acceptée le 2026-12-04
+- Auteur : Dev, cycles 359 et 371, issue #977 (suite de #972, ADR 0202)
 
 ## Contexte
 
@@ -53,8 +53,8 @@ Les bacs bassin, récif et eau froide ne changent pas (bassin, récif : sans pla
 
 ## Décision
 
-**Ne pas recaler les taux dans ce cycle** ; consigner la source d'intérieur et les mesures, et
-renvoyer le choix à la planification. Les deux critères de #977 sont incompatibles avec un
+**Ne pas recaler les taux** ; consigner la source d'intérieur et les mesures, et renvoyer le
+choix à la planification (cycle 359), qui a retenu l'option B (cycle 371, section suivante). Les deux critères de #977 sont incompatibles avec un
 recalage sourcé, quel qu'il soit :
 
 1. Avec n'importe quel taux de la fourchette, le bac tropical de départ perd la marge des
@@ -66,7 +66,7 @@ recalage sourcé, quel qu'il soit :
    de 1 m × 50 cm, avec quatre plantes, c'est un bac « Walstad » (peu d'animaux, beaucoup de plantes) ; que ses nitrates
    restent longtemps bas est crédible, comme le 60 L très planté de S5.
 
-## Options pour la suite (à trancher par Planif)
+## Options pour la suite (tranché par Planif : option B, cycle 371)
 
 - **A. Recaler à l'intérieur et replanter le tropical** : taux × 0,3 environ (milieu de la
   fourchette), et plus de plantes dans `TROPICAL_DECOR` (radeaux plus grands ou plantes à tige)
@@ -76,6 +76,32 @@ recalage sourcé, quel qu'il soit :
   critère de #977 (seuls le pH et la santé des sonneurs se dégradent, déjà testés).
 - **C. Recaler à l'intérieur et réduire la population du tropical de départ** : plus simple que
   A, mais change le bac que voit d'abord le joueur.
+
+## Option retenue : B (cycle 371)
+
+Planif a retenu l'option B (#977, sprint 54) : **les taux d'absorption de l'ADR 0175 restent
+ceux de Reddy et De Busk**, et le paludarium de départ stable sans entretien est le
+comportement voulu, non un défaut. Justification :
+
+- **Aucun taux sourcé ne satisfait les deux critères d'origine** (tableau des mesures) : toute
+  la fourchette d'intérieur coûte au bac tropical sa marge des nitrates (#963), et dès × 0,35 sa
+  qualité « bonne » à 90 jours (S12), sans amener le paludarium « à surveiller » avant le
+  174e jour. Les options A et C changent le bac que voit d'abord le joueur (décor ou
+  population du tropical) pour un effet tardif sur le paludarium.
+- **Un paludarium planté stable est crédible** : deux sonneurs dans la partie en eau, quatre
+  plantes dont un radeau de salvinia, c'est un bac « Walstad » (peu d'animaux, beaucoup de
+  plantes, très peu de changements d'eau), comme le 60 L très planté de S5.
+- **Le manque d'entretien reste visible** : sans changement d'eau, le pH tombe sous 6 (sous la
+  tolérance du sonneur, `sim/water-ph.ts`) et les sonneurs s'affaiblissent entre six mois et un
+  an (test « contre-épreuve du paludarium de départ »). Le joueur qui néglige le bac le voit
+  à la santé des animaux, pas aux nitrates.
+- **Aucun changement de comportement** : empreintes de non-régression identiques, captures
+  inchangées.
+
+Le test « contre-épreuve du paludarium de départ » exprime ce choix : eau « bonne » un an
+durant (nitrates sous la moitié du seuil « à surveiller »), pH et santé des sonneurs en baisse.
+L'effet d'un éventuel recalage sur le bac tropical (#971) reste hors de cette décision : si une
+source d'intérieur pour _Salvinia_ apparaît, une nouvelle ADR remplacera celle-ci.
 
 ## Options écartées
 
@@ -90,8 +116,8 @@ recalage sourcé, quel qu'il soit :
 ## Conséquences
 
 - Aucun changement de comportement : empreintes de non-régression identiques.
-- Le test « contre-épreuve du paludarium de départ » garde `firstWatchDay` nul, avec renvoi à
-  cette ADR ; `docs/ECOSYSTEME.md` § 2 (« Plantes ») cite les sources d'intérieur.
+- Le test « contre-épreuve du paludarium de départ » attend une eau « bonne » un an durant
+  comme comportement voulu (option B), avec le pH et la santé des sonneurs en baisse ; `docs/ECOSYSTEME.md` § 2 (« Plantes ») cite les sources d'intérieur.
 - Sources :
   - Petersen et al., « Influence of Light Intensity and Spectrum on Duckweed Growth and Proteins in a Small-Scale,
     Re-Circulating Indoor Vertical Farm », _Plants_ 11 (2022) :
