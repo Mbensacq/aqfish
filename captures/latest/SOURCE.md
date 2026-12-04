@@ -1,6 +1,6 @@
-Branche : cycle/c369-reperage-animaux-dette
-PR : #1008
-Commit : c1867318
-Graine : voir e2e/captures.spec.ts (graines fixes par capture)
-Temps : figé par captures.spec.ts (déterministe)
-Cycle : 369 (dette), 216 captures ; 16 diffèrent de c368, uniquement dans le cadre du panneau « Commandes » (bruit de 11 px d'antialiasing sur un coin du bandeau dans paludarium-three-quarter-oeufs.png)
+# Captures c370
+- Branche : cycle/c370-retro-sprint-53 (PR #1012, docs seulement : code identique à main)
+- Commit : 1586548f
+- Graine : celle de e2e/captures.spec.ts (par défaut)
+- Durée : 8 min 38 s, 211 tests, 216 images
+- Écart avec c369 : 2 images (voir rapport QA de la PR #1012)
