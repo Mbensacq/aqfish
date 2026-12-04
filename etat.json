@@ -13562,6 +13562,12 @@
           "debut": "2026-12-04T08:52:46.110Z",
           "fin": "2026-12-04T09:42:59.469Z",
           "note": "PR #1016 : anglais (catalogue, Langue, parcours et milieux traduits), CI verte ; partiel : critère 1 (extraction de tout ui/, 787 textes) reste à replanifier ; pied d'attribution réajouté par l'environnement (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T09:43:41.108Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
