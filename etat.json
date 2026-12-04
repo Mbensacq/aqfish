@@ -13552,10 +13552,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T08:51:42.546Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T08:52:12.700Z",
+          "note": "Issue #1010 : Grand public 9b/11, traduction anglaise et reste de l'interface (M, découpable en deux PR)"
         }
       },
       "metriques": {}
