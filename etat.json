@@ -13454,6 +13454,12 @@
           "debut": "2026-12-04T03:10:55.183Z",
           "fin": "2026-12-04T03:41:03.646Z",
           "note": "PR #1013 : ADR 0207 acceptée (option B), test du paludarium aligné, CI verte ; pied d'attribution ajouté par l'environnement (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T03:41:38.872Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
