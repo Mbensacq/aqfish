@@ -13564,10 +13564,10 @@
           "note": "PR #1016 : anglais (catalogue, Langue, parcours et milieux traduits), CI verte ; partiel : critère 1 (extraction de tout ui/, 787 textes) reste à replanifier ; pied d'attribution réajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T09:43:41.108Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T10:11:52.737Z",
+          "note": "Verdict RÉSERVES (critère 1 partiel annoncé, pied d'attribution dans la PR), 0 bug, captures c374 publiées (214 identiques, 2 instables connues), unitaires 7444 OK, CI e2e verte"
         }
       },
       "metriques": {}
