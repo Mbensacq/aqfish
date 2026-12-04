@@ -19,6 +19,7 @@ import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { PurchaseVerdict } from '../purchase-verdict/purchase-verdict';
+import { I18n } from '../i18n/i18n';
 import { FirstTankPathPrefs } from './first-tank-path-prefs';
 
 /**
@@ -37,7 +38,7 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
       data-first-tank-path
       [attr.data-step]="path.current?.id ?? 'fin'"
       [attr.data-done]="path.doneCount"
-      aria-label="Parcours guidé : mon premier aquarium"
+      [attr.aria-label]="t('path.region')"
     >
       <button
         type="button"
@@ -52,7 +53,7 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
           [pixels]="chevron"
           [grid]="chevronGrid"
         />
-        Mon premier aquarium
+        {{ t('path.toggle') }}
         <span class="path__count">{{ path.doneCount }}/{{ path.total }}</span>
       </button>
       @if (expanded()) {
@@ -60,7 +61,9 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
           @if (path.current; as step) {
             <h2 class="path__title">{{ path.currentNumber }}. {{ step.title }}</h2>
             <p>{{ step.action }}</p>
-            <p class="path__why"><b>Pourquoi ?</b> {{ step.why }}</p>
+            <p class="path__why">
+              <b>{{ t('path.why') }}</b> {{ step.why }}
+            </p>
             <button
               type="button"
               class="path__link"
@@ -70,11 +73,8 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
               {{ step.link.label }}
             </button>
           } @else {
-            <h2 class="path__title">Parcours terminé</h2>
-            <p>
-              Votre bac tourne et vous savez l’entretenir. Le calendrier d’entretien prend le
-              relais.
-            </p>
+            <h2 class="path__title">{{ t('path.doneTitle') }}</h2>
+            <p>{{ t('path.doneText') }}</p>
           }
           <button
             type="button"
@@ -84,10 +84,10 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
             (click)="openBuy()"
             #buyButton
           >
-            Avant d’acheter : tester mon futur bac
+            {{ t('path.buy') }}
           </button>
           <button type="button" class="path__hide" data-first-tank-hide (click)="hide()">
-            Masquer le parcours
+            {{ t('path.hide') }}
           </button>
           <button
             type="button"
@@ -96,7 +96,7 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
             aria-haspopup="dialog"
             (click)="about.show()"
           >
-            À propos d’aqfish
+            {{ t('path.about') }}
           </button>
         </div>
       }
@@ -115,6 +115,8 @@ export class FirstTankPath {
   protected readonly chevron = CHEVRON_ICON_PIXELS;
   protected readonly chevronGrid = LEVEL_ICON_GRID;
 
+  /** Textes de l'interface (#1009, ADR 0212). */
+  protected readonly t = inject(I18n).t;
   private readonly prefs = inject(FirstTankPathPrefs);
   private readonly guide = inject(BeginnerGuideState);
   /** Page « À propos » (#922), ouverte depuis l'accueil du parcours. */

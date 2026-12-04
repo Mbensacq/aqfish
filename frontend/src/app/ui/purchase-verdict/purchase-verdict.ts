@@ -27,6 +27,7 @@ import {
 } from '../../sim/purchase-verdict';
 import { speciesCatalog } from '../../sim/species-catalog';
 import type { SpeciesId } from '../../sim/species';
+import { I18n } from '../i18n/i18n';
 import { PurchaseForecastPanel } from './purchase-forecast';
 import { PurchaseLines } from './purchase-lines';
 
@@ -60,20 +61,20 @@ export function boundedInteger(text: string, min: number, max: number): number {
     aria-labelledby="avant-acheter-titre"
   >
     <header class="buy__header">
-      <h2 class="buy__title" id="avant-acheter-titre" tabindex="-1" #title>Avant d’acheter</h2>
+      <h2 class="buy__title" id="avant-acheter-titre" tabindex="-1" #title>
+        {{ t('buy.title') }}
+      </h2>
       @if (!embedded()) {
         <button type="button" class="buy__close" data-purchase-close (click)="closed.emit()">
-          Fermer
+          {{ t('buy.close') }}
         </button>
       }
     </header>
-    <p class="buy__intro">
-      Décrivez le bac envisagé : chaque ligne du verdict dit pourquoi, et d’où vient la règle.
-    </p>
+    <p class="buy__intro">{{ t('buy.intro') }}</p>
     <div class="buy__columns">
       <div class="buy__form">
         <label class="buy__row">
-          <span>Volume d’eau (L)</span>
+          <span>{{ t('buy.liters') }}</span>
           <input
             type="number"
             data-purchase-liters
@@ -84,7 +85,7 @@ export function boundedInteger(text: string, min: number, max: number): number {
           />
         </label>
         <label class="buy__row">
-          <span>Milieu</span>
+          <span>{{ t('buy.environment') }}</span>
           <select data-purchase-milieu (change)="setEnvironment($any($event.target).value)">
             @for (id of environmentIds; track id) {
               <option [value]="id" [selected]="id === environment()">
@@ -94,7 +95,7 @@ export function boundedInteger(text: string, min: number, max: number): number {
           </select>
         </label>
         <fieldset class="buy__group">
-          <legend>Animaux envisagés (nombre)</legend>
+          <legend>{{ t('buy.animals') }}</legend>
           @for (entry of catalog(); track entry.species) {
             <label class="buy__row buy__row--animal">
               <span
@@ -112,7 +113,7 @@ export function boundedInteger(text: string, min: number, max: number): number {
           }
         </fieldset>
         <fieldset class="buy__group">
-          <legend>Plantes envisagées</legend>
+          <legend>{{ t('buy.plants') }}</legend>
           @for (plant of plants(); track plant.id) {
             <label class="buy__check">
               <input
@@ -130,12 +131,12 @@ export function boundedInteger(text: string, min: number, max: number): number {
       </div>
       <div class="buy__result">
         <h3 class="buy__summary" data-purchase-summary aria-live="polite">
-          Verdict : {{ levelLabel(verdict().level) }}
+          {{ t('buy.summary', { level: levelLabel(verdict().level) }) }}
         </h3>
         @if (verdict().lines.length === 0) {
-          <p class="buy__empty">Choisissez au moins un animal ou une plante.</p>
+          <p class="buy__empty">{{ t('buy.empty') }}</p>
         } @else {
-          <app-purchase-lines [lines]="verdict().lines" label="Lignes du verdict" />
+          <app-purchase-lines [lines]="verdict().lines" [label]="t('buy.linesLabel')" />
           <app-purchase-forecast [plan]="plan()" [canView]="!embedded()" (viewed)="closed.emit()" />
         }
       </div>
@@ -148,6 +149,8 @@ export function boundedInteger(text: string, min: number, max: number): number {
 })
 export class PurchaseVerdict {
   private readonly injector = inject(Injector);
+  /** Textes de l'interface (#1009, ADR 0212). */
+  protected readonly t = inject(I18n).t;
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
 
   /**

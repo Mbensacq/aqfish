@@ -9,6 +9,7 @@ import {
   Injector,
 } from '@angular/core';
 
+import { I18n } from '../i18n/i18n';
 import { TOUR_TIPS } from './tour-tips';
 import { WelcomeState } from './welcome-state';
 
@@ -31,12 +32,14 @@ import { WelcomeState } from './welcome-state';
       tabindex="-1"
       (keydown.escape)="onEscape($event)"
     >
-      <p class="tour__count">Prise en main · {{ step.number }}/{{ step.total }}</p>
-      <h2 class="tour__title" id="prise-en-main-titre">{{ step.tip.title }}</h2>
-      <p class="tour__text">{{ step.tip.text }}</p>
+      <p class="tour__count">
+        {{ t('tour.count', { number: step.number, total: step.total }) }}
+      </p>
+      <h2 class="tour__title" id="prise-en-main-titre">{{ t(step.tip.title) }}</h2>
+      <p class="tour__text">{{ t(step.tip.text) }}</p>
       <div class="tour__actions">
         <button type="button" class="tour__button" data-tour-skip (click)="state.skip()">
-          Passer
+          {{ t('tour.skip') }}
         </button>
         <button
           type="button"
@@ -44,7 +47,7 @@ import { WelcomeState } from './welcome-state';
           data-tour-next
           (click)="state.next()"
         >
-          {{ step.number === step.total ? 'Terminer' : 'Suivant' }}
+          {{ t(step.number === step.total ? 'tour.finish' : 'tour.next') }}
         </button>
       </div>
     </section>
@@ -54,6 +57,8 @@ import { WelcomeState } from './welcome-state';
 })
 export class GuidedTour {
   protected readonly state = inject(WelcomeState);
+  /** Textes de l'interface (#1009, ADR 0212). */
+  protected readonly t = inject(I18n).t;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
