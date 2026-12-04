@@ -13624,10 +13624,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T13:05:52.084Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T13:06:26.377Z",
+          "note": "Issue #1020 : dette treatment.ts, plant.ts, wood.ts (S)"
         }
       },
       "metriques": {}
