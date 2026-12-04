@@ -13598,6 +13598,12 @@
           "debut": "2026-12-04T10:46:36.879Z",
           "fin": "2026-12-04T11:57:10.007Z",
           "note": "PR #1019 : hors ligne et application installable (ADR 0213), CI verte, captures 217/217 identiques ; pied d'attribution réajouté par l'environnement (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T11:57:45.743Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
