@@ -13469,6 +13469,24 @@
         }
       },
       "metriques": {}
+    },
+    "372": {
+      "numero": 372,
+      "date": "2026-12-04",
+      "debut": "2026-12-04T05:06:16.335Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T05:06:16.335Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
