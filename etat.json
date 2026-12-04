@@ -13528,10 +13528,10 @@
           "note": "PR #1015 : internationalisation, catalogue et textes du parcours (ADR 0212), CI verte ; captures parcours/verdict identiques à l'octet ; pied d'attribution ajouté par l'environnement à la PR (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T07:42:59.697Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T08:19:19.407Z",
+          "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c373 publiées (215/216 identiques, 2 captures instables préexistantes), unitaires 7438 OK, e2e parcours+accueil 11/11"
         }
       },
       "metriques": {}
