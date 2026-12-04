@@ -1,0 +1,79 @@
+# 0212 — Internationalisation : catalogue de clés, service à signal, sans dépendance
+
+- Statut : acceptée
+- Date : 2026-12-04
+- Auteur : Dev, cycle 373, issue #1009 (Grand public 9a/11, partie A de #920)
+
+## Contexte
+
+`docs/EDITION-GRAND-PUBLIC.md` § 3 veut une interface en français et en anglais, dont les
+textes passent par un catalogue dès le premier lot, sans plus aucun texte d'interface en dur
+ensuite. L'application est servie en statique (GitHub Pages), sans routeur (ADR 0079), avec un
+module intégrable dans une `iframe` (ADR 0211) ; la langue doit pouvoir changer sans recharger
+la page ni reconstruire l'application. La partie A extrait le parcours « Mon premier aquarium »,
+le verdict « avant d'acheter » et ses trois mois, l'accueil à deux portes et la prise en main ;
+la partie B (#1010) apporte l'anglais et le reste de l'interface.
+
+## Décision
+
+1. **Catalogue en données TypeScript.** `ui/i18n/catalog-fr.ts` : un objet `as const` qui
+   associe une clé (`zone.element`, en anglais comme les identifiants : `path.toggle`,
+   `buy.summary`) à un texte. La clé dit où vit le texte, jamais ce qu'il dit. Le français,
+   langue source, est le **catalogue de référence** : `MessageKey` est l'ensemble de ses clés,
+   et un autre catalogue (`Partial<Catalog>`) ne peut pas en inventer (vérifié par le typage et
+   par `catalogIssues`).
+2. **Valeurs insérées `{nom}`.** `core/i18n/formatMessage` remplace chaque `{nom}` ; une valeur
+   manquante lève une `RangeError` (erreur de programmation, jamais affichée en silence).
+   `catalogIssues` contrôle une traduction : clés manquantes ou vides, clés inconnues, valeurs
+   insérées qui diffèrent de la référence. Les pluriels viendront quand un texte du périmètre
+   en aura besoin (`Intl.PluralRules`, clés `….one` / `….other`) : aucun texte de la partie A
+   n'en a.
+3. **Service racine à signal.** `I18n` (`ui/i18n/i18n.ts`) porte `locale` (signal) et
+   `t(clé, valeurs)`, une fonction fléchée que les composants exposent
+   (`protected readonly t = inject(I18n).t`) et appellent dans leurs gabarits :
+   `{{ t('path.toggle') }}`. Le gabarit lit le signal à travers l'appel, donc se met à jour au
+   changement de langue, sans tube impur ni rechargement. Une clé absente de la langue courante
+   affiche le texte de référence.
+4. **Langue au démarrage.** `core/i18n/startupLocale` : choix mémorisé (`aqfish.langue`, à part
+   de la sauvegarde du bac) s'il est proposé, sinon la première langue proposée de
+   `navigator.languages` (région ignorée : `fr-CA` → `fr`), sinon le français. L'attribut
+   `lang` du document suit la langue. Seules les langues de `ACTIVE_LOCALES` se choisissent :
+   le français aujourd'hui.
+5. **Réglage dans « Affichage ».** Une liste « Langue » donne chaque langue par son autonyme
+   (`Français`, `English`) ; l'anglais y est annoncé « (bientôt) », désactivé, jusqu'à la
+   partie B.
+6. **Contrôle automatique des textes en dur, à périmètre explicite.**
+   `scripts/textes-en-dur.mjs` (lancé par `npm run lint`, testé par `node --test`) lit chaque
+   fichier de `PERIMETRE` avec le compilateur TypeScript : dans le gabarit, aucun texte visible,
+   aucun attribut textuel statique (`aria-label`, `title`, `label`…), aucune chaîne
+   d'expression qui ne soit une clé ; dans le code, aucune chaîne qui ressemble à une phrase
+   (deux mots, ou une lettre accentuée) ; et chaque clé citée doit exister au catalogue. La
+   partie B étend `PERIMETRE` zone par zone.
+7. **Textes venus de `sim/`.** Les étapes du parcours, les lignes du verdict, les niveaux et les
+   noms des milieux et des espèces sont produits par la simulation (pure, sans Angular) : ils
+   restent en français dans cette partie. La partie B les fera passer par des clés (la
+   simulation renverra une clé et ses valeurs, l'interface traduira). Les noms scientifiques ne
+   se traduisent pas.
+
+## Options écartées
+
+- **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
+  chemin par langue : changer de langue recharge l'application, le module intégrable et les
+  liens partagés (fragments) doublent, et la CI construit deux fois. Trop lourd pour deux
+  langues et une page statique.
+- **Bibliothèque d'exécution (`@ngx-translate`, `transloco`).** Dépendance de plus, catalogues
+  en JSON non typés (clé fausse vue à l'exécution seulement), chargement asynchrone qui
+  retarderait le premier affichage ; le besoin tient en cent lignes.
+- **Tube `| t` impur.** Réévalué à chaque détection de changement ; l'appel de fonction qui lit
+  un signal donne la même réactivité, et `strictTemplates` vérifie la clé.
+- **Contrôle de tout `ui/` d'un coup.** Il échouerait sur des centaines de textes que la partie B
+  doit encore extraire : le périmètre explicite fait du contrôle un cliquet.
+
+## Conséquences
+
+- Un texte des zones extraites se change dans `catalog-fr.ts`, pas dans le composant ; le
+  rendu français est identique au pixel près (captures du parcours inchangées).
+- Une nouvelle langue = un catalogue dans `CATALOGS` et son code dans `ACTIVE_LOCALES` ; ses
+  clés manquantes sont listées par `catalogIssues` et s'affichent en français en attendant.
+- Le module intégrable (ADR 0211) lit le choix de langue sans rien écrire : aucun stockage
+  nouveau, aucun cookie.
