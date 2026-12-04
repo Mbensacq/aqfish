@@ -2,6 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import type { Type } from '@angular/core';
 import { appConfig } from './app/app.config';
 import { EMBED_DOCUMENT_CLASS, isEmbedFragment } from './app/ui/embed/embed-mode';
+import { startOfflineSupport } from './app/ui/offline/offline-support';
 
 /**
  * Composant racine : le module intégrable « avant d'acheter » pour `#integrer` (#918,
@@ -21,3 +22,6 @@ async function rootComponent(): Promise<Type<unknown>> {
 rootComponent()
   .then((root) => bootstrapApplication(root, appConfig))
   .catch((err) => console.error(err));
+
+// Hors ligne (#921, ADR 0213) : après une première visite, l'application se recharge sans réseau.
+startOfflineSupport(window);

@@ -800,6 +800,14 @@ maximal : 60 s par angle), et **aucune mesure de performance** ne doit y être f
   navigateur en français ; un test de l'anglais choisit sa langue.
   `scripts/textes-en-dur.mjs` (dans `npm run lint`) refuse tout texte d'interface en dur dans
   les fichiers de son `PERIMETRE`, étendu zone par zone (#1010).
+- **Hors ligne** (#921, ADR 0213) : service worker écrit à la main, `public/sw.js` (navigation
+  et fichiers : réseau d'abord, cache en repli ; fichiers à empreinte : cache d'abord), précache
+  écrit dans le worker du build par `scripts/generer-precache.mjs` (`postbuild` ; fichiers de
+  plus de 2 Mo gardés à leur premier usage). `ui/offline/offline-support.ts`, appelé par
+  `main.ts`, l'enregistre et lui envoie les fichiers déjà chargés, puis pose
+  `data-aqfish-hors-ligne="pret"` sur `<html>`. Application installable :
+  `public/manifest.webmanifest` (icônes 192 et 512 px). Service workers bloqués dans Playwright
+  sauf `e2e/hors-ligne.spec.ts`.
 - **Focus et contrastes** (#407, ADR 0099) : un seul anneau de focus, posé sur `:focus-visible`
   dans `src/styles.scss` (mixin `focus-ring` de `ui/_panel-layout.scss`, halo sombre qui le
   garde à ≥ 3:1 sur toute scène) ; couleurs des panneaux en jetons dans `_panel-layout.scss`,
@@ -890,6 +898,8 @@ les fichiers `.spec.ts`.
 - Moteur physique de l'éditeur (Rapier, ADR 0046) : hors du bundle initial, fragment chargé à
   la demande d'environ 4,3 MB (1,2 MB compressé). `npm run build` le vérifie
   (`postbuild` : `scripts/verifier-bundle-initial.mjs`).
+- Précache hors ligne (ADR 0213) : environ 2,1 Mo (97 fichiers) au 2026-12-04, moteur
+  physique exclu ; affiché par `postbuild` (`scripts/generer-precache.mjs`).
 - Objectif de fluidité : 60 images/s avec 200 poissons sur un portable de milieu de gamme,
   **mesuré par Mathis sur sa machine**, jamais dans l'environnement des agents.
 - Pièce de N bacs (ADR 0096) : 16 bacs et 240 animaux au plus après un ajout ; ordres de

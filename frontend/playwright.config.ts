@@ -65,7 +65,11 @@ export default defineConfig({
   // Navigateur en français (#1010, ADR 0212) : l'interface suit la langue du navigateur, et les
   // tests comme les captures lisent l'interface de référence. Un test de l'anglais le dit :
   // `test.use({ locale: 'en-US' })`.
+  // Service workers bloqués (#921, ADR 0213) : le worker du hors-ligne intercepterait les
+  // requêtes avant `page.route` (refus du moteur, `blockEngine`) et garderait des fichiers d'un
+  // test à l'autre. `e2e/hors-ligne.spec.ts` les autorise : `test.use({ serviceWorkers: 'allow' })`.
   use: {
+    serviceWorkers: 'block',
     locale: 'fr-FR',
     baseURL: BASE_URL,
     storageState: STORAGE_STATE,

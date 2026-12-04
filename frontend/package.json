@@ -1,11 +1,11 @@
 {
   "name": "aqfish",
-  "version": "1.42.3",
+  "version": "1.42.4",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "postbuild": "node scripts/verifier-bundle-initial.mjs",
+    "postbuild": "node scripts/verifier-bundle-initial.mjs && node scripts/generer-precache.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false && npm run test:outils",
     "test:coverage": "ng test --watch=false --coverage && npm run test:outils",
