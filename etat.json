@@ -13492,10 +13492,10 @@
           "note": "PR #1014 : module « avant d'acheter » intégrable (#integrer, ADR 0211), CI verte ; part e2e 3/7 à 29 min (nouvelle spec non mesurée dans durees.json) ; pied d'attribution ajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T06:08:17.540Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T06:28:31.239Z",
+          "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c372 publiées (216/216 identiques), e2e integrer+avant-acheter 7/7"
         }
       },
       "metriques": {}
