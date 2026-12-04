@@ -20,6 +20,12 @@ haut de sa section.
   0,28 s en local) a dépassé les 5 s par défaut (5,1 s, facteur ~18) : un test qui annonce un
   budget doit porter un délai Vitest supérieur à ce budget, sinon le délai décide à la place de
   l'assertion. Relancer le balayage ci-dessus dès qu'un test lourd est ajouté. (2026-12-03)
+  Même cause côté `ui` (#987, #988) : « caméra automatique » de `aquarium-host.spec.ts`
+  (600 images) a dépassé 5 s sur `main` seulement (5,07 à 5,15 s). Règle d'équipe (rétro du
+  sprint 53, #1011) : **aucun test long ne dépend du délai par défaut** ; tout test qui rend
+  des centaines d'images, simule plus d'une journée de jeu ou annonce un budget reçoit un
+  délai explicite nettement supérieur à sa durée en CI (et à son budget), et le balayage
+  ci-dessus s'applique aussi à `src/app/ui` et `src/app/render`. (2026-12-04)
 - **Capture hors mode capture avec suivi d'animal : lissage exponentiel jamais atteint**
   (cycle 342, #945) : `side-suivi.png` changeait d'une exécution à l'autre (7 000 pixels, plantes
   et rochers décalés). La caméra suiveuse rejoint l'animal par `1 − e^(−dt/τ)` au temps réel
