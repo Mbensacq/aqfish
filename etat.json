@@ -13664,6 +13664,12 @@
           "debut": "2026-12-04T23:41:24.369Z",
           "fin": "2026-12-04T23:42:48.833Z",
           "note": "Issue #1022 : Rétro sprint 54 + plan sprint 55 (S, docs seulement)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T23:43:24.408Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
