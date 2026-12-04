@@ -128,62 +128,7 @@ export function plantModel(seed: number, scale: number, form: PlantForm, growth 
   if (form === 'floating') {
     strands = addFloatingRaft(() => rng.next(), add);
   } else if (form === 'tall') {
-    strands = 2 + Math.floor(rng.next() * 3);
-    const spots = shuffled(
-      [-1, 0, 1].flatMap((x) => [-1, 0, 1].map((z) => [x, z] as const)),
-      () => rng.next(),
-    );
-    // Les tiges d'abord : une feuille ne prend jamais la place d'une tige.
-    const stems = spots.slice(0, strands).map(([x, z]) => ({
-      x,
-      z,
-      height: 30 + Math.floor(rng.next() * 16),
-      dir: Math.floor(rng.next() * 4),
-    }));
-    const extra = growth;
-    stems.forEach((stem, s) => {
-      const top = stem.height + extra;
-      for (let j = 0; j < top; j++) {
-        add({ i: stem.x, j, k: stem.z, part: 'stem', strand: s, tip: j === top - 1 });
-      }
-    });
-    stems.forEach((stem, s) => {
-      let dir = stem.dir;
-      for (let j = 4; j < stem.height - 2; j += 3 + Math.floor(rng.next() * 2)) {
-        const [dx, dz] = DIRECTIONS[dir % 4];
-        dir += 1 + Math.floor(rng.next() * 2);
-        const length = j > stem.height * 0.75 ? 2 : 3 + Math.floor(rng.next() * 2);
-        for (let n = 1; n <= length; n++) {
-          add({
-            i: stem.x + dx * n,
-            j: j + Math.floor(n / 2),
-            k: stem.z + dz * n,
-            part: 'leaf',
-            strand: s,
-            tip: n === length,
-          });
-        }
-      }
-      // Pousse (issue #477) : feuilles courtes, à la suite de celles d'origine.
-      if (extra > 0) {
-        const grow = createPrng(deriveSeed(seed, GROWTH_LEAF_SALT + s));
-        const top = stem.height + extra;
-        for (let j = stem.height + 1; j < top - 2; j += 3 + Math.floor(grow.next() * 2)) {
-          const [dx, dz] = DIRECTIONS[dir % 4];
-          dir += 1 + Math.floor(grow.next() * 2);
-          for (let n = 1; n <= 2; n++) {
-            add({
-              i: stem.x + dx * n,
-              j: j + Math.floor(n / 2),
-              k: stem.z + dz * n,
-              part: 'leaf',
-              strand: s,
-              tip: n === 2,
-            });
-          }
-        }
-      }
-    });
+    strands = addTallStems(seed, growth, () => rng.next(), add);
   } else {
     strands = addTuft(() => rng.next(), add);
   }
@@ -235,6 +180,76 @@ export function plantCollision(model: PlantModel): PlantSphere[] {
     spheres.push({ x: ax, y, z: az, r: Math.hypot(core, half) + swayVoxels * h * h });
   }
   return spheres;
+}
+
+/**
+ * Tiges d'une plante `tall` et leurs feuilles, tirées de `next` ; la pousse `growth`
+ * (issue #477) prolonge chaque tige, ses feuilles tirées d'un sous-générateur par tige.
+ * Renvoie le nombre de tiges.
+ */
+function addTallStems(
+  seed: number,
+  growth: number,
+  next: () => number,
+  add: (cell: PlantCell) => void,
+): number {
+  const strands = 2 + Math.floor(next() * 3);
+  const spots = shuffled(
+    [-1, 0, 1].flatMap((x) => [-1, 0, 1].map((z) => [x, z] as const)),
+    next,
+  );
+  // Les tiges d'abord : une feuille ne prend jamais la place d'une tige.
+  const stems = spots.slice(0, strands).map(([x, z]) => ({
+    x,
+    z,
+    height: 30 + Math.floor(next() * 16),
+    dir: Math.floor(next() * 4),
+  }));
+  stems.forEach((stem, s) => {
+    const top = stem.height + growth;
+    for (let j = 0; j < top; j++) {
+      add({ i: stem.x, j, k: stem.z, part: 'stem', strand: s, tip: j === top - 1 });
+    }
+  });
+  stems.forEach((stem, s) => {
+    let dir = stem.dir;
+    for (let j = 4; j < stem.height - 2; j += 3 + Math.floor(next() * 2)) {
+      const [dx, dz] = DIRECTIONS[dir % 4];
+      dir += 1 + Math.floor(next() * 2);
+      const length = j > stem.height * 0.75 ? 2 : 3 + Math.floor(next() * 2);
+      addLeaf({ x: stem.x, z: stem.z, j, strand: s }, [dx, dz], length, add);
+    }
+    // Pousse (issue #477) : feuilles courtes, à la suite de celles d'origine.
+    if (growth > 0) {
+      const grow = createPrng(deriveSeed(seed, GROWTH_LEAF_SALT + s));
+      const top = stem.height + growth;
+      for (let j = stem.height + 1; j < top - 2; j += 3 + Math.floor(grow.next() * 2)) {
+        const [dx, dz] = DIRECTIONS[dir % 4];
+        dir += 1 + Math.floor(grow.next() * 2);
+        addLeaf({ x: stem.x, z: stem.z, j, strand: s }, [dx, dz], 2, add);
+      }
+    }
+  });
+  return strands;
+}
+
+/** Feuille de `length` voxels partant de `origin` (tige, hauteur, brin), montant d'un voxel sur deux. */
+function addLeaf(
+  origin: { readonly x: number; readonly z: number; readonly j: number; readonly strand: number },
+  [dx, dz]: readonly [number, number],
+  length: number,
+  add: (cell: PlantCell) => void,
+): void {
+  for (let n = 1; n <= length; n++) {
+    add({
+      i: origin.x + dx * n,
+      j: origin.j + Math.floor(n / 2),
+      k: origin.z + dz * n,
+      part: 'leaf',
+      strand: origin.strand,
+      tip: n === length,
+    });
+  }
 }
 
 /**
