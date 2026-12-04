@@ -13418,6 +13418,12 @@
           "debut": "2026-12-04T01:50:17.720Z",
           "fin": "2026-12-04T02:10:40.996Z",
           "note": "PR #1012 : bilan sprint 53 + plan sprint 54 (ROADMAP v1.41/v1.42), PIEGES délai explicite étendu à ui/render, CI verte ; pied d'attribution réajouté par l'environnement (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T02:11:24.890Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
