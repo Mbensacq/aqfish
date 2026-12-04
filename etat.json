@@ -13498,10 +13498,10 @@
           "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c372 publiées (216/216 identiques), e2e integrer+avant-acheter 7/7"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T06:29:05.102Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T06:59:50.308Z",
+          "note": "PR #1014 fusionnée → v1.42.1 (release CI OK), CI main verte, #918 fermée ; pied d'attribution retiré puis réajouté par l'environnement (piège connu) ; suppression de branche refusée"
         }
       },
       "metriques": {}
