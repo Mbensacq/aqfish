@@ -13388,6 +13388,12 @@
           "debut": "2026-12-04T00:41:37.484Z",
           "fin": "2026-12-04T00:57:08.417Z",
           "note": "Verdict RÉSERVES (pied d'attribution à retirer de la PR), 0 bug, captures publiées (16/216 diffèrent, uniquement le panneau Commandes), e2e du lot 12/12, #999 10/10"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T00:57:44.010Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
