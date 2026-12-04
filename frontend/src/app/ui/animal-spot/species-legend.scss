@@ -75,6 +75,14 @@
   @media (min-width: 481px) and (max-width: 899px) {
     width: min(300px, calc(100vw - 300px - #{layout.$edge-phone}));
   }
+
+  // Bureau (#991) : le bandeau santé et alertes est à 64 px du bas, de la hauteur publiée
+  // `--aqfish-status-height` (dashboard-status.ts ; 54 px sur une ligne, sans elle). Le panneau
+  // s'arrête 6 px au-dessus : bas du bouton (16 px) + bouton (32 px) + écart (6 px) + cette
+  // marge = 64 px + hauteur du bandeau + 6 px. Il ne masque plus « Santé » ni « Faim ».
+  @media (min-width: 900px) {
+    margin-bottom: calc(var(--aqfish-status-height, 54px) + 16px);
+  }
 }
 
 .species-legend__hint,

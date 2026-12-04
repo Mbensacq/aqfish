@@ -18,10 +18,11 @@
   // Largeur lue aussi par le tableau de bord, qui se place à sa gauche (#322).
   width: layout.$commands-help-width;
   max-width: calc(100vw - #{2 * layout.$edge});
-  // Ne jamais descendre jusqu'à la barre des préréglages (bas : 16 px + ~42 px de haut).
-  // À 1280 × 720, le contenu tient entier sous cette hauteur, section « Aide » comprise
-  // (#79, `e2e/cadrage-panneaux.spec.ts`) : ajouter des lignes peut de nouveau le rogner.
-  max-height: calc(100vh - 12px - 76px);
+  // Ne jamais descendre jusqu'à la barre des préréglages (bas : 16 px + ~42 px de haut) : 12 px
+  // d'écart au-dessus d'elle (#991, 18 px avant). À 1280 × 720, le contenu tient entier sous
+  // cette hauteur, section « Aide » comprise (#79, `e2e/cadrage-panneaux-commandes.spec.ts`) :
+  // ajouter des lignes peut de nouveau le rogner.
+  max-height: calc(100vh - 12px - 70px);
   overflow-y: auto;
   padding: 8px 12px 10px;
   border: 1px solid layout.$panel-rule;
@@ -62,7 +63,7 @@
 }
 
 .commands-help__group {
-  margin: 4px 0 1px;
+  margin: 3px 0 1px;
   color: layout.$panel-ink;
   font-size: 11px;
   font-weight: 600;
@@ -74,6 +75,9 @@
 .commands-help__list {
   display: grid;
   font-size: 12px;
+  // Interligne 1,2, titres de groupe à 3 px (#991) : les lignes « Survoler un animal » et
+  // « Toucher un animal » (cartel, #919) tiennent sans défilement à 1280 × 720.
+  line-height: 1.2;
   grid-template-columns: max-content minmax(0, 1fr);
   column-gap: 12px;
   // Sans écart entre les lignes (#488) : la ligne de la raclette tient sans défilement.

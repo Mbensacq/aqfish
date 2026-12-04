@@ -143,6 +143,17 @@ describe('CommandsHelp (#74)', () => {
     expect(root().querySelector('[data-group="tactile"]')!.textContent).toContain('Deux doigts');
   });
 
+  it('repérer les animaux (#919, #991) : survoler ou toucher un animal montre son cartel', async () => {
+    await create();
+    const mouse = root().querySelector('[data-group="souris"] [data-command="souris-animal"]');
+    const touch = root().querySelector('[data-group="tactile"] [data-command="tactile-animal"]');
+    expect(mouse?.querySelector('dt')?.textContent?.trim()).toBe('Survoler un animal');
+    expect(touch?.querySelector('dt')?.textContent?.trim()).toBe('Toucher un animal');
+    for (const row of [mouse, touch]) {
+      expect(row?.querySelector('dd')?.textContent?.trim()).toMatch(/^Cartel/);
+    }
+  });
+
   it('aucune ligne en trop : une ligne par touche et par geste déclarés', async () => {
     await create();
     expect(root().querySelectorAll('[data-command]').length).toBe(

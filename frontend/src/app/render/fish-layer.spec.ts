@@ -1,4 +1,5 @@
 import {
+  BackSide,
   Box3,
   Matrix4,
   Mesh,
@@ -32,6 +33,7 @@ import {
   FIN_ROT_LOSS_SHARE,
   FIN_ROT_MIN,
   finRotFray,
+  FISH_RENDER_ORDER,
   FishLayer,
   ICH_SIGN,
   ICH_SPOT_COLOR,
@@ -246,6 +248,22 @@ describe('FishLayer', () => {
     const grown = new Vector3().setFromMatrixScale(m).x;
     const own = new Vector3().setFromMatrixScale(body).x;
     expect(grown / own).toBeCloseTo(FOLLOW_OUTLINE_SCALE, 6);
+  });
+
+  it('contour (#991) : même file de dessin et même rang que les poissons, sans fondu', () => {
+    const outline = layer.object.getObjectByName('contour-suivi')!;
+    const fish = layer.object.children.find(
+      (child): child is Mesh => child instanceof Mesh && child.name !== 'contour-suivi',
+    )!;
+    const fishMaterial = fish.material as MeshBasicMaterial;
+    expect(fishMaterial.transparent).toBe(true);
+    for (const hull of outline.children as Mesh[]) {
+      const material = hull.material as MeshBasicMaterial;
+      expect(material.transparent).toBe(fishMaterial.transparent);
+      expect(material.opacity).toBe(1);
+      expect(material.side).toBe(BackSide);
+      expect(hull.renderOrder).toBe(FISH_RENDER_ORDER);
+    }
   });
 
   it('contour (#919) : rien pour un animal absent, d’une autre espèce, ou après « aucun »', () => {

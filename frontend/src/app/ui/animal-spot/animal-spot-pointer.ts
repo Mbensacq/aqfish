@@ -11,6 +11,55 @@ export const SPOT_PICK_INTERVAL_MS = 50;
 /** Déplacement au-delà duquel un toucher est un geste de caméra, pas un toucher d'animal (px). */
 export const SPOT_TAP_SLOP_PX = 10;
 
+/**
+ * Recherche au survol, au plus une par `SPOT_PICK_INTERVAL_MS` (#999) : la première position
+ * est cherchée tout de suite ; celles qui arrivent ensuite dans l'intervalle ne sont pas
+ * perdues, la dernière est cherchée à la fin de l'intervalle. Sans cette recherche différée,
+ * un pointeur qui s'arrête juste après un mouvement rapide (moins de 50 ms entre deux
+ * événements) ne désignait jamais l'animal sous sa position finale.
+ */
+interface HoverThrottle {
+  /** Position du pointeur à l'instant `time` (`event.timeStamp`, ms). */
+  move(x: number, y: number, time: number): void;
+  /** Oublie la recherche différée (bouton enfoncé, sortie du canvas, désabonnement). */
+  cancel(): void;
+}
+
+function hoverThrottle(spotAt: (x: number, y: number) => void): HoverThrottle {
+  let lastPick = Number.NEGATIVE_INFINITY;
+  let pending: { x: number; y: number } | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const cancel = (): void => {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+    timer = null;
+    pending = null;
+  };
+  return {
+    move(x, y, time) {
+      const wait = lastPick + SPOT_PICK_INTERVAL_MS - time;
+      if (wait <= 0) {
+        cancel();
+        lastPick = time;
+        spotAt(x, y);
+        return;
+      }
+      pending = { x, y };
+      timer ??= setTimeout(() => {
+        const last = pending;
+        timer = null;
+        pending = null;
+        lastPick += SPOT_PICK_INTERVAL_MS;
+        if (last !== null) {
+          spotAt(last.x, last.y);
+        }
+      }, wait);
+    },
+    cancel,
+  };
+}
+
 /** Ce dont le repérage au pointeur a besoin de l'hôte. */
 export interface AnimalSpotPorts {
   readonly store: AnimalSpotStore;
@@ -34,7 +83,6 @@ export interface AnimalSpotPorts {
  * caméra, glissement du décor) ne désigne rien.
  */
 export function listenAnimalSpot(canvas: HTMLElement, ports: AnimalSpotPorts): () => void {
-  let lastPick = Number.NEGATIVE_INFINITY;
   let down: { readonly x: number; readonly y: number } | null = null;
 
   const spotAt = (x: number, y: number): void => {
@@ -50,19 +98,17 @@ export function listenAnimalSpot(canvas: HTMLElement, ports: AnimalSpotPorts): (
       ports.store.show({ id: animal.id, species: animal.species, clientX: x, clientY: y });
     }
   };
+  const hover = hoverThrottle(spotAt);
   const onMove = (event: PointerEvent): void => {
     if (event.pointerType === 'touch') {
       return;
     }
     if (event.buttons !== 0) {
+      hover.cancel();
       ports.store.leave();
       return;
     }
-    if (event.timeStamp - lastPick < SPOT_PICK_INTERVAL_MS) {
-      return;
-    }
-    lastPick = event.timeStamp;
-    spotAt(event.clientX, event.clientY);
+    hover.move(event.clientX, event.clientY, event.timeStamp);
   };
   const onDown = (event: PointerEvent): void => {
     down = event.pointerType === 'touch' ? { x: event.clientX, y: event.clientY } : null;
@@ -77,13 +123,17 @@ export function listenAnimalSpot(canvas: HTMLElement, ports: AnimalSpotPorts): (
       spotAt(event.clientX, event.clientY);
     }
   };
-  const onLeave = (): void => ports.store.leave();
+  const onLeave = (): void => {
+    hover.cancel();
+    ports.store.leave();
+  };
 
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointerleave', onLeave);
   return () => {
+    hover.cancel();
     canvas.removeEventListener('pointermove', onMove);
     canvas.removeEventListener('pointerdown', onDown);
     canvas.removeEventListener('pointerup', onUp);

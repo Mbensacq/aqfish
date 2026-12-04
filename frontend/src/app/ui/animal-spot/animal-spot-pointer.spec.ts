@@ -75,6 +75,44 @@ describe('listenAnimalSpot (#919)', () => {
     expect(picks).toBe(2);
   });
 
+  it('pointeur arrêté dans l’intervalle (#999) : sa dernière position est cherchée à la fin', () => {
+    // Mouvement rapide : départ loin du bac, arrêt sur le néon 10 ms plus tard.
+    canvas.dispatchEvent(pointer('pointermove', 400, 30, { time: 1000 }));
+    canvas.dispatchEvent(pointer('pointermove', 200, 30, { time: 1005 }));
+    canvas.dispatchEvent(pointer('pointermove', 40, 30, { time: 1010 }));
+    expect(picks).toBe(1);
+    expect(store.spot()).toBeNull();
+    // Fin de l'intervalle ouvert à 1000 : 45 ms après le premier événement retenu (1005).
+    vi.advanceTimersByTime(SPOT_PICK_INTERVAL_MS - 6);
+    expect(picks).toBe(1);
+    vi.advanceTimersByTime(1);
+    // Une seule recherche différée, à la dernière position.
+    expect(picks).toBe(2);
+    expect(store.spot()).toEqual({ id: target.id, species: 'neon', clientX: 40, clientY: 30 });
+    vi.advanceTimersByTime(10 * SPOT_PICK_INTERVAL_MS);
+    expect(picks).toBe(2);
+  });
+
+  it('recherche différée oubliée : bouton enfoncé, sortie du canvas, désabonnement (#999)', () => {
+    canvas.dispatchEvent(pointer('pointermove', 400, 30, { time: 1000 }));
+    canvas.dispatchEvent(pointer('pointermove', 40, 30, { time: 1010 }));
+    canvas.dispatchEvent(pointer('pointermove', 40, 30, { time: 1020, buttons: 1 }));
+    vi.advanceTimersByTime(SPOT_PICK_INTERVAL_MS);
+    expect(picks).toBe(1);
+
+    canvas.dispatchEvent(pointer('pointermove', 40, 30, { time: 2000 }));
+    canvas.dispatchEvent(pointer('pointermove', 41, 30, { time: 2010 }));
+    canvas.dispatchEvent(pointer('pointerleave', 41, 30));
+    vi.advanceTimersByTime(SPOT_PICK_INTERVAL_MS);
+    expect(picks).toBe(2);
+
+    canvas.dispatchEvent(pointer('pointermove', 40, 30, { time: 3000 }));
+    canvas.dispatchEvent(pointer('pointermove', 41, 30, { time: 3010 }));
+    stop();
+    vi.advanceTimersByTime(SPOT_PICK_INTERVAL_MS);
+    expect(picks).toBe(3);
+  });
+
   it('bouton enfoncé (geste de caméra), édition du décor, bac absent : aucun cartel', () => {
     canvas.dispatchEvent(pointer('pointermove', 40, 30, { buttons: 1 }));
     expect(picks).toBe(0);

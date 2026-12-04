@@ -225,6 +225,54 @@ export interface GestureCommand {
   readonly group: 'souris' | 'tactile';
 }
 
+/** Effet du survol ou du toucher bref d'un animal (#919, #991) : son cartel. */
+const SPOT_DESCRIPTION = 'Cartel : nom et fiche';
+
+/** Gestes des outils à la souris (nourrir, raclette, sécateur) et repérage des animaux. */
+const MOUSE_TOOL_GESTURES: readonly GestureCommand[] = [
+  { id: 'souris-clic', gesture: 'Clic sur l’eau', description: FEED_DESCRIPTION, group: 'souris' },
+  {
+    id: 'souris-raclette',
+    gesture: 'Clic sur le bac',
+    description: SCRAPE_DESCRIPTION,
+    group: 'souris',
+  },
+  {
+    id: 'souris-secateur',
+    gesture: 'Clic sur une plante',
+    description: PRUNE_DESCRIPTION,
+    group: 'souris',
+  },
+  {
+    id: 'souris-animal',
+    gesture: 'Survoler un animal',
+    description: SPOT_DESCRIPTION,
+    group: 'souris',
+  },
+];
+
+/** Gestes des outils au doigt, avant ceux de la caméra (un et deux doigts). */
+const TOUCH_TOOL_GESTURES: readonly GestureCommand[] = [
+  {
+    id: 'tactile-toucher',
+    gesture: 'Toucher l’eau',
+    description: FEED_DESCRIPTION,
+    group: 'tactile',
+  },
+  {
+    id: 'tactile-secateur',
+    gesture: 'Toucher une plante',
+    description: PRUNE_DESCRIPTION,
+    group: 'tactile',
+  },
+  {
+    id: 'tactile-animal',
+    gesture: 'Toucher un animal',
+    description: SPOT_DESCRIPTION,
+    group: 'tactile',
+  },
+];
+
 /** Axe de déplacement de la caméra libre (#343) et sens. */
 export type FreeMoveId = 'avancer' | 'reculer' | 'gauche' | 'droite' | 'monter' | 'descendre';
 
@@ -335,38 +383,10 @@ export function orbitGestures(
       group: 'souris',
     });
   }
-  mouse.push({
-    id: 'souris-clic',
-    gesture: 'Clic sur l’eau',
-    description: FEED_DESCRIPTION,
-    group: 'souris',
-  });
-  mouse.push({
-    id: 'souris-raclette',
-    gesture: 'Clic sur le bac',
-    description: SCRAPE_DESCRIPTION,
-    group: 'souris',
-  });
-  mouse.push({
-    id: 'souris-secateur',
-    gesture: 'Clic sur une plante',
-    description: PRUNE_DESCRIPTION,
-    group: 'souris',
-  });
   return [
     ...mouse,
-    {
-      id: 'tactile-toucher',
-      gesture: 'Toucher l’eau',
-      description: FEED_DESCRIPTION,
-      group: 'tactile',
-    },
-    {
-      id: 'tactile-secateur',
-      gesture: 'Toucher une plante',
-      description: PRUNE_DESCRIPTION,
-      group: 'tactile',
-    },
+    ...MOUSE_TOOL_GESTURES,
+    ...TOUCH_TOOL_GESTURES,
     {
       id: 'tactile-un-doigt',
       gesture: 'Un doigt',

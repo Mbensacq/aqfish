@@ -899,6 +899,17 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Survoler un animal dans un e2e : deux sources d'instabilité** (cycle 369, #999) : le test
+  « pointeur hors de tout animal » échouait parfois (cartel jamais affiché). 1) Le survol
+  cherchait l'animal au plus une fois par 50 ms, sans recherche différée : `mouse.move(…,
+  { steps: 4 })` envoie ses événements en rafale, et seule la première position (loin du néon)
+  était cherchée quand ils arrivaient à moins de 50 ms d'écart. La dernière position est
+  désormais cherchée à la fin de l'intervalle (`animal-spot-pointer.ts`) : tout limiteur de
+  fréquence sur un pointeur garde la position finale. 2) La caméra suiveuse rejoint l'animal
+  par un lissage qui n'arrive jamais (voir « Capture hors mode capture avec suivi d'animal ») :
+  un e2e qui vise l'animal suivi au centre du canvas émule `reducedMotion: 'reduce'` (caméra
+  posée d'un coup) et vérifie l'animal visé (`data-animal-id`) avant toute autre assertion.
+  Avec `vitesse=0`, l'animal ne nage pas : ce n'est pas lui qui bouge. (2026-12-04)
 - **`toBe(-x)` échoue quand `x` vaut 0** (cycle 325, #876) : `toBe` compare avec `Object.is`,
   et `-0` n'est pas `0`. Une naissance écrite `world.time - age` (0 au temps 0) ne vaut pas
   `-age` pour `age = 0` : écrire l'attendu par la même expression (`world.time - age`). (2026-11-28)
