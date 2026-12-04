@@ -13556,6 +13556,12 @@
           "debut": "2026-12-04T08:51:42.546Z",
           "fin": "2026-12-04T08:52:12.700Z",
           "note": "Issue #1010 : Grand public 9b/11, traduction anglaise et reste de l'interface (M, découpable en deux PR)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T08:52:46.110Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
