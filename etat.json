@@ -13382,6 +13382,12 @@
           "debut": "2026-12-03T23:43:33.873Z",
           "fin": "2026-12-04T00:40:57.963Z",
           "note": "PR #1008 : légende au-dessus du bandeau, aide-mémoire survol/toucher, contour expliqué, survol avec recherche différée (cause de #999, 20/20), CI verte ; e2e local partiel ; pied d'attribution réajouté par l'environnement (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T00:41:37.484Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
