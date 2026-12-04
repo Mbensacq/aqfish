@@ -13496,6 +13496,12 @@
           "debut": "2026-12-04T06:08:17.540Z",
           "fin": "2026-12-04T06:28:31.239Z",
           "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c372 publiées (216/216 identiques), e2e integrer+avant-acheter 7/7"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T06:29:05.102Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
