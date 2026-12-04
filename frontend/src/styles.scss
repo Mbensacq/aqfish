@@ -31,3 +31,11 @@ app-root.app--cursor-hidden,
 app-root.app--cursor-hidden * {
   cursor: none !important;
 }
+
+// Module intégrable (#918, ADR 0211) : la page prend la hauteur de son contenu et défile,
+// au lieu du plein écran fixe du bac.
+html.aqfish-integre,
+html.aqfish-integre body {
+  height: auto;
+  overflow: auto;
+}

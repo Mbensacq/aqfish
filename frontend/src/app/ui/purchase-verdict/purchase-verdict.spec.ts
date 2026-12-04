@@ -120,4 +120,26 @@ describe('PurchaseVerdict (#981)', () => {
     change('[data-purchase-count="neon"]', '7');
     expect(q('[data-purchase-forecast-summary]')).toBeNull();
   });
+
+  it('mode intégré (#918) : ni « Fermer » ni « Voir ce bac », les trois mois tournent', () => {
+    const fixture = TestBed.createComponent(PurchaseVerdict);
+    fixture.componentRef.setInput('embedded', true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const count = root.querySelector<HTMLInputElement>('[data-purchase-count="neon"]');
+    if (count === null) {
+      throw new Error('compteur des néons absent');
+    }
+    count.value = '6';
+    count.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(root.querySelector('[data-purchase-close]')).toBeNull();
+    expect(root.querySelector('[data-purchase-view]')).toBeNull();
+    root.querySelector<HTMLElement>('[data-purchase-forecast-run]')?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-purchase-forecast-summary]')?.textContent).toContain(
+      'Après trois mois',
+    );
+  });
 });
