@@ -15,6 +15,7 @@ import { forecastSummary, type ForecastSummary } from '../../sim/purchase-foreca
 import { PURCHASE_LEVEL_LABELS, type PurchasePlan } from '../../sim/purchase-verdict';
 import { DEFAULT_SAVE_SETTINGS } from '../../sim/save';
 import { createShare } from '../../sim/share-link';
+import { I18n } from '../i18n/i18n';
 import { PurchaseLines } from './purchase-lines';
 
 /** Clé d'un plan : le résumé affiché n'est valable que pour le plan qui l'a produit. */
@@ -32,24 +33,23 @@ function planKey(plan: PurchasePlan): string {
 @Component({
   selector: 'app-purchase-forecast',
   template: `<section class="forecast" data-purchase-forecast aria-labelledby="trois-mois-titre">
-    <h3 class="forecast__title" id="trois-mois-titre">Trois mois en accéléré</h3>
-    <p class="forecast__intro">
-      Mise en eau, cycle de l’azote sans animal, puis arrivée des animaux et entretien normal
-      jusqu’au 90ᵉ jour.
-    </p>
+    <h3 class="forecast__title" id="trois-mois-titre">{{ t('forecast.title') }}</h3>
+    <p class="forecast__intro">{{ t('forecast.intro') }}</p>
     <div class="forecast__actions">
       <button type="button" data-purchase-forecast-run (click)="run()">
-        Lancer les trois mois
+        {{ t('forecast.run') }}
       </button>
       @if (canView()) {
-        <button type="button" data-purchase-view (click)="view()">Voir ce bac</button>
+        <button type="button" data-purchase-view (click)="view()">
+          {{ t('forecast.view') }}
+        </button>
       }
     </div>
     @if (summary(); as result) {
       <p class="forecast__summary" data-purchase-forecast-summary aria-live="polite">
-        Après trois mois : {{ levelLabel(result.level) }}
+        {{ t('forecast.summary', { level: levelLabel(result.level) }) }}
       </p>
-      <app-purchase-lines [lines]="result.lines" label="Résumé des trois mois" />
+      <app-purchase-lines [lines]="result.lines" [label]="t('forecast.linesLabel')" />
     }
     @if (notice(); as text) {
       <p class="forecast__notice" data-purchase-view-notice role="status">{{ text }}</p>
@@ -61,6 +61,8 @@ function planKey(plan: PurchasePlan): string {
 })
 export class PurchaseForecastPanel {
   private readonly document = inject(DOCUMENT);
+  /** Textes de l'interface (#1009, ADR 0212). */
+  protected readonly t = inject(I18n).t;
 
   /** Bac envisagé. */
   readonly plan = input.required<PurchasePlan>();
@@ -99,7 +101,7 @@ export class PurchaseForecastPanel {
     const base = win.location.href.split('#')[0];
     const outcome = await createShare(base, plannedWorld(this.plan()), DEFAULT_SAVE_SETTINGS);
     if (outcome.kind === 'fichier') {
-      this.notice.set(`Bac trop riche pour être ouvert ainsi (${outcome.reason}).`);
+      this.notice.set(this.t('forecast.tooRich', { reason: outcome.reason }));
       return;
     }
     this.notice.set(null);

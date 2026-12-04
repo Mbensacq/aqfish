@@ -306,7 +306,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     group: 'Préférences',
     title: 'Affichage',
     explanation:
-      'Ce que l’on voit autour des animaux : la pluie, la lune, l’interface à masquer et la qualité des graphismes.',
+      'Ce que l’on voit autour des animaux : la pluie, la lune, l’interface à masquer, la qualité des graphismes et la langue.',
     sections: ['affichage'],
     controls: [
       setting('Pluie', 'affichage', 'La pluie sur le bassin.', ['météo', 'averse']),
@@ -327,6 +327,12 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
         'Graphismes simples pour les ordinateurs modestes.',
         ['qualité', 'performances', 'lent', 'fluidité', 'vieux pc', 'graphismes'],
       ),
+      setting('Langue', 'affichage', 'La langue de l’interface.', [
+        'français',
+        'anglais',
+        'english',
+        'traduction',
+      ]),
     ],
   },
   {

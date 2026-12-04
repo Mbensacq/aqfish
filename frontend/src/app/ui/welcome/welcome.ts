@@ -11,6 +11,8 @@ import {
 } from '@angular/core';
 
 import { ENVIRONMENT_IDS, ENVIRONMENTS, type EnvironmentId } from '../../sim/environment';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n } from '../i18n/i18n';
 import { PurchaseVerdict } from '../purchase-verdict/purchase-verdict';
 import { trapTab } from '../settings-window/focus-trap';
 import { WelcomeState } from './welcome-state';
@@ -18,13 +20,13 @@ import { WelcomeState } from './welcome-state';
 /** Identifiant du titre de l'accueil (cible de `aria-labelledby`). */
 export const WELCOME_TITLE_ID = 'accueil-titre';
 
-/** Une ligne par milieu, pour choisir sans rien connaître à l'aquariophilie. */
-export const MILIEU_HINTS: Readonly<Record<EnvironmentId, string>> = {
-  tropical: 'Eau douce et chaude, des plantes et de petits poissons en banc.',
-  bassin: 'Un bassin de jardin, à ciel ouvert, avec ses nénuphars.',
-  paludarium: 'Moitié terre, moitié eau, pour les amphibiens.',
-  recif: 'Eau de mer, coraux et poissons de récif.',
-  eaufroide: 'Eau douce sans chauffage, des poissons qui aiment le frais.',
+/** Une ligne par milieu, pour choisir sans rien connaître à l'aquariophilie (clé du catalogue). */
+export const MILIEU_HINTS: Readonly<Record<EnvironmentId, MessageKey>> = {
+  tropical: 'welcome.hint.tropical',
+  bassin: 'welcome.hint.bassin',
+  paludarium: 'welcome.hint.paludarium',
+  recif: 'welcome.hint.recif',
+  eaufroide: 'welcome.hint.eaufroide',
 };
 
 /** Étape de l'accueil : les deux portes, le choix du milieu, ou le verdict « avant d'acheter ». */
@@ -55,11 +57,9 @@ type WelcomeStep = 'portes' | 'milieu' | 'acheter';
         [attr.data-welcome-step]="step()"
         (keydown)="onKeydown($event)"
       >
-        <h2 class="welcome__title" [id]="titleId">Bienvenue dans aqfish</h2>
+        <h2 class="welcome__title" [id]="titleId">{{ t('welcome.title') }}</h2>
         @if (step() === 'portes') {
-          <p class="welcome__intro">
-            Un aquarium vivant, à regarder et à soigner. Par où commencer ?
-          </p>
+          <p class="welcome__intro">{{ t('welcome.intro') }}</p>
           <div class="welcome__doors">
             <button
               type="button"
@@ -67,11 +67,8 @@ type WelcomeStep = 'portes' | 'milieu' | 'acheter';
               data-welcome-door="acheter"
               (click)="go('acheter')"
             >
-              <b>Préparer mon futur bac</b>
-              <span
-                >Vous pensez acheter un aquarium : décrivez-le, aqfish dit s’il tiendra, et
-                pourquoi.</span
-              >
+              <b>{{ t('welcome.buyTitle') }}</b>
+              <span>{{ t('welcome.buyText') }}</span>
             </button>
             <button
               type="button"
@@ -79,12 +76,12 @@ type WelcomeStep = 'portes' | 'milieu' | 'acheter';
               data-welcome-door="explorer"
               (click)="go('milieu')"
             >
-              <b>Explorer un bac</b>
-              <span>Un bac déjà en équilibre, à observer et à manipuler librement.</span>
+              <b>{{ t('welcome.exploreTitle') }}</b>
+              <span>{{ t('welcome.exploreText') }}</span>
             </button>
           </div>
         } @else {
-          <p class="welcome__intro">Quel milieu voulez-vous explorer ?</p>
+          <p class="welcome__intro">{{ t('welcome.environmentQuestion') }}</p>
           <ul class="welcome__milieux">
             @for (id of environmentIds; track id) {
               <li>
@@ -95,13 +92,13 @@ type WelcomeStep = 'portes' | 'milieu' | 'acheter';
                   (click)="explore(id)"
                 >
                   <b>{{ name(id) }}</b>
-                  <span>{{ hints[id] }}</span>
+                  <span>{{ t(hints[id]) }}</span>
                 </button>
               </li>
             }
           </ul>
           <button type="button" class="welcome__back" data-welcome-back (click)="go('portes')">
-            Retour
+            {{ t('welcome.back') }}
           </button>
         }
       </div>
@@ -113,6 +110,8 @@ type WelcomeStep = 'portes' | 'milieu' | 'acheter';
 })
 export class Welcome {
   protected readonly state = inject(WelcomeState);
+  /** Textes de l'interface (#1009, ADR 0212). */
+  protected readonly t = inject(I18n).t;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   protected readonly titleId = WELCOME_TITLE_ID;

@@ -1,6 +1,6 @@
 {
   "name": "aqfish",
-  "version": "1.42.1",
+  "version": "1.42.2",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -10,7 +10,7 @@
     "test": "ng test --watch=false && npm run test:outils",
     "test:coverage": "ng test --watch=false --coverage && npm run test:outils",
     "test:outils": "node --test scripts/*.test.mjs",
-    "lint": "ng lint && node scripts/cycles-imports.mjs && node scripts/qualite-bilan.mjs --verifier",
+    "lint": "ng lint && node scripts/cycles-imports.mjs && node scripts/qualite-bilan.mjs --verifier && node scripts/textes-en-dur.mjs",
     "qualite:bilan": "node scripts/qualite-bilan.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

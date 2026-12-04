@@ -905,6 +905,15 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **`toBeDisabled()` sur une `<option>` désactivée : « enabled »** (cycle 373, #1009) : une
+  option `disabled` (anglais « bientôt » de la liste « Langue ») est vue activée par
+  Playwright 1.63, qui ne juge que le contrôle lui-même. Vérifier la propriété :
+  `toHaveJSProperty('disabled', true)`. (2026-12-04)
+- **Texte extrait dans le catalogue : captures identiques si le texte est recopié espaces
+  réduits** (cycle 373, #1009) : Angular réduit les blancs d'un gabarit ; un paragraphe coupé
+  sur deux lignes s'écrit sur une seule dans `ui/i18n/catalog-fr.ts`, apostrophes typographiques
+  (’) et espaces gardées. Prouver l'identité par `cmp` des captures de `main` et de la branche
+  (`-g "guide et parcours|avant d’acheter"`, une minute chacune). (2026-12-04)
 - **Une `iframe` locale dans une page servie par `page.route` : bloquée par Chromium**
   (cycle 372, #918) : une page fournie par `route.fulfill` (même sous `http://association.test`)
   est vue comme publique, et l'`iframe` vers `http://localhost:4300` échoue en

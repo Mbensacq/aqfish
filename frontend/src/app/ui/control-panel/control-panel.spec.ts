@@ -1423,6 +1423,7 @@ describe('ControlPanel', () => {
       { section: 'tri de la population (#723)', count: 1 },
       { section: 'liste « Environnement » (#87, #723)', count: 1 },
       { section: 'case « Lune » (#856)', count: 1 },
+      { section: 'liste « Langue » (#1009)', count: 1 },
     ];
     expect(controls).toHaveLength(controlsBySection.reduce((sum, { count }) => sum + count, 0));
     expect(root().querySelectorAll('input[type="file"]')).toHaveLength(1);

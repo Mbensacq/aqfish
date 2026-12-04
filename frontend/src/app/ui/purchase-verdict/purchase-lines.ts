@@ -1,16 +1,22 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
 import {
   GAME_APPROXIMATION_LABEL,
   PURCHASE_LEVEL_LABELS,
   type PurchaseLine,
 } from '../../sim/purchase-verdict';
+import type { MessageParams } from '../../core/i18n/i18n';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n } from '../i18n/i18n';
 
-/** Texte de la source d'une ligne, tel qu'affiché. */
-export function purchaseSourceText(line: Pick<PurchaseLine, 'source'>): string {
+/** Texte de la source d'une ligne, tel qu'affiché, traduit par `t` (#1009). */
+export function purchaseSourceText(
+  line: Pick<PurchaseLine, 'source'>,
+  t: (key: MessageKey, params?: MessageParams) => string,
+): string {
   return line.source === GAME_APPROXIMATION_LABEL
-    ? 'Approximation de jeu'
-    : `Source : ${line.source}`;
+    ? t('buy.approximation')
+    : t('buy.source', { source: line.source });
 }
 
 /**
@@ -38,6 +44,8 @@ export function purchaseSourceText(line: Pick<PurchaseLine, 'source'>): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PurchaseLines {
+  private readonly t = inject(I18n).t;
+
   /** Lignes à afficher, dans l'ordre. */
   readonly lines = input.required<readonly PurchaseLine[]>();
   /** Nom accessible de la liste. */
@@ -52,6 +60,6 @@ export class PurchaseLines {
   }
 
   protected sourceText(line: PurchaseLine): string {
-    return purchaseSourceText(line);
+    return purchaseSourceText(line, this.t);
   }
 }
