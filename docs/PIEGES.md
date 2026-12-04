@@ -6,6 +6,15 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Extraction ou traduction sous-estimée faute d'avoir compté le périmètre** (cycle 374,
+  #1010) : estimée M, l'extraction des textes d'interface en comptait 787 dans 62 fichiers ;
+  l'issue a été redécoupée deux fois (#1017, #1018). Avant d'estimer une extraction, une
+  traduction ou tout travail « sur tous les fichiers de X », Planif chiffre le périmètre
+  (nombre de fichiers et d'occurrences, par exemple avec `grep -c`) et l'écrit dans l'issue ;
+  au-delà d'environ 600 lignes attendues, une issue par zone. Dev étend `PERIMETRE` au fil des
+  PR d'extraction pour que le contrôle automatique garde ce qui est déjà traduit (rétro du
+  sprint 54, #1022). (2026-12-05)
+
 - **Tests unitaires lourds sans délai explicite : les trouver tous d'un coup** (cycle 342,
   #952) : `feeding-anticipation` (0,4 à 0,6 s en local) et `crevette-nettoyeuse` ont dépassé le
   délai de 5 s de Vitest sur la CI (5,6 s), puis sur `main` après fusion : un runner chargé
