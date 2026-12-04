@@ -13636,10 +13636,10 @@
           "note": "PR #1021 : 3 exceptions retirées (treatment, plant, wood), 18 tests de caractérisation, CI verte ; captures 215/217 (2 écarts de bruit reproduits sur main) ; e2e locaux non finis (CI OK) ; pied d'attribution réajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T14:33:09.897Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T14:53:35.649Z",
+          "note": "Verdict OK, 0 bug, captures c376 publiées (215/217 identiques, 2 bruits connus), unitaires 7471 OK, CI verte"
         }
       },
       "metriques": {}
