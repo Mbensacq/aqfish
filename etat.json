@@ -13600,10 +13600,10 @@
           "note": "PR #1019 : hors ligne et application installable (ADR 0213), CI verte, captures 217/217 identiques ; pied d'attribution réajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T11:57:45.743Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T12:32:02.798Z",
+          "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c375 publiées (216/217 identiques, 1 instable connue), unitaires 7453 OK, e2e hors ligne OK"
         }
       },
       "metriques": {}
