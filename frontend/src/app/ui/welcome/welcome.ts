@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 
-import { ENVIRONMENT_IDS, ENVIRONMENTS, type EnvironmentId } from '../../sim/environment';
+import { ENVIRONMENT_IDS, type EnvironmentId } from '../../sim/environment';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
 import { PurchaseVerdict } from '../purchase-verdict/purchase-verdict';
@@ -27,6 +27,15 @@ export const MILIEU_HINTS: Readonly<Record<EnvironmentId, MessageKey>> = {
   paludarium: 'welcome.hint.paludarium',
   recif: 'welcome.hint.recif',
   eaufroide: 'welcome.hint.eaufroide',
+};
+
+/** Nom de chaque milieu (clé du catalogue ; en français, celui de `sim/environment.ts`). */
+export const MILIEU_NAMES: Readonly<Record<EnvironmentId, MessageKey>> = {
+  tropical: 'environment.tropical',
+  bassin: 'environment.bassin',
+  paludarium: 'environment.paludarium',
+  recif: 'environment.recif',
+  eaufroide: 'environment.eaufroide',
 };
 
 /** Étape de l'accueil : les deux portes, le choix du milieu, ou le verdict « avant d'acheter ». */
@@ -91,7 +100,7 @@ type WelcomeStep = 'portes' | 'milieu' | 'acheter';
                   [attr.data-welcome-milieu]="id"
                   (click)="explore(id)"
                 >
-                  <b>{{ name(id) }}</b>
+                  <b>{{ t(names[id]) }}</b>
                   <span>{{ t(hints[id]) }}</span>
                 </button>
               </li>
@@ -117,6 +126,7 @@ export class Welcome {
   protected readonly titleId = WELCOME_TITLE_ID;
   protected readonly environmentIds = ENVIRONMENT_IDS;
   protected readonly hints = MILIEU_HINTS;
+  protected readonly names = MILIEU_NAMES;
   protected readonly step = signal<WelcomeStep>('portes');
 
   /** Milieu choisi par « Explorer un bac » : l'application y affiche son bac de départ. */
@@ -129,10 +139,6 @@ export class Welcome {
         this.go('portes');
       }
     });
-  }
-
-  protected name(id: EnvironmentId): string {
-    return ENVIRONMENTS[id].name;
   }
 
   protected go(step: WelcomeStep): void {

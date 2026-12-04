@@ -20,10 +20,10 @@ export type Locale = (typeof LOCALES)[number];
 export const REFERENCE_LOCALE: Locale = 'fr';
 
 /**
- * Langues proposées aujourd'hui. L'anglais arrive avec la partie B (#1010) : il est affiché,
- * mais pas encore sélectionnable.
+ * Langues proposées aujourd'hui : le français et, depuis la partie B (#1010), l'anglais. Une
+ * langue prévue mais retirée d'ici serait ignorée au démarrage et dans les réglages.
  */
-export const ACTIVE_LOCALES: readonly Locale[] = ['fr'];
+export const ACTIVE_LOCALES: readonly Locale[] = ['fr', 'en'];
 
 /** Nom de chaque langue dans cette langue même (autonyme) : il ne se traduit pas. */
 export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {

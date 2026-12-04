@@ -905,6 +905,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **L'interface suit la langue du navigateur : les tests sont réglés en français** (cycle 374,
+  #1010) : depuis que l'anglais est proposé, un navigateur en anglais affiche l'interface en
+  anglais. Celui de jsdom (tests unitaires) et le Chromium de Playwright (sans `locale`) le sont :
+  `src/test-setup.ts` (option `setupFiles` du constructeur `unit-test`) et `use.locale: 'fr-FR'`
+  de `playwright.config.ts` les mettent en français. Un test de l'anglais le dit :
+  `test.use({ locale: 'en-US' })` en e2e, `BROWSER_LANGUAGES` ou `I18n.setLocale('en')` en
+  unitaire (avec un `LOCALE_STORE` en mémoire, pour ne pas écrire le choix dans le
+  `localStorage` partagé des autres tests). (2026-12-04)
 - **`toBeDisabled()` sur une `<option>` désactivée : « enabled »** (cycle 373, #1009) : une
   option `disabled` (anglais « bientôt » de la liste « Langue ») est vue activée par
   Playwright 1.63, qui ne juge que le contrôle lui-même. Vérifier la propriété :

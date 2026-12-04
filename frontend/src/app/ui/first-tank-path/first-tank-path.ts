@@ -21,6 +21,7 @@ import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { PurchaseVerdict } from '../purchase-verdict/purchase-verdict';
 import { I18n } from '../i18n/i18n';
 import { FirstTankPathPrefs } from './first-tank-path-prefs';
+import { FIRST_TANK_STEP_KEYS } from './step-texts';
 
 /**
  * Panneau d'étape du parcours « Mon premier aquarium » (#512, ADR 0119), en bordure gauche :
@@ -59,10 +60,10 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
       @if (expanded()) {
         <div class="path__body" data-first-tank-body aria-live="polite">
           @if (path.current; as step) {
-            <h2 class="path__title">{{ path.currentNumber }}. {{ step.title }}</h2>
-            <p>{{ step.action }}</p>
+            <h2 class="path__title">{{ path.currentNumber }}. {{ t(keys[step.id].title) }}</h2>
+            <p>{{ t(keys[step.id].action) }}</p>
             <p class="path__why">
-              <b>{{ t('path.why') }}</b> {{ step.why }}
+              <b>{{ t('path.why') }}</b> {{ t(keys[step.id].why) }}
             </p>
             <button
               type="button"
@@ -70,7 +71,7 @@ import { FirstTankPathPrefs } from './first-tank-path-prefs';
               data-first-tank-link
               (click)="follow(step.link)"
             >
-              {{ step.link.label }}
+              {{ t(keys[step.id].link) }}
             </button>
           } @else {
             <h2 class="path__title">{{ t('path.doneTitle') }}</h2>
@@ -117,6 +118,8 @@ export class FirstTankPath {
 
   /** Textes de l'interface (#1009, ADR 0212). */
   protected readonly t = inject(I18n).t;
+  /** Textes de chaque étape, par clé du catalogue (#1010). */
+  protected readonly keys = FIRST_TANK_STEP_KEYS;
   private readonly prefs = inject(FirstTankPathPrefs);
   private readonly guide = inject(BeginnerGuideState);
   /** Page « À propos » (#922), ouverte depuis l'accueil du parcours. */

@@ -20,9 +20,10 @@ describe('core/i18n : langues', () => {
     expect(ACTIVE_LOCALES.every((locale) => LOCALES.includes(locale))).toBe(true);
   });
 
-  it("l'anglais est connu mais pas encore proposé (partie B, #1010)", () => {
+  it("l'anglais est connu et proposé (partie B, #1010)", () => {
     expect(isLocale('en')).toBe(true);
-    expect(isActiveLocale('en')).toBe(false);
+    expect(isActiveLocale('en')).toBe(true);
+    expect(ACTIVE_LOCALES).toEqual(['fr', 'en']);
   });
 
   it('refuse ce qui n’est pas une langue connue', () => {
@@ -33,23 +34,25 @@ describe('core/i18n : langues', () => {
 });
 
 describe('core/i18n : langue au démarrage', () => {
-  it('garde le choix mémorisé s’il est proposé', () => {
+  it('garde le choix mémorisé s’il est proposé, avant le navigateur', () => {
     expect(startupLocale('fr', ['en-US'])).toBe('fr');
+    expect(startupLocale('en', ['fr-FR'])).toBe('en');
   });
 
-  it('ignore un choix mémorisé inconnu ou pas encore proposé', () => {
+  it('ignore un choix mémorisé inconnu', () => {
     expect(startupLocale('de', [])).toBe('fr');
-    expect(startupLocale('en', [])).toBe('fr');
+    expect(startupLocale('EN', ['fr'])).toBe('fr');
   });
 
   it('prend la première langue proposée du navigateur, région et casse ignorées', () => {
     expect(startupLocale(null, ['de-DE', 'FR-ca', 'en'])).toBe('fr');
     expect(startupLocale(null, ['fr_BE'])).toBe('fr');
+    expect(startupLocale(null, ['ja', 'en-GB', 'fr'])).toBe('en');
   });
 
   it('se replie sur la référence sans préférence utilisable', () => {
     expect(startupLocale(null, [])).toBe('fr');
-    expect(startupLocale(null, ['', '  ', 'en-GB', 'ja'])).toBe('fr');
+    expect(startupLocale(null, ['', '  ', 'de', 'ja'])).toBe('fr');
   });
 });
 

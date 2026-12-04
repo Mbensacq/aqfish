@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FIRST_TANK_STEPS, type FirstTankPathView } from '../../sim/first-tank-path';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { createFallbackStore } from '../commands-help/commands-help-store';
+import { I18n, LOCALE_STORE } from '../i18n/i18n';
 import { FirstTankPath } from './first-tank-path';
 import {
   FIRST_TANK_PATH_STORAGE_KEY,
@@ -24,7 +25,10 @@ function setup(saved: string | null = null, value: FirstTankPathView | null = vi
     store.write(FIRST_TANK_PATH_STORAGE_KEY, saved);
   }
   TestBed.configureTestingModule({
-    providers: [{ provide: FIRST_TANK_PATH_STORE, useValue: store }],
+    providers: [
+      { provide: FIRST_TANK_PATH_STORE, useValue: store },
+      { provide: LOCALE_STORE, useValue: createFallbackStore(null) },
+    ],
   });
   const fixture = TestBed.createComponent(FirstTankPath);
   fixture.componentRef.setInput('view', value);
@@ -57,6 +61,22 @@ describe('FirstTankPath (#512)', () => {
     render();
     expect(q('[data-first-tank-body]')).toBeNull();
     expect(store.read(FIRST_TANK_PATH_STORAGE_KEY)).toBe('replie');
+  });
+
+  it('en anglais (#1010) : étape, pourquoi, lien et boutons traduits, sans recharger', () => {
+    const { q, render } = setup('ouvert', view(1));
+    TestBed.inject(I18n).setLocale('en');
+    render();
+    const body = q('[data-first-tank-body]')?.textContent ?? '';
+    expect(body).toContain('2. Welcome a first fish');
+    expect(body).toContain('Why?');
+    expect(q('[data-first-tank-link]')?.textContent?.trim()).toBe('Guide: mixing species');
+    expect(q('[data-first-tank-buy]')?.textContent?.trim()).toBe(
+      'Before buying: test my future tank',
+    );
+    expect(q('[data-first-tank-path]')?.getAttribute('aria-label')).toBe(
+      'Guided path: my first aquarium',
+    );
   });
 
   it('chevron dessiné en pixels, retourné déplié ; aucune flèche de texte (#724)', () => {

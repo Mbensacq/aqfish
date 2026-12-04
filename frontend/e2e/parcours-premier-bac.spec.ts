@@ -124,14 +124,15 @@ test('390 × 844 : le panneau déplié reste dans l’écran', async ({ page }, 
 });
 
 /**
- * Internationalisation (#1009, ADR 0212) : un navigateur réglé en anglais garde l'interface en
- * français tant que l'anglais n'est pas livré ; le parcours s'affiche avec ses textes du
- * catalogue, et « Langue » (Affichage) propose le français, l'anglais annoncé « bientôt ».
+ * Internationalisation (#1009, #1010, ADR 0212) : l'interface suit la langue du navigateur.
+ * Navigateur en anglais : parcours en anglais, étape comprise ; « Langue » (Affichage) repasse
+ * en français sans recharger, et le choix est gardé au rechargement. Navigateur en français :
+ * parcours en français, l'anglais au choix.
  */
-test.describe('langue de l’interface', () => {
+test.describe('parcours en anglais', () => {
   test.use({ locale: 'en-US' });
 
-  test('parcours en français et choix de la langue dans « Affichage »', async ({
+  test('textes du parcours en anglais, puis français choisi dans « Affichage » et gardé', async ({
     page,
   }, testInfo) => {
     testInfo.setTimeout(120_000);
@@ -139,22 +140,63 @@ test.describe('langue de l’interface', () => {
       localStorage.setItem('aqfish.guide-debutant.v1', 'vu');
       localStorage.setItem('aqfish.parcours-premier-bac.v1', 'ouvert');
     });
-    await page.goto('/?seed=42');
+    await page.goto('/?seed=42&vitesse=0');
     await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
     const path = page.locator('[data-first-tank-path]');
-    await expect(path).toHaveAttribute('aria-label', 'Parcours guidé : mon premier aquarium');
-    await expect(page.locator('[data-first-tank-toggle]')).toContainText('Mon premier aquarium');
+    await expect(path).toHaveAttribute('aria-label', 'Guided path: my first aquarium');
+    await expect(page.locator('[data-first-tank-toggle]')).toContainText('My first aquarium');
+    await expect(page.locator('[data-first-tank-body]')).toContainText('Why?');
+    await expect(page.locator('[data-first-tank-link]')).toBeVisible();
+    await expect(page.locator('[data-first-tank-buy]')).toHaveText(
+      'Before buying: test my future tank',
+    );
+    await expect(page.locator('[data-first-tank-hide]')).toHaveText('Hide the path');
+
+    await ouvrirReglages(page, 'Affichage');
+    const select = page.locator('[data-language-select]');
+    await expect(select).toHaveValue('en');
+    await expect(page.locator('[data-language]')).toContainText('Language');
+    await select.selectOption('fr');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('[data-language]')).toContainText('Langue');
+    await fermerReglages(page);
     await expect(page.locator('[data-first-tank-buy]')).toHaveText(
       'Avant d’acheter : tester mon futur bac',
     );
 
-    await ouvrirReglages(page, 'Affichage');
-    const select = page.locator('[data-language-select]');
-    await expect(select).toHaveValue('fr');
-    await expect(select.locator('option[value="en"]')).toHaveJSProperty('disabled', true);
-    await expect(select.locator('option[value="en"]')).toHaveText('English (bientôt)');
-    await fermerReglages(page);
+    // Le choix l'emporte sur la langue du navigateur au rechargement.
+    await page.reload();
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('[data-first-tank-toggle]')).toContainText('Mon premier aquarium');
   });
+});
+
+test('navigateur en français : parcours en français, l’anglais au choix dans « Affichage »', async ({
+  page,
+}, testInfo) => {
+  testInfo.setTimeout(120_000);
+  await page.addInitScript(() => {
+    localStorage.setItem('aqfish.guide-debutant.v1', 'vu');
+    localStorage.setItem('aqfish.parcours-premier-bac.v1', 'ouvert');
+  });
+  await page.goto('/?seed=42&vitesse=0');
+  await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('[data-first-tank-path]')).toHaveAttribute(
+    'aria-label',
+    'Parcours guidé : mon premier aquarium',
+  );
+  await expect(page.locator('[data-first-tank-body]')).toContainText('Pourquoi ?');
+
+  await ouvrirReglages(page, 'Affichage');
+  const select = page.locator('[data-language-select]');
+  await expect(select).toHaveValue('fr');
+  await expect(select.locator('option')).toHaveText(['Français', 'English']);
+  await select.selectOption('en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await fermerReglages(page);
+  await expect(page.locator('[data-first-tank-toggle]')).toContainText('My first aquarium');
 });

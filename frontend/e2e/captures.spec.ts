@@ -1062,6 +1062,27 @@ test.describe('Captures', () => {
     });
   }
 
+  // Accueil à deux portes en anglais (#1010, ADR 0212), trois-quarts, bureau : première visite
+  // (stockage vide) d'un navigateur réglé en anglais. Capture d'interface, simulation à l'arrêt.
+  test.describe('accueil en anglais', () => {
+    test.use({ locale: 'en-US', storageState: { cookies: [], origins: [] } });
+
+    test('three-quarter-accueil-en', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(`/?seed=${SEED}&camera=three-quarter&heure=12&vitesse=0`);
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await expect(page.getByRole('dialog', { name: 'Welcome to aqfish' })).toBeVisible();
+      await expect(page.locator('app-aquarium-host')).toHaveAttribute('data-aqfish-tick', '0');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, 'three-quarter-accueil-en.png'),
+        animations: 'disabled',
+      });
+      expect(errors).toEqual([]);
+    });
+  });
+
   // Verdict « avant d'acheter » complet (#996, ADR 0209), vue de face, bureau : six néons dans
   // 60 L, trois mois en accéléré lancés, colonne du verdict défilée jusqu'à leur résumé.
   // Capture d'interface, simulation à l'arrêt dès t = 0.

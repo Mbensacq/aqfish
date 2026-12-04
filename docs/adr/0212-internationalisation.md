@@ -55,6 +55,20 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
    simulation renverra une clé et ses valeurs, l'interface traduira). Les noms scientifiques ne
    se traduisent pas.
 
+## Partie B, premier lot (cycle 374, #1010)
+
+- L'anglais est proposé (`ACTIVE_LOCALES = ['fr', 'en']`) : `ui/i18n/catalog-en.ts` est typé
+  `Catalog` (toutes les clés, aucune de plus), contrôlé par `catalogIssues` ; « Langue » liste
+  les deux autonymes, sans « (bientôt) ». Une clé encore absente d'une zone non extraite
+  s'affiche en français, comme prévu au point 3 : l'interface est bilingue zone par zone.
+- Textes venus de `sim/` (point 7), premier pas sans toucher à la simulation : l'interface
+  associe à chaque identifiant (étape du parcours, milieu) ses clés de catalogue
+  (`FIRST_TANK_STEP_KEYS`, `MILIEU_NAMES`) et un test vérifie que le français du catalogue est
+  mot pour mot celui de la simulation. La simulation garde ses textes (sauvegardes, tests,
+  verdict) ; les lignes du verdict et les niveaux, construits avec des valeurs, suivront.
+- Les tests lisent l'interface de référence : navigateur des tests unitaires et e2e en
+  français, l'anglais testé explicitement.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
