@@ -1,8 +1,7 @@
-# Captures du cycle 371
+# Captures c372
 
-- Branche : cycle/c371-paludarium-option-b
-- PR : #1013
-- Commit : 03a109c6
-- Graine : par défaut (celle de `npm run captures`)
-- Durée : 6,2 min, 211 tests de capture réussis, 216 images
-- Comparaison avec la série précédente : 215 identiques, 1 écart de 11 px (three-quarter-salvinia, bruit déjà vu au cycle 370)
+- Branche : cycle/c372-module-integrable
+- PR : #1014
+- Commit : 456d45ac
+- Graine : celle de e2e/captures.spec.ts (inchangée)
+- Temps : 8,4 min, 211 tests, 216 images identiques au pixel près à la série précédente (c371)
