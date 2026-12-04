@@ -13642,10 +13642,10 @@
           "note": "Verdict OK, 0 bug, captures c376 publiées (215/217 identiques, 2 bruits connus), unitaires 7471 OK, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T14:54:18.041Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T15:26:38.771Z",
+          "note": "PR #1021 fusionnée → v1.42.5 (release CI OK), CI main verte, #1020 fermée ; pied d'attribution de la PR réajouté par l'environnement (piège connu) ; suppression de branche refusée"
         }
       },
       "metriques": {}
