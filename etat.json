@@ -13516,10 +13516,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T07:00:26.447Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T07:00:55.573Z",
+          "note": "Issue #1009 : internationalisation, mécanisme et catalogue du parcours (M)"
         }
       },
       "metriques": {}
