@@ -13390,10 +13390,10 @@
           "note": "Verdict RÉSERVES (pied d'attribution à retirer de la PR), 0 bug, captures publiées (16/216 diffèrent, uniquement le panneau Commandes), e2e du lot 12/12, #999 10/10"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T00:57:44.010Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T01:47:42.202Z",
+          "note": "PR #1008 fusionnée → v1.41.5 (release CI OK), CI main verte, #991 et #999 fermées ; pied d'attribution retiré puis réajouté par l'environnement (piège connu) ; suppression de branche refusée"
         }
       },
       "metriques": {}
