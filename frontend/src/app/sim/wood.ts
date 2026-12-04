@@ -187,9 +187,53 @@ export function woodModel(seed: number, scale: number): WoodModel {
 const MODELS = new Map<string, WoodModel>();
 const MAX_CACHED_MODELS = 32;
 
+interface SphereCenter {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly r: number;
+  readonly branch: number;
+}
+
+interface VoxelOwner {
+  readonly i: number;
+  readonly j: number;
+  readonly k: number;
+  readonly owner: number;
+  readonly depth: number;
+}
+
 function buildWoodModel(seed: number, scale: number): WoodModel {
   const segments = woodSkeleton(seed);
-  // Centres des sphères : le long de chaque tronçon, écart commun élargi jusqu'au budget.
+  const centers = sphereCenters(segments);
+  const sorted = [...voxelOwners(segments).values()].sort(
+    (a, b) => a.j - b.j || a.i - b.i || a.k - b.k,
+  );
+  const reach = centers.map((list) => list.map(() => 0));
+  const cells: WoodCell[] = sorted.map(({ i, j, k, owner }) => {
+    const list = centers[owner];
+    let best = 0;
+    let bestD2 = Infinity;
+    list.forEach((c, m) => {
+      const d2 = (i + 0.5 - c.x) ** 2 + (j + 0.5 - c.y) ** 2 + (k + 0.5 - c.z) ** 2;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        best = m;
+      }
+    });
+    const c = list[best];
+    const dx = Math.max(Math.abs(i - c.x), Math.abs(i + 1 - c.x));
+    const dy = Math.max(Math.abs(j - c.y), Math.abs(j + 1 - c.y));
+    const dz = Math.max(Math.abs(k - c.z), Math.abs(k + 1 - c.z));
+    reach[owner][best] = Math.max(reach[owner][best], Math.hypot(dx, dy, dz));
+    return { i, j, k, branch: segments[owner].branch };
+  });
+  const spheres = mergedSpheres(centers, reach);
+  return { voxelSize: WOOD_VOXEL_SIZE * scale, segments, spheres, cells };
+}
+
+/** Centres des sphères : le long de chaque tronçon, écart commun élargi jusqu'au budget. */
+function sphereCenters(segments: readonly WoodSegment[]): SphereCenter[][] {
   const lengths = segments.map((s) => Math.hypot(s.bx - s.ax, s.by - s.ay, s.bz - s.az));
   const steps = (spacing: number): number[] =>
     lengths.map((l) => Math.max(1, Math.ceil(l / spacing)));
@@ -198,29 +242,29 @@ function buildWoodModel(seed: number, scale: number): WoodModel {
     spacing += 0.25;
   }
   const perSegment = steps(spacing);
-  const centers: { x: number; y: number; z: number; r: number; branch: number }[][] = segments.map(
-    (s, n) => {
-      const list = [];
-      for (let m = 0; m <= perSegment[n]; m++) {
-        const t = m / perSegment[n];
-        list.push({
-          x: s.ax + (s.bx - s.ax) * t,
-          y: s.ay + (s.by - s.ay) * t,
-          z: s.az + (s.bz - s.az) * t,
-          r: s.ra + (s.rb - s.ra) * t,
-          branch: s.branch,
-        });
-      }
-      return list;
-    },
-  );
-  // Voxels : centre dans une capsule ; rattaché au tronçon le plus « profond » (distance
-  // relative au rayon local la plus faible, le premier à égalité), puis à la sphère la plus
-  // proche de ce tronçon. Chaque tronçon ne parcourt que sa boîte englobante.
-  const owners = new Map<
-    string,
-    { i: number; j: number; k: number; owner: number; depth: number }
-  >();
+  return segments.map((s, n) => {
+    const list = [];
+    for (let m = 0; m <= perSegment[n]; m++) {
+      const t = m / perSegment[n];
+      list.push({
+        x: s.ax + (s.bx - s.ax) * t,
+        y: s.ay + (s.by - s.ay) * t,
+        z: s.az + (s.bz - s.az) * t,
+        r: s.ra + (s.rb - s.ra) * t,
+        branch: s.branch,
+      });
+    }
+    return list;
+  });
+}
+
+/**
+ * Voxels : centre dans une capsule ; rattaché au tronçon le plus « profond » (distance
+ * relative au rayon local la plus faible, le premier à égalité). Chaque tronçon ne parcourt
+ * que sa boîte englobante.
+ */
+function voxelOwners(segments: readonly WoodSegment[]): Map<string, VoxelOwner> {
+  const owners = new Map<string, VoxelOwner>();
   segments.forEach((s, n) => {
     const r = Math.max(s.ra, s.rb);
     const maxJ = Math.ceil(Math.max(s.ay, s.by) + r);
@@ -242,28 +286,17 @@ function buildWoodModel(seed: number, scale: number): WoodModel {
       }
     }
   });
-  const sorted = [...owners.values()].sort((a, b) => a.j - b.j || a.i - b.i || a.k - b.k);
-  const reach = centers.map((list) => list.map(() => 0));
-  const cells: WoodCell[] = sorted.map(({ i, j, k, owner }) => {
-    const list = centers[owner];
-    let best = 0;
-    let bestD2 = Infinity;
-    list.forEach((c, m) => {
-      const d2 = (i + 0.5 - c.x) ** 2 + (j + 0.5 - c.y) ** 2 + (k + 0.5 - c.z) ** 2;
-      if (d2 < bestD2) {
-        bestD2 = d2;
-        best = m;
-      }
-    });
-    const c = list[best];
-    const dx = Math.max(Math.abs(i - c.x), Math.abs(i + 1 - c.x));
-    const dy = Math.max(Math.abs(j - c.y), Math.abs(j + 1 - c.y));
-    const dz = Math.max(Math.abs(k - c.z), Math.abs(k + 1 - c.z));
-    reach[owner][best] = Math.max(reach[owner][best], Math.hypot(dx, dy, dz));
-    return { i, j, k, branch: segments[owner].branch };
-  });
-  // Sphères : rayon couvrant leurs voxels, au moins le rayon local de la capsule. Les
-  // jonctions (fin d'un tronçon, début du suivant) donnent deux centres confondus : fusionnés.
+  return owners;
+}
+
+/**
+ * Sphères : rayon couvrant leurs voxels (`reach`), au moins le rayon local de la capsule. Les
+ * jonctions (fin d'un tronçon, début du suivant) donnent deux centres confondus : fusionnés.
+ */
+function mergedSpheres(
+  centers: readonly (readonly SphereCenter[])[],
+  reach: readonly (readonly number[])[],
+): WoodSphere[] {
   const spheres: WoodSphere[] = [];
   centers.forEach((list, n) =>
     list.forEach((c, m) => {
@@ -279,7 +312,7 @@ function buildWoodModel(seed: number, scale: number): WoodModel {
       }
     }),
   );
-  return { voxelSize: WOOD_VOXEL_SIZE * scale, segments, spheres, cells };
+  return spheres;
 }
 
 /**

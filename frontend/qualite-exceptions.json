@@ -92,9 +92,6 @@
   "sim/obstacles.ts": {
     "complexity": 16
   },
-  "sim/plant.ts": {
-    "max-lines-per-function": 93
-  },
   "sim/room-furniture.ts": {
     "max-params": 8
   },
@@ -129,9 +126,6 @@
   "sim/tank-transfer.ts": {
     "complexity": 16
   },
-  "sim/treatment.ts": {
-    "complexity": 24
-  },
   "sim/velvet.ts": {
     "complexity": 19,
     "max-params": 7
@@ -144,9 +138,6 @@
   },
   "sim/wellbeing.ts": {
     "max-params": 6
-  },
-  "sim/wood.ts": {
-    "max-lines-per-function": 88
   },
   "sim/world.ts": {
     "max-lines": 1315,
