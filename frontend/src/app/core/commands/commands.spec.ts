@@ -152,6 +152,24 @@ describe('commandes (#74)', () => {
       expect(touchIds.indexOf('tactile-secateur')).toBe(touchIds.indexOf('tactile-toucher') + 1);
     });
 
+    it('repérer les animaux (#919, #991) : survol à la souris, toucher bref, après le sécateur', () => {
+      const byId = new Map(GESTURE_COMMANDS.map((gesture) => [gesture.id, gesture]));
+      const mouse = byId.get('souris-animal');
+      const touch = byId.get('tactile-animal');
+      expect(mouse?.group).toBe('souris');
+      expect(mouse?.gesture).toBe('Survoler un animal');
+      expect(touch?.group).toBe('tactile');
+      expect(touch?.gesture).toBe('Toucher un animal');
+      for (const gesture of [mouse, touch]) {
+        expect(gesture?.description).toBe('Cartel : nom et fiche');
+      }
+      const ids = GESTURE_COMMANDS.map((gesture) => gesture.id);
+      expect(ids.indexOf('souris-animal')).toBe(ids.indexOf('souris-secateur') + 1);
+      expect(ids.indexOf('tactile-animal')).toBe(ids.indexOf('tactile-secateur') + 1);
+      // Les gestes de la caméra au doigt restent les derniers.
+      expect(ids.at(-1)).toBe('tactile-deux-doigts');
+    });
+
     it('les libellés suivent le réglage des boutons (pas de description en dur)', () => {
       const swapped = orbitGestures(
         { left: 'pan', middle: 'dolly', right: 'rotate' },

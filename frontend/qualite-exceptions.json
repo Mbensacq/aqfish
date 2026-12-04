@@ -1,7 +1,4 @@
 {
-  "core/commands/commands.ts": {
-    "max-lines-per-function": 84
-  },
   "core/decor-physics/decor-physics.ts": {
     "max-params": 6
   },

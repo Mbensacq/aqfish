@@ -34,6 +34,14 @@ export class FishOutline {
   readonly object = new Object3D();
   private readonly body: InstancedMesh;
   private readonly tail: InstancedMesh;
+  /**
+   * `transparent: true` à opacité pleine (#991), comme le matériau des poissons (`FishLayer`) :
+   * Three.js dessine toute la file des objets opaques avant celle des transparents, et
+   * `renderOrder` ne trie qu'à l'intérieur d'une file. Opaque, la coque passerait avant l'eau et
+   * le verre, dont la teinte la recouvrirait (le jaune virerait à la quantification), et avant
+   * les feuilles de nénuphar qu'elle doit suivre ; dans la file des transparents, elle garde le
+   * rang des poissons. Rien n'est fondu : l'opacité reste 1.
+   */
   private readonly material = new MeshBasicMaterial({
     color: new Color(FOLLOW_OUTLINE_COLOR),
     side: BackSide,

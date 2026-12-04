@@ -73,14 +73,16 @@ test.describe('Repérer les animaux (#919)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('pointeur hors de tout animal : le cartel s’efface', async ({ page }) => {
+  test('légende dépliée sur bureau : au-dessus du bandeau santé et alertes (#991)', async ({
+    page,
+  }) => {
     await open(page);
-    await centerOnNeon(page);
-    const { x, y } = await center(page);
-    await page.mouse.move(x, y, { steps: 4 });
-    await expect(cartel(page)).toHaveCount(1);
-    await page.mouse.move(5, y, { steps: 4 });
-    await expect(cartel(page)).toHaveCount(0);
+    await legend(page).getByRole('button', { name: 'Légende' }).click();
+    const panel = (await legend(page).locator('#legende-especes').boundingBox())!;
+    const status = (await page.locator('[data-dashboard-status]').boundingBox())!;
+    // « Santé » et « Faim » restent visibles : le panneau finit au-dessus du bandeau.
+    expect(panel.y + panel.height).toBeLessThanOrEqual(status.y);
+    expect(panel.y).toBeGreaterThanOrEqual(0);
   });
 
   test('légende : effectifs du bac, suivis après un retrait ; un clic montre les individus', async ({
@@ -107,6 +109,54 @@ test.describe('Repérer les animaux (#919)', () => {
     await page.getByRole('button', { name: 'Retirer un néon' }).first().click();
     await fermerReglages(page);
     await expect(neon.locator('[data-legend-count]')).toHaveText(String(count - 1));
+    expect(errors).toEqual([]);
+  });
+});
+
+/**
+ * « Réduire les mouvements » (#991, #999) : la caméra suiveuse se pose d'un coup sur le néon au
+ * lieu de le rejoindre par un lissage qui n'arrive jamais tout à fait (docs/PIEGES.md) ; le néon
+ * est donc exactement au centre du canvas quand on libère la caméra, et l'on peut le survoler
+ * sans dépendre du temps qu'a pris le lissage.
+ */
+test.describe('Repérer les animaux, « Réduire les mouvements » (#991, #999)', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('pointeur hors de tout animal : le cartel s’efface', async ({ page }) => {
+    await open(page);
+    const id = await centerOnNeon(page);
+    const { x, y } = await center(page);
+    // Le néon visé est vérifié avant de quitter : le cartel vient bien de lui.
+    await page.mouse.move(x - 30, y - 30);
+    await page.mouse.move(x, y, { steps: 4 });
+    await expect(cartel(page)).toHaveAttribute('data-animal-id', id);
+    await page.mouse.move(5, y, { steps: 4 });
+    await expect(cartel(page)).toHaveCount(0);
+  });
+
+  test('légende : la mise en évidence d’une espèce, repère fixe, ne bouge rien', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-mouvements-reduits', 'true');
+    const target = await hostEl(page).getAttribute('data-aqfish-target');
+    await legend(page).getByRole('button', { name: 'Légende' }).click();
+    const panel = legend(page).locator('#legende-especes');
+    await expect(panel).toBeVisible();
+    const neon = legend(page).locator('[data-legend-species="neon"]');
+    const count = Number(await neon.locator('[data-legend-count]').textContent());
+    await neon.click();
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-animaux-signales', String(count));
+    // Ni la caméra ni la légende ne s'animent : le repère est posé, rien ne glisse.
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-target', target!);
+    const motion = await neon.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.transitionDuration, style.animationName];
+    });
+    expect(motion).toEqual(['0s', 'none']);
+    await expect(hostEl(page)).not.toHaveAttribute('data-aqfish-animaux-signales', /./, {
+      timeout: 15_000,
+    });
     expect(errors).toEqual([]);
   });
 });
