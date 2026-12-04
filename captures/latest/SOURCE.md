@@ -1,5 +1,3 @@
-Branche : cycle/c373-i18n-parcours
-PR : #1015
-Commit : fee0f995
-Graine : défaut des captures
-Temps : captures 216/216 en 2 passes (≈18 min) ; tests unitaires 7438 OK ; lint OK
+Cycle 374 — branche cycle/c374-anglais-parcours, PR #1016, commit 5dea2b6a188f9c5927edfe5e60fb89ddb9b84437.
+Graine par défaut du harnais `npm run captures`. Série complète + three-quarter-accueil-en.png (nouvelle).
+214 identiques à c373 ; front-avant-acheter et three-quarter-salvinia diffèrent de 48 et 11 pixels (instabilités connues, docs/PIEGES.md).
