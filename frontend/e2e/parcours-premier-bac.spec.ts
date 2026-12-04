@@ -122,3 +122,39 @@ test('390 × 844 : le panneau déplié reste dans l’écran', async ({ page }, 
     await page.screenshot({ path: `${captureDir}/parcours-premier-bac-telephone.png` });
   }
 });
+
+/**
+ * Internationalisation (#1009, ADR 0212) : un navigateur réglé en anglais garde l'interface en
+ * français tant que l'anglais n'est pas livré ; le parcours s'affiche avec ses textes du
+ * catalogue, et « Langue » (Affichage) propose le français, l'anglais annoncé « bientôt ».
+ */
+test.describe('langue de l’interface', () => {
+  test.use({ locale: 'en-US' });
+
+  test('parcours en français et choix de la langue dans « Affichage »', async ({
+    page,
+  }, testInfo) => {
+    testInfo.setTimeout(120_000);
+    await page.addInitScript(() => {
+      localStorage.setItem('aqfish.guide-debutant.v1', 'vu');
+      localStorage.setItem('aqfish.parcours-premier-bac.v1', 'ouvert');
+    });
+    await page.goto('/?seed=42');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+
+    const path = page.locator('[data-first-tank-path]');
+    await expect(path).toHaveAttribute('aria-label', 'Parcours guidé : mon premier aquarium');
+    await expect(page.locator('[data-first-tank-toggle]')).toContainText('Mon premier aquarium');
+    await expect(page.locator('[data-first-tank-buy]')).toHaveText(
+      'Avant d’acheter : tester mon futur bac',
+    );
+
+    await ouvrirReglages(page, 'Affichage');
+    const select = page.locator('[data-language-select]');
+    await expect(select).toHaveValue('fr');
+    await expect(select.locator('option[value="en"]')).toHaveJSProperty('disabled', true);
+    await expect(select.locator('option[value="en"]')).toHaveText('English (bientôt)');
+    await fermerReglages(page);
+  });
+});
