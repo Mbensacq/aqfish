@@ -13420,10 +13420,10 @@
           "note": "PR #1012 : bilan sprint 53 + plan sprint 54 (ROADMAP v1.41/v1.42), PIEGES délai explicite étendu à ui/render, CI verte ; pied d'attribution réajouté par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T02:11:24.890Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T02:21:36.785Z",
+          "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c370 publiées (214/216 identiques, 2 écarts de 11 px)"
         }
       },
       "metriques": {}
