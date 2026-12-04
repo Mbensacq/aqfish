@@ -13462,10 +13462,10 @@
           "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c371 publiées (215/216 identiques, 1 écart de 11 px)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T04:17:43.161Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T05:05:41.417Z",
+          "note": "PR #1013 fusionnée → v1.42.0 (release CI OK), CI main verte, #977 fermée ; pied d'attribution retiré puis réajouté par l'environnement (piège connu) ; suppression de branche refusée"
         }
       },
       "metriques": {}
