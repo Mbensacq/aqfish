@@ -72,7 +72,8 @@ deux sources sérieuses, l'OATA, et affiche le désaccord dans la fiche.
 - Ces taux sont ceux du plein soleil d'été. **En intérieur**, sous lampes (50 à 150 µmol/m²/s,
   l'ordre d'un aquarium planté), _Lemna minor_ absorbe 68 à 101 mg N/m²/j (Petersen et al., 2022,
   d'après ses protéines) et 116 à 127 en chambre de culture (PLOS ONE, 2019) : 0,23 à 0,43 fois
-  le taux extérieur. Rien de chiffré pour _Salvinia_ en aquarium. Mesures et choix : ADR 0207.
+  le taux extérieur. Rien de chiffré pour _Salvinia_ en aquarium. Mesures et choix (taux
+  inchangés, option B) : ADR 0207.
 - **Méthode Walstad** (_Ecology of the Planted Aquarium_, Diana Walstad) : terre sous le sable,
   beaucoup de plantes, peu de poissons, lumière moyenne, très peu de changements d'eau ; stable
   parce que les plantes absorbent les déchets, nourries par le sol, et concurrencent les algues.
@@ -343,7 +344,10 @@ Lecture et limites :
   santé un an durant avant. Que les nitrates du paludarium dépassent un jour le seuil relève de
   l'absorption des plantes (taux de _Salvinia_ en bacs extérieurs l'été), hors de #972. Même
   recalés sur une source d'intérieur (#977, ADR 0207), les taux laissent le paludarium « bon »
-  jusqu'au 174e jour au mieux, et le bac tropical perd sa marge : choix renvoyé à Planif.
+  jusqu'au 174e jour au mieux, et le bac tropical perd sa marge. **Choix retenu (option B de
+  l'ADR 0207, cycle 371)** : taux inchangés ; le paludarium planté stable est le comportement
+  voulu (principe de Walstad, comme S5). Sans entretien, seuls le pH et la santé des sonneurs se
+  dégradent : c'est ce que le joueur voit, et ce que le test attend.
 
 **Brouteurs** (#833, ADR 0179) : S10 est un test vert. Deux néritines dans un bac tropical
 sans algues, jamais nourries : faim pleine et santé au plancher en un jour de jeu, puis mortes

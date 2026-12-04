@@ -167,9 +167,9 @@ describe('contre-épreuves de l’eau froide de départ (#967, charge des axolot
 /** Un an de jeu : horizon de la contre-épreuve du paludarium. */
 const YEAR_DAYS = 365;
 
-describe('contre-épreuve du paludarium de départ (charge des sonneurs, #972)', () => {
+describe('contre-épreuve du paludarium de départ (charge des sonneurs #972, option B de l’ADR 0207)', () => {
   it(
-    'sans changement d’eau : l’eau s’acidifie et les sonneurs s’affaiblissent entre six mois et un an',
+    'sans changement d’eau : l’eau reste « bonne » un an, mais s’acidifie et les sonneurs s’affaiblissent entre six mois et un an',
     () => {
       const half = runScenario({
         world: starter('paludarium'),
@@ -182,14 +182,16 @@ describe('contre-épreuve du paludarium de départ (charge des sonneurs, #972)',
         days: YEAR_DAYS,
       });
 
+      // Comportement voulu (option B de l'ADR 0207, #977) : bac planté stable à la Walstad,
+      // les plantes côté eau absorbent l'azote des deux sonneurs ; l'eau reste « bonne ».
+      expect(year.firstWatchDay).toBeNull();
+      expect(year.worstQuality).toBe('bonne');
+      expect(year.nitrate.value).toBeLessThan(COMPOUND_THRESHOLDS.nitrate.watch / 2);
+      // Le manque d'entretien se voit ailleurs : le pH passe sous la tolérance du sonneur
+      // (6 à 8, `sim/water-ph.ts`) et les sonneurs s'affaiblissent entre six mois et un an.
       expect(half.minHealth).toBe(1);
       expect(year.minHealth).toBeLessThan(1);
-      // Sous le pH toléré du sonneur (6 à 8, `sim/water-ph.ts`).
       expect(year.world.water.ph).toBeLessThan(6);
-      // Limite du modèle (ADR 0202) : les plantes côté eau absorbent encore l'azote. Même
-      // recalées sur une source d'intérieur, elles le gardent « bon » au moins 174 jours, et
-      // le recalage coûte sa marge au bac tropical : choix renvoyé à Planif (#977, ADR 0207).
-      expect(year.firstWatchDay).toBeNull();
     },
     SCENARIO_TIMEOUT_MS,
   );
