@@ -13444,10 +13444,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T03:09:51.005Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T03:10:17.726Z",
+          "note": "Issue #977 : paludarium, option B de l'ADR 0207 (S)"
         }
       },
       "metriques": {}
