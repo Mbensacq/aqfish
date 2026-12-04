@@ -13666,10 +13666,10 @@
           "note": "Issue #1022 : Rétro sprint 54 + plan sprint 55 (S, docs seulement)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T23:43:24.408Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T23:59:00.826Z",
+          "note": "PR #1023 : rétro sprint 54 (ROADMAP v1.42/v1.43, piège chiffrage du périmètre), docs seulement, CI verte ; verify local non relancé (aucun fichier frontend) ; pied d'attribution réajouté par l'environnement (piège connu)"
         }
       },
       "metriques": {}
