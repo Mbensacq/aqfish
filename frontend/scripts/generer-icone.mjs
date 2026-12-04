@@ -1,6 +1,7 @@
 // Génère l'icône du site et le logo (#721, docs/INTERFACE.md, « Identité ») à partir d'un seul
 // dessin de 16 × 16 pixels : `public/favicon.ico` (16, 32 et 48 px, agrandis sans lissage),
-// `public/icone-32.png`, `public/icone-180.png` (écran d'accueil) et `public/logo.svg`.
+// `public/icone-32.png`, `public/icone-180.png` (écran d'accueil), `public/icone-192.png` et
+// `public/icone-512.png` (application installée, `manifest.webmanifest`) et `public/logo.svg`.
 // Aucune dépendance : PNG et ICO écrits à la main (zlib de Node). Usage, depuis `frontend/` :
 //   node scripts/generer-icone.mjs
 import { writeFileSync } from 'node:fs';
@@ -133,6 +134,10 @@ if (process.argv[1] === import.meta.filename) {
   );
   writeFileSync(join(PUBLIC, 'icone-32.png'), png(FISH, 2));
   writeFileSync(join(PUBLIC, 'icone-180.png'), png(FISH, 12));
+  writeFileSync(join(PUBLIC, 'icone-192.png'), png(FISH, 12));
+  writeFileSync(join(PUBLIC, 'icone-512.png'), png(FISH, 32));
   writeFileSync(join(PUBLIC, 'logo.svg'), logoSvg(FISH));
-  console.log('generer-icone : favicon.ico, icone-32.png, icone-180.png, logo.svg écrits');
+  console.log(
+    'generer-icone : favicon.ico, icone-32.png, icone-180.png, icone-192.png, icone-512.png, logo.svg écrits',
+  );
 }

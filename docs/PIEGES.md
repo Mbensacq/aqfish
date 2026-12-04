@@ -905,6 +905,17 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Service workers bloqués dans Playwright** (cycle 375, #921, ADR 0213) : le worker du
+  hors-ligne (`public/sw.js`) s'enregistre sur toute page ; il intercepterait les requêtes avant
+  `page.route` (Playwright ne voit plus celles servies par le worker : `blockEngine` ne
+  couperait plus rien) et garderait des fichiers d'un test à l'autre. `playwright.config.ts`
+  pose `serviceWorkers: 'block'` ; un test du hors-ligne l'autorise
+  (`test.use({ serviceWorkers: 'allow' })`), attend `data-aqfish-hors-ligne="pret"` sur
+  `<html>` (fichiers gardés) avant `context.setOffline(true)`, et remet le réseau à la fin.
+  `public/sw.js` est un fichier copié tel quel : ses lignes `PRECACHE` et `VERSION` sont
+  réécrites par `scripts/generer-precache.mjs` au `postbuild`, ne pas les reformuler (test).
+  Le build de développement de la CI e2e ne passe pas par `postbuild` : liste vide, le
+  hors-ligne y repose sur les fichiers envoyés par la page. (2026-12-04)
 - **L'interface suit la langue du navigateur : les tests sont réglés en français** (cycle 374,
   #1010) : depuis que l'anglais est proposé, un navigateur en anglais affiche l'interface en
   anglais. Celui de jsdom (tests unitaires) et le Chromium de Playwright (sans `locale`) le sont :
