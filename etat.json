@@ -13414,10 +13414,10 @@
           "note": "Issue #1011 : Rétro sprint 53, plan sprint 54, #920 découpée en #1009 et #1010 (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T01:50:17.720Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T02:10:40.996Z",
+          "note": "PR #1012 : bilan sprint 53 + plan sprint 54 (ROADMAP v1.41/v1.42), PIEGES délai explicite étendu à ui/render, CI verte ; pied d'attribution réajouté par l'environnement (piège connu)"
         }
       },
       "metriques": {}
