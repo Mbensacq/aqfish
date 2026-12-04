@@ -13588,10 +13588,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T10:45:05.698Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T10:45:53.123Z",
+          "note": "Issue #921 : Grand public 10/11, fonctionnement hors ligne (M) ; #1017 redécoupée, suite dans #1018"
         }
       },
       "metriques": {}
