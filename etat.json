@@ -13460,6 +13460,12 @@
           "debut": "2026-12-04T03:41:38.872Z",
           "fin": "2026-12-04T04:17:09.024Z",
           "note": "Verdict RÉSERVES (pied d'attribution dans la PR), 0 bug, captures c371 publiées (215/216 identiques, 1 écart de 11 px)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-04T04:17:43.161Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
