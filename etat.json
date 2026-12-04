@@ -13522,10 +13522,10 @@
           "note": "Issue #1009 : internationalisation, mécanisme et catalogue du parcours (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-04T07:01:40.349Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-04T07:42:12.301Z",
+          "note": "PR #1015 : internationalisation, catalogue et textes du parcours (ADR 0212), CI verte ; captures parcours/verdict identiques à l'octet ; pied d'attribution ajouté par l'environnement à la PR (piège connu)"
         }
       },
       "metriques": {}
