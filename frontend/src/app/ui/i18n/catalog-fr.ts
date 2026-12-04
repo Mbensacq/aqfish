@@ -4,8 +4,8 @@
  * dit : on peut reformuler un texte sans toucher au code. `{nom}` marque une valeur insérée.
  *
  * Zones extraites (partie A) : parcours « Mon premier aquarium », verdict « avant d'acheter »
- * et ses trois mois en accéléré, accueil à deux portes, prise en main en trois bulles. Le reste
- * de l'interface suit avec la partie B (#1010).
+ * et ses trois mois en accéléré, accueil à deux portes, prise en main en trois bulles. Partie B
+ * (#1010) : étapes du parcours et noms des milieux, puis le reste de l'interface, zone par zone.
  */
 export const FR = {
   // Parcours « Mon premier aquarium » (#512, ADR 0119).
@@ -18,6 +18,33 @@ export const FR = {
   'path.buy': 'Avant d’acheter : tester mon futur bac',
   'path.hide': 'Masquer le parcours',
   'path.about': 'À propos d’aqfish',
+  // Étapes du parcours (#1010) : mêmes textes que `sim/first-tank-path.ts` (vérifié par test).
+  'path.step.cycle.title': 'Laisser le bac se cycler',
+  'path.step.cycle.action':
+    'Laissez tourner le bac : la vitesse ×4 raccourcit l’attente (Réglages, Temps).',
+  'path.step.cycle.why':
+    'Le filtre doit éliminer ammoniaque et nitrites. Dans un vrai bac, cela prend 6 à 8 semaines ; ici, quelques heures de jeu. Du chlore dans l’eau bloque cette étape : versez du conditionneur (Réglages, Soins et produits).',
+  'path.step.cycle.link': 'Wiki : entretien',
+  'path.step.firstFish.title': 'Accueillir un premier poisson',
+  'path.step.firstFish.action': 'Ajoutez un animal : Réglages, Population.',
+  'path.step.firstFish.why':
+    'Peu d’animaux d’abord : le filtre doit suivre la quantité de déchets.',
+  'path.step.firstFish.link': 'Guide : mélanger les espèces',
+  'path.step.feed.title': 'Nourrir',
+  'path.step.feed.action': 'Bouton « Nourrir » ou touche G, une petite quantité.',
+  'path.step.feed.why': 'Ce qui n’est pas mangé pourrit et fait monter l’ammoniaque.',
+  'path.step.feed.link': 'Guide : la nourriture',
+  'path.step.testWater.title': 'Tester l’eau',
+  'path.step.testWater.action':
+    'Lisez les jauges, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'path.step.testWater.why':
+    'L’eau trouble se voit tard : un test montre le problème avant les poissons.',
+  'path.step.testWater.link': 'Wiki : entretien',
+  'path.step.changeWater.title': 'Changer une partie de l’eau',
+  'path.step.changeWater.action': 'Réglages, Eau et matériel : « Changer l’eau ».',
+  'path.step.changeWater.why':
+    'Les nitrates s’accumulent ; un changement partiel les fait baisser sans brusquer les animaux.',
+  'path.step.changeWater.link': 'Wiki : entretien',
 
   // Verdict « avant d'acheter » (#981, ADR 0206).
   'buy.title': 'Avant d’acheter',
@@ -54,6 +81,12 @@ export const FR = {
   'welcome.exploreText': 'Un bac déjà en équilibre, à observer et à manipuler librement.',
   'welcome.environmentQuestion': 'Quel milieu voulez-vous explorer ?',
   'welcome.back': 'Retour',
+  // Noms des milieux (#1010) : mêmes textes que `sim/environment.ts` (vérifié par test).
+  'environment.tropical': 'Bac tropical',
+  'environment.bassin': 'Bassin',
+  'environment.paludarium': 'Paludarium',
+  'environment.recif': 'Récif',
+  'environment.eaufroide': 'Bac d’eau froide',
   'welcome.hint.tropical': 'Eau douce et chaude, des plantes et de petits poissons en banc.',
   'welcome.hint.bassin': 'Un bassin de jardin, à ciel ouvert, avec ses nénuphars.',
   'welcome.hint.paludarium': 'Moitié terre, moitié eau, pour les amphibiens.',
@@ -77,7 +110,6 @@ export const FR = {
 
   // Choix de la langue, section « Affichage » des réglages.
   'settings.language': 'Langue',
-  'settings.languageSoon': '{name} (bientôt)',
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

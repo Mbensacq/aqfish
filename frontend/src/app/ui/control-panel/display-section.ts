@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
-import { isActiveLocale, isLocale, LOCALE_NAMES, LOCALES, type Locale } from '../../core/i18n/i18n';
+import { ACTIVE_LOCALES, isLocale, LOCALE_NAMES } from '../../core/i18n/i18n';
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
 import { HiddenInterfaceState } from '../hidden-interface/hidden-interface-state';
 import { I18n } from '../i18n/i18n';
@@ -14,7 +14,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
  * « Journée ». Ailleurs qu'au bassin, une note dit qu'il n'y pleut pas. Puis « Lune » (#856 :
  * cycle lunaire des nuits), « Masquer l'interface » (#725, à la place du mode immersif) :
  * tout disparaît sauf le bac, « Mode faible capacité » (ADR 0194) : graphismes simples, et
- * « Langue » (#1009, ADR 0212) : les langues prévues, seules les langues traduites choisissables.
+ * « Langue » (#1009, #1010, ADR 0212) : les langues proposées, chacune par son autonyme.
  *
  * L'hôte est le `fieldset` de la section, posé par le panneau (ADR 0161).
  */
@@ -58,12 +58,8 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
       {{ i18n.t('settings.language') }}
       <select class="control-panel__select" data-language-select (change)="onLocale($event)">
         @for (locale of locales; track locale) {
-          <option
-            [value]="locale"
-            [selected]="locale === i18n.locale()"
-            [disabled]="!isActive(locale)"
-          >
-            {{ localeLabel(locale) }}
+          <option [value]="locale" [selected]="locale === i18n.locale()">
+            {{ localeNames[locale] }}
           </option>
         }
       </select>
@@ -93,17 +89,9 @@ export class DisplaySection {
 
   /** Langue de l'interface (#1009, ADR 0212), choix mémorisé. */
   protected readonly i18n = inject(I18n);
-  protected readonly locales = LOCALES;
-
-  protected isActive(locale: Locale): boolean {
-    return isActiveLocale(locale);
-  }
-
-  /** Autonyme de la langue ; une langue pas encore traduite est annoncée « (bientôt) ». */
-  protected localeLabel(locale: Locale): string {
-    const name = LOCALE_NAMES[locale];
-    return isActiveLocale(locale) ? name : this.i18n.t('settings.languageSoon', { name });
-  }
+  protected readonly locales = ACTIVE_LOCALES;
+  /** Autonyme de chaque langue : il ne se traduit pas. */
+  protected readonly localeNames = LOCALE_NAMES;
 
   protected onLocale(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;

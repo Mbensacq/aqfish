@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogIssues, LOCALE_STORAGE_KEY, LOCALES } from '../../core/i18n/i18n';
 import { createFallbackStore, type KeyValueStore } from '../commands-help/commands-help-store';
 import { DisplaySection } from '../control-panel/display-section';
+import { EN } from './catalog-en';
 import { FR } from './catalog-fr';
 import { BROWSER_LANGUAGES, CATALOGS, I18n, LOCALE_STORE } from './i18n';
 
@@ -40,9 +41,22 @@ describe('ui/i18n : catalogue français', () => {
       expect(catalogIssues(FR, CATALOGS[locale]).unknown, locale).toEqual([]);
     }
   });
+});
 
-  it('le catalogue anglais, pas encore livré, signale toutes ses clés manquantes', () => {
-    expect(catalogIssues(FR, CATALOGS.en).missing).toHaveLength(Object.keys(FR).length);
+describe('ui/i18n : catalogue anglais (#1010)', () => {
+  it('a exactement les clés du français, chacune avec les mêmes valeurs insérées', () => {
+    expect(Object.keys(EN).sort()).toEqual(Object.keys(FR).sort());
+    expect(catalogIssues(FR, EN)).toEqual({ missing: [], unknown: [], placeholders: [] });
+    expect(CATALOGS.en).toBe(EN);
+  });
+
+  it('chaque texte est bien formé et traduit (aucune lettre accentuée du français)', () => {
+    for (const [key, text] of Object.entries(EN)) {
+      expect(text, key).toBe(text.trim());
+      expect(text, key).not.toMatch(/\s{2,}|\n/);
+      expect(text.replace(/\{\w+\}/g, ''), key).not.toMatch(/[{}]/);
+      expect(text, key).not.toMatch(/[àâçéèêëîïôûùœ«»’]/i);
+    }
   });
 });
 
@@ -53,11 +67,23 @@ describe('ui/i18n : service de traduction', () => {
     store = createFallbackStore(null);
   });
 
-  it('démarre en français et pose la langue sur le document', () => {
-    const i18n = service(store, ['en-US']);
+  it('démarre dans la langue du navigateur et la pose sur le document', () => {
+    const english = service(store, ['en-US']);
     TestBed.tick();
-    expect(i18n.locale()).toBe('fr');
+    expect(english.locale()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    const french = service(store, ['de-DE', 'fr-CA']);
+    TestBed.tick();
+    expect(french.locale()).toBe('fr');
     expect(document.documentElement.lang).toBe('fr');
+  });
+
+  it('change de langue sans recharger : `t` suit la langue courante', () => {
+    const i18n = service(store, ['fr-FR']);
+    expect(i18n.t('path.toggle')).toBe('Mon premier aquarium');
+    i18n.setLocale('en');
+    expect(i18n.t('path.toggle')).toBe('My first aquarium');
+    expect(i18n.t('tour.count', { number: 1, total: 3 })).toBe('Getting started · 1/3');
   });
 
   it('traduit une clé, avec ses valeurs insérées', () => {
@@ -67,19 +93,26 @@ describe('ui/i18n : service de traduction', () => {
   });
 
   it('une langue sans la clé affiche le texte de référence', () => {
-    store.write(LOCALE_STORAGE_KEY, 'fr');
     const i18n = service(store);
-    i18n.locale.set('en');
-    expect(i18n.t('buy.close')).toBe('Fermer');
+    const english = CATALOGS.en as Record<string, string>;
+    const saved = english['buy.close'];
+    delete english['buy.close'];
+    try {
+      i18n.locale.set('en');
+      expect(i18n.t('buy.close')).toBe('Fermer');
+    } finally {
+      english['buy.close'] = saved;
+    }
   });
 
-  it('mémorise une langue proposée, ignore une langue pas encore proposée', () => {
+  it('mémorise une langue proposée, ignore une langue inconnue', () => {
     const i18n = service(store);
-    i18n.setLocale('fr');
-    expect(store.read(LOCALE_STORAGE_KEY)).toBe('fr');
     i18n.setLocale('en');
-    expect(i18n.locale()).toBe('fr');
-    expect(store.read(LOCALE_STORAGE_KEY)).toBe('fr');
+    expect(store.read(LOCALE_STORAGE_KEY)).toBe('en');
+    expect(service(store, ['fr-FR']).locale()).toBe('en');
+    i18n.setLocale('de' as never);
+    expect(i18n.locale()).toBe('en');
+    expect(store.read(LOCALE_STORAGE_KEY)).toBe('en');
   });
 
   it('ignore un choix mémorisé illisible', () => {
@@ -89,8 +122,8 @@ describe('ui/i18n : service de traduction', () => {
 });
 
 describe('ui/i18n : choix de la langue dans « Affichage »', () => {
-  it('propose le français, annonce l’anglais « bientôt » sans le rendre choisissable', async () => {
-    service(createFallbackStore(null));
+  it('propose le français et l’anglais par leur autonyme, et change de langue', async () => {
+    const i18n = service(createFallbackStore(null), ['fr-FR']);
     const fixture = TestBed.createComponent(DisplaySection);
     await fixture.whenStable();
     const select = fixture.nativeElement.querySelector(
@@ -103,9 +136,17 @@ describe('ui/i18n : choix de la langue dans « Affichage »', () => {
     }));
     expect(options).toEqual([
       { value: 'fr', text: 'Français', disabled: false },
-      { value: 'en', text: 'English (bientôt)', disabled: true },
+      { value: 'en', text: 'English', disabled: false },
     ]);
     expect(select.value).toBe('fr');
     expect(fixture.nativeElement.querySelector('[data-language]')?.textContent).toContain('Langue');
+
+    select.value = 'en';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(i18n.locale()).toBe('en');
+    expect(fixture.nativeElement.querySelector('[data-language]')?.textContent).toContain(
+      'Language',
+    );
   });
 });

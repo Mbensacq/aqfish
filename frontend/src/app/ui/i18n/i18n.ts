@@ -10,6 +10,7 @@ import {
   type MessageParams,
 } from '../../core/i18n/i18n';
 import { createFallbackStore, type KeyValueStore } from '../commands-help/commands-help-store';
+import { EN } from './catalog-en';
 import { FR, type Catalog, type MessageKey } from './catalog-fr';
 
 /**
@@ -18,7 +19,7 @@ import { FR, type Catalog, type MessageKey } from './catalog-fr';
  */
 export const CATALOGS: Readonly<Record<Locale, Partial<Catalog>>> = {
   fr: FR,
-  en: {},
+  en: EN,
 };
 
 /** `localStorage` de la fenêtre, `null` s'il est inaccessible (l'accès lui-même peut lever). */

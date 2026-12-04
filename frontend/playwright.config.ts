@@ -62,7 +62,11 @@ export default defineConfig({
   reporter: isCI
     ? [['github'], ['list'], ['html', { open: 'never' }], ['./e2e/rapporteur-delai-global.ts']]
     : [['list'], ['./e2e/rapporteur-delai-global.ts']],
+  // Navigateur en français (#1010, ADR 0212) : l'interface suit la langue du navigateur, et les
+  // tests comme les captures lisent l'interface de référence. Un test de l'anglais le dit :
+  // `test.use({ locale: 'en-US' })`.
   use: {
+    locale: 'fr-FR',
     baseURL: BASE_URL,
     storageState: STORAGE_STATE,
     viewport: { width: 1280, height: 720 },
