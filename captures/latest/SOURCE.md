@@ -1,7 +1,5 @@
-# Captures c372
-
-- Branche : cycle/c372-module-integrable
-- PR : #1014
-- Commit : 456d45ac
-- Graine : celle de e2e/captures.spec.ts (inchangée)
-- Temps : 8,4 min, 211 tests, 216 images identiques au pixel près à la série précédente (c371)
+Branche : cycle/c373-i18n-parcours
+PR : #1015
+Commit : fee0f995
+Graine : défaut des captures
+Temps : captures 216/216 en 2 passes (≈18 min) ; tests unitaires 7438 OK ; lint OK
