@@ -408,6 +408,25 @@ export function applyTreatmentInPlace(
   amount: number,
   context: TreatmentContext,
 ): TreatmentOutcome {
+  const refusal = treatmentRefusal(kind, amount, context);
+  if (refusal !== null) {
+    return refusal;
+  }
+  const outcome = dispenseTreatment(water, kind, amount, context);
+  // Traitement efficace donné à un bac malade : la cure commence aussitôt (affichée même
+  // simulation à l'arrêt).
+  if (outcome.ok && water.ichCure === undefined && ichProtected(water)) {
+    water.ichCure = 0;
+  }
+  return outcome.ok ? withTreatmentWarnings(outcome, water, context) : outcome;
+}
+
+/** Refus commun à tous les gestes (dose, aucun malade, toxicité), ou `null`. */
+function treatmentRefusal(
+  kind: TreatmentKind,
+  amount: number,
+  context: TreatmentContext,
+): (TreatmentOutcome & { readonly ok: false }) | null {
   if (!(amount > 0) || !Number.isFinite(amount)) {
     return refuse(kind, 'dose-invalide', 'Dose invalide : une quantité positive est attendue.');
   }
@@ -418,27 +437,35 @@ export function applyTreatmentInPlace(
       'Aucun animal malade : pas de traitement à donner (un produit inutile use les poissons).',
     );
   }
-  const hazard = treatmentHazard(kind, context.species);
-  if (hazard !== null) {
-    return hazard;
+  return treatmentHazard(kind, context.species);
+}
+
+function dispenseTreatment(
+  water: MutableWaterState,
+  kind: TreatmentKind,
+  amount: number,
+  context: TreatmentContext,
+): TreatmentOutcome {
+  if (kind === 'sel') {
+    return addSalt(water, amount, context);
   }
-  const outcome =
-    kind === 'sel'
-      ? addSalt(water, amount, context)
-      : kind === 'medicament'
-        ? addMedication(water, amount)
-        : raiseHeat(water, amount, context);
-  // Traitement efficace donné à un bac malade : la cure commence aussitôt (affichée même
-  // simulation à l'arrêt).
-  if (outcome.ok && water.ichCure === undefined && ichProtected(water)) {
-    water.ichCure = 0;
-  }
-  if (outcome.ok && kind === 'medicament' && water.carbon === true) {
+  return kind === 'medicament' ? addMedication(water, amount) : raiseHeat(water, amount, context);
+}
+
+/**
+ * Mises en garde d'un geste accepté. Médicament : charbon actif seul s'il y en a, sinon
+ * hydropisie. Sel ou chaleur : celles du geste, du velours et des champignons (issues #532,
+ * #548) ; à défaut seulement, hydropisie (issue #565 : aucun produit du panneau ne la soigne).
+ */
+function withTreatmentWarnings(
+  outcome: AcceptedTreatment,
+  water: MutableWaterState,
+  context: TreatmentContext,
+): AcceptedTreatment {
+  if (outcome.kind === 'medicament' && water.carbon === true) {
     return { ...outcome, warning: CARBON_TREATMENT_WARNING };
   }
-  // Erreurs de traitement (issues #532, #548) : sel ou chaleur contre le velours ou les
-  // champignons.
-  if (outcome.ok && kind !== 'medicament') {
+  if (outcome.kind !== 'medicament') {
     const warnings = [
       outcome.warning,
       (context.velvet ?? 0) > 0 ? VELVET_WRONG_TREATMENT : undefined,
@@ -448,17 +475,23 @@ export function applyTreatmentInPlace(
       return { ...outcome, warning: warnings.join(' ') };
     }
   }
-  // Hydropisie (issue #565) : aucun produit du panneau ne la soigne, médicament compris.
-  if (outcome.ok && (context.dropsy ?? 0) > 0) {
-    return {
-      ...outcome,
-      warning:
-        outcome.warning === undefined
-          ? DROPSY_WRONG_TREATMENT
-          : `${outcome.warning} ${DROPSY_WRONG_TREATMENT}`,
-    };
+  return withDropsyWarning(outcome, context);
+}
+
+function withDropsyWarning(
+  outcome: AcceptedTreatment,
+  context: TreatmentContext,
+): AcceptedTreatment {
+  if (!((context.dropsy ?? 0) > 0)) {
+    return outcome;
   }
-  return outcome;
+  return {
+    ...outcome,
+    warning:
+      outcome.warning === undefined
+        ? DROPSY_WRONG_TREATMENT
+        : `${outcome.warning} ${DROPSY_WRONG_TREATMENT}`,
+  };
 }
 
 function addSalt(
