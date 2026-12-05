@@ -13712,6 +13712,12 @@
           "debut": "2026-12-05T02:07:11.139Z",
           "fin": "2026-12-05T03:35:45.053Z",
           "note": "Verdict RÉSERVES (critère 1 partiel, annoncé, suite #1018), 0 bug, 626 e2e verts, captures c378 publiées (216/217 identiques, accueil-en change voulu)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T03:36:23.983Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
