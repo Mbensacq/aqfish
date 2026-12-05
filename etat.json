@@ -13844,6 +13844,12 @@
           "debut": "2026-12-05T10:28:11.994Z",
           "fin": "2026-12-05T10:28:56.844Z",
           "note": "Issue #1032 : Grand public 9e/11, sections Bacs et Produits du panneau (71 textes) (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T10:29:34.122Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
