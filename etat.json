@@ -13937,6 +13937,24 @@
         }
       },
       "metriques": {}
+    },
+    "385": {
+      "numero": 385,
+      "date": "2026-12-06",
+      "debut": "2026-12-05T23:41:28.727Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T23:41:28.727Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
