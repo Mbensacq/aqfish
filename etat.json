@@ -13840,10 +13840,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T10:28:11.994Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T10:28:56.844Z",
+          "note": "Issue #1032 : Grand public 9e/11, sections Bacs et Produits du panneau (71 textes) (M)"
         }
       },
       "metriques": {}
