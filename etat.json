@@ -13816,10 +13816,10 @@
           "note": "PR #1031 : pharmacie, album, nourriture, cartel/légende, guide, partage, intégrable traduits (72 clés, 9 fichiers au PERIMETRE), CI verte ; captures FR identiques (215/217, salvinia bruit connu, accueil-en change volontairement) ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T09:18:51.918Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T09:55:45.122Z",
+          "note": "Verdict RÉSERVES (partiel, reste dans #1028), 0 bug, CI verte, captures c381 publiées (214/217 identiques, bruit connu)"
         }
       },
       "metriques": {}
