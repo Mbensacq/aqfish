@@ -34,7 +34,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           type="button"
           class="control-panel__edit"
           data-bacteria-starter
-          appSetting="Bactéries"
+          appSetting="bacteria"
           aria-label="Verser une dose d’amorce de bactéries nitrifiantes"
           title="Source : docs/SOINS.md § 1.1 (étiquette Stability, secondaire) ; gain du filtre : approximation de jeu."
           (click)="bacteriaStarterRequested.emit()"
@@ -55,7 +55,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           type="button"
           class="control-panel__edit"
           data-untreated-tap
-          appSetting="Robinet"
+          appSetting="tap"
           [attr.aria-pressed]="untreatedTap()"
           aria-label="Eau du robinet non traitée"
           title="Non traitée : chaque changement d’eau ajoute du chlore (docs/SOINS.md § 2 ; teneur : approximation de jeu)."
@@ -67,7 +67,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           type="button"
           class="control-panel__edit"
           data-conditioner="thiosulfate"
-          appSetting="Déchlorer"
+          appSetting="dechlorinate"
           aria-label="Verser du conditionneur au thiosulfate (chlore)"
           title="Source : docs/SOINS.md § 2 (Merck)."
           (click)="conditionerRequested.emit('thiosulfate')"
@@ -78,7 +78,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           type="button"
           class="control-panel__edit"
           data-conditioner="liant"
-          appSetting="Liant"
+          appSetting="binder"
           aria-label="Verser du conditionneur liant l’ammoniaque"
           title="Source : docs/SOINS.md § 2 (étiquette via revendeurs, secondaire) ; 48 h revendiquées, non vérifiées."
           (click)="conditionerRequested.emit('liant')"
@@ -97,7 +97,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           type="button"
           class="control-panel__edit"
           data-carbon
-          appSetting="Charbon"
+          appSetting="carbon"
           [attr.aria-pressed]="carbon()"
           aria-label="Charbon actif dans le filtre"
           title="Retire médicaments et couleur des tanins ; à enlever pendant un traitement (docs/SOINS.md, Merck)."
@@ -109,7 +109,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           type="button"
           class="control-panel__edit"
           data-ph-regulator="-1"
-          appSetting="pH −"
+          appSetting="phDown"
           aria-label="Baisser le pH d’un cran"
           title="Au plus 0,3 de pH par jour : les variations brusques stressent les animaux (approximation de jeu)."
           (click)="phRegulatorRequested.emit(-1)"
@@ -120,7 +120,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           type="button"
           class="control-panel__edit"
           data-ph-regulator="1"
-          appSetting="pH +"
+          appSetting="phUp"
           aria-label="Monter le pH d’un cran"
           title="Au plus 0,3 de pH par jour : les variations brusques stressent les animaux (approximation de jeu)."
           (click)="phRegulatorRequested.emit(1)"
@@ -141,7 +141,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
     }
     <!-- Feuilles de catappa (#239) : « − », nombre, « + », puis le rappel que l'effet est
          simplifié (approximation de jeu, ADR 0071). -->
-    <div class="control-panel__count" data-catappa appSetting="Feuilles de catappa">
+    <div class="control-panel__count" data-catappa appSetting="catappa">
       <span
         class="control-panel__count-label"
         id="panneau-catappa"
@@ -170,7 +170,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
         +
       </button>
     </div>
-    <p class="control-panel__note" data-catappa-note appSetting="Feuilles de catappa">
+    <p class="control-panel__note" data-catappa-note appSetting="catappa">
       Effet simplifié : ne remplace pas un test de pH.
     </p>
   `,

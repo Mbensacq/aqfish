@@ -1,7 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { PALETTE } from '../src/app/render/palette';
-import { SETTINGS_CATEGORIES } from '../src/app/ui/settings-window/settings-categories';
+import { FR } from '../src/app/ui/i18n/catalog-fr';
+import {
+  categoryKey,
+  SETTINGS_CATEGORIES,
+  type SettingsCategoryId,
+} from '../src/app/ui/settings-window/settings-categories';
 import { canvasShot, countColors } from './outils-pixels';
 
 /**
@@ -42,8 +47,11 @@ export const fenetreReglages = (page: Page) => page.locator('[data-settings-wind
  * catégorie ; déjà ouverte (le fond couvre le bouton) : clic sur la catégorie seulement, pour
  * passer à une autre (sur téléphone, après « Retour »). Vérifie la catégorie affichée.
  */
+/** Titre français d'une catégorie des réglages (catalogue de référence, #1018). */
+export const titreCategorie = (id: SettingsCategoryId): string => FR[categoryKey(id, 'title')];
+
 export async function ouvrirReglages(page: Page, categorie: string): Promise<void> {
-  const entry = SETTINGS_CATEGORIES.find((candidate) => candidate.title === categorie);
+  const entry = SETTINGS_CATEGORIES.find((candidate) => titreCategorie(candidate.id) === categorie);
   expect(entry, `catégorie « ${categorie} »`).toBeDefined();
   if ((await toggle(page).getAttribute('aria-expanded')) !== 'true') {
     await toggle(page).click();

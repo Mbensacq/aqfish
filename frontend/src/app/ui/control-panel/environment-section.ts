@@ -37,7 +37,7 @@ import { environmentName } from './panel-views';
     <div class="control-panel__field control-panel__field--place">
       <!-- Libellé et liste ensemble pour la recherche (#768) ; « display: contents » garde
            la grille de la ligne. -->
-      <span class="environment__place" appSetting="Environnement">
+      <span class="environment__place" appSetting="environment">
         <label class="control-panel__label" for="panneau-environnement">Lieu</label>
         <select
           id="panneau-environnement"
@@ -57,7 +57,7 @@ import { environmentName } from './panel-views';
         <select
           class="control-panel__select"
           data-pond-shape
-          appSetting="Forme du bassin"
+          appSetting="pondShape"
           aria-label="Forme du bassin"
           title="Forme du bassin"
           (change)="onPondShape($event)"
@@ -72,7 +72,7 @@ import { environmentName } from './panel-views';
         <label
           class="control-panel__check control-panel__check--inline"
           data-pond-seasons
-          appSetting="Saisons du bassin"
+          appSetting="pondSeasons"
           title="Coupées, le bassin garde 18 °C toute l’année"
         >
           <input
@@ -88,7 +88,7 @@ import { environmentName } from './panel-views';
         <label
           class="control-panel__check control-panel__check--inline"
           data-room
-          appSetting="Afficher la pièce"
+          appSetting="showRoom"
         >
           <input type="checkbox" [checked]="roomShown()" (change)="onRoom($event)" />
           Afficher la pièce

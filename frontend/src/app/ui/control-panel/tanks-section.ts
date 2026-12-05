@@ -59,7 +59,7 @@ import { QuarantineSection } from './quarantine-section';
         type="button"
         class="control-panel__edit"
         data-care-mode-toggle
-        appSetting="Mode soins ou décor"
+        appSetting="careMode"
         [attr.data-mode]="careMode()"
         [attr.aria-label]="
           'Mode du bac affiché : ' + careModeLabels[careMode()].toLowerCase() + '. Changer de mode'
@@ -139,7 +139,7 @@ import { QuarantineSection } from './quarantine-section';
         </div>
       </div>
     }
-    <ul class="control-panel__tanks" aria-label="Liste des bacs" appSetting="Liste des bacs">
+    <ul class="control-panel__tanks" aria-label="Liste des bacs" appSetting="tankList">
       @for (tank of tankList(); track tank.id) {
         <li
           [attr.data-tank]="tank.id"
@@ -171,7 +171,7 @@ import { QuarantineSection } from './quarantine-section';
         class="control-panel__row"
         role="group"
         aria-label="Transférer un animal"
-        appSetting="Transférer à l’épuisette"
+        appSetting="transfer"
       >
         <label class="control-panel__field">
           <span class="control-panel__label">Animal</span>
@@ -206,7 +206,7 @@ import { QuarantineSection } from './quarantine-section';
         type="button"
         class="control-panel__button"
         data-transfer
-        appSetting="Transférer à l’épuisette"
+        appSetting="transfer"
         (click)="onTransfer()"
       >
         Transférer à l’épuisette
@@ -220,7 +220,7 @@ import { QuarantineSection } from './quarantine-section';
         type="button"
         class="control-panel__button"
         data-quarantine-install
-        appSetting="Quarantaine"
+        appSetting="quarantine"
         aria-label="Installer un bac de quarantaine"
         [attr.title]="quarantineDuration"
         (click)="onQuarantineInstall()"
@@ -235,7 +235,7 @@ import { QuarantineSection } from './quarantine-section';
         role="group"
         aria-label="Quarantaine"
         data-quarantine
-        appSetting="Quarantaine"
+        appSetting="quarantine"
         app-quarantine-section
         [environment]="environment()"
         [careMode]="careMode()"
@@ -253,7 +253,7 @@ import { QuarantineSection } from './quarantine-section';
         class="control-panel__row control-panel__row--halves"
         role="group"
         aria-label="Renommer un bac"
-        appSetting="Renommer"
+        appSetting="rename"
       >
         <label class="control-panel__field">
           <span class="control-panel__label">Bac</span>
@@ -287,7 +287,7 @@ import { QuarantineSection } from './quarantine-section';
         type="button"
         class="control-panel__button"
         data-rename
-        appSetting="Renommer"
+        appSetting="rename"
         (click)="onRename(renameInput.value)"
       >
         Renommer

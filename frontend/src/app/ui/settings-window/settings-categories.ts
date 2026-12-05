@@ -4,9 +4,15 @@
  * la recherche (`settings-index.ts`, #723) la lisent toutes ici.
  *
  * Chaque catégorie réutilise des sections existantes du panneau (`ui/control-panel/*-section.ts`,
- * ADR 0161), désignées par leur attribut `data-section`, et liste les contrôles qu'elle porte
- * (leur nom visible ou accessible, pour l'inventaire et la recherche).
+ * ADR 0161), désignées par leur attribut `data-section`, et liste les réglages qu'elle porte,
+ * par leur identifiant (`SettingId`). Leurs textes (titres, explications, mots voisins de la
+ * recherche) sont au catalogue (`ui/i18n/catalog-settings-fr.ts`, #1018, ADR 0212) : les clés
+ * se déduisent de l'identifiant (`settingKey`, `categoryKey`, `groupKey`).
  */
+import type { MessageKey } from '../i18n/catalog-fr';
+import type { SettingId } from '../i18n/catalog-settings-fr';
+
+export type { SettingId } from '../i18n/catalog-settings-fr';
 
 /** Section du panneau, par la valeur de son attribut `data-section`. */
 export type SettingsSectionKey =
@@ -25,10 +31,10 @@ export type SettingsSectionKey =
   | 'accessibilite'
   | 'sauvegarde';
 
-/** Groupe de catégories, dans l'ordre de la liste de gauche. */
-export type SettingsGroup = 'Le bac' | 'Simulation' | 'Préférences' | 'Données';
+/** Groupe de catégories, dans l'ordre de la liste de gauche (nom : `groupKey`). */
+export type SettingsGroup = 'tank' | 'simulation' | 'preferences' | 'data';
 
-/** Identifiant d'une catégorie (stable : il servira de préférence locale, tranche 2). */
+/** Identifiant d'une catégorie (stable : il sert de préférence locale, tranche 2). */
 export type SettingsCategoryId =
   | 'bac'
   | 'population'
@@ -42,26 +48,19 @@ export type SettingsCategoryId =
   | 'sauvegarde';
 
 /**
- * Un réglage de la fenêtre (#723) : son nom à l'écran, une phrase d'explication, des mots
- * voisins pour la recherche (« lumière » pour l'éclairage) et la section qui le porte (montrée
+ * Un réglage de la fenêtre (#723) : son identifiant (nom à l'écran, phrase d'explication et
+ * mots voisins de la recherche au catalogue, `settingKey`) et la section qui le porte (montrée
  * dans les résultats, pour le régler sur place).
  */
 export interface SettingDeclaration {
-  readonly name: string;
-  readonly explanation: string;
-  /** Mots voisins, cherchés comme le nom (casse et accents ignorés). */
-  readonly synonyms: readonly string[];
+  readonly id: SettingId;
   readonly section: SettingsSectionKey;
 }
 
-/** Une catégorie de la fenêtre. */
+/** Une catégorie de la fenêtre (titre et explication : `categoryKey`). */
 export interface SettingsCategory {
   readonly id: SettingsCategoryId;
   readonly group: SettingsGroup;
-  /** Titre, dans la liste et en tête du contenu. */
-  readonly title: string;
-  /** Phrase d'explication sous le titre. */
-  readonly explanation: string;
   /** Sections affichées, dans cet ordre (une section n'appartient qu'à une catégorie). */
   readonly sections: readonly SettingsSectionKey[];
   /** Réglages portés par la catégorie (inventaire et index de la recherche, #723). */
@@ -70,20 +69,33 @@ export interface SettingsCategory {
 
 /** Ordre des groupes dans la liste de gauche. */
 export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
-  'Le bac',
-  'Simulation',
-  'Préférences',
-  'Données',
+  'tank',
+  'simulation',
+  'preferences',
+  'data',
 ];
 
-/** Raccourci de déclaration : nom, section, explication, mots voisins. */
-function setting(
-  name: string,
-  section: SettingsSectionKey,
-  explanation: string,
-  synonyms: readonly string[] = [],
-): SettingDeclaration {
-  return { name, section, explanation, synonyms };
+/** Clé du nom d'un groupe. */
+export function groupKey(group: SettingsGroup): MessageKey {
+  return `settingsGroup.${group}` as const satisfies MessageKey;
+}
+
+/** Clé du titre (`title`) ou de l'explication (`text`) d'une catégorie. */
+export function categoryKey(id: SettingsCategoryId, part: 'title' | 'text'): MessageKey {
+  return `settingsCategory.${id}.${part}` as const satisfies MessageKey;
+}
+
+/**
+ * Clé du nom (`name`), de l'explication (`text`) ou des mots voisins (`words`, séparés par des
+ * virgules) d'un réglage.
+ */
+export function settingKey(id: SettingId, part: 'name' | 'text' | 'words'): MessageKey {
+  return `setting.${id}.${part}` as const satisfies MessageKey;
+}
+
+/** Raccourci de déclaration de réglages d'une même section. */
+function settings(section: SettingsSectionKey, ids: readonly SettingId[]): SettingDeclaration[] {
+  return ids.map((id) => ({ id, section }));
 }
 
 /**
@@ -94,315 +106,93 @@ function setting(
 export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   {
     id: 'bac',
-    group: 'Le bac',
-    title: 'Bac et milieu',
-    explanation: 'Le milieu du bac, la pièce autour et les bacs qu’elle contient.',
+    group: 'tank',
     sections: ['environnement', 'bacs-meubles', 'bacs'],
     controls: [
-      setting(
-        'Environnement',
-        'environnement',
-        'Bac tropical, bassin, paludarium, récif ou eau froide.',
-        ['milieu', 'aquarium', 'bassin', 'récif', 'paludarium'],
-      ),
-      setting('Forme du bassin', 'environnement', 'Le contour du bassin à koïs.', [
-        'koï',
-        'contour',
-      ]),
-      setting(
-        'Saisons du bassin',
-        'environnement',
-        'Été chaud, hiver froid au bassin à koïs ; coupées, 18 °C toute l’année.',
-        ['saison', 'été', 'hiver', 'température', 'climat'],
-      ),
-      setting(
-        'Afficher la pièce',
-        'environnement',
-        'La pièce autour du bac tropical, avec ses meubles.',
-        ['salon', 'pièce'],
-      ),
-      setting(
-        'Bacs et meubles',
-        'bacs-meubles',
-        'Poser un bac ou un meuble dans la pièce, choisir sa taille.',
-        ['ajouter un bac', 'meuble', 'support', 'taille'],
-      ),
-      setting(
-        'Liste des bacs',
-        'bacs',
-        'Les bacs de la pièce : passer de l’un à l’autre, en retirer un.',
-        ['bacs', 'retirer'],
-      ),
-      setting('Renommer', 'bacs', 'Le nom du bac affiché.', ['nom du bac']),
-      setting(
-        'Mode soins ou décor',
-        'bacs',
-        'En décor, le bac ne s’entretient pas et ses animaux ne tombent pas malades.',
-        ['décor', 'soins'],
-      ),
-      setting('Transférer à l’épuisette', 'bacs', 'Déplacer un animal d’un bac à un autre.', [
-        'épuisette',
-        'déplacer',
-      ]),
-      setting(
-        'Quarantaine',
-        'bacs',
-        'Isoler un animal malade dans un bac à part pour le soigner.',
-        ['isoler', 'malade'],
-      ),
+      ...settings('environnement', ['environment', 'pondShape', 'pondSeasons', 'showRoom']),
+      ...settings('bacs-meubles', ['tanksFurniture']),
+      ...settings('bacs', ['tankList', 'rename', 'careMode', 'transfer', 'quarantine']),
     ],
   },
   {
     id: 'population',
-    group: 'Le bac',
-    title: 'Population',
-    explanation: 'Les animaux du bac, espèce par espèce, avec leur fiche.',
+    group: 'tank',
     sections: ['population'],
-    controls: [
-      setting(
-        'Nombre par espèce',
-        'population',
-        'Ajouter ou retirer des animaux de chaque espèce.',
-        ['poissons', 'animaux', 'effectif', 'espèces'],
-      ),
-      setting(
-        'Fiche de l’espèce',
-        'population',
-        'Ce que l’espèce demande : eau, volume, compagnie.',
-        ['fiche', 'wiki'],
-      ),
-    ],
+    controls: settings('population', ['speciesCount', 'speciesSheet']),
   },
   {
     id: 'eau',
-    group: 'Le bac',
-    title: 'Eau et matériel',
-    explanation: 'Le chauffage, la lampe, la pompe et le changement d’eau.',
+    group: 'tank',
     sections: ['eau'],
-    controls: [
-      setting('Courant', 'eau', 'La pompe : coupée, douce ou forte.', [
-        'pompe',
-        'débit',
-        'brassage',
-      ]),
-      setting(
-        'Changer l’eau',
-        'eau',
-        'Remplacer une part de l’eau pour faire baisser les nitrates.',
-        ['changement d’eau', 'nitrates', 'vidange'],
-      ),
-      setting('Chauffage', 'eau', 'La température de consigne de l’eau, en °C.', [
-        'température',
-        'chauffer',
-        'degrés',
-      ]),
-      setting(
-        'Éclairage',
-        'eau',
-        'La durée d’éclairage par jour ; au-delà de 10 h, les algues poussent.',
-        ['lumière', 'lampe', 'durée', 'algues'],
-      ),
-      setting('Lampe', 'eau', 'L’heure d’allumage de la lampe.', [
-        'lumière',
-        'allumage',
-        'éclairage',
-      ]),
-    ],
+    controls: settings('eau', ['current', 'waterChange', 'heater', 'lighting', 'lamp']),
   },
   {
     id: 'soins',
-    group: 'Le bac',
-    title: 'Soins et produits',
-    explanation:
-      'Les produits qu’on verse dans l’eau et, quand un animal montre des points blancs, leurs traitements. Effets simplifiés.',
+    group: 'tank',
     sections: ['soins', 'produits'],
     controls: [
-      setting(
-        'Traitements des points blancs',
-        'soins',
-        'Chaleur, sel ou médicament contre les points blancs.',
-        ['maladie', 'malade', 'médicament', 'sel', 'soigner'],
-      ),
-      setting('Bactéries', 'produits', 'Une amorce de bactéries pour un filtre neuf.', [
-        'filtre',
-        'amorce',
-        'cycle',
+      ...settings('soins', ['ichTreatments']),
+      ...settings('produits', [
+        'bacteria',
+        'tap',
+        'dechlorinate',
+        'binder',
+        'carbon',
+        'phDown',
+        'phUp',
+        'catappa',
       ]),
-      setting('Robinet', 'produits', 'Verser de l’eau du robinet, chlorée.', [
-        'eau du robinet',
-        'chlore',
-      ]),
-      setting('Déchlorer', 'produits', 'Un conditionneur qui retire le chlore de l’eau.', [
-        'chlore',
-        'conditionneur',
-      ]),
-      setting('Liant', 'produits', 'Un produit qui fixe l’ammoniaque.', [
-        'ammoniaque',
-        'conditionneur',
-      ]),
-      setting(
-        'Charbon',
-        'produits',
-        'Le charbon actif du filtre, qui retire les produits dissous.',
-        ['charbon actif', 'filtre'],
-      ),
-      setting('pH −', 'produits', 'Faire baisser le pH. Effets simplifiés.', ['acide', 'ph']),
-      setting('pH +', 'produits', 'Faire monter le pH. Effets simplifiés.', ['basique', 'ph']),
-      setting(
-        'Feuilles de catappa',
-        'produits',
-        'Des feuilles qui teintent l’eau et la rendent plus acide.',
-        ['eau noire', 'catappa', 'ph'],
-      ),
     ],
   },
   {
     id: 'decor',
-    group: 'Le bac',
-    title: 'Décor',
-    explanation: 'Ce qui orne le bac et la façon dont les granulés sont dessinés.',
+    group: 'tank',
     sections: ['decor'],
-    controls: [
-      setting('Éditer le décor', 'decor', 'Déplacer les pierres, les plantes et les ornements.', [
-        'plantes',
-        'pierres',
-        'déplacer',
-      ]),
-      setting('Afficher le décor', 'decor', 'Montrer ou cacher le décor du bac.', ['cacher']),
-      setting('Granulés', 'decor', 'La nourriture dessinée en voxels ou en points.', [
-        'nourriture',
-        'voxels',
-        'points',
-      ]),
-    ],
+    controls: settings('decor', ['editDecor', 'showDecor', 'pellets']),
   },
   {
     id: 'temps',
-    group: 'Simulation',
-    title: 'Temps',
-    explanation: 'La vitesse de la simulation et l’heure de la journée.',
+    group: 'simulation',
     sections: ['simulation', 'journee'],
-    controls: [
-      setting('Vitesse de la simulation', 'simulation', 'Pause, ×0,5, ×1, ×2 ou ×4.', [
-        'pause',
-        'accélérer',
-        'ralentir',
-      ]),
-      setting('Heure', 'journee', 'L’heure de la journée dans le bac.', [
-        'lumière',
-        'jour',
-        'nuit',
-        'heure de la journée',
-      ]),
-      setting('Heure automatique', 'journee', 'L’heure avance seule, au rythme de la simulation.', [
-        'horloge',
-        'jour',
-        'nuit',
-      ]),
-    ],
+    controls: [...settings('simulation', ['speed']), ...settings('journee', ['hour', 'autoHour'])],
   },
   {
     id: 'affichage',
-    group: 'Préférences',
-    title: 'Affichage',
-    explanation:
-      'Ce que l’on voit autour des animaux : la pluie, la lune, l’interface à masquer, la qualité des graphismes et la langue.',
+    group: 'preferences',
     sections: ['affichage'],
-    controls: [
-      setting('Pluie', 'affichage', 'La pluie sur le bassin.', ['météo', 'averse']),
-      setting('Lune', 'affichage', 'Les nuits suivent les phases de la lune.', [
-        'pleine lune',
-        'nuit',
-        'clair de lune',
-      ]),
-      setting(
-        'Masquer l’interface',
-        'affichage',
-        'Tout disparaît sauf le bac ; I ou Échap pour revenir.',
-        ['immersif', 'immersion', 'plein écran', 'cacher'],
-      ),
-      setting(
-        'Mode faible capacité',
-        'affichage',
-        'Graphismes simples pour les ordinateurs modestes.',
-        ['qualité', 'performances', 'lent', 'fluidité', 'vieux pc', 'graphismes'],
-      ),
-      setting('Langue', 'affichage', 'La langue de l’interface.', [
-        'français',
-        'anglais',
-        'english',
-        'traduction',
-      ]),
-    ],
+    controls: settings('affichage', ['rain', 'moon', 'hideInterface', 'lowCapacity', 'language']),
   },
   {
     id: 'son',
-    group: 'Préférences',
-    title: 'Son',
-    explanation: 'Les sons d’ambiance de la pièce et leur volume.',
+    group: 'preferences',
     sections: ['son'],
-    controls: [
-      setting('Sons d’ambiance', 'son', 'Le bruit de l’eau et de la pompe.', [
-        'audio',
-        'bruit',
-        'muet',
-      ]),
-      setting('Volume', 'son', 'Le volume des sons d’ambiance.', ['audio', 'fort']),
-    ],
+    controls: settings('son', ['ambientSound', 'volume']),
   },
   {
     id: 'accessibilite',
-    group: 'Préférences',
-    title: 'Accessibilité',
-    explanation: 'Moins de mouvements à l’écran, pour un regard reposé.',
+    group: 'preferences',
     sections: ['accessibilite'],
-    controls: [
-      setting('Réduire les mouvements', 'accessibilite', 'Moins d’animations dans l’interface.', [
-        'animations',
-        'mouvement',
-      ]),
-    ],
+    controls: settings('accessibilite', ['reduceMotion']),
   },
   {
     id: 'sauvegarde',
-    group: 'Données',
-    title: 'Sauvegarde et partage',
-    explanation:
-      'Le bac s’enregistre tout seul ; on peut aussi le partager, le copier ou recommencer à zéro.',
+    group: 'data',
     sections: ['sauvegarde'],
-    controls: [
-      setting('Partager ce bac', 'sauvegarde', 'Un lien qui ouvre ce bac chez quelqu’un d’autre.', [
-        'lien',
-        'partage',
-      ]),
-      setting('Exporter', 'sauvegarde', 'Enregistrer le bac dans un fichier.', [
-        'fichier',
-        'sauvegarder',
-        'copie',
-      ]),
-      setting('Importer', 'sauvegarde', 'Ouvrir un bac enregistré dans un fichier.', [
-        'fichier',
-        'charger',
-        'ouvrir',
-      ]),
-      setting(
-        'Recommencer à zéro',
-        'sauvegarde',
-        'Effacer le bac et repartir d’un aquarium neuf.',
-        ['réinitialiser', 'remise à zéro', 'nouveau', 'effacer', 'reset'],
-      ),
-    ],
+    controls: settings('sauvegarde', ['share', 'export', 'import', 'reset']),
   },
 ];
 
 /** Catégorie ouverte à la première ouverture de la fenêtre. */
 export const DEFAULT_SETTINGS_CATEGORY: SettingsCategoryId = 'bac';
 
-/** Catégorie d'identifiant `id` (toujours déclarée : le type le garantit). */
+/**
+ * Catégorie d'identifiant `id` (toujours déclarée : le type le garantit).
+ * @throws RangeError (identifiant cité) pour une catégorie inconnue.
+ */
 export function settingsCategory(id: SettingsCategoryId): SettingsCategory {
   const category = SETTINGS_CATEGORIES.find((entry) => entry.id === id);
   if (category === undefined) {
-    throw new RangeError(`Catégorie de réglages inconnue : ${String(id)}`);
+    throw new RangeError(`settingsCategory(${String(id)})`);
   }
   return category;
 }

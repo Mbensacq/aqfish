@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
-import { SETTINGS_CATEGORIES, type SettingsCategoryId } from './settings-categories';
+import { categoryKey, SETTINGS_CATEGORIES, type SettingsCategoryId } from './settings-categories';
 import { SETTINGS_WINDOW_ID, SettingsWindow } from './settings-window';
 import { PHONE_LAYOUT } from './phone-layout';
+import { FR } from '../i18n/catalog-fr';
 
 @Component({
   imports: [SettingsWindow],
@@ -68,7 +69,7 @@ describe('SettingsWindow (#722)', () => {
     expect(groups).toEqual(['Le bac', 'Simulation', 'Préférences', 'Données']);
     const buttons = [...root().querySelectorAll<HTMLButtonElement>('[data-settings-category]')];
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(
-      SETTINGS_CATEGORIES.map((c) => c.title),
+      SETTINGS_CATEGORIES.map((c) => FR[categoryKey(c.id, 'title')]),
     );
     expect(buttons.filter((b) => b.getAttribute('aria-current') === 'true')).toEqual([
       category('bac'),

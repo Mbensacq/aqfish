@@ -1,3 +1,5 @@
+import { SETTINGS_FR } from './catalog-settings-fr';
+
 /**
  * Catalogue français de l'interface (#1009, ADR 0212) : catalogue de référence, dont toute
  * autre langue partage les clés. Une clé dit où vit le texte (`zone.element`), jamais ce qu'il
@@ -202,6 +204,47 @@ export const FR = {
   'status.reviewTab': 'Bilan',
   'status.journalTab': 'Journal',
   'status.reviewEmpty': 'Rien à améliorer pour l’instant.',
+  // Page « À propos » (#922), extraite au #1018.
+  'about.title': 'À propos d’aqfish',
+  'about.close': 'Fermer',
+  'about.quoi.title': 'Ce qu’est aqfish',
+  'about.quoi.p1':
+    'Un aquarium à observer et à entretenir dans le navigateur : poissons, invertébrés, amphibiens et plantes de cinq milieux (bac tropical, bassin à koïs, paludarium, récif, eau froide), qui vivent, mangent, grandissent et salissent l’eau.',
+  'about.quoi.p2':
+    'Il sert à découvrir l’aquariophilie sans risquer la vie d’un animal : préparer un futur bac avant d’acheter, en parler en classe ou dans une association, ou simplement regarder.',
+  'about.fabrication.title': 'Comment il est fait',
+  'about.fabrication.p1':
+    'aqfish est construit en continu par une équipe d’agents logiciels qui planifient, codent, testent et relisent chaque changement, sous la direction de Mathis. Le code, les décisions et les tests sont publics.',
+  'about.fabrication.p2':
+    'C’est un jeu : il simplifie. Il ne remplace ni un aquariophile expérimenté, ni un vétérinaire pour un animal réellement malade.',
+  'about.sources.title': 'D’où viennent les informations',
+  'about.sources.p1':
+    'Chaque valeur biologique (température, pH, taille, volume, nourriture) indique sous elle sa source, avec un lien quand elle est consultable en ligne. Une valeur choisie pour le jeu, faute de source, porte la mention « Approximation de jeu ». Quand deux sources ne sont pas d’accord, la fiche le dit.',
+  'about.licence.title': 'Licence',
+  'about.licence.p1':
+    'Le code est sous licence GNU AGPL-3.0 (ou toute version ultérieure) : on peut l’utiliser, le modifier et le redistribuer ; une version modifiée mise en ligne doit publier son code sous la même licence.',
+  'about.licence.p2':
+    'Les textes (fiches des espèces, documentation, textes de l’interface) sont sous licence CC BY-SA 4.0 : on peut les reprendre en citant aqfish et en les partageant sous la même licence.',
+  'about.confidentialite.title': 'Confidentialité',
+  'about.confidentialite.p1':
+    'aqfish ne collecte aucune donnée : pas de compte, pas de mesure d’audience, pas de publicité.',
+  'about.confidentialite.p2':
+    'Le bac est enregistré dans ce navigateur seulement (stockage local). Il n’en sort que si vous l’exportez dans un fichier ou partagez son lien ; le bac voyage alors dans le lien lui-même, sans passer par un serveur du projet.',
+  'about.confidentialite.p3':
+    'Les pages sont servies par GitHub Pages, qui, comme tout hébergeur, peut garder une trace technique des visites.',
+  'about.accessibilite.title': 'Accessibilité',
+  'about.accessibilite.p1':
+    'aqfish n’a pas fait l’objet d’un audit d’accessibilité : il n’est déclaré conforme à aucun référentiel (RGAA, WCAG).',
+  'about.accessibilite.p2':
+    'Ce qui existe : panneaux et fenêtres utilisables au clavier (Tab, Échap, flèches), boutons et fenêtres nommés pour les lecteurs d’écran, contrastes des textes vérifiés par des tests automatiques, réglage « Réduire les mouvements » qui suit aussi la préférence du système, mode faible capacité pour les ordinateurs modestes.',
+  'about.accessibilite.p3':
+    'Limites connues : le bac en 3D lui-même ne se lit pas au lecteur d’écran, seuls les panneaux le décrivent ; tourner la caméra librement demande la souris ou le toucher (des vues prédéfinies existent au clavier).',
+  'about.link.source': 'Code source et historique du projet',
+  'about.link.docs': 'Références de la documentation du projet',
+  'about.link.codeLicense': 'Licence du code (GNU AGPL-3.0)',
+  'about.link.textLicense': 'Licence des textes (CC BY-SA 4.0)',
+  // Fenêtre « Réglages » : groupes, catégories et réglages (#1018).
+  ...SETTINGS_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

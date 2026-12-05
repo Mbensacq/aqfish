@@ -37,10 +37,17 @@ export const PERIMETRE = [
   'ui/view-presets-bar/view-presets-bar.ts',
   'ui/dashboard-frame/dashboard-frame.ts',
   'ui/dashboard-frame/dashboard-status.ts',
+  // #1018 : catégories et réglages de la fenêtre « Réglages », « À propos ».
+  'ui/settings-window/settings-categories.ts',
+  'ui/about-page/about-page.ts',
+  'ui/about-page/about-content.ts',
 ];
 
-/** Catalogue de référence, relatif à `src/app`. */
-export const CATALOGUE = 'ui/i18n/catalog-fr.ts';
+/**
+ * Fichiers du catalogue de référence, relatifs à `src/app` : `catalog-fr.ts` et les parties
+ * qu'il fusionne (`...SETTINGS_FR`).
+ */
+export const CATALOGUES = ['ui/i18n/catalog-fr.ts', 'ui/i18n/catalog-settings-fr.ts'];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */
 const TEXT_ATTRIBUTES = new Set([
@@ -66,6 +73,13 @@ export function looksLikeProse(text) {
 /** Clés du catalogue de référence (`'zone.element': …`). */
 export function catalogKeys(text) {
   return new Set([...text.matchAll(/^\s*'([\w.]+)':/gm)].map((match) => match[1]));
+}
+
+/** Clés de tous les fichiers du catalogue de référence (`CATALOGUES`). */
+export function referenceKeys() {
+  return new Set(
+    CATALOGUES.flatMap((file) => [...catalogKeys(readFileSync(join(APP, file), 'utf8'))]),
+  );
 }
 
 /** Chaînes littérales d'une expression de gabarit (`t('a.b')`, `x ? 'a' : 'b'`). */
@@ -248,7 +262,7 @@ export function fileProblems(ts, fileName, source, keys) {
 
 function main() {
   const ts = require('typescript');
-  const keys = catalogKeys(readFileSync(join(APP, CATALOGUE), 'utf8'));
+  const keys = referenceKeys();
   let failures = 0;
   for (const file of PERIMETRE) {
     const problems = fileProblems(ts, file, readFileSync(join(APP, file), 'utf8'), keys);

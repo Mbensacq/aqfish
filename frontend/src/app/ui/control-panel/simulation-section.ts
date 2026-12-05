@@ -38,7 +38,7 @@ export function speedAt(index: string | number): SimSpeed | null {
     <legend class="control-panel__legend">
       <span id="panneau-simulation-titre">Simulation</span>
     </legend>
-    <label class="control-panel__field" for="panneau-vitesse" appSetting="Vitesse de la simulation">
+    <label class="control-panel__field" for="panneau-vitesse" appSetting="speed">
       <span class="control-panel__label">
         Vitesse <output class="control-panel__value">{{ speedText() }}</output>
       </span>

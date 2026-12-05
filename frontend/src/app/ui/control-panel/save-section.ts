@@ -38,7 +38,7 @@ export function saveStatusText(status: SaveStatus | null): string {
       <button
         type="button"
         class="control-panel__edit"
-        appSetting="Partager ce bac"
+        appSetting="share"
         (click)="shareRequested.emit()"
       >
         Partager ce bac
@@ -49,7 +49,7 @@ export function saveStatusText(status: SaveStatus | null): string {
       <button
         type="button"
         class="control-panel__button"
-        appSetting="Exporter"
+        appSetting="export"
         (click)="exportRequested.emit()"
       >
         Exporter
@@ -57,7 +57,7 @@ export function saveStatusText(status: SaveStatus | null): string {
       <button
         type="button"
         class="control-panel__button"
-        appSetting="Importer"
+        appSetting="import"
         (click)="fileInput.click()"
       >
         Importer
@@ -99,7 +99,7 @@ export function saveStatusText(status: SaveStatus | null): string {
         <button
           type="button"
           class="control-panel__button"
-          appSetting="Recommencer à zéro"
+          appSetting="reset"
           data-restart
           (click)="confirmingRestart.set(true)"
         >

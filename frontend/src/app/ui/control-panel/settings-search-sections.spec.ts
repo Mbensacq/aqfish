@@ -1,9 +1,15 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
-import { SETTINGS_CATEGORIES } from '../settings-window/settings-categories';
+import {
+  categoryKey,
+  SETTINGS_CATEGORIES,
+  settingKey,
+  type SettingId,
+} from '../settings-window/settings-categories';
 import { SETTINGS_CATEGORY_STORAGE } from '../settings-window/settings-category-store';
 import { ControlPanel } from './control-panel';
+import { FR } from '../i18n/catalog-fr';
 
 /** Panneau avec la pièce affichée. */
 @Component({
@@ -35,12 +41,14 @@ describe('ControlPanel : recherche dans les sections restantes (#768)', () => {
   const visible = (element: Element | null) =>
     element instanceof HTMLElement && element.style.display !== 'none';
 
-  /** Noms (sans doublon) des contrôles marqués visibles dans la section `key`. */
+  /** Noms français (sans doublon) des contrôles marqués visibles dans la section `key`. */
   const shownSettings = (key: string) => [
     ...new Set(
       [...root().querySelectorAll<HTMLElement>(`[data-section="${key}"] [data-setting]`)]
         .filter(visible)
-        .map((control) => control.getAttribute('data-setting')),
+        .map(
+          (control) => FR[settingKey(control.getAttribute('data-setting') as SettingId, 'name')],
+        ),
     ),
   ];
 
@@ -144,10 +152,11 @@ describe('ControlPanel : recherche dans les sections restantes (#768)', () => {
         `[data-section="${category.sections[0]}"] > legend`,
       )!;
       const repeated = legend.classList.contains('control-panel__legend--repeated');
-      expect(repeated, category.title).toBe(REPEATED_LEGEND[category.id]);
+      const title = FR[categoryKey(category.id, 'title')];
+      expect(repeated, title).toBe(REPEATED_LEGEND[category.id]);
       // Une légende non masquée ne répète jamais le titre : sinon elle doit l'être.
       if (!repeated) {
-        expect(legend.textContent?.trim(), category.title).not.toBe(category.title);
+        expect(legend.textContent?.trim(), title).not.toBe(title);
       }
     }
   });

@@ -40,6 +40,7 @@ import { SettingsWindow, SETTINGS_WINDOW_ID } from '../settings-window/settings-
 import {
   DEFAULT_SETTINGS_CATEGORY,
   SETTINGS_CATEGORIES,
+  categoryKey,
   settingsCategory,
   type SettingsCategoryId,
   type SettingsSectionKey,
@@ -601,10 +602,14 @@ export class ControlPanel implements SettingsSearchFilter {
   protected readonly searchQuery = signal('');
   /**
    * Index de la recherche (#723) : la déclaration des catégories et les espèces du milieu
-   * affiché, reconstruit seulement au changement de milieu ou de mode.
+   * affiché, reconstruit seulement au changement de milieu, de mode ou de langue (#1018).
    */
   private readonly searchIndex = computed(() =>
-    buildSettingsIndex(SETTINGS_CATEGORIES, panelCatalog(this.environment(), this.careMode())),
+    buildSettingsIndex(
+      SETTINGS_CATEGORIES,
+      panelCatalog(this.environment(), this.careMode()),
+      this.t,
+    ),
   );
   protected readonly searchResults = computed(() =>
     searchSettings(this.searchIndex(), this.searchQuery()),
@@ -616,7 +621,7 @@ export class ControlPanel implements SettingsSearchFilter {
   readonly found = computed(() => this.searchShown()?.settings ?? null);
   /** Titre en tête du contenu (`SettingsSearchFilter`, #764) ; `null` pendant une recherche. */
   readonly heading = computed(() =>
-    this.searchShown() === null ? settingsCategory(this.category()).title : null,
+    this.searchShown() === null ? this.t(categoryKey(this.category(), 'title')) : null,
   );
   /** Tuiles gardées pendant une recherche d'espèce ; `null` : toutes. */
   protected readonly searchSpecies = computed(() => this.searchShown()?.species ?? null);

@@ -25,7 +25,7 @@ export function sliderHour(value: string | number): number | null {
   styleUrl: './day-section.scss',
   template: `
     <legend class="control-panel__legend">Journée</legend>
-    <label class="control-panel__field" for="panneau-heure" appSetting="Heure">
+    <label class="control-panel__field" for="panneau-heure" appSetting="hour">
       <span class="control-panel__label">
         Heure <output class="control-panel__value">{{ hourText() }}</output>
       </span>
@@ -42,7 +42,7 @@ export function sliderHour(value: string | number): number | null {
         (input)="onHour($event)"
       />
     </label>
-    <div class="control-panel__row" appSetting="Heure automatique">
+    <div class="control-panel__row" appSetting="autoHour">
       <label class="control-panel__check">
         <input type="checkbox" [checked]="clockRunning()" (change)="onClockRunning($event)" />
         Heure automatique

@@ -148,7 +148,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
     }
     <!-- Filtres, tri et résumé : parcourir les effectifs ; une recherche d’espèce ou de fiche
          ne garde que les tuiles (#768). -->
-    <div class="population__toolbar" appSetting="Nombre par espèce">
+    <div class="population__toolbar" appSetting="speciesCount">
       <div class="population__filters" role="group" aria-label="Filtrer les espèces">
         @for (choice of filters; track choice.id) {
           <button
@@ -178,7 +178,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
         </select>
       </label>
     </div>
-    <p class="population__summary" data-population-summary appSetting="Nombre par espèce">
+    <p class="population__summary" data-population-summary appSetting="speciesCount">
       {{ summary() }}
     </p>
     <div class="population__tiles">
@@ -316,7 +316,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
     <!-- Espèces encore possibles (#818) : verdict face aux présentes et place restante, après
          les tuiles : l'ordre de Tab des filtres et des compteurs ne change pas. -->
     <app-possible-species-list
-      appSetting="Nombre par espèce"
+      appSetting="speciesCount"
       [entries]="capacity().possible"
       [careMode]="careMode()"
     />

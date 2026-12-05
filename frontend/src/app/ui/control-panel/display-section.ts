@@ -34,11 +34,11 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
     } @else {
       <p class="control-panel__note" data-rain-note>Il ne pleut que sur le bassin.</p>
     }
-    <label class="control-panel__check" appSetting="Lune" data-moon>
+    <label class="control-panel__check" appSetting="moon" data-moon>
       <input type="checkbox" [checked]="moonOption.enabled()" (change)="onMoon($event)" />
       Lune
     </label>
-    <label class="control-panel__check" appSetting="Masquer l’interface" data-hide-interface>
+    <label class="control-panel__check" appSetting="hideInterface" data-hide-interface>
       <input
         type="checkbox"
         [checked]="hiddenInterface.hidden()"
@@ -46,7 +46,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
       />
       Masquer l’interface
     </label>
-    <label class="control-panel__check" appSetting="Mode faible capacité" data-low-capacity>
+    <label class="control-panel__check" appSetting="lowCapacity" data-low-capacity>
       <input type="checkbox" [checked]="quality.lowCapacity()" (change)="onLowCapacity($event)" />
       Mode faible capacité
     </label>
@@ -54,7 +54,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
       Graphismes simples, plus fluides sur les ordinateurs modestes. La page se recharge, le bac est
       conservé.
     </p>
-    <label class="control-panel__label" appSetting="Langue" data-language>
+    <label class="control-panel__label" appSetting="language" data-language>
       {{ i18n.t('settings.language') }}
       <select class="control-panel__select" data-language-select (change)="onLocale($event)">
         @for (locale of locales; track locale) {

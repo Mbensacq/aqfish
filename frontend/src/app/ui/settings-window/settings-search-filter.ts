@@ -1,5 +1,7 @@
 import { computed, Directive, ElementRef, inject, input, type Signal } from '@angular/core';
 
+import type { SettingId } from './settings-categories';
+
 /**
  * Filtre de la recherche dans les sections montrées (#764, `docs/INTERFACE.md` section 2) :
  * fourni par le panneau « Réglages », lu par les marques des contrôles (`SettingMark`) et des
@@ -7,14 +9,14 @@ import { computed, Directive, ElementRef, inject, input, type Signal } from '@an
  * la fournit par `useExisting`.
  */
 export abstract class SettingsSearchFilter {
-  /** Noms des réglages trouvés pendant une recherche ; `null` hors recherche (tout est montré). */
-  abstract readonly found: Signal<ReadonlySet<string> | null>;
+  /** Réglages trouvés pendant une recherche ; `null` hors recherche (tout est montré). */
+  abstract readonly found: Signal<ReadonlySet<SettingId> | null>;
   /** Titre affiché en tête du contenu (catégorie ouverte) ; `null` pendant une recherche. */
   abstract readonly heading: Signal<string | null>;
 }
 
 /**
- * Marque d'un contrôle par le nom de son réglage déclaré (`settings-categories.ts`) : pendant
+ * Marque d'un contrôle par l'identifiant de son réglage déclaré (`settings-categories.ts`) : pendant
  * une recherche, seul un contrôle trouvé reste visible dans sa section (« lum » montre
  * l'éclairage et la lampe, pas le chauffage). Sans filtre fourni (section isolée, tests) : rien
  * ne change. `display: none` plutôt que `hidden`, que les règles `display` des champs annulent.
@@ -24,8 +26,8 @@ export abstract class SettingsSearchFilter {
   host: { '[attr.data-setting]': 'appSetting()', '[style.display]': 'masked() ? "none" : null' },
 })
 export class SettingMark {
-  /** Nom du réglage, tel qu'il est déclaré. */
-  readonly appSetting = input.required<string>();
+  /** Identifiant du réglage, tel qu'il est déclaré. */
+  readonly appSetting = input.required<SettingId>();
 
   private readonly filter = inject(SettingsSearchFilter, { optional: true });
   protected readonly masked = computed(() => {

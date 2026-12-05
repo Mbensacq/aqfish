@@ -1,6 +1,8 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
-import { ABOUT_SECTIONS, REPOSITORY_URL } from './about-content';
+import { EN } from '../i18n/catalog-en';
+import { FR } from '../i18n/catalog-fr';
+import { ABOUT_SECTIONS, aboutHref, REPOSITORY_URL } from './about-content';
 import { AboutPage } from './about-page';
 import { AboutState } from './about-state';
 
@@ -15,25 +17,34 @@ describe('ABOUT_SECTIONS (#922)', () => {
       'accessibilite',
     ]);
     for (const section of ABOUT_SECTIONS) {
-      expect(section.title).not.toBe('');
+      expect(FR[section.title]).not.toBe('');
+      expect(EN[section.title]).not.toBe('');
       expect(section.paragraphs.length).toBeGreaterThan(0);
     }
   });
 
   it('licences : AGPL-3.0 pour le code, CC BY-SA 4.0 pour les textes, chacune avec son lien', () => {
     const licence = ABOUT_SECTIONS.find((section) => section.id === 'licence');
-    const text = licence?.paragraphs.join(' ') ?? '';
-    expect(text).toContain('AGPL-3.0');
-    expect(text).toContain('CC BY-SA 4.0');
-    expect(licence?.links.map((link) => link.href)).toEqual([
+    for (const catalog of [FR, EN]) {
+      const text = licence?.paragraphs.map((key) => catalog[key]).join(' ') ?? '';
+      expect(text).toContain('AGPL-3.0');
+      expect(text).toContain('CC BY-SA 4.0');
+    }
+    expect(licence?.links.map((link) => aboutHref(link, 'fr'))).toEqual([
       `${REPOSITORY_URL}/blob/main/LICENSE`,
       'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
     ]);
+    // Le résumé de la licence suit la langue de l'interface (#1018).
+    expect(aboutHref(licence!.links[1], 'en')).toBe(
+      'https://creativecommons.org/licenses/by-sa/4.0/deed.en',
+    );
   });
 
   it('accessibilité : ne prétend à aucune conformité non auditée', () => {
     const text =
-      ABOUT_SECTIONS.find((section) => section.id === 'accessibilite')?.paragraphs.join(' ') ?? '';
+      ABOUT_SECTIONS.find((section) => section.id === 'accessibilite')
+        ?.paragraphs.map((key) => FR[key])
+        .join(' ') ?? '';
     expect(text).toContain('n’a pas fait l’objet d’un audit');
     expect(text).not.toMatch(/\b(est|sont) conformes?\b/);
   });
