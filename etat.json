@@ -13774,10 +13774,10 @@
           "note": "Issue #1026 : Grand public 9e/11, suite de la traduction (wiki, soins, décor) (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T06:30:42.804Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T07:07:15.459Z",
+          "note": "PR #1029 : wiki, séance d'entretien et éditeur de décor traduits (83 clés), CI verte ; partiel prévu : reste de ui/ et textes de sim/ reportés dans #1028 ; captures 217/217 identiques (c379 ou c378) ; exceptions qualité de decor-editor retirées ; pied d'attribution réajouté par l'environnement à la PR"
         }
       },
       "metriques": {}
