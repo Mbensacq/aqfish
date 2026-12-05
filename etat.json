@@ -13846,10 +13846,10 @@
           "note": "Issue #1032 : Grand public 9e/11, sections Bacs et Produits du panneau (71 textes) (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T10:29:34.122Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T11:31:25.997Z",
+          "note": "PR #1033 : sections Bacs et Produits traduites (catalog-control-fr/en, 2 fichiers au PERIMETRE), CI verte ; captures FR 216/217 identiques (salvinia bruit connu) ; e2e local limité aux 13 fichiers concernés (complet en CI) ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
