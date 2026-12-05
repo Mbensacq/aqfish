@@ -13865,6 +13865,24 @@
         }
       },
       "metriques": {}
+    },
+    "383": {
+      "numero": 383,
+      "date": "2026-12-05",
+      "debut": "2026-12-05T12:40:42.314Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T12:40:42.314Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
