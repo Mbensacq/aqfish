@@ -1,15 +1,23 @@
 import type { SpeciesId } from '../../sim/species';
-import type {
-  SettingsCategory,
-  SettingsCategoryId,
-  SettingsSectionKey,
+import type { MessageKey } from '../i18n/catalog-fr';
+import {
+  categoryKey,
+  settingKey,
+  type SettingId,
+  type SettingsCategory,
+  type SettingsCategoryId,
+  type SettingsSectionKey,
 } from './settings-categories';
 
 /**
  * Index de la recherche des réglages (#723, `docs/INTERFACE.md` section 2) : construit à
- * partir de la déclaration des catégories (`settings-categories.ts`, seule source) et des
- * espèces du milieu affiché. Module pur, sans DOM.
+ * partir de la déclaration des catégories (`settings-categories.ts`, seule source), de leurs
+ * textes dans la langue de l'interface (fonction `text`, #1018) et des espèces du milieu
+ * affiché. Module pur, sans DOM.
  */
+
+/** Texte d'une clé du catalogue dans la langue de l'interface (`I18n.t`). */
+export type CatalogText = (key: MessageKey) => string;
 
 /** Espèce cherchable : identifiant, nom courant et nom scientifique. */
 export interface SearchableSpecies {
@@ -21,6 +29,8 @@ export interface SearchableSpecies {
 /** Un résultat de recherche : un réglage déclaré, ou la tuile d'une espèce. */
 export interface SettingsSearchResult {
   readonly kind: 'reglage' | 'espece';
+  /** Réglage trouvé (résultat `reglage`), sinon `null`. */
+  readonly setting: SettingId | null;
   /** Nom affiché (nom du réglage, ou nom courant de l'espèce). */
   readonly name: string;
   /** Explication (celle du réglage, ou le nom scientifique de l'espèce). */
@@ -70,27 +80,38 @@ function entry(result: SettingsSearchResult, words: readonly string[]): IndexEnt
   };
 }
 
+/** Mots voisins d'un texte du catalogue (séparés par des virgules, blancs retirés). */
+export function splitWords(text: string): string[] {
+  return text
+    .split(',')
+    .map((word) => word.trim())
+    .filter((word) => word !== '');
+}
+
 /**
  * Index des réglages de `categories` (dans leur ordre), puis des espèces `species` (rangées
- * dans la catégorie « Population », trouvées par leur nom courant et scientifique).
+ * dans la catégorie « Population », trouvées par leur nom courant et scientifique). Noms,
+ * explications et mots voisins sont lus par `text` dans la langue de l'interface.
  */
 export function buildSettingsIndex(
   categories: readonly SettingsCategory[],
   species: readonly SearchableSpecies[],
+  text: CatalogText,
 ): SettingsIndex {
   const settings = categories.flatMap((category) =>
     category.controls.map((control) =>
       entry(
         {
           kind: 'reglage',
-          name: control.name,
-          explanation: control.explanation,
+          setting: control.id,
+          name: text(settingKey(control.id, 'name')),
+          explanation: text(settingKey(control.id, 'text')),
           category: category.id,
-          categoryTitle: category.title,
+          categoryTitle: text(categoryKey(category.id, 'title')),
           section: control.section,
           species: null,
         },
-        control.synonyms,
+        splitWords(text(settingKey(control.id, 'words'))),
       ),
     ),
   );
@@ -102,10 +123,11 @@ export function buildSettingsIndex(
           entry(
             {
               kind: 'espece',
+              setting: null,
               name: animal.name,
               explanation: animal.scientificName,
               category: population.id,
-              categoryTitle: population.title,
+              categoryTitle: text(categoryKey(population.id, 'title')),
               section: 'population',
               species: animal.species,
             },
@@ -175,8 +197,8 @@ export function searchSettings(index: SettingsIndex, query: string): SettingsSea
 export interface SearchDisplay {
   /** Sections qui portent les résultats, à montrer sous la liste. */
   readonly sections: ReadonlySet<SettingsSectionKey>;
-  /** Noms des réglages trouvés : seuls leurs contrôles restent visibles dans ces sections (#764). */
-  readonly settings: ReadonlySet<string>;
+  /** Réglages trouvés : seuls leurs contrôles restent visibles dans ces sections (#764). */
+  readonly settings: ReadonlySet<SettingId>;
   /**
    * Tuiles de « Population » à garder : les espèces trouvées, ou `null` pour toutes (un
    * réglage de la population est lui-même trouvé, ou aucune espèce ne l'est).
@@ -192,7 +214,7 @@ export function searchDisplay(results: readonly SettingsSearchResult[]): SearchD
   );
   const species = results.flatMap((result) => (result.species === null ? [] : [result.species]));
   const settings = new Set(
-    results.flatMap((result) => (result.kind === 'reglage' ? [result.name] : [])),
+    results.flatMap((result) => (result.setting === null ? [] : [result.setting])),
   );
   return {
     sections,

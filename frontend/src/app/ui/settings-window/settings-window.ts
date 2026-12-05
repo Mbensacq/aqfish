@@ -20,10 +20,11 @@ import { trapTab } from './focus-trap';
 import { PHONE_LAYOUT } from './phone-layout';
 import {
   categoriesOf,
+  categoryKey,
   DEFAULT_SETTINGS_CATEGORY,
+  groupKey,
   neighbourCategory,
   SETTINGS_GROUPS,
-  settingsCategory,
   type SettingsCategoryId,
 } from './settings-categories';
 import type { SettingsSearchResult } from './settings-index';
@@ -125,9 +126,9 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
             [attr.aria-label]="t('settings.categoriesLabel')"
             [hidden]="phone() && searching()"
           >
-            @for (group of groups; track group.name) {
+            @for (group of groups; track group.id) {
               <p class="settings-window__group" [id]="'reglages-groupe-' + $index">
-                {{ group.name }}
+                {{ t(groupKey(group.id)) }}
               </p>
               <ul
                 class="settings-window__list"
@@ -144,7 +145,9 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
                       [attr.aria-describedby]="phone() ? 'reglages-resume-' + category.id : null"
                       (click)="choose(category.id)"
                     >
-                      <span class="settings-window__category-title">{{ category.title }}</span>
+                      <span class="settings-window__category-title">{{
+                        categoryTitle(category.id)
+                      }}</span>
                       @if (phone()) {
                         <span
                           class="settings-window__summary"
@@ -211,7 +214,7 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
                     [attr.data-settings-result-category]="entry.id"
                     (click)="openCategory(entry.id)"
                   >
-                    {{ entry.title }}
+                    {{ categoryTitle(entry.id) }}
                   </button>
                 </li>
               }
@@ -219,9 +222,9 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
           }
         } @else {
           <h3 class="settings-window__heading" id="fenetre-reglages-categorie">
-            {{ category().title }}
+            {{ categoryTitle(selected()) }}
           </h3>
-          <p class="settings-window__explanation">{{ category().explanation }}</p>
+          <p class="settings-window__explanation">{{ categoryText(selected()) }}</p>
         }
         <ng-content />
       </section>
@@ -250,11 +253,16 @@ export class SettingsWindow {
   /** Textes de l'interface (#1017, ADR 0212). */
   protected readonly t = inject(I18n).t;
   protected readonly windowId = SETTINGS_WINDOW_ID;
-  protected readonly groups = SETTINGS_GROUPS.map((name) => ({
-    name,
-    categories: categoriesOf(name),
+  protected readonly groupKey = groupKey;
+  /** Titre et explication d'une catégorie dans la langue de l'interface (#1018). */
+  protected readonly categoryTitle = (id: SettingsCategoryId): string =>
+    this.t(categoryKey(id, 'title'));
+  protected readonly categoryText = (id: SettingsCategoryId): string =>
+    this.t(categoryKey(id, 'text'));
+  protected readonly groups = SETTINGS_GROUPS.map((id) => ({
+    id,
+    categories: categoriesOf(id),
   }));
-  protected readonly category = computed(() => settingsCategory(this.selected()));
   protected readonly allCategories = this.groups.flatMap((group) => group.categories);
   /** Vrai pendant une recherche (requête non blanche) : les résultats remplacent la catégorie. */
   protected readonly searching = computed(() => this.query().trim() !== '');

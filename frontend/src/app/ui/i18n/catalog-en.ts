@@ -1,4 +1,5 @@
 import type { Catalog } from './catalog-fr';
+import { SETTINGS_EN } from './catalog-settings-en';
 
 /**
  * Catalogue anglais de l'interface (#1010, ADR 0212) : les mêmes clés que le catalogue de
@@ -198,4 +199,45 @@ export const EN: Catalog = {
   'status.reviewTab': 'Review',
   'status.journalTab': 'Journal',
   'status.reviewEmpty': 'Nothing to improve for now.',
+  // "About" page (#922), extracted in #1018.
+  'about.title': 'About aqfish',
+  'about.close': 'Close',
+  'about.quoi.title': 'What aqfish is',
+  'about.quoi.p1':
+    'An aquarium to watch and look after in the browser: fish, invertebrates, amphibians and plants from five settings (tropical tank, koi pond, paludarium, reef, cold water), which live, eat, grow and dirty the water.',
+  'about.quoi.p2':
+    "It lets you discover fishkeeping without risking an animal's life: prepare a future tank before buying, talk about it in class or in a club, or simply watch.",
+  'about.fabrication.title': 'How it is made',
+  'about.fabrication.p1':
+    'aqfish is built continuously by a team of software agents that plan, code, test and review every change, under the direction of Mathis. The code, the decisions and the tests are public.',
+  'about.fabrication.p2':
+    'It is a game: it simplifies. It replaces neither an experienced fishkeeper nor a vet for a really sick animal.',
+  'about.sources.title': 'Where the information comes from',
+  'about.sources.p1':
+    'Every biological value (temperature, pH, size, volume, food) shows its source below it, with a link when it can be read online. A value chosen for the game, for lack of a source, is marked "Game approximation". When two sources disagree, the sheet says so.',
+  'about.licence.title': 'Licence',
+  'about.licence.p1':
+    'The code is under the GNU AGPL-3.0 licence (or any later version): you may use, modify and redistribute it; a modified version put online must publish its code under the same licence.',
+  'about.licence.p2':
+    'The texts (species sheets, documentation, interface texts) are under the CC BY-SA 4.0 licence: you may reuse them by crediting aqfish and sharing them under the same licence.',
+  'about.confidentialite.title': 'Privacy',
+  'about.confidentialite.p1':
+    'aqfish collects no data: no account, no audience measurement, no advertising.',
+  'about.confidentialite.p2':
+    'The tank is saved in this browser only (local storage). It only leaves it if you export it to a file or share its link; the tank then travels inside the link itself, without going through a project server.',
+  'about.confidentialite.p3':
+    'The pages are served by GitHub Pages, which, like any host, may keep a technical record of visits.',
+  'about.accessibilite.title': 'Accessibility',
+  'about.accessibilite.p1':
+    'aqfish has not been through an accessibility audit: it is not declared compliant with any standard (RGAA, WCAG).',
+  'about.accessibilite.p2':
+    'What exists: panels and windows usable with the keyboard (Tab, Esc, arrows), buttons and windows named for screen readers, text contrast checked by automated tests, a "Reduce motion" setting that also follows the system preference, and a low capacity mode for modest computers.',
+  'about.accessibilite.p3':
+    'Known limits: the 3D tank itself cannot be read by a screen reader, only the panels describe it; turning the camera freely needs the mouse or touch (preset views exist on the keyboard).',
+  'about.link.source': 'Source code and project history',
+  'about.link.docs': 'References in the project documentation',
+  'about.link.codeLicense': 'Code licence (GNU AGPL-3.0)',
+  'about.link.textLicense': 'Text licence (CC BY-SA 4.0)',
+  // Settings window: groups, categories and settings (#1018).
+  ...SETTINGS_EN,
 };

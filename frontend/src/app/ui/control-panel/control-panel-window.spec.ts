@@ -2,12 +2,16 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import {
+  categoryKey,
+  settingKey,
+  type SettingId,
   SETTINGS_CATEGORIES,
   type SettingsCategoryId,
 } from '../settings-window/settings-categories';
 import { ControlPanel } from './control-panel';
 import { SETTINGS_CATEGORY_STORAGE } from '../settings-window/settings-category-store';
 import { SETTINGS_CATEGORY_STORAGE_KEY } from '../../core/settings-category-pref/settings-category-pref';
+import { FR } from '../i18n/catalog-fr';
 
 /** Stockage en mémoire de la catégorie retenue, partagé entre deux montages du panneau. */
 function memoryStorage() {
@@ -83,10 +87,9 @@ describe('ControlPanel : fenêtre des réglages (#722)', () => {
     ).toBe('bac');
     for (const category of SETTINGS_CATEGORIES) {
       await choose(category.id);
-      expect(shownSections(), category.title).toEqual([...category.sections]);
-      expect(root().querySelector('#fenetre-reglages-categorie')?.textContent?.trim()).toBe(
-        category.title,
-      );
+      const title = FR[categoryKey(category.id, 'title')];
+      expect(shownSections(), title).toEqual([...category.sections]);
+      expect(root().querySelector('#fenetre-reglages-categorie')?.textContent?.trim()).toBe(title);
     }
   });
 
@@ -265,11 +268,13 @@ describe('ControlPanel : fenêtre des réglages (#722)', () => {
       expect(shownSections()).toEqual(expect.arrayContaining(['eau', 'journee']));
     });
 
-    /** Noms des contrôles marqués (`appSetting`) visibles dans la section `key`. */
+    /** Noms français des contrôles marqués (`appSetting`) visibles dans la section `key`. */
     const shownSettings = (key: string) =>
       [...root().querySelectorAll<HTMLElement>(`[data-section="${key}"] [data-setting]`)]
         .filter((control) => control.style.display !== 'none')
-        .map((control) => control.getAttribute('data-setting'));
+        .map(
+          (control) => FR[settingKey(control.getAttribute('data-setting') as SettingId, 'name')],
+        );
 
     it('« lum » : seuls l’éclairage et la lampe dans « eau », l’heure dans « journee » (#764)', async () => {
       await open();
@@ -292,14 +297,14 @@ describe('ControlPanel : fenêtre des réglages (#722)', () => {
       ]);
     });
 
-    it('chaque contrôle marqué porte le nom d’un réglage déclaré dans sa section (#764)', async () => {
+    it('chaque contrôle marqué porte l’identifiant d’un réglage déclaré dans sa section (#764)', async () => {
       await open();
       const marked = [...root().querySelectorAll<HTMLElement>('[data-setting]')];
       expect(marked.length).toBeGreaterThanOrEqual(17);
       for (const control of marked) {
         const section = control.closest('[data-section]')?.getAttribute('data-section');
         const declared = SETTINGS_CATEGORIES.flatMap((category) => category.controls).find(
-          (entry) => entry.name === control.getAttribute('data-setting'),
+          (entry) => entry.id === control.getAttribute('data-setting'),
         );
         expect(declared?.section, control.getAttribute('data-setting') ?? '').toBe(section);
       }

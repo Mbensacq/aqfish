@@ -944,6 +944,11 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   désormais lues comme des expressions de liaison (seules leurs chaînes entre guillemets
   comptent). Une fonction exportée qui construit un texte (`alertWhyLabel`) ne peut pas
   appeler `t` : en faire une méthode du composant, et tester le texte affiché. (2026-12-05)
+- **Contrôle des textes en dur : toute chaîne d'une expression de gabarit est refusée**
+  (cycle 379, #1018) : `{{ t(categoryKey(id, 'title')) }}` échoue (`'title'` n'est pas une clé).
+  Exposer une méthode du composant (`categoryTitle(id)`) qui compose la clé. Le catalogue
+  anglais refuse aussi l'apostrophe typographique (’) et les lettres accentuées (test
+  `i18n.spec.ts`) : écrire `"tank's"` entre guillemets droits. (2026-12-05)
 - **Texte extrait dans le catalogue : captures identiques si le texte est recopié espaces
   réduits** (cycle 373, #1009) : Angular réduit les blancs d'un gabarit ; un paragraphe coupé
   sur deux lignes s'écrit sur une seule dans `ui/i18n/catalog-fr.ts`, apostrophes typographiques

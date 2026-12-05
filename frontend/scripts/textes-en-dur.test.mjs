@@ -6,9 +6,9 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
-  CATALOGUE,
   PERIMETRE,
   catalogKeys,
+  referenceKeys,
   fileProblems,
   looksLikeProse,
   templateProblems,
@@ -123,8 +123,9 @@ export class X {}`;
   });
 
   it('le périmètre réel ne contient aucun texte en dur ni clé inconnue', () => {
-    const keys = catalogKeys(readFileSync(join(APP, CATALOGUE), 'utf8'));
+    const keys = referenceKeys();
     assert.ok(keys.size > 0);
+    assert.ok(keys.has('setting.lighting.name'), 'clés des parties fusionnées (#1018)');
     for (const file of PERIMETRE) {
       const source = readFileSync(join(APP, file), 'utf8');
       assert.deepEqual(fileProblems(ts, file, source, keys), [], file);

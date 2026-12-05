@@ -15,6 +15,7 @@ import {
   openPanel,
   ouvrirReglages,
   speed,
+  titreCategorie,
   toggle,
 } from './outils-panneau';
 
@@ -32,7 +33,7 @@ import {
  */
 async function tabIntoCategory(page: Page, id: SettingsCategoryId): Promise<void> {
   const index = SETTINGS_CATEGORIES.findIndex((category) => category.id === id);
-  await ouvrirReglages(page, SETTINGS_CATEGORIES[index].title);
+  await ouvrirReglages(page, titreCategorie(SETTINGS_CATEGORIES[index].id));
   await page.locator(`[data-settings-category="${id}"]`).focus();
   for (let k = index + 1; k <= SETTINGS_CATEGORIES.length; k++) {
     await page.keyboard.press('Tab');

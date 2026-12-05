@@ -69,6 +69,24 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
 - Les tests lisent l'interface de référence : navigateur des tests unitaires et e2e en
   français, l'anglais testé explicitement.
 
+## Partie B, réglages et « À propos » (cycle 379, #1018)
+
+- **Catalogue en parties.** Un catalogue qui grossit se découpe par zone : `catalog-settings-fr.ts`
+  (et son miroir `catalog-settings-en.ts`) est fusionné dans `FR` (`...SETTINGS_FR`), donc
+  `MessageKey` le couvre. `scripts/textes-en-dur.mjs` lit les clés de toutes les parties
+  (`CATALOGUES`) : une partie nouvelle s'y ajoute.
+- **Données déclaratives par identifiant.** Les catégories et réglages de la fenêtre
+  (`settings-categories.ts`) ne portent plus de textes mais un identifiant (`SettingId`, déduit
+  des clés `setting.<id>.name` du catalogue) ; leurs clés s'en déduisent par des fonctions
+  typées (`settingKey`, `categoryKey`, `groupKey` : une clé composée absente du catalogue ne
+  compile pas). Les contrôles des sections sont marqués par cet identifiant
+  (`appSetting="lighting"`), non plus par leur nom affiché.
+- **Recherche dans la langue de l'interface.** L'index (`buildSettingsIndex`) lit noms,
+  explications et mots voisins par `I18n.t` ; il se reconstruit au changement de langue. Les
+  mots voisins sont un texte du catalogue, séparés par des virgules, propres à chaque langue.
+- **Lien selon la langue.** Une adresse peut contenir `{locale}` (licence CC BY-SA :
+  `deed.fr`, `deed.en`), remplacé par la langue de l'interface (`aboutHref`).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

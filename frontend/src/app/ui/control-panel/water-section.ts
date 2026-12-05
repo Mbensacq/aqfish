@@ -78,7 +78,7 @@ export function heaterText(readout: WaterReadout): string {
       <button
         type="button"
         class="control-panel__edit"
-        appSetting="Courant"
+        appSetting="current"
         data-current
         [attr.data-level]="current()"
         [attr.aria-label]="'Courant : ' + currentLabels[current()] + ', changer de force'"
@@ -89,14 +89,14 @@ export function heaterText(readout: WaterReadout): string {
       <button
         type="button"
         class="control-panel__edit"
-        appSetting="Changer l’eau"
+        appSetting="waterChange"
         data-water-change
         (click)="waterChangeRequested.emit()"
       >
         Changer l’eau
       </button>
     </legend>
-    <label class="control-panel__field" for="panneau-chauffage" appSetting="Chauffage">
+    <label class="control-panel__field" for="panneau-chauffage" appSetting="heater">
       <span class="control-panel__label">
         Chauffage <output class="control-panel__value">{{ heaterLabel() }}</output>
       </span>
@@ -119,7 +119,7 @@ export function heaterText(readout: WaterReadout): string {
          ligne (le panneau ne grandit pas à 1280 × 720, docs/PIEGES.md) : valeurs courtes à
          l'écran, phrases entières pour les lecteurs d'écran. -->
     <div class="control-panel__row control-panel__row--halves">
-      <label class="control-panel__field" for="panneau-eclairage" appSetting="Éclairage">
+      <label class="control-panel__field" for="panneau-eclairage" appSetting="lighting">
         <span class="control-panel__label">
           Éclairage
           <output class="control-panel__value" aria-hidden="true">{{ lighting() }} h</output>
@@ -138,7 +138,7 @@ export function heaterText(readout: WaterReadout): string {
           (input)="onLighting($event)"
         />
       </label>
-      <label class="control-panel__field" for="panneau-lampe" appSetting="Lampe">
+      <label class="control-panel__field" for="panneau-lampe" appSetting="lamp">
         <span class="control-panel__label">
           Lampe
           <output class="control-panel__value" aria-hidden="true">{{ lampOnShort() }}</output>

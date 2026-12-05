@@ -40,7 +40,7 @@ export const DECOR_EDIT_DISABLED_LABEL = `Éditer le décor (bacs ${editableTank
       <button
         type="button"
         class="control-panel__edit"
-        appSetting="Éditer le décor"
+        appSetting="editDecor"
         data-decor-edit
         [attr.aria-disabled]="!decorEditable()"
         [attr.aria-label]="decorEditable() ? 'Éditer le décor' : disabledLabel"
@@ -52,14 +52,14 @@ export const DECOR_EDIT_DISABLED_LABEL = `Éditer le décor (bacs ${editableTank
     </legend>
     <!-- Granulés (#117) : sur la même ligne, le panneau tient sans défiler à 1280 × 720 (#101). -->
     <div class="control-panel__row">
-      <label class="control-panel__check" appSetting="Afficher le décor">
+      <label class="control-panel__check" appSetting="showDecor">
         <input type="checkbox" [checked]="decorVisible()" (change)="onDecor($event)" />
         Afficher le décor
       </label>
       <button
         type="button"
         class="control-panel__button control-panel__button--compact"
-        appSetting="Granulés"
+        appSetting="pellets"
         data-food-style
         [attr.aria-label]="'Granulés : ' + foodStyle() + ', changer de rendu'"
         (click)="foodStyleToggled.emit()"

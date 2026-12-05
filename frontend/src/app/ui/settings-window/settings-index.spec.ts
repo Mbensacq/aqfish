@@ -1,13 +1,16 @@
 import { speciesCatalog } from '../../sim/species-catalog';
-import { SETTINGS_CATEGORIES } from './settings-categories';
+import { SETTINGS_CATEGORIES, settingKey } from './settings-categories';
 import {
   buildSettingsIndex,
   normalizeSearch,
   searchDisplay,
   searchSettings,
 } from './settings-index';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 
-const index = buildSettingsIndex(SETTINGS_CATEGORIES, speciesCatalog('tropical'));
+/** Textes du catalogue de référence (français), comme `I18n.t` en français. */
+const fr = (key: MessageKey) => FR[key];
+const index = buildSettingsIndex(SETTINGS_CATEGORIES, speciesCatalog('tropical'), fr);
 const names = (query: string) => searchSettings(index, query).map((result) => result.name);
 
 describe('normalisation de la recherche (#723)', () => {
@@ -91,8 +94,10 @@ describe('recherche des réglages (#723)', () => {
   it('chaque réglage déclaré est trouvé par son nom (une seule source : la déclaration)', () => {
     for (const category of SETTINGS_CATEGORIES) {
       for (const control of category.controls) {
-        const found = searchSettings(index, control.name);
-        expect(found.some((r) => r.name === control.name && r.category === category.id)).toBe(true);
+        const name = FR[settingKey(control.id, 'name')];
+        const found = searchSettings(index, name);
+        expect(found.some((r) => r.name === name && r.category === category.id)).toBe(true);
+        expect(found.find((r) => r.name === name)?.setting).toBe(control.id);
         expect(category.sections).toContain(control.section);
       }
     }
@@ -100,7 +105,7 @@ describe('recherche des réglages (#723)', () => {
 
   it('sans catégorie « Population » déclarée : aucune espèce indexée', () => {
     const others = SETTINGS_CATEGORIES.filter((category) => category.id !== 'population');
-    const bare = buildSettingsIndex(others, speciesCatalog('tropical'));
+    const bare = buildSettingsIndex(others, speciesCatalog('tropical'), fr);
     expect(searchSettings(bare, 'néon')).toEqual([]);
   });
 });
@@ -121,8 +126,8 @@ describe('affichage d’une recherche (#723)', () => {
   it('« lum » : les réglages trouvés seuls, pas les autres réglages de « eau » (#764)', () => {
     const display = searchDisplay(searchSettings(index, 'lum'));
     expect(display.sections.has('eau')).toBe(true);
-    expect([...display.settings]).toEqual(expect.arrayContaining(['Éclairage', 'Lampe']));
-    for (const other of ['Chauffage', 'Courant', 'Changer l’eau', 'Fiche de l’espèce']) {
+    expect([...display.settings]).toEqual(expect.arrayContaining(['lighting', 'lamp']));
+    for (const other of ['heater', 'current', 'waterChange', 'speciesSheet'] as const) {
       expect(display.settings.has(other), other).toBe(false);
     }
   });

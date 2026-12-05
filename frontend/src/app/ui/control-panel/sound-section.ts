@@ -19,7 +19,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
   template: `
     <legend class="control-panel__legend" appSectionLegend>Son</legend>
     <div class="control-panel__row">
-      <label class="control-panel__check" data-ambient-sound appSetting="Sons d’ambiance">
+      <label class="control-panel__check" data-ambient-sound appSetting="ambientSound">
         <input
           type="checkbox"
           [checked]="soundEnabled()"
@@ -37,7 +37,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
         max="100"
         step="5"
         aria-label="Volume des sons d'ambiance"
-        appSetting="Volume"
+        appSetting="volume"
         data-ambient-volume
         [value]="soundVolume()"
         [attr.aria-valuetext]="soundVolume() + ' %'"

@@ -1,7 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { SETTINGS_CATEGORIES } from '../src/app/ui/settings-window/settings-categories';
-import { fenetreReglages, fermerReglages, open, ouvrirReglages, toggle } from './outils-panneau';
+import {
+  fenetreReglages,
+  fermerReglages,
+  open,
+  ouvrirReglages,
+  titreCategorie,
+  toggle,
+} from './outils-panneau';
 
 /**
  * Réglages sur téléphone (#722, tranche 3, `docs/INTERFACE.md` section 2) : sous 640 px, la
@@ -53,7 +60,7 @@ test.describe('téléphone 390 × 844 (#722, tranche 3)', () => {
     // Une valeur résumée sous chaque titre, lue comme description du bouton.
     for (const entry of SETTINGS_CATEGORIES) {
       const button = category(page, entry.id);
-      await expect(button).toHaveAccessibleName(entry.title);
+      await expect(button).toHaveAccessibleName(titreCategorie(entry.id));
       const summary = button.locator('[data-settings-summary]');
       await expect(summary).toBeVisible();
       await expect(summary).not.toHaveText('');

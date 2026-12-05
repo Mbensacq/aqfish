@@ -89,3 +89,29 @@ test('wiki : la source d’une fiche est un lien, sinon « Approximation de jeu 
   );
   expect(errors).toEqual([]);
 });
+
+test.describe('navigateur en anglais', () => {
+  test.use({ locale: 'en-US' });
+
+  test('À propos en anglais : titres, licences, aucun libellé français', async ({ page }) => {
+    await start(page);
+    await page.locator('button[aria-controls="fenetre-reglages"]').click();
+    await page.locator('[data-settings-about]').click();
+    const dialog = page.getByRole('dialog', { name: 'About aqfish' });
+    await expect(dialog).toBeVisible();
+    for (const heading of [
+      'What aqfish is',
+      'How it is made',
+      'Licence',
+      'Privacy',
+      'Accessibility',
+    ]) {
+      await expect(dialog.getByRole('heading', { name: heading })).toBeVisible();
+    }
+    await expect(dialog).toContainText('AGPL-3.0');
+    await expect(dialog).toContainText('collects no data');
+    for (const french of ['À propos', 'Ce qu’est', 'Confidentialité', 'aucune donnée']) {
+      await expect(dialog).not.toContainText(french);
+    }
+  });
+});

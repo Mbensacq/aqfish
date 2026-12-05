@@ -298,12 +298,12 @@ export class ViewPresetsBar {
   /** Demande d'entrer en caméra libre ou de revenir à l'orbite (bouton ou touche `L`). */
   readonly freeCameraToggled = output<void>();
 
-  /** Touche de la caméra libre telle qu'affichée (`L`) et sa description (nom accessible). */
   /** Textes de l'interface (#1017, ADR 0212). */
   protected readonly t = inject(I18n).t;
-  protected readonly freeCameraKey = keyCommand('camera-libre').display;
   /** Icônes pixel des outils (grille de 12, #724). */
   protected readonly icons = TOOLBAR_ICON_PIXELS;
+  /** Touche de la caméra libre telle qu'affichée (`L`) et sa description (nom accessible). */
+  protected readonly freeCameraKey = keyCommand('camera-libre').display;
   protected readonly freeCameraDescription = keyCommand('camera-libre').description;
 
   protected toggleFreeCamera(): void {

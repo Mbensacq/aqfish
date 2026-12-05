@@ -8,8 +8,9 @@ import {
   Injector,
 } from '@angular/core';
 
+import { I18n } from '../i18n/i18n';
 import { trapTab } from '../settings-window/focus-trap';
-import { ABOUT_SECTIONS } from './about-content';
+import { ABOUT_SECTIONS, aboutHref, type AboutLink } from './about-content';
 import { AboutState } from './about-state';
 
 /** Identifiant du titre du dialogue (cible de `aria-labelledby`). */
@@ -39,22 +40,26 @@ export const ABOUT_TITLE_ID = 'a-propos-titre';
       (keydown)="onKeydown($event)"
     >
       <div class="about__header">
-        <h2 class="about__title" [id]="titleId">À propos d’aqfish</h2>
+        <h2 class="about__title" [id]="titleId">{{ t('about.title') }}</h2>
         <button type="button" class="about__button" data-about-close (click)="state.hide()">
-          Fermer
+          {{ t('about.close') }}
         </button>
       </div>
       @for (section of sections; track section.id) {
         <section class="about__section" [attr.data-about-section]="section.id">
-          <h3 class="about__heading">{{ section.title }}</h3>
+          <h3 class="about__heading">{{ t(section.title) }}</h3>
           @for (paragraph of section.paragraphs; track $index) {
-            <p>{{ paragraph }}</p>
+            <p>{{ t(paragraph) }}</p>
           }
           @for (link of section.links; track link.href) {
             <p>
-              <a class="about__link" [href]="link.href" target="_blank" rel="noopener noreferrer">{{
-                link.label
-              }}</a>
+              <a
+                class="about__link"
+                [href]="href(link)"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ t(link.label) }}</a
+              >
             </p>
           }
         </section>
@@ -67,11 +72,19 @@ export const ABOUT_TITLE_ID = 'a-propos-titre';
 })
 export class AboutPage {
   protected readonly state = inject(AboutState);
+  private readonly i18n = inject(I18n);
+  /** Textes de la page (#1018, ADR 0212). */
+  protected readonly t = this.i18n.t;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
   protected readonly titleId = ABOUT_TITLE_ID;
   protected readonly sections = ABOUT_SECTIONS;
+
+  /** Adresse d'un lien dans la langue de l'interface. */
+  protected href(link: AboutLink): string {
+    return aboutHref(link, this.i18n.locale());
+  }
 
   constructor() {
     effect(() => {
