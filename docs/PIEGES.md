@@ -13,7 +13,11 @@ haut de sa section.
   (nombre de fichiers et d'occurrences, par exemple avec `grep -c`) et l'écrit dans l'issue ;
   au-delà d'environ 600 lignes attendues, une issue par zone. Dev étend `PERIMETRE` au fil des
   PR d'extraction pour que le contrôle automatique garde ce qui est déjà traduit (rétro du
-  sprint 54, #1022). (2026-12-05)
+  sprint 54, #1022). Pour les textes en dur, **mesurer avec `fileProblems`**
+  (`frontend/scripts/textes-en-dur.mjs`) **avant** d'écrire l'issue et inscrire le chiffre
+  dans l'issue : au sprint 55, la mesure faite après coup (c380) n'a pas empêché cinq PR au
+  lieu de deux. Côté Dev, au-delà de 100 textes, scinder avant de coder plutôt que livrer en
+  partie (rétro du sprint 55, #1039). (2026-12-05)
 
 - **Tests unitaires lourds sans délai explicite : les trouver tous d'un coup** (cycle 342,
   #952) : `feeding-anticipation` (0,4 à 0,6 s en local) et `crevette-nettoyeuse` ont dépassé le
