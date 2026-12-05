@@ -937,6 +937,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   option `disabled` (anglais « bientôt » de la liste « Langue ») est vue activée par
   Playwright 1.63, qui ne juge que le contrôle lui-même. Vérifier la propriété :
   `toHaveJSProperty('disabled', true)`. (2026-12-04)
+- **Contrôle des textes en dur : faux positifs sur du CSS ou des liaisons d'hôte** (cycle 378,
+  #1017) : `scripts/textes-en-dur.mjs` prend pour une phrase toute chaîne de deux mots, CSS
+  compris (`linear-gradient(to right, …)` : écrire `90deg`, rendu identique), et pour une clé du
+  catalogue toute chaîne `a.b` (`'colors.ink'` dans `host`). Les valeurs de `host` sont
+  désormais lues comme des expressions de liaison (seules leurs chaînes entre guillemets
+  comptent). Une fonction exportée qui construit un texte (`alertWhyLabel`) ne peut pas
+  appeler `t` : en faire une méthode du composant, et tester le texte affiché. (2026-12-05)
 - **Texte extrait dans le catalogue : captures identiques si le texte est recopié espaces
   réduits** (cycle 373, #1009) : Angular réduit les blancs d'un gabarit ; un paragraphe coupé
   sur deux lignes s'écrit sur une seule dans `ui/i18n/catalog-fr.ts`, apostrophes typographiques

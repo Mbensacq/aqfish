@@ -29,6 +29,7 @@ import {
 } from '../../sim/water-dashboard';
 import type { WaterHistoryView } from '../../sim/water-history';
 import { MAX_PH, MIN_PH, type PhBands } from '../../sim/water-ph';
+import { I18n } from '../i18n/i18n';
 import { DAY_PHASE_LABELS, dayIconPixels, DAY_ICON_GRID } from '../day-indicator/day-indicator';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID, levelIconPixels } from './level-icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
@@ -127,7 +128,7 @@ export function phGaugeBackground(bands: PhBands): string {
     }
     band(horsPlage, bands.tolerated.max, MAX_PH);
   }
-  return `linear-gradient(to right, ${stops.join(', ')})`;
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
 }
 
 const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>> = {
@@ -150,7 +151,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
   template: `<section
     class="dashboard"
     [class.dashboard--folded]="!expanded()"
-    aria-label="Tableau de bord de l’eau"
+    [attr.aria-label]="t('dashboard.label')"
     data-dashboard
   >
     <button
@@ -163,7 +164,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
       (click)="toggle()"
     >
       <span class="dashboard__title"
-        >Eau
+        >{{ t('dashboard.water') }}
         <app-pixel-icon
           class="dashboard__chevron"
           [class.dashboard__chevron--open]="expanded()"
@@ -192,7 +193,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
             <button
               type="button"
               class="dashboard__curve-toggle"
-              [attr.aria-label]="'Courbe sur 24 h : ' + gauge.name"
+              [attr.aria-label]="t('dashboard.curveLabel', { name: gauge.name })"
               [attr.aria-expanded]="curve() === gauge.id"
               [attr.aria-controls]="curve() === gauge.id ? curveId : null"
               [attr.data-curve-toggle]="gauge.id"
@@ -292,7 +293,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
       <span class="dashboard__phase">{{ phaseText() }}</span>
       <span class="dashboard__clock" data-dashboard-hour>{{ hourText() }}</span>
       <span class="dashboard__speed" data-dashboard-speed
-        ><span class="dashboard__name">Vitesse</span> {{ speedText() }}</span
+        ><span class="dashboard__name">{{ t('dashboard.speed') }}</span> {{ speedText() }}</span
       >
     </p>
   </section>`,
@@ -311,6 +312,8 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
 })
 export class DashboardFrame {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Textes de l'interface (#1017, ADR 0212). */
+  protected readonly t = inject(I18n).t;
 
   /** Relevé exact de l'eau (fourni par l'hôte, au plus 4 fois par seconde). */
   readonly sample = input<WaterSample>(DEFAULT_WATER_SAMPLE);
@@ -353,9 +356,10 @@ export class DashboardFrame {
   protected readonly phBackground = computed(() => phGaugeBackground(this.readout().phBands));
   protected readonly qualityLevel = computed(() => QUALITY_LEVELS[this.readout().quality]);
   protected readonly qualityText = computed(() => WATER_QUALITY_LABELS[this.readout().quality]);
-  protected readonly toggleLabel = computed(
-    () =>
-      `Eau : ${this.qualityText().toLowerCase()}. ${this.expanded() ? 'Replier' : 'Déplier'} les jauges`,
+  protected readonly toggleLabel = computed(() =>
+    this.t(this.expanded() ? 'dashboard.toggleFold' : 'dashboard.toggleUnfold', {
+      quality: this.qualityText().toLowerCase(),
+    }),
   );
 
   protected readonly dayGrid = DAY_ICON_GRID;
@@ -371,11 +375,16 @@ export class DashboardFrame {
     const season = this.season();
     return season === null ? '' : `${season.text}, `;
   });
-  protected readonly simSpoken = computed(
-    () =>
-      `Simulation : ${this.seasonSpoken()}${DAY_PHASE_LABELS[this.phase()]}, ${this.hourText()}, ${
-        this.speed() === 0 ? 'en pause' : `vitesse ${this.speedText()}`
-      }`,
+  protected readonly simSpoken = computed(() =>
+    this.t('dashboard.simSpoken', {
+      season: this.seasonSpoken(),
+      phase: DAY_PHASE_LABELS[this.phase()],
+      hour: this.hourText(),
+      speed:
+        this.speed() === 0
+          ? this.t('dashboard.paused')
+          : this.t('dashboard.speedSpoken', { speed: this.speedText() }),
+    }),
   );
 
   constructor() {

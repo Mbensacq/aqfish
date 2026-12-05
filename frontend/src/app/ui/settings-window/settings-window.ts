@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import { isTypingContext } from '../../core/keyboard/keyboard';
+import { I18n } from '../i18n/i18n';
 import { WelcomeState } from '../welcome/welcome-state';
 import { AboutState } from '../about-page/about-state';
 import { trapTab } from './focus-trap';
@@ -73,18 +74,20 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
     >
       <div class="settings-window__side">
         <div class="settings-window__header">
-          <h2 class="settings-window__title" id="fenetre-reglages-titre">Réglages</h2>
+          <h2 class="settings-window__title" id="fenetre-reglages-titre">
+            {{ t('settings.title') }}
+          </h2>
           <!-- Page « À propos » (#922) : dans l'en-tête, avant « Fermer », pour ne pas ajouter
                d'arrêt de Tab entre les catégories et leur contenu. -->
           <button
             type="button"
             class="settings-window__link"
-            aria-label="À propos d’aqfish"
+            [attr.aria-label]="t('settings.aboutLabel')"
             data-settings-about
             aria-haspopup="dialog"
             (click)="about.show()"
           >
-            À propos
+            {{ t('settings.about') }}
           </button>
           <!-- Accueil à deux portes (#917) : rouvert d'ici, après « À propos » (premier arrêt de Tab). -->
           <button
@@ -94,12 +97,12 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
             aria-haspopup="dialog"
             (click)="welcome.show()"
           >
-            Accueil
+            {{ t('settings.welcome') }}
           </button>
           <button
             type="button"
             class="settings-window__close"
-            aria-label="Fermer"
+            [attr.aria-label]="t('settings.close')"
             data-settings-close
             (click)="close()"
           >
@@ -110,8 +113,8 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
           <input
             class="settings-window__search"
             type="search"
-            aria-label="Rechercher un réglage"
-            placeholder="Rechercher (touche /)"
+            [attr.aria-label]="t('settings.searchLabel')"
+            [attr.placeholder]="t('settings.searchPlaceholder')"
             data-settings-search
             [value]="query()"
             (input)="onSearch($event)"
@@ -119,7 +122,7 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
           />
           <nav
             class="settings-window__nav"
-            aria-label="Catégories des réglages"
+            [attr.aria-label]="t('settings.categoriesLabel')"
             [hidden]="phone() && searching()"
           >
             @for (group of groups; track group.name) {
@@ -167,11 +170,13 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
       >
         @if (phone() && !searching()) {
           <button type="button" class="settings-window__back" data-settings-back (click)="back()">
-            ‹ Retour
+            {{ t('settings.back') }}
           </button>
         }
         @if (searching()) {
-          <h3 class="settings-window__heading" id="fenetre-reglages-categorie">Résultats</h3>
+          <h3 class="settings-window__heading" id="fenetre-reglages-categorie">
+            {{ t('settings.results') }}
+          </h3>
           @if (results().length > 0) {
             <ul class="settings-window__results" data-settings-results>
               @for (result of results(); track result.kind + result.name) {
@@ -195,7 +200,7 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
             </ul>
           } @else {
             <p class="settings-window__explanation" role="status" data-settings-no-result>
-              Aucun réglage ne correspond à « {{ query().trim() }} ». Les catégories :
+              {{ t('settings.noResult', { query: query().trim() }) }}
             </p>
             <ul class="settings-window__results">
               @for (entry of allCategories; track entry.id) {
@@ -242,6 +247,8 @@ export class SettingsWindow {
   /** Accueil à deux portes (#917). */
   protected readonly welcome = inject(WelcomeState);
 
+  /** Textes de l'interface (#1017, ADR 0212). */
+  protected readonly t = inject(I18n).t;
   protected readonly windowId = SETTINGS_WINDOW_ID;
   protected readonly groups = SETTINGS_GROUPS.map((name) => ({
     name,

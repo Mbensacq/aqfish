@@ -30,6 +30,13 @@ export const PERIMETRE = [
   'ui/welcome/welcome.ts',
   'ui/welcome/guided-tour.ts',
   'ui/welcome/tour-tips.ts',
+  // #1017 : réglages (fenêtre et bouton), aide-mémoire, barre du bas, tableau de bord.
+  'ui/settings-window/settings-window.ts',
+  'ui/control-panel/control-panel.ts',
+  'ui/commands-help/commands-help.ts',
+  'ui/view-presets-bar/view-presets-bar.ts',
+  'ui/dashboard-frame/dashboard-frame.ts',
+  'ui/dashboard-frame/dashboard-status.ts',
 ];
 
 /** Catalogue de référence, relatif à `src/app`. */
@@ -172,6 +179,29 @@ function isTemplateProperty(ts, node) {
   );
 }
 
+/**
+ * Valeurs de l'objet `host` d'un composant (`'[style.--x]': 'colors.ink'`) : des expressions
+ * de liaison, lues comme celles d'un gabarit ; `null` pour tout autre nœud.
+ */
+function hostExpressions(ts, node) {
+  if (
+    !ts.isPropertyAssignment(node) ||
+    node.name.getText() !== 'host' ||
+    !ts.isObjectLiteralExpression(node.initializer)
+  ) {
+    return null;
+  }
+  return node.initializer.properties
+    .filter((property) => ts.isPropertyAssignment(property))
+    .map((property) => templateText(ts, property.initializer) ?? literalText(ts, property))
+    .filter((expression) => expression !== null);
+}
+
+/** Texte d'une valeur de propriété en chaîne simple, `null` sinon. */
+function literalText(ts, property) {
+  return ts.isStringLiteral(property.initializer) ? property.initializer.text : null;
+}
+
 /** Morceaux de texte d'une chaîne TypeScript (un gabarit à substitutions en a plusieurs). */
 function literalPieces(ts, node) {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return [node.text];
@@ -193,6 +223,14 @@ export function fileProblems(ts, fileName, source, keys) {
       const result = templateProblems(template);
       problems.push(...result.problems.map((problem) => `gabarit : ${problem}`));
       usedKeys.push(...result.keys);
+      return;
+    }
+    const host = hostExpressions(ts, node);
+    if (host !== null) {
+      for (const literal of host.flatMap(expressionLiterals)) {
+        if (KEY_PATTERN.test(literal)) usedKeys.push(literal);
+        else if (looksLikeProse(literal)) problems.push(`hôte : chaîne '${literal}'`);
+      }
       return;
     }
     for (const piece of literalPieces(ts, node)) {

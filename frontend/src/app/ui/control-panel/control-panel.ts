@@ -35,6 +35,7 @@ import type { PhRegulatorDirection } from '../../sim/ph-regulator';
 import type { ConditionerKind } from '../../sim/water-conditioner';
 import type { GuidePage } from '../../sim/care-guide';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
+import { I18n } from '../i18n/i18n';
 import { SettingsWindow, SETTINGS_WINDOW_ID } from '../settings-window/settings-window';
 import {
   DEFAULT_SETTINGS_CATEGORY,
@@ -166,7 +167,7 @@ export { sliderHour } from './day-section';
       [attr.aria-controls]="panelId"
       (click)="toggle()"
     >
-      Réglages
+      {{ t('settings.title') }}
     </button>
     @if (open()) {
       <!-- Fenêtre des réglages (#722, ADR 0165) : toutes les sections restent dans le
@@ -179,7 +180,7 @@ export { sliderHour } from './day-section';
         (selectedChange)="chooseCategory($event)"
         (closeRequested)="onCloseRequested()"
       >
-        <section class="control-panel" aria-label="Réglages de l’aquarium">
+        <section class="control-panel" [attr.aria-label]="t('settings.panelLabel')">
           <fieldset
             class="control-panel__section"
             data-section="environnement"
@@ -237,7 +238,7 @@ export { sliderHour } from './day-section';
 
           @if (!careShown() && category() === 'soins') {
             <p class="control-panel__empty" data-settings-empty>
-              Aucun animal ne montre de points blancs : rien à soigner pour l’instant.
+              {{ t('settings.careEmpty') }}
             </p>
           }
           @if (careShown()) {
@@ -635,6 +636,8 @@ export class ControlPanel implements SettingsSearchFilter {
     () => this.careMode() !== 'decor' && (this.ichCount() > 0 || this.treatment() !== null),
   );
 
+  /** Textes de l'interface (#1017, ADR 0212). */
+  protected readonly t = inject(I18n).t;
   private readonly sound = inject(AmbientSoundState);
   private readonly motion = inject(ReducedMotionState);
   /** Valeur résumée de chaque catégorie, dans la liste du téléphone (#722, tranche 3). */
