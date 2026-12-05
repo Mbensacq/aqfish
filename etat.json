@@ -13685,6 +13685,24 @@
         }
       },
       "metriques": {}
+    },
+    "378": {
+      "numero": 378,
+      "date": "2026-12-05",
+      "debut": "2026-12-05T00:42:35.426Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T00:42:35.426Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
