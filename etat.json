@@ -13952,6 +13952,12 @@
           "debut": "2026-12-05T23:41:28.727Z",
           "fin": "2026-12-05T23:41:47.740Z",
           "note": "Issue #1036 : sections du panneau, première moitié, traduction (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T23:42:24.683Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
