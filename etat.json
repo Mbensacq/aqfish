@@ -13786,10 +13786,10 @@
           "note": "Verdict RÉSERVES (partiel annoncé, reste dans #1028), 0 bug, CI verte, captures c380 publiées (215/217 identiques, 2 instables connues), +1 test e2e wiki en"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T07:59:09.486Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T08:31:14.341Z",
+          "note": "PR #1029 fusionnée → v1.43.2 (release CI OK), CI main verte, #1026 fermée ; suppression de branche refusée ; #939 toujours en validation-mathis ; pied d'attribution du corps de PR réajouté par l'environnement"
         }
       },
       "metriques": {}
