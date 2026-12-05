@@ -114,4 +114,20 @@ test.describe('navigateur en anglais', () => {
       await expect(dialog).not.toContainText(french);
     }
   });
+
+  test('Wiki des espèces en anglais : titre, recherche, comparaison, aucun libellé français', async ({
+    page,
+  }) => {
+    const errors = await start(page);
+    await page.locator('[data-wiki-toggle]').click();
+    const panel = page.locator('#wiki-especes');
+    await expect(panel.getByRole('heading', { name: 'Species wiki' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Close' })).toBeVisible();
+    await panel.locator('[data-wiki-species="neon"]').click();
+    await expect(panel).toContainText('Compared with the tank');
+    for (const french of ['Wiki des espèces', 'Fermer', 'Comparaison avec le bac']) {
+      await expect(panel).not.toContainText(french);
+    }
+    expect(errors).toEqual([]);
+  });
 });
