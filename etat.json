@@ -13678,10 +13678,10 @@
           "note": "Verdict OK, 0 bug, captures c377 publiées (217/217 identiques à c376), PR docs seulement, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T00:09:33.708Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T00:41:59.224Z",
+          "note": "PR #1023 fusionnée → v1.42.6 (release CI OK), CI main verte, #1022 fermée ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
