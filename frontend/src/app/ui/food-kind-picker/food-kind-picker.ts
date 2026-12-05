@@ -17,29 +17,34 @@ import {
   type FoodFamily,
   type FoodKind,
 } from '../../sim/food-kind';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n } from '../i18n/i18n';
 import { FoodKindStore } from './food-kind-store';
 
-/** Régimes servis par chaque type, pour le nom accessible des choix (issues #892, #943). */
-export const FOOD_KIND_HINTS: Readonly<Record<FoodKind, string>> = Object.freeze({
-  paillettes: 'pour les omnivores',
-  'granules-flottants': 'pour les omnivores de surface',
-  pastilles: 'pour les herbivores et les brouteurs',
-  'granules-coulants': 'pour les poissons de fond',
-  spiruline: 'pour les herbivores',
-  legumes: 'pour les herbivores et les brouteurs',
-  artemias: 'pour les carnivores',
-  daphnies: 'pour les carnivores',
-  proies: 'pour les carnivores',
-  crevettes: 'pour les crevettes',
-  calcium: 'pour les escargots',
+/**
+ * Régimes servis par chaque type, pour le nom accessible des choix (issues #892, #943) : clés
+ * du catalogue (#1030).
+ */
+export const FOOD_KIND_HINTS: Readonly<Record<FoodKind, MessageKey>> = Object.freeze({
+  paillettes: 'food.hint.flakes',
+  'granules-flottants': 'food.hint.floatingPellets',
+  pastilles: 'food.hint.wafers',
+  'granules-coulants': 'food.hint.sinkingPellets',
+  spiruline: 'food.hint.spirulina',
+  legumes: 'food.hint.vegetables',
+  artemias: 'food.hint.brineShrimp',
+  daphnies: 'food.hint.daphnia',
+  proies: 'food.hint.prey',
+  crevettes: 'food.hint.shrimp',
+  calcium: 'food.hint.calcium',
 });
 
-/** Choix du panneau : type, libellé, cartel et nom accessible. */
+/** Choix du panneau : type, libellé, cartel et régime servi (nom accessible). */
 interface FoodKindChoice {
   readonly kind: FoodKind;
   readonly label: string;
   readonly cartel: string;
-  readonly ariaLabel: string;
+  readonly hint: MessageKey;
 }
 
 /** Groupe du panneau : une famille et ses types, dans l'ordre du catalogue. */
@@ -56,7 +61,7 @@ const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
     kind,
     label: FOOD_KIND_LABELS[kind],
     cartel: FOOD_KIND_INFO[kind].cartel,
-    ariaLabel: `${FOOD_KIND_LABELS[kind]}, ${FOOD_KIND_HINTS[kind]}`,
+    hint: FOOD_KIND_HINTS[kind],
   })),
 }));
 
@@ -78,7 +83,7 @@ const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
       data-food-kind-toggle
       [attr.aria-expanded]="open()"
       aria-controls="food-kind-panel"
-      [attr.aria-label]="'Type de nourriture : ' + currentLabel() + ' (changer)'"
+      [attr.aria-label]="t('food.toggleLabel', { kind: currentLabel() })"
       (click)="toggleOpen()"
     >
       <span class="food-kind-picker__swatch" [attr.data-kind]="store.kind()"></span>
@@ -88,7 +93,7 @@ const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
         id="food-kind-panel"
         class="food-kind-picker__panel"
         role="group"
-        aria-label="Type de nourriture"
+        [attr.aria-label]="t('food.panelLabel')"
         (keydown.escape)="close()"
       >
         @for (group of groups; track group.family) {
@@ -108,7 +113,9 @@ const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
                 [class.view-presets-bar__button--active]="store.kind() === choice.kind"
                 [attr.data-food-kind]="choice.kind"
                 [attr.aria-pressed]="store.kind() === choice.kind"
-                [attr.aria-label]="choice.ariaLabel"
+                [attr.aria-label]="
+                  t('food.choiceLabel', { kind: choice.label, hint: t(choice.hint) })
+                "
                 [attr.aria-description]="choice.cartel"
                 (click)="choose(choice.kind)"
               >
@@ -128,6 +135,7 @@ const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
 })
 export class FoodKindPicker {
   protected readonly store = inject(FoodKindStore);
+  protected readonly t = inject(I18n).t;
   protected readonly groups = GROUPS;
   protected readonly open = signal(false);
   protected readonly currentLabel = computed(() => FOOD_KIND_LABELS[this.store.kind()]);

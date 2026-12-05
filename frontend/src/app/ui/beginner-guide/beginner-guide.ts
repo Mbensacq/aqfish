@@ -14,6 +14,7 @@ import { GUIDE_STEPS, helpStatusText, whyTopics, type WhyTopicId } from '../../s
 import { statusDocuments } from '../../sim/source-reference';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
+import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { SourceText } from '../source-text/source-text';
 import { BeginnerGuideState } from './beginner-guide-state';
@@ -56,20 +57,20 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
       (keydown)="onKeydown($event)"
     >
       <div class="guide__header">
-        <h2 class="guide__title" [id]="titleId">Guide du débutant</h2>
+        <h2 class="guide__title" [id]="titleId">{{ t('guide.title') }}</h2>
         <button type="button" class="guide__button" data-guide-close (click)="state.hide()">
-          Fermer
+          {{ t('guide.close') }}
         </button>
       </div>
-      <p class="guide__intro">
-        Cinq étapes pour un bac en bonne santé. « Pourquoi ? » explique chaque notion.
-      </p>
+      <p class="guide__intro">{{ t('guide.intro') }}</p>
       <ol class="guide__steps">
         @for (step of steps; track step.id) {
           <li class="guide__step" [attr.data-guide-step]="step.id">
             <h3 class="guide__step-title">{{ step.title }}</h3>
             <p>{{ step.text }}</p>
-            <p class="guide__in-game"><b>Dans le jeu :</b> {{ step.inGame }}</p>
+            <p class="guide__in-game">
+              <b>{{ t('guide.inGame') }}</b> {{ step.inGame }}
+            </p>
             <small class="guide__status"
               ><app-source-text
                 [text]="statusText(step.status)"
@@ -78,7 +79,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
           </li>
         }
       </ol>
-      <h3 class="guide__group">Pourquoi ?</h3>
+      <h3 class="guide__group">{{ t('guide.why') }}</h3>
       <ul class="guide__topics">
         @for (topic of topics; track topic.id) {
           <li [attr.data-why]="topic.id">
@@ -120,12 +121,10 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
           data-guide-path-resume
           (click)="pathPrefs.setMode('ouvert')"
         >
-          Reprendre le parcours « Mon premier aquarium »
+          {{ t('guide.resumePath') }}
         </button>
       }
-      <p class="guide__disclaimer">
-        Ce jeu n’est pas un avis vétérinaire : un animal réellement malade justifie un vétérinaire.
-      </p>
+      <p class="guide__disclaimer">{{ t('guide.disclaimer') }}</p>
     </div>
   }`,
   imports: [PixelIcon, SourceText],
@@ -145,6 +144,7 @@ export class BeginnerGuide {
   protected readonly pathPrefs = inject(FirstTankPathPrefs);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  protected readonly t = inject(I18n).t;
 
   protected readonly titleId = BEGINNER_GUIDE_TITLE_ID;
   protected readonly textId = whyTextId;

@@ -1,19 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 
 import { shareBase, type ShareOffer as ShareOfferData } from '../aquarium-host/aquarium-host';
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { ShareOffer, shareOfferText } from './share-offer';
+
+/** Texte de référence (français) d'une clé du catalogue. */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 describe('shareOfferText (#426)', () => {
   it('nomme l’environnement, compte les animaux et prévient du remplacement', () => {
-    expect(shareOfferText({ kind: 'offre', environment: 'Bassin', animals: 7, tanks: 1 })).toBe(
+    expect(shareOfferText({ kind: 'offre', environment: 'Bassin', animals: 7, tanks: 1 }, fr)).toBe(
       'Aquarium partagé : Bassin, 7 animaux. L’importer remplace votre bac actuel ; exportez-le d’abord pour le garder.',
     );
-    const text = shareOfferText({ kind: 'offre', environment: 'Récif', animals: 1, tanks: 3 });
+    const text = shareOfferText({ kind: 'offre', environment: 'Récif', animals: 1, tanks: 3 }, fr);
     expect(text).toContain('1 animal.');
     expect(text).toContain('vos 3 bacs actuels ; exportez-les d’abord pour les garder.');
-    expect(shareOfferText({ kind: 'offre', environment: 'Bac', animals: 0, tanks: 1 })).toContain(
-      '0 animaux',
-    );
+    expect(
+      shareOfferText({ kind: 'offre', environment: 'Bac', animals: 0, tanks: 1 }, fr),
+    ).toContain('0 animaux');
   });
 });
 

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, effect, inject } from '@angular/core';
 
 import { PurchaseVerdict } from '../purchase-verdict/purchase-verdict';
 import { postHostHeightToParent } from './embed-height';
 import { fullTankUrl } from './embed-mode';
-import { EMBED_TEXTS } from './embed-texts';
+import { I18n } from '../i18n/i18n';
+import { EMBED_BRAND, EMBED_TEXTS } from './embed-texts';
 
 /**
  * Module « avant d'acheter » intégrable (#918, ADR 0211), ouvert par `#integrer` à la place du
@@ -16,18 +17,18 @@ import { EMBED_TEXTS } from './embed-texts';
   selector: 'app-embed',
   template: `<header class="embed__bar">
       <p class="embed__brand">
-        <b>{{ texts.brand }}</b> · <span>{{ texts.tagline }}</span>
+        <b>{{ brand }}</b> · <span>{{ t(texts.tagline) }}</span>
       </p>
       <a class="embed__open" data-embed-open [href]="fullTankUrl" target="_blank" rel="noopener"
-        >{{ texts.openFull }} <span class="embed__hint">{{ texts.openFullHint }}</span></a
+        >{{ t(texts.openFull) }} <span class="embed__hint">{{ t(texts.openFullHint) }}</span></a
       >
     </header>
     <main data-embed>
       <app-purchase-verdict [embedded]="true" />
     </main>
     <footer class="embed__footer">
-      <p data-embed-privacy>{{ texts.privacy }}</p>
-      <p>{{ texts.licence }}</p>
+      <p data-embed-privacy>{{ t(texts.privacy) }}</p>
+      <p>{{ t(texts.licence) }}</p>
     </footer>`,
   styleUrl: './embed-page.scss',
   imports: [PurchaseVerdict],
@@ -35,11 +36,16 @@ import { EMBED_TEXTS } from './embed-texts';
 })
 export class EmbedPage {
   protected readonly texts = EMBED_TEXTS;
+  protected readonly brand = EMBED_BRAND;
+  protected readonly t = inject(I18n).t;
   protected readonly fullTankUrl: string;
 
   constructor() {
     const document = inject(DOCUMENT);
-    document.title = EMBED_TEXTS.documentTitle;
+    // Le titre de l'onglet suit la langue de l'interface.
+    effect(() => {
+      document.title = this.t(EMBED_TEXTS.documentTitle);
+    });
     this.fullTankUrl = document.defaultView ? fullTankUrl(document.defaultView.location) : './';
     postHostHeightToParent();
   }

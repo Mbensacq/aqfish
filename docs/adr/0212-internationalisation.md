@@ -101,6 +101,21 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
 - **Ponctuation selon la langue.** Un deux-points qui suit une balise (`</strong>`) ne peut pas
   vivre dans le catalogue (valeurs sans blanc au bord) : le wiki le compose selon la langue.
 
+## Partie B, outils du bac (cycle 381, #1030)
+
+- **Quatrième partie du catalogue.** `catalog-tools-fr.ts` (miroir `catalog-tools-en.ts`) couvre
+  la pharmacie, l'album photo, le sélecteur de nourriture, le cartel et la légende des espèces,
+  le guide du débutant, l'offre de partage et le module intégrable.
+- **`Translate` dans `ui/i18n/i18n.ts`.** Le type de la traduction passée aux fonctions pures
+  quitte l'éditeur de décor : `showSpeciesLabel`, `legendEntries` et `shareOfferText` le
+  reçoivent aussi. Le genre de l'article (« le », « la ») choisit la clé
+  (`legend.show.masculine`, `legend.show.feminine`).
+- **Données qui portent une clé, pas un texte.** `ALBUM_MESSAGES`, `FOOD_KIND_HINTS` et
+  `EMBED_TEXTS` associent désormais une clé du catalogue ; le message de l'album est gardé par
+  son identifiant (`AlbumNotice`) et traduit à l'affichage, il suit donc un changement de langue.
+- **Clés du stockage.** Une chaîne `aqfish.…` (clé du stockage du navigateur) a la forme d'une
+  clé du catalogue ; le contrôle des textes en dur ne l'y cherche plus.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

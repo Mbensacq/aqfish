@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/core';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EmbedPage } from './embed-page';
+import { FR } from '../i18n/catalog-fr';
 import { EMBED_TEXTS } from './embed-texts';
 
 function setup() {
@@ -27,7 +28,7 @@ describe('EmbedPage (#918)', () => {
     const link = root.querySelector<HTMLAnchorElement>('[data-embed-open]');
     const location = TestBed.inject(DOCUMENT).defaultView?.location;
 
-    expect(link?.textContent).toContain(EMBED_TEXTS.openFull);
+    expect(link?.textContent).toContain(FR[EMBED_TEXTS.openFull]);
     expect(link?.target).toBe('_blank');
     expect(link?.rel).toBe('noopener');
     expect(link?.getAttribute('href')).toBe(`${location?.origin}${location?.pathname}`);
@@ -38,7 +39,7 @@ describe('EmbedPage (#918)', () => {
     await fixture.whenStable();
 
     expect(root.contains(document.activeElement)).toBe(false);
-    expect(TestBed.inject(DOCUMENT).title).toBe(EMBED_TEXTS.documentTitle);
+    expect(TestBed.inject(DOCUMENT).title).toBe(FR[EMBED_TEXTS.documentTitle]);
     expect(root.querySelector('[data-embed-privacy]')?.textContent).toContain('aucun cookie');
   });
 });

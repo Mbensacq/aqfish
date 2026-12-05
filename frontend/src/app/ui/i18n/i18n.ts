@@ -13,6 +13,9 @@ import { createFallbackStore, type KeyValueStore } from '../commands-help/comman
 import { EN } from './catalog-en';
 import { FR, type Catalog, type MessageKey } from './catalog-fr';
 
+/** Traduction d'une clé du catalogue (`I18n.t`), valeurs insérées comprises. */
+export type Translate = (key: MessageKey, params?: MessageParams) => string;
+
 /**
  * Catalogue de chaque langue. Une langue sans catalogue complet affiche le texte de référence
  * pour chaque clé qui lui manque (`missingKeys` le signale dans les tests).

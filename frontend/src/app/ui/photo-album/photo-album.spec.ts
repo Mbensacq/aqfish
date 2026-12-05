@@ -1,7 +1,12 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
+import { formatMessage } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { ALBUM_MESSAGES, ALBUM_STORAGE, PhotoAlbum } from './photo-album';
 import { ALBUM_CAPACITY, ALBUM_STORAGE_KEY, type AlbumStorage } from './photo-album-store';
+
+/** Message de l'album en français (texte de référence). */
+const fr = (key: MessageKey): string => formatMessage(FR[key], { capacity: ALBUM_CAPACITY });
 
 const SHOT = { dataUrl: 'data:image/png;base64,AAAA', time: 1200 };
 
@@ -161,7 +166,7 @@ describe('PhotoAlbum (#860)', () => {
     expect(button('[data-album-add]').disabled).toBe(true);
     await addShot();
     expect(items()).toHaveLength(ALBUM_CAPACITY);
-    expect(notice()).toBe(ALBUM_MESSAGES.full);
+    expect(notice()).toBe(fr(ALBUM_MESSAGES.full));
   });
 
   it('prise impossible : message, aucune photo ajoutée', async () => {
@@ -170,7 +175,7 @@ describe('PhotoAlbum (#860)', () => {
     album().add(null);
     await fixture.whenStable();
     expect(items()).toHaveLength(0);
-    expect(notice()).toBe(ALBUM_MESSAGES.failed);
+    expect(notice()).toBe(fr(ALBUM_MESSAGES.failed));
   });
 
   it('stockage qui refuse l’écriture : photo gardée pour la session, refus dit', async () => {
@@ -179,7 +184,7 @@ describe('PhotoAlbum (#860)', () => {
     refuseWrites = true;
     await addShot();
     expect(items()).toHaveLength(1);
-    expect(notice()).toBe(ALBUM_MESSAGES.notSaved);
+    expect(notice()).toBe(fr(ALBUM_MESSAGES.notSaved));
   });
 
   it('sans stockage : album vide au départ, photos gardées pour la session', async () => {
@@ -188,7 +193,7 @@ describe('PhotoAlbum (#860)', () => {
     expect(items()).toHaveLength(0);
     await addShot();
     expect(items()).toHaveLength(1);
-    expect(notice()).toBe(ALBUM_MESSAGES.notSaved);
+    expect(notice()).toBe(fr(ALBUM_MESSAGES.notSaved));
   });
 
   it('Tab depuis le dernier bouton revient au premier (focus piégé)', async () => {

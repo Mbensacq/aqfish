@@ -1,5 +1,6 @@
 import { PANELS_FR } from './catalog-panels-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
+import { TOOLS_FR } from './catalog-tools-fr';
 
 /**
  * Catalogue français de l'interface (#1009, ADR 0212) : catalogue de référence, dont toute
@@ -248,6 +249,8 @@ export const FR = {
   ...SETTINGS_FR,
   // Panneaux : wiki des espèces, séance d'entretien (#1026).
   ...PANELS_FR,
+  // Outils du bac : pharmacie, album, nourriture, légende, guide, partage (#1030).
+  ...TOOLS_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

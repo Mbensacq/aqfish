@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 
 import { SPECIES, type SpeciesId } from '../../sim/species';
+import { I18n } from '../i18n/i18n';
 import { AnimalSpotStore } from './animal-spot-store';
 
 /** Décalage du cartel par rapport au pointeur, en pixels CSS : il ne masque pas l'animal. */
@@ -56,10 +57,10 @@ export function cartelPosition(
           type="button"
           class="animal-cartel__sheet"
           data-action="fiche-animal"
-          [attr.aria-label]="'Fiche : ' + cartel.name"
+          [attr.aria-label]="t('cartel.sheetLabel', { name: cartel.name })"
           (click)="openSheet(cartel.species)"
         >
-          Fiche
+          {{ t('cartel.sheet') }}
         </button>
       </div>
     }
@@ -68,6 +69,7 @@ export function cartelPosition(
 })
 export class AnimalCartel {
   protected readonly store = inject(AnimalSpotStore);
+  protected readonly t = inject(I18n).t;
   private readonly window = inject(DOCUMENT).defaultView;
   /** Fiche du wiki demandée pour l'espèce de l'animal montré. */
   readonly sheetRequested = output<SpeciesId>();

@@ -109,3 +109,38 @@ test.describe('Album photo du bac (#860)', () => {
     await expect(page.locator('app-photo-album')).toHaveCount(0);
   });
 });
+
+test.describe('navigateur en anglais (#1030)', () => {
+  test.use({ locale: 'en-US' });
+
+  test('Pharmacie et album en anglais : titres, boutons, aucun libellé français', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('aqfish.guide-debutant.v1', 'vu'));
+    const errors = await open(page);
+    const pharmacyToggle = page.locator('[data-pharmacy-toggle]');
+    await expect(pharmacyToggle).toHaveAccessibleName('Tank pharmacy');
+    await pharmacyToggle.click();
+    const pharmacy = page.getByRole('dialog', { name: 'Tank pharmacy' });
+    await expect(pharmacy).toBeVisible();
+    await expect(pharmacy.getByRole('heading', { name: 'Water tests' })).toBeVisible();
+    await expect(pharmacy.getByRole('heading', { name: 'Products', exact: true })).toBeVisible();
+    await expect(
+      pharmacy.getByRole('button', { name: 'Products and treatments (wiki)' }),
+    ).toBeVisible();
+    for (const french of ['Pharmacie du bac', 'Tests de l’eau', 'Fermer', 'Choisir un kit']) {
+      await expect(pharmacy).not.toContainText(french);
+    }
+    await pharmacy.getByRole('button', { name: 'Close' }).click();
+
+    await page.locator('[data-album-toggle]').click();
+    await expect(album(page)).toBeVisible();
+    await expect(album(page).getByRole('heading', { name: 'Photo album' })).toBeVisible();
+    await expect(album(page).getByRole('button', { name: 'Keep this view' })).toBeVisible();
+    await expect(album(page)).toContainText('Photos stay in this browser.');
+    for (const french of ['Album photo', 'Garder la vue', 'Fermer', 'navigateur']) {
+      await expect(album(page)).not.toContainText(french);
+    }
+    expect(errors).toEqual([]);
+  });
+});

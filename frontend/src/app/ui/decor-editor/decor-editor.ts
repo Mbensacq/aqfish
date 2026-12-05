@@ -9,7 +9,6 @@ import {
   output,
 } from '@angular/core';
 
-import type { MessageParams } from '../../core/i18n/i18n';
 import { isTypingContext } from '../../core/keyboard/keyboard';
 import {
   DECOR_CATALOG,
@@ -26,7 +25,7 @@ import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environmen
 import { TANK_LIMITS, type DimensionRange, type TankDimensions } from '../../sim/tank';
 import { clampTankDimensionsIn, tankLimits } from '../../sim/tank-limits';
 import type { MessageKey } from '../i18n/catalog-fr';
-import { I18n } from '../i18n/i18n';
+import { I18n, type Translate } from '../i18n/i18n';
 
 /** Identifiant du panneau de l'éditeur de décor. */
 export const DECOR_EDITOR_ID = 'editeur-decor';
@@ -38,9 +37,6 @@ export type EditorTool = DecorTool | RoomItemKind;
 export function isRoomTool(tool: unknown): tool is RoomItemKind {
   return (ROOM_ITEM_KINDS as readonly unknown[]).includes(tool);
 }
-
-/** Traduction d'une clé du catalogue (`I18n.t`), valeurs insérées comprises. */
-export type Translate = (key: MessageKey, params?: MessageParams) => string;
 
 /**
  * Outil affiché : libellé du catalogue de l'interface (`key`) ou nom d'un élément venu de

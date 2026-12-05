@@ -2,7 +2,12 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import type { SpeciesId } from '../../sim/species';
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { legendEntries, showSpeciesLabel, SpeciesLegend } from './species-legend';
+
+/** Texte de référence (français) d'une clé du catalogue. */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 const counts = (values: Partial<Record<SpeciesId, number>>): PopulationCounts => ({
   ...NO_FISH,
@@ -11,7 +16,7 @@ const counts = (values: Partial<Record<SpeciesId, number>>): PopulationCounts =>
 
 describe('legendEntries (#919)', () => {
   it('espèces présentes seulement, dans l’ordre du catalogue, avec leur effectif', () => {
-    const entries = legendEntries(counts({ corydora: 4, neon: 12 }));
+    const entries = legendEntries(counts({ corydora: 4, neon: 12 }), fr);
     expect(entries.map((entry) => [entry.species, entry.count])).toEqual([
       ['neon', 12],
       ['corydora', 4],
@@ -20,15 +25,15 @@ describe('legendEntries (#919)', () => {
   });
 
   it('bac vide : aucune ligne', () => {
-    expect(legendEntries(NO_FISH)).toEqual([]);
+    expect(legendEntries(NO_FISH, fr)).toEqual([]);
   });
 });
 
 describe('showSpeciesLabel (#919)', () => {
   it('singulier avec l’article du genre, pluriel avec l’effectif', () => {
-    expect(showSpeciesLabel('neon', 1)).toBe('Montrer le néon');
-    expect(showSpeciesLabel('cerise', 1)).toBe('Montrer la crevette cerise');
-    expect(showSpeciesLabel('neon', 12)).toBe('Montrer les 12 néons');
+    expect(showSpeciesLabel('neon', 1, fr)).toBe('Montrer le néon');
+    expect(showSpeciesLabel('cerise', 1, fr)).toBe('Montrer la crevette cerise');
+    expect(showSpeciesLabel('neon', 12, fr)).toBe('Montrer les 12 néons');
   });
 });
 

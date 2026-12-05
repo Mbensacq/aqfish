@@ -1,6 +1,7 @@
 import type { Catalog } from './catalog-fr';
 import { PANELS_EN } from './catalog-panels-en';
 import { SETTINGS_EN } from './catalog-settings-en';
+import { TOOLS_EN } from './catalog-tools-en';
 
 /**
  * Catalogue anglais de l'interface (#1010, ADR 0212) : les mêmes clés que le catalogue de
@@ -243,4 +244,6 @@ export const EN: Catalog = {
   ...SETTINGS_EN,
   // Panels: species wiki, maintenance session (#1026).
   ...PANELS_EN,
+  // Tank tools: pharmacy, album, food, legend, guide, sharing (#1030).
+  ...TOOLS_EN,
 };

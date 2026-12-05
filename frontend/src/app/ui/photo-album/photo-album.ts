@@ -16,6 +16,8 @@ import {
 import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
 import type { AlbumShot } from '../aquarium-host/photo-controller';
 import { documentStorage } from '../aquarium-host/browser-storage';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n } from '../i18n/i18n';
 import { trapTab } from '../settings-window/focus-trap';
 import {
   ALBUM_CAPACITY,
@@ -34,12 +36,18 @@ export const ALBUM_STORAGE = new InjectionToken<AlbumStorage | null>('ALBUM_STOR
   factory: () => documentStorage(inject(DOCUMENT)),
 });
 
-/** Messages de l'album (#860), au ton de la charte (`docs/INTERFACE.md`). */
+/**
+ * Clés des messages de l'album (#860), au ton de la charte (`docs/INTERFACE.md`) ; textes dans
+ * le catalogue (#1030), `{capacity}` vaut `ALBUM_CAPACITY`.
+ */
 export const ALBUM_MESSAGES = {
-  full: `Album plein : ${ALBUM_CAPACITY} photos au plus. Supprimez-en une pour en garder une nouvelle.`,
-  failed: 'Photo impossible : le navigateur n’a pas pu relire la vue.',
-  notSaved: 'Le navigateur refuse d’enregistrer l’album : il sera perdu à la fermeture de la page.',
-} as const;
+  full: 'album.notice.full',
+  failed: 'album.notice.failed',
+  notSaved: 'album.notice.notSaved',
+} as const satisfies Readonly<Record<string, MessageKey>>;
+
+/** Message bref de l'album : album plein, prise impossible, stockage refusé. */
+export type AlbumNotice = keyof typeof ALBUM_MESSAGES;
 
 /** Sélecteur du bouton qui ouvre l'album (barre des vues) : le focus y revient. */
 const TOGGLE_SELECTOR = '[data-album-toggle]';
@@ -69,12 +77,14 @@ const TOGGLE_SELECTOR = '[data-album-toggle]';
       (keydown)="trap($event)"
     >
       <div class="photo-album__header">
-        <h2 class="photo-album__title" id="album-photo-titre" tabindex="-1">Album photo</h2>
+        <h2 class="photo-album__title" id="album-photo-titre" tabindex="-1">
+          {{ t('album.title') }}
+        </h2>
         <span class="photo-album__count" data-album-count
           >{{ photos().length }} / {{ capacity }}</span
         >
         <button type="button" class="photo-album__button" data-album-close (click)="close(true)">
-          Fermer
+          {{ t('album.close') }}
         </button>
       </div>
       @if (enlarged(); as photo) {
@@ -83,13 +93,10 @@ const TOGGLE_SELECTOR = '[data-album-toggle]';
           <figcaption class="photo-album__caption">{{ caption(photo) }}</figcaption>
         </figure>
         <button type="button" class="photo-album__button" data-album-back (click)="enlarge(null)">
-          Retour à l’album
+          {{ t('album.back') }}
         </button>
       } @else {
-        <p class="photo-album__intro">
-          Une photo garde la vue actuelle du bac, sans l’interface. Les photos restent dans ce
-          navigateur.
-        </p>
+        <p class="photo-album__intro">{{ t('album.intro') }}</p>
         <button
           type="button"
           class="photo-album__button photo-album__button--primary"
@@ -97,11 +104,11 @@ const TOGGLE_SELECTOR = '[data-album-toggle]';
           [disabled]="isFull()"
           (click)="shotRequested.emit()"
         >
-          Garder la vue
+          {{ t('album.add') }}
         </button>
-        <p class="photo-album__notice" role="status" data-album-notice>{{ notice() ?? '' }}</p>
+        <p class="photo-album__notice" role="status" data-album-notice>{{ noticeText() }}</p>
         @if (photos().length === 0) {
-          <p class="photo-album__empty" data-album-empty>Aucune photo pour l’instant.</p>
+          <p class="photo-album__empty" data-album-empty>{{ t('album.empty') }}</p>
         } @else {
           <ul class="photo-album__grid">
             @for (photo of photos(); track photo.id) {
@@ -109,7 +116,7 @@ const TOGGLE_SELECTOR = '[data-album-toggle]';
                 <button
                   type="button"
                   class="photo-album__thumb"
-                  [attr.aria-label]="'Agrandir : ' + caption(photo)"
+                  [attr.aria-label]="t('album.enlargeLabel', { caption: caption(photo) })"
                   data-album-open
                   (click)="enlarge(photo.id)"
                 >
@@ -119,11 +126,11 @@ const TOGGLE_SELECTOR = '[data-album-toggle]';
                 <button
                   type="button"
                   class="photo-album__link"
-                  [attr.aria-label]="'Supprimer la photo : ' + caption(photo)"
+                  [attr.aria-label]="t('album.removeLabel', { caption: caption(photo) })"
                   data-album-remove
                   (click)="remove(photo.id)"
                 >
-                  Supprimer
+                  {{ t('album.remove') }}
                 </button>
               </li>
             }
@@ -150,6 +157,7 @@ export class PhotoAlbum {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly storage = inject(ALBUM_STORAGE);
+  protected readonly t = inject(I18n).t;
   /** Numéro des photos de la session : identifiants uniques même à la même milliseconde. */
   private shots = 0;
 
@@ -158,7 +166,12 @@ export class PhotoAlbum {
   /** Photos de l'album, la plus récente d'abord. */
   readonly photos = signal<readonly AlbumPhoto[]>(readStoredAlbum(this.storage));
   /** Message bref : album plein, prise impossible, stockage refusé ; `null` : rien. */
-  readonly notice = signal<string | null>(null);
+  readonly notice = signal<AlbumNotice | null>(null);
+  /** Texte du message bref, vide sans message. */
+  protected readonly noticeText = computed(() => {
+    const notice = this.notice();
+    return notice === null ? '' : this.t(ALBUM_MESSAGES[notice], { capacity: ALBUM_CAPACITY });
+  });
   /** Photo agrandie, `null` : la grille. */
   private readonly enlargedId = signal<string | null>(null);
   protected readonly enlarged = computed(
@@ -205,7 +218,7 @@ export class PhotoAlbum {
    */
   add(shot: AlbumShot | null): void {
     if (shot === null) {
-      this.notice.set(ALBUM_MESSAGES.failed);
+      this.notice.set('failed');
       return;
     }
     this.shots += 1;
@@ -218,7 +231,7 @@ export class PhotoAlbum {
     };
     const result = addAlbumPhoto(this.photos(), photo);
     if (!result.ok) {
-      this.notice.set(ALBUM_MESSAGES.full);
+      this.notice.set('full');
       return;
     }
     this.store(result.photos);
@@ -263,7 +276,7 @@ export class PhotoAlbum {
   /** Remplace l'album et le mémorise ; un refus du stockage est dit, l'album reste en session. */
   private store(photos: readonly AlbumPhoto[]): void {
     this.photos.set(photos);
-    this.notice.set(writeStoredAlbum(this.storage, photos) ? null : ALBUM_MESSAGES.notSaved);
+    this.notice.set(writeStoredAlbum(this.storage, photos) ? null : 'notSaved');
   }
 
   /** Donne le focus au premier élément `selector` de l'album, une fois la vue à jour. */
