@@ -11,7 +11,11 @@ import { canvasShot, countColors } from './outils-pixels';
  */
 
 export const hostEl = (page: Page) => page.locator('app-aquarium-host');
-export const toggle = (page: Page) => page.getByRole('button', { name: 'Réglages' });
+/**
+ * Bouton « Réglages » (« Settings » en anglais, #1017) : visé par la fenêtre qu'il ouvre, pour
+ * servir dans toutes les langues.
+ */
+export const toggle = (page: Page) => page.locator('button[aria-controls="fenetre-reglages"]');
 export const speed = (page: Page) => page.getByRole('slider', { name: 'Vitesse de la simulation' });
 export const hour = (page: Page) => page.getByRole('slider', { name: 'Heure de la journée' });
 export const autoHour = (page: Page) => page.getByRole('checkbox', { name: 'Heure automatique' });
