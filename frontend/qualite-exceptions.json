@@ -35,8 +35,6 @@
     "max-params": 6
   },
   "sim/behaviors.ts": {
-    "max-lines-per-function": 93,
-    "complexity": 22,
     "max-params": 6
   },
   "sim/bubbles.ts": {
@@ -107,7 +105,6 @@
     "max-params": 7
   },
   "sim/room.ts": {
-    "max-lines-per-function": 96,
     "max-params": 6
   },
   "sim/species-care.ts": {
