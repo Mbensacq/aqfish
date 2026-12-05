@@ -13912,10 +13912,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T14:39:01.196Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T14:40:33.693Z",
+          "note": "Issue #1039 : Rétro sprint 55 + plan sprint 56 (#1036 à #1038), bloque #1040 pour #939 (S)"
         }
       },
       "metriques": {}
