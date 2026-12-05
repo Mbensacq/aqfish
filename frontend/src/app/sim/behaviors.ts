@@ -324,88 +324,157 @@ export function behaviorTarget(
   if (params === undefined) {
     return null;
   }
-  const { hard } = bounds;
   switch (params.kind) {
-    case 'fouille': {
-      if (!ctx.landedFood || boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0) {
-        return null;
-      }
-      out.x = clamp(fish.x + Math.cos(fish.yaw) * FORAGE_AHEAD, hard.minX, hard.maxX);
-      out.y = hard.minY;
-      out.z = clamp(fish.z + Math.sin(fish.yaw) * FORAGE_AHEAD, hard.minZ, hard.maxZ);
-      return out;
+    case 'fouille':
+      return forageTarget(fish, params, bounds, ctx, out);
+    case 'broutage':
+      return grazeTarget(fish, params, bounds, ctx, out);
+    case 'territoire':
+      return territoryTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
+  }
+}
+
+/**
+ * Fouille : granulé posé dans le bac et épisode en cours ; point du sable devant le museau,
+ * borné au volume dur.
+ */
+function forageTarget(
+  fish: Fish,
+  params: BehaviorParams,
+  bounds: SwimBounds,
+  ctx: BehaviorContext,
+  out: Vec3,
+): Vec3 | null {
+  if (!ctx.landedFood || boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0) {
+    return null;
+  }
+  const { hard } = bounds;
+  out.x = clamp(fish.x + Math.cos(fish.yaw) * FORAGE_AHEAD, hard.minX, hard.maxX);
+  out.y = hard.minY;
+  out.z = clamp(fish.z + Math.sin(fish.yaw) * FORAGE_AHEAD, hard.minZ, hard.maxZ);
+  return out;
+}
+
+/**
+ * Broutage : point de la vitre la plus proche, à la hauteur et dans le sens tirés pour la
+ * fenêtre ; aucune cible hors épisode ni dans un bassin non rectangulaire.
+ */
+function grazeTarget(
+  fish: Fish,
+  params: BehaviorParams,
+  bounds: SwimBounds,
+  ctx: BehaviorContext,
+  out: Vec3,
+): Vec3 | null {
+  if (bounds.outline !== undefined || boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0) {
+    return null;
+  }
+  const { hard } = bounds;
+  const window = Math.floor(ctx.time / params.period);
+  const h = deriveSeed(deriveSeed(deriveSeed(ctx.seed, fish.id), window % UINT32_RANGE), 0x9a2e);
+  const ratio = GRAZE_MIN_HEIGHT + unit(h) * (GRAZE_MAX_HEIGHT - GRAZE_MIN_HEIGHT);
+  const sign = (h & 1) === 0 ? 1 : -1;
+  // Jamais au-dessus de la hauteur préférée d'une espèce de fond (`preferredMaxY`) : l'ancistrus
+  // broute le bas de la vitre, l'otocinclus monte jusqu'au tiers de la colonne.
+  out.y = Math.min(
+    hard.minY + ratio * (hard.maxY - hard.minY),
+    Math.max(hard.minY, bounds.preferredMaxY),
+  );
+  placeOnNearestPane(fish, hard, sign * GRAZE_AHEAD, out);
+  return out;
+}
+
+/**
+ * Pose `out` (x, z) sur la vitre la plus proche de `fish`, avancé de `ahead` le long d'elle ;
+ * à égalité, les vitres en Z (avant, arrière) l'emportent.
+ */
+function placeOnNearestPane(fish: Fish, hard: SwimBounds['hard'], ahead: number, out: Vec3): void {
+  const toMinX = fish.x - hard.minX;
+  const toMaxX = hard.maxX - fish.x;
+  const toMinZ = fish.z - hard.minZ;
+  const toMaxZ = hard.maxZ - fish.z;
+  const nearest = Math.min(toMinX, toMaxX, toMinZ, toMaxZ);
+  if (nearest === toMinZ || nearest === toMaxZ) {
+    out.z = nearest === toMinZ ? hard.minZ : hard.maxZ;
+    out.x = clamp(fish.x + ahead, hard.minX, hard.maxX);
+  } else {
+    out.x = nearest === toMinX ? hard.minX : hard.maxX;
+    out.z = clamp(fish.z + ahead, hard.minZ, hard.maxZ);
+  }
+}
+
+/** Gabarit d'un défenseur de territoire : taille, marge aux obstacles et bornes de nage. */
+interface Defender {
+  readonly bodyLength: number;
+  readonly wallMargin: number;
+  readonly bounds: SwimBounds;
+}
+
+/**
+ * Territoire : retour au centre hors du rayon, à tout moment ; pendant un épisode, charge vers
+ * l'intrus le plus proche du centre, arrêtée à `CHARGE_STOP_LENGTHS` longueurs de lui.
+ */
+function territoryTarget(
+  fish: Fish,
+  params: BehaviorParams,
+  defender: Defender,
+  ctx: BehaviorContext,
+  out: Vec3,
+): Vec3 | null {
+  const { bounds } = defender;
+  const home = cachedTerritoryHome(
+    ctx.seed,
+    fish.id,
+    bounds,
+    ctx.obstacles,
+    defender.wallMargin,
+    out,
+  );
+  if (home === null) {
+    return null;
+  }
+  if (
+    distance2(fish.x, fish.y, fish.z, home.x, home.y, home.z) >
+    TERRITORY_RADIUS * TERRITORY_RADIUS
+  ) {
+    return home; // retour au territoire
+  }
+  if (boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0) {
+    return null;
+  }
+  const intruder = nearestIntruder(fish.species, home, ctx.fishes);
+  if (intruder === null) {
+    return null;
+  }
+  const stop = CHARGE_STOP_LENGTHS * defender.bodyLength;
+  if (distance2(fish.x, fish.y, fish.z, intruder.x, intruder.y, intruder.z) < stop * stop) {
+    return null;
+  }
+  const { hard } = bounds;
+  out.x = clamp(intruder.x, hard.minX, hard.maxX);
+  out.y = clamp(intruder.y, hard.minY, hard.maxY);
+  out.z = clamp(intruder.z, hard.minZ, hard.maxZ);
+  return out;
+}
+
+/**
+ * Poisson d'une autre espèce que `species` le plus proche de `home`, strictement dans le rayon
+ * du territoire ; le premier rencontré à égalité ; `null` sinon.
+ */
+function nearestIntruder(species: SpeciesId, home: Vec3, fishes: readonly Fish[]): Fish | null {
+  let intruder: Fish | null = null;
+  let best = TERRITORY_RADIUS * TERRITORY_RADIUS;
+  for (const other of fishes) {
+    if (other.species === species) {
+      continue;
     }
-    case 'broutage': {
-      if (bounds.outline !== undefined || boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0) {
-        return null;
-      }
-      const window = Math.floor(ctx.time / params.period);
-      const h = deriveSeed(
-        deriveSeed(deriveSeed(ctx.seed, fish.id), window % UINT32_RANGE),
-        0x9a2e,
-      );
-      const ratio = GRAZE_MIN_HEIGHT + unit(h) * (GRAZE_MAX_HEIGHT - GRAZE_MIN_HEIGHT);
-      const sign = (h & 1) === 0 ? 1 : -1;
-      const toMinX = fish.x - hard.minX;
-      const toMaxX = hard.maxX - fish.x;
-      const toMinZ = fish.z - hard.minZ;
-      const toMaxZ = hard.maxZ - fish.z;
-      const nearest = Math.min(toMinX, toMaxX, toMinZ, toMaxZ);
-      // Jamais au-dessus de la hauteur préférée d'une espèce de fond (`preferredMaxY`) : l'ancistrus
-      // broute le bas de la vitre, l'otocinclus monte jusqu'au tiers de la colonne.
-      out.y = Math.min(
-        hard.minY + ratio * (hard.maxY - hard.minY),
-        Math.max(hard.minY, bounds.preferredMaxY),
-      );
-      if (nearest === toMinZ || nearest === toMaxZ) {
-        out.z = nearest === toMinZ ? hard.minZ : hard.maxZ;
-        out.x = clamp(fish.x + sign * GRAZE_AHEAD, hard.minX, hard.maxX);
-      } else {
-        out.x = nearest === toMinX ? hard.minX : hard.maxX;
-        out.z = clamp(fish.z + sign * GRAZE_AHEAD, hard.minZ, hard.maxZ);
-      }
-      return out;
-    }
-    case 'territoire': {
-      const home = cachedTerritoryHome(ctx.seed, fish.id, bounds, ctx.obstacles, wallMargin, out);
-      if (home === null) {
-        return null;
-      }
-      const hx = home.x;
-      const hy = home.y;
-      const hz = home.z;
-      const r2 = TERRITORY_RADIUS * TERRITORY_RADIUS;
-      if (distance2(fish.x, fish.y, fish.z, hx, hy, hz) > r2) {
-        return home; // retour au territoire
-      }
-      if (boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0) {
-        return null;
-      }
-      let intruder: Fish | null = null;
-      let best = r2;
-      for (const other of ctx.fishes) {
-        if (other.species === fish.species) {
-          continue;
-        }
-        const d2 = distance2(other.x, other.y, other.z, hx, hy, hz);
-        if (d2 < best) {
-          best = d2;
-          intruder = other;
-        }
-      }
-      if (intruder === null) {
-        return null;
-      }
-      const stop = CHARGE_STOP_LENGTHS * bodyLength;
-      if (distance2(fish.x, fish.y, fish.z, intruder.x, intruder.y, intruder.z) < stop * stop) {
-        return null;
-      }
-      out.x = clamp(intruder.x, hard.minX, hard.maxX);
-      out.y = clamp(intruder.y, hard.minY, hard.maxY);
-      out.z = clamp(intruder.z, hard.minZ, hard.maxZ);
-      return out;
+    const d2 = distance2(other.x, other.y, other.z, home.x, home.y, home.z);
+    if (d2 < best) {
+      best = d2;
+      intruder = other;
     }
   }
+  return intruder;
 }
 
 function distance2(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number {
