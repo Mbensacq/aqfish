@@ -1,4 +1,5 @@
 import type { Catalog } from './catalog-fr';
+import { CONTROL_EN } from './catalog-control-en';
 import { PANELS_EN } from './catalog-panels-en';
 import { SETTINGS_EN } from './catalog-settings-en';
 import { TOOLS_EN } from './catalog-tools-en';
@@ -246,4 +247,6 @@ export const EN: Catalog = {
   ...PANELS_EN,
   // Tank tools: pharmacy, album, food, legend, guide, sharing (#1030).
   ...TOOLS_EN,
+  // Settings panel sections: tanks, products (#1032).
+  ...CONTROL_EN,
 };

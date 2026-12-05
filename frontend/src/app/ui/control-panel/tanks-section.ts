@@ -33,6 +33,8 @@ import type { TreatmentKind } from '../../sim/treatment';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
 import type { TankNotice } from '../aquarium-host/tank-room-controller';
 import { isQuarantineShown, panelCatalog } from './panel-views';
+import { I18n } from '../i18n/i18n';
+import type { MessageKey } from '../i18n/catalog-fr';
 import { SettingMark } from '../settings-window/settings-search-filter';
 import { QuarantineSection } from './quarantine-section';
 
@@ -54,19 +56,17 @@ import { QuarantineSection } from './quarantine-section';
   template: `
     <!-- Mode du bac affiché (#278) : sur la ligne du titre, sans ligne de plus (#316). -->
     <legend class="control-panel__legend control-panel__legend--row">
-      <span id="panneau-bacs-titre">Bacs</span>
+      <span id="panneau-bacs-titre">{{ t('tanks.title') }}</span>
       <button
         type="button"
         class="control-panel__edit"
         data-care-mode-toggle
         appSetting="careMode"
         [attr.data-mode]="careMode()"
-        [attr.aria-label]="
-          'Mode du bac affiché : ' + careModeLabels[careMode()].toLowerCase() + '. Changer de mode'
-        "
+        [attr.aria-label]="t('tanks.modeLabel', { mode: modeName() })"
         (click)="onToggleCareMode()"
       >
-        Mode : {{ careModeLabels[careMode()].toLowerCase() }}
+        {{ t('tanks.mode', { mode: modeName() }) }}
       </button>
     </legend>
     @if (confirmMode(); as mode) {
@@ -81,25 +81,14 @@ import { QuarantineSection } from './quarantine-section';
         (keydown.escape)="confirmMode.set(null); $event.stopPropagation()"
       >
         <p id="care-mode-title" class="control-panel__legend">
-          {{ mode === 'decor' ? 'Passer en mode décor ?' : 'Revenir au mode soins ?' }}
+          {{ t(confirmTitleKey(mode)) }}
         </p>
         <p id="care-mode-text" class="control-panel__note">
-          @if (mode === 'decor') {
-            « {{ shownTankName() }} » devient un aquarium purement graphique : l’eau, la faim et la
-            santé sont mises en pause, pas effacées, et reprendront au retour en mode soins. Toute
-            espèce peut y être ajoutée, sans alerte.
-          } @else if (unsuitable().length === 0) {
-            « {{ shownTankName() }} » redevient une simulation : l’eau, la faim et la santé
-            reprennent où elles en étaient.
-          } @else {
-            « {{ shownTankName() }} » redevient une simulation : l’eau, la faim et la santé
-            reprennent où elles en étaient. Ces animaux ne conviennent pas à ce bac : les retirer,
-            ou les garder avec les avertissements habituels.
-          }
+          {{ t(confirmTextKey(mode), { name: shownTankName() }) }}
         </p>
         <!-- Animaux inadaptés au retour en soins (#278, lot 2) : espèce et raison. -->
         @if (mode === 'soins' && unsuitable().length > 0) {
-          <ul class="control-panel__tanks" aria-label="Animaux inadaptés à ce bac">
+          <ul class="control-panel__tanks" [attr.aria-label]="t('tanks.confirm.unsuitableLabel')">
             @for (animal of unsuitable(); track animal.species) {
               <li [attr.data-unsuitable]="animal.species">
                 <strong>{{ unsuitableTitle(animal) }}</strong>
@@ -116,7 +105,7 @@ import { QuarantineSection } from './quarantine-section';
               data-care-mode-remove
               (click)="onRemoveUnsuitable()"
             >
-              Tout retirer
+              {{ t('tanks.confirm.removeAll') }}
             </button>
           }
           <button
@@ -125,21 +114,15 @@ import { QuarantineSection } from './quarantine-section';
             data-care-mode-confirm-yes
             (click)="onConfirmCareMode()"
           >
-            {{
-              mode === 'decor'
-                ? 'Passer en mode décor'
-                : unsuitable().length > 0
-                  ? 'Tout garder'
-                  : 'Revenir au mode soins'
-            }}
+            {{ t(confirmYesKey(mode)) }}
           </button>
           <button type="button" class="control-panel__button" (click)="confirmMode.set(null)">
-            Annuler
+            {{ t('tanks.confirm.cancel') }}
           </button>
         </div>
       </div>
     }
-    <ul class="control-panel__tanks" aria-label="Liste des bacs" appSetting="tankList">
+    <ul class="control-panel__tanks" [attr.aria-label]="t('tanks.list')" appSetting="tankList">
       @for (tank of tankList(); track tank.id) {
         <li
           [attr.data-tank]="tank.id"
@@ -170,11 +153,11 @@ import { QuarantineSection } from './quarantine-section';
       <div
         class="control-panel__row"
         role="group"
-        aria-label="Transférer un animal"
+        [attr.aria-label]="t('tanks.transfer.group')"
         appSetting="transfer"
       >
         <label class="control-panel__field">
-          <span class="control-panel__label">Animal</span>
+          <span class="control-panel__label">{{ t('tanks.transfer.animal') }}</span>
           <select
             class="control-panel__select"
             data-transfer-species
@@ -188,7 +171,7 @@ import { QuarantineSection } from './quarantine-section';
           </select>
         </label>
         <label class="control-panel__field">
-          <span class="control-panel__label">Vers</span>
+          <span class="control-panel__label">{{ t('tanks.transfer.to') }}</span>
           <select
             class="control-panel__select"
             data-transfer-target
@@ -209,7 +192,7 @@ import { QuarantineSection } from './quarantine-section';
         appSetting="transfer"
         (click)="onTransfer()"
       >
-        Transférer à l’épuisette
+        {{ t('tanks.transfer.button') }}
       </button>
     }
     @if (quarantineOffered()) {
@@ -221,11 +204,11 @@ import { QuarantineSection } from './quarantine-section';
         class="control-panel__button"
         data-quarantine-install
         appSetting="quarantine"
-        aria-label="Installer un bac de quarantaine"
+        [attr.aria-label]="t('tanks.quarantine.installLabel')"
         [attr.title]="quarantineDuration"
         (click)="onQuarantineInstall()"
       >
-        Isoler en quarantaine
+        {{ t('tanks.quarantine.install') }}
       </button>
     }
     @if (quarantineShown()) {
@@ -233,7 +216,7 @@ import { QuarantineSection } from './quarantine-section';
       <div
         class="control-panel__quarantine"
         role="group"
-        aria-label="Quarantaine"
+        [attr.aria-label]="t('tanks.quarantine.group')"
         data-quarantine
         appSetting="quarantine"
         app-quarantine-section
@@ -252,11 +235,11 @@ import { QuarantineSection } from './quarantine-section';
       <div
         class="control-panel__row control-panel__row--halves"
         role="group"
-        aria-label="Renommer un bac"
+        [attr.aria-label]="t('tanks.rename.group')"
         appSetting="rename"
       >
         <label class="control-panel__field">
-          <span class="control-panel__label">Bac</span>
+          <span class="control-panel__label">{{ t('tanks.rename.tank') }}</span>
           <select
             class="control-panel__select"
             data-rename-tank
@@ -270,7 +253,7 @@ import { QuarantineSection } from './quarantine-section';
           </select>
         </label>
         <label class="control-panel__field">
-          <span class="control-panel__label">Nouveau nom</span>
+          <span class="control-panel__label">{{ t('tanks.rename.name') }}</span>
           <input
             #renameInput
             type="text"
@@ -290,7 +273,7 @@ import { QuarantineSection } from './quarantine-section';
         appSetting="rename"
         (click)="onRename(renameInput.value)"
       >
-        Renommer
+        {{ t('tanks.rename.button') }}
       </button>
     }
     @if (tankNotice(); as notice) {
@@ -344,9 +327,9 @@ export class TanksSection {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  protected readonly t = inject(I18n).t;
 
   protected readonly severityLabels = ALERT_SEVERITY_LABELS;
-  protected readonly careModeLabels = CARE_MODE_LABELS;
   protected readonly unsuitableTitle = unsuitableTitle;
   protected readonly unsuitableReasonText = unsuitableReasonText;
   /** Longueur maximale d'un nom de bac (#316), aussi bornée par l'hôte. */
@@ -408,7 +391,7 @@ export class TanksSection {
   protected readonly confirmMode = signal<CareMode | null>(null);
   /** Nom du bac affiché, pour le texte de la confirmation. */
   protected readonly shownTankName = computed(
-    () => this.tankList().find((tank) => tank.selected)?.name ?? 'ce bac',
+    () => this.tankList().find((tank) => tank.selected)?.name ?? this.t('tanks.confirm.thisTank'),
   );
   /**
    * Animaux du bac affiché inadaptés au mode soins (#278, lot 2) : milieu, température,
@@ -463,8 +446,8 @@ export class TanksSection {
     return [
       tank.environmentName === tank.name ? null : tank.environmentName,
       tankListDetail(tank),
-      tank.mode === 'decor' ? 'décor' : null,
-      tank.selectable ? null : 'posé',
+      tank.mode === 'decor' ? this.t('tanks.row.decor') : null,
+      tank.selectable ? null : this.t('tanks.row.placed'),
     ]
       .filter((part) => part !== null)
       .join(' · ');
@@ -479,13 +462,13 @@ export class TanksSection {
   protected tankLabel(tank: TankListEntry): string {
     return [
       tank.name,
-      tank.selected ? 'bac sélectionné' : null,
+      tank.selected ? this.t('tanks.row.selected') : null,
       tank.worst === null
-        ? 'aucune alerte'
-        : `alerte ${ALERT_SEVERITY_LABELS[tank.worst].toLowerCase()}`,
+        ? this.t('tanks.row.noAlert')
+        : this.t('tanks.row.alert', { level: ALERT_SEVERITY_LABELS[tank.worst].toLowerCase() }),
       `${tank.environmentName}, ${tankListDetail(tank)}`,
-      tank.mode === 'decor' ? 'mode décor' : null,
-      tank.selectable ? null : 'posé, pas encore sélectionnable',
+      tank.mode === 'decor' ? this.t('tanks.row.decorMode') : null,
+      tank.selectable ? null : this.t('tanks.row.notSelectable'),
     ]
       .filter((part) => part !== null)
       .join(', ');
@@ -496,6 +479,34 @@ export class TanksSection {
     const species = this.unsuitable().map((animal) => animal.species);
     this.confirmMode.set(null);
     this.careReturned.emit(species);
+  }
+
+  /** Mode du bac affiché en minuscules, pour le bouton « Mode » et son nom accessible. */
+  protected modeName(): string {
+    return CARE_MODE_LABELS[this.careMode()].toLowerCase();
+  }
+
+  /** Titre de la confirmation du passage au mode `mode` (#278). */
+  protected confirmTitleKey(mode: CareMode): MessageKey {
+    return mode === 'decor' ? 'tanks.confirm.toDecor' : 'tanks.confirm.toCare';
+  }
+
+  /** Texte de la confirmation : conséquence du passage, animaux inadaptés compris. */
+  protected confirmTextKey(mode: CareMode): MessageKey {
+    if (mode === 'decor') {
+      return 'tanks.confirm.decorText';
+    }
+    return this.unsuitable().length === 0
+      ? 'tanks.confirm.careText'
+      : 'tanks.confirm.unsuitableText';
+  }
+
+  /** Bouton qui confirme : passer en décor, revenir en soins, ou tout garder. */
+  protected confirmYesKey(mode: CareMode): MessageKey {
+    if (mode === 'decor') {
+      return 'tanks.confirm.yesDecor';
+    }
+    return this.unsuitable().length > 0 ? 'tanks.confirm.keepAll' : 'tanks.confirm.yesCare';
   }
 
   /** Demande le passage à l'autre mode : la confirmation explique la conséquence. */

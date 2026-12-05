@@ -116,6 +116,20 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
 - **Clés du stockage.** Une chaîne `aqfish.…` (clé du stockage du navigateur) a la forme d'une
   clé du catalogue ; le contrôle des textes en dur ne l'y cherche plus.
 
+## Partie B, sections du panneau « Réglages » (cycle 382, #1032)
+
+- **Cinquième partie du catalogue.** `catalog-control-fr.ts` (miroir `catalog-control-en.ts`)
+  accueille les sections de `ui/control-panel/`, tranche par tranche : d'abord « Bacs » et
+  « Produits » (préfixes `tanks.` et `products.`), les autres sections s'y ajoutent.
+- **Choix de texte par méthode, pas dans le gabarit.** Un ternaire du gabarit qui choisit un
+  texte selon le mode (`mode === 'decor' ? … : …`) contient une chaîne refusée par le contrôle :
+  la section « Bacs » expose des méthodes qui rendent la clé (`confirmTitleKey`,
+  `confirmTextKey`, `confirmYesKey`). Les trois variantes du texte de confirmation sont des
+  clés entières : l'ordre des mots change d'une langue à l'autre.
+- **Noms venus de `sim/` insérés tels quels.** Mode du bac (`CARE_MODE_LABELS`), gravité d'alerte,
+  milieu et contenu d'une ligne de la liste restent en français dans un texte anglais (`{mode}`,
+  `{level}`) jusqu'à leur traduction (#1028).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

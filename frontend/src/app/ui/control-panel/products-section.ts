@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 
 import type { CareMode } from '../../sim/care-mode';
 import type { GuidePage } from '../../sim/care-guide';
@@ -7,6 +7,7 @@ import type { PhRegulatorDirection } from '../../sim/ph-regulator';
 import type { TreatmentNotice } from '../../sim/treatment-text';
 import type { ConditionerKind } from '../../sim/water-conditioner';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
+import { I18n } from '../i18n/i18n';
 import { SettingMark } from '../settings-window/settings-search-filter';
 import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
 
@@ -26,20 +27,26 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './products-section.scss',
   template: `
-    <legend class="control-panel__legend"><span id="panneau-produits-titre">Produits</span></legend>
+    <legend class="control-panel__legend">
+      <span id="panneau-produits-titre">{{ t('products.title') }}</span>
+    </legend>
     @if (careMode() !== 'decor') {
       <!-- Amorce de bactéries (#529). -->
-      <div class="control-panel__row control-panel__row--halves" role="group" aria-label="Filtre">
+      <div
+        class="control-panel__row control-panel__row--halves"
+        role="group"
+        [attr.aria-label]="t('products.filter')"
+      >
         <button
           type="button"
           class="control-panel__edit"
           data-bacteria-starter
           appSetting="bacteria"
-          aria-label="Verser une dose d’amorce de bactéries nitrifiantes"
-          title="Source : docs/SOINS.md § 1.1 (étiquette Stability, secondaire) ; gain du filtre : approximation de jeu."
+          [attr.aria-label]="t('products.bacteria.label')"
+          [attr.title]="t('products.bacteria.title')"
           (click)="bacteriaStarterRequested.emit()"
         >
-          Bactéries
+          {{ t('products.bacteria') }}
         </button>
       </div>
     }
@@ -49,7 +56,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
       <div
         class="control-panel__row control-panel__row--halves"
         role="group"
-        aria-label="Eau du robinet et conditionneurs"
+        [attr.aria-label]="t('products.tapGroup')"
       >
         <button
           type="button"
@@ -57,33 +64,33 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           data-untreated-tap
           appSetting="tap"
           [attr.aria-pressed]="untreatedTap()"
-          aria-label="Eau du robinet non traitée"
-          title="Non traitée : chaque changement d’eau ajoute du chlore (docs/SOINS.md § 2 ; teneur : approximation de jeu)."
+          [attr.aria-label]="t('products.tap.label')"
+          [attr.title]="t('products.tap.title')"
           (click)="untreatedTapToggled.emit()"
         >
-          Robinet
+          {{ t('products.tap') }}
         </button>
         <button
           type="button"
           class="control-panel__edit"
           data-conditioner="thiosulfate"
           appSetting="dechlorinate"
-          aria-label="Verser du conditionneur au thiosulfate (chlore)"
-          title="Source : docs/SOINS.md § 2 (Merck)."
+          [attr.aria-label]="t('products.dechlorinate.label')"
+          [attr.title]="t('products.dechlorinate.title')"
           (click)="conditionerRequested.emit('thiosulfate')"
         >
-          Déchlorer
+          {{ t('products.dechlorinate') }}
         </button>
         <button
           type="button"
           class="control-panel__edit"
           data-conditioner="liant"
           appSetting="binder"
-          aria-label="Verser du conditionneur liant l’ammoniaque"
-          title="Source : docs/SOINS.md § 2 (étiquette via revendeurs, secondaire) ; 48 h revendiquées, non vérifiées."
+          [attr.aria-label]="t('products.binder.label')"
+          [attr.title]="t('products.binder.title')"
           (click)="conditionerRequested.emit('liant')"
         >
-          Liant
+          {{ t('products.binder') }}
         </button>
       </div>
       <!-- Charbon actif et régulateur de pH (#531) : rangée à part : la précédente ne passe
@@ -91,7 +98,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
       <div
         class="control-panel__row control-panel__row--halves"
         role="group"
-        aria-label="Charbon actif et régulateur de pH"
+        [attr.aria-label]="t('products.carbonGroup')"
       >
         <button
           type="button"
@@ -99,33 +106,33 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           data-carbon
           appSetting="carbon"
           [attr.aria-pressed]="carbon()"
-          aria-label="Charbon actif dans le filtre"
-          title="Retire médicaments et couleur des tanins ; à enlever pendant un traitement (docs/SOINS.md, Merck)."
+          [attr.aria-label]="t('products.carbon.label')"
+          [attr.title]="t('products.carbon.title')"
           (click)="carbonToggled.emit()"
         >
-          Charbon
+          {{ t('products.carbon') }}
         </button>
         <button
           type="button"
           class="control-panel__edit"
           data-ph-regulator="-1"
           appSetting="phDown"
-          aria-label="Baisser le pH d’un cran"
-          title="Au plus 0,3 de pH par jour : les variations brusques stressent les animaux (approximation de jeu)."
+          [attr.aria-label]="t('products.phDown.label')"
+          [attr.title]="t('products.ph.title')"
           (click)="phRegulatorRequested.emit(-1)"
         >
-          pH −
+          {{ t('products.phDown') }}
         </button>
         <button
           type="button"
           class="control-panel__edit"
           data-ph-regulator="1"
           appSetting="phUp"
-          aria-label="Monter le pH d’un cran"
-          title="Au plus 0,3 de pH par jour : les variations brusques stressent les animaux (approximation de jeu)."
+          [attr.aria-label]="t('products.phUp.label')"
+          [attr.title]="t('products.ph.title')"
           (click)="phRegulatorRequested.emit(1)"
         >
-          pH +
+          {{ t('products.phUp') }}
         </button>
       </div>
     }
@@ -145,13 +152,13 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
       <span
         class="control-panel__count-label"
         id="panneau-catappa"
-        title="Effet simplifié : ne remplace pas un test de pH."
-        >Feuilles de catappa</span
+        [attr.title]="t('products.catappa.note')"
+        >{{ t('products.catappa') }}</span
       >
       <button
         type="button"
         class="control-panel__step"
-        aria-label="Retirer une feuille de catappa"
+        [attr.aria-label]="t('products.catappa.remove')"
         [attr.aria-disabled]="water().catappa <= 0"
         (click)="stepCatappa(-1)"
       >
@@ -163,7 +170,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
       <button
         type="button"
         class="control-panel__step"
-        aria-label="Ajouter une feuille de catappa"
+        [attr.aria-label]="t('products.catappa.add')"
         [attr.aria-disabled]="water().catappa >= maxCatappa"
         (click)="stepCatappa(1)"
       >
@@ -171,7 +178,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
       </button>
     </div>
     <p class="control-panel__note" data-catappa-note appSetting="catappa">
-      Effet simplifié : ne remplace pas un test de pH.
+      {{ t('products.catappa.note') }}
     </p>
   `,
 })
@@ -203,6 +210,8 @@ export class ProductsSection {
   readonly wikiPageRequested = output<GuidePage>();
   /** Nombre de feuilles de catappa demandé (#239), dans [0, `MAX_CATAPPA_LEAVES`]. */
   readonly catappaChanged = output<number>();
+
+  protected readonly t = inject(I18n).t;
 
   /** Nombre maximal de feuilles de catappa (#239). */
   protected readonly maxCatappa = MAX_CATAPPA_LEAVES;

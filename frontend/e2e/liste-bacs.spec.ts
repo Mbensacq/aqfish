@@ -121,3 +121,33 @@ test.describe('Liste des bacs : sélection et transfert (#306)', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('navigateur en anglais (#1032)', () => {
+  test.use({ locale: 'en-US' });
+
+  test('sections « Bacs » et « Produits » en anglais : titres, liste, aucun libellé français', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await openPanel(page);
+    const tanks = list(page);
+    await expect(page.locator('#panneau-bacs-titre')).toHaveText('Tanks');
+    await expect(tanks).toHaveAccessibleName('Tanks');
+    await expect(tanks.getByRole('list', { name: 'Tank list' })).toBeVisible();
+    await expect(tanks.locator('[data-care-mode-toggle]')).toHaveText(/^\s*Mode: \S+\s*$/);
+    await expect(tanks.locator('[data-tank="0"] button')).toHaveAccessibleName(/, selected tank, /);
+    for (const french of ['Liste des bacs', 'Mode :', 'bac sélectionné', 'Transférer']) {
+      await expect(tanks).not.toContainText(french);
+    }
+
+    await ouvrirReglages(page, 'Soins et produits');
+    const products = page.locator('[data-section="produits"]');
+    await expect(page.locator('#panneau-produits-titre')).toHaveText('Products');
+    await expect(products.getByRole('button', { name: 'Untreated tap water' })).toBeVisible();
+    await expect(products).toContainText('Catappa leaves');
+    for (const french of ['Produits', 'Robinet', 'Feuilles de catappa', 'Effet simplifié']) {
+      await expect(products).not.toContainText(french);
+    }
+    expect(errors).toEqual([]);
+  });
+});

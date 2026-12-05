@@ -1,3 +1,4 @@
+import { CONTROL_FR } from './catalog-control-fr';
 import { PANELS_FR } from './catalog-panels-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
@@ -251,6 +252,8 @@ export const FR = {
   ...PANELS_FR,
   // Outils du bac : pharmacie, album, nourriture, légende, guide, partage (#1030).
   ...TOOLS_FR,
+  // Sections du panneau « Réglages » : bacs, produits (#1032).
+  ...CONTROL_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

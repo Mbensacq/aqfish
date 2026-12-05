@@ -55,17 +55,22 @@ export const PERIMETRE = [
   'ui/beginner-guide/beginner-guide.ts',
   'ui/share-offer/share-offer.ts',
   'ui/embed/embed-texts.ts',
+  // #1032 : sections « Bacs » et « Produits » du panneau « Réglages ».
+  'ui/control-panel/tanks-section.ts',
+  'ui/control-panel/products-section.ts',
 ];
 
 /**
  * Fichiers du catalogue de référence, relatifs à `src/app` : `catalog-fr.ts` et les parties
- * qu'il fusionne (`...SETTINGS_FR`, `...PANELS_FR`, `...TOOLS_FR`).
+ * qu'il fusionne (`...SETTINGS_FR`, `...PANELS_FR`, `...TOOLS_FR`,
+ * `...CONTROL_FR`).
  */
 export const CATALOGUES = [
   'ui/i18n/catalog-fr.ts',
   'ui/i18n/catalog-settings-fr.ts',
   'ui/i18n/catalog-panels-fr.ts',
   'ui/i18n/catalog-tools-fr.ts',
+  'ui/i18n/catalog-control-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */
