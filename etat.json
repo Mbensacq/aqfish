@@ -13742,6 +13742,12 @@
           "debut": "2026-12-05T04:10:20.266Z",
           "fin": "2026-12-05T04:51:35.501Z",
           "note": "PR #1027 : réglages (catégories, recherche) et À propos traduits (129 clés) + #1025, CI verte ; partiel prévu par l'issue : sections du panneau, pharmacie, album restent ; captures fr 217/217 identiques à c378 (front-avant-acheter instable au 1er passage) ; pied d'attribution réajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T04:52:12.593Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
