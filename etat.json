@@ -13882,10 +13882,10 @@
           "note": "Issue #1034 : dette behaviors.ts, room.ts, aging-text (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T12:41:50.352Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T13:25:18.858Z",
+          "note": "PR #1035 : behaviorTarget et roomBlocks découpés, 3 exceptions retirées, caractérisation en commit séparé, CI verte ; captures 215/217 identiques (salvinia + 2 px UI avant-acheter) ; point 3 déjà fait (#998) ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
