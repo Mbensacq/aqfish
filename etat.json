@@ -13706,6 +13706,12 @@
           "debut": "2026-12-05T00:43:32.310Z",
           "fin": "2026-12-05T02:06:35.088Z",
           "note": "PR #1024 : réglages, aide-mémoire, barre du bas, tableau de bord traduits (89 clés, 13 fichiers contrôlés), partiel (settings-categories et sections du panneau restent, voir PR), CI verte ; captures fr identiques à l'octet, accueil-en change (voulu) ; pied d'attribution réajouté par l'environnement à la PR (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T02:07:11.139Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
