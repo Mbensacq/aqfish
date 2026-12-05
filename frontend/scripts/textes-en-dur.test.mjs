@@ -70,6 +70,13 @@ describe('textes-en-dur : gabarits', () => {
       <li [class]="'buy__line buy__line--' + line.level">{{ n }}. {{ title }} · {{ x }}</li>`;
     assert.deepEqual(templateProblems(template).problems, []);
   });
+
+  it('lit `@let` comme une expression, pas comme un texte (#1026)', () => {
+    const ok = templateProblems(`@let parts = lists();\n<h3>{{ t('wiki.present') }}</h3>`);
+    assert.deepEqual(ok.problems, []);
+    const { problems } = templateProblems(`@let titre = 'Dans le bac';<h3>{{ titre }}</h3>`);
+    assert.deepEqual(problems, ["chaîne 'Dans le bac'"]);
+  });
 });
 
 describe('textes-en-dur : fichiers', () => {

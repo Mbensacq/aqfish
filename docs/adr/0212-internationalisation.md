@@ -87,6 +87,20 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
 - **Lien selon la langue.** Une adresse peut contenir `{locale}` (licence CC BY-SA :
   `deed.fr`, `deed.en`), remplacé par la langue de l'interface (`aboutHref`).
 
+## Partie B, wiki, séance d'entretien et éditeur de décor (cycle 380, #1026)
+
+- **Troisième partie du catalogue.** `catalog-panels-fr.ts` (miroir `catalog-panels-en.ts`),
+  fusionnée dans `FR` et listée dans `CATALOGUES`, couvre les textes propres à ces trois
+  panneaux. Les fiches d'espèces, guides, consignes d'étapes et noms d'éléments viennent de
+  `sim/` et restent en français pour l'instant : ils seront traduits avec les textes de
+  `sim/` (suite de #1026).
+- **Fonction pure qui compose un texte.** `decorEditorHint` reçoit la traduction (`Translate`,
+  même signature que `I18n.t`) au lieu de l'injecter : elle reste testable sans Angular. Sa
+  situation (plein, refus, chute, sélection de la pièce) passe en un objet (`DecorHintState`),
+  ce qui retire les exceptions de qualité du fichier.
+- **Ponctuation selon la langue.** Un deux-points qui suit une balise (`</strong>`) ne peut pas
+  vivre dans le catalogue (valeurs sans blanc au bord) : le wiki le compose selon la langue.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

@@ -145,9 +145,5 @@
   },
   "ui/aquarium-host/aquarium-host.ts": {
     "max-lines": 952
-  },
-  "ui/decor-editor/decor-editor.ts": {
-    "complexity": 17,
-    "max-params": 6
   }
 }

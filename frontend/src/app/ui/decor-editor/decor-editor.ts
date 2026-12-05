@@ -9,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 
+import type { MessageParams } from '../../core/i18n/i18n';
 import { isTypingContext } from '../../core/keyboard/keyboard';
 import {
   DECOR_CATALOG,
@@ -24,6 +25,8 @@ import { ROOM_CATALOG } from '../../sim/room-furniture';
 import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
 import { TANK_LIMITS, type DimensionRange, type TankDimensions } from '../../sim/tank';
 import { clampTankDimensionsIn, tankLimits } from '../../sim/tank-limits';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n } from '../i18n/i18n';
 
 /** Identifiant du panneau de l'éditeur de décor. */
 export const DECOR_EDITOR_ID = 'editeur-decor';
@@ -36,15 +39,30 @@ export function isRoomTool(tool: unknown): tool is RoomItemKind {
   return (ROOM_ITEM_KINDS as readonly unknown[]).includes(tool);
 }
 
+/** Traduction d'une clé du catalogue (`I18n.t`), valeurs insérées comprises. */
+export type Translate = (key: MessageKey, params?: MessageParams) => string;
+
+/**
+ * Outil affiché : libellé du catalogue de l'interface (`key`) ou nom d'un élément venu de
+ * `sim/` (`name`, pas encore traduit).
+ */
+export interface EditorToolEntry {
+  readonly id: EditorTool;
+  readonly key?: MessageKey;
+  readonly name?: string;
+}
+
 /** Outils de l'éditeur, dans l'ordre d'affichage, avec leur libellé. */
-export const DECOR_TOOLS: readonly { readonly id: EditorTool; readonly name: string }[] = [
-  { id: 'select', name: 'Sélection' },
+export const DECOR_TOOLS: readonly EditorToolEntry[] = [
+  { id: 'select', key: 'decor.tool.select' },
   ...DECOR_CHOICE_IDS.map((id) => ({ id, name: DECOR_CATALOG[id].name })),
 ];
 
 /** Outils de la pièce (#188), affichés après ceux du décor quand la pièce est visible. */
-export const ROOM_TOOLS: readonly { readonly id: EditorTool; readonly name: string }[] =
-  ROOM_ITEM_KINDS.map((id) => ({ id, name: ROOM_CATALOG[id].name }));
+export const ROOM_TOOLS: readonly EditorToolEntry[] = ROOM_ITEM_KINDS.map((id) => ({
+  id,
+  name: ROOM_CATALOG[id].name,
+}));
 
 /**
  * Commandes de pose de l'élément sélectionné (#168), dans l'ordre d'affichage : rotation par
@@ -52,16 +70,44 @@ export const ROOM_TOOLS: readonly { readonly id: EditorTool; readonly name: stri
  */
 export const DECOR_POSE_COMMANDS: readonly {
   readonly id: string;
-  readonly label: string;
-  readonly name: string;
+  readonly label: MessageKey;
+  readonly name: MessageKey;
   readonly key: string;
   readonly rotate: number;
   readonly scale: number;
 }[] = [
-  { id: 'gauche', label: '−15°', name: 'Tourner de −15°', key: 'ArrowLeft', rotate: -1, scale: 0 },
-  { id: 'droite', label: '+15°', name: 'Tourner de +15°', key: 'ArrowRight', rotate: 1, scale: 0 },
-  { id: 'reduire', label: 'Réduire', name: 'Réduire', key: '-', rotate: 0, scale: -1 },
-  { id: 'agrandir', label: 'Agrandir', name: 'Agrandir', key: '+', rotate: 0, scale: 1 },
+  {
+    id: 'gauche',
+    label: 'decor.pose.left',
+    name: 'decor.pose.leftLabel',
+    key: 'ArrowLeft',
+    rotate: -1,
+    scale: 0,
+  },
+  {
+    id: 'droite',
+    label: 'decor.pose.right',
+    name: 'decor.pose.rightLabel',
+    key: 'ArrowRight',
+    rotate: 1,
+    scale: 0,
+  },
+  {
+    id: 'reduire',
+    label: 'decor.pose.smaller',
+    name: 'decor.pose.smaller',
+    key: '-',
+    rotate: 0,
+    scale: -1,
+  },
+  {
+    id: 'agrandir',
+    label: 'decor.pose.larger',
+    name: 'decor.pose.larger',
+    key: '+',
+    rotate: 0,
+    scale: 1,
+  },
 ];
 
 /** Bornes et pas d'une dimension, de mètres en centimètres entiers (curseurs de l'éditeur). */
@@ -79,15 +125,15 @@ function rangeInCentimeters(range: DimensionRange): DimensionRange {
  */
 export const TANK_DIMENSION_FIELDS: readonly {
   readonly key: keyof TankDimensions;
-  readonly label: string;
+  readonly label: MessageKey;
   readonly min: number;
   readonly max: number;
   readonly step: number;
 }[] = (
   [
-    ['width', 'Longueur'],
-    ['depth', 'Largeur'],
-    ['height', 'Hauteur'],
+    ['width', 'decor.tank.width'],
+    ['depth', 'decor.tank.depth'],
+    ['height', 'decor.tank.height'],
   ] as const
 ).map(([key, label]) => ({
   key,
@@ -108,12 +154,23 @@ const POSE_KEYS: Readonly<Record<string, { readonly rotate: number; readonly sca
  * Effet sur l'eau des éléments qui en ont un (issue #733), au format cartel de
  * `docs/INTERFACE.md`, ajouté à la consigne de pose.
  */
-export const DECOR_WATER_NOTES: Partial<Readonly<Record<DecorChoiceId, string>>> = {
-  rock: 'Rocher inerte : aucun effet sur l’eau (aquariumscience.org).',
-  limestone:
-    'Roche calcaire : relève la dureté et tire le pH vers 7,8, jamais au-delà, en quelques semaines à quelques mois (aquariumscience.org).',
-  wood: 'Bois flotté : ses tanins tirent lentement le pH vers 6,5 (approximation de jeu).',
+export const DECOR_WATER_NOTES: Partial<Readonly<Record<DecorChoiceId, MessageKey>>> = {
+  rock: 'decor.water.rock',
+  limestone: 'decor.water.limestone',
+  wood: 'decor.water.wood',
 };
+
+/** Situation de l'éditeur qui choisit la consigne (`decorEditorHint`). */
+export interface DecorHintState {
+  /** Décor plein, ou pièce pleine pour un outil de la pièce. */
+  readonly full: boolean;
+  /** Dernière pose refusée. */
+  readonly refused?: boolean;
+  /** Dernier élément posé sans chute (moteur absent, #170). */
+  readonly grounded?: boolean;
+  /** La sélection est un élément de la pièce (#188). */
+  readonly roomSelected?: boolean;
+}
 
 /**
  * Consigne de l'éditeur selon l'outil, la sélection et la dernière pose (#167, #168, #170) :
@@ -123,38 +180,34 @@ export const DECOR_WATER_NOTES: Partial<Readonly<Record<DecorChoiceId, string>>>
 export function decorEditorHint(
   tool: EditorTool,
   selection: number | null,
-  full: boolean,
-  refused = false,
-  grounded = false,
-  roomSelected = false,
+  state: DecorHintState,
+  t: Translate,
 ): string {
-  const room = roomSelected || (selection === null && isRoomTool(tool));
-  if (refused) {
-    return room
-      ? 'Pose refusée : place prise, hors de la pièce, sur une plante, ou un meuble en l’air.'
-      : 'Pose refusée : l’élément chevaucherait un autre élément.';
+  const { full, refused, grounded, roomSelected } = state;
+  const room = roomSelected === true || (selection === null && isRoomTool(tool));
+  if (refused === true) {
+    return t(room ? 'decor.hint.refusedRoom' : 'decor.hint.refused');
   }
-  if (roomSelected && selection !== null) {
-    return 'Glissez pour déplacer ; les flèches gauche et droite tournent d’un quart de tour, Suppr retire.';
+  if (roomSelected === true && selection !== null) {
+    return t('decor.hint.roomSelected');
   }
   if (room && isRoomTool(tool)) {
     return full
-      ? `Pièce pleine (${MAX_ROOM_ITEMS} éléments) : retirez-en un d’abord.`
-      : `Cliquez sur le parquet ou un meuble pour poser : ${ROOM_CATALOG[tool].name.toLowerCase()}.`;
+      ? t('decor.hint.roomFull', { max: MAX_ROOM_ITEMS })
+      : t('decor.hint.roomPose', { name: ROOM_CATALOG[tool].name.toLowerCase() });
   }
-  if (grounded) {
-    return 'Chute indisponible (moteur non chargé) : élément posé sur le sable.';
+  if (grounded === true) {
+    return t('decor.hint.grounded');
   }
   if (selection !== null) {
-    return 'Glissez pour déplacer ; les flèches gauche et droite tournent, + et − changent la taille, Suppr retire.';
+    return t('decor.hint.selected');
   }
   if (tool === 'select') {
-    return 'Cliquez sur un élément pour le sélectionner.';
+    return t('decor.hint.select');
   }
-  if (full) {
-    return `Décor plein (${MAX_DECOR_ITEMS} éléments) : retirez-en un d’abord.`;
-  }
-  return decorPoseHint(tool as DecorChoiceId);
+  return full
+    ? t('decor.hint.full', { max: MAX_DECOR_ITEMS })
+    : decorPoseHint(tool as DecorChoiceId, t);
 }
 
 /**
@@ -162,16 +215,17 @@ export function decorEditorHint(
  * (lumière et animaux qui la mangent, #948), puis de son effet sur l'eau s'il en a un ; une
  * épiphyte (issue #940) se pose en visant un bois ou une roche.
  */
-function decorPoseHint(choice: DecorChoiceId): string {
+function decorPoseHint(choice: DecorChoiceId, t: Translate): string {
   const { name, species, form } = DECOR_CATALOG[choice];
   const cartel = form === undefined ? '' : ` ${plantCartelLine(plantSpeciesOf({ form, species }))}`;
   if (species !== undefined && plantSpecies(species).anchor === 'epiphyte') {
     const { scientificName } = plantSpecies(species);
-    return `Cliquez sur un bois ou une roche pour poser : ${name.toLowerCase()} (${scientificName}), épiphyte qui pourrit enterrée dans le sable.${cartel}`;
+    const pose = t('decor.hint.epiphyte', { name: name.toLowerCase(), scientificName });
+    return pose + cartel;
   }
-  const pose = `Cliquez sur le sable pour poser : ${name.toLowerCase()}.${cartel}`;
+  const pose = t('decor.hint.pose', { name: name.toLowerCase() }) + cartel;
   const note = DECOR_WATER_NOTES[choice];
-  return note === undefined ? pose : `${pose} ${note}`;
+  return note === undefined ? pose : `${pose} ${t(note)}`;
 }
 
 /**
@@ -183,37 +237,37 @@ function decorPoseHint(choice: DecorChoiceId): string {
  */
 @Component({
   selector: 'app-decor-editor',
-  template: `<section class="decor-editor" [id]="panelId" aria-label="Éditeur de décor">
-    <h2 class="decor-editor__title">Édition du décor</h2>
-    <div class="decor-editor__tools" role="radiogroup" aria-label="Outil">
-      @for (t of tools(); track t.id) {
+  template: `<section class="decor-editor" [id]="panelId" [attr.aria-label]="t('decor.label')">
+    <h2 class="decor-editor__title">{{ t('decor.title') }}</h2>
+    <div class="decor-editor__tools" role="radiogroup" [attr.aria-label]="t('decor.tools')">
+      @for (entry of tools(); track entry.id) {
         <button
           type="button"
           role="radio"
           class="decor-editor__tool"
-          [class.decor-editor__tool--active]="t.id === tool()"
-          [class.decor-editor__tool--room]="isRoomTool(t.id)"
-          [attr.aria-checked]="t.id === tool()"
-          [attr.data-tool]="t.id"
-          (click)="toolChanged.emit(t.id)"
+          [class.decor-editor__tool--active]="entry.id === tool()"
+          [class.decor-editor__tool--room]="isRoomTool(entry.id)"
+          [attr.aria-checked]="entry.id === tool()"
+          [attr.data-tool]="entry.id"
+          (click)="toolChanged.emit(entry.id)"
         >
-          {{ t.name }}
+          {{ entry.key ? t(entry.key) : entry.name }}
         </button>
       }
     </div>
     <p class="decor-editor__hint" data-decor-hint aria-live="polite">{{ hint() }}</p>
-    <div class="decor-editor__pose" role="group" aria-label="Pose de l’élément">
+    <div class="decor-editor__pose" role="group" [attr.aria-label]="t('decor.pose')">
       @for (c of poseCommands; track c.id) {
         <button
           type="button"
           class="decor-editor__action decor-editor__pose-button"
-          [attr.aria-label]="c.name"
+          [attr.aria-label]="t(c.name)"
           [attr.aria-keyshortcuts]="c.key"
           [attr.aria-disabled]="selection() === null || (roomSelected() && c.scale !== 0)"
           [attr.data-pose]="c.id"
           (click)="pose(c.rotate, c.scale)"
         >
-          {{ c.label }}
+          {{ t(c.label) }}
         </button>
       }
     </div>
@@ -225,7 +279,7 @@ function decorPoseHint(choice: DecorChoiceId): string {
         [attr.aria-disabled]="selection() === null"
         (click)="remove()"
       >
-        Supprimer
+        {{ t('decor.delete') }}
       </button>
       <button
         type="button"
@@ -233,22 +287,26 @@ function decorPoseHint(choice: DecorChoiceId): string {
         aria-keyshortcuts="Escape"
         (click)="closed.emit()"
       >
-        Terminer
+        {{ t('decor.finish') }}
       </button>
     </div>
-    <p class="decor-editor__count" data-decor-count>{{ count() }} / {{ max }} éléments</p>
+    <p class="decor-editor__count" data-decor-count>
+      {{ t('decor.count', { count: count(), max }) }}
+    </p>
     @if (roomTools()) {
       <p class="decor-editor__count" data-room-count>
-        Pièce : {{ roomCount() }} / {{ roomMax }} meubles
+        {{ t('decor.roomCount', { count: roomCount(), max: roomMax }) }}
       </p>
     }
     @if (dimensions(); as dims) {
       <fieldset class="decor-editor__tank" data-tank-dimensions>
-        <legend class="decor-editor__legend">Dimensions du bac</legend>
+        <legend class="decor-editor__legend">{{ t('decor.tank') }}</legend>
         <label class="decor-editor__field">
           <span class="decor-editor__label">
-            Longueur
-            <output class="decor-editor__value">{{ centimeters(dims.width) }} cm</output>
+            {{ t('decor.tank.width') }}
+            <output class="decor-editor__value">{{
+              t('decor.tank.value', { value: centimeters(dims.width) })
+            }}</output>
           </span>
           <!-- Bornes de l'environnement (tankLimits, #885, #891), liées avant la valeur. -->
           <input
@@ -257,17 +315,19 @@ function decorPoseHint(choice: DecorChoiceId): string {
             [min]="ranges().width.min"
             [max]="ranges().width.max"
             [step]="ranges().width.step"
-            aria-label="Longueur du bac, en centimètres"
+            [attr.aria-label]="t('decor.tank.widthLabel')"
             data-dimension="width"
             [value]="centimeters(dims.width)"
-            [attr.aria-valuetext]="centimeters(dims.width) + ' cm'"
+            [attr.aria-valuetext]="t('decor.tank.value', { value: centimeters(dims.width) })"
             (change)="onDimension('width', $event)"
           />
         </label>
         <label class="decor-editor__field">
           <span class="decor-editor__label">
-            Largeur
-            <output class="decor-editor__value">{{ centimeters(dims.depth) }} cm</output>
+            {{ t('decor.tank.depth') }}
+            <output class="decor-editor__value">{{
+              t('decor.tank.value', { value: centimeters(dims.depth) })
+            }}</output>
           </span>
           <!-- Bornes de l'environnement (tankLimits, #885, #891), liées avant la valeur. -->
           <input
@@ -276,17 +336,19 @@ function decorPoseHint(choice: DecorChoiceId): string {
             [min]="ranges().depth.min"
             [max]="ranges().depth.max"
             [step]="ranges().depth.step"
-            aria-label="Largeur du bac, en centimètres"
+            [attr.aria-label]="t('decor.tank.depthLabel')"
             data-dimension="depth"
             [value]="centimeters(dims.depth)"
-            [attr.aria-valuetext]="centimeters(dims.depth) + ' cm'"
+            [attr.aria-valuetext]="t('decor.tank.value', { value: centimeters(dims.depth) })"
             (change)="onDimension('depth', $event)"
           />
         </label>
         <label class="decor-editor__field">
           <span class="decor-editor__label">
-            Hauteur
-            <output class="decor-editor__value">{{ centimeters(dims.height) }} cm</output>
+            {{ t('decor.tank.height') }}
+            <output class="decor-editor__value">{{
+              t('decor.tank.value', { value: centimeters(dims.height) })
+            }}</output>
           </span>
           <!-- Bornes de l'environnement (tankLimits, #885, #891), liées avant la valeur. -->
           <input
@@ -295,10 +357,10 @@ function decorPoseHint(choice: DecorChoiceId): string {
             [min]="ranges().height.min"
             [max]="ranges().height.max"
             [step]="ranges().height.step"
-            aria-label="Hauteur du bac, en centimètres"
+            [attr.aria-label]="t('decor.tank.heightLabel')"
             data-dimension="height"
             [value]="centimeters(dims.height)"
-            [attr.aria-valuetext]="centimeters(dims.height) + ' cm'"
+            [attr.aria-valuetext]="t('decor.tank.value', { value: centimeters(dims.height) })"
             (change)="onDimension('height', $event)"
           />
         </label>
@@ -352,6 +414,8 @@ export class DecorEditor {
   readonly dimensionsChanged = output<TankDimensions>();
 
   protected readonly panelId = DECOR_EDITOR_ID;
+  /** Textes du panneau (#1026, ADR 0212) ; noms des éléments et cartels viennent de `sim/`. */
+  protected readonly t = inject(I18n).t;
   /**
    * Bornes et pas de chaque curseur, en centimètres, tous dérivés de `tankLimits` : le minimum
    * de l'environnement, pour que le bac d'eau froide (45 cm de haut) s'affiche à sa vraie
@@ -379,15 +443,14 @@ export class DecorEditor {
     if (typeof refused === 'string') {
       return refused;
     }
+    const full = isRoomTool(this.tool())
+      ? this.roomCount() >= MAX_ROOM_ITEMS
+      : this.count() >= MAX_DECOR_ITEMS;
     return decorEditorHint(
       this.tool(),
       this.selection(),
-      isRoomTool(this.tool())
-        ? this.roomCount() >= MAX_ROOM_ITEMS
-        : this.count() >= MAX_DECOR_ITEMS,
-      refused,
-      this.grounded(),
-      this.roomSelected(),
+      { full, refused, grounded: this.grounded(), roomSelected: this.roomSelected() },
+      this.t,
     );
   });
 
