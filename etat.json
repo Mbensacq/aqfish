@@ -13876,10 +13876,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T12:40:42.314Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T12:41:13.399Z",
+          "note": "Issue #1034 : dette behaviors.ts, room.ts, aging-text (S)"
         }
       },
       "metriques": {}
