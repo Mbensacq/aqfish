@@ -13888,10 +13888,10 @@
           "note": "PR #1035 : behaviorTarget et roomBlocks découpés, 3 exceptions retirées, caractérisation en commit séparé, CI verte ; captures 215/217 identiques (salvinia + 2 px UI avant-acheter) ; point 3 déjà fait (#998) ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T13:25:58.337Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T14:04:24.825Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c383 publiées (215/217 identiques, bruit 11 px)"
         }
       },
       "metriques": {}
