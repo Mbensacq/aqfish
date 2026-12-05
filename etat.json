@@ -13793,6 +13793,24 @@
         }
       },
       "metriques": {}
+    },
+    "381": {
+      "numero": 381,
+      "date": "2026-12-05",
+      "debut": "2026-12-05T08:31:49.531Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T08:31:49.531Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
