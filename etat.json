@@ -13820,6 +13820,12 @@
           "debut": "2026-12-05T09:18:51.918Z",
           "fin": "2026-12-05T09:55:45.122Z",
           "note": "Verdict RÉSERVES (partiel, reste dans #1028), 0 bug, CI verte, captures c381 publiées (214/217 identiques, bruit connu)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T09:56:21.582Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
