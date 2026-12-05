@@ -13918,10 +13918,10 @@
           "note": "Issue #1039 : Rétro sprint 55 + plan sprint 56 (#1036 à #1038), bloque #1040 pour #939 (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T14:41:02.387Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T14:57:18.489Z",
+          "note": "PR #1041 : bilan sprint 55 + plan sprint 56 dans ROADMAP, piège fileProblems complété, docs seules, CI verte ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
