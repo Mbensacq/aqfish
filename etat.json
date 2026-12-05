@@ -13948,10 +13948,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T23:41:28.727Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T23:41:47.740Z",
+          "note": "Issue #1036 : sections du panneau, première moitié, traduction (M)"
         }
       },
       "metriques": {}
