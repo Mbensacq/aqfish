@@ -13873,7 +13873,7 @@
       "type": "dette",
       "issue": 1034,
       "pr": 1035,
-      "version": null,
+      "version": "v1.43.5",
       "phases": {
         "planif": {
           "statut": "termine",
