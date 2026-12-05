@@ -13714,10 +13714,10 @@
           "note": "Verdict RÉSERVES (critère 1 partiel, annoncé, suite #1018), 0 bug, 626 e2e verts, captures c378 publiées (216/217 identiques, accueil-en change voulu)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T03:36:23.983Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T04:08:24.277Z",
+          "note": "PR #1024 fusionnée → v1.43.0 (release CI OK), CI main verte, #1017 fermée ; dette #1025 ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
