@@ -256,7 +256,10 @@ describe('ViewPresetsBar', () => {
       const button = photoButton();
       expect(button.type).toBe('button');
       expect(button.textContent?.trim()).toBe('Photo');
-      expect(button.getAttribute('aria-label')).toBe(PHOTO_BUTTON_LABEL);
+      expect(PHOTO_BUTTON_LABEL).toBe('toolbar.photoLabel');
+      expect(button.getAttribute('aria-label')).toBe(
+        'Photo du bac : télécharger une image PNG de la vue',
+      );
       expect(button.hasAttribute('aria-keyshortcuts')).toBe(false);
       expect(button.closest('[role="toolbar"]')).toBeNull();
       button.click();

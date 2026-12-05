@@ -92,6 +92,22 @@ describe('textes-en-dur : fichiers', () => {
     ]);
   });
 
+  it('lit les valeurs de « host » comme des expressions de liaison', () => {
+    const source = `import { Component } from '@angular/core';
+@Component({
+  selector: 'app-x',
+  template: '',
+  host: {
+    '[style.--fond]': 'colors.background',
+    '(click)': 'toggle($event)',
+    '[attr.title]': "t('tour.next')",
+    '[attr.aria-label]': "'Fermer la fenêtre'",
+  },
+})
+export class X {}`;
+    assert.deepEqual(fileProblems(ts, 'x.ts', source, KEYS), ["hôte : chaîne 'Fermer la fenêtre'"]);
+  });
+
   it('ignore les commentaires et les chemins d’import', () => {
     const source = `import { A } from './un chemin à espaces';
       /** Une phrase de documentation, avec des accents. */

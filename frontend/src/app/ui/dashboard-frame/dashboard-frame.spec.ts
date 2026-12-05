@@ -63,7 +63,7 @@ describe('tableau de bord : fonctions de présentation (#256)', () => {
   it('phGaugeBackground : rouge, orange, vert, orange, rouge aux bornes des plages (#236)', () => {
     const { ideal, tolere, horsPlage } = PH_ZONE_COLORS;
     expect(phGaugeBackground(phBands(['guppy']))).toBe(
-      `linear-gradient(to right, ${horsPlage} 0%, ${horsPlage} 45.5%, ` +
+      `linear-gradient(90deg, ${horsPlage} 0%, ${horsPlage} 45.5%, ` +
         `${tolere} 45.5%, ${tolere} 50.9%, ${ideal} 50.9%, ${ideal} 72.7%, ` +
         `${tolere} 72.7%, ${tolere} 81.8%, ${horsPlage} 81.8%, ${horsPlage} 100%)`,
     );
@@ -73,7 +73,7 @@ describe('tableau de bord : fonctions de présentation (#256)', () => {
     expect(phGaugeBackground(phBands(['neon', 'clown']))).not.toContain(ideal);
     // Aucune plage commune : tout rouge.
     expect(phGaugeBackground({ tolerated: null, ideal: null })).toBe(
-      `linear-gradient(to right, ${horsPlage} 0%, ${horsPlage} 100%)`,
+      `linear-gradient(90deg, ${horsPlage} 0%, ${horsPlage} 100%)`,
     );
   });
 

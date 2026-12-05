@@ -1,23 +1,26 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 
 import type { CameraPreset } from '../../core/capture/capture-params';
 import { VIEW_COMMAND_PRESETS, commandKey, keyCommand } from '../../core/commands/commands';
 import { isTypingContext } from '../../core/keyboard/keyboard';
 import { MIDNIGHT_HOUR, NOON_HOUR } from '../../sim/daylight';
 import { FoodKindPicker } from '../food-kind-picker/food-kind-picker';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { TOOLBAR_ICON_PIXELS } from './toolbar-icons';
 
 /** Bouton de la barre : préréglage, libellé visible, nom accessible et touche associée. */
 export interface ViewPresetButton {
   readonly preset: CameraPreset;
-  readonly label: string;
+  /** Clé du libellé visible (catalogue, ADR 0212). */
+  readonly label: MessageKey;
   readonly ariaLabel: string;
   readonly key: string;
 }
 
 /** Bouton d'une vue, construit d'après sa déclaration (`core/commands`, source unique, #74). */
-function viewButton(id: keyof typeof VIEW_COMMAND_PRESETS, label: string): ViewPresetButton {
+function viewButton(id: keyof typeof VIEW_COMMAND_PRESETS, label: MessageKey): ViewPresetButton {
   const command = keyCommand(id);
   return {
     preset: VIEW_COMMAND_PRESETS[id],
@@ -29,11 +32,11 @@ function viewButton(id: keyof typeof VIEW_COMMAND_PRESETS, label: string): ViewP
 
 /** Les 5 vues, dans l'ordre des touches `1` à `5`. */
 export const VIEW_PRESET_BUTTONS: readonly ViewPresetButton[] = [
-  viewButton('vue-dessus', 'Dessus'),
-  viewButton('vue-dessous', 'Dessous'),
-  viewButton('vue-face', 'Face'),
-  viewButton('vue-cote', 'Côté'),
-  viewButton('vue-trois-quarts', '3/4'),
+  viewButton('vue-dessus', 'toolbar.view.top'),
+  viewButton('vue-dessous', 'toolbar.view.bottom'),
+  viewButton('vue-face', 'toolbar.view.front'),
+  viewButton('vue-cote', 'toolbar.view.side'),
+  viewButton('vue-trois-quarts', 'toolbar.view.threeQuarter'),
 ];
 
 /** Touche de bascule du filtre pixel art (insensible à la casse). */
@@ -97,8 +100,8 @@ export function isFreeCameraKey(key: string): boolean {
   return key.toLowerCase() === FREE_CAMERA_KEY;
 }
 
-/** Nom accessible du bouton « Photo » (#479). */
-export const PHOTO_BUTTON_LABEL = 'Photo du bac : télécharger une image PNG de la vue';
+/** Clé du nom accessible du bouton « Photo » (#479). */
+export const PHOTO_BUTTON_LABEL: MessageKey = 'toolbar.photoLabel';
 
 /** Préréglage associé à une touche (`1` à `5`), `null` sinon. */
 export function presetForKey(key: string): CameraPreset | null {
@@ -132,20 +135,20 @@ export function presetForKey(key: string): CameraPreset | null {
 @Component({
   selector: 'app-view-presets-bar',
   template: `<div class="view-presets-bar">
-    <div class="view-presets-bar__group" role="toolbar" aria-label="Préréglages de vue">
+    <div class="view-presets-bar__group" role="toolbar" [attr.aria-label]="t('toolbar.views')">
       @for (button of buttons; track button.preset) {
         <button
           type="button"
           class="view-presets-bar__button"
           [class.view-presets-bar__button--active]="activePreset() === button.preset"
-          [attr.aria-label]="button.ariaLabel + ' (touche ' + button.key + ')'"
+          [attr.aria-label]="t('toolbar.keyHint', { label: button.ariaLabel, key: button.key })"
           [attr.aria-keyshortcuts]="button.key"
           [attr.aria-pressed]="activePreset() === button.preset"
           [attr.data-preset]="button.preset"
           (click)="choose(button.preset)"
         >
           <kbd class="view-presets-bar__key" aria-hidden="true">{{ button.key }}</kbd>
-          {{ button.label }}
+          {{ t(button.label) }}
         </button>
       }
       @if (freeCameraAvailable()) {
@@ -153,14 +156,16 @@ export function presetForKey(key: string): CameraPreset | null {
           type="button"
           class="view-presets-bar__button"
           [class.view-presets-bar__button--active]="freeCamera()"
-          [attr.aria-label]="freeCameraDescription + ' (touche ' + freeCameraKey + ')'"
+          [attr.aria-label]="
+            t('toolbar.keyHint', { label: freeCameraDescription, key: freeCameraKey })
+          "
           [attr.aria-keyshortcuts]="freeCameraKey"
           [attr.aria-pressed]="freeCamera()"
           data-action="camera-libre"
           (click)="toggleFreeCamera()"
         >
           <kbd class="view-presets-bar__key" aria-hidden="true">{{ freeCameraKey }}</kbd>
-          Libre
+          {{ t('toolbar.free') }}
         </button>
       }
     </div>
@@ -169,43 +174,43 @@ export function presetForKey(key: string): CameraPreset | null {
       type="button"
       class="view-presets-bar__button"
       [class.view-presets-bar__button--active]="pixelArt()"
-      [attr.aria-label]="'Filtre pixel art (touche ' + pixelArtKey + ')'"
+      [attr.aria-label]="t('toolbar.pixelArtLabel', { key: pixelArtKey })"
       [attr.aria-keyshortcuts]="pixelArtKey"
       [attr.aria-pressed]="pixelArt()"
       (click)="togglePixelArt()"
     >
       <kbd class="view-presets-bar__key" aria-hidden="true">{{ pixelArtKey }}</kbd>
-      Pixel art
+      {{ t('toolbar.pixelArt') }}
     </button>
     <button
       type="button"
       class="view-presets-bar__button"
-      [attr.aria-label]="feedDescription + ' (touche ' + feedKey + ')'"
+      [attr.aria-label]="t('toolbar.keyHint', { label: feedDescription, key: feedKey })"
       [attr.aria-keyshortcuts]="feedKey"
       data-action="nourrir"
       (click)="feed()"
     >
       <kbd class="view-presets-bar__key" aria-hidden="true">{{ feedKey }}</kbd>
       <app-pixel-icon class="view-presets-bar__icon" [pixels]="icons.nourrir" />
-      Nourrir
+      {{ t('toolbar.feed') }}
     </button>
     <!-- Panneau de nourrissage (#892) : type de nourriture des dépôts suivants. -->
     <app-food-kind-picker />
     <!-- Outils d'entretien (#722, venus de la fenêtre des réglages) : raclette (#476), un clic
          sur une vitre retire la plaque d'algues visée ; sécateur (#477), un clic sur une plante
          à tige la taille. État affiché fourni par l'hôte. -->
-    <div class="view-presets-bar__group" role="group" aria-label="Outils d’entretien">
+    <div class="view-presets-bar__group" role="group" [attr.aria-label]="t('toolbar.tools')">
       <button
         type="button"
         class="view-presets-bar__button"
         [class.view-presets-bar__button--active]="scraping()"
         data-scraper
         [attr.aria-pressed]="scraping()"
-        [attr.aria-label]="scraping() ? 'Poser la raclette' : 'Raclette : cliquer sur les algues'"
+        [attr.aria-label]="t(scraping() ? 'toolbar.scraperPut' : 'toolbar.scraperLabel')"
         (click)="scraperToggled.emit()"
       >
         <app-pixel-icon class="view-presets-bar__icon" [pixels]="icons.raclette" />
-        {{ scraping() ? 'Poser la raclette' : 'Raclette' }}
+        {{ t(scraping() ? 'toolbar.scraperPut' : 'toolbar.scraper') }}
       </button>
       <button
         type="button"
@@ -213,24 +218,22 @@ export function presetForKey(key: string): CameraPreset | null {
         [class.view-presets-bar__button--active]="pruning()"
         data-pruner
         [attr.aria-pressed]="pruning()"
-        [attr.aria-label]="
-          pruning() ? 'Poser le sécateur' : 'Sécateur : cliquer sur une plante haute'
-        "
+        [attr.aria-label]="t(pruning() ? 'toolbar.prunerPut' : 'toolbar.prunerLabel')"
         (click)="prunerToggled.emit()"
       >
         <app-pixel-icon class="view-presets-bar__icon" [pixels]="icons.secateur" />
-        {{ pruning() ? 'Poser le sécateur' : 'Sécateur' }}
+        {{ t(pruning() ? 'toolbar.prunerPut' : 'toolbar.pruner') }}
       </button>
     </div>
     <button
       type="button"
       class="view-presets-bar__button"
-      [attr.aria-label]="photoDescription"
+      [attr.aria-label]="t(photoDescription)"
       data-action="photo"
       (click)="photo()"
     >
       <app-pixel-icon class="view-presets-bar__icon" [pixels]="icons.photo" />
-      Photo
+      {{ t('toolbar.photo') }}
     </button>
     <button
       type="button"
@@ -238,11 +241,11 @@ export function presetForKey(key: string): CameraPreset | null {
       [class.view-presets-bar__button--active]="albumOpen()"
       [attr.aria-expanded]="albumOpen()"
       aria-haspopup="dialog"
-      aria-label="Album photo du bac"
+      [attr.aria-label]="t('toolbar.albumLabel')"
       data-album-toggle
       (click)="albumToggled.emit()"
     >
-      Album
+      {{ t('toolbar.album') }}
     </button>
     <!-- Message bref de la photo (#503) : région toujours présente, annoncée quand elle change. -->
     <p
@@ -296,6 +299,8 @@ export class ViewPresetsBar {
   readonly freeCameraToggled = output<void>();
 
   /** Touche de la caméra libre telle qu'affichée (`L`) et sa description (nom accessible). */
+  /** Textes de l'interface (#1017, ADR 0212). */
+  protected readonly t = inject(I18n).t;
   protected readonly freeCameraKey = keyCommand('camera-libre').display;
   /** Icônes pixel des outils (grille de 12, #724). */
   protected readonly icons = TOOLBAR_ICON_PIXELS;

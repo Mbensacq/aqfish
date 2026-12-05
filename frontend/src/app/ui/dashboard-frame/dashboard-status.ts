@@ -40,6 +40,7 @@ import { DASHBOARD_COLORS } from './dashboard-frame';
 import { FeederPanel } from './feeder-panel';
 import { JournalPanel } from './journal-panel';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
+import { I18n } from '../i18n/i18n';
 import { publishHostHeight } from '../publish-host-height';
 import {
   levelIconPixels,
@@ -64,16 +65,6 @@ import {
 /** Identifiant du détail d'une alerte (cible de `aria-controls`). */
 export function alertDetailId(id: AlertId): string {
   return `alerte-${id}`;
-}
-
-/** Libellé accessible du bouton « Pourquoi ? » d'une alerte (#240). */
-export function alertWhyLabel(id: AlertId): string {
-  return `Pourquoi ? ${whyTopic(ALERT_TOPICS[id]).title}`;
-}
-
-/** Libellé accessible du bouton « Wiki » d'une alerte (#366). */
-export function alertWikiLabel(page: GuidePage): string {
-  return `Ouvrir le wiki : page « ${GUIDE_PAGE_TITLES[page]} »`;
 }
 
 /**
@@ -109,12 +100,8 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
  */
 @Component({
   selector: 'app-dashboard-status',
-  template: `<section
-    class="status"
-    aria-label="Santé des animaux et alertes"
-    data-dashboard-status
-  >
-    <ul class="status__health" aria-label="Santé des animaux">
+  template: `<section class="status" [attr.aria-label]="t('status.label')" data-dashboard-status>
+    <ul class="status__health" [attr.aria-label]="t('status.health')">
       @for (item of items(); track item.id) {
         <li
           class="status__item"
@@ -160,7 +147,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
                 <rect [attr.x]="pixel[0]" [attr.y]="pixel[1]" width="1" height="1" />
               }
             </svg>
-            <span class="status__maintenance-name">Entretien :</span>
+            <span class="status__maintenance-name">{{ t('status.maintenance') }}</span>
             <span class="status__message" data-maintenance-summary>{{ summary(calendar) }}</span>
             @if (calendar.due.length > 0) {
               <span class="status__maintenance-count" aria-hidden="true">{{
@@ -190,7 +177,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
                 <rect [attr.x]="pixel[0]" [attr.y]="pixel[1]" width="1" height="1" />
               }
             </svg>
-            <span class="status__review-name">Bilan du bac</span>
+            <span class="status__review-name">{{ t('status.review') }}</span>
           </button>
         </li>
       }
@@ -199,7 +186,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
     <p class="visually-hidden" aria-live="polite" data-alert-highlight-announcement>
       {{ highlightAnnouncement() }}
     </p>
-    <ul class="status__alerts" aria-label="Alertes">
+    <ul class="status__alerts" [attr.aria-label]="t('status.alerts')">
       @for (alert of visible().shown; track alert.id) {
         <li
           class="status__alert"
@@ -240,7 +227,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
               <rect [attr.x]="pixel[0]" [attr.y]="pixel[1]" width="1" height="1" />
             }
           </svg>
-          Aucune alerte
+          {{ t('status.noAlert') }}
         </li>
       }
       @if (visible().hidden > 0) {
@@ -252,7 +239,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
     </ul>
     @if (maintenanceDetail(); as calendar) {
       <div class="status__calendar" id="entretien-detail" data-maintenance-detail>
-        <ul class="status__tasks" aria-label="Tâches d’entretien">
+        <ul class="status__tasks" [attr.aria-label]="t('status.tasks')">
           @for (item of calendar.items; track item.task) {
             <li [attr.data-maintenance-task]="item.task" [attr.data-overdue]="item.overdue">
               <span
@@ -262,11 +249,11 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
                 <button
                   type="button"
                   class="status__why"
-                  [attr.aria-label]="item.label + ' : marquer comme fait'"
+                  [attr.aria-label]="t('status.doneLabel', { task: item.label })"
                   [attr.data-maintenance-done]="item.task"
                   (click)="maintenanceDone.emit(item.task)"
                 >
-                  Fait
+                  {{ t('status.done') }}
                 </button>
               }
             </li>
@@ -274,7 +261,8 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
         </ul>
         @if (lamp(); as l) {
           <p class="status__lamp" data-lamp [attr.data-lamp-advice]="l.advice">
-            Lampe : <b>{{ l.hours }} h par jour</b>, {{ l.schedule }} — {{ l.text }}
+            {{ t('status.lamp') }} <b>{{ t('status.lampHours', { hours: l.hours }) }}</b
+            >, {{ l.schedule }} — {{ l.text }}
           </p>
         }
         @if (feederAvailable()) {
@@ -282,7 +270,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
           <app-feeder-panel
             class="status__feeder"
             role="group"
-            aria-label="Distributeur automatique"
+            [attr.aria-label]="t('status.feeder')"
             data-feeder-panel
             [feeder]="feeder()"
             (changed)="feederChanged.emit($event)"
@@ -290,15 +278,15 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
           />
         }
         <div>
-          <b>Dernières actions</b>
+          <b>{{ t('status.lastActions') }}</b>
           @if (calendar.log.length > 0) {
             <ol class="status__log" data-maintenance-log>
               @for (line of calendar.log; track $index) {
-                <li>Jour {{ line.day }} : {{ line.label }}</li>
+                <li>{{ t('status.logLine', { day: line.day, label: line.label }) }}</li>
               }
             </ol>
           } @else {
-            <p class="status__log" data-maintenance-log>Aucune action pour l’instant</p>
+            <p class="status__log" data-maintenance-log>{{ t('status.noAction') }}</p>
           }
         </div>
         <!-- Séance guidée (#604) : dans le détail déjà déplié, pas dans le bandeau (PIEGES). -->
@@ -308,7 +296,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
           data-care-session-open
           (click)="openCareSession()"
         >
-          Entretenir le bac
+          {{ t('status.careSession') }}
         </button>
       </div>
     }
@@ -317,7 +305,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
         class="status__review-detail"
         id="bilan-detail"
         role="group"
-        [attr.aria-label]="journalShown() === null ? 'Bilan du bac' : 'Journal du bac'"
+        [attr.aria-label]="t(journalShown() === null ? 'status.review' : 'status.journalLabel')"
         data-review-detail
       >
         @if (journal() !== null) {
@@ -329,7 +317,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
               [attr.aria-pressed]="journalShown() === null"
               (click)="journalTab.set(false)"
             >
-              Bilan
+              {{ t('status.reviewTab') }}
             </button>
             <button
               type="button"
@@ -338,7 +326,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
               [attr.aria-pressed]="journalShown() !== null"
               (click)="journalTab.set(true)"
             >
-              Journal
+              {{ t('status.journalTab') }}
             </button>
           </p>
         }
@@ -371,23 +359,27 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
               @for (point of points; track point.id) {
                 <li [attr.data-review-point]="point.id" [attr.data-severity]="point.severity">
                   <b>{{ severityLabels[point.severity] }} : {{ point.title }}.</b>
-                  {{ point.measure }}. <b>À faire :</b> {{ point.action }}.
+                  {{ point.measure }}. <b>{{ t('status.todo') }}</b> {{ point.action }}.
                 </li>
               }
             </ol>
           } @else {
-            <p class="status__review-empty" data-review-empty>Rien à améliorer pour l’instant.</p>
+            <p class="status__review-empty" data-review-empty>{{ t('status.reviewEmpty') }}</p>
           }
         }
       </div>
     }
     @if (detail(); as open) {
       <p class="status__detail" [id]="detailId(open.id)" [attr.data-alert-detail]="open.id">
-        <span><b>Cause probable :</b> {{ open.cause }}.</span>
-        <span><b>À faire :</b> {{ open.action }}.</span>
+        <span
+          ><b>{{ t('status.cause') }}</b> {{ open.cause }}.</span
+        >
+        <span
+          ><b>{{ t('status.todo') }}</b> {{ open.action }}.</span
+        >
         @if (openTarget(); as target) {
           <span [attr.data-alert-animals]="open.id"
-            ><b>Animaux concernés :</b> {{ animalsText(target.groups) }}.</span
+            ><b>{{ t('status.animals') }}</b> {{ animalsText(target.groups) }}.</span
           >
           @if (target.ids.length > 0) {
             <button
@@ -396,7 +388,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
               [attr.data-alert-show]="open.id"
               (click)="showAnimalsRequested.emit(target.ids)"
             >
-              Montrer les animaux
+              {{ t('status.showAnimals') }}
             </button>
           }
         }
@@ -408,7 +400,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
           [attr.data-alert-why]="open.id"
           (click)="guide.show(alertTopics[open.id])"
         >
-          Pourquoi ?
+          {{ t('status.why') }}
         </button>
         @if (open.wiki; as page) {
           <button
@@ -418,7 +410,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
             [attr.data-alert-wiki]="page"
             (click)="wikiPageRequested.emit(page)"
           >
-            Wiki : {{ pageTitles[page] }}
+            {{ t('status.wiki', { page: pageTitles[page] }) }}
           </button>
         }
       </p>
@@ -553,12 +545,12 @@ export class DashboardStatus {
   protected readonly severityLabels = ALERT_SEVERITY_LABELS;
   protected readonly detailId = alertDetailId;
   protected readonly alertTopics = ALERT_TOPICS;
-  protected readonly whyLabel = alertWhyLabel;
-  protected readonly wikiLabel = alertWikiLabel;
   protected readonly pageTitles = GUIDE_PAGE_TITLES;
   /** « Pourquoi ? » sous une alerte : ouvre le guide sur l'explication liée (#240). */
   protected readonly guide = inject(BeginnerGuideState);
   protected readonly colors = DASHBOARD_COLORS;
+  /** Textes de l'interface (#1017, ADR 0212). */
+  protected readonly t = inject(I18n).t;
 
   /** Alertes de l'eau et des animaux, ordonnées par gravité, recalculées à chaque relevé. */
   readonly alerts = computed<readonly DashboardAlert[]>(() =>
@@ -595,12 +587,22 @@ export class DashboardStatus {
   /** Annonce de la mise en évidence ; vide une fois terminée (#483). */
   protected readonly highlightAnnouncement = computed(() => {
     const count = this.highlighted();
-    return count > 0 ? `${animalCount(count)} mis en évidence dans le bac.` : '';
+    return count > 0 ? this.t('status.highlighted', { animals: animalCount(count) }) : '';
   });
   protected readonly hiddenLabel = computed(() => {
     const hidden = this.visible().hidden;
-    return `${hidden} ${hidden > 1 ? 'autres alertes' : 'autre alerte'}`;
+    return this.t(hidden > 1 ? 'status.moreMany' : 'status.moreOne', { count: hidden });
   });
+
+  /** Libellé accessible du bouton « Pourquoi ? » d'une alerte (#240). */
+  protected whyLabel(id: AlertId): string {
+    return this.t('status.whyLabel', { topic: whyTopic(ALERT_TOPICS[id]).title });
+  }
+
+  /** Libellé accessible du bouton « Wiki » d'une alerte (#366). */
+  protected wikiLabel(page: GuidePage): string {
+    return this.t('status.wikiLabel', { page: GUIDE_PAGE_TITLES[page] });
+  }
 
   constructor() {
     // Hauteur du bandeau publiée à la racine (#610) : elle varie avec la largeur (une à trois

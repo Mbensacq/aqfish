@@ -14,8 +14,6 @@ import { ALERT_TOPICS } from '../../sim/beginner-help';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import {
   alertDetailId,
-  alertWhyLabel,
-  alertWikiLabel,
   DashboardStatus,
   SEVERITY_LEVELS,
   STATUS_HEIGHT_PROPERTY,
@@ -684,8 +682,7 @@ describe('DashboardStatus (#260)', () => {
     const why = root().querySelector<HTMLButtonElement>('[data-alert-why="ammonia"]')!;
     expect(why.textContent?.trim()).toBe('Pourquoi ?');
     expect(why.getAttribute('aria-haspopup')).toBe('dialog');
-    expect(why.getAttribute('aria-label')).toBe(alertWhyLabel('ammonia'));
-    expect(alertWhyLabel('ammonia')).toBe('Pourquoi ? Le cycle de l’azote');
+    expect(why.getAttribute('aria-label')).toBe('Pourquoi ? Le cycle de l’azote');
     why.click();
     expect(show).toHaveBeenCalledWith(ALERT_TOPICS.ammonia);
     expect(guide.topic()).toBe('azote');
@@ -710,8 +707,7 @@ describe('DashboardStatus (#260)', () => {
     await fixture.whenStable();
     const link = root().querySelector<HTMLButtonElement>('[data-alert-wiki="maladies"]')!;
     expect(link.textContent?.trim()).toBe('Wiki : Maladies');
-    expect(link.getAttribute('aria-label')).toBe(alertWikiLabel('maladies'));
-    expect(alertWikiLabel('maladies')).toBe('Ouvrir le wiki : page « Maladies »');
+    expect(link.getAttribute('aria-label')).toBe('Ouvrir le wiki : page « Maladies »');
     link.click();
     expect(fixture.componentInstance.wikiPages).toEqual(['maladies']);
     const sick = root().querySelector('[data-health="sick"]')!;

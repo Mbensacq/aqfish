@@ -11,6 +11,7 @@ import {
 
 import { helpSections, keyCommand, keyCommandFor } from '../../core/commands/commands';
 import { isTypingContext } from '../../core/keyboard/keyboard';
+import { I18n } from '../i18n/i18n';
 import { WelcomeState } from '../welcome/welcome-state';
 import { COMMANDS_HELP_DEFAULT_OPEN, COMMANDS_HELP_STORE } from './commands-help-store';
 
@@ -50,29 +51,29 @@ export function initialOpen(stored: string | null, defaultOpen: boolean): boolea
   template: `@if (open()) {
       <section class="commands-help" id="aide-commandes" aria-labelledby="aide-commandes-titre">
         <div class="commands-help__header">
-          <h2 class="commands-help__title" id="aide-commandes-titre">Commandes</h2>
+          <h2 class="commands-help__title" id="aide-commandes-titre">{{ t('help.title') }}</h2>
           <!-- Prise en main (#917) : dans l'en-tête, pour ne pas ajouter de ligne au panneau, qui
                doit tenir sans défiler à 1280 × 720. -->
           <button
             type="button"
             class="commands-help__link"
-            aria-label="Revoir la prise en main"
+            [attr.aria-label]="t('help.tourLabel')"
             data-help-tour
             (click)="welcome.replayTour()"
           >
-            Prise en main
+            {{ t('help.tour') }}
           </button>
           <button
             type="button"
             class="commands-help__toggle"
-            [attr.aria-label]="'Replier l’aide-mémoire (touche ' + helpKey + ')'"
+            [attr.aria-label]="t('help.foldLabel', { key: helpKey })"
             [attr.aria-keyshortcuts]="helpKey"
             aria-expanded="true"
             aria-controls="aide-commandes"
             (click)="toggle()"
           >
             <kbd class="commands-help__key" aria-hidden="true">{{ helpKey }}</kbd>
-            Replier
+            {{ t('help.fold') }}
           </button>
         </div>
         @for (section of sections; track section.id) {
@@ -97,13 +98,13 @@ export function initialOpen(stored: string | null, defaultOpen: boolean): boolea
       <button
         type="button"
         class="commands-help__toggle commands-help__toggle--folded"
-        [attr.aria-label]="'Afficher l’aide-mémoire des commandes (touche ' + helpKey + ')'"
+        [attr.aria-label]="t('help.unfoldLabel', { key: helpKey })"
         [attr.aria-keyshortcuts]="helpKey"
         aria-expanded="false"
         (click)="toggle()"
       >
         <kbd class="commands-help__key" aria-hidden="true">{{ helpKey }}</kbd>
-        Commandes
+        {{ t('help.unfold') }}
       </button>
     }`,
   styleUrl: './commands-help.scss',
@@ -119,6 +120,8 @@ export class CommandsHelp {
   private readonly injector = inject(Injector);
   /** Prise en main (#917), réaffichée depuis l'aide-mémoire. */
   protected readonly welcome = inject(WelcomeState);
+  /** Textes de l'interface (#1017, ADR 0212). */
+  protected readonly t = inject(I18n).t;
 
   /** Aide-mémoire déplié. */
   readonly open = signal(
