@@ -13909,7 +13909,7 @@
       "type": "retro",
       "issue": 1039,
       "pr": 1041,
-      "version": null,
+      "version": "v1.43.6",
       "phases": {
         "planif": {
           "statut": "termine",
