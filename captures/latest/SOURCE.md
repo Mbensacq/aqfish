@@ -1,5 +1,2 @@
-Branche : cycle/c380-traduction-panneaux
-PR : #1029
-Commit : 791d358 (code de la PR : 4cd30c5)
-Graine : celle des captures (par défaut)
-Temps : 217 captures, 215 identiques à latest (c379) ; front-avant-acheter instable, paludarium-three-quarter-oeufs identique à c378.
+Cycle 381, PR #1031, branche cycle/c381-outils-traduits, commit 3e7fc6b2f187784b976c8e38b997cde1c5a65b43, graine par défaut, durée 8,4 min (212 tests de capture).
+Écarts vs c380 : three-quarter-salvinia (bruit connu), three-quarter-accueil-en (voulu), front-avant-acheter (48 px, x 626-628, bruit).
