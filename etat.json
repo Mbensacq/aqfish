@@ -13744,10 +13744,10 @@
           "note": "PR #1027 : réglages (catégories, recherche) et À propos traduits (129 clés) + #1025, CI verte ; partiel prévu par l'issue : sections du panneau, pharmacie, album restent ; captures fr 217/217 identiques à c378 (front-avant-acheter instable au 1er passage) ; pied d'attribution réajouté par l'environnement à la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T04:52:12.593Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T05:56:23.846Z",
+          "note": "Verdict RÉSERVES (partiel annoncé : sections de réglages, pharmacie, album restent en français), 0 bug, CI verte, captures c379 publiées (215/217 identiques, 2 écarts aussi sur main), +1 test e2e À propos en"
         }
       },
       "metriques": {}
