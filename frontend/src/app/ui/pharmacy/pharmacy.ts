@@ -37,6 +37,7 @@ import {
   type WaterKit,
   type WaterTestView,
 } from '../../sim/water-test';
+import { I18n } from '../i18n/i18n';
 
 /** Identifiant du panneau (cible de `aria-controls`). */
 export const PHARMACY_ID = 'pharmacie-bac';
@@ -76,11 +77,11 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
       [class.pharmacy__toggle--open]="open()"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="panelId"
-      aria-label="Pharmacie du bac"
+      [attr.aria-label]="t('pharmacy.toggleLabel')"
       data-pharmacy-toggle
       (click)="toggle()"
     >
-      Pharmacie
+      {{ t('pharmacy.toggle') }}
     </button>
     @if (open()) {
       <section
@@ -92,9 +93,11 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
         (keydown)="trap($event)"
       >
         <div class="pharmacy__header">
-          <h2 class="pharmacy__title" id="pharmacie-bac-titre" tabindex="-1">Pharmacie du bac</h2>
+          <h2 class="pharmacy__title" id="pharmacie-bac-titre" tabindex="-1">
+            {{ t('pharmacy.title') }}
+          </h2>
           <button type="button" class="pharmacy__button" data-pharmacy-close (click)="close(true)">
-            Fermer
+            {{ t('pharmacy.close') }}
           </button>
         </div>
         <div
@@ -105,13 +108,13 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
         >
           @if (advice(); as view) {
             <p class="pharmacy__alert">
-              Alerte : <strong>{{ view.message }}</strong>
+              {{ t('pharmacy.alert') }} <strong>{{ view.message }}</strong>
             </p>
             <p>
               @if (view.product !== null) {
-                Conseil : <strong>{{ info[view.product].label }}</strong>
+                {{ t('pharmacy.advice') }} <strong>{{ info[view.product].label }}</strong>
                 @if (view.inProgress) {
-                  <small class="pharmacy__status">(en cours)</small>
+                  <small class="pharmacy__status">{{ t('pharmacy.inProgress') }}</small>
                 }
                 <br />
               }
@@ -122,11 +125,11 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
               <p class="pharmacy__warning" data-pharmacy-advice-warning>{{ warning }}</p>
             }
           } @else {
-            <p>Aucune alerte : aucun produit à verser.</p>
+            <p>{{ t('pharmacy.noAlert') }}</p>
           }
         </div>
-        <h3 class="pharmacy__section">Tests de l’eau</h3>
-        <div class="pharmacy__kits" role="group" aria-label="Lancer un test de l’eau">
+        <h3 class="pharmacy__section">{{ t('pharmacy.tests') }}</h3>
+        <div class="pharmacy__kits" role="group" [attr.aria-label]="t('pharmacy.testsLabel')">
           @for (kit of kits; track kit) {
             <button
               type="button"
@@ -151,7 +154,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
           @if (waterTest(); as test) {
             @if (test.done) {
               <p>
-                Test {{ kitInfo[test.kit].label }} :
+                {{ t('pharmacy.test.done', { kit: kitInfo[test.kit].label }) }}
                 <!-- Plusieurs grandeurs (dureté : GH puis KH, #574) : séparées par « · ». -->
                 @for (result of test.results; track result.label; let first = $first) {
                   @if (!first) {
@@ -165,21 +168,24 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
               <p data-water-test-advice>{{ test.advice }}</p>
             } @else {
               <p>
-                Test {{ kitInfo[test.kit].label }} en cours : résultat dans
-                {{ test.remainingSeconds }} s.
+                {{
+                  t('pharmacy.test.running', {
+                    kit: kitInfo[test.kit].label,
+                    seconds: test.remainingSeconds,
+                  })
+                }}
               </p>
             }
           } @else {
-            <p>Choisir un kit : le résultat arrive après quelques secondes de simulation.</p>
+            <p>{{ t('pharmacy.test.idle') }}</p>
           }
           @if (testGuideAdvice !== null) {
-            <small class="pharmacy__use" data-water-test-guide
-              >Wiki : {{ testGuideAdvice }}. Lecture arrondie aux paliers de couleur du kit
-              (approximation de jeu).</small
-            >
+            <small class="pharmacy__use" data-water-test-guide>{{
+              t('pharmacy.test.guide', { advice: testGuideAdvice })
+            }}</small>
           }
         </div>
-        <h3 class="pharmacy__section">Produits</h3>
+        <h3 class="pharmacy__section">{{ t('pharmacy.products') }}</h3>
         <ul class="pharmacy__list">
           @for (row of rows(); track row.product) {
             <li
@@ -205,7 +211,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
           data-pharmacy-wiki
           (click)="wikiPageRequested.emit('produits')"
         >
-          Produits et traitements (wiki)
+          {{ t('pharmacy.wiki') }}
         </button>
       </section>
     }`,
@@ -234,6 +240,7 @@ export class Pharmacy {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  protected readonly t = inject(I18n).t;
 
   /** Pharmacie ouverte (fermée par défaut : captures et premier regard inchangés). */
   readonly open = signal(false);

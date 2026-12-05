@@ -957,6 +957,12 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   français, `': '` en anglais). Une fonction exportée qui compose un texte (`decorEditorHint`)
   peut aussi recevoir `t` en paramètre : les tests lui passent le texte de référence
   (`formatMessage(FR[key], params)`). (2026-12-05)
+- **Contrôle des textes en dur : une clé du stockage passait pour une clé du catalogue**
+  (cycle 381, #1030) : `'aqfish.album.v1'` (forme `a.b.c`) était signalée « clé absente du
+  catalogue ». Le préfixe `aqfish.` est réservé au stockage du navigateur : ne jamais commencer
+  une clé du catalogue par `aqfish.`. Un message gardé dans un signal (album) se garde par son
+  identifiant et se traduit à l'affichage (`noticeText`), sinon il reste dans la langue du
+  moment où il a été émis. (2026-12-05)
 - **Texte extrait dans le catalogue : captures identiques si le texte est recopié espaces
   réduits** (cycle 373, #1009) : Angular réduit les blancs d'un gabarit ; un paragraphe coupé
   sur deux lignes s'écrit sur une seule dans `ui/i18n/catalog-fr.ts`, apostrophes typographiques

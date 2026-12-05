@@ -45,16 +45,27 @@ export const PERIMETRE = [
   'ui/species-wiki/species-wiki.ts',
   'ui/care-session/care-session.ts',
   'ui/decor-editor/decor-editor.ts',
+  // #1030 : pharmacie, album photo, nourriture, cartel et légende, guide, partage, intégrable.
+  'ui/pharmacy/pharmacy.ts',
+  'ui/photo-album/photo-album.ts',
+  'ui/photo-album/photo-album-store.ts',
+  'ui/food-kind-picker/food-kind-picker.ts',
+  'ui/animal-spot/animal-cartel.ts',
+  'ui/animal-spot/species-legend.ts',
+  'ui/beginner-guide/beginner-guide.ts',
+  'ui/share-offer/share-offer.ts',
+  'ui/embed/embed-texts.ts',
 ];
 
 /**
  * Fichiers du catalogue de référence, relatifs à `src/app` : `catalog-fr.ts` et les parties
- * qu'il fusionne (`...SETTINGS_FR`, `...PANELS_FR`).
+ * qu'il fusionne (`...SETTINGS_FR`, `...PANELS_FR`, `...TOOLS_FR`).
  */
 export const CATALOGUES = [
   'ui/i18n/catalog-fr.ts',
   'ui/i18n/catalog-settings-fr.ts',
   'ui/i18n/catalog-panels-fr.ts',
+  'ui/i18n/catalog-tools-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */
@@ -72,6 +83,14 @@ const TEXT_ATTRIBUTES = new Set([
 
 /** Forme d'une clé du catalogue : segments séparés par des points. */
 const KEY_PATTERN = /^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9]+)+$/;
+
+/**
+ * Vrai si `literal` a la forme d'une clé du catalogue. Les clés du stockage du navigateur
+ * (`'aqfish.album.v1'`, préfixe `aqfish.`) ont la même forme mais n'en sont pas (#1030).
+ */
+function isCatalogKey(literal) {
+  return KEY_PATTERN.test(literal) && !literal.startsWith('aqfish.');
+}
 
 /** Vrai si `text` ressemble à du texte lisible : deux mots, ou une lettre hors ASCII. */
 export function looksLikeProse(text) {
@@ -184,7 +203,7 @@ export function templateProblems(template) {
   const keys = [];
   for (const { expression, textual } of expressions) {
     for (const literal of expressionLiterals(expression)) {
-      if (KEY_PATTERN.test(literal)) keys.push(literal);
+      if (isCatalogKey(literal)) keys.push(literal);
       else if (textual && /\p{L}/u.test(literal)) problems.push(`chaîne '${literal}'`);
     }
   }
@@ -256,13 +275,13 @@ export function fileProblems(ts, fileName, source, keys) {
     const host = hostExpressions(ts, node);
     if (host !== null) {
       for (const literal of host.flatMap(expressionLiterals)) {
-        if (KEY_PATTERN.test(literal)) usedKeys.push(literal);
+        if (isCatalogKey(literal)) usedKeys.push(literal);
         else if (looksLikeProse(literal)) problems.push(`hôte : chaîne '${literal}'`);
       }
       return;
     }
     for (const piece of literalPieces(ts, node)) {
-      if (KEY_PATTERN.test(piece)) usedKeys.push(piece);
+      if (isCatalogKey(piece)) usedKeys.push(piece);
       else if (looksLikeProse(piece)) problems.push(`chaîne '${piece}'`);
     }
     ts.forEachChild(node, visit);

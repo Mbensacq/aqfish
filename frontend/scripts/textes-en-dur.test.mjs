@@ -86,8 +86,15 @@ describe('textes-en-dur : fichiers', () => {
       `private readonly a = '[data-welcome]'; private readonly b = 'aqfish.parcours.v1';
        private readonly c = 'Eau douce et chaude.'; private readonly d = \`Bac (\${x}).\`;`,
     );
-    assert.deepEqual(fileProblems(ts, 'x.ts', source, new Set(['aqfish.parcours.v1'])), [
+    assert.deepEqual(fileProblems(ts, 'x.ts', source, new Set()), [
       "chaîne 'Eau douce et chaude.'",
+    ]);
+  });
+
+  it('une clé du stockage (`aqfish.…`) n’est pas une clé du catalogue (#1030)', () => {
+    const source = component('<p></p>', "k = 'aqfish.album.v1'; j = 'album.gone';");
+    assert.deepEqual(fileProblems(ts, 'x.ts', source, KEYS), [
+      'clé absente du catalogue : album.gone',
     ]);
   });
 

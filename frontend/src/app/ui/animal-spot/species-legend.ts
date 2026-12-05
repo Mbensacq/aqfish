@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import { NO_FISH, SPECIES_IDS, type PopulationCounts } from '../../sim/population';
 import { SPECIES, type SpeciesId } from '../../sim/species';
 import { SPECIES_LABELS } from '../../sim/species-catalog';
+import { I18n, type Translate } from '../i18n/i18n';
 
 /** Ligne de la légende : une espèce présente dans le bac et son effectif. */
 export interface LegendEntry {
@@ -14,26 +23,29 @@ export interface LegendEntry {
   readonly showLabel: string;
 }
 
-/** Nom accessible du bouton d'une espèce : « Montrer le néon », « Montrer les 12 néons ». */
-export function showSpeciesLabel(species: SpeciesId, count: number): string {
+/**
+ * Nom accessible du bouton d'une espèce : « Montrer le néon », « Montrer les 12 néons ». La
+ * traduction `t` vient de l'appelant (`I18n.t`) ; les noms d'espèces viennent de `sim/`.
+ */
+export function showSpeciesLabel(species: SpeciesId, count: number, t: Translate): string {
   const { singular, plural, feminine } = SPECIES_LABELS[species];
   if (count === 1) {
-    return `Montrer ${feminine ? 'la' : 'le'} ${singular}`;
+    return t(feminine ? 'legend.show.feminine' : 'legend.show.masculine', { name: singular });
   }
-  return `Montrer les ${count} ${plural}`;
+  return t('legend.show.many', { count, name: plural });
 }
 
 /**
  * Espèces présentes dans le bac (effectif > 0), dans l'ordre du catalogue (`SPECIES`), avec
  * leur effectif : la légende (#919). Vide pour un bac sans animal.
  */
-export function legendEntries(population: PopulationCounts): readonly LegendEntry[] {
+export function legendEntries(population: PopulationCounts, t: Translate): readonly LegendEntry[] {
   return SPECIES_IDS.filter((species) => population[species] > 0).map((species) => ({
     species,
     name: SPECIES[species].name,
     scientificName: SPECIES[species].scientificName,
     count: population[species],
-    showLabel: showSpeciesLabel(species, population[species]),
+    showLabel: showSpeciesLabel(species, population[species], t),
   }));
 }
 
@@ -47,7 +59,7 @@ export function legendEntries(population: PopulationCounts): readonly LegendEntr
   selector: 'app-species-legend',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="species-legend" data-species-legend aria-label="Légende des espèces">
+    <section class="species-legend" data-species-legend [attr.aria-label]="t('legend.label')">
       <button
         type="button"
         class="species-legend__toggle"
@@ -56,16 +68,14 @@ export function legendEntries(population: PopulationCounts): readonly LegendEntr
         aria-controls="legende-especes"
         (click)="open.set(!open())"
       >
-        Légende
+        {{ t('legend.toggle') }}
       </button>
       @if (open()) {
         <div id="legende-especes" class="species-legend__panel">
           @if (entries().length === 0) {
-            <p class="species-legend__empty">Aucun animal dans le bac.</p>
+            <p class="species-legend__empty">{{ t('legend.empty') }}</p>
           } @else {
-            <p class="species-legend__hint">
-              Cliquer sur une espèce pour voir où sont ses individus.
-            </p>
+            <p class="species-legend__hint">{{ t('legend.hint') }}</p>
             <ul class="species-legend__list">
               @for (entry of entries(); track entry.species) {
                 <li>
@@ -97,5 +107,6 @@ export class SpeciesLegend {
   readonly highlightRequested = output<SpeciesId>();
   /** Légende dépliée. */
   readonly open = signal(false);
-  protected readonly entries = computed(() => legendEntries(this.population()));
+  protected readonly t = inject(I18n).t;
+  protected readonly entries = computed(() => legendEntries(this.population(), this.t));
 }
