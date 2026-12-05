@@ -13829,6 +13829,24 @@
         }
       },
       "metriques": {}
+    },
+    "382": {
+      "numero": 382,
+      "date": "2026-12-05",
+      "debut": "2026-12-05T10:28:11.994Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T10:28:11.994Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
