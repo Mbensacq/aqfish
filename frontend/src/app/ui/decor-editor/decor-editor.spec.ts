@@ -1,71 +1,84 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
 import { MAX_DECOR_ITEMS } from '../../sim/decor-edit';
 import { COLD_TANK_DIMENSIONS, type EnvironmentId } from '../../sim/environment';
 import { MAX_ROOM_ITEMS } from '../../sim/room';
 import { DEFAULT_TANK, type TankDimensions } from '../../sim/tank';
 import { tankLimits } from '../../sim/tank-limits';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import {
   DECOR_TOOLS,
   DecorEditor,
   decorEditorHint,
   ROOM_TOOLS,
   TANK_DIMENSION_FIELDS,
+  type DecorHintState,
   type EditorTool,
 } from './decor-editor';
 
+/** Texte de référence (français) d'une clé du catalogue. */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
+
+/** Consigne de l'éditeur en français. */
+function hint(tool: EditorTool, selection: number | null, state: DecorHintState): string {
+  return decorEditorHint(tool, selection, state, fr);
+}
+
 describe('decorEditorHint', () => {
   it('dit ce que fera un clic, selon l’outil et la sélection', () => {
-    expect(decorEditorHint('rock', null, false)).toBe(
+    expect(hint('rock', null, { full: false })).toBe(
       'Cliquez sur le sable pour poser : rocher. Rocher inerte : aucun effet sur l’eau (aquariumscience.org).',
     );
-    expect(decorEditorHint('limestone', null, false)).toContain('tire le pH vers 7,8');
-    expect(decorEditorHint('wood', null, false)).toContain('approximation de jeu');
-    expect(decorEditorHint('tall', null, false)).toBe(
+    expect(hint('limestone', null, { full: false })).toContain('tire le pH vers 7,8');
+    expect(hint('wood', null, { full: false })).toContain('approximation de jeu');
+    expect(hint('tall', null, { full: false })).toBe(
       'Cliquez sur le sable pour poser : grande plante. Lumière : moyen · mangée par : koï, poisson rouge.',
     );
-    expect(decorEditorHint('tuft', null, false)).toContain('touffe');
-    expect(decorEditorHint('select', null, false)).toContain('sélectionner');
-    expect(decorEditorHint('rock', 0, false)).toContain('Suppr');
-    expect(decorEditorHint('rock', null, true)).toContain(String(MAX_DECOR_ITEMS));
-    expect(decorEditorHint('rock', 0, false)).toContain('Glissez');
+    expect(hint('tuft', null, { full: false })).toContain('touffe');
+    expect(hint('select', null, { full: false })).toContain('sélectionner');
+    expect(hint('rock', 0, { full: false })).toContain('Suppr');
+    expect(hint('rock', null, { full: true })).toContain(String(MAX_DECOR_ITEMS));
+    expect(hint('rock', 0, { full: false })).toContain('Glissez');
   });
 
   it('dit qu’une épiphyte se pose sur un bois ou une roche (#940)', () => {
-    expect(decorEditorHint('anubias', null, false)).toBe(
+    expect(hint('anubias', null, { full: false })).toBe(
       'Cliquez sur un bois ou une roche pour poser : anubias (Anubias barteri var. nana), épiphyte qui pourrit enterrée dans le sable. Lumière : faible, tolère l’ombre · mangée par : aucun animal du jeu.',
     );
-    expect(decorEditorHint('java-fern', null, false)).toContain('Microsorum pteropus');
+    expect(hint('java-fern', null, { full: false })).toContain('Microsorum pteropus');
   });
 
   it('donne la ligne de cartel d’une plante : lumière et animaux qui la mangent (#948)', () => {
-    expect(decorEditorHint('floating', null, false)).toContain(
+    expect(hint('floating', null, { full: false })).toContain(
       'Lumière : fort, pousse mal sous un éclairage court · mangée par : aucun animal du jeu.',
     );
-    expect(decorEditorHint('rock', null, false)).not.toContain('Lumière');
+    expect(hint('rock', null, { full: false })).not.toContain('Lumière');
   });
 
   it('dit pourquoi une pose a été refusée, avant tout le reste', () => {
-    expect(decorEditorHint('rock', 2, false, true)).toContain('refusée');
-    expect(decorEditorHint('select', null, true, true)).toContain('chevaucherait');
+    expect(hint('rock', 2, { full: false, refused: true })).toContain('refusée');
+    expect(hint('select', null, { full: true, refused: true })).toContain('chevaucherait');
   });
 
   it('dit qu’un élément a été posé sans chute faute de moteur (#170), après un refus', () => {
-    expect(decorEditorHint('rock', 3, false, false, true)).toContain('posé sur le sable');
-    expect(decorEditorHint('rock', 3, false, true, true)).toContain('refusée');
+    expect(hint('rock', 3, { full: false, grounded: true })).toContain('posé sur le sable');
+    expect(hint('rock', 3, { full: false, refused: true, grounded: true })).toContain('refusée');
   });
 
   it('pièce (#188) : poser sur le parquet ou un meuble, quart de tour, refus expliqué', () => {
-    expect(decorEditorHint('etagere', null, false)).toBe(
+    expect(hint('etagere', null, { full: false })).toBe(
       'Cliquez sur le parquet ou un meuble pour poser : étagère.',
     );
-    expect(decorEditorHint('plante-pot', null, true)).toContain(String(MAX_ROOM_ITEMS));
-    expect(decorEditorHint('select', 0, false, false, false, true)).toContain('quart de tour');
-    expect(decorEditorHint('canape', null, false, true)).toContain('hors de la pièce');
-    expect(decorEditorHint('select', 1, false, true, false, true)).toContain('en l’air');
+    expect(hint('plante-pot', null, { full: true })).toContain(String(MAX_ROOM_ITEMS));
+    expect(hint('select', 0, { full: false, roomSelected: true })).toContain('quart de tour');
+    expect(hint('canape', null, { full: false, refused: true })).toContain('hors de la pièce');
+    expect(hint('select', 1, { full: false, refused: true, roomSelected: true })).toContain(
+      'en l’air',
+    );
     // Un élément du décor sélectionné garde ses consignes, même outil de la pièce choisi.
-    expect(decorEditorHint('canape', 2, false)).toContain('changent la taille');
+    expect(hint('canape', 2, { full: false })).toContain('changent la taille');
     expect(ROOM_TOOLS.map((t) => t.id)).toEqual(['etagere', 'table-basse', 'canape', 'plante-pot']);
   });
 

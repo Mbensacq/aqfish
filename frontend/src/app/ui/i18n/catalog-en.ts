@@ -1,4 +1,5 @@
 import type { Catalog } from './catalog-fr';
+import { PANELS_EN } from './catalog-panels-en';
 import { SETTINGS_EN } from './catalog-settings-en';
 
 /**
@@ -240,4 +241,6 @@ export const EN: Catalog = {
   'about.link.textLicense': 'Text licence (CC BY-SA 4.0)',
   // Settings window: groups, categories and settings (#1018).
   ...SETTINGS_EN,
+  // Panels: species wiki, maintenance session (#1026).
+  ...PANELS_EN,
 };

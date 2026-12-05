@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   linkedSignal,
   output,
@@ -14,6 +15,7 @@ import {
   glassStepHint,
   pruneStepHint,
   type CareSession,
+  type CareSessionSummaryLine,
 } from '../../sim/care-session';
 import {
   FILTER_RINSE_TEXT,
@@ -31,12 +33,13 @@ import {
 } from '../../sim/siphon';
 
 import { DASHBOARD_COLORS } from '../dashboard-frame/dashboard-frame';
+import { I18n } from '../i18n/i18n';
 
 /** Températures proposées pour le seau, en écart avec le bac (°C, #605). */
 const BUCKET_GAPS = [
-  { gap: -6, label: 'Froide (6 °C de moins)' },
-  { gap: 0, label: 'À la température du bac' },
-  { gap: 6, label: 'Chaude (6 °C de plus)' },
+  { gap: -6, label: 'care.bucket.cold' },
+  { gap: 0, label: 'care.bucket.same' },
+  { gap: 6, label: 'care.bucket.hot' },
 ] as const;
 
 /**
@@ -71,7 +74,7 @@ const BUCKET_GAPS = [
           <div
             class="care-session__gauge"
             role="progressbar"
-            aria-label="Eau retirée"
+            [attr.aria-label]="t('care.siphonGauge')"
             aria-valuemin="0"
             aria-valuemax="100"
             [attr.aria-valuenow]="siphonPercent()"
@@ -90,7 +93,7 @@ const BUCKET_GAPS = [
           </p>
         } @else if (current.step === 'filtre') {
           <p class="care-session__hint" data-care-hint>{{ filterHint() }}</p>
-          <div class="care-session__choices" role="group" aria-label="Eau de rinçage de l’éponge">
+          <div class="care-session__choices" role="group" [attr.aria-label]="t('care.rinseGroup')">
             @for (rinse of rinseWaters; track rinse) {
               <button
                 type="button"
@@ -117,7 +120,7 @@ const BUCKET_GAPS = [
           <div
             class="care-session__gauge"
             role="progressbar"
-            aria-label="Eau neuve versée"
+            [attr.aria-label]="t('care.freshGauge')"
             aria-valuemin="0"
             [attr.aria-valuemax]="siphonPercent()"
             [attr.aria-valuenow]="pouredPercent()"
@@ -134,14 +137,14 @@ const BUCKET_GAPS = [
                 [checked]="conditioner()"
                 (change)="conditionerChanged.emit($any($event.target).checked)"
               />
-              Conditionneur versé dans le seau
+              {{ t('care.conditioner') }}
             </label>
             <label class="care-session__field">
-              Eau du seau
+              {{ t('care.bucket') }}
               <select data-care-bucket (change)="bucketGapChanged.emit(+$any($event.target).value)">
                 @for (option of bucketGaps; track option.gap) {
                   <option [value]="option.gap" [selected]="option.gap === bucketGap()">
-                    {{ option.label }}
+                    {{ t(option.label) }}
                   </option>
                 }
               </select>
@@ -156,24 +159,25 @@ const BUCKET_GAPS = [
           <ul class="care-session__summary" data-care-summary>
             @for (line of summary(); track line.step) {
               <li [attr.data-outcome]="line.outcome">
-                {{ line.title }} : {{ line.outcome === 'fait' ? 'fait' : 'passé' }}
+                {{ outcomeText(line) }}
               </li>
             }
           </ul>
           @if (comparison(); as images) {
             <figure class="care-session__compare" data-care-compare>
               <div class="care-session__frames" [style.--care-split.%]="split()">
-                <img [src]="images.before" alt="Le bac avant la séance" data-care-before />
+                <img [src]="images.before" [alt]="t('care.before')" data-care-before />
                 <img
                   class="care-session__after"
                   [src]="images.after"
-                  alt="Le bac après la séance"
+                  [alt]="t('care.after')"
                   data-care-after
                 />
                 <span class="care-session__divider" aria-hidden="true"></span>
               </div>
               <figcaption class="care-session__legend" aria-hidden="true">
-                <span>Avant</span><span>Après</span>
+                <span>{{ t('care.legendBefore') }}</span
+                ><span>{{ t('care.legendAfter') }}</span>
               </figcaption>
               <input
                 class="care-session__slider"
@@ -181,7 +185,7 @@ const BUCKET_GAPS = [
                 min="0"
                 max="100"
                 step="5"
-                aria-label="Curseur avant / après"
+                [attr.aria-label]="t('care.slider')"
                 [attr.aria-valuetext]="splitText()"
                 [value]="split()"
                 [attr.data-care-split]="split()"
@@ -199,7 +203,7 @@ const BUCKET_GAPS = [
                 data-care-save-compare
                 (click)="comparisonSaved.emit()"
               >
-                Enregistrer la photo
+                {{ t('care.savePhoto') }}
               </button>
             }
             <button
@@ -208,7 +212,7 @@ const BUCKET_GAPS = [
               data-care-close
               (click)="closed.emit()"
             >
-              Terminer la séance
+              {{ t('care.finish') }}
             </button>
           } @else {
             @if (current.step === 'eau' && poured() < siphoned()) {
@@ -218,7 +222,7 @@ const BUCKET_GAPS = [
                 data-care-pour
                 (click)="bucketPoured.emit()"
               >
-                Verser un seau
+                {{ t('care.pour') }}
               </button>
             }
             @if (canComplete()) {
@@ -228,7 +232,7 @@ const BUCKET_GAPS = [
                 data-care-done
                 (click)="completed.emit()"
               >
-                Étape terminée
+                {{ t('care.done') }}
               </button>
             }
             <button
@@ -237,16 +241,16 @@ const BUCKET_GAPS = [
               data-care-skip
               (click)="skipped.emit()"
             >
-              Passer
+              {{ t('care.skip') }}
             </button>
             <button
               type="button"
               class="care-session__button care-session__button--quiet"
               data-care-close
-              aria-label="Interrompre la séance (elle reprendra à cette étape)"
+              [attr.aria-label]="t('care.laterLabel')"
               (click)="closed.emit()"
             >
-              Plus tard
+              {{ t('care.later') }}
             </button>
           }
         </div>
@@ -296,6 +300,8 @@ export class CareSessionPanel {
   readonly closed = output<void>();
 
   protected readonly colors = DASHBOARD_COLORS;
+  /** Textes du panneau (#1026, ADR 0212) ; consignes et étapes viennent de `sim/`. */
+  protected readonly t = inject(I18n).t;
   /**
    * Curseur de l'avant / après (#624), en % de la largeur : à gauche l'avant, à droite l'après.
    * Flèches, Début et Fin au clavier, glissé ou clic à la souris (`input type="range"`).
@@ -304,17 +310,19 @@ export class CareSessionPanel {
   protected readonly splitText = computed(() => {
     const split = this.split();
     if (split <= 0) {
-      return 'Après seulement';
+      return this.t('care.split.after');
     }
-    return split >= 100 ? 'Avant seulement' : `Avant ${split} %, après ${100 - split} %`;
+    return split >= 100
+      ? this.t('care.split.before')
+      : this.t('care.split.both', { before: split, after: 100 - split });
   });
   protected readonly text = computed(() => CARE_SESSION_TEXT[this.session()?.step ?? 'vitres']);
   protected readonly count = computed(() => {
     const step = this.session()?.step ?? 'vitres';
     const index = CARE_SESSION_STEPS.indexOf(step);
     return step === 'bilan'
-      ? 'Séance terminée'
-      : `Étape ${index + 1} sur ${CARE_SESSION_STEPS.length - 1}`;
+      ? this.t('care.count.end')
+      : this.t('care.count.step', { step: index + 1, total: CARE_SESSION_STEPS.length - 1 });
   });
   protected readonly hint = computed(() => glassStepHint(this.visibleAlgae()));
   protected readonly bucketGaps = BUCKET_GAPS;
@@ -360,6 +368,11 @@ export class CareSessionPanel {
         return false;
     }
   });
+  /** Ligne du bilan : titre de l'étape et « fait » ou « passé ». */
+  protected outcomeText(line: CareSessionSummaryLine): string {
+    const key = line.outcome === 'fait' ? 'care.summary.done' : 'care.summary.skipped';
+    return this.t(key, { step: line.title });
+  }
   protected readonly summary = computed(() => {
     const session = this.session();
     return session ? careSessionSummary(session, this.prunable()) : [];

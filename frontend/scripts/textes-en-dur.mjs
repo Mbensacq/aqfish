@@ -41,13 +41,21 @@ export const PERIMETRE = [
   'ui/settings-window/settings-categories.ts',
   'ui/about-page/about-page.ts',
   'ui/about-page/about-content.ts',
+  // #1026 : wiki des espèces, séance d'entretien guidée, éditeur de décor.
+  'ui/species-wiki/species-wiki.ts',
+  'ui/care-session/care-session.ts',
+  'ui/decor-editor/decor-editor.ts',
 ];
 
 /**
  * Fichiers du catalogue de référence, relatifs à `src/app` : `catalog-fr.ts` et les parties
- * qu'il fusionne (`...SETTINGS_FR`).
+ * qu'il fusionne (`...SETTINGS_FR`, `...PANELS_FR`).
  */
-export const CATALOGUES = ['ui/i18n/catalog-fr.ts', 'ui/i18n/catalog-settings-fr.ts'];
+export const CATALOGUES = [
+  'ui/i18n/catalog-fr.ts',
+  'ui/i18n/catalog-settings-fr.ts',
+  'ui/i18n/catalog-panels-fr.ts',
+];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */
 const TEXT_ATTRIBUTES = new Set([
@@ -155,6 +163,12 @@ export function templateProblems(template) {
       const end = tagEnd(text, index);
       checkTag(text.slice(index, end), problems, expressions);
       index = end;
+    } else if (text.startsWith('@let ', index)) {
+      // `@let nom = expression;` : une expression, pas un texte visible.
+      const end = text.indexOf(';', index);
+      const stop = end === -1 ? text.length : end + 1;
+      expressions.push({ expression: text.slice(index + 5, stop - 1), textual: true });
+      index = stop;
     } else if (char === '@' && /^@[a-z]/.test(text.slice(index, index + 2))) {
       const word = /^@[a-z]+(\s+if)?\s*/.exec(text.slice(index))?.[0] ?? '@';
       index += word.length;

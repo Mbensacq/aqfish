@@ -1,3 +1,4 @@
+import { PANELS_FR } from './catalog-panels-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
 
 /**
@@ -245,6 +246,8 @@ export const FR = {
   'about.link.textLicense': 'Licence des textes (CC BY-SA 4.0)',
   // Fenêtre « Réglages » : groupes, catégories et réglages (#1018).
   ...SETTINGS_FR,
+  // Panneaux : wiki des espèces, séance d'entretien (#1026).
+  ...PANELS_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

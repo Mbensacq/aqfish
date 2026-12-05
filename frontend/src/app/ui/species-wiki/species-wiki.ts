@@ -29,6 +29,7 @@ import { wikiCare, wikiLists, wikiSheet } from '../../sim/species-wiki';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { PH_ZONE_COLORS } from '../dashboard-frame/dashboard-frame';
 import type { PopulationRequest } from '../control-panel/control-panel';
+import { I18n } from '../i18n/i18n';
 import { SourceText } from '../source-text/source-text';
 
 /** Identifiant du panneau (cible de `aria-controls`). */
@@ -66,17 +67,19 @@ export function wikiAddCount(
       [class.species-wiki__toggle--open]="open()"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="panelId"
-      aria-label="Wiki des espèces"
+      [attr.aria-label]="t('wiki.toggleLabel')"
       data-wiki-toggle
       (click)="toggle()"
     >
-      Wiki
+      {{ t('wiki.toggle') }}
     </button>
     @if (open()) {
       <section class="species-wiki" [id]="panelId" aria-labelledby="wiki-especes-titre">
         <div class="species-wiki__header">
-          <h2 class="species-wiki__title" id="wiki-especes-titre">Wiki des espèces</h2>
-          <button type="button" class="species-wiki__button" (click)="close(true)">Fermer</button>
+          <h2 class="species-wiki__title" id="wiki-especes-titre">{{ t('wiki.title') }}</h2>
+          <button type="button" class="species-wiki__button" (click)="close(true)">
+            {{ t('wiki.close') }}
+          </button>
         </div>
         @if (sheet(); as view) {
           <article
@@ -101,7 +104,7 @@ export function wikiAddCount(
                 /></small>
               </p>
             }
-            <h4 class="species-wiki__section">Comparaison avec le bac</h4>
+            <h4 class="species-wiki__section">{{ t('wiki.compareTitle') }}</h4>
             <dl class="species-wiki__rows">
               @for (row of comparison(); track row.parameter) {
                 <div
@@ -111,10 +114,12 @@ export function wikiAddCount(
                 >
                   <dt>{{ row.label }}</dt>
                   <dd>
-                    Bac : {{ row.tank }} ;
+                    {{ t('wiki.compare.tank', { value: row.tank }) }}
                     <strong class="species-wiki__fit">{{ row.fitLabel }}</strong>
                     <small class="species-wiki__status"
-                      >{{ row.rangeLabel }} : {{ row.preferred }}
+                      >{{
+                        t('wiki.compare.range', { label: row.rangeLabel, value: row.preferred })
+                      }}
                       @if (row.fit !== 'dans-la-plage') {
                         ; {{ row.gap }}
                       }
@@ -123,7 +128,7 @@ export function wikiAddCount(
                 </div>
               }
             </dl>
-            <h4 class="species-wiki__section">Besoins</h4>
+            <h4 class="species-wiki__section">{{ t('wiki.needs') }}</h4>
             <dl class="species-wiki__rows">
               @for (row of view.rows; track row.field) {
                 <div class="species-wiki__row" [attr.data-wiki-field]="row.field">
@@ -160,7 +165,7 @@ export function wikiAddCount(
               }
             </dl>
             @if (care(); as care) {
-              <h4 class="species-wiki__section">Alimentation</h4>
+              <h4 class="species-wiki__section">{{ t('wiki.feeding') }}</h4>
               <dl class="species-wiki__rows">
                 @for (row of care.feeding; track row.field) {
                   <div class="species-wiki__row" [attr.data-wiki-feeding]="row.field">
@@ -174,27 +179,30 @@ export function wikiAddCount(
                   </div>
                 }
               </dl>
-              <h4 class="species-wiki__section">Cohabitation</h4>
+              <h4 class="species-wiki__section">{{ t('wiki.cohabitation') }}</h4>
               <ul class="species-wiki__mates" data-wiki-cohabitation>
                 @for (mate of care.cohabitation.avoid; track mate.species) {
                   <li data-wiki-mate="avoid" [attr.data-species]="mate.species">
-                    <strong>Déconseillé avec {{ mate.name }}</strong> : {{ mate.reason }}
+                    <strong>{{ t('wiki.mate.avoid', { name: mate.name }) }}</strong
+                    >{{ colon() }}{{ mate.reason }}
                   </li>
                 }
                 @for (mate of care.cohabitation.together; track mate.species) {
                   <li data-wiki-mate="together" [attr.data-species]="mate.species">
-                    Compatible avec {{ mate.name }} : {{ mate.reason }}
+                    {{ t('wiki.mate.together', { name: mate.name, reason: mate.reason }) }}
                   </li>
                 }
                 @if (care.cohabitation.elsewhere.length > 0) {
                   <li data-wiki-mate="elsewhere">
-                    Autres milieux, jamais dans le même bac du jeu :
-                    {{ care.cohabitation.elsewhere.join(', ') }}
+                    {{
+                      t('wiki.mate.elsewhere', { names: care.cohabitation.elsewhere.join(', ') })
+                    }}
                   </li>
                 }
               </ul>
               <small class="species-wiki__status" data-wiki-cohabitation-status
-                ><app-source-text [text]="care.cohabitation.status" /> (ADR 0055)</small
+                ><app-source-text [text]="care.cohabitation.status" />
+                {{ t('wiki.cohabitationAdr') }}</small
               >
             }
             @if (lastAdded() === view.species) {
@@ -210,11 +218,11 @@ export function wikiAddCount(
                   [attr.aria-disabled]="addCount(view.species) === null"
                   (click)="add(view.species)"
                 >
-                  Ajouter au bac
+                  {{ t('wiki.add') }}
                 </button>
               }
               <button type="button" class="species-wiki__button" data-wiki-back (click)="back()">
-                Retour à la liste
+                {{ t('wiki.back') }}
               </button>
             </div>
           </article>
@@ -245,23 +253,23 @@ export function wikiAddCount(
             }
             <div class="species-wiki__actions">
               <button type="button" class="species-wiki__button" data-wiki-back (click)="back()">
-                Retour à la liste
+                {{ t('wiki.back') }}
               </button>
             </div>
           </article>
         } @else {
           <label class="species-wiki__search">
-            <span>Rechercher</span>
+            <span>{{ t('wiki.search') }}</span>
             <input
               type="search"
-              placeholder="Nom courant ou scientifique"
+              [placeholder]="t('wiki.searchPlaceholder')"
               autocomplete="off"
               [value]="query()"
               (input)="onSearch($event)"
             />
           </label>
           @let parts = lists();
-          <h3 class="species-wiki__group">Dans le bac</h3>
+          <h3 class="species-wiki__group">{{ t('wiki.present') }}</h3>
           <ul class="species-wiki__list" data-wiki-list="present">
             @for (entry of parts.present; track entry.species) {
               <li>
@@ -276,10 +284,10 @@ export function wikiAddCount(
                 </button>
               </li>
             } @empty {
-              <li class="species-wiki__empty">Aucune espèce</li>
+              <li class="species-wiki__empty">{{ t('wiki.empty') }}</li>
             }
           </ul>
-          <h3 class="species-wiki__group">Ajoutables ici</h3>
+          <h3 class="species-wiki__group">{{ t('wiki.addable') }}</h3>
           <ul class="species-wiki__list" data-wiki-list="addable">
             @for (entry of parts.addable; track entry.species) {
               <li>
@@ -294,10 +302,10 @@ export function wikiAddCount(
                 </button>
               </li>
             } @empty {
-              <li class="species-wiki__empty">Aucune espèce</li>
+              <li class="species-wiki__empty">{{ t('wiki.empty') }}</li>
             }
           </ul>
-          <h3 class="species-wiki__group">Guides</h3>
+          <h3 class="species-wiki__group">{{ t('wiki.guides') }}</h3>
           <ul class="species-wiki__list">
             @for (id of pages; track id) {
               <li>
@@ -319,7 +327,7 @@ export function wikiAddCount(
                 aria-haspopup="dialog"
                 (click)="beginnerGuide.show()"
               >
-                <span>Guide du débutant</span>
+                <span>{{ t('wiki.beginnerGuide') }}</span>
               </button>
             </li>
           </ul>
@@ -368,6 +376,11 @@ export class SpeciesWiki {
   private readonly injector = inject(Injector);
   /** « Guide du débutant » (#240), ouvert depuis la liste des guides. */
   protected readonly beginnerGuide = inject(BeginnerGuideState);
+  /** Textes du wiki (#1026, ADR 0212) ; les fiches viennent de `sim/`. */
+  private readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
+  /** Deux-points de la langue : précédé d'une espace en français, collé en anglais. */
+  protected readonly colon = computed(() => (this.i18n.locale() === 'fr' ? ' : ' : ': '));
 
   /** Wiki ouvert (fermé par défaut : captures et premier regard inchangés). */
   readonly open = signal(false);
