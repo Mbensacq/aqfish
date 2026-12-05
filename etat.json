@@ -13784,6 +13784,12 @@
           "debut": "2026-12-05T07:07:55.338Z",
           "fin": "2026-12-05T07:58:35.350Z",
           "note": "Verdict RÉSERVES (partiel annoncé, reste dans #1028), 0 bug, CI verte, captures c380 publiées (215/217 identiques, 2 instables connues), +1 test e2e wiki en"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T07:59:09.486Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
