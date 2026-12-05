@@ -376,6 +376,82 @@ export function roomInterior(dims: TankDimensions): RoomInterior {
   };
 }
 
+/** Ajoute un bloc à la pièce (ignoré s'il est vide), en teinte `shade` (0 par défaut). */
+type AddBlock = (b: Box3, part: RoomPart, shade?: 0 | 1, shell?: RoomShell) => void;
+
+/**
+ * Meuble sous un bac de demi-dimensions `halfW` × `halfD` (au voxel), posé sur le sol en
+ * `floorY` : plateau au débord, caisson, portes sur la façade, poignées, socle en retrait.
+ */
+function cabinetBlocks(halfW: number, halfD: number, floorY: number, add: AddBlock): void {
+  const cx = halfW + CABINET_OVERHANG;
+  const cz = halfD + CABINET_OVERHANG;
+  add(box(-cx, cx, -CABINET_TOP_THICKNESS, 0, -cz, cz), 'plateau');
+  const bodyX = cx - DOOR_DEPTH;
+  const bodyFront = cz - 2 * DOOR_DEPTH;
+  const bodyBottom = floorY + CABINET_PLINTH_HEIGHT;
+  add(box(-bodyX, bodyX, bodyBottom, -CABINET_TOP_THICKNESS, -bodyFront, bodyFront), 'caisson');
+  add(
+    box(-bodyX + 0.03, bodyX - 0.03, floorY, bodyBottom, -bodyFront + 0.03, bodyFront - 0.03),
+    'socle',
+  );
+  const doors = 2 * Math.max(1, Math.round((2 * bodyX) / (2 * DOOR_WIDTH)));
+  const doorStep = (2 * bodyX) / doors;
+  const doorTop = -CABINET_TOP_THICKNESS - DOOR_GAP;
+  const doorBottom = bodyBottom + DOOR_GAP;
+  for (let i = 0; i < doors; i++) {
+    const left = -bodyX + i * doorStep + DOOR_GAP / 2;
+    const right = -bodyX + (i + 1) * doorStep - DOOR_GAP / 2;
+    add(box(left, right, doorBottom, doorTop, bodyFront, bodyFront + DOOR_DEPTH), 'porte');
+    // Poignée côté intérieur de chaque paire de portes, au tiers haut.
+    const handleX = snap(i % 2 === 0 ? right - 0.04 : left + 0.02);
+    const handleY = snap(doorTop - (doorTop - doorBottom) / 3);
+    add(
+      box(
+        handleX,
+        handleX + 0.02,
+        handleY - 0.04,
+        handleY + 0.04,
+        bodyFront + DOOR_DEPTH,
+        bodyFront + 2 * DOOR_DEPTH,
+      ),
+      'poignee',
+    );
+  }
+}
+
+/** Aire du parquet : de `minX` à `maxX`, du mur (`back`) à l'avant (`front`), dessus en `y`. */
+interface FloorArea {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly back: number;
+  readonly front: number;
+  readonly y: number;
+}
+
+/** Sol : lames de parquet selon X, rangées selon Z, du mur jusque devant le bac. */
+function floorBlocks(area: FloorArea, add: AddBlock): void {
+  const rows = Math.ceil((area.front - area.back) / PLANK_WIDTH);
+  for (let row = 0; row < rows; row++) {
+    const z0 = area.back + row * PLANK_WIDTH;
+    const z1 = Math.min(area.front, z0 + PLANK_WIDTH);
+    let x0 = area.minX;
+    let x1 = area.minX + PLANK_LENGTH - PLANK_STAGGER[row % PLANK_STAGGER.length];
+    let plank = 0;
+    while (x0 < area.maxX) {
+      const end = Math.min(area.maxX, x1);
+      add(
+        box(x0, end, area.y - FLOOR_THICKNESS, area.y, z0, z1),
+        'parquet',
+        plankShade(row, plank),
+      );
+      x0 = end;
+      x1 = end + PLANK_LENGTH;
+      plank++;
+    }
+  }
+}
+
 /**
  * Enveloppe de la pièce (#324) : murs de gauche, de droite et d'en face, du dessous du parquet
  * au plafond, hors de l'aire du parquet (ils ne la réduisent pas) ; cimaise du mur du fond
@@ -449,7 +525,7 @@ export function roomBlocks(dims: TankDimensions, room: Room): RoomBlock[] {
     return [];
   }
   const blocks: RoomBlock[] = [];
-  const add = (b: Box3, part: RoomPart, shade: 0 | 1 = 0, shell?: RoomShell): void => {
+  const add: AddBlock = (b, part, shade = 0, shell) => {
     if (b.maxX > b.minX && b.maxY > b.minY && b.maxZ > b.minZ) {
       blocks.push(shell ? { box: b, part, shade, shell } : { box: b, part, shade });
     }
@@ -464,63 +540,8 @@ export function roomBlocks(dims: TankDimensions, room: Room): RoomBlock[] {
   const minX = -halfW - ROOM_MARGIN;
   const maxX = halfW + ROOM_MARGIN;
 
-  // Meuble : plateau au débord, caisson, portes sur la façade, poignées, socle en retrait.
-  const cx = halfW + CABINET_OVERHANG;
-  const cz = halfD + CABINET_OVERHANG;
-  add(box(-cx, cx, -CABINET_TOP_THICKNESS, 0, -cz, cz), 'plateau');
-  const bodyX = cx - DOOR_DEPTH;
-  const bodyFront = cz - 2 * DOOR_DEPTH;
-  const bodyBottom = floorY + CABINET_PLINTH_HEIGHT;
-  add(box(-bodyX, bodyX, bodyBottom, -CABINET_TOP_THICKNESS, -bodyFront, bodyFront), 'caisson');
-  add(
-    box(-bodyX + 0.03, bodyX - 0.03, floorY, bodyBottom, -bodyFront + 0.03, bodyFront - 0.03),
-    'socle',
-  );
-  const doors = 2 * Math.max(1, Math.round((2 * bodyX) / (2 * DOOR_WIDTH)));
-  const doorStep = (2 * bodyX) / doors;
-  const doorTop = -CABINET_TOP_THICKNESS - DOOR_GAP;
-  const doorBottom = bodyBottom + DOOR_GAP;
-  for (let i = 0; i < doors; i++) {
-    const left = -bodyX + i * doorStep + DOOR_GAP / 2;
-    const right = -bodyX + (i + 1) * doorStep - DOOR_GAP / 2;
-    add(box(left, right, doorBottom, doorTop, bodyFront, bodyFront + DOOR_DEPTH), 'porte');
-    // Poignée côté intérieur de chaque paire de portes, au tiers haut.
-    const handleX = snap(i % 2 === 0 ? right - 0.04 : left + 0.02);
-    const handleY = snap(doorTop - (doorTop - doorBottom) / 3);
-    add(
-      box(
-        handleX,
-        handleX + 0.02,
-        handleY - 0.04,
-        handleY + 0.04,
-        bodyFront + DOOR_DEPTH,
-        bodyFront + 2 * DOOR_DEPTH,
-      ),
-      'poignee',
-    );
-  }
-
-  // Sol : lames de parquet selon X, rangées selon Z, du mur jusque devant le bac.
-  const floorFront = halfD + ROOM_MARGIN;
-  const rows = Math.ceil((floorFront - wallFront) / PLANK_WIDTH);
-  for (let row = 0; row < rows; row++) {
-    const z0 = wallFront + row * PLANK_WIDTH;
-    const z1 = Math.min(floorFront, z0 + PLANK_WIDTH);
-    let x0 = minX;
-    let x1 = minX + PLANK_LENGTH - PLANK_STAGGER[row % PLANK_STAGGER.length];
-    let plank = 0;
-    while (x0 < maxX) {
-      const end = Math.min(maxX, x1);
-      add(
-        box(x0, end, floorY - FLOOR_THICKNESS, floorY, z0, z1),
-        'parquet',
-        plankShade(row, plank),
-      );
-      x0 = end;
-      x1 = end + PLANK_LENGTH;
-      plank++;
-    }
-  }
+  cabinetBlocks(halfW, halfD, floorY, add);
+  floorBlocks({ minX, maxX, back: wallFront, front: halfD + ROOM_MARGIN, y: floorY }, add);
 
   // Mur du fond, cimaise au-dessus du bac, plinthe à son pied.
   const wallTop = dims.height + WALL_RISE;
