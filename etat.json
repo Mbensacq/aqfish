@@ -13768,10 +13768,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T06:29:39.894Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T06:30:08.643Z",
+          "note": "Issue #1026 : Grand public 9e/11, suite de la traduction (wiki, soins, décor) (M)"
         }
       },
       "metriques": {}
