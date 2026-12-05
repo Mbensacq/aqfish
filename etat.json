@@ -13736,6 +13736,12 @@
           "debut": "2026-12-05T04:08:59.022Z",
           "fin": "2026-12-05T04:09:43.117Z",
           "note": "Issue #1018 : réglages restants, À propos, pharmacie, album (M) ; reste scindé en #1026"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-05T04:10:20.266Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
