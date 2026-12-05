@@ -13750,10 +13750,10 @@
           "note": "Verdict RÉSERVES (partiel annoncé : sections de réglages, pharmacie, album restent en français), 0 bug, CI verte, captures c379 publiées (215/217 identiques, 2 écarts aussi sur main), +1 test e2e À propos en"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T05:57:11.158Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T06:29:06.406Z",
+          "note": "PR #1027 fusionnée → v1.43.1 (release CI OK), CI main verte, #1018 et #1025 fermées ; suppression de branche refusée ; #939 toujours en validation-mathis ; pied d'attribution du corps de PR réajouté par l'environnement"
         }
       },
       "metriques": {}
