@@ -13924,10 +13924,10 @@
           "note": "PR #1041 : bilan sprint 55 + plan sprint 56 dans ROADMAP, piège fileProblems complété, docs seules, CI verte ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-05T14:57:56.526Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-05T15:18:58.734Z",
+          "note": "Verdict OK, 0 bug, docs seules, CI verte, captures c384 publiées (215/217 identiques)"
         }
       },
       "metriques": {}
