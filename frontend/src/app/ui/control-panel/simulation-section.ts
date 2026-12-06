@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { DEFAULT_SIM_SPEED, SIM_SPEEDS, speedLabel, type SimSpeed } from '../../sim/sim-speed';
+import { I18n } from '../i18n/i18n';
 import { formNumber } from './panel-views';
 import { SettingMark } from '../settings-window/settings-search-filter';
 
@@ -36,16 +37,16 @@ export function speedAt(index: string | number): SimSpeed | null {
   styleUrl: './simulation-section.scss',
   template: `
     <legend class="control-panel__legend">
-      <span id="panneau-simulation-titre">Simulation</span>
+      <span id="panneau-simulation-titre">{{ t('simulation.title') }}</span>
     </legend>
     <label class="control-panel__field" for="panneau-vitesse" appSetting="speed">
       <span class="control-panel__label">
-        Vitesse <output class="control-panel__value">{{ speedText() }}</output>
+        {{ t('simulation.speed') }} <output class="control-panel__value">{{ speedText() }}</output>
       </span>
       <input
         id="panneau-vitesse"
         class="control-panel__range"
-        aria-label="Vitesse de la simulation"
+        [attr.aria-label]="t('simulation.speed.label')"
         type="range"
         min="0"
         [attr.max]="speeds.length - 1"
@@ -64,6 +65,7 @@ export class SimulationSection {
   /** Vitesse choisie au curseur. */
   readonly speedChanged = output<SimSpeed>();
 
+  protected readonly t = inject(I18n).t;
   protected readonly speeds = SIM_SPEEDS;
   protected readonly speedIndex = computed(() => speedIndex(this.speed()));
   protected readonly speedText = computed(() => speedLabel(this.speed()));

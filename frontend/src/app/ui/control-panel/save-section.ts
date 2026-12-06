@@ -1,20 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import type { SaveMessage, SaveStatus } from '../../core/save-storage/save-storage';
 import { MAX_SAVE_LENGTH } from '../../sim/save';
+import { I18n, type Translate } from '../i18n/i18n';
 import { SettingMark } from '../settings-window/settings-search-filter';
 
-/** Texte de l'état de la sauvegarde automatique (#70). */
-export function saveStatusText(status: SaveStatus | null): string {
+/** Texte de l'état de la sauvegarde automatique (#70), dans la langue de `t` (#1036). */
+export function saveStatusText(status: SaveStatus | null, t: Translate): string {
   switch (status) {
     case 'active':
-      return 'Enregistré automatiquement dans ce navigateur.';
+      return t('save.status.active');
     case 'plein':
-      return 'Stockage du navigateur plein : aquarium non enregistré.';
+      return t('save.status.full');
     case 'indisponible':
-      return 'Stockage du navigateur indisponible : aquarium non enregistré.';
+      return t('save.status.unavailable');
     default:
-      return 'Sauvegarde automatique désactivée.';
+      return t('save.status.off');
   }
 }
 
@@ -34,14 +43,14 @@ export function saveStatusText(status: SaveStatus | null): string {
   styleUrl: './save-section.scss',
   template: `
     <legend class="control-panel__legend control-panel__legend--row">
-      <span id="panneau-sauvegarde-titre">Sauvegarde</span>
+      <span id="panneau-sauvegarde-titre">{{ t('save.title') }}</span>
       <button
         type="button"
         class="control-panel__edit"
         appSetting="share"
         (click)="shareRequested.emit()"
       >
-        Partager ce bac
+        {{ t('save.share') }}
       </button>
     </legend>
     <p class="control-panel__note" data-save-status>{{ statusText() }}</p>
@@ -52,7 +61,7 @@ export function saveStatusText(status: SaveStatus | null): string {
         appSetting="export"
         (click)="exportRequested.emit()"
       >
-        Exporter
+        {{ t('save.export') }}
       </button>
       <button
         type="button"
@@ -60,7 +69,7 @@ export function saveStatusText(status: SaveStatus | null): string {
         appSetting="import"
         (click)="fileInput.click()"
       >
-        Importer
+        {{ t('save.import') }}
       </button>
       <input
         #fileInput
@@ -68,7 +77,7 @@ export function saveStatusText(status: SaveStatus | null): string {
         type="file"
         accept="application/json,.json"
         tabindex="-1"
-        aria-label="Fichier de sauvegarde à importer"
+        [attr.aria-label]="t('save.import.label')"
         (change)="onFile($event)"
       />
     </div>
@@ -77,8 +86,7 @@ export function saveStatusText(status: SaveStatus | null): string {
     @if (confirmingRestart()) {
       <div class="save-section__confirm" role="group" aria-labelledby="sauvegarde-recommencer">
         <p class="control-panel__note" id="sauvegarde-recommencer">
-          Le bac actuel et toute la pièce seront effacés de ce navigateur, sans retour possible.
-          Exportez-les d’abord pour les garder.
+          {{ t('save.restart.text') }}
         </p>
         <div class="control-panel__buttons">
           <button
@@ -87,10 +95,10 @@ export function saveStatusText(status: SaveStatus | null): string {
             data-restart-confirm
             (click)="confirmRestart()"
           >
-            Effacer et recommencer
+            {{ t('save.restart.confirm') }}
           </button>
           <button type="button" class="control-panel__button" (click)="cancelRestart()">
-            Annuler
+            {{ t('save.restart.cancel') }}
           </button>
         </div>
       </div>
@@ -103,7 +111,7 @@ export function saveStatusText(status: SaveStatus | null): string {
           data-restart
           (click)="confirmingRestart.set(true)"
         >
-          Recommencer à zéro
+          {{ t('save.restart') }}
         </button>
       </div>
     }
@@ -113,7 +121,7 @@ export function saveStatusText(status: SaveStatus | null): string {
         class="control-panel__share-link"
         type="text"
         readonly
-        aria-label="Lien de partage"
+        [attr.aria-label]="t('save.shareLink')"
         data-share-link
         [value]="link"
         (focus)="selectAll($event)"
@@ -145,7 +153,7 @@ export class SaveSection {
   readonly shareRequested = output<void>();
   /** Contenu du fichier choisi avec « Importer » (texte, pas encore validé ; #70). */
   readonly importRequested = output<string>();
-  /** Fichier choisi refusé avant lecture (trop gros, illisible) : raison, en français. */
+  /** Fichier choisi refusé avant lecture (trop gros, illisible) : raison, dans la langue. */
   readonly importRejected = output<string>();
   /** « Effacer et recommencer » confirmé : aquarium neuf au rechargement. */
   readonly restartRequested = output<void>();
@@ -153,7 +161,8 @@ export class SaveSection {
   /** Vrai pendant la confirmation de « Recommencer à zéro ». */
   protected readonly confirmingRestart = signal(false);
 
-  protected readonly statusText = computed(() => saveStatusText(this.saveStatus()));
+  protected readonly t = inject(I18n).t;
+  protected readonly statusText = computed(() => saveStatusText(this.saveStatus(), this.t));
 
   /**
    * Fichier choisi avec « Importer » : refusé avant lecture s'il dépasse `MAX_SAVE_LENGTH`
@@ -169,7 +178,10 @@ export class SaveSection {
     }
     if (file.size > MAX_SAVE_LENGTH) {
       this.importRejected.emit(
-        `fichier trop volumineux (${Math.ceil(file.size / 1024)} Kio, ${MAX_SAVE_LENGTH / 1024} Kio au plus)`,
+        this.t('save.import.tooLarge', {
+          size: Math.ceil(file.size / 1024),
+          max: MAX_SAVE_LENGTH / 1024,
+        }),
       );
       return;
     }
@@ -177,7 +189,7 @@ export class SaveSection {
     try {
       text = await file.text();
     } catch {
-      this.importRejected.emit('fichier illisible');
+      this.importRejected.emit(this.t('save.import.unreadable'));
       return;
     }
     this.importRequested.emit(text);

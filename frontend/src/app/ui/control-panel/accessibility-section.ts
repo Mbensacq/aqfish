@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { I18n } from '../i18n/i18n';
 import { ReducedMotionState } from '../reduced-motion/reduced-motion-state';
 import { SectionLegend } from '../settings-window/settings-search-filter';
 
@@ -17,14 +18,15 @@ import { SectionLegend } from '../settings-window/settings-search-filter';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './accessibility-section.scss',
   template: `
-    <legend class="control-panel__legend" appSectionLegend>Accessibilité</legend>
+    <legend class="control-panel__legend" appSectionLegend>{{ t('accessibility.title') }}</legend>
     <label class="control-panel__check" data-reduced-motion>
       <input type="checkbox" [checked]="reducedMotion()" (change)="onReducedMotion($event)" />
-      Réduire les mouvements
+      {{ t('accessibility.reducedMotion') }}
     </label>
   `,
 })
 export class AccessibilitySection {
+  protected readonly t = inject(I18n).t;
   private readonly motionState = inject(ReducedMotionState);
   /** État effectif de l'option (choix des réglages, sinon préférence système). */
   protected readonly reducedMotion = this.motionState.reduced;

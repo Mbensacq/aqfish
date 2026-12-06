@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import type { GuidePage } from '../../sim/care-guide';
 import { TREATMENT_KINDS, TREATMENTS, type TreatmentKind } from '../../sim/treatment';
@@ -8,6 +8,7 @@ import {
   type TreatmentNotice,
   type TreatmentReadout,
 } from '../../sim/treatment-text';
+import { I18n } from '../i18n/i18n';
 import { treatmentTitle } from './panel-views';
 import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
 
@@ -26,7 +27,9 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './care-section.scss',
   template: `
-    <legend class="control-panel__legend" id="panneau-soins-titre">Soins : points blancs</legend>
+    <legend class="control-panel__legend" id="panneau-soins-titre">
+      {{ t('careSection.title') }}
+    </legend>
     <div class="control-panel__row">
       @for (kind of treatmentKinds; track kind) {
         <button
@@ -68,6 +71,7 @@ export class CareSection {
   /** Lien « Produits et traitements » d'un message de soin (#554). */
   readonly wikiPageRequested = output<GuidePage>();
 
+  protected readonly t = inject(I18n).t;
   protected readonly treatmentStatus = computed(() => treatmentStatusText(this.treatment()));
   protected readonly treatmentKinds = TREATMENT_KINDS;
   protected readonly treatments = TREATMENTS;

@@ -25,18 +25,18 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './display-section.scss',
   template: `
-    <legend class="control-panel__legend" appSectionLegend>Affichage</legend>
+    <legend class="control-panel__legend" appSectionLegend>{{ i18n.t('display.title') }}</legend>
     @if (rainAvailable()) {
       <label class="control-panel__check" data-rain>
         <input type="checkbox" [checked]="rain()" (change)="onRain($event)" />
-        Pluie
+        {{ i18n.t('display.rain') }}
       </label>
     } @else {
-      <p class="control-panel__note" data-rain-note>Il ne pleut que sur le bassin.</p>
+      <p class="control-panel__note" data-rain-note>{{ i18n.t('display.rainNote') }}</p>
     }
     <label class="control-panel__check" appSetting="moon" data-moon>
       <input type="checkbox" [checked]="moonOption.enabled()" (change)="onMoon($event)" />
-      Lune
+      {{ i18n.t('display.moon') }}
     </label>
     <label class="control-panel__check" appSetting="hideInterface" data-hide-interface>
       <input
@@ -44,16 +44,13 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
         [checked]="hiddenInterface.hidden()"
         (change)="onHideInterface($event)"
       />
-      Masquer l’interface
+      {{ i18n.t('display.hideInterface') }}
     </label>
     <label class="control-panel__check" appSetting="lowCapacity" data-low-capacity>
       <input type="checkbox" [checked]="quality.lowCapacity()" (change)="onLowCapacity($event)" />
-      Mode faible capacité
+      {{ i18n.t('display.lowCapacity') }}
     </label>
-    <p class="control-panel__note">
-      Graphismes simples, plus fluides sur les ordinateurs modestes. La page se recharge, le bac est
-      conservé.
-    </p>
+    <p class="control-panel__note">{{ i18n.t('display.lowCapacity.note') }}</p>
     <label class="control-panel__label" appSetting="language" data-language>
       {{ i18n.t('settings.language') }}
       <select class="control-panel__select" data-language-select (change)="onLocale($event)">

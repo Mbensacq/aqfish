@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { formatHour, HOUR_SLIDER_STEP, HOURS_PER_DAY, NOON_HOUR } from '../../sim/daylight';
+import { I18n } from '../i18n/i18n';
 import { formNumber } from './panel-views';
 import { SettingMark } from '../settings-window/settings-search-filter';
 
@@ -24,15 +25,15 @@ export function sliderHour(value: string | number): number | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './day-section.scss',
   template: `
-    <legend class="control-panel__legend">Journée</legend>
+    <legend class="control-panel__legend">{{ t('day.title') }}</legend>
     <label class="control-panel__field" for="panneau-heure" appSetting="hour">
       <span class="control-panel__label">
-        Heure <output class="control-panel__value">{{ hourText() }}</output>
+        {{ t('day.hour') }} <output class="control-panel__value">{{ hourText() }}</output>
       </span>
       <input
         id="panneau-heure"
         class="control-panel__range"
-        aria-label="Heure de la journée"
+        [attr.aria-label]="t('day.hour.label')"
         type="range"
         min="0"
         [attr.max]="maxHour"
@@ -45,7 +46,7 @@ export function sliderHour(value: string | number): number | null {
     <div class="control-panel__row" appSetting="autoHour">
       <label class="control-panel__check">
         <input type="checkbox" [checked]="clockRunning()" (change)="onClockRunning($event)" />
-        Heure automatique
+        {{ t('day.autoHour') }}
       </label>
     </div>
   `,
@@ -61,6 +62,7 @@ export class DaySection {
   /** Case « Heure automatique ». */
   readonly clockRunningChanged = output<boolean>();
 
+  protected readonly t = inject(I18n).t;
   protected readonly hourStep = HOUR_SLIDER_STEP;
   /** Dernier cran du curseur d'heure : 23:45 (24:00 serait minuit, déjà au cran 0). */
   protected readonly maxHour = HOURS_PER_DAY - HOUR_SLIDER_STEP;

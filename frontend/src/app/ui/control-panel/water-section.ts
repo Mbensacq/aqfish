@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { DEFAULT_LIGHTING_HOURS } from '../../sim/algae';
 import { formatHour } from '../../sim/daylight';
@@ -7,15 +7,16 @@ import { MAX_HEATER_TEMPERATURE, MIN_HEATER_TEMPERATURE } from '../../sim/water'
 import { CURRENT_LEVEL_LABELS, type CurrentLevel } from '../../sim/water-current';
 import { formatTenth } from '../../sim/water-dashboard';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
+import { I18n, type Translate } from '../i18n/i18n';
 import { formNumber } from './panel-views';
 import { SettingMark } from '../settings-window/settings-search-filter';
 
 /** Pas du curseur du chauffage, en °C (#207). */
 export const HEATER_SLIDER_STEP = 0.5;
 
-/** Libellé de la durée d'éclairage (#476) : « 8 h par jour ». */
-export function lightingText(hours: number): string {
-  return `${hours} h par jour`;
+/** Libellé de la durée d'éclairage (#476) : « 8 h par jour », dans la langue de `t`. */
+export function lightingText(hours: number, t: Translate): string {
+  return t('water.lighting.value', { hours });
 }
 
 /**
@@ -33,9 +34,9 @@ export function sliderLampOn(value: string | number): number | null {
   return isLampOnHour(h) ? h : null;
 }
 
-/** Libellé de l'heure d'allumage (#584) : « allumée à 10:00 ». */
-export function lampOnText(hour: number): string {
-  return `allumée à ${formatHour(hour)}`;
+/** Libellé de l'heure d'allumage (#584) : « allumée à 10:00 », dans la langue de `t`. */
+export function lampOnText(hour: number, t: Translate): string {
+  return t('water.lamp.value', { hour: formatHour(hour) });
 }
 
 /** Température lue sur le curseur du chauffage (une chaîne), `null` hors des bornes. */
@@ -48,13 +49,13 @@ export function sliderHeater(value: string | number): number | null {
 
 /**
  * Texte du chauffage (#207) : « 26,0 °C », suivi de la température de l'eau tant qu'elle
- * n'a pas rejoint la consigne (« 26,0 °C · eau 25,3 °C »).
+ * n'a pas rejoint la consigne (« 26,0 °C · eau 25,3 °C »), dans la langue de `t`.
  */
-export function heaterText(readout: WaterReadout): string {
+export function heaterText(readout: WaterReadout, t: Translate): string {
   const target = `${formatTenth(readout.target)} °C`;
   return readout.temperature === readout.target
     ? target
-    : `${target} · eau ${formatTenth(readout.temperature)} °C`;
+    : t('water.heater.reaching', { target, water: `${formatTenth(readout.temperature)} °C` });
 }
 
 /**
@@ -73,7 +74,7 @@ export function heaterText(readout: WaterReadout): string {
   styleUrl: './water-section.scss',
   template: `
     <legend class="control-panel__legend control-panel__legend--row">
-      <span id="panneau-eau-titre">Eau</span>
+      <span id="panneau-eau-titre">{{ t('water.title') }}</span>
       <!-- Courant (#460) : sur la ligne du titre, le panneau ne grandit pas (docs/PIEGES.md). -->
       <button
         type="button"
@@ -81,10 +82,10 @@ export function heaterText(readout: WaterReadout): string {
         appSetting="current"
         data-current
         [attr.data-level]="current()"
-        [attr.aria-label]="'Courant : ' + currentLabels[current()] + ', changer de force'"
+        [attr.aria-label]="t('water.current.label', { level: currentLabels[current()] })"
         (click)="currentToggled.emit()"
       >
-        Courant : {{ currentLabels[current()] }}
+        {{ t('water.current', { level: currentLabels[current()] }) }}
       </button>
       <button
         type="button"
@@ -93,18 +94,18 @@ export function heaterText(readout: WaterReadout): string {
         data-water-change
         (click)="waterChangeRequested.emit()"
       >
-        Changer l’eau
+        {{ t('water.change') }}
       </button>
     </legend>
     <label class="control-panel__field" for="panneau-chauffage" appSetting="heater">
       <span class="control-panel__label">
-        Chauffage <output class="control-panel__value">{{ heaterLabel() }}</output>
+        {{ t('water.heater') }} <output class="control-panel__value">{{ heaterLabel() }}</output>
       </span>
       <!-- Bornes en attributs statiques : posées avant la valeur (docs/PIEGES.md). -->
       <input
         id="panneau-chauffage"
         class="control-panel__range"
-        aria-label="Consigne du chauffage"
+        [attr.aria-label]="t('water.heater.label')"
         type="range"
         min="16"
         max="32"
@@ -121,13 +122,15 @@ export function heaterText(readout: WaterReadout): string {
     <div class="control-panel__row control-panel__row--halves">
       <label class="control-panel__field" for="panneau-eclairage" appSetting="lighting">
         <span class="control-panel__label">
-          Éclairage
-          <output class="control-panel__value" aria-hidden="true">{{ lighting() }} h</output>
+          {{ t('water.lighting') }}
+          <output class="control-panel__value" aria-hidden="true">{{
+            t('water.lighting.short', { hours: lighting() })
+          }}</output>
         </span>
         <input
           id="panneau-eclairage"
           class="control-panel__range"
-          aria-label="Durée d’éclairage par jour"
+          [attr.aria-label]="t('water.lighting.label')"
           type="range"
           min="4"
           max="14"
@@ -140,13 +143,13 @@ export function heaterText(readout: WaterReadout): string {
       </label>
       <label class="control-panel__field" for="panneau-lampe" appSetting="lamp">
         <span class="control-panel__label">
-          Lampe
+          {{ t('water.lamp') }}
           <output class="control-panel__value" aria-hidden="true">{{ lampOnShort() }}</output>
         </span>
         <input
           id="panneau-lampe"
           class="control-panel__range"
-          aria-label="Heure d’allumage de la lampe"
+          [attr.aria-label]="t('water.lamp.label')"
           type="range"
           min="0"
           max="23"
@@ -181,10 +184,11 @@ export class WaterSection {
   /** Heure d'allumage de la lampe demandée (#584), heure entière dans [0, 23]. */
   readonly lampOnChanged = output<number>();
 
+  protected readonly t = inject(I18n).t;
   protected readonly currentLabels = CURRENT_LEVEL_LABELS;
-  protected readonly heaterLabel = computed(() => heaterText(this.water()));
-  protected readonly lightingLabel = computed(() => lightingText(this.lighting()));
-  protected readonly lampOnLabel = computed(() => lampOnText(this.lampOn()));
+  protected readonly heaterLabel = computed(() => heaterText(this.water(), this.t));
+  protected readonly lightingLabel = computed(() => lightingText(this.lighting(), this.t));
+  protected readonly lampOnLabel = computed(() => lampOnText(this.lampOn(), this.t));
   protected readonly lampOnShort = computed(() => formatHour(this.lampOn()));
 
   protected onHeater(event: Event): void {

@@ -1,11 +1,23 @@
-import type { Type } from '@angular/core';
+import type { Provider, Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { NO_FISH } from '../../sim/population';
+import { MAX_SAVE_LENGTH } from '../../sim/save';
 import type { TankListEntry } from '../../sim/tank-list';
+import { DEFAULT_WATER_READOUT } from '../../sim/water-quality';
+import { AUDIO_CONTEXT_FACTORY } from '../ambient-sound/ambient-sound-state';
 import { createFallbackStore } from '../commands-help/commands-help-store';
+import { AccessibilitySection } from '../control-panel/accessibility-section';
+import { CareSection } from '../control-panel/care-section';
+import { DaySection } from '../control-panel/day-section';
+import { DecorSection } from '../control-panel/decor-section';
+import { DisplaySection } from '../control-panel/display-section';
 import { ProductsSection } from '../control-panel/products-section';
+import { SaveSection } from '../control-panel/save-section';
+import { SimulationSection } from '../control-panel/simulation-section';
+import { SoundSection } from '../control-panel/sound-section';
 import { TanksSection } from '../control-panel/tanks-section';
+import { WaterSection } from '../control-panel/water-section';
 import { CONTROL_EN } from './catalog-control-en';
 import { CONTROL_FR } from './catalog-control-fr';
 import { I18n, LOCALE_STORE } from './i18n';
@@ -61,39 +73,42 @@ function tank(overrides: Partial<TankListEntry> = {}): TankListEntry {
   };
 }
 
+/** Composant `type` rendu, entrées appliquées. */
+function render<T>(
+  type: Type<T>,
+  inputs: Readonly<Record<string, unknown>> = {},
+): ComponentFixture<T> {
+  const fixture = TestBed.createComponent(type);
+  for (const [name, value] of Object.entries(inputs)) {
+    fixture.componentRef.setInput(name, value);
+  }
+  fixture.detectChanges();
+  return fixture;
+}
+
+/** Clique `selector` dans `fixture`, puis met la vue à jour. */
+function click(fixture: ComponentFixture<unknown>, selector: string): HTMLElement {
+  const root = fixture.nativeElement as HTMLElement;
+  root.querySelector<HTMLElement>(selector)?.click();
+  fixture.detectChanges();
+  return root;
+}
+
 /**
  * Sections « Bacs » et « Produits » du panneau « Réglages », affichées en anglais (#1032). Les
  * noms d'espèces, de milieux, de modes et d'alertes viennent de `sim/` et restent en français
  * pour l'instant (#1028).
  */
-describe('Interface en anglais : sections « Bacs » et « Produits » (#1032)', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [{ provide: LOCALE_STORE, useValue: createFallbackStore(null) }],
-    });
-    TestBed.inject(I18n).setLocale('en');
+/** Interface en anglais, sans choix de langue mémorisé ; `providers` en plus. */
+function useEnglish(providers: Provider[] = []): void {
+  TestBed.configureTestingModule({
+    providers: [{ provide: LOCALE_STORE, useValue: createFallbackStore(null) }, ...providers],
   });
+  TestBed.inject(I18n).setLocale('en');
+}
 
-  /** Composant `type` rendu, entrées appliquées. */
-  function render<T>(
-    type: Type<T>,
-    inputs: Readonly<Record<string, unknown>> = {},
-  ): ComponentFixture<T> {
-    const fixture = TestBed.createComponent(type);
-    for (const [name, value] of Object.entries(inputs)) {
-      fixture.componentRef.setInput(name, value);
-    }
-    fixture.detectChanges();
-    return fixture;
-  }
-
-  /** Clique `selector` dans `fixture`, puis met la vue à jour. */
-  function click(fixture: ComponentFixture<unknown>, selector: string): HTMLElement {
-    const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLElement>(selector)?.click();
-    fixture.detectChanges();
-    return root;
-  }
+describe('Interface en anglais : sections « Bacs » et « Produits » (#1032)', () => {
+  beforeEach(() => useEnglish());
 
   it('« Bacs » : titre, liste, transfert et renommage', () => {
     const fixture = render(TanksSection, {
@@ -195,6 +210,152 @@ describe('Interface en anglais : sections « Bacs » et « Produits » (#1032)',
     expect(
       [...root.querySelectorAll('.control-panel__step')].map((b) => b.getAttribute('aria-label')),
     ).toEqual(['Remove a catappa leaf', 'Add a catappa leaf']);
+    expect(frenchLeftovers(root)).toEqual([]);
+  });
+});
+
+/** Texte de `selector` dans `root`, blancs retirés. */
+function textOf(root: HTMLElement, selector: string): string | undefined {
+  return root.querySelector(selector)?.textContent?.trim();
+}
+
+/** Valeur de l'attribut `name` de `selector` dans `root`. */
+function attrOf(root: HTMLElement, selector: string, name: string): string | null | undefined {
+  return root.querySelector(selector)?.getAttribute(name);
+}
+
+/**
+ * Première moitié des autres sections du panneau, affichées en anglais (#1036). Restent en
+ * français, venus de `sim/` (#1028) : gestes et état des soins, force du courant.
+ */
+describe('Interface en anglais : sections du panneau, première moitié (#1036)', () => {
+  beforeEach(() => useEnglish([{ provide: AUDIO_CONTEXT_FACTORY, useValue: null }]));
+
+  it('« Accessibilité », « Soins », « Journée » et « Simulation » : titres et curseurs', () => {
+    let root = render(AccessibilitySection).nativeElement as HTMLElement;
+    expect(textOf(root, 'legend')).toBe('Accessibility');
+    expect(textOf(root, '[data-reduced-motion]')).toBe('Reduce motion');
+    expect(frenchLeftovers(root)).toEqual([]);
+
+    root = render(CareSection).nativeElement as HTMLElement;
+    expect(textOf(root, '#panneau-soins-titre')).toBe('Care: white spot');
+    expect(frenchLeftovers(root)).toEqual([]);
+
+    root = render(DaySection).nativeElement as HTMLElement;
+    expect(textOf(root, 'legend')).toBe('Day');
+    expect(textOf(root, '.control-panel__label')).toMatch(/^Time \d\d:\d\d$/);
+    expect(attrOf(root, '#panneau-heure', 'aria-label')).toBe('Time of day');
+    expect(textOf(root, '.control-panel__check')).toBe('Automatic time');
+    expect(frenchLeftovers(root)).toEqual([]);
+
+    root = render(SimulationSection).nativeElement as HTMLElement;
+    expect(textOf(root, '.control-panel__label')).toMatch(/^Speed /);
+    expect(attrOf(root, '#panneau-vitesse', 'aria-label')).toBe('Simulation speed');
+    expect(frenchLeftovers(root)).toEqual([]);
+  });
+
+  it('« Décor » : édition, décor affiché, granulés ; bouton désactivé énuméré en anglais', () => {
+    const fixture = render(DecorSection, { decorEditable: true });
+    let root = fixture.nativeElement as HTMLElement;
+    expect(textOf(root, '#panneau-decor-titre')).toBe('Decor');
+    expect(textOf(root, '[data-decor-edit]')).toBe('Edit decor');
+    expect(attrOf(root, '[data-decor-edit]', 'aria-label')).toBe('Edit decor');
+    expect(textOf(root, '.control-panel__check')).toBe('Show decor');
+    expect(textOf(root, '[data-food-style]')).toMatch(/^Pellets: \S+$/);
+    expect(attrOf(root, '[data-food-style]', 'aria-label')).toMatch(
+      /^Pellets: \S+, change rendering$/,
+    );
+    expect(frenchLeftovers(root)).toEqual([]);
+
+    root = render(DecorSection, { decorEditable: false }).nativeElement as HTMLElement;
+    expect(attrOf(root, '[data-decor-edit]', 'aria-label')).toBe(
+      'Edit decor (tropical and coldwater tanks only)',
+    );
+    expect(attrOf(root, '[data-decor-edit]', 'title')).toBe(
+      'Edit decor (tropical and coldwater tanks only)',
+    );
+  });
+
+  it('« Affichage » : pluie au bassin, note ailleurs, lune, interface, faible capacité', () => {
+    let root = render(DisplaySection, { environment: 'bassin' }).nativeElement as HTMLElement;
+    expect(textOf(root, 'legend')).toBe('Display');
+    expect(textOf(root, '[data-rain]')).toBe('Rain');
+    expect(textOf(root, '[data-moon]')).toBe('Moon');
+    expect(textOf(root, '[data-hide-interface]')).toBe('Hide the interface');
+    expect(textOf(root, '[data-low-capacity]')).toBe('Low-capacity mode');
+    expect(textOf(root, '.control-panel__note')).toMatch(/^Simple graphics, smoother /);
+    expect(frenchLeftovers(root)).toEqual([]);
+
+    root = render(DisplaySection, { environment: 'tropical' }).nativeElement as HTMLElement;
+    expect(textOf(root, '[data-rain-note]')).toBe('It only rains on the pond.');
+    expect(frenchLeftovers(root)).toEqual([]);
+  });
+
+  it('« Son » : case, volume et explication sans Web Audio', () => {
+    const root = render(SoundSection).nativeElement as HTMLElement;
+    expect(textOf(root, 'legend')).toBe('Sound');
+    expect(textOf(root, '[data-ambient-sound]')).toBe('Ambient sounds');
+    expect(attrOf(root, '[data-ambient-volume]', 'aria-label')).toBe('Ambient sound volume');
+    expect(textOf(root, '#panneau-son-indisponible')).toBe(
+      'Sounds unavailable: this browser does not support Web Audio.',
+    );
+    expect(frenchLeftovers(root)).toEqual([]);
+  });
+
+  it('« Sauvegarde » : état, boutons, confirmation, lien de partage', () => {
+    const fixture = render(SaveSection, { saveStatus: 'plein', shareLink: 'https://x/#b' });
+    let root = fixture.nativeElement as HTMLElement;
+    expect(textOf(root, '#panneau-sauvegarde-titre')).toBe('Save');
+    expect(textOf(root, '[data-save-status]')).toBe('Browser storage full: aquarium not saved.');
+    expect(
+      [...root.querySelectorAll('.control-panel__button, .control-panel__edit')].map((b) =>
+        b.textContent?.trim(),
+      ),
+    ).toEqual(['Share this tank', 'Export', 'Import', 'Start over']);
+    expect(attrOf(root, '.control-panel__file', 'aria-label')).toBe('Save file to import');
+    expect(attrOf(root, '[data-share-link]', 'aria-label')).toBe('Share link');
+    expect(frenchLeftovers(root)).toEqual([]);
+
+    root = click(fixture, '[data-restart]');
+    expect(textOf(root, '#sauvegarde-recommencer')).toMatch(
+      /^The current tank and the whole room /,
+    );
+    expect(textOf(root, '[data-restart-confirm]')).toBe('Erase and start over');
+    expect(textOf(root, '.save-section__confirm button:last-child')).toBe('Cancel');
+    expect(frenchLeftovers(root)).toEqual([]);
+  });
+
+  it('« Sauvegarde » : fichier trop gros refusé, raison en anglais', () => {
+    const fixture = render(SaveSection);
+    const reasons: string[] = [];
+    fixture.componentInstance.importRejected.subscribe((reason) => reasons.push(reason));
+    const field = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '.control-panel__file',
+    )!;
+    Object.defineProperty(field, 'files', { value: [{ size: MAX_SAVE_LENGTH + 1 }] });
+    field.dispatchEvent(new Event('change'));
+    expect(reasons).toEqual(['file too large (257 KiB, 256 KiB at most)']);
+  });
+
+  it('« Eau » : courant, changement d’eau, chauffage, éclairage et lampe', () => {
+    const root = render(WaterSection, {
+      water: { ...DEFAULT_WATER_READOUT, target: 28, temperature: 25.3 },
+    }).nativeElement as HTMLElement;
+    expect(textOf(root, '#panneau-eau-titre')).toBe('Water');
+    expect(textOf(root, '[data-current]')).toMatch(/^Current: \S+/);
+    expect(attrOf(root, '[data-current]', 'aria-label')).toMatch(/, change strength$/);
+    expect(textOf(root, '[data-water-change]')).toBe('Change the water');
+    expect(attrOf(root, '#panneau-chauffage', 'aria-label')).toBe('Heater setting');
+    expect(attrOf(root, '#panneau-chauffage', 'aria-valuetext')).toBe('28,0 °C · water 25,3 °C');
+    expect(attrOf(root, '[data-lighting]', 'aria-label')).toBe('Lighting hours per day');
+    expect(attrOf(root, '[data-lighting]', 'aria-valuetext')).toBe('8 h per day');
+    expect(attrOf(root, '[data-lamp-on]', 'aria-label')).toBe('Lamp switch-on time');
+    expect(attrOf(root, '[data-lamp-on]', 'aria-valuetext')).toBe('on at 10:00');
+    expect(
+      [...root.querySelectorAll('.control-panel__label')].map((l) =>
+        l.firstChild?.textContent?.trim(),
+      ),
+    ).toEqual(['Heater', 'Lighting', 'Lamp']);
     expect(frenchLeftovers(root)).toEqual([]);
   });
 });

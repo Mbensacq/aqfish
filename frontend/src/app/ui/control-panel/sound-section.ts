@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import { AmbientSoundState } from '../ambient-sound/ambient-sound-state';
+import { I18n } from '../i18n/i18n';
 import { SectionLegend, SettingMark } from '../settings-window/settings-search-filter';
 
 /**
@@ -17,7 +18,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './sound-section.scss',
   template: `
-    <legend class="control-panel__legend" appSectionLegend>Son</legend>
+    <legend class="control-panel__legend" appSectionLegend>{{ t('sound.title') }}</legend>
     <div class="control-panel__row">
       <label class="control-panel__check" data-ambient-sound appSetting="ambientSound">
         <input
@@ -28,7 +29,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
           (click)="onAmbientSoundClick($event)"
           (change)="onAmbientSound($event)"
         />
-        Sons d'ambiance
+        {{ t('sound.ambient') }}
       </label>
       <input
         class="control-panel__range control-panel__count-range"
@@ -36,7 +37,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
         min="0"
         max="100"
         step="5"
-        aria-label="Volume des sons d'ambiance"
+        [attr.aria-label]="t('sound.volume.label')"
         appSetting="volume"
         data-ambient-volume
         [value]="soundVolume()"
@@ -49,10 +50,9 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
     @if (!soundAvailable()) {
       <p class="control-panel__message" id="panneau-son-indisponible">
         @if (soundRefused()) {
-          Sons indisponibles : le navigateur a refusé de démarrer l'audio. Recharger la page pour
-          réessayer.
+          {{ t('sound.refused') }}
         } @else {
-          Sons indisponibles : ce navigateur ne prend pas en charge Web Audio.
+          {{ t('sound.unsupported') }}
         }
       </p>
     }
@@ -61,6 +61,7 @@ import { SectionLegend, SettingMark } from '../settings-window/settings-search-f
 export class SoundSection {
   /** Sons d'ambiance (#411), partagés avec l'hôte de l'aquarium qui fournit la scène. */
   private readonly sound = inject(AmbientSoundState);
+  protected readonly t = inject(I18n).t;
   /** Case « Sons d'ambiance » cochée. */
   protected readonly soundEnabled = this.sound.enabled;
   /** Web Audio utilisable ; sinon case et curseur désactivés, avec une explication. */
