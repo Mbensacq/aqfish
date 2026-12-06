@@ -177,7 +177,7 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   tout fichier `.ts` de `ui/`, hors tests et hors catalogues (`ui/i18n/catalog-*.ts`). Un
   fichier nouveau est contrôlé d'office ; le cliquet zone par zone est terminé côté `ui/`.
 - **Deux faux positifs du contrôle levés.** Le message d'une erreur levée (`throw new
-  RangeError('…')`) est un message de développeur, jamais affiché : il n'est plus lu. Un nom
+RangeError('…')`) est un message de développeur, jamais affiché : il n'est plus lu. Un nom
   de fichier servi (`'sw.js'`) a la forme d'une clé mais n'en est pas une.
 - **Un catalogue de plus, `catalog-host-*.ts`** (`HOST_FR`, `HOST_EN`) : scène 3D, refus du
   catalogue « Bacs et meubles », messages de sauvegarde et de partage, bacs de la pièce
@@ -251,6 +251,35 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   effets secondaires de l'infobulle (`sideEffectWarning`), alerte « Traitement en cours » du
   tableau de bord et conseil de la pharmacie (`dashboardAlerts`), nom de l'espèce dans l'avis
   d'eau traitée, nombres à virgule (`tenthText`).
+
+## Partie B, alertes du tableau de bord et entretien (cycle 392, #1051)
+
+- **Textes décrits par la simulation.** Une alerte (`DashboardAlert`) porte, en plus de son
+  message, sa cause et son action en français, leurs descriptions (`texts`) : une clé de
+  `sim/alert-text.ts` (`ALERT_TEXTS`) et ses valeurs (nombre, texte déjà composé ou autre texte
+  décrit, composé à son tour). `sim/` compose son français à partir de ces descriptions
+  (`composeAlertText`, même `formatMessage` que l'interface) : le texte français ne change pas
+  (tests de `dashboard-alerts.spec.ts` inchangés, empreintes intactes) et aucune branche de
+  la simulation n'est recopiée dans `ui/`. Les causes et actions qui en incluent d'autres
+  (« Changer l'eau (30 % renouvelés) », animaux touchés puis stade grave, listes) sont des
+  textes décrits imbriqués ; une liste se lie deux à deux par une clé (`join.comma`,
+  `join.semicolon`), car une valeur du catalogue n'a pas de blanc au bord.
+- **Un catalogue de plus, `catalog-alerts-*.ts`** (`ALERTS_FR`, `ALERTS_EN`, ajouté à
+  `CATALOGUES`) : `alerts.<clé de ALERT_TEXTS>` (le type `alerts.${AlertTextKey}` doit être une
+  `MessageKey` : une clé oubliée ne compile pas), gravités, annonce aux lecteurs d'écran, tâches
+  et échéances du calendrier d'entretien (`maintenance.*`, déduites de la tâche, du retard et
+  du nombre de jours : `sim/maintenance.ts` n'est pas touché).
+- **Fonctions pures dans `ui/dashboard-texts/`**, la traduction en premier paramètre :
+  `alertTextIn`, `severityLabel`, `animalCountLabel`, `alertsAnnouncementText`,
+  `maintenanceTaskLabel`, `maintenanceItemText`, `maintenanceSummaryText`. Le bandeau
+  d'alertes, le calendrier déplié, la liste des bacs (gravité) et le message d'alerte de la
+  pharmacie les appellent. `dashboard-texts.spec.ts` vérifie le français clé par clé, que les
+  scénarios atteignent chaque texte décrit, la composition mot pour mot de plus de cent alertes
+  et l'absence de français du catalogue en anglais.
+- **Restent en français, venus de `sim/`** (#1028) : noms d'espèces et raisons des mélanges
+  déconseillés, nombres à virgule (`formatTenth`, `tenthText`), conseil de la pharmacie
+  (`sim/pharmacy.ts`), animaux concernés d'une alerte (`sim/alert-animals.ts`), libellés de
+  la synthèse de santé et points du bilan.
 
 ## Options écartées
 

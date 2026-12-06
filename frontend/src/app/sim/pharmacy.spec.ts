@@ -1,3 +1,4 @@
+import { alertText } from './alert-text';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -39,6 +40,11 @@ const alert = (id: DashboardAlert['id'], severity: DashboardAlert['severity'] = 
     message: `alerte ${id}`,
     cause: 'cause',
     action: 'Régler le chauffage sur 25 °C',
+    texts: {
+      message: alertText('ph.abnormal'),
+      cause: alertText('invalid.cause'),
+      action: alertText('temperature.setHeater', { temperature: '25' }),
+    },
   }) satisfies DashboardAlert;
 const sick = (overrides: Partial<HealthSummary>): HealthSummary => ({
   ...EMPTY_HEALTH_SUMMARY,

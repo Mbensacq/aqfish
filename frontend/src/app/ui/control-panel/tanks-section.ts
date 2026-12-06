@@ -18,7 +18,8 @@ import {
   unsuitableTitle,
   type UnsuitableAnimal,
 } from '../../sim/care-return';
-import { ALERT_SEVERITY_LABELS } from '../../sim/dashboard-alerts';
+import type { AlertSeverity } from '../../sim/dashboard-alerts';
+import { severityLabel } from '../dashboard-texts/dashboard-texts';
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import {
@@ -141,7 +142,7 @@ import { QuarantineSection } from './quarantine-section';
             <span class="control-panel__tank-name">{{ tank.name }}</span>
             @if (tank.worst; as worst) {
               <span class="control-panel__tank-alert" [attr.data-level]="worst">{{
-                severityLabels[worst]
+                severity(worst)
               }}</span>
             }
             <span class="control-panel__sheet-status">{{ tankDetail(tank) }}</span>
@@ -329,7 +330,8 @@ export class TanksSection {
   private readonly injector = inject(Injector);
   protected readonly t = inject(I18n).t;
 
-  protected readonly severityLabels = ALERT_SEVERITY_LABELS;
+  /** Libellé de la gravité d'un bac (#1051). */
+  protected readonly severity = (level: AlertSeverity): string => severityLabel(this.t, level);
   protected readonly unsuitableTitle = unsuitableTitle;
   protected readonly unsuitableReasonText = unsuitableReasonText;
   /** Longueur maximale d'un nom de bac (#316), aussi bornée par l'hôte. */
@@ -465,7 +467,7 @@ export class TanksSection {
       tank.selected ? this.t('tanks.row.selected') : null,
       tank.worst === null
         ? this.t('tanks.row.noAlert')
-        : this.t('tanks.row.alert', { level: ALERT_SEVERITY_LABELS[tank.worst].toLowerCase() }),
+        : this.t('tanks.row.alert', { level: severityLabel(this.t, tank.worst).toLowerCase() }),
       `${tank.environmentName}, ${tankListDetail(tank)}`,
       tank.mode === 'decor' ? this.t('tanks.row.decorMode') : null,
       tank.selectable ? null : this.t('tanks.row.notSelectable'),

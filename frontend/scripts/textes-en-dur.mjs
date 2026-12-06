@@ -58,6 +58,7 @@ export const CATALOGUES = [
   'ui/i18n/catalog-host-fr.ts',
   'ui/i18n/catalog-guides-fr.ts',
   'ui/i18n/catalog-treatments-fr.ts',
+  'ui/i18n/catalog-alerts-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */

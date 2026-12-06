@@ -1,4 +1,5 @@
 import type { Catalog } from './catalog-fr';
+import { ALERTS_EN } from './catalog-alerts-en';
 import { CONTROL_EN } from './catalog-control-en';
 import { HOST_EN } from './catalog-host-en';
 import { GUIDES_EN } from './catalog-guides-en';
@@ -261,4 +262,6 @@ export const EN: Catalog = {
   ...GUIDES_EN,
   // White spot treatments: gestures, status, sources (#1048).
   ...TREATMENTS_EN,
+  // Dashboard alerts and maintenance schedule (#1051).
+  ...ALERTS_EN,
 };

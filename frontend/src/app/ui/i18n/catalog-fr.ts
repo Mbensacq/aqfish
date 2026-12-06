@@ -1,3 +1,4 @@
+import { ALERTS_FR } from './catalog-alerts-fr';
 import { CONTROL_FR } from './catalog-control-fr';
 import { HOST_FR } from './catalog-host-fr';
 import { GUIDES_FR } from './catalog-guides-fr';
@@ -266,6 +267,8 @@ export const FR = {
   ...GUIDES_FR,
   // Traitements des points blancs : gestes, état, sources (#1048).
   ...TREATMENTS_FR,
+  // Alertes du tableau de bord et calendrier d'entretien (#1051).
+  ...ALERTS_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

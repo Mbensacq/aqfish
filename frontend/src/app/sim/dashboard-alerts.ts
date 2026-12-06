@@ -1,10 +1,20 @@
 import { algaeLevel } from './algae';
+import {
+  alertText,
+  animalCountText,
+  composeAlertText,
+  joinAlertTexts,
+  type AlertText,
+  type AlertTextKey,
+  type AlertTexts,
+  type AlertTextValue,
+} from './alert-text';
 import type { GuidePage } from './care-guide';
 import type { MixWarning } from './compatibility';
 import { HUNGRY_AVERAGE, type HealthSummary } from './health-summary';
 import { MIX_REASON_TEXT, SPECIES_LABELS } from './species-catalog';
 import { tenthText } from './treatment';
-import { redoseText, type TreatmentReadout } from './treatment-text';
+import type { TreatmentReadout } from './treatment-text';
 import { MAX_HEATER_TEMPERATURE, MIN_HEATER_TEMPERATURE, WATER_CHANGE_SHARE } from './water';
 import { CHLORINE_HARMFUL } from './water-conditioner';
 import {
@@ -125,6 +135,8 @@ export interface DashboardAlert {
   readonly action: string;
   /** Page du wiki à ouvrir depuis l'alerte (`sim/care-guide.ts`) ; absente : aucune. */
   readonly wiki?: GuidePage;
+  /** Message, cause et action décrits (`sim/alert-text.ts`) : l'interface les traduit (#1051). */
+  readonly texts: AlertTexts;
 }
 
 /** Ce que les alertes lisent : eau exacte, zones du pH, santé, mélanges déconseillés. */
@@ -149,29 +161,42 @@ const SEVERITY_OF: Readonly<Record<GaugeLevel, AlertSeverity | null>> = {
   rouge: 'critique',
 };
 
-const INVALID_CAUSE = 'mesure invalide (état de l’eau abîmé)';
-const CHANGE_WATER = `Changer l’eau (${Math.round(WATER_CHANGE_SHARE * 100)} % renouvelés)`;
+const INVALID_CAUSE = alertText('invalid.cause');
+const CHANGE_WATER = alertText('changeWater', { percent: Math.round(WATER_CHANGE_SHARE * 100) });
+
+/** Alerte décrite par ses textes (#1051) : la simulation en compose le français. */
+function alertOf(
+  id: AlertId,
+  severity: AlertSeverity,
+  texts: AlertTexts,
+  wiki?: GuidePage,
+): DashboardAlert {
+  const alert = {
+    id,
+    severity,
+    message: composeAlertText(texts.message),
+    cause: composeAlertText(texts.cause),
+    action: composeAlertText(texts.action),
+    texts,
+  };
+  return wiki === undefined ? alert : { ...alert, wiki };
+}
 
 /** Textes de chaque composé : message, cause probable, action. */
-const COMPOUND_TEXTS: Readonly<
-  Record<
-    WaterCompound,
-    { readonly message: string; readonly cause: string; readonly action: string }
-  >
-> = {
+const COMPOUND_TEXTS: Readonly<Record<WaterCompound, AlertTexts>> = {
   ammonia: {
-    message: 'Ammoniaque trop haute',
-    cause: 'déchets des animaux et restes de nourriture, filtre encore jeune',
-    action: `${CHANGE_WATER} et nourrir moins`,
+    message: alertText('ammonia.message'),
+    cause: alertText('ammonia.cause'),
+    action: alertText('ammonia.action', { changeWater: CHANGE_WATER }),
   },
   nitrite: {
-    message: 'Nitrites trop hauts',
-    cause: 'filtre jeune ou trop de poissons',
-    action: `${CHANGE_WATER}, ne pas ajouter d’animaux`,
+    message: alertText('nitrite.message'),
+    cause: alertText('nitrite.cause'),
+    action: alertText('nitrite.action', { changeWater: CHANGE_WATER }),
   },
   nitrate: {
-    message: 'Nitrates trop hauts',
-    cause: 'eau pas changée depuis longtemps',
+    message: alertText('nitrate.message'),
+    cause: alertText('nitrate.cause'),
     action: CHANGE_WATER,
   },
 };
@@ -182,13 +207,10 @@ function compoundAlert(compound: WaterCompound, value: number): DashboardAlert |
     return null;
   }
   const texts = COMPOUND_TEXTS[compound];
-  return {
-    id: compound,
-    severity,
-    message: texts.message,
+  return alertOf(compound, severity, {
+    ...texts,
     cause: Number.isFinite(value) ? texts.cause : INVALID_CAUSE,
-    action: texts.action,
-  };
+  });
 }
 
 /**
@@ -199,14 +221,17 @@ export function chlorineAlert(chlorine: number | undefined): DashboardAlert | nu
   if (chlorine === undefined || chlorine === 0) {
     return null;
   }
-  return {
-    id: 'chlorine',
-    severity: Number.isFinite(chlorine) && chlorine < CHLORINE_HARMFUL ? 'attention' : 'critique',
-    message: 'Chlore dans l’eau',
-    cause: Number.isFinite(chlorine) ? 'eau du robinet versée sans conditionneur' : INVALID_CAUSE,
-    action: 'Verser du conditionneur : Réglages, Soins et produits',
-    wiki: 'produits',
-  };
+  const finite = Number.isFinite(chlorine);
+  return alertOf(
+    'chlorine',
+    finite && chlorine < CHLORINE_HARMFUL ? 'attention' : 'critique',
+    {
+      message: alertText('chlorine.message'),
+      cause: finite ? alertText('chlorine.cause') : INVALID_CAUSE,
+      action: alertText('chlorine.action'),
+    },
+    'produits',
+  );
 }
 
 function temperatureAlert(sample: WaterSample): DashboardAlert | null {
@@ -216,21 +241,17 @@ function temperatureAlert(sample: WaterSample): DashboardAlert | null {
     return null;
   }
   if (!Number.isFinite(sample.temperature)) {
-    return {
-      id: 'temperature',
-      severity,
-      message: 'Température anormale',
+    return alertOf('temperature', severity, {
+      message: alertText('temperature.abnormal'),
       cause: INVALID_CAUSE,
       action: temperatureAdvice(true, reference).action,
-    };
+    });
   }
   const hot = sample.temperature > reference;
-  return {
-    id: 'temperature',
-    severity,
-    message: hot ? 'Eau trop chaude' : 'Eau trop froide',
+  return alertOf('temperature', severity, {
+    message: alertText(hot ? 'temperature.hot' : 'temperature.cold'),
     ...temperatureAdvice(hot, reference),
-  };
+  });
 }
 
 /**
@@ -239,25 +260,31 @@ function temperatureAlert(sample: WaterSample): DashboardAlert | null {
  * aucune consigne ne l'atteint ; si le chauffage pousse l'eau du mauvais côté, le régler au
  * plus près, sinon laisser l'eau rejoindre la saison.
  */
-function temperatureAdvice(
-  hot: boolean,
-  reference: number,
-): Pick<DashboardAlert, 'cause' | 'action'> {
+function temperatureAdvice(hot: boolean, reference: number): Pick<AlertTexts, 'cause' | 'action'> {
   const bound = Math.min(Math.max(reference, MIN_HEATER_TEMPERATURE), MAX_HEATER_TEMPERATURE);
+  const temperature = formatTenth(reference);
   if (bound === reference || !Number.isFinite(reference)) {
     return {
-      cause: hot ? 'chauffage réglé trop haut' : 'chauffage réglé trop bas',
-      action: `Régler le chauffage sur ${formatTenth(reference)} °C`,
+      cause: alertText(hot ? 'temperature.heaterHigh' : 'temperature.heaterLow'),
+      action: alertText('temperature.setHeater', { temperature }),
     };
   }
-  const side = hot ? 'plus chaude' : 'plus froide';
-  const cause = `eau ${side} que les ${formatTenth(reference)} °C de saison`;
+  const cause = alertText(hot ? 'temperature.warmerThanSeason' : 'temperature.colderThanSeason', {
+    temperature,
+  });
   // Chauffage du mauvais côté (assez chaud pour un hiver sous sa borne basse) : au plus près.
   const heaterPushes = hot === reference < MIN_HEATER_TEMPERATURE;
   const action = heaterPushes
-    ? `Régler le chauffage au plus ${hot ? 'bas' : 'haut'} (${formatTenth(bound)} °C)`
-    : 'Attendre que l’eau rejoigne la température de saison';
+    ? alertText(hot ? 'temperature.heaterLowest' : 'temperature.heaterHighest', {
+        temperature: formatTenth(bound),
+      })
+    : alertText('temperature.waitSeason');
   return { cause, action };
+}
+
+/** Message, cause et action décrits par leurs seules clés. */
+function keyTexts(message: AlertTextKey, cause: AlertTextKey, action: AlertTextKey): AlertTexts {
+  return { message: alertText(message), cause: alertText(cause), action: alertText(action) };
 }
 
 function phAlert(ph: number, bands: PhBands): DashboardAlert | null {
@@ -266,81 +293,78 @@ function phAlert(ph: number, bands: PhBands): DashboardAlert | null {
     return null;
   }
   if (bands.tolerated === null) {
-    return {
-      id: 'ph',
-      severity: 'critique',
-      message: 'pH impossible à tenir',
-      cause: 'les espèces présentes n’ont aucun pH en commun',
-      action: 'Retirer l’une des espèces',
-    };
+    return alertOf(
+      'ph',
+      'critique',
+      keyTexts('ph.impossible', 'ph.impossibleCause', 'ph.removeSpecies'),
+    );
   }
   if (!Number.isFinite(ph)) {
-    return {
-      id: 'ph',
-      severity: 'critique',
-      message: 'pH anormal',
+    return alertOf('ph', 'critique', {
+      message: alertText('ph.abnormal'),
       cause: INVALID_CAUSE,
       action: CHANGE_WATER,
-    };
+    });
   }
   if (zone === 'tolere' && bands.ideal === null) {
     // Zone tolérée sans plage idéale commune : rien à corriger dans l'eau, à surveiller.
-    return {
-      id: 'ph',
-      severity: 'attention',
-      message: 'pH sans idéal commun',
-      cause: 'les espèces présentes n’ont pas de pH idéal commun',
-      action: 'Surveiller les espèces les plus sensibles',
-    };
+    return alertOf('ph', 'attention', keyTexts('ph.noIdeal', 'ph.noIdealCause', 'ph.watch'));
   }
   const acid = ph < (bands.ideal ?? bands.tolerated).min;
   if (zone === 'tolere') {
-    return {
-      id: 'ph',
-      severity: 'attention',
-      message: acid ? 'pH un peu acide' : 'pH un peu basique',
-      cause: acid
-        ? 'les déchets acidifient l’eau peu à peu'
-        : 'eau neuve plus basique que l’idéal de ces espèces',
-      action: acid ? 'Prévoir un changement d’eau' : 'Surveiller les espèces les plus sensibles',
-    };
+    return alertOf(
+      'ph',
+      'attention',
+      acid
+        ? keyTexts('ph.slightlyAcid', 'ph.acidifying', 'ph.planWaterChange')
+        : keyTexts('ph.slightlyBasic', 'ph.newWaterBasic', 'ph.watch'),
+    );
   }
-  return {
-    id: 'ph',
-    severity: 'critique',
-    message: acid ? 'pH trop acide' : 'pH trop basique',
-    cause: acid
-      ? 'eau vieillie : les déchets l’acidifient'
-      : 'eau trop basique pour les espèces présentes',
-    action: acid ? CHANGE_WATER : 'Vérifier le choix des espèces',
-  };
+  return alertOf('ph', 'critique', {
+    message: alertText(acid ? 'ph.tooAcid' : 'ph.tooBasic'),
+    cause: alertText(acid ? 'ph.agedWater' : 'ph.tooBasicForSpecies'),
+    action: acid ? CHANGE_WATER : alertText('ph.checkSpecies'),
+  });
 }
 
 /** « 1 animal », « 3 animaux ». */
 export function animalCount(count: number): string {
-  return `${count} ${count > 1 ? 'animaux' : 'animal'}`;
+  return composeAlertText(animalCountText(count));
 }
 
 function hungerAlert(health: HealthSummary): DashboardAlert | null {
   if (health.starving > 0) {
-    return {
-      id: 'hunger',
-      severity: 'critique',
-      message: 'Animaux affamés',
-      cause: `${animalCount(health.starving)} sans repas depuis longtemps`,
-      action: 'Nourrir : bouton « Nourrir » ou touche G',
-    };
+    return alertOf('hunger', 'critique', {
+      message: alertText('hunger.starving'),
+      cause: alertText('hunger.starvingCause', { animals: animalCountText(health.starving) }),
+      action: alertText('hunger.feed'),
+    });
   }
   if (health.averageHunger !== null && health.averageHunger >= HUNGRY_AVERAGE) {
-    return {
-      id: 'hunger',
-      severity: 'attention',
-      message: 'Animaux qui ont faim',
-      cause: 'dernier repas lointain',
-      action: 'Nourrir bientôt : bouton « Nourrir » ou touche G',
-    };
+    return alertOf(
+      'hunger',
+      'attention',
+      keyTexts('hunger.hungry', 'hunger.hungryCause', 'hunger.feedSoon'),
+    );
   }
   return null;
+}
+
+/**
+ * Cause d'une maladie : `cause`, puis les animaux touchés (`count`) et, s'il y en a, ceux au
+ * stade grave (`severe`, « aggravé » ou « avancé » selon `stage`).
+ */
+function diseaseCause(
+  cause: AlertTextKey,
+  count: number,
+  severe: number,
+  stage: 'disease.aggravated' | 'disease.advanced' = 'disease.advanced',
+): AlertText {
+  const touched = alertText(count > 1 ? 'disease.touched.many' : 'disease.touched.one', {
+    cause: alertText(cause),
+    count,
+  });
+  return severe > 0 ? alertText(stage, { cause: touched, count: severe }) : touched;
 }
 
 /**
@@ -351,18 +375,16 @@ export function ichAlert(health: HealthSummary): DashboardAlert | null {
   if (health.ich <= 0) {
     return null;
   }
-  const aggravated = health.ichAggravated > 0;
-  return {
-    id: 'ich',
-    severity: aggravated ? 'critique' : 'attention',
-    message: 'Points blancs',
-    cause:
-      `parasite (Ichthyophthirius) favorisé par une eau instable ; ${animalCount(health.ich)} touché${health.ich > 1 ? 's' : ''}` +
-      (aggravated ? `, dont ${health.ichAggravated} au stade aggravé` : ''),
-    action:
-      'Traiter plusieurs jours : Réglages, Soins et produits ; garder l’eau stable (température, ammoniaque, nitrites)',
-    wiki: 'maladies',
-  };
+  return alertOf(
+    'ich',
+    health.ichAggravated > 0 ? 'critique' : 'attention',
+    {
+      message: alertText('ich.message'),
+      cause: diseaseCause('ich.cause', health.ich, health.ichAggravated, 'disease.aggravated'),
+      action: alertText('ich.action'),
+    },
+    'maladies',
+  );
 }
 
 /**
@@ -374,17 +396,16 @@ export function finRotAlert(health: HealthSummary): DashboardAlert | null {
   if (health.finRot <= 0) {
     return null;
   }
-  const advanced = health.finRotAdvanced > 0;
-  return {
-    id: 'finRot',
-    severity: advanced ? 'critique' : 'attention',
-    message: 'Nageoires effilochées',
-    cause:
-      `eau trop chargée (ammoniaque ou nitrites) : bactéries de la pourriture des nageoires ; ${animalCount(health.finRot)} touché${health.finRot > 1 ? 's' : ''}` +
-      (advanced ? `, dont ${health.finRotAdvanced} au stade avancé` : ''),
-    action: `${CHANGE_WATER} et nourrir moins : les nageoires repoussent une fois l’eau propre`,
-    wiki: 'maladies',
-  };
+  return alertOf(
+    'finRot',
+    health.finRotAdvanced > 0 ? 'critique' : 'attention',
+    {
+      message: alertText('finRot.message'),
+      cause: diseaseCause('finRot.cause', health.finRot, health.finRotAdvanced),
+      action: alertText('finRot.action', { changeWater: CHANGE_WATER }),
+    },
+    'maladies',
+  );
 }
 
 /**
@@ -396,18 +417,16 @@ export function velvetAlert(health: HealthSummary): DashboardAlert | null {
   if (health.velvet <= 0) {
     return null;
   }
-  const advanced = health.velvetAdvanced > 0;
-  return {
-    id: 'velvet',
-    severity: advanced ? 'critique' : 'attention',
-    message: 'Velours (voile doré)',
-    cause:
-      `parasite (Oodinium) favorisé par le stress, contagieux ; ${animalCount(health.velvet)} touché${health.velvet > 1 ? 's' : ''}` +
-      (advanced ? `, dont ${health.velvetAdvanced} au stade avancé` : ''),
-    action:
-      'Médicament tous les deux jours jusqu’à la disparition du voile : Réglages, Soins et produits ; le sel et la chaleur n’y font rien',
-    wiki: 'maladies',
-  };
+  return alertOf(
+    'velvet',
+    health.velvetAdvanced > 0 ? 'critique' : 'attention',
+    {
+      message: alertText('velvet.message'),
+      cause: diseaseCause('velvet.cause', health.velvet, health.velvetAdvanced),
+      action: alertText('velvet.action'),
+    },
+    'maladies',
+  );
 }
 
 /**
@@ -419,18 +438,16 @@ export function fungusAlert(health: HealthSummary): DashboardAlert | null {
   if (health.fungus <= 0) {
     return null;
   }
-  const advanced = health.fungusAdvanced > 0;
-  return {
-    id: 'fungus',
-    severity: advanced ? 'critique' : 'attention',
-    message: 'Champignons (coton blanc)',
-    cause:
-      `Saprolegnia sur un animal blessé ou affaibli ; ${animalCount(health.fungus)} touché${health.fungus > 1 ? 's' : ''}` +
-      (advanced ? `, dont ${health.fungusAdvanced} au stade avancé` : ''),
-    action:
-      'Médicament tous les deux jours et eau propre (changer l’eau) jusqu’à la disparition du coton : Réglages, Soins et produits',
-    wiki: 'maladies',
-  };
+  return alertOf(
+    'fungus',
+    health.fungusAdvanced > 0 ? 'critique' : 'attention',
+    {
+      message: alertText('fungus.message'),
+      cause: diseaseCause('fungus.cause', health.fungus, health.fungusAdvanced),
+      action: alertText('fungus.action'),
+    },
+    'maladies',
+  );
 }
 
 /**
@@ -444,18 +461,32 @@ export function dropsyAlert(health: HealthSummary): DashboardAlert | null {
     return null;
   }
   const advanced = health.dropsyAdvanced > 0;
-  return {
-    id: 'dropsy',
-    severity: advanced ? 'critique' : 'attention',
-    message: advanced ? 'Hydropisie (écailles hérissées)' : 'Hydropisie (ventre gonflé)',
-    cause:
-      `infection interne d’un animal affaibli par une eau mauvaise longtemps ; ${animalCount(health.dropsy)} touché${health.dropsy > 1 ? 's' : ''}` +
-      (advanced ? `, dont ${health.dropsyAdvanced} au stade avancé` : ''),
-    action: advanced
-      ? 'Stade avancé, pronostic réservé : isoler en quarantaine, eau propre ; un vétérinaire peut conseiller une euthanasie sans souffrance'
-      : 'Isoler en quarantaine et garder l’eau propre (changements d’eau) : seul un cas pris tôt guérit, lentement',
-    wiki: 'maladies',
-  };
+  return alertOf(
+    'dropsy',
+    advanced ? 'critique' : 'attention',
+    {
+      message: alertText(advanced ? 'dropsy.advancedMessage' : 'dropsy.message'),
+      cause: diseaseCause('dropsy.cause', health.dropsy, health.dropsyAdvanced),
+      action: alertText(advanced ? 'dropsy.advancedAction' : 'dropsy.action'),
+    },
+    'maladies',
+  );
+}
+
+/** Produits qui agissent (`TreatmentReadout.products`), décrits : sel, médicament ou les deux. */
+function treatmentProducts(treatment: TreatmentReadout): AlertTextValue {
+  const salt =
+    treatment.salt === null
+      ? null
+      : alertText('treatment.salt', { dose: tenthText(treatment.salt) });
+  const medication =
+    treatment.medication === null
+      ? null
+      : alertText('treatment.medication', { dose: tenthText(treatment.medication) });
+  if (salt !== null && medication !== null) {
+    return alertText('treatment.both', { salt, medication });
+  }
+  return salt ?? medication ?? '';
 }
 
 /**
@@ -467,14 +498,23 @@ export function treatmentAlert(treatment: TreatmentReadout | null): DashboardAle
   if (treatment === null) {
     return null;
   }
-  return {
-    id: 'treatment',
-    severity: 'attention',
-    message: 'Traitement en cours',
-    cause: `${treatment.products} ; points blancs en recul`,
-    action: `Continuer encore ${tenthText(treatment.remainingDays)} j${redoseText(treatment)} ; un changement d’eau retire une part du produit`,
-    wiki: 'produits',
-  };
+  const days = tenthText(treatment.remainingDays);
+  return alertOf(
+    'treatment',
+    'attention',
+    {
+      message: alertText('treatment.message'),
+      cause: alertText('treatment.cause', { products: treatmentProducts(treatment) }),
+      action:
+        treatment.medicationDays === null
+          ? alertText('treatment.action', { days })
+          : alertText('treatment.redoseAction', {
+              days,
+              medication: tenthText(treatment.medicationDays),
+            }),
+    },
+    'produits',
+  );
 }
 
 /** Charbon actif avec un médicament dans l'eau (issue #531) : le soin est retiré. */
@@ -482,17 +522,15 @@ export function carbonAlert(active: true | undefined): DashboardAlert | null {
   if (active !== true) {
     return null;
   }
-  return {
-    id: 'carbon',
-    severity: 'attention',
-    message: 'Charbon actif pendant un traitement',
-    cause: 'le charbon retire le médicament de l’eau',
-    action: 'Retirer le charbon : Réglages, Soins et produits',
-    wiki: 'produits',
-  };
+  return alertOf(
+    'carbon',
+    'attention',
+    keyTexts('carbon.message', 'carbon.cause', 'carbon.action'),
+    'produits',
+  );
 }
 
-function healthAlert(health: HealthSummary, causes: readonly string[]): DashboardAlert | null {
+function healthAlert(health: HealthSummary, causes: readonly AlertText[]): DashboardAlert | null {
   // Les animaux aux points blancs ou aux nageoires effilochées ont leurs propres alertes
   // (`ichAlert`, `finRotAlert`, `velvetAlert`, `fungusAlert`, `dropsyAlert`) : seuls les autres malades
   // comptent ici, effectif comme gravité (issues #370, #485, #532, #548).
@@ -501,19 +539,15 @@ function healthAlert(health: HealthSummary, causes: readonly string[]): Dashboar
     return null;
   }
   const weak = health.weakWithoutDisease > 0;
-  return {
-    id: 'health',
-    severity: weak ? 'critique' : 'attention',
-    message: weak ? 'Animaux en détresse' : 'Animaux malades',
+  const list = joinAlertTexts(causes, 'join.comma');
+  return alertOf('health', weak ? 'critique' : 'attention', {
+    message: alertText(weak ? 'health.distress' : 'health.sick'),
     cause:
-      causes.length > 0
-        ? `santé usée par : ${causes.join(', ')} ; animaux touchés : ${others}`
-        : `gêne passée, santé encore basse ; animaux touchés : ${others}`,
-    action:
-      causes.length > 0
-        ? 'Corriger les autres alertes : la santé remonte seule ensuite'
-        : 'Rien à faire : la santé remonte seule',
-  };
+      list !== null
+        ? alertText('health.causes', { causes: list, count: others })
+        : alertText('health.pastCause', { count: others }),
+    action: alertText(list !== null ? 'health.fixOthers' : 'health.nothing'),
+  });
 }
 
 /**
@@ -522,20 +556,22 @@ function healthAlert(health: HealthSummary, causes: readonly string[]): Dashboar
  * sert pas : c'est un conseil de maintenance, pas une cause de souffrance simulée.
  */
 export function mixAlert(mixes: readonly MixWarning[]): DashboardAlert | null {
-  if (mixes.length === 0) {
+  const pairs = mixes.map((m) =>
+    alertText('mix.pair', {
+      first: SPECIES_LABELS[m.first].plural,
+      second: SPECIES_LABELS[m.second].plural,
+      reason: MIX_REASON_TEXT[m.reason],
+    }),
+  );
+  const cause = joinAlertTexts(pairs, 'join.semicolon');
+  if (cause === null) {
     return null;
   }
-  const pairs = mixes.map(
-    (m) =>
-      `${SPECIES_LABELS[m.first].plural} et ${SPECIES_LABELS[m.second].plural} (${MIX_REASON_TEXT[m.reason]})`,
-  );
-  return {
-    id: 'mix',
-    severity: 'attention',
-    message: 'Mélange déconseillé',
-    cause: pairs.join(' ; '),
-    action: 'Retirer l’une des espèces : Réglages, Population',
-  };
+  return alertOf('mix', 'attention', {
+    message: alertText('mix.message'),
+    cause,
+    action: alertText('mix.action'),
+  });
 }
 
 /**
@@ -546,14 +582,12 @@ export function feederAlert(empty: boolean): DashboardAlert | null {
   if (!empty) {
     return null;
   }
-  return {
-    id: 'feeder',
-    severity: 'attention',
-    message: 'Distributeur vide',
-    cause: 'les 14 rations ont été distribuées ; plus aucune ne tombe',
-    action: 'Remplir le distributeur (Entretien) ou nourrir à la main',
-    wiki: 'entretien',
-  };
+  return alertOf(
+    'feeder',
+    'attention',
+    keyTexts('feeder.message', 'feeder.cause', 'feeder.action'),
+    'entretien',
+  );
 }
 
 /**
@@ -570,22 +604,23 @@ export function algaeAlert(coverage: number | undefined): DashboardAlert | null 
   if (level === 'aucune') {
     return null;
   }
-  const percent = Number.isFinite(coverage) ? `${Math.round(coverage * 100)} %` : '';
-  return {
-    id: 'algae',
-    severity: level === 'grave' ? 'critique' : 'attention',
-    message: level === 'grave' ? 'Algues envahissantes' : 'Algues en prolifération',
-    cause: Number.isFinite(coverage)
-      ? `éclairage trop long ou nitrates élevés ; vitres couvertes à ${percent}`
-      : INVALID_CAUSE,
-    action: 'Passer la raclette (barre du bas), réduire l’éclairage et changer l’eau',
-    wiki: 'entretien',
-  };
+  return alertOf(
+    'algae',
+    level === 'grave' ? 'critique' : 'attention',
+    {
+      message: alertText(level === 'grave' ? 'algae.invasive' : 'algae.growing'),
+      cause: Number.isFinite(coverage)
+        ? alertText('algae.cause', { percent: Math.round(coverage * 100) })
+        : INVALID_CAUSE,
+      action: alertText('algae.action'),
+    },
+    'entretien',
+  );
 }
 
 /** Causes de souffrance actives, d'après les autres alertes (`sim/wellbeing.ts`). */
-function activeCauses(alerts: readonly DashboardAlert[]): string[] {
-  const causes: string[] = [];
+function activeCauses(alerts: readonly DashboardAlert[]): AlertText[] {
+  const causes: AlertText[] = [];
   const has = (id: AlertId, severity?: AlertSeverity) =>
     alerts.some((a) => a.id === id && (severity === undefined || a.severity === severity));
   // Eau « mauvaise » (`waterQuality`) : un composé ou la température au rouge.
@@ -594,13 +629,13 @@ function activeCauses(alerts: readonly DashboardAlert[]): string[] {
       has(id, 'critique'),
     )
   ) {
-    causes.push('eau mauvaise');
+    causes.push(alertText('health.badWater'));
   }
   if (has('hunger', 'critique')) {
-    causes.push('faim');
+    causes.push(alertText('health.hunger'));
   }
   if (has('ph', 'critique')) {
-    causes.push('pH hors plage');
+    causes.push(alertText('health.ph'));
   }
   return causes;
 }

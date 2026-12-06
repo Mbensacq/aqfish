@@ -14,6 +14,7 @@ import {
 import type { GuidePage } from '../../sim/care-guide';
 import { mixWarnings } from '../../sim/compatibility';
 import { dashboardAlerts } from '../../sim/dashboard-alerts';
+import { alertTextIn } from '../dashboard-texts/dashboard-texts';
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
 import { EMPTY_HEALTH_SUMMARY, type HealthSummary } from '../../sim/health-summary';
 import {
@@ -103,7 +104,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
         >
           @if (advice(); as view) {
             <p class="pharmacy__alert">
-              {{ t('pharmacy.alert') }} <strong>{{ view.message }}</strong>
+              {{ t('pharmacy.alert') }} <strong>{{ adviceMessage() }}</strong>
             </p>
             <p>
               @if (view.product !== null) {
@@ -252,18 +253,21 @@ export class Pharmacy {
   });
 
   /** Conseil pour l'alerte la plus grave (mêmes alertes que le tableau de bord). */
-  protected readonly advice = computed(() =>
-    pharmacyAdvice(
-      dashboardAlerts({
-        sample: this.sample(),
-        phBands: this.readout().phBands,
-        health: this.health(),
-        mixes: mixWarnings(environmentById(this.environment()).species, this.population()),
-        treatment: this.treatment(),
-      }),
-      this.products(),
-    ),
+  private readonly alerts = computed(() =>
+    dashboardAlerts({
+      sample: this.sample(),
+      phBands: this.readout().phBands,
+      health: this.health(),
+      mixes: mixWarnings(environmentById(this.environment()).species, this.population()),
+      treatment: this.treatment(),
+    }),
   );
+  protected readonly advice = computed(() => pharmacyAdvice(this.alerts(), this.products()));
+  /** Message de l'alerte conseillée, dans la langue de l'interface (#1051). */
+  protected readonly adviceMessage = computed(() => {
+    const first = this.alerts()[0];
+    return first === undefined ? '' : alertTextIn(this.t, first.texts.message);
+  });
 
   /** Lignes de la liste : nom, état, usage et emplacement de chaque produit. */
   protected readonly rows = computed(() => {
