@@ -4,6 +4,7 @@ import { ageRows, type AgeSpan } from '../../sim/aging-text';
 import type { CatalogEntry } from '../../sim/species-catalog';
 import { sheetNotes, sheetRows } from '../../sim/species-sheet';
 import { followLabel } from '../follow/follow-label';
+import { I18n } from '../i18n/i18n';
 import { FollowStore } from '../follow/follow-store';
 import { SourceText } from '../source-text/source-text';
 
@@ -31,7 +32,7 @@ import { SourceText } from '../source-text/source-text';
   },
   template: `
     <h3 class="species-sheet__title" [id]="'fiche-titre-' + entry().species">
-      Fiche : {{ entry().name }}
+      {{ t('sheet.title', { name: entry().name }) }}
       <span class="species-sheet__latin">{{ entry().scientificName }}</span>
     </h3>
     <!-- Mises en garde de la fiche (#269) : non vérifiée, pas pour débutant… -->
@@ -73,7 +74,7 @@ import { SourceText } from '../source-text/source-text';
       data-sheet-close
       (click)="closed.emit(undefined)"
     >
-      Fermer la fiche
+      {{ t('sheet.close') }}
     </button>
   `,
   styleUrl: './species-sheet.scss',
@@ -86,6 +87,7 @@ export class SpeciesSheet {
   /** Demande de fermeture : l'évènement Échap à arrêter, ou `undefined` (bouton). */
   readonly closed = output<Event | undefined>();
 
+  protected readonly t = inject(I18n).t;
   protected readonly follow = inject(FollowStore);
   protected readonly followName = computed(() => followLabel(this.entry().species));
   protected readonly notes = computed(() => sheetNotes(this.entry().species));

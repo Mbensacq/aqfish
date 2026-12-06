@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import {
   DEFAULT_ENVIRONMENT_ID,
@@ -14,6 +14,7 @@ import {
   type PondShape,
 } from '../../sim/pond-shape';
 import { isRoomAvailable } from '../../sim/room';
+import { I18n } from '../i18n/i18n';
 import { SettingMark } from '../settings-window/settings-search-filter';
 import { environmentName } from './panel-views';
 
@@ -31,18 +32,20 @@ import { environmentName } from './panel-views';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './environment-section.scss',
   template: `
-    <legend class="control-panel__legend">Environnement</legend>
+    <legend class="control-panel__legend">{{ t('environmentSection.title') }}</legend>
     <!-- Pièce autour du bac (#187), bac tropical seulement : après la liste au clavier,
          mais sur la ligne de « Lieu » à l'écran, le panneau ne grandit pas (#101). -->
     <div class="control-panel__field control-panel__field--place">
       <!-- Libellé et liste ensemble pour la recherche (#768) ; « display: contents » garde
            la grille de la ligne. -->
       <span class="environment__place" appSetting="environment">
-        <label class="control-panel__label" for="panneau-environnement">Lieu</label>
+        <label class="control-panel__label" for="panneau-environnement">{{
+          t('environmentSection.place')
+        }}</label>
         <select
           id="panneau-environnement"
           class="control-panel__select"
-          aria-label="Environnement"
+          [attr.aria-label]="t('environmentSection.title')"
           (change)="onEnvironment($event)"
         >
           @for (id of environmentIds; track id) {
@@ -58,8 +61,8 @@ import { environmentName } from './panel-views';
           class="control-panel__select"
           data-pond-shape
           appSetting="pondShape"
-          aria-label="Forme du bassin"
-          title="Forme du bassin"
+          [attr.aria-label]="t('environmentSection.pondShape')"
+          [attr.title]="t('environmentSection.pondShape')"
           (change)="onPondShape($event)"
         >
           @for (shape of pondShapes; track shape) {
@@ -73,15 +76,15 @@ import { environmentName } from './panel-views';
           class="control-panel__check control-panel__check--inline"
           data-pond-seasons
           appSetting="pondSeasons"
-          title="Coupées, le bassin garde 18 °C toute l’année"
+          [attr.title]="t('environmentSection.seasons.title')"
         >
           <input
             type="checkbox"
-            aria-label="Saisons du bassin"
+            [attr.aria-label]="t('environmentSection.seasons.label')"
             [checked]="pondSeasons()"
             (change)="onPondSeasons($event)"
           />
-          Saisons
+          {{ t('environmentSection.seasons') }}
         </label>
       }
       @if (roomAvailable()) {
@@ -91,7 +94,7 @@ import { environmentName } from './panel-views';
           appSetting="showRoom"
         >
           <input type="checkbox" [checked]="roomShown()" (change)="onRoom($event)" />
-          Afficher la pièce
+          {{ t('environmentSection.room') }}
         </label>
       }
     </div>
@@ -116,6 +119,7 @@ export class EnvironmentSection {
   /** Case « Saisons » du bassin (#864). */
   readonly pondSeasonsChanged = output<boolean>();
 
+  protected readonly t = inject(I18n).t;
   protected readonly environmentIds = ENVIRONMENT_IDS;
   protected readonly environmentName = environmentName;
   protected readonly pondShapes = POND_SHAPES;

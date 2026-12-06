@@ -647,24 +647,27 @@ export class ControlPanel implements SettingsSearchFilter {
   private readonly motion = inject(ReducedMotionState);
   /** Valeur résumée de chaque catégorie, dans la liste du téléphone (#722, tranche 3). */
   protected readonly summaries = computed(() =>
-    settingsSummaries({
-      environment: this.environment(),
-      tankCount: this.tankList().length,
-      animals: Object.values(this.population()).reduce((sum, count) => sum + count, 0),
-      temperature: this.water().temperature,
-      current: this.current(),
-      ichCount: this.ichCount(),
-      treating: this.treatment() !== null,
-      decorVisible: this.decorVisible(),
-      rain: this.rain(),
-      speed: this.speed(),
-      hour: this.hour(),
-      clockRunning: this.clockRunning(),
-      soundOn: this.sound.enabled(),
-      volume: this.sound.volume(),
-      reducedMotion: this.motion.reduced(),
-      saveStatus: this.saveStatus(),
-    }),
+    settingsSummaries(
+      {
+        environment: this.environment(),
+        tankCount: this.tankList().length,
+        animals: Object.values(this.population()).reduce((sum, count) => sum + count, 0),
+        temperature: this.water().temperature,
+        current: this.current(),
+        ichCount: this.ichCount(),
+        treating: this.treatment() !== null,
+        decorVisible: this.decorVisible(),
+        rain: this.rain(),
+        speed: this.speed(),
+        hour: this.hour(),
+        clockRunning: this.clockRunning(),
+        soundOn: this.sound.enabled(),
+        volume: this.sound.volume(),
+        reducedMotion: this.motion.reduced(),
+        saveStatus: this.saveStatus(),
+      },
+      this.t,
+    ),
   );
 
   /** Vrai si la section `key` est dans la catégorie ouverte. */

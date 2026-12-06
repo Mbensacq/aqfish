@@ -149,6 +149,28 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   (`speedLabel`), nombres à virgule (`formatTenth`). Le message d'import refusé est composé par
   l'hôte (`aquarium-host`, hors de cette tranche) autour de la raison, désormais traduite.
 
+## Partie B, sections du panneau, seconde moitié (cycle 386, #1037)
+
+- **Un catalogue de plus, `catalog-sections-*.ts`** (`SECTIONS_FR`, `SECTIONS_EN`, ajouté à
+  `CATALOGUES` du contrôle des textes en dur) : environnement, population et fiche d'espèce,
+  quarantaine, bacs et meubles, résumés des catégories sur téléphone. `catalog-control-*.ts`
+  reste lisible ; préfixe `environmentSection.`, car `environment.` porte déjà les noms des
+  milieux.
+- **Accords portés par des clés distinctes, pas par du code.** Élision (« Nombre d’axolotls »),
+  article féminin (« Ajouter une raie ») et pluriel (« 1 malade », « 2 malades ») choisissent
+  une clé (`population.count.elided`, `population.add.feminine`, `quarantine.tank.sick.many`) ;
+  l'anglais donne le même texte aux deux variantes quand il n'accorde pas.
+- **Fonctions de libellé : la traduction en paramètre**, comme à la tranche précédente :
+  `speciesCountLabel`, `speciesSliderLabel`, `speciesStepLabel`, `roomTankStatus` et
+  `settingsSummaries` reçoivent `t: Translate`.
+- **Lien « Produits et traitements » des messages de soin** : son titre vient de
+  `GUIDE_PAGE_TITLES` (`sim/care-guide.ts`), pas du catalogue, car il est cherché dans le texte
+  du message, composé en français par `sim/` (#1028) : les deux doivent rester identiques.
+- **Restent en français, venus de `sim/`** (#1028) : noms d'espèces, de milieux, de meubles, de
+  tailles et de formes du bassin, gestes de soin, durée de quarantaine. Les filtres, tris et
+  le résumé de la population (`ui/control-panel/population-view.ts`) n'étaient pas dans cette
+  tranche : ils restent à traduire (#1028).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

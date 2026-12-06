@@ -1,5 +1,10 @@
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { SETTINGS_CATEGORIES } from '../settings-window/settings-categories';
 import { settingsSummaries, type SettingsSummaryState } from './settings-summaries';
+
+/** Traduction française, sans service : le catalogue de référence. */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 const BASE: SettingsSummaryState = {
   environment: 'tropical',
@@ -20,11 +25,12 @@ const BASE: SettingsSummaryState = {
   saveStatus: 'active',
 };
 
-const summary = (patch: Partial<SettingsSummaryState>) => settingsSummaries({ ...BASE, ...patch });
+const summary = (patch: Partial<SettingsSummaryState>) =>
+  settingsSummaries({ ...BASE, ...patch }, fr);
 
 describe('settingsSummaries (#722, tranche 3)', () => {
   it('résume chacune des catégories, par une ligne non vide', () => {
-    const summaries = settingsSummaries(BASE);
+    const summaries = settingsSummaries(BASE, fr);
     for (const category of SETTINGS_CATEGORIES) {
       expect(summaries[category.id], category.id).toMatch(/\S/);
     }
@@ -32,7 +38,7 @@ describe('settingsSummaries (#722, tranche 3)', () => {
   });
 
   it('valeurs par défaut du bac tropical', () => {
-    expect(settingsSummaries(BASE)).toEqual({
+    expect(settingsSummaries(BASE, fr)).toEqual({
       bac: 'Bac tropical',
       population: '12 animaux',
       eau: 'Eau à 25 °C',
