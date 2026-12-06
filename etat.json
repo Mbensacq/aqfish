@@ -14170,10 +14170,10 @@
           "note": "Issue #1056 : Rétro sprint 56 + plan sprint 57 (#1051 à #1055), reste de #1028 mesuré (≈1590 chaînes sim/) (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T12:33:56.691Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T12:51:29.035Z",
+          "note": "PR #1057 : roadmap v1.44 bilan + v1.45 plan, PIEGES recompte de sim/, CI verte ; verify local : format+lint OK (docs seules) ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
