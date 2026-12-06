@@ -14020,10 +14020,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T03:53:32.399Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T03:53:59.640Z",
+          "note": "Issue #1038 : aquarium-host, tableau de bord, petits restes, traduction (M)"
         }
       },
       "metriques": {}
