@@ -14096,6 +14096,12 @@
           "debut": "2026-12-06T08:17:42.319Z",
           "fin": "2026-12-06T08:18:18.987Z",
           "note": "Issue #1048 : traitements traduits, tranche 2 de #1028 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T08:18:58.045Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
