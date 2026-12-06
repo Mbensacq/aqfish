@@ -14009,6 +14009,24 @@
         }
       },
       "metriques": {}
+    },
+    "387": {
+      "numero": 387,
+      "date": "2026-12-06",
+      "debut": "2026-12-06T03:53:32.399Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T03:53:32.399Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
