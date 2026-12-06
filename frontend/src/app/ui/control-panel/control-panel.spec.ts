@@ -31,7 +31,9 @@ import type { TankListEntry } from '../../sim/tank-list';
 import { EMPTY_QUARANTINE, type QuarantineView } from '../../sim/quarantine';
 import type { CareMode } from '../../sim/care-mode';
 import { POND_SHAPES, type PondShape } from '../../sim/pond-shape';
-import { DECOR_EDIT_DISABLED_LABEL } from './decor-section';
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
+import { decorEditDisabledLabel } from './decor-section';
 import {
   CONTROL_PANEL_ID,
   ControlPanel,
@@ -54,6 +56,9 @@ import {
   speedIndex,
   speedLabel,
 } from './control-panel';
+
+/** Traduction française de référence, pour les fonctions de libellé (#1036). */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 describe('fonctions du panneau de contrôle', () => {
   it('speedLabel : « Pause » à 0, sinon × avec virgule décimale', () => {
@@ -106,8 +111,8 @@ describe('fonctions du panneau de contrôle', () => {
     for (const value of ['-1', '24', '9.5', '', 'abc', 'Infinity', Number.NaN]) {
       expect(sliderLampOn(value)).toBeNull();
     }
-    expect(lampOnText(10)).toBe('allumée à 10:00');
-    expect(lampOnText(0)).toBe('allumée à 00:00');
+    expect(lampOnText(10, fr)).toBe('allumée à 10:00');
+    expect(lampOnText(0, fr)).toBe('allumée à 00:00');
   });
 
   it('sliderLighting : heures entières de 4 à 14, sinon null (#476, #584)', () => {
@@ -129,7 +134,7 @@ describe('fonctions du panneau de contrôle', () => {
     ]) {
       expect(sliderLighting(value)).toBeNull();
     }
-    expect(lightingText(8)).toBe('8 h par jour');
+    expect(lightingText(8, fr)).toBe('8 h par jour');
   });
 
   it('sliderHeater : consigne dans les bornes du chauffage, sinon null (#207)', () => {
@@ -142,17 +147,17 @@ describe('fonctions du panneau de contrôle', () => {
   });
 
   it('heaterText : consigne seule une fois atteinte, sinon avec la température de l’eau', () => {
-    expect(heaterText(DEFAULT_WATER_READOUT)).toBe('24,0 °C');
-    expect(heaterText({ ...DEFAULT_WATER_READOUT, target: 28, temperature: 25.3 })).toBe(
+    expect(heaterText(DEFAULT_WATER_READOUT, fr)).toBe('24,0 °C');
+    expect(heaterText({ ...DEFAULT_WATER_READOUT, target: 28, temperature: 25.3 }, fr)).toBe(
       '28,0 °C · eau 25,3 °C',
     );
   });
 
   it('saveStatusText : un texte par état de la sauvegarde automatique', () => {
-    expect(saveStatusText('active')).toMatch(/Enregistré automatiquement/);
-    expect(saveStatusText('plein')).toMatch(/plein/);
-    expect(saveStatusText('indisponible')).toMatch(/indisponible/);
-    expect(saveStatusText(null)).toMatch(/désactivée/);
+    expect(saveStatusText('active', fr)).toMatch(/Enregistré automatiquement/);
+    expect(saveStatusText('plein', fr)).toMatch(/plein/);
+    expect(saveStatusText('indisponible', fr)).toMatch(/indisponible/);
+    expect(saveStatusText(null, fr)).toMatch(/désactivée/);
   });
 
   it('speciesPlural : nom de l’espèce au pluriel, en minuscules', () => {
@@ -1455,7 +1460,7 @@ describe('ControlPanel', () => {
     );
     // Infobulle et libellé : une seule constante (#885), jamais deux textes divergents.
     expect(button().getAttribute('title')).toBe(button().getAttribute('aria-label'));
-    expect(button().getAttribute('title')).toBe(DECOR_EDIT_DISABLED_LABEL);
+    expect(button().getAttribute('title')).toBe(decorEditDisabledLabel(fr, 'fr'));
     button().click();
     expect(fixture.componentInstance.edits).toBe(1);
   });

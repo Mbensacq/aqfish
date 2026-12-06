@@ -1,24 +1,33 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { DEFAULT_FOOD_STYLE, type FoodStyle } from '../../core/food-style/food-style';
+import type { Locale } from '../../core/i18n/i18n';
 import { EDITABLE_ENVIRONMENTS } from '../../sim/decor-edit';
-import { environmentName } from './panel-views';
+import type { EnvironmentId } from '../../sim/environment';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n, type Translate } from '../i18n/i18n';
 import { SettingMark } from '../settings-window/settings-search-filter';
 
-/**
- * Bacs dont le décor s'édite, en toutes lettres (« tropical et d’eau froide ») : noms
- * d'`EDITABLE_ENVIRONMENTS` sans le mot « Bac », pour que le libellé suive la liste (#885).
- */
-function editableTanksText(): string {
-  const names = EDITABLE_ENVIRONMENTS.map((id) => environmentName(id).replace(/^Bac /, ''));
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
-}
+/** Sorte de bac en adjectif (« tropical », « d’eau froide »), pour le libellé désactivé. */
+const TANK_KINDS: Readonly<Record<EnvironmentId, MessageKey>> = {
+  tropical: 'decorSection.tankKind.tropical',
+  bassin: 'decorSection.tankKind.bassin',
+  paludarium: 'decorSection.tankKind.paludarium',
+  recif: 'decorSection.tankKind.recif',
+  eaufroide: 'decorSection.tankKind.eaufroide',
+};
 
 /**
- * Libellé et infobulle du bouton « Éditer le décor » désactivé (#885) : une seule chaîne pour
- * l'`aria-label` et le `title`, qui ne peuvent plus diverger.
+ * Libellé et infobulle du bouton « Éditer le décor » désactivé (#885, #1036) : une seule
+ * chaîne pour l'`aria-label` et le `title`, qui ne peuvent plus diverger. Les bacs
+ * d'`EDITABLE_ENVIRONMENTS` y sont énumérés dans la langue (« tropical et d’eau froide »),
+ * pour que le libellé suive la liste.
  */
-export const DECOR_EDIT_DISABLED_LABEL = `Éditer le décor (bacs ${editableTanksText()} seulement)`;
+export function decorEditDisabledLabel(t: Translate, locale: Locale): string {
+  const kinds = EDITABLE_ENVIRONMENTS.map((id) => t(TANK_KINDS[id]));
+  const tanks = new Intl.ListFormat(locale, { type: 'conjunction' }).format(kinds);
+  return t('decorSection.editDisabled', { tanks });
+}
 
 /**
  * Section « Décor » du panneau « Réglages » (#52 ; sortie du panneau au #697) : « Éditer le
@@ -36,35 +45,35 @@ export const DECOR_EDIT_DISABLED_LABEL = `Éditer le décor (bacs ${editableTank
   template: `
     <!-- Éditeur (#167) : sur la ligne du titre, le panneau ne grandit pas (#101). -->
     <legend class="control-panel__legend control-panel__legend--row">
-      <span id="panneau-decor-titre">Décor</span>
+      <span id="panneau-decor-titre">{{ t('decorSection.title') }}</span>
       <button
         type="button"
         class="control-panel__edit"
         appSetting="editDecor"
         data-decor-edit
         [attr.aria-disabled]="!decorEditable()"
-        [attr.aria-label]="decorEditable() ? 'Éditer le décor' : disabledLabel"
-        [attr.title]="decorEditable() ? null : disabledLabel"
+        [attr.aria-label]="decorEditable() ? t('decorSection.edit') : disabledLabel()"
+        [attr.title]="decorEditable() ? null : disabledLabel()"
         (click)="onEdit()"
       >
-        Éditer le décor
+        {{ t('decorSection.edit') }}
       </button>
     </legend>
     <!-- Granulés (#117) : sur la même ligne, le panneau tient sans défiler à 1280 × 720 (#101). -->
     <div class="control-panel__row">
       <label class="control-panel__check" appSetting="showDecor">
         <input type="checkbox" [checked]="decorVisible()" (change)="onDecor($event)" />
-        Afficher le décor
+        {{ t('decorSection.show') }}
       </label>
       <button
         type="button"
         class="control-panel__button control-panel__button--compact"
         appSetting="pellets"
         data-food-style
-        [attr.aria-label]="'Granulés : ' + foodStyle() + ', changer de rendu'"
+        [attr.aria-label]="t('decorSection.pellets.label', { style: foodStyle() })"
         (click)="foodStyleToggled.emit()"
       >
-        Granulés : {{ foodStyle() }}
+        {{ t('decorSection.pellets', { style: foodStyle() }) }}
       </button>
     </div>
   `,
@@ -84,7 +93,11 @@ export class DecorSection {
   /** Bouton « Granulés » : passer à l'autre rendu (#117). */
   readonly foodStyleToggled = output<void>();
 
-  protected readonly disabledLabel = DECOR_EDIT_DISABLED_LABEL;
+  private readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
+  protected readonly disabledLabel = computed(() =>
+    decorEditDisabledLabel(this.t, this.i18n.locale()),
+  );
 
   protected onEdit(): void {
     if (this.decorEditable()) {

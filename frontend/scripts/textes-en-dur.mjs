@@ -58,6 +58,16 @@ export const PERIMETRE = [
   // #1032 : sections « Bacs » et « Produits » du panneau « Réglages ».
   'ui/control-panel/tanks-section.ts',
   'ui/control-panel/products-section.ts',
+  // #1036 : sections du panneau, première moitié.
+  'ui/control-panel/accessibility-section.ts',
+  'ui/control-panel/care-section.ts',
+  'ui/control-panel/day-section.ts',
+  'ui/control-panel/decor-section.ts',
+  'ui/control-panel/display-section.ts',
+  'ui/control-panel/simulation-section.ts',
+  'ui/control-panel/sound-section.ts',
+  'ui/control-panel/save-section.ts',
+  'ui/control-panel/water-section.ts',
 ];
 
 /**

@@ -1,7 +1,8 @@
 /**
  * Catalogue français des sections du panneau « Réglages » (#1032, ADR 0212) : sections « Bacs »
- * et « Produits ». Fusionné dans le catalogue de référence (`catalog-fr.ts`), à part pour garder
- * chaque fichier lisible ; les autres sections de `control-panel/` s'y ajouteront (#1028). Les
+ * et « Produits », puis (#1036) accessibilité, soins, journée, décor, affichage, simulation,
+ * son, sauvegarde et eau. Fusionné dans le catalogue de référence (`catalog-fr.ts`), à part pour
+ * garder chaque fichier lisible ; les autres sections de `control-panel/` s'y ajouteront. Les
  * noms d'espèces, de milieux, de modes et d'alertes viennent de `sim/` et restent hors de ce
  * catalogue pour l'instant.
  */
@@ -84,4 +85,81 @@ export const CONTROL_FR = {
   'products.catappa.note': 'Effet simplifié : ne remplace pas un test de pH.',
   'products.catappa.remove': 'Retirer une feuille de catappa',
   'products.catappa.add': 'Ajouter une feuille de catappa',
+
+  // Section « Accessibilité » (#406).
+  'accessibility.title': 'Accessibilité',
+  'accessibility.reducedMotion': 'Réduire les mouvements',
+  // Section « Soins » (#361) : le titre ; gestes et état du traitement viennent de `sim/`.
+  'careSection.title': 'Soins : points blancs',
+  // Section « Journée » (#52).
+  'day.title': 'Journée',
+  'day.hour': 'Heure',
+  'day.hour.label': 'Heure de la journée',
+  'day.autoHour': 'Heure automatique',
+  // Section « Décor » (#52, #167, #885) : bacs dont le décor s'édite, en adjectifs.
+  'decorSection.title': 'Décor',
+  'decorSection.edit': 'Éditer le décor',
+  'decorSection.editDisabled': 'Éditer le décor (bacs {tanks} seulement)',
+  'decorSection.tankKind.tropical': 'tropical',
+  'decorSection.tankKind.bassin': 'bassin',
+  'decorSection.tankKind.paludarium': 'paludarium',
+  'decorSection.tankKind.recif': 'récif',
+  'decorSection.tankKind.eaufroide': 'd’eau froide',
+  'decorSection.show': 'Afficher le décor',
+  'decorSection.pellets': 'Granulés : {style}',
+  'decorSection.pellets.label': 'Granulés : {style}, changer de rendu',
+  // Section « Affichage » (#762) : pluie (#106), lune (#856), interface masquée (#725),
+  // mode faible capacité (ADR 0194).
+  'display.title': 'Affichage',
+  'display.rain': 'Pluie',
+  'display.rainNote': 'Il ne pleut que sur le bassin.',
+  'display.moon': 'Lune',
+  'display.hideInterface': 'Masquer l’interface',
+  'display.lowCapacity': 'Mode faible capacité',
+  'display.lowCapacity.note':
+    'Graphismes simples, plus fluides sur les ordinateurs modestes. La page se recharge, le bac est conservé.',
+  // Section « Simulation » (#52).
+  'simulation.title': 'Simulation',
+  'simulation.speed': 'Vitesse',
+  'simulation.speed.label': 'Vitesse de la simulation',
+  // Section « Son » (#411, #413).
+  'sound.title': 'Son',
+  'sound.ambient': "Sons d'ambiance",
+  'sound.volume.label': "Volume des sons d'ambiance",
+  'sound.refused':
+    "Sons indisponibles : le navigateur a refusé de démarrer l'audio. Recharger la page pour réessayer.",
+  'sound.unsupported': 'Sons indisponibles : ce navigateur ne prend pas en charge Web Audio.',
+  // Section « Sauvegarde » (#70, #426) : état, partage, export, import, recommencer.
+  'save.title': 'Sauvegarde',
+  'save.share': 'Partager ce bac',
+  'save.status.active': 'Enregistré automatiquement dans ce navigateur.',
+  'save.status.full': 'Stockage du navigateur plein : aquarium non enregistré.',
+  'save.status.unavailable': 'Stockage du navigateur indisponible : aquarium non enregistré.',
+  'save.status.off': 'Sauvegarde automatique désactivée.',
+  'save.export': 'Exporter',
+  'save.import': 'Importer',
+  'save.import.label': 'Fichier de sauvegarde à importer',
+  'save.import.tooLarge': 'fichier trop volumineux ({size} Kio, {max} Kio au plus)',
+  'save.import.unreadable': 'fichier illisible',
+  'save.restart': 'Recommencer à zéro',
+  'save.restart.text':
+    'Le bac actuel et toute la pièce seront effacés de ce navigateur, sans retour possible. Exportez-les d’abord pour les garder.',
+  'save.restart.confirm': 'Effacer et recommencer',
+  'save.restart.cancel': 'Annuler',
+  'save.shareLink': 'Lien de partage',
+  // Section « Eau » (#207) : courant (#460), chauffage, éclairage (#476) et lampe (#584).
+  'water.title': 'Eau',
+  'water.current': 'Courant : {level}',
+  'water.current.label': 'Courant : {level}, changer de force',
+  'water.change': 'Changer l’eau',
+  'water.heater': 'Chauffage',
+  'water.heater.label': 'Consigne du chauffage',
+  'water.heater.reaching': '{target} · eau {water}',
+  'water.lighting': 'Éclairage',
+  'water.lighting.short': '{hours} h',
+  'water.lighting.label': 'Durée d’éclairage par jour',
+  'water.lighting.value': '{hours} h par jour',
+  'water.lamp': 'Lampe',
+  'water.lamp.label': 'Heure d’allumage de la lampe',
+  'water.lamp.value': 'allumée à {hour}',
 } as const satisfies Readonly<Record<string, string>>;

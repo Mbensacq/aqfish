@@ -130,6 +130,25 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   milieu et contenu d'une ligne de la liste restent en français dans un texte anglais (`{mode}`,
   `{level}`) jusqu'à leur traduction (#1028).
 
+## Partie B, sections du panneau, première moitié (cycle 385, #1036)
+
+- **Neuf sections de plus dans `catalog-control-*.ts`** : accessibilité, soins (titre),
+  journée, décor, affichage, simulation, son, sauvegarde et eau, un préfixe par section
+  (`careSection.` et `decorSection.`, car `care.` et `decor.` sont déjà pris par la séance
+  d'entretien et l'éditeur de décor).
+- **Fonctions de libellé exportées : la traduction en paramètre.** `saveStatusText`,
+  `heaterText`, `lightingText` et `lampOnText` restent des fonctions pures, testables sans
+  injecteur : elles reçoivent `t: Translate` (le composant passe `I18n.t`, les tests une
+  traduction française de référence).
+- **Énumération selon la langue.** Le libellé du bouton « Éditer le décor » désactivé (#885)
+  énumère les bacs d'`EDITABLE_ENVIRONMENTS` par `Intl.ListFormat` de la langue courante
+  (« tropical et d’eau froide », « tropical and coldwater ») à partir d'une clé par milieu
+  (`decorSection.tankKind.*`) : il suit toujours la liste, sans conjonction au catalogue.
+- **Restent en français, venus de `sim/`** (#1028) : gestes, état et sources des soins
+  (`TREATMENTS`, `treatmentStatusText`), force du courant (`CURRENT_LEVEL_LABELS`), vitesse
+  (`speedLabel`), nombres à virgule (`formatTenth`). Le message d'import refusé est composé par
+  l'hôte (`aquarium-host`, hors de cette tranche) autour de la raison, désormais traduite.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
