@@ -45,7 +45,7 @@ export const ALERTS_EN: Readonly<Record<keyof typeof ALERTS_FR, string>> = {
   'alerts.ph.slightlyAcid': 'pH slightly acidic',
   'alerts.ph.slightlyBasic': 'pH slightly basic',
   'alerts.ph.acidifying': 'waste slowly acidifies the water',
-  'alerts.ph.newWaterBasic': 'fresh water more basic than these species’ ideal',
+  'alerts.ph.newWaterBasic': 'fresh water more basic than the ideal of these species',
   'alerts.ph.planWaterChange': 'Plan a water change',
   'alerts.ph.tooAcid': 'pH too acidic',
   'alerts.ph.tooBasic': 'pH too basic',

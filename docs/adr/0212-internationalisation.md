@@ -177,7 +177,7 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   tout fichier `.ts` de `ui/`, hors tests et hors catalogues (`ui/i18n/catalog-*.ts`). Un
   fichier nouveau est contrôlé d'office ; le cliquet zone par zone est terminé côté `ui/`.
 - **Deux faux positifs du contrôle levés.** Le message d'une erreur levée (`throw new
-  RangeError('…')`) est un message de développeur, jamais affiché : il n'est plus lu. Un nom
+RangeError('…')`) est un message de développeur, jamais affiché : il n'est plus lu. Un nom
   de fichier servi (`'sw.js'`) a la forme d'une clé mais n'en est pas une.
 - **Un catalogue de plus, `catalog-host-*.ts`** (`HOST_FR`, `HOST_EN`) : scène 3D, refus du
   catalogue « Bacs et meubles », messages de sauvegarde et de partage, bacs de la pièce
