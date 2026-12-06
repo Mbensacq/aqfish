@@ -1,5 +1,4 @@
-# Captures c384
-- Branche : cycle/c384-retro-sprint-55 (PR #1041, docs seules)
-- Commit : 659f59fa
+# Captures c385
+- Branche : cycle/c385-sections-panneau-traduites (PR #1042), commit bab99ffa
 - Graine : celle du jeu de captures par défaut
-- Résultat : 217 captures, 215 identiques à la série c383 ; écarts : three-quarter-salvinia (connu, animation) et paludarium-three-quarter-oeufs (11 px, bruit)
+- Résultat : 211 captures générées (délai de la commande atteint), 210 identiques à la série c384 ; écart : paludarium-three-quarter-oeufs (bruit connu). alerte-animaux, trajectoires-top et trajectoires-nourriture-top reportées de la série c384 (non régénérées).
