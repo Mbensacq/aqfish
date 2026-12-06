@@ -1,14 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import type { CareMode } from '../../sim/care-mode';
 import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
 import {
   EMPTY_QUARANTINE,
   QUARANTINE_DURATION_TEXT,
+  type QuarantineEntry,
   type QuarantineView,
 } from '../../sim/quarantine';
 import type { SpeciesId } from '../../sim/species';
 import { TREATMENT_KINDS, TREATMENTS, type TreatmentKind } from '../../sim/treatment';
+import { I18n } from '../i18n/i18n';
 import { panelCatalog, treatmentTitle } from './panel-views';
 
 /**
@@ -27,7 +37,7 @@ import { panelCatalog, treatmentTitle } from './panel-views';
   template: `
     @if (quarantineChoice(); as chosen) {
       <label class="control-panel__field">
-        <span class="control-panel__label">Bac de quarantaine</span>
+        <span class="control-panel__label">{{ t('quarantine.tank') }}</span>
         <select
           class="control-panel__select"
           data-quarantine-tank
@@ -35,21 +45,18 @@ import { panelCatalog, treatmentTitle } from './panel-views';
         >
           @for (tank of quarantine().tanks; track tank.id) {
             <option [value]="tank.id" [selected]="tank.id === chosen.id">
-              {{ tank.name
-              }}{{
-                tank.sick > 0 ? ' (' + tank.sick + ' malade' + (tank.sick > 1 ? 's' : '') + ')' : ''
-              }}
+              {{ tankOption(tank) }}
             </option>
           }
         </select>
       </label>
-      <div class="control-panel__row" role="group" aria-label="Soigner la quarantaine">
+      <div class="control-panel__row" role="group" [attr.aria-label]="t('quarantine.treat')">
         @for (kind of treatmentKinds; track kind) {
           <button
             type="button"
             class="control-panel__button control-panel__button--compact"
             [attr.data-quarantine-treatment]="kind"
-            [attr.aria-label]="'Quarantaine : ' + treatments[kind].aria"
+            [attr.aria-label]="t('quarantine.treatment.label', { action: treatments[kind].aria })"
             [attr.title]="treatmentTitle(kind)"
             (click)="quarantineTreated.emit({ id: chosen.id, kind })"
           >
@@ -61,27 +68,25 @@ import { panelCatalog, treatmentTitle } from './panel-views';
         <!-- Filtre neuf du bac posé (#553, #538) : l'amorce de bactéries s'y verse
              d'ici, le bac posé n'étant pas sélectionnable (ADR 0075). Une ligne, tant
              que le filtre n'est pas mûr. -->
-        <div class="control-panel__row" role="group" aria-label="Filtre de la quarantaine">
+        <div class="control-panel__row" role="group" [attr.aria-label]="t('quarantine.filter')">
           <button
             type="button"
             class="control-panel__button control-panel__button--compact"
             data-quarantine-starter
-            [attr.aria-label]="
-              chosen.name + ' : verser une dose d’amorce de bactéries nitrifiantes'
-            "
-            title="Source : docs/SOINS.md § 1.1 (étiquette Stability, secondaire) ; gain du filtre : approximation de jeu."
+            [attr.aria-label]="t('quarantine.starter.label', { name: chosen.name })"
+            [attr.title]="t('quarantine.starter.title')"
             (click)="quarantineStarter.emit(chosen.id)"
           >
-            Bactéries
+            {{ t('quarantine.starter') }}
           </button>
           <span class="control-panel__note" data-quarantine-filter>
-            Filtre neuf : efficace à {{ chosen.filter }} %
+            {{ t('quarantine.filter.value', { percent: chosen.filter }) }}
           </span>
         </div>
       }
       @if (chosen.species.length > 0) {
         <label class="control-panel__field">
-          <span class="control-panel__label">Animal à ramener</span>
+          <span class="control-panel__label">{{ t('quarantine.species') }}</span>
           <select
             class="control-panel__select"
             data-quarantine-species
@@ -100,7 +105,7 @@ import { panelCatalog, treatmentTitle } from './panel-views';
           data-quarantine-return
           (click)="onQuarantineReturn(chosen.id)"
         >
-          Ramener au bac affiché
+          {{ t('quarantine.return') }}
         </button>
       }
     }
@@ -122,6 +127,7 @@ export class QuarantineSection {
   /** « Ramener au bac affiché » (#547) : bac de quarantaine et espèce. */
   readonly quarantineReturned = output<{ readonly fromId: number; readonly species: SpeciesId }>();
 
+  protected readonly t = inject(I18n).t;
   protected readonly treatmentKinds = TREATMENT_KINDS;
   protected readonly treatments = TREATMENTS;
   protected readonly treatmentTitle = treatmentTitle;
@@ -148,6 +154,15 @@ export class QuarantineSection {
     if (species !== null) {
       this.quarantineReturned.emit({ fromId, species });
     }
+  }
+
+  /** Option d'un bac de quarantaine : son nom, puis ses malades (« Bac B (2 malades) »). */
+  protected tankOption(tank: QuarantineEntry): string {
+    if (tank.sick <= 0) {
+      return tank.name;
+    }
+    const key = tank.sick > 1 ? 'quarantine.tank.sick.many' : 'quarantine.tank.sick.one';
+    return this.t(key, { name: tank.name, count: tank.sick });
   }
 
   /** Nom d'espèce du catalogue de l'environnement affiché. */

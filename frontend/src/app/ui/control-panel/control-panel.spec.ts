@@ -168,18 +168,18 @@ describe('fonctions du panneau de contrôle', () => {
   });
 
   it('speciesCountLabel : élision devant une voyelle (#130)', () => {
-    expect(speciesCountLabel('neon')).toBe('Nombre de néons');
-    expect(speciesCountLabel('koi')).toBe('Nombre de koïs');
-    expect(speciesCountLabel('axolotl')).toBe('Nombre d’axolotls');
+    expect(speciesCountLabel('neon', fr)).toBe('Nombre de néons');
+    expect(speciesCountLabel('koi', fr)).toBe('Nombre de koïs');
+    expect(speciesCountLabel('axolotl', fr)).toBe('Nombre d’axolotls');
   });
 
   it('speciesStepLabel : genre porté par le catalogue (#95)', () => {
-    expect(speciesStepLabel('neon', -1)).toBe('Retirer un néon');
-    expect(speciesStepLabel('neon', 1)).toBe('Ajouter un néon');
-    expect(speciesStepLabel('grenouille', 1)).toBe('Ajouter un sonneur oriental');
-    expect(speciesStepLabel('triton', -1)).toBe('Retirer un triton à ventre de feu');
-    expect(speciesStepLabel('clown', 1)).toBe('Ajouter un poisson-clown');
-    expect(speciesStepLabel('chirurgien', -1)).toBe('Retirer un chirurgien bleu');
+    expect(speciesStepLabel('neon', -1, fr)).toBe('Retirer un néon');
+    expect(speciesStepLabel('neon', 1, fr)).toBe('Ajouter un néon');
+    expect(speciesStepLabel('grenouille', 1, fr)).toBe('Ajouter un sonneur oriental');
+    expect(speciesStepLabel('triton', -1, fr)).toBe('Retirer un triton à ventre de feu');
+    expect(speciesStepLabel('clown', 1, fr)).toBe('Ajouter un poisson-clown');
+    expect(speciesStepLabel('chirurgien', -1, fr)).toBe('Retirer un chirurgien bleu');
   });
 
   it('speciesStepLabel : article féminin, sur des libellés factices (#284)', () => {
@@ -187,14 +187,14 @@ describe('fonctions du panneau de contrôle', () => {
       ...SPECIES_LABELS,
       neon: { singular: 'raie', plural: 'raies', feminine: true },
     };
-    expect(speciesStepLabel('neon', 1, labels)).toBe('Ajouter une raie');
-    expect(speciesStepLabel('neon', -1, labels)).toBe('Retirer une raie');
-    expect(speciesStepLabel('guppy', 1, labels)).toBe('Ajouter un guppy');
+    expect(speciesStepLabel('neon', 1, fr, labels)).toBe('Ajouter une raie');
+    expect(speciesStepLabel('neon', -1, fr, labels)).toBe('Retirer une raie');
+    expect(speciesStepLabel('guppy', 1, fr, labels)).toBe('Ajouter un guppy');
   });
 
   it('speciesSliderLabel : distinct du champ, élision conservée (#189)', () => {
-    expect(speciesSliderLabel('neon')).toBe('Curseur du nombre de néons');
-    expect(speciesSliderLabel('axolotl')).toBe('Curseur du nombre d’axolotls');
+    expect(speciesSliderLabel('neon', fr)).toBe('Curseur du nombre de néons');
+    expect(speciesSliderLabel('axolotl', fr)).toBe('Curseur du nombre d’axolotls');
   });
 });
 

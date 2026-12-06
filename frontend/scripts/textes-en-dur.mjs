@@ -68,12 +68,20 @@ export const PERIMETRE = [
   'ui/control-panel/sound-section.ts',
   'ui/control-panel/save-section.ts',
   'ui/control-panel/water-section.ts',
+  // #1037 : sections du panneau, seconde moitié.
+  'ui/control-panel/environment-section.ts',
+  'ui/control-panel/population-section.ts',
+  'ui/control-panel/quarantine-section.ts',
+  'ui/control-panel/room-section.ts',
+  'ui/control-panel/species-sheet.ts',
+  'ui/control-panel/treatment-notice.ts',
+  'ui/control-panel/settings-summaries.ts',
 ];
 
 /**
  * Fichiers du catalogue de référence, relatifs à `src/app` : `catalog-fr.ts` et les parties
  * qu'il fusionne (`...SETTINGS_FR`, `...PANELS_FR`, `...TOOLS_FR`,
- * `...CONTROL_FR`).
+ * `...CONTROL_FR`, `...SECTIONS_FR`).
  */
 export const CATALOGUES = [
   'ui/i18n/catalog-fr.ts',
@@ -81,6 +89,7 @@ export const CATALOGUES = [
   'ui/i18n/catalog-panels-fr.ts',
   'ui/i18n/catalog-tools-fr.ts',
   'ui/i18n/catalog-control-fr.ts',
+  'ui/i18n/catalog-sections-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */

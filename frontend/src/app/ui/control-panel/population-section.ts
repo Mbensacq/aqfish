@@ -36,6 +36,7 @@ import { PossibleSpeciesList } from './possible-species-list';
 import { SpeciesSheet } from './species-sheet';
 import { followLabel } from '../follow/follow-label';
 import { FollowStore } from '../follow/follow-store';
+import { I18n, type Translate } from '../i18n/i18n';
 import { SectionLegend, SettingMark } from '../settings-window/settings-search-filter';
 
 /** Nombre lu dans une valeur de formulaire ; une chaîne vide donne `NaN` (et non 0). */
@@ -72,32 +73,46 @@ export function speciesPlural(species: SpeciesId): string {
 /**
  * Nom accessible des boutons « − » et « + » : « Retirer un néon », « Ajouter une raie » (genre
  * porté par le catalogue, #95 ; `labels` n'est donné que par les tests, pour exercer le
- * féminin qu'aucune espèce ne porte plus, #284).
+ * féminin qu'aucune espèce ne porte plus, #284), dans la langue de `t`.
  */
 export function speciesStepLabel(
   species: SpeciesId,
   delta: -1 | 1,
+  t: Translate,
   labels: Readonly<Record<SpeciesId, SpeciesLabels>> = SPECIES_LABELS,
 ): string {
-  const { singular, feminine } = labels[species];
-  return `${delta < 0 ? 'Retirer' : 'Ajouter'} ${feminine ? 'une' : 'un'} ${singular}`;
+  const { singular: name, feminine } = labels[species];
+  if (delta < 0) {
+    return feminine ? t('population.remove.feminine', { name }) : t('population.remove', { name });
+  }
+  return feminine ? t('population.add.feminine', { name }) : t('population.add', { name });
+}
+
+/** Vrai si le pluriel commence par une voyelle : « d’axolotls » plutôt que « de axolotls ». */
+function elided(plural: string): boolean {
+  return /^[aeiouyàâéèêëîïôûù]/.test(plural);
 }
 
 /**
  * Nom accessible du champ d'effectif : « Nombre de néons », « Nombre d’axolotls » (élision
- * devant une voyelle, #130).
+ * devant une voyelle, #130), dans la langue de `t`.
  */
-export function speciesCountLabel(species: SpeciesId): string {
+export function speciesCountLabel(species: SpeciesId, t: Translate): string {
   const plural = speciesPlural(species);
-  return /^[aeiouyàâéèêëîïôûù]/.test(plural) ? `Nombre d’${plural}` : `Nombre de ${plural}`;
+  return elided(plural)
+    ? t('population.count.elided', { plural })
+    : t('population.count', { plural });
 }
 
 /**
  * Nom accessible du curseur d'effectif (#189), distinct de celui du champ : « Curseur du
- * nombre de néons », « Curseur du nombre d’axolotls ».
+ * nombre de néons », « Curseur du nombre d’axolotls », dans la langue de `t`.
  */
-export function speciesSliderLabel(species: SpeciesId): string {
-  return `Curseur du ${speciesCountLabel(species).replace(/^Nombre/, 'nombre')}`;
+export function speciesSliderLabel(species: SpeciesId, t: Translate): string {
+  const plural = speciesPlural(species);
+  return elided(plural)
+    ? t('population.slider.elided', { plural })
+    : t('population.slider', { plural });
 }
 
 /**
@@ -129,7 +144,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './population-section.scss',
   template: `
-    <legend class="control-panel__legend" appSectionLegend>Population</legend>
+    <legend class="control-panel__legend" appSectionLegend>{{ t('population.title') }}</legend>
     <!-- Plafond d'animaux de la pièce (#392, ADR 0096) : pourquoi « + » ne fait plus rien. -->
     @if (populationNotice(); as notice) {
       <p class="control-panel__note control-panel__warning" role="status" data-room-cap>
@@ -149,7 +164,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
     <!-- Filtres, tri et résumé : parcourir les effectifs ; une recherche d’espèce ou de fiche
          ne garde que les tuiles (#768). -->
     <div class="population__toolbar" appSetting="speciesCount">
-      <div class="population__filters" role="group" aria-label="Filtrer les espèces">
+      <div class="population__filters" role="group" [attr.aria-label]="t('population.filters')">
         @for (choice of filters; track choice.id) {
           <button
             type="button"
@@ -163,7 +178,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
         }
       </div>
       <label class="population__sort">
-        Trier par
+        {{ t('population.sort') }}
         <select
           class="population__sort-select"
           data-population-sort
@@ -196,14 +211,14 @@ export function speciesSliderLabel(species: SpeciesId): string {
             <button
               type="button"
               class="control-panel__tile-button"
-              [attr.aria-label]="'Fiche : ' + entry.name"
+              [attr.aria-label]="t('population.sheet.label', { name: entry.name })"
               [attr.aria-expanded]="openSheet() === id"
               [attr.aria-controls]="'fiche-' + id"
               [attr.data-sheet-toggle]="id"
               (click)="toggleSheet(id)"
               (keydown.escape)="closeSheet(id, $event)"
             >
-              Fiche
+              {{ t('population.sheet') }}
             </button>
             <!-- Suivi par la caméra (#893) : le premier animal vivant de l'espèce. -->
             <button
@@ -215,7 +230,7 @@ export function speciesSliderLabel(species: SpeciesId): string {
               [attr.data-follow-species]="id"
               (click)="followSpecies(id)"
             >
-              Suivre
+              {{ t('population.follow') }}
             </button>
           </div>
           <i class="population__scientific">{{ entry.scientificName }}</i>
@@ -300,11 +315,11 @@ export function speciesSliderLabel(species: SpeciesId): string {
       } @empty {
         @if (catalog().length === 0) {
           <p class="control-panel__note population__wide" data-population-empty>
-            Aucune espèce pour l’instant.
+            {{ t('population.empty') }}
           </p>
         } @else {
           <p class="control-panel__note population__wide" role="status" data-population-none>
-            Aucune espèce ne correspond à ce filtre.
+            {{ t('population.none') }}
           </p>
         }
       }
@@ -355,6 +370,7 @@ export class PopulationSection {
   readonly populationChanged = output<PopulationRequest>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly t = inject(I18n).t;
   /** Animal suivi par la caméra (#893), état de vue partagé avec la boucle d'images. */
   private readonly follow = inject(FollowStore);
   /** Espèce suivie par la caméra (#893), `null` sans suivi. */
@@ -462,15 +478,15 @@ export class PopulationSection {
   );
 
   protected countLabel(id: SpeciesId): string {
-    return speciesCountLabel(id);
+    return speciesCountLabel(id, this.t);
   }
 
   protected stepLabel(id: SpeciesId, delta: -1 | 1): string {
-    return speciesStepLabel(id, delta);
+    return speciesStepLabel(id, delta, this.t);
   }
 
   protected slideLabel(id: SpeciesId): string {
-    return speciesSliderLabel(id);
+    return speciesSliderLabel(id, this.t);
   }
 
   protected followName(id: SpeciesId): string {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 
 import { DEFAULT_ENVIRONMENT_ID, ENVIRONMENT_IDS } from '../../sim/environment';
 import {
@@ -10,8 +10,8 @@ import {
   type SupportKind,
   type TankSizeId,
 } from '../../sim/room-state';
-import { animalCountText } from '../../sim/tank-list';
 import type { RoomCatalog, RoomCatalogTank } from '../aquarium-host/aquarium-host';
+import { I18n, type Translate } from '../i18n/i18n';
 import { environmentName } from './panel-views';
 
 /** Bac vide demandé au catalogue « Bacs et meubles » (#305), validé par l'hôte. */
@@ -20,6 +20,27 @@ export interface NewTankRequest {
   readonly size: string;
   /** Meuble support, `null` : au sol. */
   readonly supportId: number | null;
+}
+
+/** Animaux d'un bac de la pièce : « vide », « 1 animal », « 3 animaux ». */
+function roomAnimals(count: number, t: Translate): string {
+  if (count === 0) {
+    return t('room.animals.none');
+  }
+  return count === 1 ? t('room.animals.one') : t('room.animals.many', { count });
+}
+
+/**
+ * Ligne secondaire d'un bac de la pièce (#305) : où il est, et ses animaux (« posé sur
+ * Meuble bas, 3 animaux »), dans la langue de `t`.
+ */
+export function roomTankStatus(tank: RoomCatalogTank, t: Translate): string {
+  const where = tank.shown
+    ? t('room.status.shown')
+    : tank.on === null
+      ? t('room.status.stored')
+      : t('room.status.on', { support: tank.on });
+  return t('room.status', { where, animals: roomAnimals(tank.animals, t) });
 }
 
 /**
@@ -35,7 +56,7 @@ export interface NewTankRequest {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './room-section.scss',
   template: `
-    <legend class="control-panel__legend">Bacs et meubles</legend>
+    <legend class="control-panel__legend">{{ t('room.title') }}</legend>
     <div class="control-panel__row control-panel__row--wrap">
       @for (kind of supportKinds; track kind) {
         <button
@@ -49,7 +70,7 @@ export interface NewTankRequest {
       }
     </div>
     <label class="control-panel__field">
-      <span class="control-panel__label">Environnement du bac</span>
+      <span class="control-panel__label">{{ t('room.environment') }}</span>
       <select
         class="control-panel__select"
         data-new-tank-environment
@@ -63,7 +84,7 @@ export interface NewTankRequest {
       </select>
     </label>
     <label class="control-panel__field">
-      <span class="control-panel__label">Taille</span>
+      <span class="control-panel__label">{{ t('room.size') }}</span>
       <select
         class="control-panel__select"
         data-new-tank-size
@@ -77,13 +98,13 @@ export interface NewTankRequest {
       </select>
     </label>
     <label class="control-panel__field">
-      <span class="control-panel__label">Posé sur</span>
+      <span class="control-panel__label">{{ t('room.support') }}</span>
       <select
         class="control-panel__select"
         data-new-tank-support
         (change)="newTankSupport.set($any($event.target).value)"
       >
-        <option value="sol" [selected]="newTankSupport() === 'sol'">Le sol</option>
+        <option value="sol" [selected]="newTankSupport() === 'sol'">{{ t('room.floor') }}</option>
         @for (support of roomCatalog().supports; track support.id) {
           <option [value]="support.id" [selected]="newTankSupport() === '' + support.id">
             {{ support.name }}
@@ -92,14 +113,14 @@ export interface NewTankRequest {
       </select>
     </label>
     <button type="button" class="control-panel__button" data-add-tank (click)="onAddTank()">
-      Ajouter le bac
+      {{ t('room.add') }}
     </button>
     @if (roomCatalog().message; as message) {
       <p class="control-panel__message control-panel__message--error" role="status">
         {{ message }}
       </p>
     }
-    <ul class="control-panel__sheet-list" aria-label="Bacs de la pièce">
+    <ul class="control-panel__sheet-list" [attr.aria-label]="t('room.list')">
       @for (tank of roomCatalog().tanks; track tank.id) {
         <li class="control-panel__sheet-row" [attr.data-room-tank]="tank.id">
           <span>
@@ -108,21 +129,21 @@ export interface NewTankRequest {
           </span>
           @if (!tank.shown) {
             @if (confirmTank() === tank.id) {
-              <span class="control-panel__row" role="group" aria-label="Confirmer le retrait">
+              <span class="control-panel__row" role="group" [attr.aria-label]="t('room.confirm')">
                 <button
                   type="button"
                   class="control-panel__button control-panel__button--compact"
                   data-confirm-remove
                   (click)="removeTank(tank.id)"
                 >
-                  Retirer avec {{ tank.animals }} animaux
+                  {{ t('room.confirm.remove', { count: tank.animals }) }}
                 </button>
                 <button
                   type="button"
                   class="control-panel__button control-panel__button--compact"
                   (click)="confirmTank.set(null)"
                 >
-                  Garder
+                  {{ t('room.keep') }}
                 </button>
               </span>
             } @else {
@@ -130,10 +151,10 @@ export interface NewTankRequest {
                 type="button"
                 class="control-panel__button control-panel__button--compact"
                 data-remove-tank
-                [attr.aria-label]="'Retirer ' + tank.name"
+                [attr.aria-label]="t('room.remove.label', { name: tank.name })"
                 (click)="onRemoveTank(tank)"
               >
-                Retirer
+                {{ t('room.remove') }}
               </button>
             }
           }
@@ -146,11 +167,11 @@ export interface NewTankRequest {
             type="button"
             class="control-panel__button control-panel__button--compact"
             data-remove-support
-            [attr.aria-label]="'Retirer ' + support.name"
+            [attr.aria-label]="t('room.remove.label', { name: support.name })"
             [attr.aria-disabled]="support.occupied"
             (click)="support.occupied || supportRemoved.emit(support.id)"
           >
-            Retirer
+            {{ t('room.remove') }}
           </button>
         </li>
       }
@@ -170,6 +191,7 @@ export class RoomSection {
   /** Meuble support libre à retirer. */
   readonly supportRemoved = output<number>();
 
+  protected readonly t = inject(I18n).t;
   protected readonly supportKinds = SUPPORT_KINDS;
   protected readonly tankSizeIds = TANK_SIZE_IDS;
   protected readonly environmentName = environmentName;
@@ -192,8 +214,7 @@ export class RoomSection {
 
   /** Ligne secondaire d'un bac : où il est, et ses animaux. */
   protected tankStatus(tank: RoomCatalogTank): string {
-    const where = tank.shown ? 'affiché' : tank.on === null ? 'rangé' : `posé sur ${tank.on}`;
-    return `${where}, ${animalCountText(tank.animals)}`;
+    return roomTankStatus(tank, this.t);
   }
 
   protected onAddTank(): void {

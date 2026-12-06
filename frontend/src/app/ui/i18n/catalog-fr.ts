@@ -1,4 +1,5 @@
 import { CONTROL_FR } from './catalog-control-fr';
+import { SECTIONS_FR } from './catalog-sections-fr';
 import { PANELS_FR } from './catalog-panels-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
@@ -254,6 +255,8 @@ export const FR = {
   ...TOOLS_FR,
   // Sections du panneau « Réglages » : bacs, produits (#1032).
   ...CONTROL_FR,
+  // Sections du panneau « Réglages », seconde moitié (#1037).
+  ...SECTIONS_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

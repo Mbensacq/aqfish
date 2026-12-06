@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import type { GuidePage } from '../../sim/care-guide';
+import { GUIDE_PAGE_TITLES, type GuidePage } from '../../sim/care-guide';
 import type { TreatmentNotice as Notice } from '../../sim/treatment-text';
 
-/** Titre de la page du wiki que citent les messages des produits (amorce, conditionneur…). */
-const PRODUCTS_TITLE = 'Produits et traitements';
+/**
+ * Titre de la page du wiki que citent les messages des produits (amorce, conditionneur…) :
+ * celui du guide de `sim/`, dans la langue de ces messages (français pour l'instant, #1028).
+ */
+const PRODUCTS_TITLE = GUIDE_PAGE_TITLES.produits;
 /** Le titre tel qu'il est cité, entre guillemets français, dans le texte des messages. */
 const PRODUCTS_QUOTE = `« ${PRODUCTS_TITLE} »`;
 

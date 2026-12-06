@@ -1,0 +1,97 @@
+/**
+ * Catalogue français des sections du panneau « Réglages », seconde moitié (#1037, ADR 0212) :
+ * environnement, population et fiche d'espèce, quarantaine, bacs et meubles de la pièce, et
+ * résumés des catégories sur téléphone. Fusionné dans le catalogue de référence
+ * (`catalog-fr.ts`), à part de `catalog-control-fr.ts` pour garder chaque fichier lisible. Les
+ * noms d'espèces, de milieux, de meubles, de tailles, de traitements et de niveaux de courant
+ * viennent de `sim/` et restent hors de ce catalogue pour l'instant.
+ */
+export const SECTIONS_FR = {
+  // Section « Environnement » (#87) : lieu, forme et saisons du bassin (#190, #864), pièce (#187).
+  'environmentSection.title': 'Environnement',
+  'environmentSection.place': 'Lieu',
+  'environmentSection.pondShape': 'Forme du bassin',
+  'environmentSection.seasons': 'Saisons',
+  'environmentSection.seasons.label': 'Saisons du bassin',
+  'environmentSection.seasons.title': 'Coupées, le bassin garde 18 °C toute l’année',
+  'environmentSection.room': 'Afficher la pièce',
+  // Section « Population » (#69, #723) : filtres, tri, tuiles, fiche et suivi (#237, #893).
+  'population.title': 'Population',
+  'population.filters': 'Filtrer les espèces',
+  'population.sort': 'Trier par',
+  'population.sheet': 'Fiche',
+  'population.sheet.label': 'Fiche : {name}',
+  'population.follow': 'Suivre',
+  'population.empty': 'Aucune espèce pour l’instant.',
+  'population.none': 'Aucune espèce ne correspond à ce filtre.',
+  // Noms accessibles des compteurs (#95, #130, #189) : élision devant une voyelle.
+  'population.count': 'Nombre de {plural}',
+  'population.count.elided': 'Nombre d’{plural}',
+  'population.slider': 'Curseur du nombre de {plural}',
+  'population.slider.elided': 'Curseur du nombre d’{plural}',
+  'population.add': 'Ajouter un {name}',
+  'population.add.feminine': 'Ajouter une {name}',
+  'population.remove': 'Retirer un {name}',
+  'population.remove.feminine': 'Retirer une {name}',
+  // Fiche d'une espèce (#237).
+  'sheet.title': 'Fiche : {name}',
+  'sheet.close': 'Fermer la fiche',
+  // Groupe « Quarantaine » (#547, #553).
+  'quarantine.tank': 'Bac de quarantaine',
+  'quarantine.tank.sick.one': '{name} ({count} malade)',
+  'quarantine.tank.sick.many': '{name} ({count} malades)',
+  'quarantine.treat': 'Soigner la quarantaine',
+  'quarantine.treatment.label': 'Quarantaine : {action}',
+  'quarantine.filter': 'Filtre de la quarantaine',
+  'quarantine.starter': 'Bactéries',
+  'quarantine.starter.label': '{name} : verser une dose d’amorce de bactéries nitrifiantes',
+  'quarantine.starter.title':
+    'Source : docs/SOINS.md § 1.1 (étiquette Stability, secondaire) ; gain du filtre : approximation de jeu.',
+  'quarantine.filter.value': 'Filtre neuf : efficace à {percent} %',
+  'quarantine.species': 'Animal à ramener',
+  'quarantine.return': 'Ramener au bac affiché',
+  // Section « Bacs et meubles » (#305).
+  'room.title': 'Bacs et meubles',
+  'room.environment': 'Environnement du bac',
+  'room.size': 'Taille',
+  'room.support': 'Posé sur',
+  'room.floor': 'Le sol',
+  'room.add': 'Ajouter le bac',
+  'room.list': 'Bacs de la pièce',
+  'room.confirm': 'Confirmer le retrait',
+  'room.confirm.remove': 'Retirer avec {count} animaux',
+  'room.keep': 'Garder',
+  'room.remove': 'Retirer',
+  'room.remove.label': 'Retirer {name}',
+  'room.status': '{where}, {animals}',
+  'room.status.shown': 'affiché',
+  'room.status.stored': 'rangé',
+  'room.status.on': 'posé sur {support}',
+  'room.animals.none': 'vide',
+  'room.animals.one': '1 animal',
+  'room.animals.many': '{count} animaux',
+  // Résumé de chaque catégorie sur téléphone (#722, tranche 3).
+  'summary.tanks': '{name}, {count} bacs',
+  'summary.animals.none': 'Aucun animal',
+  'summary.animals.one': '1 animal',
+  'summary.animals.many': '{count} animaux',
+  'summary.water': 'Eau à {temperature} °C',
+  'summary.water.current': '{water}, courant {level}',
+  'summary.care.treating': 'Traitement en cours',
+  'summary.care.none': 'Rien à soigner',
+  'summary.care.sick': '{animals} à soigner',
+  'summary.rain.none': 'Sans pluie ici',
+  'summary.rain.on': 'Pluie sur le bassin',
+  'summary.rain.off': 'Pas de pluie',
+  'summary.time.frozen': '{time}, heure figée',
+  'summary.sound.on': 'Activés, volume {volume} %',
+  'summary.sound.off': 'Coupés',
+  'summary.decor.shown': 'Décor affiché',
+  'summary.decor.hidden': 'Décor masqué',
+  'summary.motion.reduced': 'Mouvements réduits',
+  'summary.motion.normal': 'Mouvements normaux',
+  'summary.save.active': 'Enregistré automatiquement',
+  'summary.save.full': 'Stockage plein',
+  'summary.save.unavailable': 'Stockage indisponible',
+  'summary.save.off': 'Sauvegarde désactivée',
+} as const satisfies Readonly<Record<string, string>>;

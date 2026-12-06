@@ -4,6 +4,7 @@ import { environmentById, type EnvironmentId } from '../../sim/environment';
 import { speedLabel } from '../../sim/sim-speed';
 import { CURRENT_LEVEL_LABELS, type CurrentLevel } from '../../sim/water-current';
 import type { SettingsCategoryId } from '../settings-window/settings-categories';
+import type { Translate } from '../i18n/i18n';
 import { environmentName } from './panel-views';
 
 /**
@@ -39,12 +40,12 @@ export interface SettingsSummaryState {
 /** Valeur résumée de chaque catégorie, une courte ligne sous son titre. */
 export type SettingsSummaries = Readonly<Record<SettingsCategoryId, string>>;
 
-/** « 1 animal », « 3 animaux » ; `none` pour zéro. */
-function animalCount(count: number, none: string): string {
+/** « 1 animal », « 3 animaux » ; « Aucun animal » pour zéro. */
+function animalCount(count: number, t: Translate): string {
   if (count <= 0) {
-    return none;
+    return t('summary.animals.none');
   }
-  return count === 1 ? '1 animal' : `${count} animaux`;
+  return count === 1 ? t('summary.animals.one') : t('summary.animals.many', { count });
 }
 
 /** Nombre entier lisible, borné à zéro (valeur non finie : zéro). */
@@ -52,69 +53,71 @@ function whole(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
 }
 
-function tankSummary(state: SettingsSummaryState): string {
+function tankSummary(state: SettingsSummaryState, t: Translate): string {
   const name = environmentName(state.environment);
-  return state.tankCount > 1 ? `${name}, ${state.tankCount} bacs` : name;
+  return state.tankCount > 1 ? t('summary.tanks', { name, count: state.tankCount }) : name;
 }
 
-function waterSummary(state: SettingsSummaryState): string {
+function waterSummary(state: SettingsSummaryState, t: Translate): string {
   const temperature = Number.isFinite(state.temperature) ? Math.round(state.temperature) : '?';
-  const water = `Eau à ${temperature} °C`;
+  const water = t('summary.water', { temperature });
   return state.current === 'coupe'
     ? water
-    : `${water}, courant ${CURRENT_LEVEL_LABELS[state.current]}`;
+    : t('summary.water.current', { water, level: CURRENT_LEVEL_LABELS[state.current] });
 }
 
-function careSummary(state: SettingsSummaryState): string {
+function careSummary(state: SettingsSummaryState, t: Translate): string {
   if (state.treating) {
-    return 'Traitement en cours';
+    return t('summary.care.treating');
   }
   const sick = whole(state.ichCount);
-  return sick === 0 ? 'Rien à soigner' : `${animalCount(sick, '')} à soigner`;
+  return sick === 0
+    ? t('summary.care.none')
+    : t('summary.care.sick', { animals: animalCount(sick, t) });
 }
 
-function displaySummary(state: SettingsSummaryState): string {
+function displaySummary(state: SettingsSummaryState, t: Translate): string {
   if (!environmentById(state.environment).rain) {
-    return 'Sans pluie ici';
+    return t('summary.rain.none');
   }
-  return state.rain ? 'Pluie sur le bassin' : 'Pas de pluie';
+  return state.rain ? t('summary.rain.on') : t('summary.rain.off');
 }
 
-function timeSummary(state: SettingsSummaryState): string {
+function timeSummary(state: SettingsSummaryState, t: Translate): string {
   const time = `${speedLabel(state.speed)}, ${formatHour(state.hour)}`;
-  return state.clockRunning ? time : `${time}, heure figée`;
+  return state.clockRunning ? time : t('summary.time.frozen', { time });
 }
 
-function soundSummary(state: SettingsSummaryState): string {
+function soundSummary(state: SettingsSummaryState, t: Translate): string {
   const volume = Math.min(100, whole(state.volume * 100));
-  return state.soundOn ? `Activés, volume ${volume} %` : 'Coupés';
+  return state.soundOn ? t('summary.sound.on', { volume }) : t('summary.sound.off');
 }
 
-function saveSummary(status: SaveStatus | null): string {
+function saveSummary(status: SaveStatus | null, t: Translate): string {
   switch (status) {
     case 'active':
-      return 'Enregistré automatiquement';
+      return t('summary.save.active');
     case 'plein':
-      return 'Stockage plein';
+      return t('summary.save.full');
     case 'indisponible':
-      return 'Stockage indisponible';
+      return t('summary.save.unavailable');
     default:
-      return 'Sauvegarde désactivée';
+      return t('summary.save.off');
   }
 }
 
-/** Valeurs résumées des dix catégories, pour la liste du téléphone. */
-export function settingsSummaries(state: SettingsSummaryState): SettingsSummaries {
+/** Valeurs résumées des dix catégories, pour la liste du téléphone, dans la langue de `t`. */
+export function settingsSummaries(state: SettingsSummaryState, t: Translate): SettingsSummaries {
   return {
-    bac: tankSummary(state),
-    population: animalCount(whole(state.animals), 'Aucun animal'),
-    eau: waterSummary(state),
-    soins: careSummary(state),
-    decor: state.decorVisible ? 'Décor affiché' : 'Décor masqué',
-    temps: timeSummary(state),
-    affichage: displaySummary(state),
-    son: soundSummary(state),
-    accessibilite: state.reducedMotion ? 'Mouvements réduits' : 'Mouvements normaux',
-    sauvegarde: saveSummary(state.saveStatus),
+    bac: tankSummary(state, t),
+    population: animalCount(whole(state.animals), t),
+    eau: waterSummary(state, t),
+    soins: careSummary(state, t),
+    decor: state.decorVisible ? t('summary.decor.shown') : t('summary.decor.hidden'),
+    temps: timeSummary(state, t),
+    affichage: displaySummary(state, t),
+    son: soundSummary(state, t),
+    accessibilite: state.reducedMotion ? t('summary.motion.reduced') : t('summary.motion.normal'),
+    sauvegarde: saveSummary(state.saveStatus, t),
   };
 }
