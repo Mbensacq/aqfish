@@ -14189,6 +14189,24 @@
         }
       },
       "metriques": {}
+    },
+    "392": {
+      "numero": 392,
+      "date": "2026-12-06",
+      "debut": "2026-12-06T13:45:54.109Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T13:45:54.109Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
