@@ -13964,6 +13964,12 @@
           "debut": "2026-12-06T00:36:34.398Z",
           "fin": "2026-12-06T01:05:19.400Z",
           "note": "Verdict OK, 0 bug, CI verte, captures c385 publiées (210/211 identiques)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T01:05:59.708Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
