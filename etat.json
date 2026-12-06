@@ -14206,10 +14206,10 @@
           "note": "Issue #1051 : Grand public, traduire alertes du tableau de bord et entretien (tranche 3 de #1028) (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T13:46:48.962Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T14:28:55.181Z",
+          "note": "PR #1058 : alertes du tableau de bord et entretien traduits (119 textes, catalog-alerts), CI verte ; e2e local des specs touchées OK ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
