@@ -14104,10 +14104,10 @@
           "note": "PR #1049 : gestes, état et sources des traitements traduits (catalog-treatments, ~45 textes), CI verte ; captures front/3-4 identiques à l'octet ; dashboard/pharmacie et messages des gestes restent en français (#1028) ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T09:08:11.455Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T09:53:53.822Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c389 (213/217, 4 bruits d'anticrénelage)"
         }
       },
       "metriques": {}
