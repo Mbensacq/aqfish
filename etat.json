@@ -14002,10 +14002,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c386 publiées (216/217 identiques, bruit connu)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T03:21:14.586Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T03:52:55.591Z",
+          "note": "PR #1044 fusionnée → v1.44.1 (release CI OK, CI main verte), #1037 fermée ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
