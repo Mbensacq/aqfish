@@ -14092,10 +14092,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T08:17:42.319Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T08:18:18.987Z",
+          "note": "Issue #1048 : traitements traduits, tranche 2 de #1028 (S)"
         }
       },
       "metriques": {}
