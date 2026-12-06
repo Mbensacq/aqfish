@@ -1,3 +1,7 @@
-Branche cycle/c389-traitements-traduits, PR #1049, commit dd1273e9, série complète 217 captures (graine par défaut).
-CI de la PR : 12 jobs verts. En local : formatage, lint, 396 fichiers / 7549 tests unitaires, build verts ; e2e local interrompu vers 90/630 (trop long), couvert par les 7 jobs e2e de la CI.
-Comparaison octet par octet avec c388 : 213 identiques ; three-quarter-guide et three-quarter-minuit-guide (bruit 12 px, bouton « Guide du débutant »), three-quarter-salvinia (11 px), front-tableau-de-bord-chlore (7 px) : bruit d'anticrénelage, rendu identique. front et three-quarter identiques.
+Cycle 390 (dette)
+Branche : cycle/c390-delais-tests-lourds
+PR : #1050
+Commit : 91deebea033c49c9f06e02fd247d5191d5e0d408
+Graine : par défaut (captures.spec.ts)
+Temps : 8,4 min, 212 tests
+Comparaison avec c389 : 215/217 identiques à l octet ; 2 écarts de bruit (7 et 11 pixels)
