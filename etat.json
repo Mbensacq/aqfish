@@ -14056,10 +14056,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T05:37:12.732Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T05:38:07.990Z",
+          "note": "Issue #1046 : guides de soins du wiki traduits, textes de sim/ tranche 1 (M)"
         }
       },
       "metriques": {}
