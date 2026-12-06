@@ -14045,6 +14045,24 @@
         }
       },
       "metriques": {}
+    },
+    "388": {
+      "numero": 388,
+      "date": "2026-12-06",
+      "debut": "2026-12-06T05:37:12.732Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T05:37:12.732Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
