@@ -14066,6 +14066,12 @@
           "debut": "2026-12-06T05:38:43.277Z",
           "fin": "2026-12-06T07:06:12.227Z",
           "note": "PR #1047 : guides de soins du wiki traduits (3 pages, 164 textes, catalog-guides), CI verte ; captures front/3-4 identiques ; Entretien gardé (taille > 150 textes, catalogues seuls) ; pied d'attribution réajouté par l'environnement au corps de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T07:06:45.863Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
