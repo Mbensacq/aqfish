@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n } from '../i18n/i18n';
 
 /** Déplacement tenu par un bouton du pavé (#344). */
 export type FreeCameraPadMove = 'avancer' | 'reculer';
@@ -9,14 +12,14 @@ export interface FreeCameraPadEvent {
   readonly held: boolean;
 }
 
-/** Boutons du pavé, de haut en bas : libellé visible (flèche) et nom accessible. */
+/** Boutons du pavé, de haut en bas : libellé visible (flèche) et clé du nom accessible. */
 export const FREE_CAMERA_PAD_BUTTONS: readonly {
   readonly move: FreeCameraPadMove;
   readonly glyph: string;
-  readonly label: string;
+  readonly label: MessageKey;
 }[] = [
-  { move: 'avancer', glyph: '▲', label: 'Avancer' },
-  { move: 'reculer', glyph: '▼', label: 'Reculer' },
+  { move: 'avancer', glyph: '▲', label: 'freeCamera.forward' },
+  { move: 'reculer', glyph: '▼', label: 'freeCamera.back' },
 ];
 
 /**
@@ -30,13 +33,13 @@ export const FREE_CAMERA_PAD_BUTTONS: readonly {
   selector: 'app-free-camera-pad',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="free-camera-pad" role="group" aria-label="Déplacement de la caméra libre">
+    <div class="free-camera-pad" role="group" [attr.aria-label]="t('freeCamera.pad')">
       @for (button of buttons; track button.move) {
         <button
           type="button"
           class="free-camera-pad__button"
-          [attr.aria-label]="button.label"
-          [attr.title]="button.label"
+          [attr.aria-label]="t(button.label)"
+          [attr.title]="t(button.label)"
           [attr.data-free-move]="button.move"
           (pointerdown)="onPointerDown($event, button.move)"
           (pointerup)="release(button.move)"
@@ -62,6 +65,7 @@ export class FreeCameraPad {
   private readonly held = new Set<FreeCameraPadMove>();
 
   protected readonly buttons = FREE_CAMERA_PAD_BUTTONS;
+  protected readonly t = inject(I18n).t;
 
   protected onPointerDown(event: PointerEvent, move: FreeCameraPadMove): void {
     if (event.button !== 0) {

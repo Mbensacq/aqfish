@@ -3,10 +3,11 @@ import { TestBed } from '@angular/core/testing';
 
 import { PALETTE } from '../../render/palette';
 import type { DayPhase } from '../../sim/daylight';
+import { FR } from '../i18n/catalog-fr';
 import {
   DAY_ICON_GRID,
   DAY_ICON_PIXEL,
-  DAY_PHASE_LABELS,
+  DAY_PHASE_KEYS,
   DayIndicator,
   dayIconPixels,
 } from './day-indicator';
@@ -44,7 +45,12 @@ describe('dayIconPixels', () => {
   });
 
   it('libellés en français, un par moment', () => {
-    expect(PHASES.map((p) => DAY_PHASE_LABELS[p])).toEqual(['jour', 'aube', 'crépuscule', 'nuit']);
+    expect(PHASES.map((p) => FR[DAY_PHASE_KEYS[p]])).toEqual([
+      'jour',
+      'aube',
+      'crépuscule',
+      'nuit',
+    ]);
   });
 });
 

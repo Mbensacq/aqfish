@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import { DASHBOARD_COLORS } from '../dashboard-frame/dashboard-frame';
+import { I18n } from '../i18n/i18n';
 import { followingText } from './follow-label';
 import { MOOD_ICON_SIZE, moodView } from './follow-mood';
 import { FollowStore } from './follow-store';
@@ -27,13 +28,13 @@ import { FollowStore } from './follow-store';
             <svg
               class="follow-badge__icon"
               role="img"
-              [attr.aria-label]="'Humeur : ' + shown.label"
+              [attr.aria-label]="t('follow.mood', { mood: shown.label })"
               [attr.viewBox]="viewBox"
               shape-rendering="crispEdges"
             >
               <path [attr.d]="shown.path" fill="currentColor" />
             </svg>
-            Humeur : {{ shown.label }}
+            {{ t('follow.mood', { mood: shown.label }) }}
           </span>
         }
         <button
@@ -42,7 +43,7 @@ import { FollowStore } from './follow-store';
           data-action="arreter-suivi"
           (click)="store.stop()"
         >
-          Arrêter de suivre
+          {{ t('follow.stop') }}
         </button>
       </p>
     }
@@ -56,12 +57,13 @@ import { FollowStore } from './follow-store';
 })
 export class FollowBadge {
   protected readonly store = inject(FollowStore);
+  protected readonly t = inject(I18n).t;
   protected readonly colors = DASHBOARD_COLORS;
   protected readonly viewBox = `0 0 ${MOOD_ICON_SIZE} ${MOOD_ICON_SIZE}`;
   /** Texte affiché, `null` sans suivi. */
   protected readonly text = computed(() => {
     const request = this.store.request();
-    return request === null ? null : followingText(request.species);
+    return request === null ? null : followingText(request.species, this.t);
   });
   /** Identifiant de l'animal suivi (tests de bout en bout), absent avant son choix. */
   protected readonly id = computed(() => this.store.request()?.id ?? null);

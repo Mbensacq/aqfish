@@ -173,7 +173,7 @@ export function speciesSliderLabel(species: SpeciesId, t: Translate): string {
             [attr.data-population-filter]="choice.id"
             (click)="filter.set(choice.id)"
           >
-            {{ choice.label }}
+            {{ t(choice.label) }}
           </button>
         }
       </div>
@@ -187,7 +187,7 @@ export function speciesSliderLabel(species: SpeciesId, t: Translate): string {
         >
           @for (choice of sorts; track choice.id) {
             <option [value]="choice.id" [selected]="sort() === choice.id">
-              {{ choice.label }}
+              {{ t(choice.label) }}
             </option>
           }
         </select>
@@ -393,7 +393,9 @@ export class PopulationSection {
     return only === null ? tiles : tiles.filter((entry) => only.includes(entry.species));
   });
   /** « N animaux, M espèces » du milieu affiché (#723). */
-  protected readonly summary = computed(() => populationSummary(this.catalog(), this.population()));
+  protected readonly summary = computed(() =>
+    populationSummary(this.catalog(), this.population(), this.t),
+  );
   /**
    * Libellés des mélanges déconseillés de la population affichée (#209), dans l'ordre du
    * catalogue (`mixWarnings`, `sim/compatibility.ts`).
@@ -490,7 +492,7 @@ export class PopulationSection {
   }
 
   protected followName(id: SpeciesId): string {
-    return followLabel(id);
+    return followLabel(id, this.t);
   }
 
   /** « Suivre » (#893) : la caméra suit un animal de l'espèce ; sans effet sans animal. */

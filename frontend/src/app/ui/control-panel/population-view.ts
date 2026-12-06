@@ -2,6 +2,8 @@ import type { PopulationCounts } from '../../sim/population';
 import { SPECIES } from '../../sim/species';
 import type { CatalogEntry } from '../../sim/species-catalog';
 import { INVERTEBRATES } from '../../sim/treatment';
+import type { MessageKey } from '../i18n/catalog-fr';
+import type { Translate } from '../i18n/i18n';
 
 /**
  * Vue de la catégorie « Population » (#723, `docs/INTERFACE.md` section 2) : filtres, tris
@@ -18,25 +20,27 @@ export type PopulationFilter = 'toutes' | 'bac' | 'poissons' | 'invertebres';
  */
 export type PopulationSort = 'milieu' | 'nom' | 'nombre' | 'taille';
 
-/** Filtres proposés, dans l'ordre des boutons, avec leur intitulé. */
+/** Filtres proposés, dans l'ordre des boutons, avec la clé de leur intitulé (#1038). */
 export const POPULATION_FILTERS: readonly {
   readonly id: PopulationFilter;
-  readonly label: string;
+  readonly label: MessageKey;
 }[] = [
-  { id: 'toutes', label: 'Toutes' },
-  { id: 'bac', label: 'Dans le bac' },
-  { id: 'poissons', label: 'Poissons' },
-  { id: 'invertebres', label: 'Invertébrés' },
+  { id: 'toutes', label: 'populationView.filter.toutes' },
+  { id: 'bac', label: 'populationView.filter.bac' },
+  { id: 'poissons', label: 'populationView.filter.poissons' },
+  { id: 'invertebres', label: 'populationView.filter.invertebres' },
 ];
 
-/** Tris proposés, dans l'ordre de la liste, avec leur intitulé. */
-export const POPULATION_SORTS: readonly { readonly id: PopulationSort; readonly label: string }[] =
-  [
-    { id: 'milieu', label: 'Ordre du milieu' },
-    { id: 'nom', label: 'Nom' },
-    { id: 'nombre', label: 'Nombre dans le bac' },
-    { id: 'taille', label: 'Taille adulte' },
-  ];
+/** Tris proposés, dans l'ordre de la liste, avec la clé de leur intitulé (#1038). */
+export const POPULATION_SORTS: readonly {
+  readonly id: PopulationSort;
+  readonly label: MessageKey;
+}[] = [
+  { id: 'milieu', label: 'populationView.sort.milieu' },
+  { id: 'nom', label: 'populationView.sort.nom' },
+  { id: 'nombre', label: 'populationView.sort.nombre' },
+  { id: 'taille', label: 'populationView.sort.taille' },
+];
 
 /**
  * Vrai si l'espèce est un poisson : ni invertébré (`sim/treatment.ts`), ni amphibien
@@ -98,17 +102,40 @@ export function populationTiles(
   return catalog.filter((entry) => passes(entry, filter, counts)).sort(comparator(sort, counts));
 }
 
+/** Clés d'un compte : zéro, un, plusieurs. */
+type CountKeys = readonly [MessageKey, MessageKey, MessageKey];
+
+const ANIMAL_KEYS: CountKeys = [
+  'populationView.animals.none',
+  'populationView.animals.one',
+  'populationView.animals.many',
+];
+const SPECIES_KEYS: CountKeys = [
+  'populationView.species.none',
+  'populationView.species.one',
+  'populationView.species.many',
+];
+
+/** Compte accordé par le choix de la clé (« 0 animal », « 1 animal », « 3 animaux »). */
+function countText(count: number, keys: CountKeys, t: Translate): string {
+  return t(keys[Math.min(count, 2)], { count });
+}
+
 /**
- * Résumé de la population : « 12 animaux, 3 espèces », au singulier pour 0 ou 1 (« 1 animal,
- * 1 espèce », « 0 animal, 0 espèce »). Seules comptent les espèces de `catalog` (celles du
- * milieu affiché) ; une espèce compte si elle a au moins un animal.
+ * Résumé de la population : « 12 animaux, 3 espèces », au singulier pour 0 ou 1 en français
+ * (« 1 animal, 1 espèce », « 0 animal, 0 espèce »), dans la langue de `t` (#1038). Seules
+ * comptent les espèces de `catalog` (celles du milieu affiché) ; une espèce compte si elle a
+ * au moins un animal.
  */
 export function populationSummary(
   catalog: readonly CatalogEntry[],
   counts: PopulationCounts,
+  t: Translate,
 ): string {
   const present = catalog.filter((entry) => counts[entry.species] > 0);
   const animals = present.reduce((sum, entry) => sum + counts[entry.species], 0);
-  const species = present.length;
-  return `${animals} ${animals > 1 ? 'animaux' : 'animal'}, ${species} ${species > 1 ? 'espèces' : 'espèce'}`;
+  return t('populationView.summary', {
+    animals: countText(animals, ANIMAL_KEYS, t),
+    species: countText(present.length, SPECIES_KEYS, t),
+  });
 }

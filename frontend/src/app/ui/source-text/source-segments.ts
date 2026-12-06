@@ -1,3 +1,4 @@
+import { GAME_SIMPLIFICATION } from '../../sim/beginner-help';
 import { PROJECT_DOCUMENTATION } from '../../sim/species-sheet';
 
 /**
@@ -29,8 +30,11 @@ export interface SourceSegment {
   readonly href: string | null;
 }
 
-/** Texte du statut d'une valeur choisie pour le jeu, sans source consultable. */
-export const APPROXIMATION_TEXT = 'Approximation de jeu';
+/**
+ * Texte du statut d'une valeur choisie pour le jeu, sans source consultable : celui que compose
+ * `sim/` (encore en français, #1028), reconnu tel quel.
+ */
+export const APPROXIMATION_TEXT = GAME_SIMPLIFICATION;
 
 /** Préfixe du statut d'une valeur sourcée. */
 export const SOURCE_PREFIX = 'Source : ';

@@ -96,11 +96,12 @@ import {
   SAVE_FILE_NAME,
   SAVE_STORAGE,
   WATER_READOUT_TICKS,
-  ROOM_LAYOUT_MESSAGES,
-  supportPlaceLabel,
   formatPopulation,
   initialDayClock,
 } from './aquarium-host';
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
+import { ROOM_LAYOUT_MESSAGE_KEYS, supportPlaceLabel } from './room-layout-controller';
 import {
   CAMERA_ATTRIBUTE,
   CAMERA_TARGET_ATTRIBUTE,
@@ -136,6 +137,14 @@ import {
   WATER_ATTRIBUTE,
 } from './aquarium-attributes';
 import { COMPARISON_BACKGROUND } from '../care-session/care-session-controller';
+
+/** Traduction française, sans service : le catalogue de référence (#1038). */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
+
+/** Message français de chaque refus du catalogue « Bacs et meubles ». */
+const ROOM_LAYOUT_MESSAGES = Object.fromEntries(
+  Object.entries(ROOM_LAYOUT_MESSAGE_KEYS).map(([reason, key]) => [reason, FR[key]]),
+) as Record<keyof typeof ROOM_LAYOUT_MESSAGE_KEYS, string>;
 
 /** Double du renderer WebGL (jsdom n'a pas WebGL). */
 class FakeRenderer implements AquariumRenderer {
@@ -2395,7 +2404,7 @@ describe('AquariumHost', () => {
           .tanks.map((t) => t.on),
       ).toEqual([null, 'Étagère d’animalerie 1, niveau 1', 'Étagère d’animalerie 1, niveau 2']);
       expect(saved().tanks.map((t) => t.placement?.level ?? null)).toEqual([null, null, 1]);
-      expect(supportPlaceLabel({ id: 2, kind: 'commode', x: 0, z: 0, quarter: 0 }, 0)).toBe(
+      expect(supportPlaceLabel({ id: 2, kind: 'commode', x: 0, z: 0, quarter: 0 }, 0, fr)).toBe(
         'Commode 3',
       );
       expect(ROOM_LAYOUT_MESSAGES['trop-haut']).toContain('trop haut');

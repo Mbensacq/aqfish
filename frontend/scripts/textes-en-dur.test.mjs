@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   PERIMETRE,
+  isControlled,
   catalogKeys,
   referenceKeys,
   fileProblems,
@@ -98,6 +99,24 @@ describe('textes-en-dur : fichiers', () => {
     ]);
   });
 
+  it('un nom de fichier (`sw.js`) n’est pas une clé du catalogue (#1038)', () => {
+    const source = component(
+      '<p></p>',
+      "u = 'sw.js'; m = 'manifest.webmanifest'; j = 'tour.gone';",
+    );
+    assert.deepEqual(fileProblems(ts, 'x.ts', source, KEYS), [
+      'clé absente du catalogue : tour.gone',
+    ]);
+  });
+
+  it('ignore le message d’une erreur levée, jamais affiché (#1038)', () => {
+    const source = `export function f(x: number): void {
+      if (x < 0) throw new RangeError(\`Valeur « \${x} » hors bornes\`);
+      const shown = 'Valeur hors bornes';
+    }`;
+    assert.deepEqual(fileProblems(ts, 'x.ts', source, KEYS), ["chaîne 'Valeur hors bornes'"]);
+  });
+
   it('signale une clé absente du catalogue', () => {
     const source = component("<p>{{ t('path.gone') }}</p>", "k = 'tour.missing';");
     assert.deepEqual(fileProblems(ts, 'x.ts', source, KEYS), [
@@ -134,6 +153,17 @@ export class X {}`;
     assert.equal(looksLikeProse('Réglages'), true);
     assert.equal(looksLikeProse('Fermer'), false);
     assert.equal(looksLikeProse('path__hide'), false);
+  });
+
+  it('le périmètre est tout ui/, hors tests et catalogues (#1038)', () => {
+    assert.equal(isControlled('ui/aquarium-host/aquarium-host.ts'), true);
+    assert.equal(isControlled('ui/i18n/i18n.ts'), true);
+    assert.equal(isControlled('ui/i18n/catalog-host-fr.ts'), false);
+    assert.equal(isControlled('ui/aquarium-host/aquarium-host.spec.ts'), false);
+    assert.equal(isControlled('sim/journal.ts'), false);
+    assert.ok(PERIMETRE.includes('ui/aquarium-host/save-share-controller.ts'));
+    assert.ok(PERIMETRE.includes('ui/control-panel/population-view.ts'));
+    assert.ok(PERIMETRE.length > 100);
   });
 
   it('le périmètre réel ne contient aucun texte en dur ni clé inconnue', () => {

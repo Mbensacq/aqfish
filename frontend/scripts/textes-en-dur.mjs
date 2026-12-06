@@ -1,87 +1,52 @@
 // Textes d'interface écrits en dur (#1009, ADR 0212).
 //
-// Les zones déjà internationalisées ne doivent plus contenir de texte d'interface hors du
-// catalogue (`src/app/ui/i18n/catalog-fr.ts`). Pour chaque fichier de PERIMETRE :
+// L'interface (`src/app/ui/`) ne doit plus contenir de texte d'interface hors du catalogue
+// (`src/app/ui/i18n/catalog-fr.ts` et ses parties). Pour chaque fichier de PERIMETRE :
 //   - gabarit Angular (`template:`) : aucun texte visible, aucun attribut textuel statique
 //     (`aria-label="…"`, `title="…"`, `label="…"`…), aucune chaîne dans une expression sauf une
 //     clé du catalogue (`{{ t('path.toggle') }}`) ;
 //   - code TypeScript : aucune chaîne qui ressemble à une phrase (deux mots, ou une lettre
-//     accentuée), hors commentaires et chemins d'import ;
+//     accentuée), hors commentaires, chemins d'import et messages d'erreurs levées (`throw`) ;
 //   - toute chaîne en forme de clé (`zone.element`) doit exister dans le catalogue.
 //
 //   node scripts/textes-en-dur.mjs   échoue au premier fichier fautif, en citant chaque texte
 //
-// Le périmètre s'étend zone par zone (partie B, #1010) : ajouter les fichiers à PERIMETRE.
-import { readFileSync } from 'node:fs';
+// Le périmètre est tout `ui/` depuis #1038 (`isControlled`). Les textes composés par `sim/`
+// restent français (#1028) : ils ne sont pas dans ce périmètre.
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const APP = join(ROOT, 'src', 'app');
 
-/** Fichiers contrôlés, relatifs à `src/app` : zones extraites dans le catalogue. */
-export const PERIMETRE = [
-  'ui/first-tank-path/first-tank-path.ts',
-  'ui/purchase-verdict/purchase-verdict.ts',
-  'ui/purchase-verdict/purchase-lines.ts',
-  'ui/purchase-verdict/purchase-forecast.ts',
-  'ui/welcome/welcome.ts',
-  'ui/welcome/guided-tour.ts',
-  'ui/welcome/tour-tips.ts',
-  // #1017 : réglages (fenêtre et bouton), aide-mémoire, barre du bas, tableau de bord.
-  'ui/settings-window/settings-window.ts',
-  'ui/control-panel/control-panel.ts',
-  'ui/commands-help/commands-help.ts',
-  'ui/view-presets-bar/view-presets-bar.ts',
-  'ui/dashboard-frame/dashboard-frame.ts',
-  'ui/dashboard-frame/dashboard-status.ts',
-  // #1018 : catégories et réglages de la fenêtre « Réglages », « À propos ».
-  'ui/settings-window/settings-categories.ts',
-  'ui/about-page/about-page.ts',
-  'ui/about-page/about-content.ts',
-  // #1026 : wiki des espèces, séance d'entretien guidée, éditeur de décor.
-  'ui/species-wiki/species-wiki.ts',
-  'ui/care-session/care-session.ts',
-  'ui/decor-editor/decor-editor.ts',
-  // #1030 : pharmacie, album photo, nourriture, cartel et légende, guide, partage, intégrable.
-  'ui/pharmacy/pharmacy.ts',
-  'ui/photo-album/photo-album.ts',
-  'ui/photo-album/photo-album-store.ts',
-  'ui/food-kind-picker/food-kind-picker.ts',
-  'ui/animal-spot/animal-cartel.ts',
-  'ui/animal-spot/species-legend.ts',
-  'ui/beginner-guide/beginner-guide.ts',
-  'ui/share-offer/share-offer.ts',
-  'ui/embed/embed-texts.ts',
-  // #1032 : sections « Bacs » et « Produits » du panneau « Réglages ».
-  'ui/control-panel/tanks-section.ts',
-  'ui/control-panel/products-section.ts',
-  // #1036 : sections du panneau, première moitié.
-  'ui/control-panel/accessibility-section.ts',
-  'ui/control-panel/care-section.ts',
-  'ui/control-panel/day-section.ts',
-  'ui/control-panel/decor-section.ts',
-  'ui/control-panel/display-section.ts',
-  'ui/control-panel/simulation-section.ts',
-  'ui/control-panel/sound-section.ts',
-  'ui/control-panel/save-section.ts',
-  'ui/control-panel/water-section.ts',
-  // #1037 : sections du panneau, seconde moitié.
-  'ui/control-panel/environment-section.ts',
-  'ui/control-panel/population-section.ts',
-  'ui/control-panel/quarantine-section.ts',
-  'ui/control-panel/room-section.ts',
-  'ui/control-panel/species-sheet.ts',
-  'ui/control-panel/treatment-notice.ts',
-  'ui/control-panel/settings-summaries.ts',
-];
+/**
+ * Vrai si `file` (relatif à `src/app`) est contrôlé : tout code de l'interface (`ui/`), hors
+ * tests et hors catalogues (qui portent les textes). Le périmètre s'est étendu zone par zone
+ * (#1010 à #1037) ; depuis #1038, il couvre tout `ui/` : un fichier nouveau est contrôlé
+ * d'office.
+ */
+export function isControlled(file) {
+  return (
+    file.startsWith('ui/') &&
+    file.endsWith('.ts') &&
+    !file.endsWith('.spec.ts') &&
+    !/^ui\/i18n\/catalog-[\w-]+\.ts$/.test(file)
+  );
+}
+
+/** Fichiers contrôlés, relatifs à `src/app`, triés : tout `ui/` (`isControlled`). */
+export const PERIMETRE = readdirSync(join(APP, 'ui'), { recursive: true })
+  .map((file) => `ui/${String(file).split(sep).join('/')}`)
+  .filter(isControlled)
+  .sort();
 
 /**
  * Fichiers du catalogue de référence, relatifs à `src/app` : `catalog-fr.ts` et les parties
  * qu'il fusionne (`...SETTINGS_FR`, `...PANELS_FR`, `...TOOLS_FR`,
- * `...CONTROL_FR`, `...SECTIONS_FR`).
+ * `...CONTROL_FR`, `...SECTIONS_FR`, `...HOST_FR`).
  */
 export const CATALOGUES = [
   'ui/i18n/catalog-fr.ts',
@@ -90,6 +55,7 @@ export const CATALOGUES = [
   'ui/i18n/catalog-tools-fr.ts',
   'ui/i18n/catalog-control-fr.ts',
   'ui/i18n/catalog-sections-fr.ts',
+  'ui/i18n/catalog-host-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */
@@ -108,12 +74,18 @@ const TEXT_ATTRIBUTES = new Set([
 /** Forme d'une clé du catalogue : segments séparés par des points. */
 const KEY_PATTERN = /^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9]+)+$/;
 
+/** Extension d'un nom de fichier servi (`'sw.js'`) : même forme qu'une clé, mais n'en est pas. */
+const FILE_EXTENSION = /\.(js|mjs|json|css|html|png|svg|webmanifest)$/;
+
 /**
  * Vrai si `literal` a la forme d'une clé du catalogue. Les clés du stockage du navigateur
- * (`'aqfish.album.v1'`, préfixe `aqfish.`) ont la même forme mais n'en sont pas (#1030).
+ * (`'aqfish.album.v1'`, préfixe `aqfish.`) ont la même forme mais n'en sont pas (#1030), ni
+ * les noms de fichiers (`'sw.js'`, #1038).
  */
 function isCatalogKey(literal) {
-  return KEY_PATTERN.test(literal) && !literal.startsWith('aqfish.');
+  return (
+    KEY_PATTERN.test(literal) && !literal.startsWith('aqfish.') && !FILE_EXTENSION.test(literal)
+  );
 }
 
 /** Vrai si `text` ressemble à du texte lisible : deux mots, ou une lettre hors ASCII. */
@@ -289,6 +261,8 @@ export function fileProblems(ts, fileName, source, keys) {
   const usedKeys = [];
   const visit = (node) => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
+    // Erreur levée (`throw new RangeError('…')`) : message de développeur, jamais affiché (#1038).
+    if (ts.isThrowStatement(node)) return;
     const template = isTemplateProperty(ts, node) ? templateText(ts, node) : null;
     if (template !== null) {
       const result = templateProblems(template);

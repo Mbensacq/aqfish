@@ -1,19 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
 import { PALETTE } from '../../render/palette';
 import type { DayPhase } from '../../sim/daylight';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n } from '../i18n/i18n';
 
 /** Côté de la grille des icônes, en pixels d'icône. */
 export const DAY_ICON_GRID = 9;
 /** Pixels CSS par pixel d'icône (même grain que la scène : `PIXEL_SIZE`). */
 export const DAY_ICON_PIXEL = 3;
 
-/** Libellé lisible de chaque moment de la journée (nom accessible de l'indicateur). */
-export const DAY_PHASE_LABELS: Readonly<Record<DayPhase, string>> = {
-  jour: 'jour',
-  aube: 'aube',
-  crepuscule: 'crépuscule',
-  nuit: 'nuit',
+/** Clé du libellé de chaque moment de la journée (nom accessible de l'indicateur, #1038). */
+export const DAY_PHASE_KEYS: Readonly<Record<DayPhase, MessageKey>> = {
+  jour: 'dayPhase.jour',
+  aube: 'dayPhase.aube',
+  crepuscule: 'dayPhase.crepuscule',
+  nuit: 'dayPhase.nuit',
 };
 
 /** Un pixel de l'icône : position dans la grille et couleur de la palette. */
@@ -131,7 +133,8 @@ export class DayIndicator {
   protected readonly grid = DAY_ICON_GRID;
   protected readonly size = DAY_ICON_GRID * DAY_ICON_PIXEL;
   protected readonly pixels = computed(() => dayIconPixels(this.phase()));
-  protected readonly label = computed(
-    () => `Moment de la journée : ${DAY_PHASE_LABELS[this.phase()]}`,
+  private readonly t = inject(I18n).t;
+  protected readonly label = computed(() =>
+    this.t('dayPhase.label', { phase: this.t(DAY_PHASE_KEYS[this.phase()]) }),
   );
 }

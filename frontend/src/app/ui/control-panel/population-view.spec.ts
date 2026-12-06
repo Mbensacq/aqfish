@@ -1,6 +1,11 @@
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { speciesCatalog } from '../../sim/species-catalog';
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { populationSummary, populationTiles } from './population-view';
+
+/** Traduction française, sans service : le catalogue de référence (#1038). */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 const tropical = speciesCatalog('tropical');
 const paludarium = speciesCatalog('paludarium');
@@ -87,18 +92,18 @@ describe('tuiles de la population : tris (#723)', () => {
 
 describe('résumé de la population (#723)', () => {
   it('« 24 animaux, 3 espèces » pour le bac de départ', () => {
-    expect(populationSummary(tropical, START)).toBe('24 animaux, 3 espèces');
+    expect(populationSummary(tropical, START, fr)).toBe('24 animaux, 3 espèces');
   });
 
   it('singulier pour 0 et 1', () => {
-    expect(populationSummary(tropical, NO_FISH)).toBe('0 animal, 0 espèce');
-    expect(populationSummary(tropical, { ...NO_FISH, neon: 1 })).toBe('1 animal, 1 espèce');
-    expect(populationSummary(tropical, { ...NO_FISH, neon: 2 })).toBe('2 animaux, 1 espèce');
+    expect(populationSummary(tropical, NO_FISH, fr)).toBe('0 animal, 0 espèce');
+    expect(populationSummary(tropical, { ...NO_FISH, neon: 1 }, fr)).toBe('1 animal, 1 espèce');
+    expect(populationSummary(tropical, { ...NO_FISH, neon: 2 }, fr)).toBe('2 animaux, 1 espèce');
   });
 
   it('seules comptent les espèces du milieu affiché', () => {
     const counts: PopulationCounts = { ...NO_FISH, neon: 5, koi: 7 };
-    expect(populationSummary(tropical, counts)).toBe('5 animaux, 1 espèce');
-    expect(populationSummary([], counts)).toBe('0 animal, 0 espèce');
+    expect(populationSummary(tropical, counts, fr)).toBe('5 animaux, 1 espèce');
+    expect(populationSummary([], counts, fr)).toBe('0 animal, 0 espèce');
   });
 });

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
 import {
   DEFAULT_WATER_SAMPLE,
@@ -15,6 +15,7 @@ import {
 } from '../../sim/water-history';
 import type { PhBands } from '../../sim/water-ph';
 import { DEFAULT_WATER_READOUT } from '../../sim/water-quality';
+import { I18n, type Translate } from '../i18n/i18n';
 
 /** Hauteur de la courbe, en pixels de la grille (largeur : un pixel par relevé). */
 export const CURVE_HEIGHT = 24;
@@ -124,22 +125,36 @@ function shownValue(value: number, id: DashboardGaugeId): string {
   return unit === '' ? shown : `${shown} ${unit}`;
 }
 
-/** Phrase lue aux lecteurs d'écran : valeur actuelle, extrêmes, changements d'eau. */
+/** « aucun changement d’eau », « 1 changement d’eau », « 3 changements d’eau ». */
+function changesText(count: number, t: Translate): string {
+  if (count === 0) {
+    return t('curve.changes.none');
+  }
+  return count === 1 ? t('curve.changes.one') : t('curve.changes.many', { count });
+}
+
+/**
+ * Phrase lue aux lecteurs d'écran : valeur actuelle, extrêmes, changements d'eau, dans la
+ * langue de `t` (#1038 ; noms et unités des jauges venus de `sim/`, encore français).
+ */
 export function curveSummary(
   id: DashboardGaugeId,
   current: number,
   geometry: CurveGeometry,
   waterChanges: number,
+  t: Translate,
 ): string {
   const name = GAUGE_NAMES[id].full;
   if (geometry.range === null) {
-    return `${name} : pas encore de relevé sur les dernières 24 h.`;
+    return t('curve.summary.empty', { name });
   }
-  const changes =
-    waterChanges === 0
-      ? 'aucun changement d’eau'
-      : `${waterChanges} changement${waterChanges > 1 ? 's' : ''} d’eau`;
-  return `${name} sur les dernières 24 h : ${spokenValue(current, id)} maintenant, minimum ${spokenValue(geometry.range.min, id)}, maximum ${spokenValue(geometry.range.max, id)}, ${changes}.`;
+  return t('curve.summary', {
+    name,
+    current: spokenValue(current, id),
+    min: spokenValue(geometry.range.min, id),
+    max: spokenValue(geometry.range.max, id),
+    changes: changesText(waterChanges, t),
+  });
 }
 
 /**
@@ -153,7 +168,7 @@ export function curveSummary(
   template: `<section
     class="curve"
     role="group"
-    [attr.aria-label]="'Courbe sur 24 h : ' + name()"
+    [attr.aria-label]="t('curve.label', { name: name() })"
     tabindex="-1"
     data-water-curve
     [attr.data-gauge]="gauge()"
@@ -210,16 +225,17 @@ export function curveSummary(
       }
     </svg>
     <p class="curve__scale" aria-hidden="true">
-      <span>−24 h</span>
+      <span>{{ t('curve.start') }}</span>
       <span>{{ extremes() }}</span>
-      <span>maintenant</span>
+      <span>{{ t('curve.now') }}</span>
     </p>
-    <p class="curve__legend" aria-hidden="true">Trame : plage tolérée · Trait : changement d’eau</p>
+    <p class="curve__legend" aria-hidden="true">{{ t('curve.legend') }}</p>
   </section>`,
   styleUrl: './water-history-chart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaterHistoryChart {
+  protected readonly t = inject(I18n).t;
   readonly gauge = input.required<DashboardGaugeId>();
   readonly history = input<WaterHistoryView | null>(null);
   readonly sample = input<WaterSample>(DEFAULT_WATER_SAMPLE);
@@ -243,7 +259,7 @@ export class WaterHistoryChart {
   protected readonly extremes = computed(() => {
     const range = this.geometry().range;
     return range === null
-      ? 'pas encore de relevé'
+      ? this.t('curve.noReading')
       : `min ${formatGaugeValue(this.gauge(), range.min)} · max ${formatGaugeValue(this.gauge(), range.max)}`;
   });
   protected readonly summary = computed(() =>
@@ -252,6 +268,7 @@ export class WaterHistoryChart {
       this.sample()[this.gauge()],
       this.geometry(),
       this.geometry().marks.length,
+      this.t,
     ),
   );
 }
