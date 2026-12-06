@@ -14225,6 +14225,24 @@
         }
       },
       "metriques": {}
+    },
+    "393": {
+      "numero": 393,
+      "date": "2026-12-07",
+      "debut": "2026-12-06T23:41:37.388Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T23:41:37.388Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
