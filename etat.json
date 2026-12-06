@@ -14212,10 +14212,10 @@
           "note": "PR #1058 : alertes du tableau de bord et entretien traduits (119 textes, catalog-alerts), CI verte ; e2e local des specs touchées OK ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T14:29:29.302Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T15:05:12.789Z",
+          "note": "Verdict OK, 0 bug (1 mineur hors périmètre : « Détresse » en EN), captures c392 publiées (217)"
         }
       },
       "metriques": {}
