@@ -14240,6 +14240,12 @@
           "debut": "2026-12-06T23:41:37.388Z",
           "fin": "2026-12-06T23:42:05.844Z",
           "note": "Issue #1052 : Grand public, traduire aide au débutant, bilan et premier bac (tranche 4 de #1028) (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T23:42:46.133Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
