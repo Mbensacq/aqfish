@@ -14164,10 +14164,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T12:30:57.630Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T12:33:17.545Z",
+          "note": "Issue #1056 : Rétro sprint 56 + plan sprint 57 (#1051 à #1055), reste de #1028 mesuré (≈1590 chaînes sim/) (S)"
         }
       },
       "metriques": {}
