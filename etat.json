@@ -14038,10 +14038,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c387 (214/217, 1 voulue, 1 bruit sous-pixel)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T05:04:38.835Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T05:36:32.936Z",
+          "note": "PR #1045 fusionnée → v1.44.2 (release CI OK, CI main verte), #1038 fermée ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
