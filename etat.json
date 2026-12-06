@@ -14174,6 +14174,12 @@
           "debut": "2026-12-06T12:33:56.691Z",
           "fin": "2026-12-06T12:51:29.035Z",
           "note": "PR #1057 : roadmap v1.44 bilan + v1.45 plan, PIEGES recompte de sim/, CI verte ; verify local : format+lint OK (docs seules) ; pied d'attribution réajouté par l'environnement au corps de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T12:52:04.259Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
