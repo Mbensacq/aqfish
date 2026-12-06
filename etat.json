@@ -13994,6 +13994,12 @@
           "debut": "2026-12-06T01:52:41.877Z",
           "fin": "2026-12-06T02:47:32.497Z",
           "note": "PR #1044 : sept sections du panneau traduites (80 clés), CI verte, captures FR 216/217 (bruit connu oeufs) ; pied d'attribution réajouté par l'environnement au corps de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T02:48:16.765Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
