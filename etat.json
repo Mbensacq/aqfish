@@ -13958,6 +13958,12 @@
           "debut": "2026-12-05T23:42:24.683Z",
           "fin": "2026-12-06T00:35:55.881Z",
           "note": "PR #1042 : neuf sections du panneau traduites (77 clés), CI verte, captures FR 216/217 (bruit connu) ; pied d'attribution réajouté par l'environnement au corps de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T00:36:34.398Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
