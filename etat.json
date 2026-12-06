@@ -13996,10 +13996,10 @@
           "note": "PR #1044 : sept sections du panneau traduites (80 clés), CI verte, captures FR 216/217 (bruit connu oeufs) ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T02:48:16.765Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T03:20:39.317Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c386 publiées (216/217 identiques, bruit connu)"
         }
       },
       "metriques": {}
