@@ -14128,10 +14128,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T10:26:37.818Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T10:27:03.391Z",
+          "note": "Issue #1043 : délai du test feeding.spec.ts et balayage des tests lourds (S)"
         }
       },
       "metriques": {}
