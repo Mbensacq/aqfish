@@ -14168,6 +14168,12 @@
           "debut": "2026-12-06T12:30:57.630Z",
           "fin": "2026-12-06T12:33:17.545Z",
           "note": "Issue #1056 : Rétro sprint 56 + plan sprint 57 (#1051 à #1055), reste de #1028 mesuré (≈1590 chaînes sim/) (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T12:33:56.691Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
