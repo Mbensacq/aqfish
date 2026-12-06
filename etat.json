@@ -14200,10 +14200,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T13:45:54.109Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T13:46:14.331Z",
+          "note": "Issue #1051 : Grand public, traduire alertes du tableau de bord et entretien (tranche 3 de #1028) (M)"
         }
       },
       "metriques": {}
