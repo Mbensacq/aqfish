@@ -201,6 +201,33 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   raisons des refus d'import et de partage, refus des transferts et plafond de bacs, libellés
   de présentation et de filtre du journal, humeur de l'animal suivi.
 
+## Partie B, guides de soins (cycle 388, #1046)
+
+- **Premiers textes de `sim/` traduits en masse.** Les trois pages du wiki (« Produits et
+  traitements », « Maladies », « Entretien ») ont leur catalogue, `catalog-guides-*.ts`
+  (`GUIDES_FR`, `GUIDES_EN`, ajouté à `CATALOGUES` du contrôle). `sim/care-guide.ts` n'est pas
+  touché : `GUIDES_FR` est son texte mot pour mot, vérifié entrée par entrée
+  (`guide-texts.spec.ts`, aucune clé manquante, aucune de trop).
+- **Clés déduites de l'identifiant, pas de la position.** `guides.<page>.<entrée>.name`,
+  `.source` et une clé par ligne dont le suffixe est celui de son intitulé
+  (`guides.label.usage` → `guides.produits.sel.usage`) ; l'entrée est l'identifiant de `sim/`
+  en camelCase (`conditionneur-ammoniaque` → `conditionneurAmmoniaque`), car une clé n'a pas
+  de tiret. L'intitulé est retrouvé par sa valeur française dans le catalogue : aucun texte
+  français dans `ui/species-wiki/guide-texts.ts`. Une clé absente laisse le texte de `sim/`.
+- **Statut de sourçage traduit en entier** (`.source`) : « Source : documentation du projet
+  (Merck) » devient « Source: project documentation (Merck) ». Les références
+  bibliographiques ne se traduisent pas ; les mots français qu'elles contiennent (étiquette,
+  notice, koï) si. `ui/source-text` met en lien chaque mention de la documentation, française
+  ou traduite (`sourceText.projectDocumentation`) : la n-ième mène toujours au n-ième
+  document cité par `sim/`.
+- **Titres des pages traduits partout sauf dans le lien des messages de soin.** Wiki, pharmacie
+  et bouton « Wiki » des alertes lisent `guides.title.<page>` ; le lien « Produits et
+  traitements » des messages de soin (`treatment-notice`) garde `GUIDE_PAGE_TITLES` de `sim/`,
+  car il est cherché dans le texte composé en français par `sim/` (cycle 386).
+- **Taille.** 164 textes, au-delà des ≈ 150 prévus : « Entretien » (12 textes) est gardé dans
+  cette tranche plutôt que d'ajouter un repli par page ; la PR dépasse la taille indicative
+  par ses seuls catalogues (données).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

@@ -26,7 +26,7 @@ import {
   type AlertSeverity,
   type DashboardAlert,
 } from '../../sim/dashboard-alerts';
-import { GUIDE_PAGE_TITLES, type GuidePage } from '../../sim/care-guide';
+import type { GuidePage } from '../../sim/care-guide';
 import { mixWarnings } from '../../sim/compatibility';
 import { environmentById, DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
@@ -42,6 +42,7 @@ import { JournalPanel } from './journal-panel';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { I18n } from '../i18n/i18n';
 import { publishHostHeight } from '../publish-host-height';
+import { guideTitleKey } from '../species-wiki/guide-texts';
 import {
   levelIconPixels,
   LEVEL_ICON_GRID,
@@ -410,7 +411,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
             [attr.data-alert-wiki]="page"
             (click)="wikiPageRequested.emit(page)"
           >
-            {{ t('status.wiki', { page: pageTitles[page] }) }}
+            {{ t('status.wiki', { page: t(pageTitle(page)) }) }}
           </button>
         }
       </p>
@@ -545,7 +546,8 @@ export class DashboardStatus {
   protected readonly severityLabels = ALERT_SEVERITY_LABELS;
   protected readonly detailId = alertDetailId;
   protected readonly alertTopics = ALERT_TOPICS;
-  protected readonly pageTitles = GUIDE_PAGE_TITLES;
+  /** Clé du titre de la page du wiki d'une alerte (#1046). */
+  protected readonly pageTitle = guideTitleKey;
   /** « Pourquoi ? » sous une alerte : ouvre le guide sur l'explication liée (#240). */
   protected readonly guide = inject(BeginnerGuideState);
   protected readonly colors = DASHBOARD_COLORS;
@@ -601,7 +603,7 @@ export class DashboardStatus {
 
   /** Libellé accessible du bouton « Wiki » d'une alerte (#366). */
   protected wikiLabel(page: GuidePage): string {
-    return this.t('status.wikiLabel', { page: GUIDE_PAGE_TITLES[page] });
+    return this.t('status.wikiLabel', { page: this.t(guideTitleKey(page)) });
   }
 
   constructor() {

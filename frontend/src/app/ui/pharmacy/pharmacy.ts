@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 
-import { guideEntries, type GuidePage } from '../../sim/care-guide';
+import type { GuidePage } from '../../sim/care-guide';
 import { mixWarnings } from '../../sim/compatibility';
 import { dashboardAlerts } from '../../sim/dashboard-alerts';
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
@@ -37,6 +37,7 @@ import {
   type WaterKit,
   type WaterTestView,
 } from '../../sim/water-test';
+import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
 
 /** Identifiant du panneau (cible de `aria-controls`). */
@@ -46,12 +47,6 @@ export const PHARMACY_ID = 'pharmacie-bac';
 const WARNINGS = Object.fromEntries(
   PHARMACY_PRODUCTS.map((product) => [product, sideEffectWarning(product)]),
 ) as Readonly<Record<PharmacyProduct, string | null>>;
-
-/** Conseil du wiki sur les tests d'eau (`sim/care-guide.ts`, entrée « tests »), lu une fois. */
-const TEST_GUIDE_ADVICE =
-  guideEntries('produits')
-    .find((entry) => entry.id === 'tests')
-    ?.lines.find((line) => line.label === 'Conseil')?.text ?? null;
 
 /** Éléments qui peuvent recevoir le focus au clavier (piège du focus). */
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
@@ -179,11 +174,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
           } @else {
             <p>{{ t('pharmacy.test.idle') }}</p>
           }
-          @if (testGuideAdvice !== null) {
-            <small class="pharmacy__use" data-water-test-guide>{{
-              t('pharmacy.test.guide', { advice: testGuideAdvice })
-            }}</small>
-          }
+          <small class="pharmacy__use" data-water-test-guide>{{
+            t('pharmacy.test.guide', { advice: t(testGuideAdvice) })
+          }}</small>
         </div>
         <h3 class="pharmacy__section">{{ t('pharmacy.products') }}</h3>
         <ul class="pharmacy__list">
@@ -250,7 +243,8 @@ export class Pharmacy {
   protected readonly warnings = WARNINGS;
   protected readonly kits = WATER_KITS;
   protected readonly kitInfo = WATER_KIT_INFO;
-  protected readonly testGuideAdvice = TEST_GUIDE_ADVICE;
+  /** Conseil du wiki sur les tests d'eau (entrée « tests » des produits, #1046). */
+  protected readonly testGuideAdvice = 'guides.produits.tests.advice' satisfies MessageKey;
   /** Un test court : les kits attendent son résultat. */
   protected readonly testRunning = computed(() => {
     const test = this.waterTest();
