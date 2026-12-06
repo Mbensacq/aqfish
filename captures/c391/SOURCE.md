@@ -1,0 +1,1 @@
+Cycle 391, PR #1057 (docs seules), branche cycle/c391-retro-sprint-56, commit 9f690e9e, graine par défaut, 212 tests de capture (9,8 min), 217 images ; identiques à latest au pixel près sauf three-quarter-salvinia (11 px, bruit).
