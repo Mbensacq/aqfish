@@ -6,6 +6,13 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Tranche d'extraction de `sim/` : recompter les textes affichés avant de coder** (cycle 391,
+  #1056) : `fileProblems` appliqué à `sim/` compte ≈ 1 590 chaînes, mais ce chiffre inclut les
+  messages d'erreur, les clés et les données jamais affichées : il borne le travail sans le
+  mesurer. Au début de chaque tranche, recompter les seuls textes affichés (les chaînes d'erreur
+  et de clé ne comptent pas), inscrire le chiffre dans la PR et scinder au-delà de ≈ 120
+  (rétro du sprint 56). (2026-12-06)
+
 - **Extraction ou traduction sous-estimée faute d'avoir compté le périmètre** (cycle 374,
   #1010) : estimée M, l'extraction des textes d'interface en comptait 787 dans 62 fichiers ;
   l'issue a été redécoupée deux fois (#1017, #1018). Avant d'estimer une extraction, une
