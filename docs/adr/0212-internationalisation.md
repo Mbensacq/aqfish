@@ -171,6 +171,36 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   le résumé de la population (`ui/control-panel/population-view.ts`) n'étaient pas dans cette
   tranche : ils restent à traduire (#1028).
 
+## Partie B, hôte du bac, tableau de bord et restes de `ui/` (cycle 387, #1038)
+
+- **Le contrôle couvre tout `ui/`.** `PERIMETRE` n'est plus une liste : `isControlled` prend
+  tout fichier `.ts` de `ui/`, hors tests et hors catalogues (`ui/i18n/catalog-*.ts`). Un
+  fichier nouveau est contrôlé d'office ; le cliquet zone par zone est terminé côté `ui/`.
+- **Deux faux positifs du contrôle levés.** Le message d'une erreur levée (`throw new
+  RangeError('…')`) est un message de développeur, jamais affiché : il n'est plus lu. Un nom
+  de fichier servi (`'sw.js'`) a la forme d'une clé mais n'en est pas une.
+- **Un catalogue de plus, `catalog-host-*.ts`** (`HOST_FR`, `HOST_EN`) : scène 3D, refus du
+  catalogue « Bacs et meubles », messages de sauvegarde et de partage, bacs de la pièce
+  (`tankRoom.`), distributeur, journal, mini-courbe, moment de la journée, suivi, caméra
+  libre, interface masquée, faible capacité, filtres et résumé de la population.
+- **Contrôleurs de l'hôte : la traduction en second paramètre du constructeur**, par défaut
+  `inject(I18n).t`, lu dans le contexte d'injection de l'hôte qui les crée
+  (`RoomLayoutController`, `SaveShareController`, `TankRoomController`). Les tests des
+  contrôleurs, créés hors injecteur, passent la traduction française de référence. L'hôte
+  (`aquarium-host.ts`, en exception de taille) ne grossit pas : aucun port de plus.
+- **Message gardé dans un signal : traduit à l'émission.** Les messages des contrôleurs
+  (refus, import, partage) sont composés dans la langue du moment ; un changement de langue
+  pendant qu'un message est affiché le laisse dans l'ancienne langue jusqu'au geste suivant.
+  Accepté : les messages sont brefs et remplacés au prochain geste.
+- **Accords par clés distinctes**, comme aux tranches précédentes : « transféré » / « transférée »
+  (`tankRoom.moved.feminine`), « un » / « une » (`follow.label.feminine`), zéro, un ou
+  plusieurs (`populationView.animals.none|one|many`, l'anglais dit « 0 animals »).
+- **`APPROXIMATION_TEXT` (`ui/source-text`) reprend `GAME_SIMPLIFICATION` de `sim/`** : il
+  reconnaît un texte composé par `sim/`, encore français, il ne l'affiche pas.
+- **Restent en français, venus de `sim/`** (#1028) : noms d'espèces, de jauges et d'unités,
+  raisons des refus d'import et de partage, refus des transferts et plafond de bacs, libellés
+  de présentation et de filtre du journal, humeur de l'animal suivi.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
@@ -182,8 +212,9 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   retarderait le premier affichage ; le besoin tient en cent lignes.
 - **Tube `| t` impur.** Réévalué à chaque détection de changement ; l'appel de fonction qui lit
   un signal donne la même réactivité, et `strictTemplates` vérifie la clé.
-- **Contrôle de tout `ui/` d'un coup.** Il échouerait sur des centaines de textes que la partie B
-  doit encore extraire : le périmètre explicite fait du contrôle un cliquet.
+- **Contrôle de tout `ui/` d'un coup** (au départ). Il aurait échoué sur des centaines de
+  textes que la partie B devait encore extraire : le périmètre explicite a fait du contrôle un
+  cliquet, jusqu'à couvrir tout `ui/` (#1038).
 
 ## Conséquences
 

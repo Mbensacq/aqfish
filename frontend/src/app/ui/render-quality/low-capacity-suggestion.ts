@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { I18n } from '../i18n/i18n';
 import { RenderQualityState } from './render-quality-state';
 
 /**
@@ -18,10 +19,11 @@ import { RenderQualityState } from './render-quality-state';
         aria-labelledby="faible-capacite-titre"
         data-low-capacity-suggestion
       >
-        <p class="low-capacity-suggestion__title" id="faible-capacite-titre">L’image rame</p>
+        <p class="low-capacity-suggestion__title" id="faible-capacite-titre">
+          {{ t('lowCapacity.title') }}
+        </p>
         <p class="low-capacity-suggestion__text">
-          Le mode faible capacité revient à des graphismes plus simples, plus fluides sur les
-          ordinateurs modestes. La page se recharge, le bac est conservé.
+          {{ t('lowCapacity.text') }}
         </p>
         <div class="low-capacity-suggestion__actions">
           <button
@@ -29,14 +31,14 @@ import { RenderQualityState } from './render-quality-state';
             class="low-capacity-suggestion__primary"
             (click)="quality.setLowCapacity(true)"
           >
-            Passer en faible capacité
+            {{ t('lowCapacity.accept') }}
           </button>
           <button
             type="button"
             class="low-capacity-suggestion__secondary"
             (click)="quality.dismissSuggestion()"
           >
-            Plus tard
+            {{ t('lowCapacity.later') }}
           </button>
         </div>
       </section>
@@ -45,4 +47,5 @@ import { RenderQualityState } from './render-quality-state';
 })
 export class LowCapacitySuggestion {
   protected readonly quality = inject(RenderQualityState);
+  protected readonly t = inject(I18n).t;
 }

@@ -1,12 +1,22 @@
 import { DEFAULT_ROOM } from '../../sim/room';
 import { createRoom, type RoomState } from '../../sim/room-state';
 import type { World } from '../../sim/world-types';
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import {
-  ROOM_LAYOUT_MESSAGES,
+  ROOM_LAYOUT_MESSAGE_KEYS,
   RoomLayoutController,
   supportPlaceLabel,
   type RoomLayoutPorts,
 } from './room-layout-controller';
+
+/** Traduction française, sans service : le catalogue de référence (#1038). */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
+
+/** Message français de chaque refus du catalogue « Bacs et meubles ». */
+const ROOM_LAYOUT_MESSAGES = Object.fromEntries(
+  Object.entries(ROOM_LAYOUT_MESSAGE_KEYS).map(([reason, key]) => [reason, FR[key]]),
+) as Record<keyof typeof ROOM_LAYOUT_MESSAGE_KEYS, string>;
 
 describe('RoomLayoutController (#695)', () => {
   let state: RoomState;
@@ -42,7 +52,7 @@ describe('RoomLayoutController (#695)', () => {
       },
       scheduleFrame: () => undefined,
     };
-    layout = new RoomLayoutController(ports);
+    layout = new RoomLayoutController(ports, fr);
   }
 
   beforeEach(() => {
@@ -130,10 +140,10 @@ describe('RoomLayoutController (#695)', () => {
   });
 
   it('nom de la place d’un bac : niveau précisé pour un meuble à plusieurs niveaux', () => {
-    expect(supportPlaceLabel({ id: 0, kind: 'commode', x: 0, z: 0, quarter: 0 }, 0)).toBe(
+    expect(supportPlaceLabel({ id: 0, kind: 'commode', x: 0, z: 0, quarter: 0 }, 0, fr)).toBe(
       'Commode 1',
     );
     const rack = { id: 1, kind: 'etagere-animalerie', x: 0, z: 0, quarter: 0 } as const;
-    expect(supportPlaceLabel(rack, 2)).toBe('Étagère d’animalerie 2, niveau 3');
+    expect(supportPlaceLabel(rack, 2, fr)).toBe('Étagère d’animalerie 2, niveau 3');
   });
 });

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { keyCommand } from '../../core/commands/commands';
+import { I18n } from '../i18n/i18n';
 import { ReducedMotionState } from '../reduced-motion/reduced-motion-state';
 import { HiddenInterfaceState } from './hidden-interface-state';
 
@@ -23,9 +24,9 @@ import { HiddenInterfaceState } from './hidden-interface-state';
         data-hidden-interface-hint
       >
         @if (state.touch()) {
-          Appui long pour revenir
+          {{ t('hiddenHint.touch') }}
         } @else {
-          {{ key }} ou Échap pour revenir
+          {{ t('hiddenHint.key', { key }) }}
         }
       </p>
     }
@@ -34,6 +35,7 @@ import { HiddenInterfaceState } from './hidden-interface-state';
 export class HiddenInterfaceHint {
   protected readonly state = inject(HiddenInterfaceState);
   protected readonly motion = inject(ReducedMotionState);
+  protected readonly t = inject(I18n).t;
   /** Touche du raccourci, telle qu'affichée (`I`). */
   protected readonly key = keyCommand('masquer-interface').display;
 }

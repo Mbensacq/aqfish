@@ -967,6 +967,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   une clé du catalogue par `aqfish.`. Un message gardé dans un signal (album) se garde par son
   identifiant et se traduit à l'affichage (`noticeText`), sinon il reste dans la langue du
   moment où il a été émis. (2026-12-05)
+- **Traduire un contrôleur de l'hôte : `aquarium-host.ts` est à sa limite de lignes**
+  (cycle 387, #1038) : l'hôte est en exception de taille (`qualite-exceptions.json`) au chiffre
+  près ; un port `t` de plus par contrôleur le fait échouer au lint. Passer la traduction en
+  second paramètre du constructeur, par défaut `inject(I18n).t` (l'hôte crée ses contrôleurs
+  dans son contexte d'injection), et la donner explicitement dans les tests des contrôleurs.
+  Dans un test de l'anglais, un libellé français du catalogue peut aussi être un texte de
+  `sim/` encore français (« Par jour » : distributeur et présentation du journal) : ne chercher
+  les restes français que dans les zones traduites. (2026-12-06)
 - **Texte extrait dans le catalogue : captures identiques si le texte est recopié espaces
   réduits** (cycle 373, #1009) : Angular réduit les blancs d'un gabarit ; un paragraphe coupé
   sur deux lignes s'écrit sur une seule dans `ui/i18n/catalog-fr.ts`, apostrophes typographiques

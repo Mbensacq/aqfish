@@ -1,9 +1,14 @@
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { DEFAULT_DAY_CLOCK } from '../../sim/daylight';
 import type { EnvironmentId } from '../../sim/environment';
 import { createWorld } from '../../sim/world';
 import type { MutableWorld } from '../../sim/world-types';
 import { TankRecordsController } from './tank-records-controller';
 import { TankRoomController, type TankRoomPorts } from './tank-room-controller';
+
+/** Traduction française, sans service : le catalogue de référence (#1038). */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 describe('TankRoomController (#696)', () => {
   let shown: MutableWorld | null;
@@ -36,7 +41,7 @@ describe('TankRoomController (#696)', () => {
       saveNow: () => calls.push('sauvegarde'),
       scheduleFrame: () => calls.push('image'),
     };
-    tanks = new TankRoomController(ports);
+    tanks = new TankRoomController(ports, fr);
   });
 
   it('avant toute sauvegarde : aucune pièce ; resynchronisée, un bac sélectionné et publié', () => {

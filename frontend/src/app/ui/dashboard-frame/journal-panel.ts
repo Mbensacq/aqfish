@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import {
   filterJournalLines,
@@ -15,6 +15,7 @@ import {
   JOURNAL_VIEWS,
   type JournalView,
 } from '../../sim/journal-days';
+import { I18n } from '../i18n/i18n';
 import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
 
 /**
@@ -28,7 +29,7 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
   imports: [NgTemplateOutlet],
   template: `<div class="journal__toolbar">
       <!-- Présentation (#894) puis filtre par famille (#655) : boutons à bascule, un seul enfoncé. -->
-      <p class="journal__choices" role="group" aria-label="Présentation du journal">
+      <p class="journal__choices" role="group" [attr.aria-label]="t('journal.views')">
         @for (option of views; track option) {
           <button
             type="button"
@@ -41,7 +42,7 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
           </button>
         }
       </p>
-      <p class="journal__choices" role="group" aria-label="Filtrer le journal">
+      <p class="journal__choices" role="group" [attr.aria-label]="t('journal.filters')">
         @for (option of filters; track option) {
           <button
             type="button"
@@ -107,7 +108,7 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
             </svg>
             @if (dated) {
               <span
-                ><b>Jour {{ line.day }} :</b> {{ line.text }}</span
+                ><b>{{ t('journal.day', { day: line.day }) }}</b> {{ line.text }}</span
               >
             } @else {
               <span>{{ line.text }}</span>
@@ -120,6 +121,7 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JournalPanel {
+  protected readonly t = inject(I18n).t;
   /** Lignes du journal, de la plus récente à la plus ancienne (fournies par le bandeau). */
   readonly lines = input.required<readonly JournalLine[]>();
   /** Famille gardée par le filtre (#655). */

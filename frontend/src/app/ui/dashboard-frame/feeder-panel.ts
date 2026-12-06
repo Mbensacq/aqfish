@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 
 import { FEEDER_DEFAULT_HOURS, type FeederReadout } from '../../sim/auto-feeder';
 import { formatHour } from '../../sim/daylight';
+import { I18n } from '../i18n/i18n';
 
 /**
  * Distributeur automatique (#583), dans le calendrier d'entretien déplié : réserve, nombre et
@@ -12,11 +13,12 @@ import { formatHour } from '../../sim/daylight';
   selector: 'app-feeder-panel',
   template: `@if (feeder(); as f) {
       <span data-feeder [attr.data-feeder-empty]="f.empty"
-        >Distributeur : <b>{{ f.stock }} / {{ f.capacity }} rations</b
-        >{{ f.empty ? ' (vide)' : '' }}</span
+        >{{ t('feeder.label') }}
+        <b>{{ t('feeder.stock', { stock: f.stock, capacity: f.capacity }) }}</b
+        >{{ f.empty ? ' ' + t('feeder.empty') : '' }}</span
       >
       <label class="feeder__field"
-        >Par jour
+        >{{ t('feeder.perDay') }}
         <select class="feeder__select" data-feeder-count (change)="onCount($event)">
           @for (n of counts; track n) {
             <option [value]="n" [selected]="n === f.hours.length">{{ n }}</option>
@@ -27,7 +29,7 @@ import { formatHour } from '../../sim/daylight';
         <select
           class="feeder__select"
           [attr.data-feeder-hour]="$index"
-          [attr.aria-label]="'Heure de la ration ' + ($index + 1)"
+          [attr.aria-label]="t('feeder.hour', { index: $index + 1 })"
           (change)="onHour($index, $event)"
         >
           @for (h of dayHours; track h) {
@@ -39,29 +41,29 @@ import { formatHour } from '../../sim/daylight';
         type="button"
         class="feeder__button"
         data-feeder-refill
-        aria-label="Remplir le distributeur (14 rations)"
+        [attr.aria-label]="t('feeder.refillLabel')"
         (click)="refilled.emit()"
       >
-        Remplir
+        {{ t('feeder.refill') }}
       </button>
       <button
         type="button"
         class="feeder__button"
         data-feeder-remove
-        aria-label="Retirer le distributeur"
+        [attr.aria-label]="t('feeder.removeLabel')"
         (click)="changed.emit(null)"
       >
-        Retirer
+        {{ t('feeder.remove') }}
       </button>
     } @else {
-      <span data-feeder>Distributeur : aucun</span>
+      <span data-feeder>{{ t('feeder.none') }}</span>
       <button
         type="button"
         class="feeder__button"
         data-feeder-install
         (click)="changed.emit(defaultHours)"
       >
-        Poser un distributeur
+        {{ t('feeder.install') }}
       </button>
     }`,
   styleUrl: './feeder-panel.scss',
@@ -75,6 +77,7 @@ export class FeederPanel {
   /** Bouton « Remplir ». */
   readonly refilled = output<void>();
 
+  protected readonly t = inject(I18n).t;
   /** Choix du nombre de rations par jour. */
   protected readonly counts = [1, 2, 3, 4] as const;
   /** Heures proposées pour une ration. */

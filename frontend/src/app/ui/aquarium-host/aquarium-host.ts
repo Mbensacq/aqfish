@@ -82,6 +82,7 @@ import { documentStorage } from './browser-storage';
 import { PopulationController } from './population-controller';
 import { StartupSequence } from './startup-sequence';
 import { ViewBuilder } from './view-builder';
+import { I18n } from '../i18n/i18n';
 
 /** Fabrique du renderer, remplaçable dans les tests (jsdom n'a pas WebGL). */
 export const AQUARIUM_RENDERER_FACTORY = new InjectionToken<AquariumRendererFactory>(
@@ -103,13 +104,7 @@ export const DECOR_PHYSICS_LOADER = new InjectionToken<DecorPhysicsLoader>('DECO
   factory: () => loadDecorPhysics,
 });
 
-export {
-  ROOM_LAYOUT_MESSAGES,
-  supportPlaceLabel,
-  type RoomCatalog,
-  type RoomCatalogSupport,
-  type RoomCatalogTank,
-} from './room-layout-controller';
+export { type RoomCatalog, type RoomCatalogTank } from './room-layout-controller';
 
 export {
   AUTOSAVE_INTERVAL_MS,
@@ -154,7 +149,7 @@ export { initialDayClock } from './startup-sequence';
   template: `<canvas
     #canvas
     class="aquarium-host__canvas"
-    aria-label="Aquarium en 3D : faites glisser pour tourner, molette pour zoomer, clic droit pour vous déplacer, cliquez sur l’eau pour nourrir les poissons"
+    [attr.aria-label]="t('host.scene')"
   ></canvas>`,
   styleUrl: './aquarium-host.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -162,6 +157,7 @@ export { initialDayClock } from './startup-sequence';
 export class AquariumHost {
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly t = inject(I18n).t;
   /** Seule écrivaine des attributs `data-aqfish-*` de l'élément (#693). */
   private readonly probe = new AquariumProbe(this.host.nativeElement);
   private readonly document = inject(DOCUMENT);

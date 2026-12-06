@@ -1,4 +1,5 @@
 import { CONTROL_FR } from './catalog-control-fr';
+import { HOST_FR } from './catalog-host-fr';
 import { SECTIONS_FR } from './catalog-sections-fr';
 import { PANELS_FR } from './catalog-panels-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
@@ -257,6 +258,8 @@ export const FR = {
   ...CONTROL_FR,
   // Sections du panneau « Réglages », seconde moitié (#1037).
   ...SECTIONS_FR,
+  // Hôte du bac, tableau de bord et petits composants (#1038).
+  ...HOST_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

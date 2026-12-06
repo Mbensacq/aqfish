@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
 import type { CareMode } from '../../sim/care-mode';
 import type { PossibleSpecies } from '../../sim/possible-species';
 import { possibleSpeciesCartel } from '../../sim/possible-species-text';
+import { I18n } from '../i18n/i18n';
 
 /** Numéro de la dernière instance, pour un `id` de liste unique dans la page (#820). */
 let lastListNumber = 0;
@@ -32,7 +33,7 @@ let lastListNumber = 0;
         data-possible-toggle
         (click)="open.set(!open())"
       >
-        Espèces encore possibles ({{ possibleCount() }} sur {{ cartels().length }})
+        {{ t('possible.toggle', { possible: possibleCount(), total: cartels().length }) }}
       </button>
       @if (open()) {
         <ul class="possible__list" [id]="listId" data-possible-list>
@@ -69,6 +70,7 @@ export class PossibleSpeciesList {
   /** Cartels de la liste, recalculés seulement quand les espèces changent. */
   protected readonly cartels = computed(() => this.entries().map(possibleSpeciesCartel));
   /** Espèces qu'on peut encore ajouter : non incompatibles, avec de la place. */
+  protected readonly t = inject(I18n).t;
   protected readonly possibleCount = computed(
     () => this.entries().filter((e) => e.level !== 'incompatible' && e.remaining > 0).length,
   );

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
 
 import {
   clearStoredSave,
@@ -13,6 +13,7 @@ import { parseSaveWorlds } from '../../sim/room-save';
 import { capacityAlert, tankCapacity } from '../../sim/tank-capacity-limits';
 import type { RoomState } from '../../sim/room-state';
 import type { SaveSettings } from '../../sim/save';
+import { I18n, type Translate } from '../i18n/i18n';
 import {
   createShare,
   hasShareFragment,
@@ -140,7 +141,14 @@ export class SaveShareController {
    */
   private restarting = false;
 
-  constructor(private readonly ports: SaveSharePorts) {}
+  /**
+   * `t` : traduction des messages (#1038) ; par défaut celle de l'application, lue dans le
+   * contexte d'injection de l'hôte qui crée le contrôleur.
+   */
+  constructor(
+    private readonly ports: SaveSharePorts,
+    private readonly t: Translate = inject(I18n).t,
+  ) {}
 
   /**
    * Sauvegarde automatique à restaurer au démarrage (#70) : monde et réglages, ou `null` s'il
@@ -156,7 +164,7 @@ export class SaveShareController {
     if (!result.ok) {
       this.message.set({
         kind: 'erreur',
-        text: `Sauvegarde précédente illisible, aquarium neuf (${result.error}).`,
+        text: this.t('saveShare.unreadable', { reason: result.error }),
       });
       return null;
     }
@@ -219,9 +227,9 @@ export class SaveShareController {
       link.download = SAVE_FILE_NAME;
       link.click();
       win.setTimeout(() => win.URL.revokeObjectURL(url), 0);
-      this.message.set({ kind: 'info', text: 'Aquarium exporté.' });
+      this.message.set({ kind: 'info', text: this.t('saveShare.exported') });
     } catch {
-      this.message.set({ kind: 'erreur', text: 'Export impossible dans ce navigateur.' });
+      this.message.set({ kind: 'erreur', text: this.t('saveShare.exportFailed') });
     }
   }
 
@@ -237,16 +245,19 @@ export class SaveShareController {
     }
     const result = parseSaveWorlds(text);
     if (!result.ok) {
-      this.message.set({ kind: 'erreur', text: `Import refusé : ${result.error}.` });
+      this.message.set({
+        kind: 'erreur',
+        text: this.t('saveShare.importRefused', { reason: result.error }),
+      });
       return false;
     }
-    this.applyImported(result, 'Aquarium importé.');
+    this.applyImported(result, this.t('saveShare.imported'));
     return true;
   }
 
   /** Fichier refusé avant lecture (taille, lecture impossible) : la raison est affichée. */
   rejectImport(text: string): void {
-    this.message.set({ kind: 'erreur', text: `Import refusé : ${text}.` });
+    this.message.set({ kind: 'erreur', text: this.t('saveShare.importRefused', { reason: text }) });
   }
 
   /**
@@ -265,7 +276,7 @@ export class SaveShareController {
       this.restarting = false;
       this.message.set({
         kind: 'erreur',
-        text: 'Impossible d’effacer la sauvegarde de ce navigateur : aquarium conservé.',
+        text: this.t('saveShare.eraseFailed'),
       });
       return;
     }
@@ -290,14 +301,14 @@ export class SaveShareController {
       outcome = await createShare(shareBase(win.location.href), world, this.ports.settings());
     } catch {
       this.shareLink.set(null);
-      this.message.set({ kind: 'erreur', text: 'Partage impossible pour ce bac.' });
+      this.message.set({ kind: 'erreur', text: this.t('saveShare.shareFailed') });
       return;
     }
     if (outcome.kind === 'fichier') {
       this.shareLink.set(null);
       this.message.set({
         kind: 'info',
-        text: `Aquarium trop riche pour un lien (${outcome.reason}) : partagez plutôt le fichier avec « Exporter ».`,
+        text: this.t('saveShare.tooRich', { reason: outcome.reason }),
       });
       return;
     }
@@ -307,9 +318,7 @@ export class SaveShareController {
     const copied = await copyText(win, outcome.url);
     this.message.set({
       kind: 'info',
-      text: copied
-        ? 'Lien de partage copié dans le presse-papiers.'
-        : 'Lien de partage prêt : copiez-le ci-dessous.',
+      text: this.t(copied ? 'saveShare.copied' : 'saveShare.ready'),
     });
   }
 
@@ -322,7 +331,7 @@ export class SaveShareController {
     this.pendingShare = null;
     this.shareOffer.set(null);
     this.clearShareFragment();
-    this.applyImported(result, 'Aquarium partagé importé.');
+    this.applyImported(result, this.t('saveShare.sharedImported'));
   }
 
   /** « Ignorer » ou « Fermer » (#426) : la sauvegarde en cours reste intacte. */
@@ -364,7 +373,10 @@ export class SaveShareController {
     }
     if (!result.ok) {
       this.pendingShare = null;
-      this.shareOffer.set({ kind: 'erreur', text: `Lien de partage refusé : ${result.error}.` });
+      this.shareOffer.set({
+        kind: 'erreur',
+        text: this.t('saveShare.linkRefused', { reason: result.error }),
+      });
       return;
     }
     this.pendingShare = result;

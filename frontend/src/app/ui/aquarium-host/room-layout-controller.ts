@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
 
 import type { CaptureLayoutEntry } from '../../core/capture/capture-params';
 import { isEnvironmentId, placeDimensions, type EnvironmentId } from '../../sim/environment';
@@ -24,6 +24,8 @@ import {
   type TankSizeId,
 } from '../../sim/room-state';
 import type { World } from '../../sim/world-types';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n, type Translate } from '../i18n/i18n';
 
 /** Bac de la pièce vu par le catalogue « Bacs et meubles » (#305). */
 export interface RoomCatalogTank {
@@ -55,30 +57,32 @@ export interface RoomCatalog {
   readonly message: string | null;
 }
 
-/** Messages des refus du catalogue « Bacs et meubles » (#305). */
-export const ROOM_LAYOUT_MESSAGES: Readonly<Record<RoomLayoutRefusal | 'aucune-place', string>> = {
-  'aucune-place': 'Aucune place libre pour cet élément.',
-  'piece-pleine': 'La pièce est pleine.',
-  'bac-inconnu': 'Ce bac n’existe plus.',
-  'meuble-inconnu': 'Ce meuble n’existe plus.',
-  'hors-piece': 'Hors de la pièce.',
-  'hors-support': 'Le bac dépasse du meuble.',
-  chevauchement: 'Un meuble ou un bac occupe déjà la place.',
-  'support-occupe': 'Un bac repose sur ce meuble.',
-  'trop-haut': 'Le bac est trop haut pour cette place.',
-  jardin: 'Le bassin se trouve au jardin.',
-  'dernier-bac': 'La pièce garde au moins un bac.',
-  'position-invalide': 'Choix invalide.',
+/** Clés du catalogue des refus du catalogue « Bacs et meubles » (#305, #1038). */
+export const ROOM_LAYOUT_MESSAGE_KEYS: Readonly<
+  Record<RoomLayoutRefusal | 'aucune-place', MessageKey>
+> = {
+  'aucune-place': 'layout.refusal.noSpace',
+  'piece-pleine': 'layout.refusal.full',
+  'bac-inconnu': 'layout.refusal.unknownTank',
+  'meuble-inconnu': 'layout.refusal.unknownSupport',
+  'hors-piece': 'layout.refusal.outside',
+  'hors-support': 'layout.refusal.offSupport',
+  chevauchement: 'layout.refusal.overlap',
+  'support-occupe': 'layout.refusal.supportBusy',
+  'trop-haut': 'layout.refusal.tooHigh',
+  jardin: 'layout.refusal.garden',
+  'dernier-bac': 'layout.refusal.lastTank',
+  'position-invalide': 'layout.refusal.invalid',
 };
 
 /**
  * Place d'un bac posé sur `support`, pour le catalogue « Bacs et meubles » : nom et rang du
  * meuble, et le niveau (compté depuis 1) pour un meuble à plusieurs niveaux (ADR 0102).
  */
-export function supportPlaceLabel(support: RoomSupport, level: number): string {
+export function supportPlaceLabel(support: RoomSupport, level: number, t: Translate): string {
   const model = SUPPORT_CATALOG[support.kind];
   const name = `${model.name} ${support.id + 1}`;
-  return model.levels.length > 1 ? `${name}, niveau ${level + 1}` : name;
+  return model.levels.length > 1 ? t('layout.level', { support: name, level: level + 1 }) : name;
 }
 
 /**
@@ -124,7 +128,14 @@ export class RoomLayoutController {
   /** Bacs et meubles supports de la pièce de N bacs (#305), pour le catalogue. */
   readonly catalog = signal<RoomCatalog>({ tanks: [], supports: [], message: null });
 
-  constructor(private readonly ports: RoomLayoutPorts) {}
+  /**
+   * `t` : traduction des refus et des places (#1038) ; par défaut celle de l'application, lue
+   * dans le contexte d'injection de l'hôte qui crée le contrôleur.
+   */
+  constructor(
+    private readonly ports: RoomLayoutPorts,
+    private readonly t: Translate = inject(I18n).t,
+  ) {}
 
   /** Expose les bacs et meubles de la pièce (catalogue et attributs, #305). */
   refreshCatalog(message: string | null): void {
@@ -142,8 +153,8 @@ export class RoomLayoutController {
           tank.placement === null
             ? null
             : support === undefined
-              ? 'sol'
-              : supportPlaceLabel(support, placementLevel(tank.placement)),
+              ? this.t('layout.floor')
+              : supportPlaceLabel(support, placementLevel(tank.placement), this.t),
       };
     });
     this.catalog.set({
@@ -171,7 +182,7 @@ export class RoomLayoutController {
 
   /** Affiche le refus `reason` dans le catalogue. */
   refuse(reason: RoomLayoutRefusal | 'aucune-place'): void {
-    this.refreshCatalog(ROOM_LAYOUT_MESSAGES[reason]);
+    this.refreshCatalog(this.t(ROOM_LAYOUT_MESSAGE_KEYS[reason]));
   }
 
   /** Installe la pièce modifiée (ou affiche le refus), redessine et enregistre aussitôt. */

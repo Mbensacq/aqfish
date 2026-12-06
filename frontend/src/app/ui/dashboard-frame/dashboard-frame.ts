@@ -30,7 +30,7 @@ import {
 import type { WaterHistoryView } from '../../sim/water-history';
 import { MAX_PH, MIN_PH, type PhBands } from '../../sim/water-ph';
 import { I18n } from '../i18n/i18n';
-import { DAY_PHASE_LABELS, dayIconPixels, DAY_ICON_GRID } from '../day-indicator/day-indicator';
+import { DAY_PHASE_KEYS, dayIconPixels, DAY_ICON_GRID } from '../day-indicator/day-indicator';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID, levelIconPixels } from './level-icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { WaterHistoryChart } from './water-history-chart';
@@ -364,7 +364,7 @@ export class DashboardFrame {
 
   protected readonly dayGrid = DAY_ICON_GRID;
   protected readonly dayPixels = computed(() => dayIconPixels(this.phase()));
-  protected readonly phaseText = computed(() => capitalize(DAY_PHASE_LABELS[this.phase()]));
+  protected readonly phaseText = computed(() => capitalize(this.t(DAY_PHASE_KEYS[this.phase()])));
   protected readonly hourText = computed(() =>
     Number.isFinite(this.hour()) ? formatHour(this.hour()) : '–',
   );
@@ -378,7 +378,7 @@ export class DashboardFrame {
   protected readonly simSpoken = computed(() =>
     this.t('dashboard.simSpoken', {
       season: this.seasonSpoken(),
-      phase: DAY_PHASE_LABELS[this.phase()],
+      phase: this.t(DAY_PHASE_KEYS[this.phase()]),
       hour: this.hourText(),
       speed:
         this.speed() === 0

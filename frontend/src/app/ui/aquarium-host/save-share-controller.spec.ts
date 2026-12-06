@@ -1,3 +1,5 @@
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { SAVE_STORAGE_KEY, type SaveStorage } from '../../core/save-storage/save-storage';
 import { parseSaveWorlds, serializeRoom } from '../../sim/room-save';
 import { createRoom } from '../../sim/room-state';
@@ -10,6 +12,9 @@ import {
   shareBase,
   type ImportedSave,
 } from './save-share-controller';
+
+/** Traduction française, sans service : le catalogue de référence (#1038). */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 /** Stockage en mémoire, qui peut refuser l'écriture. */
 class MemoryStorage implements SaveStorage {
@@ -43,24 +48,27 @@ describe('SaveShareController (#696)', () => {
     serializeRoom(createRoom(1, [w.environment]), 0, DEFAULT_SAVE_SETTINGS);
 
   function create(): void {
-    saves = new SaveShareController({
-      document,
-      storage,
-      world: () => world,
-      hasView: () => true,
-      isCapture: () => capture,
-      isStopped: () => false,
-      settings: () => DEFAULT_SAVE_SETTINGS,
-      saveText: (w) => text(w),
-      beforeExport: () => undefined,
-      beforeAutosave: () => {
-        autosaves += 1;
+    saves = new SaveShareController(
+      {
+        document,
+        storage,
+        world: () => world,
+        hasView: () => true,
+        isCapture: () => capture,
+        isStopped: () => false,
+        settings: () => DEFAULT_SAVE_SETTINGS,
+        saveText: (w) => text(w),
+        beforeExport: () => undefined,
+        beforeAutosave: () => {
+          autosaves += 1;
+        },
+        load: (result) => loaded.push(result),
+        tankCount: () => 1,
+        publishSave: (status) => published.push(status),
+        onCleanup: (cleanup) => cleanups.push(cleanup),
       },
-      load: (result) => loaded.push(result),
-      tankCount: () => 1,
-      publishSave: (status) => published.push(status),
-      onCleanup: (cleanup) => cleanups.push(cleanup),
-    });
+      fr,
+    );
   }
 
   beforeEach(() => {
@@ -149,22 +157,25 @@ describe('SaveShareController (#696)', () => {
       const fakeDocument = {
         defaultView: { location: { pathname: '/aqfish/', replace } },
       } as unknown as Document;
-      saves = new SaveShareController({
-        document: fakeDocument,
-        storage,
-        world: () => world,
-        hasView: () => true,
-        isCapture: () => capture,
-        isStopped: () => false,
-        settings: () => DEFAULT_SAVE_SETTINGS,
-        saveText: (w) => text(w),
-        beforeExport: () => undefined,
-        beforeAutosave: () => undefined,
-        load: (result) => loaded.push(result),
-        tankCount: () => 1,
-        publishSave: (status) => published.push(status),
-        onCleanup: (cleanup) => cleanups.push(cleanup),
-      });
+      saves = new SaveShareController(
+        {
+          document: fakeDocument,
+          storage,
+          world: () => world,
+          hasView: () => true,
+          isCapture: () => capture,
+          isStopped: () => false,
+          settings: () => DEFAULT_SAVE_SETTINGS,
+          saveText: (w) => text(w),
+          beforeExport: () => undefined,
+          beforeAutosave: () => undefined,
+          load: (result) => loaded.push(result),
+          tankCount: () => 1,
+          publishSave: (status) => published.push(status),
+          onCleanup: (cleanup) => cleanups.push(cleanup),
+        },
+        fr,
+      );
     }
 
     it('efface la sauvegarde, coupe les suivantes et recharge sans paramètres', () => {

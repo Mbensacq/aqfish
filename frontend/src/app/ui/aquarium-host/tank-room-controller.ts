@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
 
 import type { AlertSeverity } from '../../sim/dashboard-alerts';
 import type { DayClock } from '../../sim/daylight';
@@ -38,6 +38,9 @@ import type { TreatmentKind } from '../../sim/treatment';
 import { treatedWaterWarning } from '../../sim/treatment-text';
 import { waterProducts } from '../../sim/water';
 import type { Entity, MutableWorld, World } from '../../sim/world-types';
+import type { SpeciesId } from '../../sim/species';
+import type { MessageKey } from '../i18n/catalog-fr';
+import { I18n, type Translate } from '../i18n/i18n';
 import type { TankRecordsController } from './tank-records-controller';
 
 /**
@@ -85,6 +88,26 @@ export interface TankRoomPorts {
   scheduleFrame(): void;
 }
 
+/** Clés du message d'un animal transféré (masculin, féminin). */
+const MOVED_KEYS = ['tankRoom.moved', 'tankRoom.moved.feminine'] as const;
+/** Clés du message d'un animal ramené de quarantaine (masculin, féminin). */
+const BACK_KEYS = ['tankRoom.back', 'tankRoom.back.feminine'] as const;
+
+/**
+ * « Néon transféré dans « Bac 2 » » : nom de l'espèce (venu de `sim/`, #1028) avec une
+ * majuscule, accordé par le choix de la clé (#1038).
+ */
+function movedText(
+  t: Translate,
+  species: SpeciesId,
+  keys: readonly [MessageKey, MessageKey],
+  tank: string,
+): string {
+  const { singular, feminine } = SPECIES_LABELS[species];
+  const name = `${singular.charAt(0).toUpperCase()}${singular.slice(1)}`;
+  return t(keys[feminine ? 1 : 0], { species: name, tank });
+}
+
 /**
  * Bacs de la pièce de N bacs vus du bac affiché (#264, #306, #316, #547, ADR 0069, ADR 0076) :
  * état de la pièce et mondes rangés, rattrapage des bacs non affichés, liste des bacs et vue
@@ -128,7 +151,14 @@ export class TankRoomController {
   private backgroundWorld: World | null = null;
   private backgroundTick = 0;
 
-  constructor(private readonly ports: TankRoomPorts) {}
+  /**
+   * `t` : traduction des messages (#1038) ; par défaut celle de l'application, lue dans le
+   * contexte d'injection de l'hôte qui crée le contrôleur.
+   */
+  constructor(
+    private readonly ports: TankRoomPorts,
+    private readonly t: Translate = inject(I18n).t,
+  ) {}
 
   /** Pièce de N bacs, `null` tant qu'aucune sauvegarde n'a été lue ni écrite. */
   get roomState(): RoomState | null {
@@ -266,7 +296,7 @@ export class TankRoomController {
     if (renamed === null) {
       this.notice.set({
         kind: 'erreur',
-        text: `Nom refusé : de 1 à ${MAX_TANK_NAME_LENGTH} caractères`,
+        text: this.t('tankRoom.nameRefused', { max: MAX_TANK_NAME_LENGTH }),
       });
       this.refreshList();
       return;
@@ -295,7 +325,7 @@ export class TankRoomController {
     if (tank.placement !== null) {
       this.notice.set({
         kind: 'erreur',
-        text: `« ${tank.name} » est posé dans la pièce : pas encore sélectionnable`,
+        text: this.t('tankRoom.placed', { name: tank.name }),
       });
       return;
     }
@@ -328,7 +358,7 @@ export class TankRoomController {
     }
     const fish = world.entities[index];
     if (fish === undefined) {
-      this.notice.set({ kind: 'erreur', text: 'Aucun animal de cette espèce ici' });
+      this.notice.set({ kind: 'erreur', text: this.t('tankRoom.noAnimal') });
       return;
     }
     const result = transferFish(room, this.selected, toId, fish.id);
@@ -356,8 +386,7 @@ export class TankRoomController {
       ),
     };
     this.sync(world);
-    const { singular, feminine } = SPECIES_LABELS[species];
-    const moved = `${singular.charAt(0).toUpperCase()}${singular.slice(1)} transféré${feminine ? 'e' : ''}`;
+    const moved = movedText(this.t, species, MOVED_KEYS, arrival.name);
     const warnings = result.warnings.map(addWarningText);
     // Amphibien transféré dans une eau déjà traitée (#374) : le produit lui est toxique.
     const treated = treatedWaterWarning(species, waterProducts(arrival.world.water));
@@ -366,7 +395,7 @@ export class TankRoomController {
     }
     this.notice.set({
       kind: 'info',
-      text: [`${moved} dans « ${arrival.name} »`, ...warnings].join('. '),
+      text: [moved, ...warnings].join('. '),
     });
     this.ports.refreshPopulation();
     this.ports.refreshWater();
@@ -389,7 +418,7 @@ export class TankRoomController {
     if (environment === null) {
       this.notice.set({
         kind: 'erreur',
-        text: 'Le bassin est au jardin : installez la quarantaine depuis un bac de la pièce',
+        text: this.t('tankRoom.quarantineGarden'),
       });
       return;
     }
@@ -412,13 +441,13 @@ export class TankRoomController {
     if (result === null || !result.ok) {
       this.notice.set({
         kind: 'erreur',
-        text: capped ?? 'Aucune place libre au sol pour la quarantaine',
+        text: capped ?? this.t('tankRoom.quarantineNoSpace'),
       });
       return;
     }
     this.notice.set({
       kind: 'info',
-      text: `Bac « ${QUARANTINE_TANK_NAME} » installé : laissez mûrir son filtre avant d’y mettre un animal`,
+      text: this.t('tankRoom.quarantineInstalled', { name: QUARANTINE_TANK_NAME }),
     });
     this.ports.layout.commit(result.room);
     this.sync(world);
@@ -500,7 +529,7 @@ export class TankRoomController {
     const from = findTank(room, fromId);
     const fish = from?.world.entities.filter((entity) => entity.species === species).pop();
     if (from === undefined || from.placement === null || fish === undefined) {
-      this.notice.set({ kind: 'erreur', text: 'Aucun animal de cette espèce ici' });
+      this.notice.set({ kind: 'erreur', text: this.t('tankRoom.noAnimal') });
       return;
     }
     const result = transferFish(room, fromId, this.selected, fish.id);
@@ -521,16 +550,13 @@ export class TankRoomController {
       ),
     };
     this.sync(world);
-    const { singular, feminine } = SPECIES_LABELS[species];
-    const moved = `${singular.charAt(0).toUpperCase()}${singular.slice(1)} ramené${feminine ? 'e' : ''}`;
-    const name = findTank(this.room, this.selected)?.name ?? 'ce bac';
+    const name = findTank(this.room, this.selected)?.name ?? this.t('tankRoom.thisTank');
+    const moved = movedText(this.t, species, BACK_KEYS, name);
     this.notice.set({
       kind: 'info',
-      text: [
-        `${moved} dans « ${name} »`,
-        QUARANTINE_ACCLIMATION_REMINDER,
-        ...result.warnings.map(addWarningText),
-      ].join('. '),
+      text: [moved, QUARANTINE_ACCLIMATION_REMINDER, ...result.warnings.map(addWarningText)].join(
+        '. ',
+      ),
     });
     this.ports.refreshPopulation();
     this.ports.refreshWater();

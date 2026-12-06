@@ -1,5 +1,6 @@
 import type { Catalog } from './catalog-fr';
 import { CONTROL_EN } from './catalog-control-en';
+import { HOST_EN } from './catalog-host-en';
 import { PANELS_EN } from './catalog-panels-en';
 import { SECTIONS_EN } from './catalog-sections-en';
 import { SETTINGS_EN } from './catalog-settings-en';
@@ -252,4 +253,6 @@ export const EN: Catalog = {
   ...CONTROL_EN,
   // Settings panel sections, second half (#1037).
   ...SECTIONS_EN,
+  // Tank host, dashboard and small components (#1038).
+  ...HOST_EN,
 };

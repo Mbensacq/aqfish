@@ -89,7 +89,7 @@ export class SpeciesSheet {
 
   protected readonly t = inject(I18n).t;
   protected readonly follow = inject(FollowStore);
-  protected readonly followName = computed(() => followLabel(this.entry().species));
+  protected readonly followName = computed(() => followLabel(this.entry().species, this.t));
   protected readonly notes = computed(() => sheetNotes(this.entry().species));
   /** Lignes de la fiche, puis l'âge dans le bac et la durée de vie moyenne (#857). */
   protected readonly rows = computed(() => [

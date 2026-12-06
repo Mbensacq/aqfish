@@ -1,12 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
 import { WATER_HISTORY_CAPACITY, type WaterHistoryView } from '../../sim/water-history';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import {
   CURVE_HEIGHT,
   WaterHistoryChart,
   curveGeometry,
   curveSummary,
 } from './water-history-chart';
+
+/** Traduction française, sans service : le catalogue de référence (#1038). */
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 describe('mini-courbe : géométrie (#511)', () => {
   it('sans valeur finie : rien à dessiner', () => {
@@ -62,11 +67,12 @@ describe('mini-courbe : géométrie (#511)', () => {
 
   it('phrase lue : valeur, extrêmes, changements d’eau', () => {
     const geometry = curveGeometry([1, 2], [], null, 1);
-    expect(curveSummary('nitrate', 2, geometry, 0)).toBe(
+    expect(curveSummary('nitrate', 2, geometry, 0, fr)).toBe(
       'Nitrates (NO₃⁻) sur les dernières 24 h : 2,0 milligrammes par litre maintenant, minimum 1,0 milligrammes par litre, maximum 2,0 milligrammes par litre, aucun changement d’eau.',
     );
-    expect(curveSummary('ph', 7, geometry, 2)).toContain('2 changements d’eau');
-    expect(curveSummary('ph', 7, curveGeometry([], [], null, 1), 0)).toContain(
+    expect(curveSummary('ph', 7, geometry, 2, fr)).toContain('2 changements d’eau');
+    expect(curveSummary('ph', 7, geometry, 1, fr)).toContain('1 changement d’eau.');
+    expect(curveSummary('ph', 7, curveGeometry([], [], null, 1), 0, fr)).toContain(
       'pas encore de relevé',
     );
   });
