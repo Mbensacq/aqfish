@@ -13973,6 +13973,24 @@
         }
       },
       "metriques": {}
+    },
+    "386": {
+      "numero": 386,
+      "date": "2026-12-06",
+      "debut": "2026-12-06T01:51:38.394Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T01:51:38.394Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
