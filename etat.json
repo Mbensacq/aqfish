@@ -13960,10 +13960,10 @@
           "note": "PR #1042 : neuf sections du panneau traduites (77 clés), CI verte, captures FR 216/217 (bruit connu) ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T00:36:34.398Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T01:05:19.400Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c385 publiées (210/211 identiques)"
         }
       },
       "metriques": {}
