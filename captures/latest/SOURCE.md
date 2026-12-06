@@ -1,4 +1,8 @@
-# Captures c385
-- Branche : cycle/c385-sections-panneau-traduites (PR #1042), commit bab99ffa
-- Graine : celle du jeu de captures par défaut
-- Résultat : 211 captures générées (délai de la commande atteint), 210 identiques à la série c384 ; écart : paludarium-three-quarter-oeufs (bruit connu). alerte-animaux, trajectoires-top et trajectoires-nourriture-top reportées de la série c384 (non régénérées).
+# Captures c386
+
+- Branche : cycle/c386-sections-panneau-seconde-moitie
+- PR : #1044
+- Commit : ae75f0ee
+- Graine : par défaut des captures
+- Temps : 9,8 min (212 tests captures)
+- Différence avec c385 : three-quarter-salvinia.png, 11 pixels (921-925 x 13-79), bruit connu
