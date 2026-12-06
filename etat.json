@@ -13966,10 +13966,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c385 publiées (210/211 identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T01:05:59.708Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T01:51:04.672Z",
+          "note": "PR #1042 fusionnée → v1.44.0 (release CI OK), #1036 fermée ; CI main rouge au 1er passage (délai feeding.spec.ts:402, sans rapport), verte après relance, dette #1043 ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
