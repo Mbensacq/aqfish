@@ -14134,10 +14134,10 @@
           "note": "Issue #1043 : délai du test feeding.spec.ts et balayage des tests lourds (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T10:27:37.916Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T11:37:49.487Z",
+          "note": "PR #1050 : délais des tests lourds (feeding découpé par graine, 7 délais relevés, 23 tests à 30 s, PIEGES), CI verte ; verify local : lint+7551 tests OK, e2e local interrompu (CI e2e verte) ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
