@@ -14032,10 +14032,10 @@
           "note": "PR #1045 : hôte, tableau de bord et restes de ui/ traduits (≈100 clés), contrôle des textes en dur étendu à tout ui/, CI verte ; captures 216/217 identiques, accueil-en voulu (Day) ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T04:42:46.933Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T05:04:04.061Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c387 (214/217, 1 voulue, 1 bruit sous-pixel)"
         }
       },
       "metriques": {}
