@@ -14123,7 +14123,7 @@
       "date": "2026-12-06",
       "debut": "2026-12-06T10:26:37.818Z",
       "type": "dette",
-      "issue": null,
+      "issue": 1043,
       "pr": null,
       "version": null,
       "phases": {
