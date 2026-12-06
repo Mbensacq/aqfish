@@ -17,8 +17,9 @@ import {
   type QuarantineView,
 } from '../../sim/quarantine';
 import type { SpeciesId } from '../../sim/species';
-import { TREATMENT_KINDS, TREATMENTS, type TreatmentKind } from '../../sim/treatment';
+import { TREATMENT_KINDS, type TreatmentKind } from '../../sim/treatment';
 import { I18n } from '../i18n/i18n';
+import { treatmentAriaKey, treatmentButtonKey } from '../treatment-texts/treatment-texts';
 import { panelCatalog, treatmentTitle } from './panel-views';
 
 /**
@@ -56,11 +57,11 @@ import { panelCatalog, treatmentTitle } from './panel-views';
             type="button"
             class="control-panel__button control-panel__button--compact"
             [attr.data-quarantine-treatment]="kind"
-            [attr.aria-label]="t('quarantine.treatment.label', { action: treatments[kind].aria })"
-            [attr.title]="treatmentTitle(kind)"
+            [attr.aria-label]="t('quarantine.treatment.label', { action: t(ariaKey(kind)) })"
+            [attr.title]="treatmentTitle(t, kind)"
             (click)="quarantineTreated.emit({ id: chosen.id, kind })"
           >
-            {{ treatments[kind].button }}
+            {{ t(buttonKey(kind)) }}
           </button>
         }
       </div>
@@ -129,7 +130,8 @@ export class QuarantineSection {
 
   protected readonly t = inject(I18n).t;
   protected readonly treatmentKinds = TREATMENT_KINDS;
-  protected readonly treatments = TREATMENTS;
+  protected readonly buttonKey = treatmentButtonKey;
+  protected readonly ariaKey = treatmentAriaKey;
   protected readonly treatmentTitle = treatmentTitle;
   protected readonly quarantineDuration = QUARANTINE_DURATION_TEXT;
 

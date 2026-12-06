@@ -228,6 +228,30 @@ la partie B (#1010) apporte l'anglais et le reste de l'interface.
   cette tranche plutôt que d'ajouter un repli par page ; la PR dépasse la taille indicative
   par ses seuls catalogues (données).
 
+## Partie B, traitements (cycle 389, #1048)
+
+- **Un catalogue de plus, `catalog-treatments-*.ts`** (`TREATMENTS_FR`, `TREATMENTS_EN`, ajouté
+  à `CATALOGUES`) : boutons, noms accessibles, sources complète et courte de chaque traitement
+  (`treatments.<traitement>.<champ>`), niveaux de preuve, ligne des sources, état du
+  traitement et rappel de dose, avis d'eau traitée. `sim/treatment.ts` n'est pas touché ;
+  `treatment-texts.spec.ts` vérifie que le français du catalogue compose mot pour mot les
+  phrases de `sim/treatment-text.ts` (chaque traitement, plusieurs relevés, chaque espèce et
+  produit pour l'avis).
+- **Fonctions pures dans `ui/treatment-texts/`**, la traduction en premier paramètre :
+  `treatmentSourceLabel`, `treatmentSourcesText`, `treatmentStatusLine`,
+  `treatedWaterText`. Les sections « Soins » et « Quarantaine », l'infobulle des gestes
+  (`treatmentTitle`) et les deux avis d'ajout (population, transfert à l'épuisette) les
+  appellent ; les gabarits lisent les clés par méthode (`buttonKey`, `ariaKey`).
+- **Le relevé porte les doses.** `TreatmentReadout` gagne `salt` et `medication` (au dixième,
+  `null` si le produit n'agit pas) : l'interface compose les produits dans sa langue au lieu
+  de lire `products`, phrase française gardée pour le tableau de bord. Le séparateur (espace
+  avant le point-virgule en français, pas en anglais) et le pluriel du niveau de preuve sont
+  des clés (`treatments.sources.join`, `treatments.evidence.<niveau>.one|many`).
+- **Restent en français, venus de `sim/`** (#1028) : messages des gestes (accepté, refusé),
+  effets secondaires de l'infobulle (`sideEffectWarning`), alerte « Traitement en cours » du
+  tableau de bord et conseil de la pharmacie (`dashboardAlerts`), nom de l'espèce dans l'avis
+  d'eau traitée, nombres à virgule (`tenthText`).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

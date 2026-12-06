@@ -4,7 +4,8 @@ import type { QuarantineView } from '../../sim/quarantine';
 import { sideEffectWarning } from '../../sim/side-effects';
 import { decorCatalog, speciesCatalog, type CatalogEntry } from '../../sim/species-catalog';
 import type { TreatmentKind } from '../../sim/treatment';
-import { treatmentSourceText } from '../../sim/treatment-text';
+import type { Translate } from '../i18n/i18n';
+import { treatmentSourceLabel } from '../treatment-texts/treatment-texts';
 
 /**
  * Vues partagées par le panneau « Réglages » et ses sections (#697) : fonctions pures, pour
@@ -34,11 +35,12 @@ export function isQuarantineShown(careMode: CareMode, quarantine: QuarantineView
 
 /**
  * Infobulle d'un geste de soin, description accessible du bouton (lue au focus, avant le
- * geste) : sa source, puis les effets secondaires du produit (#549).
+ * geste) : sa source, dans la langue de l'interface (#1048), puis les effets secondaires du
+ * produit (#549, encore en français : #1028).
  */
-export function treatmentTitle(kind: TreatmentKind): string {
+export function treatmentTitle(t: Translate, kind: TreatmentKind): string {
   const warning = kind === 'chaleur' ? null : sideEffectWarning(kind);
-  const source = treatmentSourceText(kind);
+  const source = treatmentSourceLabel(t, kind);
   return warning === null ? source : `${source} ${warning}`;
 }
 

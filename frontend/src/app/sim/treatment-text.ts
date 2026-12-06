@@ -33,6 +33,13 @@ export const EVIDENCE_LABELS: Readonly<Record<TreatmentEvidence, string>> = {
 export interface TreatmentReadout {
   /** Produits qui agissent (« sel 5,0 g/L », « médicament 0,8 dose »), séparés par « et ». */
   readonly products: string;
+  /**
+   * Sel qui agit, en g/L au dixième (celui de `products`) ; `null` si le sel n'agit pas.
+   * L'interface compose `products` dans sa langue à partir des doses (#1048).
+   */
+  readonly salt: number | null;
+  /** Médicament qui agit, en doses au dixième (celui de `products`) ; `null` sinon. */
+  readonly medication: number | null;
   /** Jours simulés restants à la température actuelle, au dixième. */
   readonly remainingDays: number;
   /**
@@ -48,22 +55,31 @@ export function treatmentReadout(water: WaterState): TreatmentReadout | null {
     return null;
   }
   const products: string[] = [];
-  if (saltProtects(water)) {
-    products.push(`sel ${tenthText(water.salt ?? 0)} g/L`);
+  const salt = saltProtects(water) ? tenth(water.salt ?? 0) : null;
+  if (salt !== null) {
+    products.push(`sel ${tenthText(salt)} g/L`);
   }
   const medicated = medicationProtects(water);
-  if (medicated) {
-    products.push(`médicament ${tenthText(water.medication ?? 0)} dose`);
+  const medication = medicated ? tenth(water.medication ?? 0) : null;
+  if (medication !== null) {
+    products.push(`médicament ${tenthText(medication)} dose`);
   }
   const remaining =
     ((1 - water.ichCure) * ichCureSeconds(water.temperature)) / TREATMENT_DAY_SECONDS;
   return {
     products: products.join(' et '),
-    remainingDays: Math.round(remaining * 10) / 10,
+    salt,
+    medication,
+    remainingDays: tenth(remaining),
     medicationDays: medicated
       ? Math.round(medicationDaysLeft(water.medication ?? 0) * 10) / 10
       : null,
   };
+}
+
+/** `value` arrondi au dixième, comme l'affiche `tenthText`. */
+function tenth(value: number): number {
+  return Math.round(value * 10) / 10;
 }
 
 /** Vrai si deux relevés de traitement affichent la même chose (`null` compris). */

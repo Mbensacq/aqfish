@@ -92,7 +92,13 @@ function publishAll(probe: AquariumProbe, world: World): void {
   probe.publishPlants('3,4', 0.8);
   probe.publishFeeder({ stock: 12, hours: [9, 18] });
   probe.publishWater(waterReadout(freshWater('tropical'), 'tropical'));
-  probe.publishTreatment({ products: 'sel', remainingDays: 4.5, medicationDays: null });
+  probe.publishTreatment({
+    products: 'sel',
+    salt: 5,
+    medication: null,
+    remainingDays: 4.5,
+    medicationDays: null,
+  });
   probe.publishFilterBacteria(100);
   probe.publishCapacity(0.78);
   probe.publishAlgae(0, 0, 8);
@@ -238,9 +244,21 @@ describe('AquariumProbe (#693)', () => {
   });
 
   it('traitement : second champ vide sans médicament', () => {
-    probe.publishTreatment({ products: 'sel', remainingDays: 4.5, medicationDays: null });
+    probe.publishTreatment({
+      products: 'sel',
+      salt: 5,
+      medication: null,
+      remainingDays: 4.5,
+      medicationDays: null,
+    });
     expect(element.getAttribute(TREATMENT_ATTRIBUTE)).toBe('4.5;');
-    probe.publishTreatment({ products: 'médicament', remainingDays: 2, medicationDays: 0.8 });
+    probe.publishTreatment({
+      products: 'médicament',
+      salt: null,
+      medication: 1,
+      remainingDays: 2,
+      medicationDays: 0.8,
+    });
     expect(element.getAttribute(TREATMENT_ATTRIBUTE)).toBe('2;0.8');
   });
 

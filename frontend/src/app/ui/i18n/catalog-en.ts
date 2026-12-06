@@ -6,6 +6,7 @@ import { PANELS_EN } from './catalog-panels-en';
 import { SECTIONS_EN } from './catalog-sections-en';
 import { SETTINGS_EN } from './catalog-settings-en';
 import { TOOLS_EN } from './catalog-tools-en';
+import { TREATMENTS_EN } from './catalog-treatments-en';
 
 /**
  * Catalogue anglais de l'interface (#1010, ADR 0212) : les mêmes clés que le catalogue de
@@ -258,4 +259,6 @@ export const EN: Catalog = {
   ...HOST_EN,
   // Wiki care guides (#1046).
   ...GUIDES_EN,
+  // White spot treatments: gestures, status, sources (#1048).
+  ...TREATMENTS_EN,
 };

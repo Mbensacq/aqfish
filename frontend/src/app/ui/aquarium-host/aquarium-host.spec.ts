@@ -1968,6 +1968,8 @@ describe('AquariumHost', () => {
       expect(host().world!.water.medication).toBe(1);
       expect(host().treatment()).toEqual({
         products: 'médicament 1,0 dose',
+        salt: null,
+        medication: 1,
         remainingDays: 5,
         medicationDays: 2.3,
       });

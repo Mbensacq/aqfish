@@ -35,12 +35,12 @@ import { addWarningText } from '../../sim/add-warnings';
 import { tankList, worstAlert, type TankListEntry } from '../../sim/tank-list';
 import { transferFish } from '../../sim/tank-transfer';
 import type { TreatmentKind } from '../../sim/treatment';
-import { treatedWaterWarning } from '../../sim/treatment-text';
 import { waterProducts } from '../../sim/water';
 import type { Entity, MutableWorld, World } from '../../sim/world-types';
 import type { SpeciesId } from '../../sim/species';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n, type Translate } from '../i18n/i18n';
+import { treatedWaterText } from '../treatment-texts/treatment-texts';
 import type { TankRecordsController } from './tank-records-controller';
 
 /**
@@ -389,7 +389,7 @@ export class TankRoomController {
     const moved = movedText(this.t, species, MOVED_KEYS, arrival.name);
     const warnings = result.warnings.map(addWarningText);
     // Amphibien transféré dans une eau déjà traitée (#374) : le produit lui est toxique.
-    const treated = treatedWaterWarning(species, waterProducts(arrival.world.water));
+    const treated = treatedWaterText(this.t, species, waterProducts(arrival.world.water));
     if (treated !== null) {
       warnings.push(treated);
     }

@@ -5,6 +5,7 @@ import { SECTIONS_FR } from './catalog-sections-fr';
 import { PANELS_FR } from './catalog-panels-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
+import { TREATMENTS_FR } from './catalog-treatments-fr';
 
 /**
  * Catalogue français de l'interface (#1009, ADR 0212) : catalogue de référence, dont toute
@@ -263,6 +264,8 @@ export const FR = {
   ...HOST_FR,
   // Guides de soins du wiki (#1046).
   ...GUIDES_FR,
+  // Traitements des points blancs : gestes, état, sources (#1048).
+  ...TREATMENTS_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */
