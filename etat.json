@@ -14218,10 +14218,10 @@
           "note": "Verdict OK, 0 bug (1 mineur hors périmètre : « Détresse » en EN), captures c392 publiées (217)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T15:06:06.069Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T15:37:01.861Z",
+          "note": "PR #1058 fusionnée → v1.45.0 (release CI OK, CI main verte), #1051 fermée ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
