@@ -14146,10 +14146,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c390 (215/217, 2 bruits d'anticrénelage)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T11:58:46.051Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T12:30:21.249Z",
+          "note": "PR #1050 fusionnée → v1.44.5 (release CI OK, CI main verte), #1043 fermée ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
