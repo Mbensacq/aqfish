@@ -253,7 +253,7 @@ describe('faim et santé dans le monde', () => {
       expect(fish.health).toBe(1);
       expect(Number.isNaN(fish.hunger)).toBe(false);
     }
-  });
+  }, 30_000);
 
   it('graine 42, 600 pas, affamés : santé au plancher, déterministe, sans NaN', () => {
     const a = advance(starveWorld(createDefaultWorld(42)), 600);

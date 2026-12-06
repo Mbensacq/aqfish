@@ -111,7 +111,7 @@ describe('fixedStep', () => {
       expect(result.steps).toBeLessThanOrEqual(MAX_STEPS_PER_FRAME);
       accumulator = result.accumulator;
     }
-  });
+  }, 30_000);
 
   it.each([0, -SIM_DT, Number.NaN, Number.POSITIVE_INFINITY])('refuse un pas fixe de %s', (dt) => {
     expect(() => fixedStep({ accumulator: 0, realDt: 0 }, dt)).toThrow(RangeError);

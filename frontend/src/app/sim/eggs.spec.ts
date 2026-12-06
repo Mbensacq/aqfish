@@ -419,7 +419,7 @@ describe('œufs : éclosion et prédation', () => {
     expect(populationCounts(world).corydora).toBeGreaterThanOrEqual(startCorydoras);
     expect(populationCounts(world).corydora).toBeLessThanOrEqual(SPECIES.corydora.maxPopulation);
     expect(world.entities.length).toBeLessThanOrEqual(MAX_TOTAL_FISH);
-  }, 60_000);
+  }, 120_000);
 });
 
 describe('œufs : sauvegarde, export et partage', () => {

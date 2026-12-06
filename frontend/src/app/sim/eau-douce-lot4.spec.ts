@@ -228,7 +228,7 @@ describe('eau douce, lot 4 (#425) : catalogue complet', () => {
     }
     expect(a.entities).toEqual(b.entities);
     expect(a.entities.map((e) => e.x)).not.toEqual(c.entities.map((e) => e.x));
-  });
+  }, 30_000);
 
   it('effectifs extrêmes : zéro individu ou le maximum de chaque espèce, sans sortir de l’eau', () => {
     const empty = createWorld(42, [{ species: 'cerise', count: 0 }], [], [], 'tropical');

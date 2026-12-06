@@ -183,7 +183,7 @@ describe('monde peuplé', () => {
     );
     const mixed = advance(createDefaultWorld(42), 600);
     expect(mixed.entities.filter((e) => e.species === 'neon')).toEqual(alone.entities);
-  });
+  }, 30_000);
 
   it('guppys : restent dans le volume d’eau et ne se recouvrent pas après 300 s', () => {
     const world = advance(createWorld(5, [{ species: 'guppy', count: 20 }]), 18_000);
@@ -280,7 +280,7 @@ describe('monde peuplé', () => {
       expect(f.z).toBeGreaterThanOrEqual(hard.minZ);
       expect(f.z).toBeLessThanOrEqual(hard.maxZ);
     }
-  }, 15_000);
+  }, 30_000);
 
   it('aller-retour JSON identique après des pas', () => {
     const world = advance(createDefaultWorld(3), 777);

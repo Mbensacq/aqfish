@@ -160,7 +160,7 @@ describe('stepFinRotInPlace : apparition', () => {
     expect(first.some((p) => p !== null)).toBe(true);
     expect(once(42)).toEqual(first);
     expect(once(7)).not.toEqual(first);
-  });
+  }, 30_000);
 
   it('deux causes : plus de cas qu’une seule', () => {
     const count = (causes: number): number => {
@@ -269,7 +269,7 @@ describe('monde : pourriture des nageoires dans la boucle à pas fixe', () => {
     const world = cloneWorld(createDefaultWorld(42));
     advanceInPlace(world, 36_000);
     expect(world.entities.every((f) => f.finRot === undefined)).toBe(true);
-  }, 60_000);
+  }, 120_000);
 
   it('ammoniaque haute (filtre arrêté) : des cas, identiques d’une exécution à l’autre', () => {
     const once = (): (number | null)[] => {

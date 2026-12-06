@@ -39,6 +39,16 @@ haut de sa section.
   des centaines d'images, simule plus d'une journée de jeu ou annonce un budget reçoit un
   délai explicite nettement supérieur à sa durée en CI (et à son budget), et le balayage
   ci-dessus s'applique aussi à `src/app/ui` et `src/app/render`. (2026-12-04)
+  Le balayage ne voit pas les **délais explicites trop justes** (#1043, c390) : « monde par
+  défaut nourri » de `feeding.spec.ts` (3,2 à 3,9 s en local) a dépassé son délai de 15 s sur
+  `main` (15,2 s, facteur ~4 sur un test long). Règle chiffrée : **délai explicite ≥ 10 × la
+  durée locale**. Pour la vérifier, lancer
+  `npx vitest run --globals --reporter=json --outputFile=/tmp/d.json src/app/sim` et comparer
+  la `duration` de chaque test de plus de 400 ms au délai écrit dans le fichier. Au c390 :
+  7 délais relevés (`dropsy` 300 s, `velvet`, `eggs`, `fin-rot` 120 s, `eggs-clown` 60 s,
+  `world`, `feeding` 30 s), 23 tests sans délai portés à 30 s (union de deux balayages), et
+  la boucle à trois graines de `feeding.spec.ts` découpée en `it.each` (un test par graine,
+  plus court et plus lisible en cas d'échec). (2026-12-06)
 - **Capture hors mode capture avec suivi d'animal : lissage exponentiel jamais atteint**
   (cycle 342, #945) : `side-suivi.png` changeait d'une exécution à l'autre (7 000 pixels, plantes
   et rochers décalés). La caméra suiveuse rejoint l'animal par `1 − e^(−dt/τ)` au temps réel

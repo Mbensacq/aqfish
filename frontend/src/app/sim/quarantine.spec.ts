@@ -200,7 +200,7 @@ describe('quarantaine : la maladie suit l’animal (#547)', () => {
     expect(main.entities.some((e) => e.ich !== undefined)).toBe(false);
     const quarantine = advance(worldOf(room, 1), 600);
     expect(quarantine.entities.filter((e) => e.ich !== undefined)).toHaveLength(3);
-  });
+  }, 30_000);
 
   it('retour : l’animal soigné revient au bac principal par le même transfert', () => {
     let room = roomWithQuarantine();

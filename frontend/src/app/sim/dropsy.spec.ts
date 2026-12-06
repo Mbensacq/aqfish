@@ -386,7 +386,7 @@ describe('monde : hydropisie dans la boucle à pas fixe', () => {
     const first = once();
     expect(first.some((p) => p !== null)).toBe(true);
     expect(once()).toEqual(first);
-  }, 180_000);
+  }, 300_000);
 
   it('quarantaine et sauvegarde : compté parmi les malades du bac', () => {
     const world = tank();

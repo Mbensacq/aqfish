@@ -941,7 +941,7 @@ describe('autres environnements visités (others, #277)', () => {
     expect(JSON.stringify(advance(back.others[0], 600))).toBe(
       JSON.stringify(advance(others[1], 600)),
     );
-  });
+  }, 30_000);
 
   it('les quatre environnements au plus lourd tiennent sous la limite de taille', () => {
     const [shown, ...rest] = ENVIRONMENT_IDS.map((id) => heaviest(3, id));

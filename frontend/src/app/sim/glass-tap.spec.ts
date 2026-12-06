@@ -208,7 +208,7 @@ describe('tapotement dans le monde', () => {
     expect(distanceToTap(fled, id)).toBeGreaterThan(distanceToTap(stayed, id) + 0.02);
     const later = advance(fled, Math.round(TAP_STRESS_WINDOW / SIM_DT));
     expect(later.glassTap).toBeUndefined();
-  });
+  }, 30_000);
 
   it('la fuite finie, le néon reprend sa nage : plus aucun sursaut en cours', () => {
     const world = tankWithNeonAtGlass();

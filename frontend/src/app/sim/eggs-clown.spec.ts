@@ -245,7 +245,7 @@ describe('œufs du poisson-clown (#653)', () => {
       }
     }
     expect(max).toBeGreaterThan(0);
-  }, 30_000);
+  }, 60_000);
 
   it('sauvegarde : l’aller-retour conserve les œufs ; un clown ne peut pas être un alevin', () => {
     const world = step(fedReef());

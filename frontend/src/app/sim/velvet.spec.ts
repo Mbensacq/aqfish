@@ -131,7 +131,7 @@ describe('stepVelvetInPlace : apparition', () => {
     expect(first.some((p) => p !== null)).toBe(true);
     expect(once(42)).toEqual(first);
     expect(once(7)).not.toEqual(first);
-  });
+  }, 30_000);
 
   it('plus de stress, plus de cas', () => {
     const cases = (stress: number): number => {
@@ -323,7 +323,7 @@ describe('monde : velours dans la boucle à pas fixe', () => {
     setWorldHeaterInPlace(world, 26);
     advanceInPlace(world, 1200 / SIM_DT);
     expect(world.entities.every((f) => f.velvet === VELVET_MAX)).toBe(true);
-  }, 60_000);
+  }, 120_000);
 
   it('non-confusion : le velours ne donne pas de points blancs, ni l’inverse', () => {
     const world = tank();

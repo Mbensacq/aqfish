@@ -255,7 +255,7 @@ describe('sim/food : chute', () => {
         expect(p.y).toBeLessThanOrEqual(FLOAT_Y);
       }
     }
-  });
+  }, 30_000);
 
   it('retrait en place : l’ordre des granulés restants est conservé', () => {
     const state = emptyState();
@@ -325,7 +325,7 @@ describe('sim/world : nourriture', () => {
         { time: 2, x: 0, z: 0 },
       ]);
       expect(auto).toEqual(manual);
-    });
+    }, 30_000);
 
     it('même graine et mêmes dépôts ⇒ même état ; dépôts après `time` ignorés', () => {
       const feedings = [

@@ -100,7 +100,7 @@ describe('stepRoom : temps commun, aucune lecture croisée', () => {
     const b = stepRoom(stepRoom(twoTanks(), 120, clock), 80, clock);
     expect(a.tick).toBe(200);
     expect(a.tanks.map((t) => text(t.world))).toEqual(b.tanks.map((t) => text(t.world)));
-  });
+  }, 30_000);
 
   it('chaque bac évolue comme s’il était seul (eau, population, hasard)', () => {
     const clock = createDayClock(20, 300, false);
@@ -262,7 +262,7 @@ describe('stepRoom sauf le bac affiché (#316, lot 3b)', () => {
         water: { ...water, ...BEFORE_798, ph: BEFORE_805_PH },
       }),
     ).toBe(GOLDEN_HASH);
-  });
+  }, 30_000);
 
   it('un identifiant inconnu avance tous les bacs', () => {
     const room = threeTanks(1);

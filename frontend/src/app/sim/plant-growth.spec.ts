@@ -297,7 +297,7 @@ describe('pousse des plantes (#477)', () => {
       expect(shown.filter((_, n) => !isGrowingPlant(DEFAULT_DECOR[n])).every((g) => g === 0)).toBe(
         true,
       );
-    });
+    }, 30_000);
 
     it('à 30 s, la pousse affichée du bac par défaut est nulle (captures inchangées)', () => {
       const world = createDefaultWorld(42) as MutableWorld;
