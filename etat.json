@@ -14236,10 +14236,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T23:41:37.388Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T23:42:05.844Z",
+          "note": "Issue #1052 : Grand public, traduire aide au débutant, bilan et premier bac (tranche 4 de #1028) (M)"
         }
       },
       "metriques": {}
