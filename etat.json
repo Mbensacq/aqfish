@@ -14098,10 +14098,10 @@
           "note": "Issue #1048 : traitements traduits, tranche 2 de #1028 (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T08:18:58.045Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T09:07:27.079Z",
+          "note": "PR #1049 : gestes, état et sources des traitements traduits (catalog-treatments, ~45 textes), CI verte ; captures front/3-4 identiques à l'octet ; dashboard/pharmacie et messages des gestes restent en français (#1028) ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
