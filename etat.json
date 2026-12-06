@@ -14144,6 +14144,12 @@
           "debut": "2026-12-06T11:38:24.487Z",
           "fin": "2026-12-06T11:58:11.699Z",
           "note": "Verdict OK, 0 bug, CI verte, captures c390 (215/217, 2 bruits d'anticrénelage)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T11:58:46.051Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
