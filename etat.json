@@ -14180,6 +14180,12 @@
           "debut": "2026-12-06T12:52:04.259Z",
           "fin": "2026-12-06T13:13:03.576Z",
           "note": "Verdict OK, 0 bug, captures c391 publiées (217, 1 bruit de 11 px)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T13:13:46.066Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
