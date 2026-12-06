@@ -14026,10 +14026,10 @@
           "note": "Issue #1038 : aquarium-host, tableau de bord, petits restes, traduction (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T03:54:34.362Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-06T04:42:09.965Z",
+          "note": "PR #1045 : hôte, tableau de bord et restes de ui/ traduits (≈100 clés), contrôle des textes en dur étendu à tout ui/, CI verte ; captures 216/217 identiques, accueil-en voulu (Day) ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
