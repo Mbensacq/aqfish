@@ -14210,6 +14210,12 @@
           "debut": "2026-12-06T13:46:48.962Z",
           "fin": "2026-12-06T14:28:55.181Z",
           "note": "PR #1058 : alertes du tableau de bord et entretien traduits (119 textes, catalog-alerts), CI verte ; e2e local des specs touchées OK ; pied d'attribution réajouté par l'environnement au corps de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-06T14:29:29.302Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
