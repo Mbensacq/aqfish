@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import type { GuidePage } from '../../sim/care-guide';
-import { TREATMENT_KINDS, TREATMENTS, type TreatmentKind } from '../../sim/treatment';
-import {
-  treatmentSourcesLine,
-  treatmentStatusText,
-  type TreatmentNotice,
-  type TreatmentReadout,
-} from '../../sim/treatment-text';
+import { TREATMENT_KINDS, type TreatmentKind } from '../../sim/treatment';
+import type { TreatmentNotice, TreatmentReadout } from '../../sim/treatment-text';
 import { I18n } from '../i18n/i18n';
+import {
+  treatmentAriaKey,
+  treatmentButtonKey,
+  treatmentSourcesText,
+  treatmentStatusLine,
+} from '../treatment-texts/treatment-texts';
 import { treatmentTitle } from './panel-views';
 import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
 
@@ -36,11 +37,11 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
           type="button"
           class="control-panel__button control-panel__button--compact"
           [attr.data-treatment]="kind"
-          [attr.aria-label]="treatments[kind].aria"
-          [attr.title]="treatmentTitle(kind)"
+          [attr.aria-label]="t(ariaKey(kind))"
+          [attr.title]="treatmentTitle(t, kind)"
           (click)="treatmentRequested.emit(kind)"
         >
-          {{ treatments[kind].button }}
+          {{ t(buttonKey(kind)) }}
         </button>
       }
     </div>
@@ -56,7 +57,7 @@ import { TreatmentNotice as TreatmentNoticeView } from './treatment-notice';
     } @else {
       <!-- Sources et niveaux de preuve (infobulle de chaque bouton) ; le message d'un
            geste prend leur place, pour que le panneau tienne à 1280 × 720. -->
-      <p class="control-panel__note" data-treatment-sources>{{ treatmentSources }}</p>
+      <p class="control-panel__note" data-treatment-sources>{{ treatmentSources() }}</p>
     }
   `,
 })
@@ -72,9 +73,12 @@ export class CareSection {
   readonly wikiPageRequested = output<GuidePage>();
 
   protected readonly t = inject(I18n).t;
-  protected readonly treatmentStatus = computed(() => treatmentStatusText(this.treatment()));
+  protected readonly treatmentStatus = computed(() =>
+    treatmentStatusLine(this.t, this.treatment()),
+  );
   protected readonly treatmentKinds = TREATMENT_KINDS;
-  protected readonly treatments = TREATMENTS;
+  protected readonly buttonKey = treatmentButtonKey;
+  protected readonly ariaKey = treatmentAriaKey;
   protected readonly treatmentTitle = treatmentTitle;
-  protected readonly treatmentSources = treatmentSourcesLine();
+  protected readonly treatmentSources = computed(() => treatmentSourcesText(this.t));
 }

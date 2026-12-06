@@ -65,7 +65,13 @@ const OUT_OF_RANGE: readonly (readonly [string, AlertInput, AlertId])[] = [
     'traitement en cours',
     {
       ...input(),
-      treatment: { products: 'sel 5,0 g/L', remainingDays: 2, medicationDays: null },
+      treatment: {
+        products: 'sel 5,0 g/L',
+        salt: 5,
+        medication: null,
+        remainingDays: 2,
+        medicationDays: null,
+      },
     },
     'treatment',
   ],

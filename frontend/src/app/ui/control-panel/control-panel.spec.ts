@@ -1931,6 +1931,8 @@ describe('ControlPanel', () => {
       await openPanel();
       fixture.componentInstance.treatment.set({
         products: 'médicament 0,6 dose',
+        salt: null,
+        medication: 0.6,
         remainingDays: 1.5,
         medicationDays: 1.3,
       });

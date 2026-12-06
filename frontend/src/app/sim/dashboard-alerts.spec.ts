@@ -387,7 +387,13 @@ describe('alerte des points blancs (#366)', () => {
 
   it('traitement en cours (#361) : attention, jours restants, délai avant de redoser', () => {
     expect(treatmentAlert(null)).toBeNull();
-    const salted = { products: 'sel 5,0 g/L', remainingDays: 3.5, medicationDays: null };
+    const salted = {
+      products: 'sel 5,0 g/L',
+      salt: 5,
+      medication: null,
+      remainingDays: 3.5,
+      medicationDays: null,
+    };
     expect(treatmentAlert(salted)).toEqual({
       id: 'treatment',
       severity: 'attention',
@@ -396,7 +402,13 @@ describe('alerte des points blancs (#366)', () => {
       action: 'Continuer encore 3,5 j ; un changement d’eau retire une part du produit',
       wiki: 'produits',
     });
-    const medicated = { products: 'médicament 0,8 dose', remainingDays: 2, medicationDays: 1.2 };
+    const medicated = {
+      products: 'médicament 0,8 dose',
+      salt: null,
+      medication: 0.8,
+      remainingDays: 2,
+      medicationDays: 1.2,
+    };
     expect(treatmentAlert(medicated)?.action).toBe(
       'Continuer encore 2,0 j ; redoser le médicament avant 1,2 j ; un changement d’eau retire une part du produit',
     );

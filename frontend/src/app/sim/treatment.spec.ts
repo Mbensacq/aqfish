@@ -448,6 +448,8 @@ describe('traitements des points blancs (#361)', () => {
       const readout = treatmentReadout(water)!;
       expect(readout).toEqual({
         products: 'sel 5,0 g/L et médicament 1,0 dose',
+        salt: 5,
+        medication: 1,
         remainingDays: 2.5,
         medicationDays: 2.3,
       });
@@ -564,7 +566,13 @@ describe('traitements des points blancs (#361)', () => {
     });
 
     it('redoseText : même phrase pour la ligne d’état et l’alerte, vide sans médicament', () => {
-      const readout = { products: 'médicament 1,0 dose', remainingDays: 2, medicationDays: 1.25 };
+      const readout = {
+        products: 'médicament 1,0 dose',
+        salt: null,
+        medication: 1,
+        remainingDays: 2,
+        medicationDays: 1.25,
+      };
       expect(redoseText(readout)).toBe(' ; redoser le médicament avant 1,3 j');
       expect(redoseText({ ...readout, medicationDays: null })).toBe('');
       expect(treatmentStatusText(readout)).toContain(redoseText(readout));
