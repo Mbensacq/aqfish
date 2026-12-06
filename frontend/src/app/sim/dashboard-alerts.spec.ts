@@ -32,6 +32,17 @@ import { phBands, SPECIES_PH } from './water-ph';
 import { COMPOUND_THRESHOLDS, TEMPERATURE_THRESHOLDS } from './water-quality';
 import { HEALTH_FLOOR } from './health-scale';
 
+/**
+ * Champs affichés d'une alerte, sans ses textes décrits (`texts`, #1051) : ceux-ci sont
+ * vérifiés à part, composés en français (`alert-text.spec.ts`).
+ */
+function affiche(alert: DashboardAlert): Omit<DashboardAlert, 'texts'> {
+  const { id, severity, message, cause, action, wiki } = alert;
+  return wiki === undefined
+    ? { id, severity, message, cause, action }
+    : { id, severity, message, cause, action, wiki };
+}
+
 const TROPICAL = ['neon', 'guppy', 'corydora'] as const;
 const HEALTHY: HealthSummary = healthSummary([
   { species: 'neon', health: 1, hunger: 0.5 },
@@ -73,7 +84,7 @@ describe('alertes du tableau de bord (#260)', () => {
 
   it('nitrites : message, cause et action en français', () => {
     const [alert] = dashboardAlerts(input({ nitrite: COMPOUND_THRESHOLDS.nitrite.bad }));
-    expect(alert).toEqual({
+    expect(alert && affiche(alert)).toEqual({
       id: 'nitrite',
       severity: 'critique',
       message: 'Nitrites trop hauts',
@@ -327,7 +338,7 @@ describe('alerte de mélange déconseillé (#271)', () => {
 
   it('paludarium mixte : une seule alerte « attention » qui nomme chaque couple', () => {
     const alerts = dashboardAlerts({ ...input(), mixes });
-    expect(alerts).toEqual([
+    expect(alerts.map(affiche)).toEqual([
       {
         id: 'mix',
         severity: 'attention',
@@ -371,7 +382,7 @@ describe('alerte des points blancs (#366)', () => {
       { species: 'guppy', health: 1, hunger: 0.2 },
     ]);
     const alerts = dashboardAlerts(input({}, health));
-    expect(alerts).toEqual([
+    expect(alerts.map(affiche)).toEqual([
       {
         id: 'ich',
         severity: 'attention',
@@ -394,7 +405,7 @@ describe('alerte des points blancs (#366)', () => {
       remainingDays: 3.5,
       medicationDays: null,
     };
-    expect(treatmentAlert(salted)).toEqual({
+    expect(affiche(treatmentAlert(salted)!)).toEqual({
       id: 'treatment',
       severity: 'attention',
       message: 'Traitement en cours',
@@ -554,7 +565,7 @@ describe('alerte de la pourriture des nageoires (#485)', () => {
       { species: 'guppy', health: 1, hunger: 0.2 },
     ]);
     const alerts = dashboardAlerts(input({}, health));
-    expect(alerts).toEqual([
+    expect(alerts.map(affiche)).toEqual([
       {
         id: 'finRot',
         severity: 'attention',

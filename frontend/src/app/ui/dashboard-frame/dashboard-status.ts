@@ -17,9 +17,6 @@ import {
   type AlertTargets,
 } from '../../sim/alert-animals';
 import {
-  ALERT_SEVERITY_LABELS,
-  alertsAnnouncement,
-  animalCount,
   dashboardAlerts,
   shownAlerts,
   type AlertId,
@@ -57,11 +54,17 @@ import {
   readJournalFilter,
   writeJournalFilter,
 } from './journal-filter-store';
+import type { MaintenanceItem, MaintenanceReadout, MaintenanceTask } from '../../sim/maintenance';
+import type { AlertText } from '../../sim/alert-text';
 import {
-  maintenanceSummary,
-  type MaintenanceReadout,
-  type MaintenanceTask,
-} from '../../sim/maintenance';
+  alertsAnnouncementText,
+  alertTextIn,
+  animalCountLabel,
+  maintenanceItemText,
+  maintenanceSummaryText,
+  maintenanceTaskLabel,
+  severityLabel,
+} from '../dashboard-texts/dashboard-texts';
 
 /** Identifiant du détail d'une alerte (cible de `aria-controls`). */
 export function alertDetailId(id: AlertId): string {
@@ -212,8 +215,8 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
                 <rect [attr.x]="pixel[0]" [attr.y]="pixel[1]" width="1" height="1" />
               }
             </svg>
-            <span class="status__severity">{{ severityLabels[alert.severity] }}</span>
-            <span class="status__message">{{ alert.message }}</span>
+            <span class="status__severity">{{ severity(alert.severity) }}</span>
+            <span class="status__message">{{ text(alert.texts.message) }}</span>
           </button>
         </li>
       } @empty {
@@ -244,13 +247,14 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
           @for (item of calendar.items; track item.task) {
             <li [attr.data-maintenance-task]="item.task" [attr.data-overdue]="item.overdue">
               <span
-                >{{ item.label }} : <b>{{ item.text }}</b></span
+                >{{ t('maintenance.item', { task: taskLabel(item.task) }) }}
+                <b>{{ itemText(item) }}</b></span
               >
               @if (manual(item.task)) {
                 <button
                   type="button"
                   class="status__why"
-                  [attr.aria-label]="t('status.doneLabel', { task: item.label })"
+                  [attr.aria-label]="t('status.doneLabel', { task: taskLabel(item.task) })"
                   [attr.data-maintenance-done]="item.task"
                   (click)="maintenanceDone.emit(item.task)"
                 >
@@ -283,7 +287,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
           @if (calendar.log.length > 0) {
             <ol class="status__log" data-maintenance-log>
               @for (line of calendar.log; track $index) {
-                <li>{{ t('status.logLine', { day: line.day, label: line.label }) }}</li>
+                <li>{{ t('status.logLine', { day: line.day, label: taskLabel(line.task) }) }}</li>
               }
             </ol>
           } @else {
@@ -359,7 +363,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
             <ol class="status__review-list">
               @for (point of points; track point.id) {
                 <li [attr.data-review-point]="point.id" [attr.data-severity]="point.severity">
-                  <b>{{ severityLabels[point.severity] }} : {{ point.title }}.</b>
+                  <b>{{ severity(point.severity) }} : {{ point.title }}.</b>
                   {{ point.measure }}. <b>{{ t('status.todo') }}</b> {{ point.action }}.
                 </li>
               }
@@ -373,10 +377,10 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
     @if (detail(); as open) {
       <p class="status__detail" [id]="detailId(open.id)" [attr.data-alert-detail]="open.id">
         <span
-          ><b>{{ t('status.cause') }}</b> {{ open.cause }}.</span
+          ><b>{{ t('status.cause') }}</b> {{ text(open.texts.cause) }}.</span
         >
         <span
-          ><b>{{ t('status.todo') }}</b> {{ open.action }}.</span
+          ><b>{{ t('status.todo') }}</b> {{ text(open.texts.action) }}.</span
         >
         @if (openTarget(); as target) {
           <span [attr.data-alert-animals]="open.id"
@@ -530,7 +534,6 @@ export class DashboardStatus {
   protected readonly journalShown = computed(() =>
     this.reviewOpen() && this.journalTab() && this.reviewOf() !== null ? this.journal() : null,
   );
-  protected readonly summary = maintenanceSummary;
   /** Points du bilan déplié, relus à chaque relevé de l'eau ; `null` : replié. */
   protected readonly review = computed(() => {
     this.sample();
@@ -543,7 +546,6 @@ export class DashboardStatus {
   );
   protected readonly icons = ICONS;
   protected readonly levels = SEVERITY_LEVELS;
-  protected readonly severityLabels = ALERT_SEVERITY_LABELS;
   protected readonly detailId = alertDetailId;
   protected readonly alertTopics = ALERT_TOPICS;
   /** Clé du titre de la page du wiki d'une alerte (#1046). */
@@ -568,7 +570,7 @@ export class DashboardStatus {
 
   protected readonly items = computed(() => healthItems(this.health()));
   protected readonly visible = computed(() => shownAlerts(this.alerts()));
-  protected readonly announcement = computed(() => alertsAnnouncement(this.alerts()));
+  protected readonly announcement = computed(() => alertsAnnouncementText(this.t, this.alerts()));
   /** Alerte dépliée encore affichée (une alerte disparue referme son détail). */
   protected readonly detail = computed(
     () => this.visible().shown.find((alert) => alert.id === this.expanded()) ?? null,
@@ -589,7 +591,9 @@ export class DashboardStatus {
   /** Annonce de la mise en évidence ; vide une fois terminée (#483). */
   protected readonly highlightAnnouncement = computed(() => {
     const count = this.highlighted();
-    return count > 0 ? this.t('status.highlighted', { animals: animalCount(count) }) : '';
+    return count > 0
+      ? this.t('status.highlighted', { animals: animalCountLabel(this.t, count) })
+      : '';
   });
   protected readonly hiddenLabel = computed(() => {
     const hidden = this.visible().hidden;
@@ -646,6 +650,31 @@ export class DashboardStatus {
   chooseJournalFilter(filter: JournalFilter): void {
     this.journalFilter.set(filter);
     writeJournalFilter(this.journalFilterStorage, filter);
+  }
+
+  /** Texte d'alerte décrit, dans la langue de l'interface (#1051). */
+  protected text(text: AlertText): string {
+    return alertTextIn(this.t, text);
+  }
+
+  /** Libellé d'une gravité (#1051). */
+  protected severity(severity: AlertSeverity): string {
+    return severityLabel(this.t, severity);
+  }
+
+  /** Libellé d'une tâche d'entretien (#1051). */
+  protected taskLabel(task: MaintenanceTask): string {
+    return maintenanceTaskLabel(this.t, task);
+  }
+
+  /** Échéance d'une tâche d'entretien (#1051). */
+  protected itemText(item: MaintenanceItem): string {
+    return maintenanceItemText(this.t, item);
+  }
+
+  /** Résumé du bouton d'entretien (#1051). */
+  protected summary(readout: MaintenanceReadout): string {
+    return maintenanceSummaryText(this.t, readout);
   }
 
   /** Vrai pour une tâche sans geste dans le jeu, marquée à la main (#513). */
