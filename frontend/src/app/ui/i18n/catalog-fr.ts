@@ -1,5 +1,6 @@
 import { CONTROL_FR } from './catalog-control-fr';
 import { HOST_FR } from './catalog-host-fr';
+import { GUIDES_FR } from './catalog-guides-fr';
 import { SECTIONS_FR } from './catalog-sections-fr';
 import { PANELS_FR } from './catalog-panels-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
@@ -260,6 +261,8 @@ export const FR = {
   ...SECTIONS_FR,
   // Hôte du bac, tableau de bord et petits composants (#1038).
   ...HOST_FR,
+  // Guides de soins du wiki (#1046).
+  ...GUIDES_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

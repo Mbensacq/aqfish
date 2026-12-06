@@ -13,13 +13,7 @@ import {
 } from '@angular/core';
 
 import { type EnvironmentId, DEFAULT_ENVIRONMENT_ID, environmentById } from '../../sim/environment';
-import {
-  CARE_DISCLAIMER,
-  GUIDE_PAGE_TITLES,
-  GUIDE_PAGES,
-  guideView,
-  type GuidePage,
-} from '../../sim/care-guide';
+import { GUIDE_PAGES, type GuidePage } from '../../sim/care-guide';
 import { ageRows, NO_AGES, type AgeReadout } from '../../sim/aging-text';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { type SpeciesId } from '../../sim/species';
@@ -27,6 +21,7 @@ import { addWarnings, addWarningText } from '../../sim/add-warnings';
 import { tankComparison } from '../../sim/species-care';
 import { wikiCare, wikiLists, wikiSheet } from '../../sim/species-wiki';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
+import { GUIDE_DISCLAIMER_KEY, guideTexts, guideTitleKey } from './guide-texts';
 import { PH_ZONE_COLORS } from '../dashboard-frame/dashboard-frame';
 import type { PopulationRequest } from '../control-panel/control-panel';
 import { I18n } from '../i18n/i18n';
@@ -233,8 +228,8 @@ export function wikiAddCount(
             aria-labelledby="wiki-page-titre"
             [attr.data-wiki-page-view]="current"
           >
-            <h3 class="species-wiki__name" id="wiki-page-titre">{{ titles[current] }}</h3>
-            <p class="species-wiki__warning">{{ disclaimer }}</p>
+            <h3 class="species-wiki__name" id="wiki-page-titre">{{ t(titleKey(current)) }}</h3>
+            <p class="species-wiki__warning">{{ t(disclaimer) }}</p>
             @for (item of guide(); track item.id) {
               <section class="species-wiki__entry" [attr.data-wiki-entry]="item.id">
                 <h4 class="species-wiki__section">{{ item.name }}</h4>
@@ -315,7 +310,7 @@ export function wikiAddCount(
                   [attr.data-wiki-page]="id"
                   (click)="openPage(id)"
                 >
-                  <span>{{ titles[id] }}</span>
+                  <span>{{ t(titleKey(id)) }}</span>
                 </button>
               </li>
             }
@@ -386,8 +381,9 @@ export class SpeciesWiki {
   readonly open = signal(false);
   protected readonly panelId = SPECIES_WIKI_ID;
   protected readonly pages = GUIDE_PAGES;
-  protected readonly titles = GUIDE_PAGE_TITLES;
-  protected readonly disclaimer = CARE_DISCLAIMER;
+  /** Titres et avertissement des guides de soins, traduits (#1046). */
+  protected readonly titleKey = guideTitleKey;
+  protected readonly disclaimer = GUIDE_DISCLAIMER_KEY;
   /** Page transversale affichée (`null` : la liste). */
   protected readonly page = signal<GuidePage | null>(null);
   protected readonly query = signal('');
@@ -431,7 +427,7 @@ export class SpeciesWiki {
   });
   protected readonly guide = computed(() => {
     const current = this.page();
-    return current === null ? [] : guideView(current);
+    return current === null ? [] : guideTexts(current, this.t);
   });
   /** Avertissements de l'espèce ajoutée, recalculés sur le bac courant (#237). */
   protected readonly addTexts = computed(() => {

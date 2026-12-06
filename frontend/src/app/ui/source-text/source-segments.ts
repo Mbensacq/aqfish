@@ -1,5 +1,6 @@
 import { GAME_SIMPLIFICATION } from '../../sim/beginner-help';
 import { PROJECT_DOCUMENTATION } from '../../sim/species-sheet';
+import { EN } from '../i18n/catalog-en';
 
 /**
  * Sources cliquables (issue #922, `docs/EDITION-GRAND-PUBLIC.md` § 9) : le texte d'un statut
@@ -39,8 +40,17 @@ export const APPROXIMATION_TEXT = GAME_SIMPLIFICATION;
 /** Préfixe du statut d'une valeur sourcée. */
 export const SOURCE_PREFIX = 'Source : ';
 
+/**
+ * Mentions de la documentation du projet, mises en lien : celle de `sim/` (français) et ses
+ * traductions (`sourceText.projectDocumentation`, guides du wiki traduits, #1046).
+ */
+const DOCUMENTATION_MENTIONS: ReadonlySet<string> = new Set([
+  PROJECT_DOCUMENTATION,
+  EN['sourceText.projectDocumentation'],
+]);
+
 /** Adresse web, ou mention de la documentation du projet. */
-const LINKABLE = new RegExp(`https?://[^\\s)]+|${PROJECT_DOCUMENTATION}`, 'g');
+const LINKABLE = new RegExp(`https?://[^\\s)]+|${[...DOCUMENTATION_MENTIONS].join('|')}`, 'g');
 
 /** Ponctuation qui termine une phrase plutôt qu'une adresse. */
 const TRAILING_PUNCTUATION = /[.,;:]+$/;
@@ -65,11 +75,12 @@ export function sourceSegments(
   let cited = 0;
   for (const match of text.matchAll(LINKABLE)) {
     const raw = match[0];
-    const link = raw === PROJECT_DOCUMENTATION ? raw : raw.replace(TRAILING_PUNCTUATION, '');
+    const mention = DOCUMENTATION_MENTIONS.has(raw);
+    const link = mention ? raw : raw.replace(TRAILING_PUNCTUATION, '');
     if (match.index > from) {
       segments.push(plain(text.slice(from, match.index)));
     }
-    const href = link === PROJECT_DOCUMENTATION ? projectDocumentUrl(documents[cited++]) : link;
+    const href = mention ? projectDocumentUrl(documents[cited++]) : link;
     segments.push({ text: link, href });
     from = match.index + link.length;
   }
