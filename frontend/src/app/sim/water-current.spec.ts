@@ -130,7 +130,7 @@ describe('courant (issue #460)', () => {
     expect(riverShift).toBeLessThan(-0.05);
     expect(lakeShift).toBeGreaterThan(0);
     expect(Math.abs(lakeShift)).toBeLessThan(Math.abs(riverShift));
-  });
+  }, 30_000);
 
   it('le courant doux agit moins que le fort', () => {
     const river = createWorld(5, [{ species: 'danio', count: 6 }]);

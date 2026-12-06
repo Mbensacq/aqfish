@@ -229,7 +229,7 @@ describe('récif, lot 2 (#403) : catalogue complet', () => {
     }
     expect(a.entities).toEqual(b.entities);
     expect(a.entities.map((e) => e.x)).not.toEqual(c.entities.map((e) => e.x));
-  });
+  }, 30_000);
 
   it('effectifs extrêmes : zéro individu ou le maximum de chaque espèce, sans sortir de l’eau', () => {
     const empty = createWorld(42, [{ species: 'gobie', count: 0 }], [], [], 'recif');

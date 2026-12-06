@@ -133,7 +133,7 @@ describe('bankDecorLayout (mousses et racines du paludarium, #132)', () => {
     );
     const keys = new Set(layouts.map((decor) => JSON.stringify(decor)));
     expect(keys.size).toBe(seeds.length);
-  });
+  }, 30_000);
 
   it('suit le sens de l’eau : rivage inversé (waterSide = −1), racines vers −X', () => {
     const terrain: TerrainSettings = { ...TERRAIN, shoreX: 0.02, waterSide: -1 };

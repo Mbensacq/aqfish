@@ -32,7 +32,7 @@ describe('trois mois en accéléré (#996)', () => {
     const second = forecastSummary(purchaseForecast({ ...NEONS, animals: [...NEONS.animals] }));
 
     expect(second).toEqual(first);
-  });
+  }, 30_000);
 
   it(
     `les trois mois terminent en moins de ${FORECAST_BUDGET_MS / 1000} s`,

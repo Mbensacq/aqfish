@@ -208,7 +208,7 @@ describe('triton : la machine à états de la grenouille, avec ses propres duré
     ]) {
       expect(seen.has(needed), needed).toBe(true);
     }
-  });
+  }, 30_000);
 
   it('pas rampants : chaque déplacement à terre est court et à ras du sol', () => {
     let crawls = 0;

@@ -560,7 +560,7 @@ describe('eau du monde', () => {
     const base = createDefaultWorld(3);
     const more = setPopulation(base, 'guppy', SPECIES.guppy.maxPopulation);
     expect(advance(more, 600).water.ammonia).toBeGreaterThan(advance(base, 600).water.ammonia);
-  });
+  }, 30_000);
 
   // Délai explicite (#244, docs/PIEGES.md) : ≈ 0,4 s en local, bien plus en CI lente.
   it('changeWorldWater : nouvel état, monde d’origine intact ; en place : même objet', () => {

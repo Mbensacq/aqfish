@@ -133,7 +133,7 @@ describe('sim/feeding : faim', () => {
       expect(fish.hunger).toBeGreaterThanOrEqual(0);
       expect(fish.hunger).toBeLessThanOrEqual(1);
     }
-  });
+  }, 30_000);
 
   // Délai explicite (#244, docs/PIEGES.md) : ≈ 0,4 s en local, bien plus en CI lente.
   it('déterministe : même graine et mêmes dépôts ⇒ même état ; graine différente ⇒ autre état', () => {
@@ -399,9 +399,12 @@ describe('sim/feeding : attraction dans le monde', () => {
     });
   });
 
-  it('monde par défaut nourri : aucun poisson n’entre dans un rocher ou une plante', () => {
-    const n: Vec3 = { x: 0, y: 0, z: 0 };
-    for (const seed of [42, 7, 123]) {
+  // Une graine par test : ~1,1 s chacune en local, ~5 s sur un runner chargé (la boucle
+  // à trois graines a dépassé 15 s sur `main`, #1043) ; délai explicite nettement supérieur.
+  it.each([42, 7, 123])(
+    'monde par défaut nourri, graine %i : aucun poisson n’entre dans un rocher ou une plante',
+    (seed) => {
+      const n: Vec3 = { x: 0, y: 0, z: 0 };
       let world: World = createDefaultWorld(seed);
       let minRatio = Infinity;
       // 30 s, un double dépôt toutes les 5 s, près des rochers.
@@ -421,8 +424,9 @@ describe('sim/feeding : attraction dans le monde', () => {
       // pressés, les poissons frôlent davantage les obstacles : 0,38 marge au pire mesuré
       // (graine 7). Seuil : 0,3 marge, le centre restant hors de l'obstacle.
       expect(minRatio).toBeGreaterThan(0.3);
-    }
-  }, 15_000);
+    },
+    30_000,
+  );
 });
 
 describe('sim/feeding : banc et espèces', () => {
@@ -523,5 +527,5 @@ describe('sim/feeding : banc et espèces', () => {
     const midwater = Math.min(...heights.neon, ...heights.guppy);
     expect(midwater).toBeGreaterThan(Math.max(...heights.corydora));
     expect(height(Math.max(...heights.corydora))).toBeLessThan(0.1);
-  }, 15_000);
+  }, 30_000);
 });

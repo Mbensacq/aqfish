@@ -324,7 +324,7 @@ describe('algues (#476)', () => {
         return advance(world, Math.round(20 / SIM_DT)).water.algae;
       };
       expect(run(1)).not.toEqual(run(2));
-    });
+    }, 30_000);
 
     it('mode décor : les algues sont en pause', () => {
       const world = createDefaultWorld(42) as MutableWorld;

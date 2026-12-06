@@ -369,7 +369,7 @@ describe('sauvegarde des dimensions (#171)', () => {
     }
     expect(result.world).toEqual(world);
     expect(advance(result.world, 120)).toEqual(advance(world, 120));
-  });
+  }, 30_000);
 
   it('ancienne sauvegarde sans dimensions : bac par défaut', () => {
     const data = JSON.parse(serializeWorld(createDefaultWorld(8))) as Record<string, unknown>;
