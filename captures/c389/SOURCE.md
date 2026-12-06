@@ -1,0 +1,3 @@
+Branche cycle/c389-traitements-traduits, PR #1049, commit dd1273e9, série complète 217 captures (graine par défaut).
+CI de la PR : 12 jobs verts. En local : formatage, lint, 396 fichiers / 7549 tests unitaires, build verts ; e2e local interrompu vers 90/630 (trop long), couvert par les 7 jobs e2e de la CI.
+Comparaison octet par octet avec c388 : 213 identiques ; three-quarter-guide et three-quarter-minuit-guide (bruit 12 px, bouton « Guide du débutant »), three-quarter-salvinia (11 px), front-tableau-de-bord-chlore (7 px) : bruit d'anticrénelage, rendu identique. front et three-quarter identiques.
