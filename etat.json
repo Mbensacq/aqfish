@@ -14524,10 +14524,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T23:41:24.802Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T23:41:49.453Z",
+          "note": "Issue #1069 : traduire les descriptions des espèces, tranche 9 de #1028 (M)"
         }
       },
       "metriques": {}
