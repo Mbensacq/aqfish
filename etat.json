@@ -14284,10 +14284,10 @@
           "note": "PR #1060 : verdict avant d'achat et trois mois traduits (115 clés, catalog-purchase), CI verte ; e2e local des specs touchées OK ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T03:08:15.772Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T03:35:30.129Z",
+          "note": "Verdict OK, 0 bug, captures c394 publiées (212)"
         }
       },
       "metriques": {}
