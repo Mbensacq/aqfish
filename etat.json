@@ -14252,6 +14252,12 @@
           "debut": "2026-12-07T00:39:07.842Z",
           "fin": "2026-12-07T01:38:30.664Z",
           "note": "Verdict OK, 0 bug (1 mineur hors périmètre : commandes en français en EN), e2e guide EN ajouté, captures c393 publiées (212)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T01:39:07.638Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
