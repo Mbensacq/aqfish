@@ -198,3 +198,33 @@ test.describe('téléphone 390 × 844 (#240)', () => {
     expect(errors).toEqual([]);
   });
 });
+
+/**
+ * Guide du débutant en anglais (#1052, ADR 0212) : navigateur en anglais, première visite, le
+ * guide s'ouvre en anglais, sans libellé français du catalogue, et l'explication « Why? » aussi.
+ */
+test.describe('guide du débutant en anglais', () => {
+  test.use({ locale: 'en-US' });
+
+  test('titre, étapes et explications en anglais, sans texte français', async ({ page }) => {
+    const errors = await open(page);
+    await page.locator('[data-wiki-toggle]').click();
+    await page.locator('[data-wiki-beginner-guide]').click();
+    const dialog = page.getByRole('dialog', { name: "Beginner's guide" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-guide-step]')).toHaveCount(5);
+    const first = await dialog.innerText();
+    for (const mot of ['Guide du débutant', 'Pourquoi', 'Fermer', 'Dans le jeu']) {
+      expect(first).not.toContain(mot);
+    }
+    const toggle = dialog.locator('[data-why-toggle]').first();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const texte = await dialog.locator('[data-why-text]').first().innerText();
+    expect(texte).toMatch(/[a-z]{3,}/);
+    for (const mot of ['Les déchets', 'bactéries du filtre', 'semaines']) {
+      expect(texte).not.toContain(mot);
+    }
+    expect(errors).toEqual([]);
+  });
+});
