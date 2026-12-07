@@ -1,6 +1,6 @@
-# Captures du cycle 398
-
-- Branche : cycle/c398-retro-sprint-57 (PR #1073), commit a98bcb5b
-- Série : npm run captures, 217 images, graine par défaut
-- Comparaison avec la série précédente (c397) : 216/217 identiques à l'octet ; front-avant-acheter.png diffère de 48 px (bruit connu)
-- Généré le 2026-12-07
+Branche : cycle/c399-pharmacie-nourritures-partage
+PR : #1074
+Commit : 4eae4fd2
+Graine : celle de e2e/captures.spec.ts (par défaut)
+Date : 2026-12-07
+Résultat : 215/217 identiques à latest ; 2 diffs de bruit connu (48 px et 11 px, zones d'horloge/bruit)
