@@ -334,6 +334,37 @@ RangeError('…')`) est un message de développeur, jamais affiché : il n'est p
   volume minimal et règles de besoin de la capacité (`sim/tank-capacity.ts`), noms des milieux
   de la liste du panneau (`sim/environment.ts`), nombres à virgule (`frenchNumber`).
 
+## Partie B, séance d'entretien, journal et capacité du bac (cycle 395, #1054)
+
+- **Trois recueils de textes décrits, comme les alertes et le bilan.** `sim/care-session-text.ts`
+  (`CARE_TEXTS` : titre et « pourquoi » des étapes, consignes des vitres, du siphon, de l'eau
+  neuve et de la taille, avertissements du seau), `sim/journal-text.ts` (`JOURNAL_TEXTS` :
+  filtres, présentations, journal vide, en-têtes « Par jour », texte de chaque entrée, maladies,
+  alertes suivies, traitements, saisons) et `sim/capacity-text.ts` (`CAPACITY_TEXTS` : raison du
+  verdict d'ajout, ligne d'occupation, alerte d'un bac trop plein). Chaque fonction de `sim/` qui
+  rendait une phrase garde sa signature et la compose désormais à partir de sa version décrite
+  (`describedGlassHint`, `describedJournalEntry`, `describedCapacityLine`…) : les textes français
+  ne changent pas (tests de `sim/` inchangés, empreintes intactes). Les constantes de libellés
+  (`CARE_SESSION_TEXT`, `JOURNAL_FILTER_LABELS`, `JOURNAL_ALERT_LABELS`, `JOURNAL_VIEW_LABELS`…)
+  lisent leur recueil.
+- **Les objets lus par l'interface portent le texte décrit** : `JournalLine.texts`,
+  `CapacityVerdict.texts`, `CapacityLimits.reasonTexts`, `CapacityShown.texts` (ligne, alerte,
+  raisons de refus). Les comparaisons d'objets des tests du journal retirent `texts` après avoir
+  vérifié qu'il compose le même français (`plainLines`).
+- **Un catalogue de plus, `catalog-tank-*.ts`** (`TANK_FR`, `TANK_EN`, ajouté à `CATALOGUES`) :
+  `careText.<clé>`, `journalText.<clé>`, `capacityText.<clé>`, 116 textes. Fonctions pures dans
+  `ui/tank-texts/`, la traduction en premier paramètre ; la séance, le panneau du journal, la
+  section « Population », le bilan (ligne d'occupation) et le message d'import (alerte de
+  capacité) les appellent.
+- **`sim/decor.ts` n'a aucun texte affiché** : ses chaînes sont des refus de lecture d'une
+  sauvegarde, qui relèvent des refus d'import (hors de cette tranche).
+- **Restent en français, venus de `sim/`** (#1028) : noms d'espèces (journal, capacité), noms
+  courts et références des sources de la capacité (sauf « approximation de jeu » et
+  « Wikipédia »), nombres à virgule (`frenchNumber`, écart de température du seau), règles de
+  besoin insérées dans le verdict « avant d'acheter » (`needRule().text`, `texts` disponible),
+  consigne et eaux de rinçage du filtre (`sim/filter-rinse.ts`), bilan de reproduction du
+  journal.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

@@ -10,10 +10,9 @@ import {
 
 import {
   CARE_SESSION_STEPS,
-  CARE_SESSION_TEXT,
   careSessionSummary,
-  glassStepHint,
-  pruneStepHint,
+  describedGlassHint,
+  describedPruneHint,
   type CareSession,
   type CareSessionSummaryLine,
 } from '../../sim/care-session';
@@ -24,16 +23,17 @@ import {
   type FilterRinseWater,
 } from '../../sim/filter-rinse';
 import {
-  freshWaterStepHint,
+  describedFreshWaterHint,
+  describedFreshWaterWarnings,
+  describedSiphonHint,
   freshWaterWarnings,
-  freshWaterWarningTexts,
   sharePercent,
-  siphonStepHint,
   siphonWarning,
 } from '../../sim/siphon';
 
 import { DASHBOARD_COLORS } from '../dashboard-frame/dashboard-frame';
 import { I18n } from '../i18n/i18n';
+import { careStepTitle, careStepWhy, careTextIn } from '../tank-texts/tank-texts';
 
 /** Températures proposées pour le seau, en écart avec le bac (°C, #605). */
 const BUCKET_GAPS = [
@@ -300,7 +300,7 @@ export class CareSessionPanel {
   readonly closed = output<void>();
 
   protected readonly colors = DASHBOARD_COLORS;
-  /** Textes du panneau (#1026, ADR 0212) ; consignes et étapes viennent de `sim/`. */
+  /** Textes du panneau (#1026, ADR 0212) ; consignes et étapes décrites par `sim/` (#1054). */
   protected readonly t = inject(I18n).t;
   /**
    * Curseur de l'avant / après (#624), en % de la largeur : à gauche l'avant, à droite l'après.
@@ -316,7 +316,11 @@ export class CareSessionPanel {
       ? this.t('care.split.before')
       : this.t('care.split.both', { before: split, after: 100 - split });
   });
-  protected readonly text = computed(() => CARE_SESSION_TEXT[this.session()?.step ?? 'vitres']);
+  /** Titre et « pourquoi » de l'étape affichée, dans la langue de l'interface (#1054). */
+  protected readonly text = computed(() => {
+    const step = this.session()?.step ?? 'vitres';
+    return { title: careStepTitle(this.t, step), why: careStepWhy(this.t, step) };
+  });
   protected readonly count = computed(() => {
     const step = this.session()?.step ?? 'vitres';
     const index = CARE_SESSION_STEPS.indexOf(step);
@@ -324,7 +328,9 @@ export class CareSessionPanel {
       ? this.t('care.count.end')
       : this.t('care.count.step', { step: index + 1, total: CARE_SESSION_STEPS.length - 1 });
   });
-  protected readonly hint = computed(() => glassStepHint(this.visibleAlgae()));
+  protected readonly hint = computed(() =>
+    careTextIn(this.t, describedGlassHint(this.visibleAlgae())),
+  );
   protected readonly bucketGaps = BUCKET_GAPS;
   protected readonly rinseWaters = FILTER_RINSE_WATERS;
   protected readonly rinseText = FILTER_RINSE_TEXT;
@@ -340,13 +346,19 @@ export class CareSessionPanel {
     this.siphoned() > 0 ? Math.round((this.poured() / this.siphoned()) * 100) : 0,
   );
   protected readonly pruneHint = computed(() =>
-    pruneStepHint(this.session()?.cuts ?? 0, this.cuttable()),
+    careTextIn(this.t, describedPruneHint(this.session()?.cuts ?? 0, this.cuttable())),
   );
   protected readonly siphonTooMuch = computed(() => siphonWarning(this.siphoned()));
-  protected readonly siphonHint = computed(() => siphonStepHint(this.siphoned()));
-  protected readonly freshHint = computed(() => freshWaterStepHint(this.poured(), this.siphoned()));
+  protected readonly siphonHint = computed(() =>
+    careTextIn(this.t, describedSiphonHint(this.siphoned())),
+  );
+  protected readonly freshHint = computed(() =>
+    careTextIn(this.t, describedFreshWaterHint(this.poured(), this.siphoned())),
+  );
   protected readonly freshWarnings = computed(() =>
-    freshWaterWarningTexts(freshWaterWarnings(this.conditioner(), this.bucketGap(), 0)),
+    describedFreshWaterWarnings(freshWaterWarnings(this.conditioner(), this.bucketGap(), 0)).map(
+      (text) => careTextIn(this.t, text),
+    ),
   );
   /**
    * « Étape terminée » : vitres toujours ; siphon et eau neuve dès qu'il y a eu un geste ; filtre
@@ -371,7 +383,7 @@ export class CareSessionPanel {
   /** Ligne du bilan : titre de l'étape et « fait » ou « passé ». */
   protected outcomeText(line: CareSessionSummaryLine): string {
     const key = line.outcome === 'fait' ? 'care.summary.done' : 'care.summary.skipped';
-    return this.t(key, { step: line.title });
+    return this.t(key, { step: careStepTitle(this.t, line.step) });
   }
   protected readonly summary = computed(() => {
     const session = this.session();

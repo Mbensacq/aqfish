@@ -1,3 +1,4 @@
+import type { CapacityText } from './capacity-text';
 import type { PossibleSpecies } from './possible-species';
 import type { SpeciesId } from './species';
 
@@ -17,6 +18,15 @@ export interface CapacityShown {
   readonly reasons: Readonly<Partial<Record<SpeciesId, string>>>;
   /** Espèces encore possibles du milieu, triées par verdict (`possibleSpecies`, #818). */
   readonly possible: readonly PossibleSpecies[];
+  /** Ligne, alerte et raisons décrites (#1054) : l'interface les compose dans sa langue. */
+  readonly texts: CapacityShownTexts;
+}
+
+/** Textes décrits de la capacité affichée (#1054). */
+export interface CapacityShownTexts {
+  readonly text: CapacityText | null;
+  readonly alert: CapacityText | null;
+  readonly reasons: Readonly<Partial<Record<SpeciesId, CapacityText>>>;
 }
 
 /** Rien à afficher (avant le démarrage). */
@@ -25,4 +35,5 @@ export const NO_CAPACITY: CapacityShown = Object.freeze({
   alert: null,
   reasons: {},
   possible: [],
+  texts: { text: null, alert: null, reasons: {} },
 });

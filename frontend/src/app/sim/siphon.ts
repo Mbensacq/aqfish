@@ -1,4 +1,5 @@
 import type { ScraperRay } from './algae';
+import { careText, frenchCareText, type CareText } from './care-session-text';
 import { isLanded, type FoodPellet } from './food';
 import type { Box3 } from './tank';
 
@@ -118,14 +119,16 @@ export function siphonWarning(share: number): boolean {
 
 /** Consigne de l'étape « siphon » pour la part retirée `share`. */
 export function siphonStepHint(share: number): string {
+  return frenchCareText(describedSiphonHint(share));
+}
+
+/** Consigne de l'étape « siphon », décrite (#1054). */
+export function describedSiphonHint(share: number): CareText {
   const percent = sharePercent(share);
   if (percent === 0) {
-    return 'Promenez le tuyau sur le sol : il aspire les restes et un peu d’eau.';
+    return careText('siphon.start');
   }
-  if (siphonWarning(share)) {
-    return `${percent} % de l’eau retirée : c’est trop, au-delà de 50 % le changement choque les poissons.`;
-  }
-  return `${percent} % de l’eau retirée (25 à 50 % conseillés).`;
+  return careText(siphonWarning(share) ? 'siphon.tooMuch' : 'siphon.ok', { percent });
 }
 
 /**
@@ -179,29 +182,43 @@ export function freshWaterWarnings(
 
 /** Phrases des avertissements (vide : rien à signaler). */
 export function freshWaterWarningTexts(warnings: FreshWaterWarnings): string[] {
-  const texts: string[] = [];
+  return describedFreshWaterWarnings(warnings).map(frenchCareText);
+}
+
+/**
+ * Avertissements de l'eau neuve, décrits (#1054). L'écart de température est écrit à la
+ * française (virgule décimale), comme les autres nombres à virgule de `sim/` (#1028).
+ */
+export function describedFreshWaterWarnings(warnings: FreshWaterWarnings): CareText[] {
+  const texts: CareText[] = [];
   if (warnings.chlorine) {
-    texts.push('Sans conditionneur, le chlore du robinet passe dans le bac.');
+    texts.push(careText('fresh.chlorine'));
   }
   const gap = warnings.temperatureGap;
   if (gap !== 0) {
     const degrees = String(Math.abs(gap)).replace('.', ',');
-    texts.push(
-      `Eau ${gap < 0 ? 'plus froide' : 'plus chaude'} que le bac de ${degrees} °C : un choc pour les poissons.`,
-    );
+    texts.push(careText(gap < 0 ? 'fresh.colder' : 'fresh.warmer', { degrees }));
   }
   return texts;
 }
 
 /** Consigne de l'étape « eau neuve » : part versée `poured` sur l'eau retirée `siphoned`. */
 export function freshWaterStepHint(poured: number, siphoned: number): string {
+  return frenchCareText(describedFreshWaterHint(poured, siphoned));
+}
+
+/** Consigne de l'étape « eau neuve », décrite (#1054). */
+export function describedFreshWaterHint(poured: number, siphoned: number): CareText {
   if (!(siphoned > 0)) {
-    return 'Aucune eau retirée : rien à remplacer, passez cette étape.';
+    return careText('fresh.none');
   }
   if (poured >= siphoned) {
-    return 'Le bac est plein : l’eau retirée est remplacée.';
+    return careText('fresh.full');
   }
-  return `Versez l’eau neuve au seau : ${sharePercent(poured)} % sur ${sharePercent(siphoned)} %.`;
+  return careText('fresh.pour', {
+    poured: sharePercent(poured),
+    siphoned: sharePercent(siphoned),
+  });
 }
 
 function inside(x: number, z: number, water: Box3): boolean {
