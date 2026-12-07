@@ -2,7 +2,6 @@ import { CYCLE_MIN_FILTER } from './first-tank-path';
 import type { PurchaseForecast, ForecastPeak } from './purchase-forecast';
 import { FORECAST_DAYS } from './purchase-forecast';
 import {
-  GAME_APPROXIMATION_LABEL,
   purchaseLine,
   worstLevel,
   type PurchaseLevel,
@@ -10,7 +9,15 @@ import {
   type PurchaseOverall,
 } from './purchase-line';
 import { frenchNumber, publicReference } from './species-sheet';
-import { WATER_QUALITY_LABELS, type WaterQuality } from './water-quality';
+import {
+  joinPurchaseTexts,
+  percentText,
+  purchaseText,
+  sourceText,
+  type PurchaseText,
+  type PurchaseTextKey,
+} from './purchase-text';
+import type { WaterQuality } from './water-quality';
 
 /**
  * Résumé lisible des trois mois en accéléré (issue #996, ADR 0209) : une ligne par constat —
@@ -29,8 +36,10 @@ export const FORECAST_ALGAE_WARNING = 0.5;
 /** Santé sous laquelle le résumé est défavorable. Approximation de jeu. */
 export const FORECAST_HEALTH_BAD = 0.5;
 
-const CYCLING_SOURCE = publicReference('docs/SOINS.md § 2 (UF/IFAS FA16)');
-const MODEL_SOURCE = publicReference(`${GAME_APPROXIMATION_LABEL} (docs/ECOSYSTEME.md)`);
+const CYCLING_SOURCE = sourceText(publicReference('docs/SOINS.md § 2 (UF/IFAS FA16)'));
+const MODEL_SOURCE = purchaseText('source.model', {
+  reference: publicReference('docs/ECOSYSTEME.md'),
+});
 
 const QUALITY_LEVEL: Readonly<Record<WaterQuality, PurchaseLevel>> = {
   bonne: 'favorable',
@@ -38,76 +47,102 @@ const QUALITY_LEVEL: Readonly<Record<WaterQuality, PurchaseLevel>> = {
   mauvaise: 'defavorable',
 };
 
-function percent(share: number): string {
-  return `${Math.round(share * 100)} %`;
+/** Clé du nom de chaque état de l'eau, en minuscules (« à surveiller »). */
+export const QUALITY_KEYS: Readonly<Record<WaterQuality, PurchaseTextKey>> = {
+  bonne: 'quality.bonne',
+  'a-surveiller': 'quality.aSurveiller',
+  mauvaise: 'quality.mauvaise',
+};
+
+function mgValue(value: number): string {
+  return frenchNumber(Math.round(value * 100) / 100);
 }
 
-function mgText(value: number): string {
-  return `${frenchNumber(Math.round(value * 100) / 100)} mg/L`;
-}
-
-function peakText(name: string, peak: ForecastPeak): string {
-  return peak.day === 0 ? `${name} 0 mg/L` : `${name} ${mgText(peak.value)} (jour ${peak.day})`;
+function peakText(name: PurchaseTextKey, peak: ForecastPeak): PurchaseText {
+  const substance = purchaseText(name);
+  return peak.day === 0
+    ? purchaseText('peak.zero', { name: substance })
+    : purchaseText('peak.value', { name: substance, value: mgValue(peak.value), day: peak.day });
 }
 
 function cycleLine(forecast: PurchaseForecast): PurchaseLine {
+  const subject = purchaseText('subject.cycle');
   if (forecast.animalsDay === null) {
-    const text = `jour 1 : mise en eau avec un filtre neuf ; eau toujours pas prête au jour ${FORECAST_DAYS}, aucun animal ajouté`;
-    return purchaseLine('cycle-azote', 'defavorable', 'Cycle de l’azote', text, CYCLING_SOURCE);
+    const text = purchaseText('cycle.never', { days: FORECAST_DAYS });
+    return purchaseLine('cycle-azote', 'defavorable', subject, text, CYCLING_SOURCE);
   }
   const mature =
     forecast.filterMatureDay === null
-      ? `filtre pas encore mûr au jour ${FORECAST_DAYS}`
-      : `filtre mûr au jour ${forecast.filterMatureDay}`;
-  const text = [
-    'jour 1 : mise en eau avec un filtre neuf, sans animal',
-    `jour ${forecast.animalsDay} : eau prête (ammoniaque et nitrites bas, filtre efficace à ${percent(CYCLE_MIN_FILTER)} au moins), arrivée des animaux`,
-    mature,
-  ].join(' ; ');
-  return purchaseLine('cycle-azote', 'information', 'Cycle de l’azote', text, CYCLING_SOURCE);
+      ? purchaseText('cycle.notMature', { days: FORECAST_DAYS })
+      : purchaseText('cycle.mature', { day: forecast.filterMatureDay });
+  const ready = purchaseText('cycle.ready', {
+    day: forecast.animalsDay,
+    percent: percentText(CYCLE_MIN_FILTER),
+  });
+  const text = joinPurchaseTexts([purchaseText('cycle.start'), ready, mature], 'join.semicolon');
+  return purchaseLine('cycle-azote', 'information', subject, text, CYCLING_SOURCE);
 }
 
 function waterLine(forecast: PurchaseForecast): PurchaseLine {
-  const peaks = [
-    peakText('ammoniaque', forecast.ammonia),
-    peakText('nitrites', forecast.nitrite),
-    peakText('nitrates', forecast.nitrate),
-  ].join(', ');
+  const peaks = joinPurchaseTexts(
+    [
+      peakText('substance.ammonia', forecast.ammonia),
+      peakText('substance.nitrite', forecast.nitrite),
+      peakText('substance.nitrate', forecast.nitrate),
+    ],
+    'join.comma',
+  );
   const watch =
     forecast.firstWatchDay === null
-      ? 'eau « bonne » tout du long'
-      : `eau plus « bonne » dès le jour ${forecast.firstWatchDay}, pire état « ${WATER_QUALITY_LABELS[forecast.worstQuality].toLowerCase()} »`;
-  const final = `état au jour ${FORECAST_DAYS} : « ${WATER_QUALITY_LABELS[forecast.finalQuality].toLowerCase()} »`;
-  const text = `pics avec les animaux : ${peaks} ; ${watch} ; ${final}`;
-  return purchaseLine('eau', QUALITY_LEVEL[forecast.worstQuality], 'Eau', text, MODEL_SOURCE);
+      ? purchaseText('water.good')
+      : purchaseText('water.watch', {
+          day: forecast.firstWatchDay,
+          quality: purchaseText(QUALITY_KEYS[forecast.worstQuality]),
+        });
+  const final = purchaseText('water.final', {
+    days: FORECAST_DAYS,
+    quality: purchaseText(QUALITY_KEYS[forecast.finalQuality]),
+  });
+  const text = purchaseText('water.line', { peaks, watch, final });
+  const subject = purchaseText('subject.water');
+  return purchaseLine('eau', QUALITY_LEVEL[forecast.worstQuality], subject, text, MODEL_SOURCE);
 }
 
 function healthLine(forecast: PurchaseForecast): PurchaseLine {
+  const subject = purchaseText('subject.animals');
   const lost = forecast.animalsIn - forecast.animalsLeft;
+  const total = forecast.animalsIn;
   if (lost > 0) {
-    const text = `${lost} animal${lost > 1 ? 'aux' : ''} mort${lost > 1 ? 's' : ''} sur ${forecast.animalsIn}`;
-    return purchaseLine('sante', 'defavorable', 'Animaux', text, MODEL_SOURCE);
+    const text = purchaseText(lost > 1 ? 'health.lost.many' : 'health.lost.one', { lost, total });
+    return purchaseLine('sante', 'defavorable', subject, text, MODEL_SOURCE);
   }
   if (forecast.minHealth >= 1) {
-    const text = `${forecast.animalsIn} sur ${forecast.animalsIn} en bonne santé tout du long`;
-    return purchaseLine('sante', 'favorable', 'Animaux', text, MODEL_SOURCE);
+    const text = purchaseText('health.good', { total });
+    return purchaseLine('sante', 'favorable', subject, text, MODEL_SOURCE);
   }
   const level = forecast.minHealth < FORECAST_HEALTH_BAD ? 'defavorable' : 'precautions';
-  const text = `santé tombée jusqu’à ${percent(forecast.minHealth)} : animaux affaiblis par l’eau`;
-  return purchaseLine('sante', level, 'Animaux', text, MODEL_SOURCE);
+  const text = purchaseText('health.weak', { percent: percentText(forecast.minHealth) });
+  return purchaseLine('sante', level, subject, text, MODEL_SOURCE);
 }
 
 function algaeLine(forecast: PurchaseForecast): PurchaseLine {
-  const share = percent(forecast.maxAlgae);
+  const share = percentText(forecast.maxAlgae);
+  const subject = purchaseText('subject.algae');
   return forecast.maxAlgae > FORECAST_ALGAE_WARNING
     ? purchaseLine(
         'algues',
         'precautions',
-        'Algues',
-        `jusqu’à ${share} des vitres : raclette, éclairage plus court, changements d’eau`,
-        publicReference(`docs/SOINS.md § 12 (${GAME_APPROXIMATION_LABEL})`),
+        subject,
+        purchaseText('algae.many', { share }),
+        purchaseText('source.algae', { reference: publicReference('docs/SOINS.md § 12') }),
       )
-    : purchaseLine('algues', 'information', 'Algues', `au plus ${share} des vitres`, MODEL_SOURCE);
+    : purchaseLine(
+        'algues',
+        'information',
+        subject,
+        purchaseText('algae.few', { share }),
+        MODEL_SOURCE,
+      );
 }
 
 /**

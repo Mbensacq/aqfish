@@ -60,6 +60,7 @@ export const CATALOGUES = [
   'ui/i18n/catalog-treatments-fr.ts',
   'ui/i18n/catalog-alerts-fr.ts',
   'ui/i18n/catalog-help-fr.ts',
+  'ui/i18n/catalog-purchase-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */

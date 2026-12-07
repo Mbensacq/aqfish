@@ -12,10 +12,11 @@ import {
 import { plannedWorld } from '../../sim/planned-tank';
 import { purchaseForecast } from '../../sim/purchase-forecast';
 import { forecastSummary, type ForecastSummary } from '../../sim/purchase-forecast-lines';
-import { PURCHASE_LEVEL_LABELS, type PurchasePlan } from '../../sim/purchase-verdict';
+import type { PurchasePlan } from '../../sim/purchase-verdict';
 import { DEFAULT_SAVE_SETTINGS } from '../../sim/save';
 import { createShare } from '../../sim/share-link';
 import { I18n } from '../i18n/i18n';
+import { purchaseLevelLabel } from '../purchase-texts/purchase-texts';
 import { PurchaseLines } from './purchase-lines';
 
 /** Clé d'un plan : le résumé affiché n'est valable que pour le plan qui l'a produit. */
@@ -85,7 +86,7 @@ export class PurchaseForecastPanel {
   });
 
   protected levelLabel(level: ForecastSummary['level']): string {
-    return PURCHASE_LEVEL_LABELS[level];
+    return purchaseLevelLabel(this.t, level);
   }
 
   protected run(): void {

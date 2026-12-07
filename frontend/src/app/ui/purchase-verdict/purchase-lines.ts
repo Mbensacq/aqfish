@@ -1,22 +1,21 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
-import {
-  GAME_APPROXIMATION_LABEL,
-  PURCHASE_LEVEL_LABELS,
-  type PurchaseLine,
-} from '../../sim/purchase-verdict';
+import type { PurchaseLine } from '../../sim/purchase-verdict';
 import type { MessageParams } from '../../core/i18n/i18n';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
+import {
+  purchaseLevelLabel,
+  purchaseLineView,
+  type PurchaseLineView,
+} from '../purchase-texts/purchase-texts';
 
-/** Texte de la source d'une ligne, tel qu'affiché, traduit par `t` (#1009). */
+/** Texte de la source d'une ligne, tel qu'affiché, traduit par `t` (#1009, #1053). */
 export function purchaseSourceText(
-  line: Pick<PurchaseLine, 'source'>,
+  line: PurchaseLine,
   t: (key: MessageKey, params?: MessageParams) => string,
 ): string {
-  return line.source === GAME_APPROXIMATION_LABEL
-    ? t('buy.approximation')
-    : t('buy.source', { source: line.source });
+  return purchaseLineView(t, line).source;
 }
 
 /**
@@ -27,6 +26,7 @@ export function purchaseSourceText(
   selector: 'app-purchase-lines',
   template: `<ul class="buy__lines" [attr.aria-label]="label()">
     @for (line of lines(); track $index) {
+      @let view = viewOf(line);
       <li
         [class]="'buy__line buy__line--' + line.level"
         [attr.data-topic]="line.topic"
@@ -34,9 +34,10 @@ export function purchaseSourceText(
       >
         <span class="buy__level">{{ levelLabel(line.level) }}</span>
         <span class="buy__text"
-          ><b>{{ capitalized(line.subject) }}</b> : {{ line.text }}</span
+          ><b>{{ view.subject }}</b
+          >{{ colon() }}{{ view.text }}</span
         >
-        <span class="buy__source">{{ sourceText(line) }}</span>
+        <span class="buy__source">{{ view.source }}</span>
       </li>
     }
   </ul>`,
@@ -44,7 +45,10 @@ export function purchaseSourceText(
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PurchaseLines {
-  private readonly t = inject(I18n).t;
+  private readonly i18n = inject(I18n);
+  private readonly t = this.i18n.t;
+  /** Deux-points de la langue : précédé d'une espace en français, collé en anglais. */
+  protected readonly colon = computed(() => (this.i18n.locale() === 'fr' ? ' : ' : ': '));
 
   /** Lignes à afficher, dans l'ordre. */
   readonly lines = input.required<readonly PurchaseLine[]>();
@@ -52,14 +56,10 @@ export class PurchaseLines {
   readonly label = input.required<string>();
 
   protected levelLabel(level: PurchaseLine['level']): string {
-    return PURCHASE_LEVEL_LABELS[level];
+    return purchaseLevelLabel(this.t, level);
   }
 
-  protected capitalized(text: string): string {
-    return text.charAt(0).toUpperCase() + text.slice(1);
-  }
-
-  protected sourceText(line: PurchaseLine): string {
-    return purchaseSourceText(line, this.t);
+  protected viewOf(line: PurchaseLine): PurchaseLineView {
+    return purchaseLineView(this.t, line);
   }
 }

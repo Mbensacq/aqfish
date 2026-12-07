@@ -5,6 +5,7 @@ import { GUIDES_FR } from './catalog-guides-fr';
 import { HELP_FR } from './catalog-help-fr';
 import { SECTIONS_FR } from './catalog-sections-fr';
 import { PANELS_FR } from './catalog-panels-fr';
+import { PURCHASE_FR } from './catalog-purchase-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
 import { TREATMENTS_FR } from './catalog-treatments-fr';
@@ -272,6 +273,8 @@ export const FR = {
   ...ALERTS_FR,
   // Aide au débutant et bilan du bac (#1052).
   ...HELP_FR,
+  // Verdict « avant d'acheter » et trois mois en accéléré (#1053).
+  ...PURCHASE_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

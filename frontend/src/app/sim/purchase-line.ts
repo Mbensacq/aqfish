@@ -1,3 +1,5 @@
+import { composePurchaseText, type PurchaseText } from './purchase-text';
+
 /**
  * Ligne du verdict « avant d'acheter » (ADR 0206, ADR 0209) : types et fabrique, partagés par
  * le verdict (`sim/purchase-verdict.ts`), l'entretien (`sim/purchase-care.ts`) et les trois mois
@@ -35,6 +37,15 @@ export interface PurchaseLine {
   readonly text: string;
   /** Source lisible, ou « approximation de jeu ». */
   readonly source: string;
+  /** Sujet, raison et source décrits (#1053), composés dans la langue de l'interface. */
+  readonly texts: PurchaseLineTexts;
+}
+
+/** Sujet, raison et source d'une ligne, décrits (`sim/purchase-text.ts`). */
+export interface PurchaseLineTexts {
+  readonly subject: PurchaseText;
+  readonly text: PurchaseText;
+  readonly source: PurchaseText;
 }
 
 /** Niveau d'ensemble : le pire niveau des lignes, hors information. */
@@ -49,15 +60,22 @@ const LEVEL_RANK: Readonly<Record<PurchaseOverall, number>> = {
   defavorable: 2,
 };
 
-/** Ligne figée. */
+/** Ligne figée ; sujet, raison et source sont composés en français à partir de leur description. */
 export function purchaseLine(
   topic: PurchaseTopic,
   level: PurchaseLevel,
-  subject: string,
-  text: string,
-  source: string,
+  subject: PurchaseText,
+  text: PurchaseText,
+  source: PurchaseText,
 ): PurchaseLine {
-  return Object.freeze({ topic, level, subject, text, source });
+  return Object.freeze({
+    topic,
+    level,
+    subject: composePurchaseText(subject),
+    text: composePurchaseText(text),
+    source: composePurchaseText(source),
+    texts: Object.freeze({ subject, text, source }),
+  });
 }
 
 /** Pire niveau de `lines` hors information ; favorable sans ligne. */
