@@ -14528,6 +14528,12 @@
           "debut": "2026-12-07T23:41:24.802Z",
           "fin": "2026-12-07T23:41:49.453Z",
           "note": "Issue #1069 : traduire les descriptions des espèces, tranche 9 de #1028 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T23:42:23.596Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
