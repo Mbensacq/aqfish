@@ -14290,10 +14290,10 @@
           "note": "Verdict OK, 0 bug, captures c394 publiées (212)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T03:36:11.790Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T04:08:14.571Z",
+          "note": "PR #1060 fusionnée → v1.45.2 (release CI OK, CI main verte), #1053 fermée ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
