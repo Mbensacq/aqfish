@@ -14350,10 +14350,10 @@
           "note": "Issue #1054 reprise avec correction du bug #1063 (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T06:54:42.429Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T07:22:23.913Z",
+          "note": "PR #1064 : tranche 6 de #1028 reprise + correctif #1063 (bornes 154 ms), CI verte ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
