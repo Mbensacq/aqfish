@@ -992,6 +992,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   Dans un test de l'anglais, un libellé français du catalogue peut aussi être un texte de
   `sim/` encore français (« Par jour » : distributeur et présentation du journal) : ne chercher
   les restes français que dans les zones traduites. (2026-12-06)
+- **Clé d'un recueil de `sim/` écrite dans `ui/` : « clé absente du catalogue »** (cycle 399,
+  #1055) : `advice.texts.key === 'advice.noProduct'` dans `ui/` est lu par le contrôle des textes
+  en dur comme une clé du catalogue (forme `a.b`), absente puisque le catalogue la préfixe
+  (`pharmacyText.advice.noProduct`). Exporter la clé depuis `sim/` (`NO_PRODUCT_ADVICE`) et
+  comparer à cette constante. Dans un test « aucun reste français », une partie fixe que
+  l'anglais garde telle quelle (« , version ») est un faux positif : ne chercher que les parties
+  absentes du texte anglais de la même clé. (2026-12-07)
 - **Texte extrait dans le catalogue : captures identiques si le texte est recopié espaces
   réduits** (cycle 373, #1009) : Angular réduit les blancs d'un gabarit ; un paragraphe coupé
   sur deux lignes s'écrit sur une seule dans `ui/i18n/catalog-fr.ts`, apostrophes typographiques
