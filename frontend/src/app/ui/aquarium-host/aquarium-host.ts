@@ -49,7 +49,7 @@ import { type CurrentLevel, type CurrentVelocity } from '../../sim/water-current
 import type { ConditionerKind } from '../../sim/water-conditioner';
 import type { PhRegulatorDirection } from '../../sim/ph-regulator';
 import type { MaintenanceTask } from '../../sim/maintenance';
-import { worldReview, type ReviewPoint } from '../../sim/bilan';
+import { describedWorldReview, type DescribedReviewPoint } from '../../sim/bilan';
 import type { TreatmentKind } from '../../sim/treatment';
 import { hasFeeder } from '../../sim/auto-feeder';
 import { shownLampReadout } from '../../sim/lamp';
@@ -184,8 +184,8 @@ export class AquariumHost {
   /** Niveau du voile d'exemple de `encrassement=` (#607), en capture ; 0 sinon. */
   private captureFouling = 0;
   /** Bilan du bac affiché (#514), lu à la demande par le tableau de bord. */
-  readonly reviewOfWorld = (): readonly ReviewPoint[] =>
-    this.currentWorld ? worldReview(this.currentWorld) : [];
+  readonly reviewOfWorld = (): readonly DescribedReviewPoint[] =>
+    this.currentWorld ? describedWorldReview(this.currentWorld) : [];
   /** Horloge de la journée (ADR 0018) et vitesse de simulation (#52, #696) : `ClockController`. */
   private readonly clock: ClockController = new ClockController({
     probe: this.probe,

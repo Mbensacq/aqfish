@@ -3,6 +3,7 @@ import { ALERTS_EN } from './catalog-alerts-en';
 import { CONTROL_EN } from './catalog-control-en';
 import { HOST_EN } from './catalog-host-en';
 import { GUIDES_EN } from './catalog-guides-en';
+import { HELP_EN } from './catalog-help-en';
 import { PANELS_EN } from './catalog-panels-en';
 import { SECTIONS_EN } from './catalog-sections-en';
 import { SETTINGS_EN } from './catalog-settings-en';
@@ -264,4 +265,6 @@ export const EN: Catalog = {
   ...TREATMENTS_EN,
   // Dashboard alerts and maintenance schedule (#1051).
   ...ALERTS_EN,
+  // Beginner help and tank review (#1052).
+  ...HELP_EN,
 };

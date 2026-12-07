@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 
-import { ALERT_TOPICS, whyTopic } from '../../sim/beginner-help';
+import { ALERT_TOPICS } from '../../sim/beginner-help';
 
 import {
   alertAnimalsText,
@@ -39,6 +39,7 @@ import { JournalPanel } from './journal-panel';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { I18n } from '../i18n/i18n';
 import { publishHostHeight } from '../publish-host-height';
+import { reviewPointView, whyTopicTitle } from '../help-texts/help-texts';
 import { guideTitleKey } from '../species-wiki/guide-texts';
 import {
   levelIconPixels,
@@ -538,7 +539,9 @@ export class DashboardStatus {
   protected readonly review = computed(() => {
     this.sample();
     const source = this.reviewOf();
-    return this.reviewOpen() && source !== null ? source() : null;
+    return this.reviewOpen() && source !== null
+      ? source().map((p) => ({ id: p.id, severity: p.severity, ...reviewPointView(this.t, p) }))
+      : null;
   });
   /** Calendrier affiché s'il est déplié et disponible. */
   protected readonly maintenanceDetail = computed(() =>
@@ -602,7 +605,7 @@ export class DashboardStatus {
 
   /** Libellé accessible du bouton « Pourquoi ? » d'une alerte (#240). */
   protected whyLabel(id: AlertId): string {
-    return this.t('status.whyLabel', { topic: whyTopic(ALERT_TOPICS[id]).title });
+    return this.t('status.whyLabel', { topic: whyTopicTitle(this.t, ALERT_TOPICS[id]) });
   }
 
   /** Libellé accessible du bouton « Wiki » d'une alerte (#366). */

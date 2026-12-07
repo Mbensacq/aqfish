@@ -41,6 +41,13 @@ import {
   type QualityThresholds,
   type WaterCompound,
 } from './water-quality';
+import {
+  composeReviewText,
+  joinReviewTexts,
+  reviewText,
+  type ReviewText,
+  type ReviewTexts,
+} from './review-text';
 import type { World } from './world-types';
 
 /**
@@ -111,6 +118,14 @@ export interface ReviewPoint {
   readonly action: string;
 }
 
+/**
+ * Point du bilan avec ses textes décrits (#1052, `sim/review-text.ts`) : l'interface les
+ * compose dans sa langue ; `title`, `measure` et `action` en sont la composition française.
+ */
+export interface DescribedReviewPoint extends ReviewPoint {
+  readonly texts: ReviewTexts;
+}
+
 /** Ce que le bilan lit de la simulation. */
 export interface ReviewInput {
   readonly sample: WaterSample;
@@ -131,28 +146,24 @@ export interface ReviewInput {
   readonly fry?: FryShelterCount;
 }
 
-const INVALID = 'mesure invalide (état de l’eau abîmé)';
-const CHANGE_WATER = `Changer l’eau (${Math.round(WATER_CHANGE_SHARE * 100)} % renouvelés)`;
+const INVALID = reviewText('invalid');
+const CHANGE_WATER = reviewText('changeWater', { percent: Math.round(WATER_CHANGE_SHARE * 100) });
 
-const COMPOUND_TEXTS: Readonly<
-  Record<WaterCompound, { name: string; title: string; why: string }>
-> = {
-  ammonia: {
-    name: 'Ammoniaque',
-    title: 'Ammoniaque trop présente',
-    why: 'déchets toxiques que le filtre n’arrive pas à transformer',
-  },
-  nitrite: {
-    name: 'Nitrites',
-    title: 'Nitrites trop présents',
-    why: 'composé toxique, étape intermédiaire du travail du filtre',
-  },
-  nitrate: {
-    name: 'Nitrates',
-    title: 'Nitrates accumulés',
-    why: 'résidu du filtre, que seuls les changements d’eau retirent',
-  },
-};
+/** Point décrit : ses textes et leur composition française. */
+function point(
+  id: ReviewPointId,
+  severity: AlertSeverity,
+  texts: ReviewTexts,
+): DescribedReviewPoint {
+  return {
+    id,
+    severity,
+    title: composeReviewText(texts.title),
+    measure: composeReviewText(texts.measure),
+    action: composeReviewText(texts.action),
+    texts,
+  };
+}
 
 const COMPOUND_ORDER: readonly WaterCompound[] = ['ammonia', 'nitrite', 'nitrate'];
 
@@ -163,31 +174,30 @@ function severityOf(level: GaugeLevel): AlertSeverity | null {
   return level === 'rouge' ? 'critique' : 'attention';
 }
 
-function densityPoint(animals: number, load: number, liters: number): ReviewPoint | null {
+function densityPoint(animals: number, load: number, liters: number): DescribedReviewPoint | null {
   if (animals === 0) {
     return null;
   }
   const density = load / liters;
-  const title = 'Trop d’animaux pour ce bac';
-  const action = 'Retirer des animaux (Réglages, Population) ou choisir un bac plus grand';
+  const title = reviewText('density.title');
+  const action = reviewText('density.action');
   if (!Number.isFinite(animals) || !(liters > 0) || !Number.isFinite(density)) {
-    return { id: 'density', severity: 'critique', title, measure: INVALID, action };
+    return point('density', 'critique', { title, measure: INVALID, action });
   }
   const severity = severityOf(QUALITY_LEVELS[levelOf(density, DENSITY_THRESHOLDS)]);
   if (severity === null) {
     return null;
   }
   const share = Math.round((density / DENSITY_THRESHOLDS.watch) * 100);
-  return {
-    id: 'density',
-    severity,
-    title,
-    measure: `${animals} animaux dans ${Math.round(liters)} L : ${share} % de ce que le filtre peut traiter`,
-    action,
-  };
+  const measure = reviewText('density.measure', {
+    animals,
+    liters: Math.round(liters),
+    share,
+  });
+  return point('density', severity, { title, measure, action });
 }
 
-function nitrogenPoint(sample: WaterSample): ReviewPoint | null {
+function nitrogenPoint(sample: WaterSample): DescribedReviewPoint | null {
   const ranked = COMPOUND_ORDER.map((compound) => ({
     compound,
     severity: severityOf(compoundLevel(compound, sample[compound])),
@@ -197,87 +207,92 @@ function nitrogenPoint(sample: WaterSample): ReviewPoint | null {
     return null;
   }
   const value = sample[worst.compound];
-  const text = COMPOUND_TEXTS[worst.compound];
-  return {
-    id: 'nitrogen',
-    severity: worst.severity,
-    title: text.title,
+  const { compound } = worst;
+  return point('nitrogen', worst.severity, {
+    title: reviewText(`${compound}.title`),
     measure: Number.isFinite(value)
-      ? `${text.name} à ${formatGaugeValue(worst.compound, value)} mg/L (à garder sous ${frenchNumber(COMPOUND_THRESHOLDS[worst.compound].watch)} mg/L) : ${text.why}`
+      ? reviewText('nitrogen.measure', {
+          name: reviewText(`${compound}.name`),
+          value: formatGaugeValue(compound, value),
+          limit: frenchNumber(COMPOUND_THRESHOLDS[compound].watch),
+          why: reviewText(`${compound}.why`),
+        })
       : INVALID,
-    action: `${CHANGE_WATER} et nourrir moins pendant quelques jours`,
-  };
+    action: reviewText('nitrogen.action', { changeWater: CHANGE_WATER }),
+  });
 }
 
 function feedingPoint(
   animals: number,
   averageHunger: number | null,
   pellets: number,
-): ReviewPoint | null {
+): DescribedReviewPoint | null {
   if (animals === 0) {
     return null;
   }
   const hungry = severityOf(averageHungerLevel(averageHunger));
   if (hungry !== null) {
-    return {
-      id: 'feeding',
-      severity: hungry,
-      title: 'Animaux affamés',
-      measure: `Faim moyenne à ${percent(readHunger(averageHunger as number))} %`,
-      action: 'Donner des granulés, un peu à la fois',
-    };
+    return point('feeding', hungry, {
+      title: reviewText('feeding.hungry'),
+      measure: reviewText('feeding.hungryMeasure', {
+        percent: String(percent(readHunger(averageHunger as number))),
+      }),
+      action: reviewText('feeding.giveFood'),
+    });
   }
+  const title = reviewText('feeding.tooMuch');
   if (!Number.isFinite(pellets)) {
-    return {
-      id: 'feeding',
-      severity: 'critique',
-      title: 'Trop de nourriture',
+    return point('feeding', 'critique', {
+      title,
       measure: INVALID,
-      action: 'Attendre que les granulés soient mangés',
-    };
+      action: reviewText('feeding.wait'),
+    });
   }
   if (pellets < OVERFEEDING_PELLETS) {
     return null;
   }
-  const fed = averageHunger === null ? '' : `, faim moyenne à ${percent(averageHunger)} %`;
-  return {
-    id: 'feeding',
-    severity: 'attention',
-    title: 'Trop de nourriture',
-    measure: `${pellets} granulés non mangés dans l’eau${fed}`,
-    action: `Attendre que les granulés soient mangés : l’excès pollue l’eau (sous ${Math.round(HUNGRY_AVERAGE * 100)} % de faim, les animaux n’ont pas besoin d’être nourris)`,
-  };
+  return point('feeding', 'attention', {
+    title,
+    measure:
+      averageHunger === null
+        ? reviewText('feeding.pellets', { count: pellets })
+        : reviewText('feeding.pelletsHunger', {
+            count: pellets,
+            percent: String(percent(averageHunger)),
+          }),
+    action: reviewText('feeding.waitExcess', { percent: Math.round(HUNGRY_AVERAGE * 100) }),
+  });
 }
 
-function compatibilityPoint(mixes: readonly MixWarning[]): ReviewPoint | null {
-  if (mixes.length === 0) {
-    return null;
-  }
-  const pairs = mixes.map(
-    (m) =>
-      `${SPECIES_LABELS[m.first].plural} et ${SPECIES_LABELS[m.second].plural} (${MIX_REASON_TEXT[m.reason]})`,
+function compatibilityPoint(mixes: readonly MixWarning[]): DescribedReviewPoint | null {
+  const pairs = joinReviewTexts(
+    mixes.map((m) =>
+      reviewText('compatibility.pair', {
+        first: SPECIES_LABELS[m.first].plural,
+        second: SPECIES_LABELS[m.second].plural,
+        reason: MIX_REASON_TEXT[m.reason],
+      }),
+    ),
   );
-  return {
-    id: 'compatibility',
-    severity: 'attention',
-    title: 'Espèces mal assorties',
-    measure: `${mixes.length} mélange${mixes.length > 1 ? 's' : ''} à risque : ${pairs.join(' ; ')}`,
-    action: 'Retirer l’une des espèces : Réglages, Population',
-  };
-}
-
-/**
- * Dureté (#484) : les espèces du bac hors de leur plage de dureté, toutes comptées (#522) ;
- * une seule est nommée avec sa plage, plusieurs sont comptées puis nommées avec la leur.
- */
-function hardnessPoint(
-  species: readonly SpeciesId[],
-  hardness: Hardness | undefined,
-  sample: WaterSample,
-): ReviewPoint | null {
-  if (hardness === undefined) {
+  if (pairs === null) {
     return null;
   }
+  return point('compatibility', 'attention', {
+    title: reviewText('compatibility.title'),
+    measure: reviewText(
+      mixes.length > 1 ? 'compatibility.measure.many' : 'compatibility.measure.one',
+      { count: mixes.length, pairs },
+    ),
+    action: reviewText('compatibility.action'),
+  });
+}
+
+/** Espèces du bac hors de leur plage de dureté, avec leur ligne de comparaison. */
+function hardnessOutside(
+  species: readonly SpeciesId[],
+  hardness: Hardness,
+  sample: WaterSample,
+): { readonly id: SpeciesId; readonly row: TankComparisonRow }[] {
   const outside: { readonly id: SpeciesId; readonly row: TankComparisonRow }[] = [];
   for (const id of species) {
     const row = comparisonRowOf(
@@ -288,73 +303,96 @@ function hardnessPoint(
       outside.push({ id, row });
     }
   }
+  return outside;
+}
+
+/**
+ * Dureté (#484) : les espèces du bac hors de leur plage de dureté, toutes comptées (#522) ;
+ * une seule est nommée avec sa plage, plusieurs sont comptées puis nommées avec la leur.
+ */
+function hardnessPoint(
+  species: readonly SpeciesId[],
+  hardness: Hardness | undefined,
+  sample: WaterSample,
+): DescribedReviewPoint | null {
+  if (hardness === undefined) {
+    return null;
+  }
+  const outside = hardnessOutside(species, hardness, sample);
   const first = outside[0];
   if (first === undefined) {
     return null;
   }
   const invalid = outside.some(({ row }) => row.tank === 'inconnue');
-  const water = `${first.row.label} (minéraux dissous) à ${first.row.tank}`;
+  const water = reviewText('hardness.water', { label: first.row.label, value: first.row.tank });
   const ranges = outside.map(({ id, row }) =>
-    outside.length === 1
-      ? `${SPECIES_LABELS[id].plural} : ${row.preferred}`
-      : `${SPECIES_LABELS[id].plural} (${row.preferred})`,
+    reviewText(outside.length === 1 ? 'hardness.range' : 'hardness.rangeShort', {
+      species: SPECIES_LABELS[id].plural,
+      range: row.preferred,
+    }),
   );
-  return {
-    id: 'hardness',
-    severity: invalid ? 'critique' : 'attention',
-    title: 'Dureté de l’eau mal adaptée',
-    measure: invalid
-      ? INVALID
-      : outside.length === 1
-        ? `${water}, ${ranges[0]}`
-        : `${water}, ${outside.length} espèces hors plage : ${ranges.join(' ; ')}`,
-    action: 'Choisir des espèces adaptées à cette eau (Réglages, Population)',
-  };
+  const measure =
+    outside.length === 1
+      ? reviewText('hardness.measure.one', { water, range: ranges[0] })
+      : reviewText('hardness.measure.many', {
+          water,
+          count: outside.length,
+          ranges: joinReviewTexts(ranges) as ReviewText,
+        });
+  return point('hardness', invalid ? 'critique' : 'attention', {
+    title: reviewText('hardness.title'),
+    measure: invalid ? INVALID : measure,
+    action: reviewText('hardness.action'),
+  });
 }
 
-function temperaturePoint(sample: WaterSample): ReviewPoint | null {
+function temperaturePoint(sample: WaterSample): DescribedReviewPoint | null {
   const reference = sampleReference(sample);
   const severity = severityOf(temperatureLevel(sample.temperature, sample.environment, reference));
   if (severity === null) {
     return null;
   }
-  return {
-    id: 'temperature',
-    severity,
-    title: 'Température à corriger',
+  return point('temperature', severity, {
+    title: reviewText('temperature.title'),
     measure: Number.isFinite(sample.temperature)
-      ? `Eau à ${formatTenth(sample.temperature)} °C pour ${formatTenth(reference)} °C attendus`
+      ? reviewText('temperature.measure', {
+          value: formatTenth(sample.temperature),
+          expected: formatTenth(reference),
+        })
       : INVALID,
-    action: 'Régler le chauffage (Réglages, Eau et matériel)',
-  };
+    action: reviewText('temperature.action'),
+  });
 }
 
 /**
  * Refuge des alevins (#823) : moins de `FRY_REFUGE_SUFFICIENT` d'entre eux à l'abri des plantes.
  * Sans alevin, ou à l'abri en nombre suffisant, aucun point.
  */
-function fryPoint(fry: FryShelterCount | undefined): ReviewPoint | null {
+function fryPoint(fry: FryShelterCount | undefined): DescribedReviewPoint | null {
   if (fry === undefined || !(fry.fry > 0) || fry.sheltered >= FRY_REFUGE_SUFFICIENT * fry.fry) {
     return null;
   }
-  const cover = frenchNumber(Math.round(FRY_FULL_COVER_M2 * 10000));
-  const radius = frenchNumber(Math.round(FRY_HIDE_RADIUS * 100));
-  return {
-    id: 'fry',
-    severity: 'attention',
-    title: 'Alevins sans refuge suffisant',
-    measure: `${fry.sheltered} alevin${fry.sheltered > 1 ? 's' : ''} sur ${fry.fry} à l’abri des plantes : il faut environ ${cover} cm² de feuillage à moins de ${radius} cm d’un alevin pour le cacher des adultes (approximation de jeu)`,
-    action:
-      'Planter des touffes denses près des alevins ou laisser pousser les plantes (Réglages, Décor)',
-  };
+  return point('fry', 'attention', {
+    title: reviewText('fry.title'),
+    measure: reviewText(fry.sheltered > 1 ? 'fry.measure.many' : 'fry.measure.one', {
+      sheltered: fry.sheltered,
+      fry: fry.fry,
+      cover: frenchNumber(Math.round(FRY_FULL_COVER_M2 * 10000)),
+      radius: frenchNumber(Math.round(FRY_HIDE_RADIUS * 100)),
+    }),
+    action: reviewText('fry.action'),
+  });
 }
 
 function rank(point: ReviewPoint): number {
   return (point.severity === 'critique' ? 0 : REVIEW_ORDER.length) + REVIEW_ORDER.indexOf(point.id);
 }
 
-/** Les points à améliorer, classés par gravité, au plus `MAX_REVIEW_POINTS`. */
-export function tankReview(input: ReviewInput): readonly ReviewPoint[] {
+/**
+ * Les points à améliorer, classés par gravité, au plus `MAX_REVIEW_POINTS`, avec leurs textes
+ * décrits (#1052).
+ */
+export function describedTankReview(input: ReviewInput): readonly DescribedReviewPoint[] {
   const { sample, animals, load, liters, averageHunger, pellets, mixes, species, hardness, fry } =
     input;
   return [
@@ -366,14 +404,24 @@ export function tankReview(input: ReviewInput): readonly ReviewPoint[] {
     temperaturePoint(sample),
     fryPoint(fry),
   ]
-    .filter((point): point is ReviewPoint => point !== null)
+    .filter((point): point is DescribedReviewPoint => point !== null)
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, MAX_REVIEW_POINTS);
 }
 
-/** Bilan du bac `world`, lu sur son état courant. */
-export function worldReview(world: World): readonly ReviewPoint[] {
-  return tankReview({
+/** Point sans ses textes décrits. */
+function plainPoint({ id, severity, title, measure, action }: DescribedReviewPoint): ReviewPoint {
+  return { id, severity, title, measure, action };
+}
+
+/** Les points à améliorer, classés par gravité, au plus `MAX_REVIEW_POINTS`. */
+export function tankReview(input: ReviewInput): readonly ReviewPoint[] {
+  return describedTankReview(input).map(plainPoint);
+}
+
+/** Ce que le bilan lit du bac `world`, dans son état courant. */
+function reviewInput(world: World): ReviewInput {
+  return {
     sample: waterSample(world.water, world.environment, world.tick),
     animals: world.entities.length,
     load: waterLoad(world.entities),
@@ -384,5 +432,15 @@ export function worldReview(world: World): readonly ReviewPoint[] {
     species: [...new Set(world.entities.map((entity) => entity.species))],
     hardness: waterHardness(world.water, world.environment),
     fry: fryShelterCount(world.entities, world.decor, world),
-  });
+  };
+}
+
+/** Bilan du bac `world`, avec ses textes décrits (interface, #1052). */
+export function describedWorldReview(world: World): readonly DescribedReviewPoint[] {
+  return describedTankReview(reviewInput(world));
+}
+
+/** Bilan du bac `world`, lu sur son état courant. */
+export function worldReview(world: World): readonly ReviewPoint[] {
+  return tankReview(reviewInput(world));
 }

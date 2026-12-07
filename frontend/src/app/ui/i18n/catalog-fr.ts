@@ -2,6 +2,7 @@ import { ALERTS_FR } from './catalog-alerts-fr';
 import { CONTROL_FR } from './catalog-control-fr';
 import { HOST_FR } from './catalog-host-fr';
 import { GUIDES_FR } from './catalog-guides-fr';
+import { HELP_FR } from './catalog-help-fr';
 import { SECTIONS_FR } from './catalog-sections-fr';
 import { PANELS_FR } from './catalog-panels-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
@@ -269,6 +270,8 @@ export const FR = {
   ...TREATMENTS_FR,
   // Alertes du tableau de bord et calendrier d'entretien (#1051).
   ...ALERTS_FR,
+  // Aide au débutant et bilan du bac (#1052).
+  ...HELP_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */
