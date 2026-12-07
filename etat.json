@@ -14513,6 +14513,24 @@
         }
       },
       "metriques": {}
+    },
+    "401": {
+      "numero": 401,
+      "date": "2026-12-08",
+      "debut": "2026-12-07T23:41:24.802Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T23:41:24.802Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
