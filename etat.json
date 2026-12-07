@@ -14452,10 +14452,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T12:20:56.183Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T12:21:22.370Z",
+          "note": "Issue #1055 : traduire pharmacie, nourritures, partage, sauvegarde de pièce (M)"
         }
       },
       "metriques": {}
