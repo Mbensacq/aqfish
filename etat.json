@@ -14413,7 +14413,7 @@
       "type": "retro",
       "issue": 1072,
       "pr": 1073,
-      "version": null,
+      "version": "v1.45.6",
       "phases": {
         "planif": {
           "statut": "termine",
