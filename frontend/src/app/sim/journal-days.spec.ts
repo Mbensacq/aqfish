@@ -17,7 +17,8 @@ import {
   JOURNAL_VIEW_LABELS,
   JOURNAL_VIEWS,
 } from './journal-days';
-import { rawJournalText } from './journal-text';
+import { describedJournalDayHeading, frenchJournalText, rawJournalText } from './journal-text';
+import { SEASON_LABELS, type PondSeason } from './pond-season';
 
 const line = (
   day: number,
@@ -104,6 +105,21 @@ describe('journal par jour (#894)', () => {
   it('en-tête : singulier, pluriel et saison accentuée', () => {
     expect(journalDayHeading(1, 'hiver', 1)).toBe('Jour 1 · hiver · 1 événement');
     expect(journalDayHeading(40, 'ete', 12)).toBe('Jour 40 · été · 12 événements');
+  });
+
+  it('en-tête : le chemin français direct égale le texte décrit composé en français (#1063)', () => {
+    for (const season of Object.keys(SEASON_LABELS) as PondSeason[]) {
+      for (const [day, count] of [
+        [1, 1],
+        [3, 2],
+        [365, 0],
+        [9999, 120],
+      ] as const) {
+        expect(journalDayHeading(day, season, count)).toBe(
+          frenchJournalText(describedJournalDayHeading(day, season, count)),
+        );
+      }
+    }
   });
 
   it('journal plein : autant de lignes regroupées que de lignes, au plus un groupe par ligne', () => {
