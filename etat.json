@@ -14426,6 +14426,12 @@
           "debut": "2026-12-07T10:35:23.982Z",
           "fin": "2026-12-07T11:14:39.041Z",
           "note": "PR #1073 : « ? °C » pour température inconnue (#1067) + ROADMAP v1.45/v1.46 + PIEGES, CI verte ; e2e locale non menée à terme (≈50 min), couverte par la CI"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T11:15:18.071Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
