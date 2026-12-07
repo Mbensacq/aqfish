@@ -14344,10 +14344,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T06:53:43.360Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T06:54:08.603Z",
+          "note": "Issue #1054 reprise avec correction du bug #1063 (M)"
         }
       },
       "metriques": {}
