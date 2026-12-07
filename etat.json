@@ -14468,6 +14468,12 @@
           "debut": "2026-12-07T13:19:45.982Z",
           "fin": "2026-12-07T13:54:00.878Z",
           "note": "Verdict OK, 0 bug, CI verte, 7621 tests, captures c399 publiées (215/217 identiques, 2 diffs de bruit connu)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T13:54:45.541Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
