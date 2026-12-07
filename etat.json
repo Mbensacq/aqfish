@@ -14254,10 +14254,10 @@
           "note": "Verdict OK, 0 bug (1 mineur hors périmètre : commandes en français en EN), e2e guide EN ajouté, captures c393 publiées (212)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T01:39:07.638Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T02:11:09.224Z",
+          "note": "PR #1059 fusionnée → v1.45.1 (release CI OK, CI main verte), #1052 fermée ; suppression de branche refusée ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
