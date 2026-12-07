@@ -306,6 +306,34 @@ RangeError('…')`) est un message de développeur, jamais affiché : il n'est p
 - **Restent en français, venus de `sim/`** (#1028) : dans le bilan, noms d'espèces, raisons des
   mélanges, libellé et plages de dureté, nombres à virgule.
 
+## Partie B, verdict « avant d'acheter » et trois mois en accéléré (cycle 394, #1053)
+
+- **Lignes décrites par la simulation, comme les alertes et le bilan.** Une ligne du verdict
+  (`PurchaseLine`) porte, en plus de son sujet, de sa raison et de sa source en français, leurs
+  descriptions (`texts`) : une clé de `sim/purchase-text.ts` (`PURCHASE_TEXTS`) et ses valeurs.
+  `purchaseLine` compose le français à partir de ces descriptions : les textes ne changent pas
+  (comparés ligne à ligne avec `main` sur près de 9 000 lignes, empreintes intactes). La raison
+  d'un verdict par paire (`reasonText`, `CAUSE_TEXT` de `sim/verdict-matrix.ts`) est décrite de
+  même (`describedReason`) ; la matrice de `docs/ESPECES.md` ne change pas.
+- **Données qui portent une clé.** Le matériel et le « pourquoi » de la difficulté de chaque
+  milieu (`ENVIRONMENT_CARE`, `COMMON_EQUIPMENT`) sont des clés de `PURCHASE_TEXTS`.
+- **Un catalogue de plus, `catalog-purchase-*.ts`** (`PURCHASE_FR`, `PURCHASE_EN`, ajouté à
+  `CATALOGUES`) : `purchase.<clé de PURCHASE_TEXTS>` et les niveaux (`purchase.level.<niveau>`).
+- **Références insérées telles quelles** (`purchase.reference`) : seule la mention
+  « documentation du projet » y est traduite (`sourceText.projectDocumentation`) ; noms de
+  sources, de produits, notes entre parenthèses des fiches restent tels quels.
+- **Fonctions pures dans `ui/purchase-texts/`**, la traduction en premier paramètre :
+  `purchaseTextIn`, `purchaseLineView`, `purchaseLevelLabel`. Les lignes de cartel
+  (`app-purchase-lines`), les verdicts d'ensemble du panneau et des trois mois les appellent ;
+  le panneau intégrable (ADR 0211) en hérite. Le deux-points après le sujet en gras suit la
+  langue, comme dans le wiki.
+- **Textes que les données n'atteignent pas** (périodes en jours, durée de vie d'une seule
+  valeur, causes « vitesse » et « nageoires » dans le verdict par paire) : gardés, leur français
+  vérifié clé par clé.
+- **Restent en français, venus de `sim/`** (#1028) : noms d'espèces et de plantes, raison du
+  volume minimal et règles de besoin de la capacité (`sim/tank-capacity.ts`), noms des milieux
+  de la liste du panneau (`sim/environment.ts`), nombres à virgule (`frenchNumber`).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

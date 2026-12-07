@@ -7,6 +7,13 @@ import {
   type PurchaseLevel,
   type PurchaseLine,
 } from './purchase-line';
+import {
+  joinPurchaseTexts,
+  purchaseText,
+  sourceText,
+  type PurchaseText,
+  type PurchaseTextKey,
+} from './purchase-text';
 import { WATER_CHANGE_SHARE } from './water';
 
 /**
@@ -19,13 +26,16 @@ import { WATER_CHANGE_SHARE } from './water';
 /** Difficulté d'un milieu pour un débutant. */
 export type CareDifficulty = 'facile' | 'moyenne' | 'exigeante';
 
+/** Clé d'un texte du verdict (`sim/purchase-text.ts`). */
+type Key = PurchaseTextKey;
+
 interface EnvironmentCare {
   readonly difficulty: CareDifficulty;
-  /** Pourquoi, en une phrase chiffrée. */
-  readonly why: string;
+  /** Pourquoi, en une phrase chiffrée (clé de `PURCHASE_TEXTS`). */
+  readonly why: Key;
   readonly source: string;
-  /** Matériel propre au milieu, en plus du matériel commun. */
-  readonly equipment: readonly string[];
+  /** Matériel propre au milieu, en plus du matériel commun (clés de `PURCHASE_TEXTS`). */
+  readonly equipment: readonly Key[];
   readonly equipmentSource: string;
 }
 
@@ -35,48 +45,48 @@ const CYCLING_SOURCE = 'docs/SOINS.md § 2 (UF/IFAS FA16)';
 export const ENVIRONMENT_CARE: Readonly<Record<EnvironmentId, EnvironmentCare>> = {
   tropical: {
     difficulty: 'facile',
-    why: 'eau douce chauffée aux paramètres tolérants ; le plus délicat est le cyclage du filtre neuf, 6 à 8 semaines',
+    why: 'care.why.tropical',
     source: CYCLING_SOURCE,
-    equipment: ['chauffage à thermostat', 'thermomètre', 'éclairage'],
+    equipment: ['equipment.heater', 'equipment.thermometer', 'equipment.lighting'],
     equipmentSource: 'docs/SOINS.md § 1.5 (Merck)',
   },
   eaufroide: {
     difficulty: 'facile',
-    why: 'eau douce sans chauffage ; le plus délicat est le cyclage du filtre neuf, 6 à 8 semaines',
+    why: 'care.why.eaufroide',
     source: CYCLING_SOURCE,
-    equipment: ['thermomètre', 'éclairage'],
+    equipment: ['equipment.thermometer', 'equipment.lighting'],
     equipmentSource: GAME_APPROXIMATION_LABEL,
   },
   bassin: {
     difficulty: 'moyenne',
-    why: 'bassin extérieur dont la température suit les saisons (optimum des koïs : 18 à 25 °C, au plus 3 °C d’écart par jour)',
+    why: 'care.why.bassin',
     source: 'docs/SOINS.md § 9 (VIN/WSAVA 2019)',
-    equipment: ['pompe et filtre de bassin', 'épuisette à long manche'],
+    equipment: ['equipment.pondPump', 'equipment.longNet'],
     equipmentSource: GAME_APPROXIMATION_LABEL,
   },
   paludarium: {
     difficulty: 'moyenne',
-    why: 'amphibiens à la peau qui absorbe les toxiques ; axolotl : eau fraîche, 15 à 18 °C, toujours sous 24 °C',
+    why: 'care.why.paludarium',
     source: 'docs/SOINS.md § 8 (Loh 2015, WSAVA/VIN ; Merck)',
-    equipment: ['thermomètre', 'partie terrestre émergée'],
+    equipment: ['equipment.thermometer', 'equipment.landArea'],
     equipmentSource: GAME_APPROXIMATION_LABEL,
   },
   recif: {
     difficulty: 'exigeante',
-    why: 'eau de mer à suivre chaque semaine : salinité 35 ‰, calcium 380 à 450 ppm, alcalinité 7 à 11 dKH',
+    why: 'care.why.recif',
     source: 'docs/SOINS.md § 10 (Holmes-Farley, Reefkeeping)',
-    equipment: ['sel marin', 'densimètre ou réfractomètre', 'chauffage à thermostat'],
+    equipment: ['equipment.seaSalt', 'equipment.hydrometer', 'equipment.heater'],
     equipmentSource: 'docs/SOINS.md § 10 (Holmes-Farley, Reefkeeping)',
   },
 };
 
-/** Matériel commun à tous les bacs. */
-export const COMMON_EQUIPMENT: readonly string[] = [
-  'filtre',
-  'conditionneur d’eau (déchloreur)',
-  'kits de tests (ammoniaque, nitrites, nitrates, pH)',
-  'seau et tuyau de siphon',
-  'épuisette',
+/** Matériel commun à tous les bacs (clés de `PURCHASE_TEXTS`). */
+export const COMMON_EQUIPMENT: readonly Key[] = [
+  'equipment.filter',
+  'equipment.conditioner',
+  'equipment.testKits',
+  'equipment.bucket',
+  'equipment.net',
 ];
 
 const DIFFICULTY_LEVEL: Readonly<Record<CareDifficulty, PurchaseLevel>> = {
@@ -104,27 +114,27 @@ export function weeklyCareMinutes(liters: number, hasPlants: boolean): number {
   return Math.round(minutes / 5) * 5;
 }
 
-function everyText(days: number): string {
+function everyText(days: number): PurchaseText {
   if (days === 7) {
-    return 'chaque semaine';
+    return purchaseText('every.week');
   }
   if (days % 7 === 0) {
-    return `toutes les ${days / 7} semaines`;
+    return purchaseText('every.weeks', { count: days / 7 });
   }
-  return days === 30 ? 'chaque mois' : `tous les ${days} jours`;
+  return days === 30 ? purchaseText('every.month') : purchaseText('every.days', { count: days });
 }
 
 /** Gestes réguliers, aux périodes du calendrier d'entretien du jeu. */
-function gestures(hasPlants: boolean): string {
+function gestures(hasPlants: boolean): PurchaseText {
   const period = MAINTENANCE_PERIOD_DAYS;
   const share = Math.round(WATER_CHANGE_SHARE * 100);
   const list = [
-    `changer ${share} % de l’eau ${everyText(period.waterChange)}`,
-    `tester l’eau ${everyText(period.waterTest)}`,
-    `rincer l’éponge du filtre dans l’eau retirée du bac ${everyText(period.filter)}`,
-    ...(hasPlants ? [`tailler les plantes ${everyText(period.prune)}`] : []),
+    purchaseText('care.waterChange', { share, every: everyText(period.waterChange) }),
+    purchaseText('care.waterTest', { every: everyText(period.waterTest) }),
+    purchaseText('care.filter', { every: everyText(period.filter) }),
+    ...(hasPlants ? [purchaseText('care.prune', { every: everyText(period.prune) })] : []),
   ];
-  return list.join(', ');
+  return joinPurchaseTexts(list, 'join.comma');
 }
 
 /** Bac envisagé, vu par l'entretien. */
@@ -141,29 +151,33 @@ export interface CarePlan {
 export function careLines(plan: CarePlan): PurchaseLine[] {
   const care = ENVIRONMENT_CARE[plan.environment];
   const minutes = weeklyCareMinutes(plan.liters, plan.hasPlants);
+  const why = purchaseText(care.why);
+  const difficulty = purchaseText(`difficulty.${care.difficulty}`);
+  const equipment = [...COMMON_EQUIPMENT, ...care.equipment].map((key) => purchaseText(key));
   return [
     purchaseLine(
       'difficulte',
       DIFFICULTY_LEVEL[care.difficulty],
-      'Bac',
-      `difficulté ${care.difficulty} : ${care.why}`,
-      publicReference(care.source),
+      purchaseText('subject.tank'),
+      purchaseText('difficulty.line', { difficulty, why }),
+      sourceText(publicReference(care.source)),
     ),
     purchaseLine(
       'entretien',
       'information',
-      'Entretien',
-      `environ ${frenchNumber(minutes)} min par semaine : ${gestures(plan.hasPlants)}`,
-      publicReference(
-        `${GAME_APPROXIMATION_LABEL} (durées et périodes) ; docs/SOINS.md § 2 (rinçage de l’éponge)`,
-      ),
+      purchaseText('subject.care'),
+      purchaseText('care.weekly', {
+        minutes: frenchNumber(minutes),
+        gestures: gestures(plan.hasPlants),
+      }),
+      purchaseText('source.care', { reference: publicReference('docs/SOINS.md § 2') }),
     ),
     purchaseLine(
       'materiel',
       'information',
-      'Matériel',
-      [...COMMON_EQUIPMENT, ...care.equipment].join(', '),
-      publicReference(care.equipmentSource),
+      purchaseText('subject.equipment'),
+      joinPurchaseTexts(equipment, 'join.comma'),
+      sourceText(publicReference(care.equipmentSource)),
     ),
   ];
 }

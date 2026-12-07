@@ -1,3 +1,11 @@
+import {
+  composePurchaseText,
+  purchaseText,
+  sourceText,
+  PURCHASE_TEXTS,
+  type PurchaseText,
+  type PurchaseTextKey,
+} from './purchase-text';
 import { publicReference } from './species-sheet';
 import { SPECIES_LABELS } from './species-catalog';
 import { SPECIES, type SpeciesId } from './species';
@@ -20,21 +28,26 @@ export const LEVEL_SYMBOLS: Readonly<Record<VerdictLevel, string>> = {
   incompatible: '❌',
 };
 
-/** Texte de chaque cause, du point de vue de l'espèce qui agit quand il y en a une. */
-export const CAUSE_TEXT: Readonly<Record<VerdictCause, string>> = {
-  salinite: 'eau douce et eau de mer',
-  'classe-thermique': 'eau froide et eau tropicale',
-  temperature: 'température',
-  ph: 'pH',
-  durete: 'dureté',
-  'mange-adultes': 'mange les adultes',
-  'mange-jeunes': 'mange les jeunes',
-  taille: 'mange les plus petits (taille)',
-  territoriaux: 'deux espèces territoriales',
-  nageoires: 'mordille les longues nageoires',
-  vitesse: 'nageur rapide face à un lent',
-  'sans-poissons': 'vit sans poissons',
+/** Clé du texte de chaque cause (`sim/purchase-text.ts`). */
+export const CAUSE_KEYS: Readonly<Record<VerdictCause, PurchaseTextKey>> = {
+  salinite: 'cause.salinite',
+  'classe-thermique': 'cause.classeThermique',
+  temperature: 'cause.temperature',
+  ph: 'cause.ph',
+  durete: 'cause.durete',
+  'mange-adultes': 'cause.mangeAdultes',
+  'mange-jeunes': 'cause.mangeJeunes',
+  taille: 'cause.taille',
+  territoriaux: 'cause.territoriaux',
+  nageoires: 'cause.nageoires',
+  vitesse: 'cause.vitesse',
+  'sans-poissons': 'cause.sansPoissons',
 };
+
+/** Texte de chaque cause, du point de vue de l'espèce qui agit quand il y en a une. */
+export const CAUSE_TEXT: Readonly<Record<VerdictCause, string>> = Object.fromEntries(
+  Object.entries(CAUSE_KEYS).map(([cause, key]) => [cause, PURCHASE_TEXTS[key]]),
+) as Record<VerdictCause, string>; // mêmes clés que `CAUSE_KEYS`
 
 /** Paire d'espèces `(i, j)`, `i < j`, dans l'ordre de `SPECIES`. */
 export interface MatrixPair {
@@ -54,11 +67,23 @@ export function allPairs(): readonly MatrixPair[] {
   return pairs;
 }
 
+/** Raison décrite : « néon : mange les jeunes (précautions) ». */
+export function describedReason(reason: VerdictReason): PurchaseText {
+  const cause = purchaseText(CAUSE_KEYS[reason.cause]);
+  const level = purchaseText(`reason.level.${reason.level}`);
+  return reason.actor === null
+    ? purchaseText('reason.plain', { cause, level })
+    : purchaseText('reason.actor', { actor: SPECIES_LABELS[reason.actor].singular, cause, level });
+}
+
 /** Texte d'une raison : « néon : mange les jeunes (précautions) ». */
 export function reasonText(reason: VerdictReason): string {
-  const who = reason.actor === null ? '' : `${SPECIES_LABELS[reason.actor].singular} : `;
-  const level = reason.level === 'incompatible' ? 'incompatible' : 'précautions';
-  return `${who}${CAUSE_TEXT[reason.cause]} (${level})`;
+  return composePurchaseText(describedReason(reason));
+}
+
+/** Source d'une raison décrite (référence telle quelle, ou « approximation de jeu »). */
+export function describedReasonSource(reason: VerdictReason): PurchaseText {
+  return sourceText(reasonSource(reason));
 }
 
 /** Source d'une raison, lisible hors du dépôt (« approximation de jeu » sinon). */

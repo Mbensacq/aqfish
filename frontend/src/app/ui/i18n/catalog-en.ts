@@ -5,6 +5,7 @@ import { HOST_EN } from './catalog-host-en';
 import { GUIDES_EN } from './catalog-guides-en';
 import { HELP_EN } from './catalog-help-en';
 import { PANELS_EN } from './catalog-panels-en';
+import { PURCHASE_EN } from './catalog-purchase-en';
 import { SECTIONS_EN } from './catalog-sections-en';
 import { SETTINGS_EN } from './catalog-settings-en';
 import { TOOLS_EN } from './catalog-tools-en';
@@ -267,4 +268,6 @@ export const EN: Catalog = {
   ...ALERTS_EN,
   // Beginner help and tank review (#1052).
   ...HELP_EN,
+  // Purchase verdict and three fast-forwarded months (#1053).
+  ...PURCHASE_EN,
 };

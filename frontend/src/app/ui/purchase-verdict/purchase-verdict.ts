@@ -19,15 +19,11 @@ import {
   type EnvironmentId,
 } from '../../sim/environment';
 import { PLANT_SPECIES, type PlantSpeciesId } from '../../sim/plant-species';
-import {
-  PURCHASE_LEVEL_LABELS,
-  purchaseVerdict,
-  type PurchaseLine,
-  type PurchasePlan,
-} from '../../sim/purchase-verdict';
+import { purchaseVerdict, type PurchaseLine, type PurchasePlan } from '../../sim/purchase-verdict';
 import { speciesCatalog } from '../../sim/species-catalog';
 import type { SpeciesId } from '../../sim/species';
 import { I18n } from '../i18n/i18n';
+import { purchaseLevelLabel } from '../purchase-texts/purchase-texts';
 import { PurchaseForecastPanel } from './purchase-forecast';
 import { PurchaseLines } from './purchase-lines';
 
@@ -207,7 +203,7 @@ export class PurchaseVerdict {
   }
 
   protected levelLabel(level: PurchaseLine['level']): string {
-    return PURCHASE_LEVEL_LABELS[level];
+    return purchaseLevelLabel(this.t, level);
   }
 
   protected countOf(species: SpeciesId): number {
