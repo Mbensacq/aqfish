@@ -10,6 +10,7 @@ import { SECTIONS_EN } from './catalog-sections-en';
 import { SETTINGS_EN } from './catalog-settings-en';
 import { TANK_EN } from './catalog-tank-en';
 import { CONTENT_EN } from './catalog-content-en';
+import { SHEET_EN } from './catalog-sheet-en';
 import { TOOLS_EN } from './catalog-tools-en';
 import { TREATMENTS_EN } from './catalog-treatments-en';
 
@@ -275,4 +276,5 @@ export const EN: Catalog = {
   // Séance d'entretien, journal et capacité du bac (#1054).
   ...TANK_EN,
   ...CONTENT_EN,
+  ...SHEET_EN,
 };

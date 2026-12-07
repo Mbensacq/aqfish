@@ -992,6 +992,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   Dans un test de l'anglais, un libellé français du catalogue peut aussi être un texte de
   `sim/` encore français (« Par jour » : distributeur et présentation du journal) : ne chercher
   les restes français que dans les zones traduites. (2026-12-06)
+- **Test « aucun reste français » : les références des sources contiennent du français**
+  (cycle 400, #1068) : la fiche du poisson rouge cite `OATA (peut vivre seul : 100 L pour un
+  adulte)`, que le test confondait avec la valeur « peut vivre seul » du catalogue. Les
+  références sont insérées telles quelles : ne chercher les restes français que dans les
+  intitulés, valeurs et mises en garde, et vérifier les statuts par leur forme (`Source: …`,
+  `Game approximation`). Dans un composant, ne lire que les lignes de la tranche : la fiche du
+  wiki montre aussi la comparaison, l'alimentation et l'âge, encore français. (2026-12-07)
 - **Clé d'un recueil de `sim/` écrite dans `ui/` : « clé absente du catalogue »** (cycle 399,
   #1055) : `advice.texts.key === 'advice.noProduct'` dans `ui/` est lu par le contrôle des textes
   en dur comme une clé du catalogue (forme `a.b`), absente puisque le catalogue la préfixe

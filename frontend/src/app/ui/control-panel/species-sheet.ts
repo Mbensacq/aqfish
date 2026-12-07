@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 
 import { ageRows, type AgeSpan } from '../../sim/aging-text';
 import type { CatalogEntry } from '../../sim/species-catalog';
-import { sheetNotes, sheetRows } from '../../sim/species-sheet';
 import { followLabel } from '../follow/follow-label';
 import { I18n } from '../i18n/i18n';
+import { sheetNotesIn, sheetRowsIn } from '../sheet-texts/sheet-texts';
 import { FollowStore } from '../follow/follow-store';
 import { SourceText } from '../source-text/source-text';
 
@@ -90,10 +90,10 @@ export class SpeciesSheet {
   protected readonly t = inject(I18n).t;
   protected readonly follow = inject(FollowStore);
   protected readonly followName = computed(() => followLabel(this.entry().species, this.t));
-  protected readonly notes = computed(() => sheetNotes(this.entry().species));
+  protected readonly notes = computed(() => sheetNotesIn(this.t, this.entry().species));
   /** Lignes de la fiche, puis l'âge dans le bac et la durée de vie moyenne (#857). */
   protected readonly rows = computed(() => [
-    ...sheetRows(this.entry().species),
+    ...sheetRowsIn(this.t, this.entry().species),
     ...ageRows(this.entry().species, this.ages()),
   ]);
 }
