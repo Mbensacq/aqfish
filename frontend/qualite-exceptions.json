@@ -78,14 +78,8 @@
   "sim/fungus.ts": {
     "max-params": 7
   },
-  "sim/maintenance.ts": {
-    "complexity": 17
-  },
   "sim/mortality.ts": {
     "max-params": 6
-  },
-  "sim/obstacles.ts": {
-    "complexity": 16
   },
   "sim/room-furniture.ts": {
     "max-params": 8
@@ -117,18 +111,12 @@
   "sim/swimmer.ts": {
     "max-params": 11
   },
-  "sim/tank-transfer.ts": {
-    "complexity": 16
-  },
   "sim/velvet.ts": {
     "complexity": 19,
     "max-params": 7
   },
   "sim/water-current.ts": {
     "max-params": 7
-  },
-  "sim/water.ts": {
-    "complexity": 16
   },
   "sim/wellbeing.ts": {
     "max-params": 6

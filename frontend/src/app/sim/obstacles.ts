@@ -251,6 +251,14 @@ function sphereDistance(obstacle: Sphere, x: number, y: number, z: number, norma
   return d - obstacle.radius;
 }
 
+/** Débord signé hors d'une paire de faces : `q` (écart, positif dehors) du côté de `delta`, 0 dedans. */
+function outsideOffset(q: number, delta: number): number {
+  if (!(q > 0)) {
+    return 0;
+  }
+  return delta < 0 ? -q : q;
+}
+
 function boxDistance(box: BoxObstacle, x: number, y: number, z: number, normal: Vec3): number {
   const dx = x - box.x;
   const dy = y - box.y;
@@ -260,9 +268,9 @@ function boxDistance(box: BoxObstacle, x: number, y: number, z: number, normal: 
   const qy = Math.abs(dy) - box.halfY;
   const qz = Math.abs(dz) - box.halfZ;
   if (qx > 0 || qy > 0 || qz > 0) {
-    const ox = qx > 0 ? (dx < 0 ? -qx : qx) : 0;
-    const oy = qy > 0 ? (dy < 0 ? -qy : qy) : 0;
-    const oz = qz > 0 ? (dz < 0 ? -qz : qz) : 0;
+    const ox = outsideOffset(qx, dx);
+    const oy = outsideOffset(qy, dy);
+    const oz = outsideOffset(qz, dz);
     const d = Math.sqrt(ox * ox + oy * oy + oz * oz);
     normal.x = ox / d;
     normal.y = oy / d;

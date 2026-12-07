@@ -262,6 +262,21 @@ describe('calendrier : vitres suivies après une séance (#604)', () => {
     }
   });
 
+  it('journal invalide : calendrier refusé avec le bon message', () => {
+    const cases: [unknown, string][] = [
+      ['pas une liste', 'maintenance.log doit être une liste de'],
+      [[null], 'maintenance.log : action invalide'],
+      [[{ task: 'inconnue', time: 1 }], 'maintenance.log : action invalide'],
+      [[{ task: 'glass', time: -1 }], 'maintenance.log : action invalide'],
+    ];
+    for (const [log, message] of cases) {
+      const problems: string[] = [];
+      expect(readMaintenance({ ...initialMaintenance(0), log }, problems)).toBeNull();
+      expect(problems).toHaveLength(1);
+      expect(problems[0].startsWith(message)).toBe(true);
+    }
+  });
+
   it('journal : une action « vitres » se relit', () => {
     const problems: string[] = [];
     const saved = { ...initialMaintenance(0), log: [{ task: 'glass', time: 5 }] };

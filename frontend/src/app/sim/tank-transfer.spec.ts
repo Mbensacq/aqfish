@@ -170,4 +170,13 @@ describe('transferFish : transfert d’un animal entre deux bacs (#306)', () => 
       expect(transferMessage(reason, undefined, undefined).length).toBeGreaterThan(0);
     }
   });
+
+  it('messages : milieu et température sans animal ni bac connus', () => {
+    expect(transferMessage('milieu', undefined, undefined)).toBe(
+      'Les animaux ne vivent pas dans « ce bac » (autre milieu)',
+    );
+    expect(transferMessage('temperature', undefined, undefined)).toBe(
+      'Eau de « ce bac » à null °C : les animaux tolèrent ? °C',
+    );
+  });
 });

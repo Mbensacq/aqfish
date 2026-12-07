@@ -449,6 +449,46 @@ export interface FreshWaterOptions {
   readonly temperature: number;
 }
 
+/** Dureté (GH, KH) rapprochée de celle du robinet de `environment` ; supprimée si revenue à celle-ci. */
+function hardnessAfterWaterChangeInPlace(
+  water: MutableWaterState,
+  environment: EnvironmentId,
+  part: number,
+): void {
+  const tap = tapHardness(environment);
+  for (const key of ['gh', 'kh'] as const) {
+    const value = water[key];
+    if (value === undefined) {
+      continue;
+    }
+    const next = hardnessAfterWaterChange(value, tap[key], part);
+    if (Math.abs(next - tap[key]) < HARDNESS_TRACE) {
+      delete water[key];
+    } else {
+      water[key] = next;
+    }
+  }
+}
+
+/** Dilue le produit `key` s'il est présent (facteur `keep`) ; supprimé sous `trace`. */
+function dilutePresentInPlace(
+  water: MutableWaterState,
+  key: 'salt' | 'medication' | 'bacteriaStarter',
+  keep: number,
+  trace: number,
+): void {
+  const value = water[key];
+  if (value === undefined) {
+    return;
+  }
+  const next = value * keep;
+  if (next >= trace) {
+    water[key] = next;
+  } else {
+    delete water[key];
+  }
+}
+
 /**
  * Changement d'eau **en modifiant** `water`, bac de l'environnement `environment` : retire la
  * part `share` (par défaut `WATER_CHANGE_SHARE`, ramenée dans [0, 1]) de chaque composé
@@ -471,39 +511,12 @@ export function changeWaterInPlace(
   water.ph = phAfterWaterChange(water.ph, freshPh(environment), part);
   // Dureté (issue #484) : rapprochée de celle de l'eau du robinet ; revenue à celle-ci, le
   // champ disparaît (une eau jamais modifiée n'en porte pas).
-  const tap = tapHardness(environment);
-  for (const key of ['gh', 'kh'] as const) {
-    const value = water[key];
-    if (value === undefined) {
-      continue;
-    }
-    const next = hardnessAfterWaterChange(value, tap[key], part);
-    if (Math.abs(next - tap[key]) < HARDNESS_TRACE) {
-      delete water[key];
-    } else {
-      water[key] = next;
-    }
-  }
+  hardnessAfterWaterChangeInPlace(water, environment, part);
   // Sel et médicament (issue #361) : retirés par les changements d'eau (`docs/SOINS.md` § 12).
-  if (water.salt !== undefined) {
-    water.salt *= keep;
-    if (!(water.salt >= SALT_TRACE)) {
-      delete water.salt;
-    }
-  }
-  if (water.medication !== undefined) {
-    water.medication *= keep;
-    if (!(water.medication >= MEDICATION_TRACE)) {
-      delete water.medication;
-    }
-  }
+  dilutePresentInPlace(water, 'salt', keep, SALT_TRACE);
+  dilutePresentInPlace(water, 'medication', keep, MEDICATION_TRACE);
   // Amorce de bactéries (issue #529) : diluée comme les autres produits (`docs/SOINS.md` § 12).
-  if (water.bacteriaStarter !== undefined) {
-    water.bacteriaStarter *= keep;
-    if (!(water.bacteriaStarter >= BACTERIA_STARTER_TRACE)) {
-      delete water.bacteriaStarter;
-    }
-  }
+  dilutePresentInPlace(water, 'bacteriaStarter', keep, BACTERIA_STARTER_TRACE);
   // Chlore (issue #530) : dilué, et apporté par l'eau du robinet si elle n'est pas traitée.
   chlorineAfterWaterChangeInPlace(water, part, fresh?.untreated);
   if (fresh !== null && Number.isFinite(fresh.temperature)) {
