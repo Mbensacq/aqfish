@@ -14470,10 +14470,10 @@
           "note": "Verdict OK, 0 bug, CI verte, 7621 tests, captures c399 publiées (215/217 identiques, 2 diffs de bruit connu)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T13:54:45.541Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T14:26:50.983Z",
+          "note": "PR #1074 fusionnée → v1.46.0 publiée (release + Pages OK), CI main verte ; #1055 fermée ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
