@@ -1,2 +1,2 @@
-Cycle 396 — branche cycle/c396-traduction-seance-journal, PR #1064, commit d75b570b, graine par défaut des captures, 212 captures (10,9 min).
-Comparaison à l'octet avec la série précédente (c395) : 209 identiques ; 3 diffèrent de quelques pixels (front-avant-acheter 48 px colonne x 626-628, paludarium-three-quarter-oeufs et three-quarter-salvinia 11 px zone 921-925 × 13-79), hors zones traduites : bruit de rendu.
+Cycle 397 — branche cycle/c397-complexite-sim, PR #1066, commit 8fae10d3, graine par défaut des captures, 212 captures (9,4 min).
+Comparaison à l'octet avec la série précédente (c396) : 215 identiques sur 217 fichiers ; 2 diffèrent de quelques pixels (front-avant-acheter 48 px, paludarium-three-quarter-oeufs 11 px), exactement les mêmes écarts que ceux déjà notés au c396 sur des scènes que la PR ne touche pas : bruit de rendu.

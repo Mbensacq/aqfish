@@ -1,0 +1,2 @@
+Cycle 397 — branche cycle/c397-complexite-sim, PR #1066, commit 8fae10d3, graine par défaut des captures, 212 captures (9,4 min).
+Comparaison à l'octet avec la série précédente (c396) : 215 identiques sur 217 fichiers ; 2 diffèrent de quelques pixels (front-avant-acheter 48 px, paludarium-three-quarter-oeufs 11 px), exactement les mêmes écarts que ceux déjà notés au c396 sur des scènes que la PR ne touche pas : bruit de rendu.
