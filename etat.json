@@ -14312,6 +14312,12 @@
           "debut": "2026-12-07T04:08:55.862Z",
           "fin": "2026-12-07T04:09:16.624Z",
           "note": "Issue #1054 : Grand public, traduire séance d'entretien, décor, journal, capacité (tranche 6 de #1028) (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T04:09:59.528Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
