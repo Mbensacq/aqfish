@@ -14272,10 +14272,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T02:11:47.609Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T02:12:09.714Z",
+          "note": "Issue #1053 : Grand public, traduire verdict avant achat et prévisions (tranche 5 de #1028) (M)"
         }
       },
       "metriques": {}
