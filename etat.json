@@ -14432,6 +14432,12 @@
           "debut": "2026-12-07T11:15:18.071Z",
           "fin": "2026-12-07T11:47:43.025Z",
           "note": "Verdict OK, 0 bug, CI main et PR vertes, 7612 tests, captures c398 publiées (216/217 identiques, 1 diff 48 px = bruit connu)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T11:48:23.708Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
