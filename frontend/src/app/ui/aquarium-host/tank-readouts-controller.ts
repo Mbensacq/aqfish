@@ -34,6 +34,8 @@ import {
   capacityAlert,
   capacityLimits,
   capacityLine,
+  describedCapacityAlert,
+  describedCapacityLine,
   tankCapacity,
 } from '../../sim/tank-capacity-limits';
 import { NO_CAPACITY, type CapacityShown } from '../../sim/capacity-shown';
@@ -227,6 +229,11 @@ export class TankReadoutsController {
       reasons: capacity.reasons,
       // Espèces encore possibles (#818) : même capacité, recalculée seulement ici.
       possible: possibleSpecies(tank, capacity),
+      texts: {
+        text: describedCapacityLine(readout),
+        alert: describedCapacityAlert(readout),
+        reasons: capacity.reasonTexts,
+      },
     });
     this.ports.probe.publishCapacity(readout.status.occupation);
   }
