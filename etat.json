@@ -14492,6 +14492,12 @@
           "debut": "2026-12-07T14:27:28.710Z",
           "fin": "2026-12-07T14:27:53.703Z",
           "note": "Issue #1068 : traduire la fiche détaillée des espèces, tranche 8 de #1028 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T14:28:38.449Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
