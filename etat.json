@@ -14242,10 +14242,10 @@
           "note": "Issue #1052 : Grand public, traduire aide au débutant, bilan et premier bac (tranche 4 de #1028) (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-06T23:42:46.133Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T00:38:28.526Z",
+          "note": "PR #1059 : aide au débutant et bilan traduits (110 textes, catalog-help), CI verte ; e2e local des specs touchées OK ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
