@@ -14500,10 +14500,10 @@
           "note": "PR #1075 : fiche détaillée des espèces traduite (79 textes, wiki et panneau), CI verte, captures FR identiques"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T15:26:06.651Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T15:46:53.221Z",
+          "note": "Verdict OK, 0 bug, CI verte, tests ciblés 149 verts, captures c400 publiées (215/217 identiques, 2 diffs de bruit connu)"
         }
       },
       "metriques": {}
