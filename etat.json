@@ -14362,10 +14362,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c396 publiées (212, 3 diffs de ≤48 px = bruit)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T08:24:41.577Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T08:56:25.315Z",
+          "note": "PR #1064 fusionnée → v1.45.4 publiée (release + Pages OK), CI main verte ; #1054 et #1063 fermées ; suppression de branche refusée par l'environnement ; pied d'attribution réajouté par l'environnement au corps de PR (hors main) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
