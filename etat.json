@@ -14356,10 +14356,10 @@
           "note": "PR #1064 : tranche 6 de #1028 reprise + correctif #1063 (bornes 154 ms), CI verte ; pied d'attribution réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T07:42:20.497Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T08:23:58.840Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c396 publiées (212, 3 diffs de ≤48 px = bruit)"
         }
       },
       "metriques": {}
