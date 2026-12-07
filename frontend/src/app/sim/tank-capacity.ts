@@ -1,4 +1,11 @@
 import type { CareMode } from './care-mode';
+import {
+  CAPACITY_TEXTS,
+  capacityText,
+  frenchCapacityText,
+  rawCapacityText,
+  type CapacityText,
+} from './capacity-text';
 import type { SheetField, ValueRange } from './sheet-field';
 import { SPECIES_LABELS } from './species-catalog';
 import { DENSITY_LITERS_PER_CM, SPECIES_ECOLOGY } from './species-ecology';
@@ -67,6 +74,8 @@ export interface CapacityVerdict {
   readonly limit: CapacityLimit;
   /** Raison lisible et chiffrée, avec sa source. */
   readonly reason: string;
+  /** Raison décrite (#1054) : l'interface la compose dans sa langue. */
+  readonly texts: CapacityText;
   /**
    * Occupation du bac **avec** l'animal demandé, en fraction de sa capacité (1 : plein) ;
    * `Infinity` si le bac n'a pas d'eau et qu'un besoin existe.
@@ -235,6 +244,8 @@ export function capacityStatus(tank: CapacityTank): CapacityStatus {
   return { needLiters, milieuNeedLiters, occupation: ratio, over: ratio > 1 };
 }
 
+const WIKIPEDIA = CAPACITY_TEXTS['source.wikipedia'];
+
 /** Nom court d'une source, d'après sa référence. */
 const SOURCE_NAMES: readonly (readonly [string, string])[] = [
   ['ornamentalfish.org', 'OATA'],
@@ -245,7 +256,7 @@ const SOURCE_NAMES: readonly (readonly [string, string])[] = [
   ['fishkeeper.co.uk', 'FishKeeper'],
   ['practicalfishkeeping.co.uk', 'Practical Fishkeeping'],
   ['garnelio.de', 'Garnelio'],
-  ['wikipedia.org', 'Wikipédia'],
+  ['wikipedia.org', WIKIPEDIA],
   ['reeflex.net', 'Reeflex'],
   ['petmd.com', 'PetMD'],
   ['reptilesmagazine.com', 'Reptiles Magazine'],
@@ -256,8 +267,14 @@ const SOURCE_NAMES: readonly (readonly [string, string])[] = [
  * reconnue de sa référence (« OATA »), la référence publique sinon, ou « approximation de jeu ».
  */
 export function sourceLabel(field: SheetField<unknown>): string {
+  return frenchCapacityText(describedSourceLabel(field));
+}
+
+/** Source d'un champ (`sourceLabel`), décrite (#1054) : seuls « approximation de jeu » et
+ * « Wikipédia » se traduisent, les autres noms et références sont insérés tels quels. */
+function describedSourceLabel(field: SheetField<unknown>): CapacityText {
   if (field.status.kind === 'approximation') {
-    return 'approximation de jeu';
+    return capacityText('source.approximation');
   }
   const reference = field.status.reference;
   let first: [number, string] | null = null;
@@ -267,7 +284,10 @@ export function sourceLabel(field: SheetField<unknown>): string {
       first = [at, name];
     }
   }
-  return first === null ? publicReference(reference) : first[1];
+  if (first === null) {
+    return rawCapacityText(publicReference(reference));
+  }
+  return first[1] === WIKIPEDIA ? capacityText('source.wikipedia') : rawCapacityText(first[1]);
 }
 
 /** Désaccord noté dans la référence d'un champ (« désaccord : … »), ou `null`. */
@@ -280,14 +300,14 @@ function disagreementOf(field: SheetField<unknown>): string | null {
 }
 
 /** Litres arrondis, écrits à la française. */
-function litersText(liters: number): string {
-  return `${frenchNumber(Math.round(liters * 10) / 10)} L`;
+function litersText(liters: number): CapacityText {
+  return capacityText('liters', { value: frenchNumber(Math.round(liters * 10) / 10) });
 }
 
 /** « un néon », « une loche kuhli ». */
-function oneOf(species: SpeciesId): string {
+function oneOf(species: SpeciesId): CapacityText {
   const { singular, feminine } = SPECIES_LABELS[species];
-  return `${feminine ? 'une' : 'un'} ${singular}`;
+  return capacityText(feminine ? 'one.feminine' : 'one.masculine', { name: singular });
 }
 
 /**
@@ -297,19 +317,39 @@ function oneOf(species: SpeciesId): string {
 export function needRule(
   profile: CapacityProfile,
   level: CapacityLevel,
-): { readonly text: string; readonly field: SheetField<unknown> } {
+): {
+  readonly text: string;
+  readonly texts: CapacityText;
+  readonly field: SheetField<unknown>;
+} {
+  const { texts, field } = describedNeedRule(profile, level);
+  return { text: frenchCapacityText(texts), texts, field };
+}
+
+/** Règle de besoin (`needRule`), décrite (#1054). */
+function describedNeedRule(
+  profile: CapacityProfile,
+  level: CapacityLevel,
+): { readonly texts: CapacityText; readonly field: SheetField<unknown> } {
   const name = SPECIES_LABELS[profile.species].singular;
+  const one = oneOf(profile.species);
   const extra = profile.extraLitersPerAdult.value;
   if (extra !== null) {
+    const first = litersText(firstAdultLiters(profile, nonNegative(extra)));
     return {
-      text: `${oneOf(profile.species)} adulte demande ${litersText(firstAdultLiters(profile, nonNegative(extra)))}, puis ${litersText(extra)} par ${name} en plus`,
+      texts: capacityText('rule.extra', { one, first, extra: litersText(extra), name }),
       field: profile.extraLitersPerAdult,
     };
   }
   const size = nonNegative(profile.adultSizeCm.value);
   const perCm = litersPerCmAt(profile, level);
   return {
-    text: `${oneOf(profile.species)} adulte de ${frenchNumber(size)} cm demande ${litersText(size * perCm)} (${frenchNumber(perCm)} L par cm)`,
+    texts: capacityText('rule.size', {
+      one,
+      size: frenchNumber(size),
+      need: litersText(size * perCm),
+      perCm: frenchNumber(perCm),
+    }),
     field: profile.litersPerCm,
   };
 }
@@ -350,39 +390,53 @@ export function canAdd(
     { species, count: countOf(tank.population, species) + 1 },
   ];
   const ratio = populationLoad(tank, withOne, level);
-  const percent = `${Math.round(ratio * 100)} % de la capacité`;
   if (tank.mode === 'decor') {
-    return verdict(true, 'mode-decor', 'Mode décor : aucune contrainte de capacité', ratio, null);
+    return verdict(true, 'mode-decor', capacityText('verdict.decor'), ratio, null);
   }
   const volume = volumeText(liters, profile.reference);
+  const one = oneOf(species);
   const minimum = nonNegative(profile.minLiters.value);
   if (liters < minimum) {
-    const reason = `${volume} : ${oneOf(species)} demande ${profile.reference === 'milieu' ? 'un milieu' : 'un bac'} d’au moins ${litersText(minimum)} (${sourceLabel(profile.minLiters)})`;
+    const key = profile.reference === 'milieu' ? 'verdict.minimum.milieu' : 'verdict.minimum.bac';
+    const reason = capacityText(key, {
+      volume,
+      one,
+      minimum: litersText(minimum),
+      source: describedSourceLabel(profile.minLiters),
+    });
     return verdict(false, 'volume-minimal', reason, ratio, disagreementOf(profile.minLiters));
   }
-  const rule = needRule(profile, level);
+  const rule = describedNeedRule(profile, level);
   const disagreement = disagreementOf(rule.field);
+  const source = describedSourceLabel(rule.field);
   if (ratio > 1) {
     // Besoin équivalent sur la référence de l'espèce (le besoin lui-même si le bac n'en a qu'une).
     const need = Number.isFinite(ratio) ? ratio * liters : populationNeedLiters(withOne, level);
-    const reason = `${volume} : ${rule.text} (${sourceLabel(rule.field)}) ; il faudrait ${litersText(need)}`;
+    const reason = capacityText('verdict.over', {
+      volume,
+      rule: rule.texts,
+      source,
+      need: litersText(need),
+    });
     return verdict(false, 'capacite', reason, ratio, disagreement);
   }
-  const reason = `${volume} : place pour ${oneOf(species)} de plus (${percent}) ; ${rule.text} (${sourceLabel(rule.field)})`;
+  const percent = capacityText('percent.capacity', { value: Math.round(ratio * 100) });
+  const reason = capacityText('verdict.room', { volume, one, percent, rule: rule.texts, source });
   return verdict(true, 'aucune', reason, ratio, disagreement);
 }
 
 /** « 45,7 L », ou « 105 L de milieu » pour une espèce comptée sur le milieu. */
-function volumeText(liters: number, reference: CapacityReference): string {
-  return reference === 'milieu' ? `${litersText(liters)} de milieu` : litersText(liters);
+function volumeText(liters: number, reference: CapacityReference): CapacityText {
+  const text = litersText(liters);
+  return reference === 'milieu' ? capacityText('volume.milieu', { liters: text }) : text;
 }
 
 function verdict(
   ok: boolean,
   limit: CapacityLimit,
-  reason: string,
+  texts: CapacityText,
   ratio: number,
   disagreement: string | null,
 ): CapacityVerdict {
-  return { ok, limit, reason, occupation: ratio, disagreement };
+  return { ok, limit, reason: frenchCapacityText(texts), texts, occupation: ratio, disagreement };
 }

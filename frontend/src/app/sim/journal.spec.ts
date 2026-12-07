@@ -32,8 +32,20 @@ import {
   type JournalSubject,
   type JournalWatch,
 } from './journal';
+import { frenchJournalText } from './journal-text';
 import type { Fish } from './swimmer';
 import { createDefaultWorld } from './world';
+
+/**
+ * Lignes sans leur texte décrit (#1054), après avoir vérifié que chacune le compose en français
+ * mot pour mot : les comparaisons d'objets ci-dessous restent celles d'avant la traduction.
+ */
+function plainLines(lines: readonly JournalLine[]): Omit<JournalLine, 'texts'>[] {
+  return lines.map(({ texts, ...line }) => {
+    expect(frenchJournalText(texts)).toBe(line.text);
+    return line;
+  });
+}
 
 const fishes = (): Fish[] => createDefaultWorld(42).entities.map((fish) => ({ ...fish }));
 
@@ -446,7 +458,7 @@ describe('journal du bac (#581)', () => {
       const journal = createJournal();
       addJournalEntry(journal, waterChangeEntry(10));
       addJournalEntry(journal, { time: 1300, kind: 'ponte', detail: 'corydora', count: 1 });
-      expect(journalLines(journal)).toEqual([
+      expect(plainLines(journalLines(journal))).toEqual([
         { kind: 'ponte', group: 'reproduction', day: 2, text: 'Ponte : 1 œuf (Corydora)' },
         { kind: 'changementEau', group: 'entretien', day: 1, text: 'Changement d’eau' },
       ]);
@@ -558,7 +570,7 @@ describe('journal : reproduction et entretien (#655)', () => {
     for (const entry of careAndBreeding().reverse()) {
       expect(addJournalEntry(journal, entry)).toBe(true);
     }
-    expect(journalLines(journal)).toEqual([
+    expect(plainLines(journalLines(journal))).toEqual([
       { kind: 'changementEau', group: 'entretien', day: 7, text: 'Changement d’eau' },
       { kind: 'eauNeuve', group: 'entretien', day: 6, text: 'Eau neuve versée' },
       { kind: 'taille', group: 'entretien', day: 5, text: 'Taille des plantes (2 coupes)' },
