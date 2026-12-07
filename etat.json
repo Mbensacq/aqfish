@@ -14278,10 +14278,10 @@
           "note": "Issue #1053 : Grand public, traduire verdict avant achat et prévisions (tranche 5 de #1028) (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T02:12:53.212Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T03:07:37.646Z",
+          "note": "PR #1060 : verdict avant d'achat et trois mois traduits (115 clés, catalog-purchase), CI verte ; e2e local des specs touchées OK ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
