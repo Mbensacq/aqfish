@@ -14326,10 +14326,10 @@
           "note": "Verdict OK, 0 bug (1 diff de 12 px sur guide, bruit), captures c395 publiées (212)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "echec",
           "debut": "2026-12-07T05:45:33.235Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T06:53:04.269Z",
+          "note": "PR #1061 fusionnée (v1.45.3 publiée) puis annulée par #1062 : CI main rouge, regroupement du journal ×12 plus lent (bug #1063), #1054 rouverte ; main verte ; suppression de branche refusée ; pieds d'attribution réajoutés par l'environnement aux PR/issues ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
