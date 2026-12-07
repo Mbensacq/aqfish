@@ -14386,10 +14386,10 @@
           "note": "Issue #1065 : complexité de 4 fichiers sim/ sous la limite (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T08:59:05.352Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T09:39:08.809Z",
+          "note": "PR #1066 : complexité de 4 fichiers sim/ sous la limite, CI verte ; pied d'attribution réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
