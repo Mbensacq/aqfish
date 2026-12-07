@@ -1,2 +1,6 @@
-Cycle 397 — branche cycle/c397-complexite-sim, PR #1066, commit 8fae10d3, graine par défaut des captures, 212 captures (9,4 min).
-Comparaison à l'octet avec la série précédente (c396) : 215 identiques sur 217 fichiers ; 2 diffèrent de quelques pixels (front-avant-acheter 48 px, paludarium-three-quarter-oeufs 11 px), exactement les mêmes écarts que ceux déjà notés au c396 sur des scènes que la PR ne touche pas : bruit de rendu.
+# Captures du cycle 398
+
+- Branche : cycle/c398-retro-sprint-57 (PR #1073), commit a98bcb5b
+- Série : npm run captures, 217 images, graine par défaut
+- Comparaison avec la série précédente (c397) : 216/217 identiques à l'octet ; front-avant-acheter.png diffère de 48 px (bruit connu)
+- Généré le 2026-12-07
