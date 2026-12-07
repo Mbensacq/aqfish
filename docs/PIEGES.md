@@ -1527,6 +1527,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Texte décrit composé dans une boucle chaude : regroupement 12 fois plus lent** (cycle 396,
+  #1063) : `journalDays` composait l'en-tête de chaque jour par
+  `frenchJournalText(describedJournalDayHeading(…))` (trois textes décrits imbriqués) ; le test
+  de bornes de `journal-days.spec.ts` passait de 144 ms à 1 704 ms, et la CI de `main` a
+  dépassé le délai de 5 s. Dans une fonction de `sim/` appelée par élément (regroupement, tri,
+  filtre), garder un chemin français direct et laisser l'interface composer le texte décrit à
+  l'affichage ; un test vérifie que les deux donnent le même français. (2026-12-07)
+
 - **Rassembler des poissons sous le distributeur : point visé dans un coin, groupe dispersé**
   (cycle 339, #906) : le point de chute (`feederSpot`) est à 3 cm de la vitre arrière et près
   du bord gauche. Visé tel quel, l'évitement des parois l'emporte (comme l'anémone, #150) :

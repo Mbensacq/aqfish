@@ -1,5 +1,12 @@
 import { isFilterRinseWater, type FilterRinseWater } from './filter-rinse';
 import type { MaintenanceTask } from './maintenance';
+import {
+  CARE_TEXTS,
+  careText,
+  frenchCareText,
+  type CareText,
+  type CareTextKey,
+} from './care-session-text';
 import { MAX_SIPHON_SHARE } from './siphon';
 
 /**
@@ -33,35 +40,23 @@ export const CARE_SESSION_STEPS: readonly CareSessionStep[] = [
   'bilan',
 ];
 
-/** Titre court et phrase « pourquoi » de chaque étape. */
+/** Clés du titre court et de la phrase « pourquoi » de l'étape `step` (#1054). */
+export function careStepKeys(step: CareSessionStep): {
+  readonly title: CareTextKey;
+  readonly why: CareTextKey;
+} {
+  return { title: `step.${step}.title`, why: `step.${step}.why` };
+}
+
+/** Titre court et phrase « pourquoi » de chaque étape, en français (`CARE_TEXTS`). */
 export const CARE_SESSION_TEXT: Readonly<
   Record<CareSessionStep, { readonly title: string; readonly why: string }>
-> = {
-  vitres: {
-    title: 'Les vitres',
-    why: 'Des vitres propres laissent passer la lumière et montrent mieux les poissons.',
-  },
-  siphon: {
-    title: 'Le siphon',
-    why: 'Aspirer les restes sur le sol évite qu’ils pourrissent et salissent l’eau.',
-  },
-  filtre: {
-    title: 'Le filtre',
-    why: 'Un filtre rincé dans l’eau du bac garde ses bonnes bactéries et filtre mieux.',
-  },
-  eau: {
-    title: 'L’eau neuve',
-    why: 'Remplacer un peu d’eau fait baisser les nitrates qui s’accumulent.',
-  },
-  taille: {
-    title: 'La taille',
-    why: 'Couper les feuilles abîmées et les tiges trop hautes limite les déchets qui chargent l’eau en nitrates.',
-  },
-  bilan: {
-    title: 'Le bilan',
-    why: 'Voici ce qui a été fait pendant cette séance.',
-  },
-};
+> = Object.fromEntries(
+  CARE_SESSION_STEPS.map((step) => {
+    const keys = careStepKeys(step);
+    return [step, { title: CARE_TEXTS[keys.title], why: CARE_TEXTS[keys.why] }];
+  }),
+) as Record<CareSessionStep, { readonly title: string; readonly why: string }>;
 
 /** Issue d'une étape. */
 export type CareStepOutcome = 'fait' | 'saute';
@@ -222,12 +217,15 @@ export function careSessionCompared(session: CareSession): boolean {
  * racler (bac sans algues), ou combien il en reste.
  */
 export function glassStepHint(remaining: number): string {
+  return frenchCareText(describedGlassHint(remaining));
+}
+
+/** Consigne de l'étape « vitres », décrite (#1054). */
+export function describedGlassHint(remaining: number): CareText {
   if (!(remaining > 0)) {
-    return 'Les vitres sont propres : rien à racler.';
+    return careText('glass.clean');
   }
-  return remaining === 1
-    ? 'Passez la raclette sur la tache verte qui reste.'
-    : `Passez la raclette sur les vitres : ${remaining} taches vertes.`;
+  return remaining === 1 ? careText('glass.one') : careText('glass.many', { count: remaining });
 }
 
 /**
@@ -236,14 +234,15 @@ export function glassStepHint(remaining: number): string {
  * qu'aucune coupe n'a été faite (#644).
  */
 export function pruneStepHint(cuts: number, cuttable = true): string {
+  return frenchCareText(describedPruneHint(cuts, cuttable));
+}
+
+/** Consigne de l'étape « taille », décrite (#1054). */
+export function describedPruneHint(cuts: number, cuttable = true): CareText {
   if (!(cuts > 0)) {
-    return cuttable
-      ? 'Cliquez ou touchez une tige trop haute pour la couper.'
-      : 'Aucune tige ne dépasse : rien à tailler pour l’instant, passez l’étape.';
+    return careText(cuttable ? 'prune.start' : 'prune.none');
   }
-  return cuts === 1
-    ? 'Une coupe : la partie coupée tombe et se décompose. Coupez-en une autre ou terminez.'
-    : `${cuts} coupes : chaque partie coupée tombe et se décompose. Coupez-en une autre ou terminez.`;
+  return cuts === 1 ? careText('prune.one') : careText('prune.many', { count: cuts });
 }
 
 /** Texte enregistré d'une séance (reprise après rechargement). */

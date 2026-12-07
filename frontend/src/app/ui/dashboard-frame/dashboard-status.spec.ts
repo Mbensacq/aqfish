@@ -38,6 +38,7 @@ import {
 import { NO_ALERT_TARGETS, type AlertTargets } from '../../sim/alert-animals';
 import type { GuidePage } from '../../sim/care-guide';
 import { ICH_AGGRAVATED_AT } from '../../sim/disease';
+import { rawJournalText } from '../../sim/journal-text';
 
 /** Stockage en mémoire, à la façon de `localStorage`. */
 function memoryStorage(data = new Map<string, string>()): JournalFilterStorage & {
@@ -304,8 +305,20 @@ describe('rappel d’entretien (#513)', () => {
     expect(root.querySelector('[data-journal-empty]')).not.toBeNull();
     expect(root.querySelector('[data-review-empty]')).toBeNull();
     host.journal.set([
-      { kind: 'ponte', group: 'reproduction', day: 2, text: 'Ponte : 3 œufs (Corydora)' },
-      { kind: 'changementEau', group: 'entretien', day: 1, text: 'Changement d’eau' },
+      {
+        kind: 'ponte',
+        group: 'reproduction',
+        day: 2,
+        text: 'Ponte : 3 œufs (Corydora)',
+        texts: rawJournalText('Ponte : 3 œufs (Corydora)'),
+      },
+      {
+        kind: 'changementEau',
+        group: 'entretien',
+        day: 1,
+        text: 'Changement d’eau',
+        texts: rawJournalText('Changement d’eau'),
+      },
     ]);
     flush();
     const items = [...root.querySelectorAll('[data-journal-detail] li')];
@@ -359,9 +372,27 @@ describe('rappel d’entretien (#513)', () => {
       'false',
     ]);
     host.journal.set([
-      { kind: 'naissance', group: 'reproduction', day: 3, text: 'Naissance : 2 alevins (Guppy)' },
-      { kind: 'seance', group: 'entretien', day: 2, text: 'Séance d’entretien terminée' },
-      { kind: 'ponte', group: 'reproduction', day: 1, text: 'Ponte : 3 œufs (Corydora)' },
+      {
+        kind: 'naissance',
+        group: 'reproduction',
+        day: 3,
+        text: 'Naissance : 2 alevins (Guppy)',
+        texts: rawJournalText('Naissance : 2 alevins (Guppy)'),
+      },
+      {
+        kind: 'seance',
+        group: 'entretien',
+        day: 2,
+        text: 'Séance d’entretien terminée',
+        texts: rawJournalText('Séance d’entretien terminée'),
+      },
+      {
+        kind: 'ponte',
+        group: 'reproduction',
+        day: 1,
+        text: 'Ponte : 3 œufs (Corydora)',
+        texts: rawJournalText('Ponte : 3 œufs (Corydora)'),
+      },
     ]);
     flush();
     const kinds = (): (string | null)[] =>
@@ -403,9 +434,27 @@ describe('rappel d’entretien (#513)', () => {
     const { host, root, flush } = mount();
     host.reviewOf.set(() => []);
     host.journal.set([
-      { kind: 'naissance', group: 'reproduction', day: 14, text: 'Naissance : 2 alevins (Guppy)' },
-      { kind: 'seance', group: 'entretien', day: 14, text: 'Séance d’entretien terminée' },
-      { kind: 'ponte', group: 'reproduction', day: 2, text: 'Ponte : 3 œufs (Corydora)' },
+      {
+        kind: 'naissance',
+        group: 'reproduction',
+        day: 14,
+        text: 'Naissance : 2 alevins (Guppy)',
+        texts: rawJournalText('Naissance : 2 alevins (Guppy)'),
+      },
+      {
+        kind: 'seance',
+        group: 'entretien',
+        day: 14,
+        text: 'Séance d’entretien terminée',
+        texts: rawJournalText('Séance d’entretien terminée'),
+      },
+      {
+        kind: 'ponte',
+        group: 'reproduction',
+        day: 2,
+        text: 'Ponte : 3 œufs (Corydora)',
+        texts: rawJournalText('Ponte : 3 œufs (Corydora)'),
+      },
     ]);
     flush();
     root.querySelector<HTMLElement>('[data-review]')!.click();

@@ -1,5 +1,6 @@
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import type { JournalLine } from './journal';
+import { JOURNAL_TEXTS } from './journal-text';
 import {
   dayOfYear,
   SEASON_LABELS,
@@ -22,8 +23,8 @@ export type JournalView = (typeof JOURNAL_VIEWS)[number];
 
 /** Libellé de chaque bouton de présentation. */
 export const JOURNAL_VIEW_LABELS: Readonly<Record<JournalView, string>> = {
-  liste: 'Liste',
-  jours: 'Par jour',
+  liste: JOURNAL_TEXTS['view.liste'],
+  jours: JOURNAL_TEXTS['view.jours'],
 };
 
 /** Un jour de jeu du journal et ses lignes. */
@@ -46,7 +47,13 @@ export function journalDaySeason(day: number, startDay = START_DAY_OF_YEAR): Pon
   return seasonOfDay(dayOfYear((day - 1) * DEFAULT_DAY_LENGTH_SECONDS, startDay));
 }
 
-/** En-tête d'un jour : « Jour 3 · printemps · 1 événement », « … · 2 événements ». */
+/**
+ * En-tête d'un jour : « Jour 3 · printemps · 1 événement », « … · 2 événements ». Chemin français
+ * direct (#1063) : `journalDays` l'appelle pour chaque jour d'un journal plein, et composer le
+ * texte décrit (`describedJournalDayHeading`) à chaque appel rendait le regroupement 12 fois plus
+ * lent. L'interface traduit à l'affichage ; un test vérifie que les deux chemins donnent le même
+ * français.
+ */
 export function journalDayHeading(day: number, season: PondSeason, count: number): string {
   const events = count === 1 ? '1 événement' : `${count} événements`;
   return `Jour ${day} · ${SEASON_LABELS[season]} · ${events}`;
