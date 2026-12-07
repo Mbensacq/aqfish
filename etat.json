@@ -14477,6 +14477,24 @@
         }
       },
       "metriques": {}
+    },
+    "400": {
+      "numero": 400,
+      "date": "2026-12-07",
+      "debut": "2026-12-07T14:27:28.710Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T14:27:28.710Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
