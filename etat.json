@@ -14458,10 +14458,10 @@
           "note": "Issue #1055 : traduire pharmacie, nourritures, partage, sauvegarde de pièce (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T12:22:07.228Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T13:19:08.169Z",
+          "note": "PR #1074 : pharmacie, nourritures, partage et sauvegarde traduits (79 textes, diagnostics de champ laissés tels quels), CI verte, captures FR identiques"
         }
       },
       "metriques": {}
