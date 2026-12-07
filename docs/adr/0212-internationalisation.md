@@ -394,6 +394,31 @@ RangeError('…')`) est un message de développeur, jamais affiché : il n'est p
   nourrissage (`sim/feeding-advice.ts`, qui lit `FOOD_KIND_LABELS`), valeur du schéma inconnu
   (`describe`, « absente », guillemets « »).
 
+## Partie B, fiche des espèces (cycle 400, #1068)
+
+- **Fiche recomposée par l'interface, sans recueil dans `sim/`.** `sim/species-sheet.ts` (en
+  exception de taille) n'est pas touché : `ui/sheet-texts/` relit les données de la fiche
+  (`speciesSheet`, `SPECIES_BEHAVIOR_TEXT`, `SEMI_TERRESTRIAL_NEEDS`, `COMPOUND_THRESHOLDS`) et
+  compose intitulés, valeurs, statuts et mises en garde avec les clés `sheetText.*`
+  (`sheetRowsIn`, `detailRowsIn`, `sheetNotesIn`, la traduction en premier paramètre). En
+  français, les lignes sont égales objet pour objet à `sheetRows`, `detailRows` et `sheetNotes`
+  pour chaque espèce (`sheet-texts.spec.ts`) : aucune branche ne peut diverger sans faire
+  échouer le test.
+- **Mises en garde numérotées par espèce** (`sheetText.note.<espèce>.<n>`, dans l'ordre de la
+  fiche), sauf celle du milieu des amphibiens semi-terrestres, composée avec ses volumes
+  (`sheetText.note.milieu`). Une clé absente laisse le texte de `sim/` ; le test vérifie
+  qu'aucune n'y retombe.
+- **Séparateur décimal selon la langue** (`sheetText.decimal`, `sheetNumber`) : « 37,9 L » en
+  français, « 37.9 L » en anglais, pour les valeurs de la fiche seulement.
+- **Un catalogue de plus, `catalog-sheet-*.ts`** (`SHEET_FR`, `SHEET_EN`, ajouté à
+  `CATALOGUES`), 79 textes ; le wiki (lignes, fiche complète, mises en garde) et la fiche du
+  panneau « Population » l'utilisent.
+- **Restent en français, venus de `sim/`** (#1028) : références des sources (sauf
+  « documentation du projet »), noms d'espèces de « À éviter avec », statut légal et sa
+  confiance (`sim/species-legal.ts`), ligne du cartel (`sim/species-wiki.ts`), comparaison avec
+  l'eau du bac et alimentation (`sim/species-care.ts`), âge et durée de vie moyenne
+  (`sim/aging-text.ts`).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

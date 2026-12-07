@@ -25,6 +25,7 @@ import { GUIDE_DISCLAIMER_KEY, guideTexts, guideTitleKey } from './guide-texts';
 import { PH_ZONE_COLORS } from '../dashboard-frame/dashboard-frame';
 import type { PopulationRequest } from '../control-panel/control-panel';
 import { I18n } from '../i18n/i18n';
+import { detailRowsIn, sheetNotesIn, sheetRowsIn } from '../sheet-texts/sheet-texts';
 import { SourceText } from '../source-text/source-text';
 
 /** Identifiant du panneau (cible de `aria-controls`). */
@@ -401,9 +402,19 @@ export class SpeciesWiki {
   protected readonly lists = computed(() =>
     wikiLists(this.environment(), this.population(), this.query()),
   );
+  /** Fiche affichée ; lignes, fiche complète et mises en garde dans la langue (#1068). */
   protected readonly sheet = computed(() => {
     const id = this.selected();
-    return id === null ? null : wikiSheet(id);
+    if (id === null) {
+      return null;
+    }
+    const t = this.t;
+    return {
+      ...wikiSheet(id),
+      rows: sheetRowsIn(t, id),
+      details: detailRowsIn(t, id),
+      notes: sheetNotesIn(t, id),
+    };
   });
   /** Âge dans le bac et durée de vie moyenne de l'espèce affichée (#857). */
   protected readonly ageRows = computed(() => {
