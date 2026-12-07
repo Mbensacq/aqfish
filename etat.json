@@ -14303,7 +14303,7 @@
       "date": "2026-12-07",
       "debut": "2026-12-07T04:08:55.862Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1054,
       "pr": null,
       "version": null,
       "phases": {
