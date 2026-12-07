@@ -8,6 +8,7 @@ import { PANELS_FR } from './catalog-panels-fr';
 import { PURCHASE_FR } from './catalog-purchase-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
 import { TANK_FR } from './catalog-tank-fr';
+import { CONTENT_FR } from './catalog-content-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
 import { TREATMENTS_FR } from './catalog-treatments-fr';
 
@@ -278,6 +279,7 @@ export const FR = {
   ...PURCHASE_FR,
   // Séance d'entretien, journal et capacité du bac (#1054).
   ...TANK_FR,
+  ...CONTENT_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

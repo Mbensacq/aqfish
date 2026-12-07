@@ -21,6 +21,7 @@ export const TOOLS_EN: Readonly<Record<keyof typeof TOOLS_FR, string>> = {
   'pharmacy.test.idle': 'Pick a kit: the result arrives after a few seconds of simulation.',
   'pharmacy.test.guide':
     'Wiki: {advice}. Reading rounded to the colour steps of the kit (game approximation).',
+  'pharmacy.useWhere': '{use}; {where}',
   'pharmacy.products': 'Products',
   'pharmacy.wiki': 'Products and treatments (wiki)',
   // Photo album (#860).

@@ -365,6 +365,35 @@ RangeError('…')`) est un message de développeur, jamais affiché : il n'est p
   consigne et eaux de rinçage du filtre (`sim/filter-rinse.ts`), bilan de reproduction du
   journal.
 
+## Partie B, pharmacie, nourritures, partage et sauvegarde de la pièce (cycle 399, #1055)
+
+- **Deux recueils de textes décrits de plus.** `sim/pharmacy-text.ts` (`PHARMACY_TEXTS` : états,
+  nom, usage et emplacement des produits, conseils) et `sim/save-refusal-text.ts`
+  (`SAVE_REFUSAL_TEXTS` : raisons des refus d'une sauvegarde et d'un lien). `PHARMACY_INFO` et
+  `PHARMACY_STATUS_LABELS` lisent leur recueil ; `PharmacyAdvice.texts` décrit le conseil, dont
+  `text` reste le français composé. Les noms des types de nourriture et leurs cartels
+  (`sim/food-kind-catalog.ts`) sont associés à leur identifiant, sans changer `sim/`.
+- **Refus décrits (`SaveRefusal`)** : un refus garde sa raison française (`error`) et gagne sa
+  description (`texts`) quand elle est décrite (texte, taille, JSON, format, version, fragment,
+  codage, plafond d'animaux) ; `ShareOutcome` « fichier » aussi. Les diagnostics d'un champ
+  précis d'un fichier retouché à la main (`nextTankId doit être…`, `placement.x…`) et ceux de
+  `sim/save.ts` nomment des champs JSON : ils n'ont pas de description et s'affichent tels quels
+  (`refusalTextIn`), comme le refus de décompression (`core/share-codec`).
+- **L'action d'une alerte sans produit** (« Aucun produit pour cette alerte : … ») est insérée
+  par la simulation en français ; l'interface la recompose depuis le texte décrit de l'alerte
+  (`alertTextIn`), sans majuscule initiale (`lowerFirst`).
+- **Un catalogue de plus, `catalog-content-*.ts`** (`CONTENT_FR`, `CONTENT_EN`, ajouté à
+  `CATALOGUES`) : `pharmacyText.<clé>`, `foodText.family.<famille>`,
+  `foodText.kind.<type>.label|cartel` (type en camelCase, `FOOD_NAMES`), `refusalText.<clé>`,
+  79 textes. Fonctions pures dans `ui/content-texts/`, la traduction en premier paramètre ; la
+  pharmacie, le sélecteur de nourriture et les messages de sauvegarde et de partage
+  (`SaveShareController`) les appellent. Le « ; » entre usage et emplacement d'un produit suit la
+  langue (`pharmacy.useWhere`).
+- **Restent en français, venus de `sim/`** (#1028) : effets secondaires des produits
+  (`sim/side-effects.ts`), kits et résultats des tests de l'eau (`sim/water-test.ts`), conseil de
+  nourrissage (`sim/feeding-advice.ts`, qui lit `FOOD_KIND_LABELS`), valeur du schéma inconnu
+  (`describe`, « absente », guillemets « »).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

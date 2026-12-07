@@ -1,6 +1,14 @@
 import { isFilterMature } from './bacteria-starter';
 import { catappaActive } from './catappa';
 import type { AlertId, DashboardAlert } from './dashboard-alerts';
+import {
+  frenchPharmacyText,
+  NO_PRODUCT_ADVICE,
+  PHARMACY_TEXTS,
+  pharmacyText,
+  type PharmacyText,
+  type PharmacyTextKey,
+} from './pharmacy-text';
 import type { WaterState } from './water';
 
 /**
@@ -38,10 +46,28 @@ export type PharmacyStatus = 'disponible' | 'en-cours' | 'termine';
 
 /** Libellé affiché de chaque état. */
 export const PHARMACY_STATUS_LABELS: Readonly<Record<PharmacyStatus, string>> = {
-  disponible: 'Disponible',
-  'en-cours': 'En cours',
-  termine: 'Terminé',
+  disponible: PHARMACY_TEXTS['status.disponible'],
+  'en-cours': PHARMACY_TEXTS['status.enCours'],
+  termine: PHARMACY_TEXTS['status.termine'],
 };
+
+/** Clé de l'état dans `PHARMACY_TEXTS` (identifiant en camelCase : une clé n'a pas de tiret). */
+export const PHARMACY_STATUS_KEYS = {
+  disponible: 'status.disponible',
+  'en-cours': 'status.enCours',
+  termine: 'status.termine',
+} as const satisfies Record<PharmacyStatus, PharmacyTextKey>;
+
+/** Nom de chaque produit dans les clés de `PHARMACY_TEXTS` (camelCase). */
+export const PHARMACY_PRODUCT_KEYS = {
+  conditionneur: 'conditionneur',
+  amorce: 'amorce',
+  medicament: 'medicament',
+  sel: 'sel',
+  charbon: 'charbon',
+  'regulateur-ph': 'regulateurPh',
+  catappa: 'catappa',
+} as const satisfies Record<PharmacyProduct, string>;
 
 /** Description d'un produit : nom, usage en quelques mots, emplacement du geste. */
 export interface PharmacyProductInfo {
@@ -51,19 +77,29 @@ export interface PharmacyProductInfo {
   readonly where: string;
 }
 
-const WATER = 'Réglages, Soins et produits';
-const CARE = 'Réglages, Soins et produits (animal malade)';
+/** Produits soignés dans la section « Soins et produits » de l'animal malade. */
+const CARE_PRODUCTS: readonly PharmacyProduct[] = ['medicament', 'sel'];
+
+/** Clé de l'emplacement de `product` (`where.water` ou `where.care`). */
+export function productWhereKey(product: PharmacyProduct): 'where.water' | 'where.care' {
+  return CARE_PRODUCTS.includes(product) ? 'where.care' : 'where.water';
+}
+
+/** Nom, usage et emplacement de `product` (`PHARMACY_TEXTS`). */
+function productInfo(product: PharmacyProduct): PharmacyProductInfo {
+  return {
+    label: PHARMACY_TEXTS[`product.${PHARMACY_PRODUCT_KEYS[product]}.label`],
+    use: PHARMACY_TEXTS[`product.${PHARMACY_PRODUCT_KEYS[product]}.use`],
+    where: PHARMACY_TEXTS[productWhereKey(product)],
+  };
+}
 
 /** Produits : nom, usage, emplacement. */
-export const PHARMACY_INFO: Readonly<Record<PharmacyProduct, PharmacyProductInfo>> = {
-  conditionneur: { label: 'Conditionneur', use: 'neutralise le chlore', where: WATER },
-  amorce: { label: 'Amorce de bactéries', use: 'fait mûrir le filtre', where: WATER },
-  medicament: { label: 'Médicament', use: 'points blancs, velours et champignons', where: CARE },
-  sel: { label: 'Sel', use: 'points blancs (5 g/L, 24 °C)', where: CARE },
-  charbon: { label: 'Charbon actif', use: 'retire les produits de l’eau', where: WATER },
-  'regulateur-ph': { label: 'Régulateur de pH', use: 'corrige le pH pas à pas', where: WATER },
-  catappa: { label: 'Feuilles de catappa', use: 'acidifient l’eau doucement', where: WATER },
-};
+export const PHARMACY_INFO: Readonly<Record<PharmacyProduct, PharmacyProductInfo>> =
+  Object.fromEntries(PHARMACY_PRODUCTS.map((product) => [product, productInfo(product)])) as Record<
+    PharmacyProduct,
+    PharmacyProductInfo
+  >;
 
 /** Ce que la pharmacie lit de l'eau du bac. */
 export type PharmacyWater = Pick<
@@ -170,68 +206,70 @@ export interface PharmacyAdvice {
   readonly inProgress: boolean;
   /** Conseil en clair. */
   readonly text: string;
+  /** Conseil décrit (#1055) : l'interface le compose dans sa langue. */
+  readonly texts: PharmacyText;
 }
 
-const CHANGE_WATER = 'changer l’eau (Réglages, Eau et matériel)';
+/** Conseil propre à une alerte : produit et texte décrit. */
+interface ProductAdvice {
+  readonly product: PharmacyProduct | null;
+  readonly texts: PharmacyText;
+}
+
+const CHANGE_WATER = { changeWater: pharmacyText('advice.changeWater') };
 
 /** Conseil pour l'ammoniaque et les nitrites : l'amorce si le filtre est jeune, l'eau sinon. */
-function filterAdvice(state: PharmacyState): Pick<PharmacyAdvice, 'product' | 'text'> {
+function filterAdvice(state: PharmacyState): ProductAdvice {
   if (state.active.includes('amorce')) {
     return {
       product: 'amorce',
-      text: `Amorce déjà versée : le filtre mûrit, ${CHANGE_WATER} en attendant.`,
+      texts: pharmacyText('advice.starter.active', CHANGE_WATER),
     };
   }
   if (state.filterMature) {
     return {
       product: null,
-      text: `Filtre déjà mûr, l’amorce n’apporterait rien : ${CHANGE_WATER} et nourrir moins.`,
+      texts: pharmacyText('advice.starter.mature', CHANGE_WATER),
     };
   }
   return {
     product: 'amorce',
-    text: `Amorce de bactéries : le filtre mûrit plus vite ; ${CHANGE_WATER} en attendant.`,
+    texts: pharmacyText('advice.starter', CHANGE_WATER),
   };
 }
 
 /** Conseil pour une maladie que le médicament (et, pour les points blancs, le sel) soigne. */
-function diseaseAdvice(
-  state: PharmacyState,
-  saltWorks: boolean,
-): Pick<PharmacyAdvice, 'product' | 'text'> {
+function diseaseAdvice(state: PharmacyState, saltWorks: boolean): ProductAdvice {
   if (state.active.includes('medicament')) {
     return {
       product: 'medicament',
-      text: 'Médicament déjà dans l’eau : redoser tous les deux jours jusqu’à la guérison.',
+      texts: pharmacyText('advice.medication.active'),
     };
   }
   if (saltWorks && state.active.includes('sel')) {
     return {
       product: 'sel',
-      text: 'Sel déjà dans l’eau : le monter à 5 g/L, eau à 24 °C au moins, jusqu’à la guérison.',
+      texts: pharmacyText('advice.salt.active'),
     };
   }
   return saltWorks
     ? {
         product: 'medicament',
-        text: 'Médicament, une dose tous les deux jours (ou sel à 5 g/L dans une eau à 24 °C).',
+        texts: pharmacyText('advice.medication.orSalt'),
       }
     : {
         product: 'medicament',
-        text: 'Médicament, une dose tous les deux jours : le sel et la chaleur n’y font rien.',
+        texts: pharmacyText('advice.medication.only'),
       };
 }
 
 /** Conseil propre à `alert`, ou `null` si aucun produit n'y répond. */
-function productAdvice(
-  alert: DashboardAlert,
-  state: PharmacyState,
-): Pick<PharmacyAdvice, 'product' | 'text'> | null {
+function productAdvice(alert: DashboardAlert, state: PharmacyState): ProductAdvice | null {
   switch (alert.id) {
     case 'chlorine':
       return {
         product: 'conditionneur',
-        text: 'Conditionneur : il neutralise le chlore aussitôt.',
+        texts: pharmacyText('advice.chlorine'),
       };
     case 'ammonia':
     case 'nitrite':
@@ -246,7 +284,7 @@ function productAdvice(
     case 'carbon':
       return {
         product: 'charbon',
-        text: 'Retirer le charbon actif : il retire le médicament de l’eau.',
+        texts: pharmacyText('advice.carbon'),
       };
     default:
       return null;
@@ -268,7 +306,7 @@ export function pharmacyAdvice(
   }
   const advice = productAdvice(first, state) ?? {
     product: null,
-    text: `Aucun produit pour cette alerte : ${first.action.charAt(0).toLowerCase()}${first.action.slice(1)}.`,
+    texts: pharmacyText(NO_PRODUCT_ADVICE, { action: lowerFirst(first.action) }),
   };
   return {
     alert: first.id,
@@ -279,6 +317,12 @@ export function pharmacyAdvice(
       advice.product !== null &&
       advice.product !== 'charbon' &&
       state.active.includes(advice.product),
-    text: advice.text,
+    text: frenchPharmacyText(advice.texts),
+    texts: advice.texts,
   };
+}
+
+/** `text` sans majuscule initiale (action d'une alerte insérée dans une phrase). */
+export function lowerFirst(text: string): string {
+  return `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 }

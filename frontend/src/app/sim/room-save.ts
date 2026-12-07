@@ -34,6 +34,7 @@ import {
   type TankPlacement,
 } from './room-state';
 import { isCentimetric } from './room-cm-box';
+import { describedRefusal, type SaveRefusal } from './save-refusal-text';
 import {
   describe,
   field,
@@ -105,7 +106,7 @@ export type ParseSaveResult =
       /** Schéma lu (1 : sauvegarde migrée). */
       readonly schema: typeof SAVE_SCHEMA | typeof SAVE_SCHEMA_2 | typeof SAVE_SCHEMA_1;
     }
-  | { readonly ok: false; readonly error: string };
+  | SaveRefusal;
 
 /**
  * Contenu de la sauvegarde de la pièce (copié : rien n'est partagé avec les mondes).
@@ -190,43 +191,39 @@ export function serializeRoom(
  */
 export function parseSave(text: string): ParseSaveResult {
   if (typeof text !== 'string') {
-    return failure('la sauvegarde doit être un texte');
+    return describedRefusal('save.notText');
   }
   if (text.length > MAX_ROOM_SAVE_LENGTH) {
-    return failure(
-      `fichier trop volumineux (${Math.ceil(text.length / 1024)} Kio, ${MAX_ROOM_SAVE_LENGTH / 1024} Kio au plus)`,
-    );
+    return tooLarge(text.length, MAX_ROOM_SAVE_LENGTH);
   }
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
-    return failure('ce n’est pas un fichier JSON valide');
+    return describedRefusal('save.invalidJson');
   }
   if (isRecord(value) && own(value, 'format') === SAVE_FORMAT) {
     const schema = own(value, 'schema');
     if (schema === SAVE_SCHEMA_1 && text.length > MAX_SAVE_LENGTH) {
       // Limite historique du schéma 1 (tout le document, ADR 0063).
-      return failure(
-        `fichier trop volumineux (${Math.ceil(text.length / 1024)} Kio, ${MAX_SAVE_LENGTH / 1024} Kio au plus)`,
-      );
+      return tooLarge(text.length, MAX_SAVE_LENGTH);
     }
   }
   try {
     return parseRoomSaveData(value);
   } catch (error) {
     // Filet de sécurité : une incohérence non prévue par la validation reste un refus.
-    return failure(error instanceof Error ? error.message : 'sauvegarde illisible');
+    return error instanceof Error ? failure(error.message) : describedRefusal('save.unreadable');
   }
 }
 
 /** Comme `parseSave`, sur des données JSON déjà décodées. Ne lève jamais. */
 export function parseRoomSaveData(value: unknown): ParseSaveResult {
   if (!isRecord(value)) {
-    return failure('la sauvegarde doit être un objet JSON');
+    return describedRefusal('save.notObject');
   }
   if (own(value, 'format') !== SAVE_FORMAT) {
-    return failure('ce fichier n’est pas une sauvegarde aqfish');
+    return describedRefusal('save.notAqfish');
   }
   const schema = own(value, 'schema');
   if (schema === SAVE_SCHEMA_1) {
@@ -244,9 +241,12 @@ export function parseRoomSaveData(value: unknown): ParseSaveResult {
     return result.ok ? { ...result, schema: SAVE_SCHEMA_2 } : result;
   }
   if (schema !== SAVE_SCHEMA) {
-    return failure(
-      `version de sauvegarde inconnue (${describe(schema)}, version ${SAVE_SCHEMA_1}, ${SAVE_SCHEMA_2} ou ${SAVE_SCHEMA} attendue)`,
-    );
+    return describedRefusal('save.unknownVersion', {
+      schema: describe(schema),
+      v1: SAVE_SCHEMA_1,
+      v2: SAVE_SCHEMA_2,
+      v3: SAVE_SCHEMA,
+    });
   }
   return parseSchema2(value);
 }
@@ -280,7 +280,7 @@ export function parseSaveWorlds(text: string):
       readonly others: readonly World[];
       readonly settings: SaveSettings;
     }
-  | { readonly ok: false; readonly error: string } {
+  | SaveRefusal {
   const result = parseSave(text);
   if (!result.ok) {
     return result;
@@ -574,10 +574,15 @@ function roomProblems(ids: readonly number[], nextTankId: number | null): string
   return problems;
 }
 
-function failureOf(problems: readonly string[]): { readonly ok: false; readonly error: string } {
+function failureOf(problems: readonly string[]): SaveRefusal {
   return failure(problems.slice(0, 5).join(' ; ') + (problems.length > 5 ? ' ; …' : ''));
 }
 
-function failure(error: string): { readonly ok: false; readonly error: string } {
+function failure(error: string): SaveRefusal {
   return { ok: false, error };
+}
+
+/** Refus d'un fichier de `length` caractères, au-delà de `max`. */
+function tooLarge(length: number, max: number): SaveRefusal {
+  return describedRefusal('save.tooLarge', { size: Math.ceil(length / 1024), max: max / 1024 });
 }

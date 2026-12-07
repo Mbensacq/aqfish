@@ -8,6 +8,7 @@ import {
   type SaveStorage,
   writeStoredSave,
 } from '../../core/save-storage/save-storage';
+import { refusalTextIn } from '../content-texts/content-texts';
 import { environmentById } from '../../sim/environment';
 import { parseSaveWorlds } from '../../sim/room-save';
 import { describedCapacityAlert, tankCapacity } from '../../sim/tank-capacity-limits';
@@ -165,7 +166,7 @@ export class SaveShareController {
     if (!result.ok) {
       this.message.set({
         kind: 'erreur',
-        text: this.t('saveShare.unreadable', { reason: result.error }),
+        text: this.t('saveShare.unreadable', { reason: refusalTextIn(this.t, result) }),
       });
       return null;
     }
@@ -248,7 +249,7 @@ export class SaveShareController {
     if (!result.ok) {
       this.message.set({
         kind: 'erreur',
-        text: this.t('saveShare.importRefused', { reason: result.error }),
+        text: this.t('saveShare.importRefused', { reason: refusalTextIn(this.t, result) }),
       });
       return false;
     }
@@ -309,7 +310,9 @@ export class SaveShareController {
       this.shareLink.set(null);
       this.message.set({
         kind: 'info',
-        text: this.t('saveShare.tooRich', { reason: outcome.reason }),
+        text: this.t('saveShare.tooRich', {
+          reason: refusalTextIn(this.t, { error: outcome.reason, texts: outcome.texts }),
+        }),
       });
       return;
     }
@@ -377,7 +380,7 @@ export class SaveShareController {
       this.pendingShare = null;
       this.shareOffer.set({
         kind: 'erreur',
-        text: this.t('saveShare.linkRefused', { reason: result.error }),
+        text: this.t('saveShare.linkRefused', { reason: refusalTextIn(this.t, result) }),
       });
       return;
     }
