@@ -281,6 +281,31 @@ RangeError('…')`) est un message de développeur, jamais affiché : il n'est p
   (`sim/pharmacy.ts`), animaux concernés d'une alerte (`sim/alert-animals.ts`), libellés de
   la synthèse de santé et points du bilan.
 
+## Partie B, aide au débutant et bilan du bac (cycle 393, #1052)
+
+- **Un catalogue de plus, `catalog-help-*.ts`** (`HELP_FR`, `HELP_EN`, ajouté à `CATALOGUES`) :
+  explications « Pourquoi ? » (`help.why.<sujet>.title`, un paragraphe par clé `.p1`…,
+  `.source`), étapes du « Guide du débutant » (`help.step.<étape>.title`, `.text`, `.inGame`,
+  `.source`), mention `help.approximation`, et textes du bilan (`review.<clé>`). Sujet et étape
+  sont l'identifiant de `sim/` en camelCase (`eau-trouble` → `eauTrouble`), comme les guides
+  du wiki ; `sim/beginner-help.ts` n'est pas touché.
+- **Bilan décrit par la simulation, comme les alertes.** Les points du bilan
+  (`sim/bilan.ts`) sont construits à partir de textes décrits (`sim/review-text.ts`,
+  `REVIEW_TEXTS`) dont la simulation compose son français ; `describedTankReview` et
+  `describedWorldReview` les gardent (`DescribedReviewPoint.texts`), `tankReview` et
+  `worldReview` rendent les mêmes objets qu'avant (tests de `bilan.spec.ts` inchangés). La
+  composition générique (clé, valeurs, textes imbriqués) est sortie dans
+  `sim/described-text.ts`, que `sim/alert-text.ts` réutilise. Le type `review.${ReviewTextKey}`
+  doit être une `MessageKey` : une clé oubliée ne compile pas.
+- **Fonctions pures dans `ui/help-texts/`**, la traduction en premier paramètre :
+  `whyTopicView`, `whyTopicTitle`, `guideStepView`, `reviewTextIn`, `reviewPointView`. Le
+  guide du débutant, le bouton « Pourquoi ? » des alertes et le bilan déplié les appellent.
+- **Parcours « Mon premier aquarium »** (`sim/first-tank-path.ts`) : ses textes affichés passaient
+  déjà par `path.step.*` (#1010) ; seuls restent les messages de relecture d'une sauvegarde, qui
+  relèvent des refus d'import.
+- **Restent en français, venus de `sim/`** (#1028) : dans le bilan, noms d'espèces, raisons des
+  mélanges, libellé et plages de dureté, nombres à virgule.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

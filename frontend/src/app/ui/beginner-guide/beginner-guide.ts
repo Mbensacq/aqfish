@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
@@ -10,9 +11,9 @@ import {
   untracked,
 } from '@angular/core';
 
-import { GUIDE_STEPS, helpStatusText, whyTopics, type WhyTopicId } from '../../sim/beginner-help';
-import { statusDocuments } from '../../sim/source-reference';
+import { GUIDE_STEPS, whyTopics, type WhyTopicId } from '../../sim/beginner-help';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
+import { guideStepView, whyTopicView } from '../help-texts/help-texts';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
 import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
@@ -64,7 +65,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
       </div>
       <p class="guide__intro">{{ t('guide.intro') }}</p>
       <ol class="guide__steps">
-        @for (step of steps; track step.id) {
+        @for (step of steps(); track step.id) {
           <li class="guide__step" [attr.data-guide-step]="step.id">
             <h3 class="guide__step-title">{{ step.title }}</h3>
             <p>{{ step.text }}</p>
@@ -72,16 +73,14 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
               <b>{{ t('guide.inGame') }}</b> {{ step.inGame }}
             </p>
             <small class="guide__status"
-              ><app-source-text
-                [text]="statusText(step.status)"
-                [documents]="documents(step.status)"
+              ><app-source-text [text]="step.status" [documents]="step.documents"
             /></small>
           </li>
         }
       </ol>
       <h3 class="guide__group">{{ t('guide.why') }}</h3>
       <ul class="guide__topics">
-        @for (topic of topics; track topic.id) {
+        @for (topic of topics(); track topic.id) {
           <li [attr.data-why]="topic.id">
             <button
               type="button"
@@ -105,9 +104,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
                   <p>{{ paragraph }}</p>
                 }
                 <small class="guide__status"
-                  ><app-source-text
-                    [text]="statusText(topic.status)"
-                    [documents]="documents(topic.status)"
+                  ><app-source-text [text]="topic.status" [documents]="topic.documents"
                 /></small>
               </div>
             }
@@ -148,10 +145,11 @@ export class BeginnerGuide {
 
   protected readonly titleId = BEGINNER_GUIDE_TITLE_ID;
   protected readonly textId = whyTextId;
-  protected readonly statusText = helpStatusText;
-  protected readonly documents = statusDocuments;
-  protected readonly steps = GUIDE_STEPS;
-  protected readonly topics = whyTopics();
+  /** Étapes et explications dans la langue de l'interface (#1052). */
+  protected readonly steps = computed(() => GUIDE_STEPS.map((step) => guideStepView(this.t, step)));
+  protected readonly topics = computed(() =>
+    whyTopics().map((topic) => whyTopicView(this.t, topic)),
+  );
 
   /** Explication dépliée (une à la fois) : celle demandée à l'ouverture, puis au choix. */
   readonly expanded = linkedSignal<WhyTopicId | null>(() => this.state.topic());

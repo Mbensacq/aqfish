@@ -1,4 +1,11 @@
-import { formatMessage } from '../core/i18n/i18n';
+import {
+  composeDescribed,
+  describedText,
+  frenchOf,
+  type DescribedText,
+  type DescribedTranslate,
+  type DescribedValue,
+} from './described-text';
 
 /**
  * Textes des alertes du tableau de bord (#1051, ADR 0212) : chaque message, cause ou action
@@ -126,13 +133,10 @@ export const ALERT_TEXTS = {
 export type AlertTextKey = keyof typeof ALERT_TEXTS;
 
 /** Texte décrit : une clé et ses valeurs. */
-export interface AlertText {
-  readonly key: AlertTextKey;
-  readonly params?: Readonly<Record<string, AlertTextValue>>;
-}
+export type AlertText = DescribedText<AlertTextKey>;
 
 /** Valeur insérée dans un texte décrit. */
-export type AlertTextValue = string | number | AlertText;
+export type AlertTextValue = DescribedValue<AlertTextKey>;
 
 /** Message, cause et action d'une alerte, décrits. */
 export interface AlertTexts {
@@ -142,21 +146,17 @@ export interface AlertTexts {
 }
 
 /** Composition d'une clé et de ses valeurs (déjà composées) dans une langue. */
-export type AlertTextTranslate = (
-  key: AlertTextKey,
-  params: Readonly<Record<string, string | number>>,
-) => string;
+export type AlertTextTranslate = DescribedTranslate<AlertTextKey>;
 
 /** Composition française de référence. */
-export const FRENCH_ALERT_TEXT: AlertTextTranslate = (key, params) =>
-  formatMessage(ALERT_TEXTS[key], params);
+export const FRENCH_ALERT_TEXT: AlertTextTranslate = frenchOf(ALERT_TEXTS);
 
 /** Texte décrit par `key` et `params`. */
 export function alertText(
   key: AlertTextKey,
   params?: Readonly<Record<string, AlertTextValue>>,
 ): AlertText {
-  return params === undefined ? { key } : { key, params };
+  return describedText(key, params);
 }
 
 /** Compose `text` (et ses valeurs décrites) avec `translate`, en français par défaut. */
@@ -164,11 +164,7 @@ export function composeAlertText(
   text: AlertText,
   translate: AlertTextTranslate = FRENCH_ALERT_TEXT,
 ): string {
-  const params: Record<string, string | number> = {};
-  for (const [name, value] of Object.entries(text.params ?? {})) {
-    params[name] = typeof value === 'object' ? composeAlertText(value, translate) : value;
-  }
-  return translate(text.key, params);
+  return composeDescribed(text, translate);
 }
 
 /** Textes liés deux à deux par `join` (« a ; b ; c ») ; une liste vide donne `null`. */
