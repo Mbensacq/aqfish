@@ -14384,6 +14384,12 @@
           "debut": "2026-12-07T08:57:09.800Z",
           "fin": "2026-12-07T08:58:02.862Z",
           "note": "Issue #1065 : complexité de 4 fichiers sim/ sous la limite (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T08:59:05.352Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
