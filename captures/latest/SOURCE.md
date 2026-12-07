@@ -1,9 +1,9 @@
-# Captures du cycle 393
+# Captures du cycle 394
 
-- Branche : cycle/c393-aide-bilan-traduits
-- PR : #1059 (issue #1052)
-- Commit capturé : 99bff6bd
+- Branche : cycle/c394-verdict-achat-traduit
+- PR : #1060 (issue #1053)
+- Commit capturé : 65b1cf0e
 - Graine : 42 (celle de la suite de captures)
-- Durée : 7,3 min, 212 captures
-- Écart avec la série précédente : 211 identiques à l'octet ; front-avant-acheter.png diffère de 48 pixels
-  (x 626-628, bord de la zone défilante), sans différence visible : artefact de barre de défilement.
+- Durée : 7,5 min, 212 captures
+- Écart avec la série précédente : 211 identiques à l'octet ; three-quarter-guide.png diffère de 12 pixels (zone du bandeau droit, bruit d'animation, rien de visible)
+- Angles front, three-quarter, side, top, bottom et front-avant-acheter : identiques à l'octet
