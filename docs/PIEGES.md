@@ -1008,7 +1008,7 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 - **Survoler un animal dans un e2e : deux sources d'instabilité** (cycle 369, #999) : le test
   « pointeur hors de tout animal » échouait parfois (cartel jamais affiché). 1) Le survol
   cherchait l'animal au plus une fois par 50 ms, sans recherche différée : `mouse.move(…,
-  { steps: 4 })` envoie ses événements en rafale, et seule la première position (loin du néon)
+{ steps: 4 })` envoie ses événements en rafale, et seule la première position (loin du néon)
   était cherchée quand ils arrivaient à moins de 50 ms d'écart. La dernière position est
   désormais cherchée à la fin de l'intervalle (`animal-spot-pointer.ts`) : tout limiteur de
   fréquence sur un pointeur garde la position finale. 2) La caméra suiveuse rejoint l'animal
@@ -1533,7 +1533,10 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   de bornes de `journal-days.spec.ts` passait de 144 ms à 1 704 ms, et la CI de `main` a
   dépassé le délai de 5 s. Dans une fonction de `sim/` appelée par élément (regroupement, tri,
   filtre), garder un chemin français direct et laisser l'interface composer le texte décrit à
-  l'affichage ; un test vérifie que les deux donnent le même français. (2026-12-07)
+  l'affichage ; un test vérifie que les deux donnent le même français. Avant d'ouvrir la PR
+  d'une tranche de traduction de `sim/`, lancer le test lourd de la zone **et** celui du
+  chemin appelé par boucle : le test lourd existant ne couvrait pas ce chemin (rétro #1072).
+  (2026-12-07)
 
 - **Rassembler des poissons sous le distributeur : point visé dans un coin, groupe dispersé**
   (cycle 339, #906) : le point de chute (`feederSpot`) est à 3 cm de la vitre arrière et près

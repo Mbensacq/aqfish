@@ -146,7 +146,7 @@ function environmentName(to: Pick<RoomTank, 'world'> | undefined): string {
   return to === undefined ? 'autre milieu' : environmentById(to.world.environment).name;
 }
 
-/** Message d'un transfert refusé pour la température (`?` et `null` pour l'inconnu). */
+/** Message d'un transfert refusé pour la température (`?` pour l'inconnu). */
 function temperatureMessage(
   fish: Pick<Entity, 'species'> | undefined,
   to: Pick<RoomTank, 'world'> | undefined,
@@ -154,8 +154,11 @@ function temperatureMessage(
   plural: string,
 ): string {
   const range = fish === undefined ? null : speciesSheet(fish.species).temperatureTolerated;
-  const temperature = to === undefined ? null : Math.round(to.world.water.temperature * 10) / 10;
-  return `Eau de « ${destination} » à ${String(temperature).replace('.', ',')} °C : les ${plural} tolèrent ${
+  const temperature =
+    to === undefined
+      ? '?'
+      : String(Math.round(to.world.water.temperature * 10) / 10).replace('.', ',');
+  return `Eau de « ${destination} » à ${temperature} °C : les ${plural} tolèrent ${
     range === null ? '?' : `${range.value.min} à ${range.value.max}`
   } °C`;
 }
