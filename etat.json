@@ -14348,6 +14348,12 @@
           "debut": "2026-12-07T06:53:43.360Z",
           "fin": "2026-12-07T06:54:08.603Z",
           "note": "Issue #1054 reprise avec correction du bug #1063 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T06:54:42.429Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
