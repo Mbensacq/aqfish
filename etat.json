@@ -14261,6 +14261,24 @@
         }
       },
       "metriques": {}
+    },
+    "394": {
+      "numero": 394,
+      "date": "2026-12-07",
+      "debut": "2026-12-07T02:11:47.609Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T02:11:47.609Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
