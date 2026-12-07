@@ -14,14 +14,17 @@ import {
 import type { GuidePage } from '../../sim/care-guide';
 import { mixWarnings } from '../../sim/compatibility';
 import { dashboardAlerts } from '../../sim/dashboard-alerts';
+import {
+  pharmacyAdviceText,
+  pharmacyProductView,
+  pharmacyStatusLabel,
+} from '../content-texts/content-texts';
 import { alertTextIn } from '../dashboard-texts/dashboard-texts';
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
 import { EMPTY_HEALTH_SUMMARY, type HealthSummary } from '../../sim/health-summary';
 import {
   EMPTY_PHARMACY,
-  PHARMACY_INFO,
   PHARMACY_PRODUCTS,
-  PHARMACY_STATUS_LABELS,
   pharmacyAdvice,
   productStatus,
   type PharmacyProduct,
@@ -108,13 +111,13 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
             </p>
             <p>
               @if (view.product !== null) {
-                {{ t('pharmacy.advice') }} <strong>{{ info[view.product].label }}</strong>
+                {{ t('pharmacy.advice') }} <strong>{{ productLabel(view.product) }}</strong>
                 @if (view.inProgress) {
                   <small class="pharmacy__status">{{ t('pharmacy.inProgress') }}</small>
                 }
                 <br />
               }
-              {{ view.text }}
+              {{ adviceText() }}
             </p>
             @if (view.product !== null && warnings[view.product]; as warning) {
               <!-- Effets secondaires du produit conseillé, lus à l'ouverture (#549). -->
@@ -192,7 +195,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
               <small class="pharmacy__state" [attr.data-state]="row.status">{{
                 row.statusLabel
               }}</small>
-              <small class="pharmacy__use">{{ row.use }} ; {{ row.where }}</small>
+              <small class="pharmacy__use">{{
+                t('pharmacy.useWhere', { use: row.use, where: row.where })
+              }}</small>
               @if (row.warning !== null) {
                 <small class="pharmacy__warning" data-pharmacy-warning>{{ row.warning }}</small>
               }
@@ -239,7 +244,6 @@ export class Pharmacy {
   /** Pharmacie ouverte (fermée par défaut : captures et premier regard inchangés). */
   readonly open = signal(false);
   protected readonly panelId = PHARMACY_ID;
-  protected readonly info = PHARMACY_INFO;
   /** Effets secondaires déclarés de chaque produit (`sim/side-effects.ts`, #549). */
   protected readonly warnings = WARNINGS;
   protected readonly kits = WATER_KITS;
@@ -268,6 +272,11 @@ export class Pharmacy {
     const first = this.alerts()[0];
     return first === undefined ? '' : alertTextIn(this.t, first.texts.message);
   });
+  /** Conseil en clair, dans la langue de l'interface (#1055). */
+  protected readonly adviceText = computed(() => {
+    const advice = this.advice();
+    return advice === null ? '' : pharmacyAdviceText(this.t, advice, this.alerts()[0]);
+  });
 
   /** Lignes de la liste : nom, état, usage et emplacement de chaque produit. */
   protected readonly rows = computed(() => {
@@ -276,13 +285,18 @@ export class Pharmacy {
       const status = productStatus(product, active, used);
       return {
         product,
-        ...PHARMACY_INFO[product],
+        ...pharmacyProductView(this.t, product),
         status,
-        statusLabel: PHARMACY_STATUS_LABELS[status],
+        statusLabel: pharmacyStatusLabel(this.t, status),
         warning: WARNINGS[product],
       };
     });
   });
+
+  /** Nom du produit conseillé, dans la langue de l'interface. */
+  protected productLabel(product: PharmacyProduct): string {
+    return pharmacyProductView(this.t, product).label;
+  }
 
   toggle(): void {
     if (this.open()) {

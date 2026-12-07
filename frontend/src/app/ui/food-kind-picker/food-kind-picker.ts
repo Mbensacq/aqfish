@@ -10,15 +10,14 @@ import {
 
 import {
   FOOD_FAMILIES,
-  FOOD_FAMILY_LABELS,
   FOOD_KIND_INFO,
-  FOOD_KIND_LABELS,
   FOOD_KINDS,
   type FoodFamily,
   type FoodKind,
 } from '../../sim/food-kind';
+import { foodFamilyLabel, foodKindCartel, foodKindLabel } from '../content-texts/content-texts';
 import type { MessageKey } from '../i18n/catalog-fr';
-import { I18n } from '../i18n/i18n';
+import { I18n, type Translate } from '../i18n/i18n';
 import { FoodKindStore } from './food-kind-store';
 
 /**
@@ -54,16 +53,19 @@ interface FoodFamilyGroup {
   readonly choices: readonly FoodKindChoice[];
 }
 
-const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
-  family,
-  title: FOOD_FAMILY_LABELS[family],
-  choices: FOOD_KINDS.filter((kind) => FOOD_KIND_INFO[kind].family === family).map((kind) => ({
-    kind,
-    label: FOOD_KIND_LABELS[kind],
-    cartel: FOOD_KIND_INFO[kind].cartel,
-    hint: FOOD_KIND_HINTS[kind],
-  })),
-}));
+/** Groupes du panneau dans la langue de `t` (#1055). */
+export function foodGroups(t: Translate): readonly FoodFamilyGroup[] {
+  return FOOD_FAMILIES.map((family) => ({
+    family,
+    title: foodFamilyLabel(t, family),
+    choices: FOOD_KINDS.filter((kind) => FOOD_KIND_INFO[kind].family === family).map((kind) => ({
+      kind,
+      label: foodKindLabel(t, kind),
+      cartel: foodKindCartel(t, kind),
+      hint: FOOD_KIND_HINTS[kind],
+    })),
+  }));
+}
 
 /**
  * Panneau de nourrissage (issues #892, #943, #959) : un bouton à côté de « Nourrir » ouvre les types
@@ -96,7 +98,7 @@ const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
         [attr.aria-label]="t('food.panelLabel')"
         (keydown.escape)="close()"
       >
-        @for (group of groups; track group.family) {
+        @for (group of groups(); track group.family) {
           <div
             class="food-kind-picker__family"
             role="group"
@@ -136,9 +138,9 @@ const GROUPS: readonly FoodFamilyGroup[] = FOOD_FAMILIES.map((family) => ({
 export class FoodKindPicker {
   protected readonly store = inject(FoodKindStore);
   protected readonly t = inject(I18n).t;
-  protected readonly groups = GROUPS;
+  protected readonly groups = computed(() => foodGroups(this.t));
   protected readonly open = signal(false);
-  protected readonly currentLabel = computed(() => FOOD_KIND_LABELS[this.store.kind()]);
+  protected readonly currentLabel = computed(() => foodKindLabel(this.t, this.store.kind()));
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
 
   protected toggleOpen(): void {

@@ -12,6 +12,13 @@ import {
   serializeWorld,
   type SaveSettings,
 } from './save';
+import {
+  describedRefusal,
+  shortValue,
+  type DescribedRefusal,
+  type SaveRefusal,
+  type SaveRefusalText,
+} from './save-refusal-text';
 import { isRecord, own } from './save-schema';
 import type { World } from './world-types';
 
@@ -114,20 +121,19 @@ export function hasShareFragment(hash: string): boolean {
 
 /** Fragment découpé : codage et octets, ou la raison du refus. */
 export type SplitShareResult =
-  | { readonly ok: true; readonly codec: ShareCodec; readonly bytes: Uint8Array }
-  | { readonly ok: false; readonly error: string };
+  { readonly ok: true; readonly codec: ShareCodec; readonly bytes: Uint8Array } | SaveRefusal;
 
 /** Découpe et décode un fragment (avec ou sans `#`). Ne lève jamais. */
 export function splitShareFragment(hash: string): SplitShareResult {
   if (typeof hash !== 'string') {
-    return refusal('lien de partage illisible');
+    return describedRefusal('share.unreadable');
   }
   const text = hash.startsWith('#') ? hash.slice(1) : hash;
   if (text.length > MAX_SHARE_LINK_LENGTH) {
-    return refusal(`lien trop long (${text.length} caractères, ${MAX_SHARE_LINK_LENGTH} au plus)`);
+    return tooLong(text.length);
   }
   if (!text.startsWith(`${SHARE_KEY}=`)) {
-    return refusal('ce lien ne contient pas d’aquarium partagé');
+    return describedRefusal('share.noAquarium');
   }
   const parts = text.slice(SHARE_KEY.length + 1).split('.');
   // Version d'abord (#431) : un préfixe inconnu (`v1.…`, `9`, `2.z`) vient d'une autre version
@@ -136,23 +142,24 @@ export function splitShareFragment(hash: string): SplitShareResult {
   const version = parts[0] as string;
   const empty = parts.length === 1 && version === '';
   if (!empty && version !== String(SHARE_VERSION)) {
-    return refusal(
-      `version de lien inconnue (${version.slice(0, 8) || 'vide'}, version ${SHARE_VERSION} attendue) : mettez l’application à jour`,
-    );
+    return describedRefusal('share.unknownVersion', {
+      version: shortValue(version),
+      expected: SHARE_VERSION,
+    });
   }
   if (parts.length !== 3) {
-    return refusal('lien de partage tronqué ou mal formé');
+    return describedRefusal('share.malformed');
   }
   const [, codec, data] = parts as [string, string, string];
   if (codec !== 'z' && codec !== 'j') {
-    return refusal(`codage de lien inconnu (${codec.slice(0, 8) || 'vide'})`);
+    return describedRefusal('share.unknownCodec', { codec: shortValue(codec) });
   }
   if (data.length === 0) {
-    return refusal('lien de partage tronqué (aucune donnée)');
+    return describedRefusal('share.noData');
   }
   const bytes = fromBase64Url(data);
   if (bytes === null) {
-    return refusal('lien de partage corrompu (caractères invalides)');
+    return describedRefusal('share.badCharacters');
   }
   return { ok: true, codec, bytes };
 }
@@ -166,24 +173,22 @@ export type ParseShareResult = ReturnType<typeof parseSaveWorlds>;
  */
 export function parseSharedText(text: string): ParseShareResult {
   if (typeof text !== 'string' || text.length > MAX_SAVE_LENGTH) {
-    return refusal(`contenu trop volumineux (${MAX_SAVE_LENGTH / 1024} Kio au plus)`);
+    return describedRefusal('share.tooLarge', { max: MAX_SAVE_LENGTH / 1024 });
   }
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
-    return refusal('lien corrompu (contenu JSON invalide)');
+    return describedRefusal('share.invalidJson');
   }
   if (!isRecord(value) || own(value, 'format') !== SAVE_FORMAT) {
-    return refusal('ce lien ne contient pas d’aquarium aqfish');
+    return describedRefusal('share.notAqfish');
   }
   if (own(value, 'schema') !== SAVE_SCHEMA_1) {
-    return refusal(
-      `version de contenu inconnue (version ${SAVE_SCHEMA_1} attendue) : mettez l’application à jour`,
-    );
+    return describedRefusal('share.unknownContentVersion', { expected: SAVE_SCHEMA_1 });
   }
   if (own(value, 'others') !== undefined) {
-    return refusal('un lien ne partage qu’un seul bac');
+    return describedRefusal('share.oneTank');
   }
   const result = parseSaveWorlds(text);
   if (!result.ok) {
@@ -191,7 +196,7 @@ export function parseSharedText(text: string): ParseShareResult {
   }
   const animals = roomAnimalCount(result.room);
   if (animals > ROOM_ANIMAL_CAP) {
-    return refusal(`trop d’animaux (${animals}, ${ROOM_ANIMAL_CAP} au plus)`);
+    return describedRefusal('share.tooManyAnimals', { animals, max: ROOM_ANIMAL_CAP });
   }
   return result;
 }
@@ -216,7 +221,13 @@ export function sharedText(world: World, settings: SaveSettings): string {
 /** Issue d'une demande de partage. */
 export type ShareOutcome =
   | { readonly kind: 'lien'; readonly url: string }
-  | { readonly kind: 'fichier'; readonly length: number; readonly reason: string };
+  | {
+      readonly kind: 'fichier';
+      readonly length: number;
+      readonly reason: string;
+      /** Raison décrite (#1055) : l'interface la compose dans sa langue. */
+      readonly texts: SaveRefusalText;
+    };
 
 /**
  * Lien complet `base#fragment`, ou repli sur le fichier s'il dépasse `MAX_SHARE_LINK_LENGTH`.
@@ -225,11 +236,8 @@ export type ShareOutcome =
 export function shareOutcome(base: string, fragment: string): ShareOutcome {
   const url = `${base}#${fragment}`;
   if (url.length > MAX_SHARE_LINK_LENGTH) {
-    return {
-      kind: 'fichier',
-      length: url.length,
-      reason: `lien trop long (${url.length} caractères, ${MAX_SHARE_LINK_LENGTH} au plus)`,
-    };
+    const refused = tooLong(url.length);
+    return { kind: 'fichier', length: url.length, reason: refused.error, texts: refused.texts };
   }
   return { kind: 'lien', url };
 }
@@ -270,17 +278,18 @@ export async function readShare(hash: string): Promise<ParseShareResult> {
     text = inflated.text;
   } else {
     if (split.bytes.length > MAX_SAVE_LENGTH) {
-      return refusal(`contenu trop volumineux (${MAX_SAVE_LENGTH / 1024} Kio au plus)`);
+      return describedRefusal('share.tooLarge', { max: MAX_SAVE_LENGTH / 1024 });
     }
     try {
       text = new TextDecoder('utf-8', { fatal: true }).decode(split.bytes);
     } catch {
-      return refusal('lien corrompu (texte illisible)');
+      return describedRefusal('share.unreadableText');
     }
   }
   return parseSharedText(text);
 }
 
-function refusal(error: string): { readonly ok: false; readonly error: string } {
-  return { ok: false, error };
+/** Refus d'un lien de `length` caractères, au-delà de `MAX_SHARE_LINK_LENGTH`. */
+function tooLong(length: number): DescribedRefusal {
+  return describedRefusal('share.tooLong', { length, max: MAX_SHARE_LINK_LENGTH });
 }

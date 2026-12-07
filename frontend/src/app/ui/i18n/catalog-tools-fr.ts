@@ -23,6 +23,7 @@ export const TOOLS_FR = {
     'Choisir un kit : le résultat arrive après quelques secondes de simulation.',
   'pharmacy.test.guide':
     'Wiki : {advice}. Lecture arrondie aux paliers de couleur du kit (approximation de jeu).',
+  'pharmacy.useWhere': '{use} ; {where}',
   'pharmacy.products': 'Produits',
   'pharmacy.wiki': 'Produits et traitements (wiki)',
   // Album photo (#860).
