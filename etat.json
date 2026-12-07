@@ -14428,10 +14428,10 @@
           "note": "PR #1073 : « ? °C » pour température inconnue (#1067) + ROADMAP v1.45/v1.46 + PIEGES, CI verte ; e2e locale non menée à terme (≈50 min), couverte par la CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T11:15:18.071Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T11:47:43.025Z",
+          "note": "Verdict OK, 0 bug, CI main et PR vertes, 7612 tests, captures c398 publiées (216/217 identiques, 1 diff 48 px = bruit connu)"
         }
       },
       "metriques": {}
