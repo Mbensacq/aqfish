@@ -14308,10 +14308,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T04:08:55.862Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T04:09:16.624Z",
+          "note": "Issue #1054 : Grand public, traduire séance d'entretien, décor, journal, capacité (tranche 6 de #1028) (M)"
         }
       },
       "metriques": {}
