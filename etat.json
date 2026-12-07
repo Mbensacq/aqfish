@@ -14369,6 +14369,24 @@
         }
       },
       "metriques": {}
+    },
+    "397": {
+      "numero": 397,
+      "date": "2026-12-07",
+      "debut": "2026-12-07T08:57:09.800Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-07T08:57:09.800Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
