@@ -38,7 +38,6 @@ import type { MessageKey } from './catalog-fr';
 import { HOST_EN } from './catalog-host-en';
 import { HOST_FR } from './catalog-host-fr';
 import { I18n, LOCALE_STORE } from './i18n';
-import { describedJournalEntry } from '../../sim/journal-text';
 
 /** Textes français du catalogue de l'hôte et des restes de `ui/` (#1038), qui changent en anglais. */
 const CHANGED = Object.entries(HOST_FR)
@@ -138,16 +137,11 @@ describe('Interface en anglais : hôte, tableau de bord, restes de ui/ (#1038)',
   });
 
   it('journal : groupes nommés et date des lignes', () => {
-    const entry = { time: 0, kind: 'naissance', detail: 'guppy', count: 2 } as const;
-    const texts = describedJournalEntry(entry);
-    const line = { kind: 'naissance', group: 'reproduction', day: 3, text: 'x', texts } as const;
+    const line = { kind: 'naissance', group: 'reproduction', day: 3, text: 'x' } as const;
     const root = render(JournalPanel, { lines: [line] });
     expect(textOf(root, '.journal__line b')).toBe('Day 3:');
     expect(root.querySelectorAll('[aria-label="Filter the journal"]')).toHaveLength(1);
-    // Boutons de présentation et de filtre, texte des lignes : traduits depuis #1054.
-    expect(textOf(root, '.journal__line span')).toBe('Day 3: Birth: 2 fry (Guppy)');
-    const buttons = [...root.querySelectorAll('button')].map((b) => b.textContent?.trim());
-    expect(buttons).toEqual(['List', 'By day', 'All', 'Health', 'Breeding', 'Upkeep', 'Alerts']);
+    // Boutons de présentation et de filtre : libellés de `sim/journal*.ts`, encore français (#1028).
   });
 
   it('mini-courbe : échelle, légende et phrase lue', () => {

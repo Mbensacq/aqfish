@@ -137,19 +137,6 @@ import {
   WATER_ATTRIBUTE,
 } from './aquarium-attributes';
 import { COMPARISON_BACKGROUND } from '../care-session/care-session-controller';
-import type { JournalLine } from '../../sim/journal';
-import { frenchJournalText } from '../../sim/journal-text';
-
-/**
- * Lignes sans leur texte décrit (#1054), après avoir vérifié que chacune le compose en français
- * mot pour mot : les comparaisons d'objets ci-dessous restent celles d'avant la traduction.
- */
-function plainLines(lines: readonly JournalLine[]): Omit<JournalLine, 'texts'>[] {
-  return lines.map(({ texts, ...line }) => {
-    expect(frenchJournalText(texts)).toBe(line.text);
-    return line;
-  });
-}
 
 /** Traduction française, sans service : le catalogue de référence (#1038). */
 const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
@@ -697,7 +684,7 @@ describe('AquariumHost', () => {
       const world = host().world! as unknown as { entities: Record<string, unknown>[] };
       world.entities[0] = { ...world.entities[0], ich: 1 };
       (host() as unknown as { refreshWater: () => void }).refreshWater();
-      expect(plainLines(host().journal())).toEqual([
+      expect(host().journal()).toEqual([
         {
           kind: 'maladie',
           group: 'sante',
@@ -732,7 +719,7 @@ describe('AquariumHost', () => {
         plantGrowth: Object.fromEntries(tall.map((i) => [String(decor[i].seed), 9.5])),
       };
       expect(host().prunePlant(tall[0]!)).toBe(true);
-      expect(plainLines(host().journal())).toEqual([
+      expect(host().journal()).toEqual([
         {
           kind: 'taille',
           group: 'entretien',

@@ -78,6 +78,9 @@
   "sim/fungus.ts": {
     "max-params": 7
   },
+  "sim/journal.ts": {
+    "complexity": 16
+  },
   "sim/maintenance.ts": {
     "complexity": 17
   },

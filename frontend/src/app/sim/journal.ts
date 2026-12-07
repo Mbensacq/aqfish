@@ -10,13 +10,7 @@ import type { DeadAnimal } from './mortality';
 import type { Exuvia } from './shrimp-molt';
 import { SPECIES, type SpeciesId } from './species';
 import type { Fish } from './swimmer';
-import {
-  describedJournalEntry,
-  frenchJournalText,
-  JOURNAL_TEXTS,
-  type JournalText,
-} from './journal-text';
-import { TREATMENT_KINDS, type TreatmentKind } from './treatment';
+import { TREATMENT_KINDS, TREATMENTS, type TreatmentKind } from './treatment';
 
 /**
  * Journal du bac (issue #581) : événements datés en temps simulé (maladie déclarée, guérison,
@@ -80,11 +74,11 @@ export type JournalGroup = Exclude<JournalFilter, 'tout'>;
 
 /** Libellé court de chaque bouton du filtre. */
 export const JOURNAL_FILTER_LABELS: Readonly<Record<JournalFilter, string>> = {
-  tout: JOURNAL_TEXTS['filter.tout'],
-  sante: JOURNAL_TEXTS['filter.sante'],
-  reproduction: JOURNAL_TEXTS['filter.reproduction'],
-  entretien: JOURNAL_TEXTS['filter.entretien'],
-  alertes: JOURNAL_TEXTS['filter.alertes'],
+  tout: 'Tout',
+  sante: 'Santé',
+  reproduction: 'Reproduction',
+  entretien: 'Entretien',
+  alertes: 'Alertes',
 };
 
 /** Famille de chaque sorte : elle choisit aussi l'icône de la ligne. */
@@ -107,7 +101,7 @@ export const JOURNAL_KIND_GROUPS: Readonly<Record<JournalKind, JournalGroup>> = 
 };
 
 /** Texte d'un journal sans ligne, ou sans ligne du type choisi (#655). */
-export const JOURNAL_EMPTY_TEXT = JOURNAL_TEXTS.empty;
+export const JOURNAL_EMPTY_TEXT = 'Rien à signaler.';
 
 /** Effectif maximal relu d'une entrée sauvegardée. */
 const MAX_COUNT = 10_000;
@@ -156,17 +150,15 @@ export interface JournalLine {
   /** Jour simulé (1 : le premier). */
   readonly day: number;
   readonly text: string;
-  /** Texte décrit (#1054) : l'interface le compose dans sa langue. */
-  readonly texts: JournalText;
 }
 
 /** Nom de chaque maladie dans le journal. */
 export const JOURNAL_DISEASE_LABELS: Readonly<Record<DiseaseField, string>> = {
-  ich: JOURNAL_TEXTS['disease.ich'],
-  finRot: JOURNAL_TEXTS['disease.finRot'],
-  velvet: JOURNAL_TEXTS['disease.velvet'],
-  fungus: JOURNAL_TEXTS['disease.fungus'],
-  dropsy: JOURNAL_TEXTS['disease.dropsy'],
+  ich: 'points blancs',
+  finRot: 'pourriture des nageoires',
+  velvet: 'velours',
+  fungus: 'champignons',
+  dropsy: 'hydropisie',
 };
 
 /**
@@ -175,17 +167,17 @@ export const JOURNAL_DISEASE_LABELS: Readonly<Record<DiseaseField, string>> = {
  * note déjà la maladie déclarée et le geste de soin.
  */
 export const JOURNAL_ALERT_LABELS = {
-  chlorine: JOURNAL_TEXTS['alert.chlorine'],
-  ammonia: JOURNAL_TEXTS['alert.ammonia'],
-  nitrite: JOURNAL_TEXTS['alert.nitrite'],
-  nitrate: JOURNAL_TEXTS['alert.nitrate'],
-  temperature: JOURNAL_TEXTS['alert.temperature'],
-  ph: JOURNAL_TEXTS['alert.ph'],
-  carbon: JOURNAL_TEXTS['alert.carbon'],
-  hunger: JOURNAL_TEXTS['alert.hunger'],
-  feeder: JOURNAL_TEXTS['alert.feeder'],
-  mix: JOURNAL_TEXTS['alert.mix'],
-  algae: JOURNAL_TEXTS['alert.algae'],
+  chlorine: 'chlore dans l’eau',
+  ammonia: 'ammoniaque',
+  nitrite: 'nitrites',
+  nitrate: 'nitrates',
+  temperature: 'température',
+  ph: 'pH',
+  carbon: 'charbon actif pendant un traitement',
+  hunger: 'faim',
+  feeder: 'distributeur vide',
+  mix: 'mélange déconseillé',
+  algae: 'algues',
 } as const satisfies Partial<Record<AlertId, string>>;
 
 export type JournalAlertId = keyof typeof JOURNAL_ALERT_LABELS;
@@ -581,13 +573,11 @@ export function journalLines(journal: Journal): JournalLine[] {
   const lines: JournalLine[] = [];
   for (let i = journal.entries.length - 1; i >= 0; i--) {
     const entry = journal.entries[i]!;
-    const texts = describedJournalEntry(entry);
     lines.push({
       kind: entry.kind,
       group: JOURNAL_KIND_GROUPS[entry.kind],
       day: journalDay(entry.time),
-      text: frenchJournalText(texts),
-      texts,
+      text: journalText(entry),
     });
   }
   return lines;
@@ -614,9 +604,62 @@ export function journalDay(time: number): number {
   return Math.floor(time / DEFAULT_DAY_LENGTH_SECONDS) + 1;
 }
 
-/** Texte d'une entrée, en français (`sim/journal-text.ts`, #1054). */
+/** Texte des sortes sans précision ni effectif. */
+const FIXED_TEXTS = {
+  seance: 'Séance d’entretien terminée',
+  eauNeuve: 'Eau neuve versée',
+  changementEau: 'Changement d’eau',
+} as const satisfies Partial<Record<JournalKind, string>>;
+
+/** Effectif d'animaux en français : « 1 animal », « 3 animaux ». */
+function animalsText(entry: JournalEntry): string {
+  const count = entry.count ?? 1;
+  return `${count} ${count > 1 ? 'animaux' : 'animal'}`;
+}
+
+/** Texte des sortes « espèce (effectif) » (#857, #859) et des anniversaires (#877). */
+const SPECIES_ANIMAL_TEXTS = {
+  vieillesse: (entry) =>
+    `Mort de vieillesse : ${speciesLabel(entry.detail)} (${animalsText(entry)})`,
+  mue: (entry) => `Mue : ${speciesLabel(entry.detail)} (${animalsText(entry)})`,
+  nid: (entry) => `Nid de bulles construit : ${speciesLabel(entry.detail)}`,
+  anniversaire: (entry) => {
+    const years = entry.years ?? 1;
+    return `Anniversaire : ${speciesLabel(entry.detail)}, ${years} an${years > 1 ? 's' : ''} (${animalsText(entry)})`;
+  },
+} as const satisfies Partial<Record<JournalKind, (entry: JournalEntry) => string>>;
+
+function isSpeciesAnimalKind(kind: JournalKind): kind is keyof typeof SPECIES_ANIMAL_TEXTS {
+  return Object.hasOwn(SPECIES_ANIMAL_TEXTS, kind);
+}
+
+/** Texte d'une entrée, en français. */
 export function journalText(entry: JournalEntry): string {
-  return frenchJournalText(describedJournalEntry(entry));
+  const count = entry.count ?? 1;
+  const animals = animalsText(entry);
+  if (isSpeciesAnimalKind(entry.kind)) {
+    return SPECIES_ANIMAL_TEXTS[entry.kind](entry);
+  }
+  switch (entry.kind) {
+    case 'maladie':
+      return `Maladie déclarée : ${diseaseLabel(entry.detail)} (${animals})`;
+    case 'guerison':
+      return `Guérison : ${diseaseLabel(entry.detail)} (${animals})`;
+    case 'traitement':
+      return `Traitement : ${treatmentLabel(entry.detail)}`;
+    case 'ponte':
+      return `Ponte : ${count} œuf${count > 1 ? 's' : ''} (${speciesLabel(entry.detail)})`;
+    case 'eclosion':
+      return `Éclosion : ${count} alevin${count > 1 ? 's' : ''} (${speciesLabel(entry.detail)})`;
+    case 'naissance':
+      return `Naissance : ${count} alevin${count > 1 ? 's' : ''} (${speciesLabel(entry.detail)})`;
+    case 'taille':
+      return `Taille des plantes (${count} coupe${count > 1 ? 's' : ''})`;
+    case 'alerte':
+      return `Alerte ${entry.severity === 'critique' ? 'critique' : 'attention'} : ${alertLabel(entry.detail)}`;
+    default:
+      return FIXED_TEXTS[entry.kind];
+  }
 }
 
 /** Forme sauvegardée du journal (copie). */
@@ -756,6 +799,10 @@ function alertLevels(
   return levels;
 }
 
+function alertLabel(detail: string | undefined): string {
+  return JOURNAL_ALERT_LABELS[detail as JournalAlertId] ?? 'alerte';
+}
+
 function diseaseMask(fish: Fish): number {
   let mask = 0;
   for (let d = 0; d < DISEASES.length; d++) {
@@ -772,4 +819,16 @@ function eggCounts(eggs: readonly Egg[] | undefined): Map<SpeciesId, number> {
     counts.set(egg.species, (counts.get(egg.species) ?? 0) + 1);
   }
   return counts;
+}
+
+function diseaseLabel(detail: string | undefined): string {
+  return JOURNAL_DISEASE_LABELS[detail as DiseaseField] ?? 'maladie';
+}
+
+function treatmentLabel(detail: string | undefined): string {
+  return TREATMENTS[detail as TreatmentKind]?.label ?? 'soin';
+}
+
+function speciesLabel(detail: string | undefined): string {
+  return SPECIES[detail as SpeciesId]?.name ?? 'espèce inconnue';
 }

@@ -17,7 +17,6 @@ import {
   JOURNAL_VIEW_LABELS,
   JOURNAL_VIEWS,
 } from './journal-days';
-import { rawJournalText } from './journal-text';
 
 const line = (
   day: number,
@@ -28,7 +27,6 @@ const line = (
   group,
   day,
   text,
-  texts: rawJournalText(text),
 });
 
 describe('journal par jour (#894)', () => {

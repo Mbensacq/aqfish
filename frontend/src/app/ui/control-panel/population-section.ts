@@ -21,7 +21,6 @@ import type { SpeciesId } from '../../sim/species';
 import { mixWarningText, SPECIES_LABELS, type SpeciesLabels } from '../../sim/species-catalog';
 import { addWarnings, addWarningText } from '../../sim/add-warnings';
 import { NO_CAPACITY, type CapacityShown } from '../../sim/capacity-shown';
-import type { CapacityText } from '../../sim/capacity-text';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
 import { panelCatalog } from './panel-views';
 import {
@@ -37,7 +36,6 @@ import { SpeciesSheet } from './species-sheet';
 import { followLabel } from '../follow/follow-label';
 import { FollowStore } from '../follow/follow-store';
 import { I18n, type Translate } from '../i18n/i18n';
-import { capacityTextIn } from '../tank-texts/tank-texts';
 import { treatedWaterText } from '../treatment-texts/treatment-texts';
 import { SectionLegend, SettingMark } from '../settings-window/settings-search-filter';
 
@@ -155,12 +153,12 @@ export function speciesSliderLabel(species: SpeciesId, t: Translate): string {
     }
     <!-- Capacité du bac (#809, ADR 0172) : occupation et volume d'eau réel, alerte d'un bac
          trop plein (sauvegarde chargée), jamais d'animal retiré. -->
-    @if (capacity().texts.text; as line) {
-      <p class="control-panel__note" data-capacity>{{ capacityText(line) }}</p>
+    @if (capacity().text; as line) {
+      <p class="control-panel__note" data-capacity>{{ line }}</p>
     }
-    @if (capacity().texts.alert; as alert) {
+    @if (capacity().alert; as alert) {
       <p class="control-panel__note control-panel__warning" role="status" data-capacity-alert>
-        {{ capacityText(alert) }}
+        {{ alert }}
       </p>
     }
     <!-- Filtres, tri et résumé : parcourir les effectifs ; une recherche d’espèce ou de fiche
@@ -283,12 +281,12 @@ export function speciesSliderLabel(species: SpeciesId, t: Translate): string {
           </button>
         </div>
         <!-- Refus de capacité (#809) : pourquoi « + » ne fait plus rien pour cette espèce. -->
-        @if ((lastAdded() === id || refused() === id) && capacity().texts.reasons[id]; as reason) {
+        @if ((lastAdded() === id || refused() === id) && capacity().reasons[id]; as reason) {
           <p
             class="control-panel__note control-panel__warning population__wide"
             [attr.data-capacity-refusal]="id"
           >
-            {{ capacityText(reason) }}
+            {{ reason }}
           </p>
         }
         <!-- Avertissements d'ajout (#237) : bac qui ne convient pas à l'espèce ajoutée. -->
@@ -373,10 +371,6 @@ export class PopulationSection {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly t = inject(I18n).t;
-  /** Texte de la capacité (ligne, alerte, refus) dans la langue de l'interface (#1054). */
-  protected capacityText(text: CapacityText): string {
-    return capacityTextIn(this.t, text);
-  }
   /** Animal suivi par la caméra (#893), état de vue partagé avec la boucle d'images. */
   private readonly follow = inject(FollowStore);
   /** Espèce suivie par la caméra (#893), `null` sans suivi. */

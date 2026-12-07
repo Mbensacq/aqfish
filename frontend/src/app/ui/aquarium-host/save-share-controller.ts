@@ -10,11 +10,10 @@ import {
 } from '../../core/save-storage/save-storage';
 import { environmentById } from '../../sim/environment';
 import { parseSaveWorlds } from '../../sim/room-save';
-import { describedCapacityAlert, tankCapacity } from '../../sim/tank-capacity-limits';
+import { capacityAlert, tankCapacity } from '../../sim/tank-capacity-limits';
 import type { RoomState } from '../../sim/room-state';
 import type { SaveSettings } from '../../sim/save';
 import { I18n, type Translate } from '../i18n/i18n';
-import { capacityTextIn } from '../tank-texts/tank-texts';
 import {
   createShare,
   hasShareFragment,
@@ -354,8 +353,7 @@ export class SaveShareController {
   private applyImported(result: ImportedSave, message: string): void {
     this.ports.load(result);
     const world = this.ports.world();
-    const alert =
-      world === null ? null : capacityTextIn(this.t, describedCapacityAlert(tankCapacity(world)));
+    const alert = world === null ? null : capacityAlert(tankCapacity(world));
     this.message.set({ kind: 'info', text: alert === null ? message : `${message} ${alert}` });
     this.saveNow();
   }

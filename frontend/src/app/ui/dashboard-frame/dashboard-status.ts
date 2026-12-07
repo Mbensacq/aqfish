@@ -25,7 +25,6 @@ import {
 } from '../../sim/dashboard-alerts';
 import type { GuidePage } from '../../sim/care-guide';
 import { mixWarnings } from '../../sim/compatibility';
-import type { CapacityText } from '../../sim/capacity-text';
 import { environmentById, DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { EMPTY_HEALTH_SUMMARY, healthItems, type HealthSummary } from '../../sim/health-summary';
@@ -39,7 +38,6 @@ import { FeederPanel } from './feeder-panel';
 import { JournalPanel } from './journal-panel';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { I18n } from '../i18n/i18n';
-import { capacityTextIn } from '../tank-texts/tank-texts';
 import { publishHostHeight } from '../publish-host-height';
 import { reviewPointView, whyTopicTitle } from '../help-texts/help-texts';
 import { guideTitleKey } from '../species-wiki/guide-texts';
@@ -352,7 +350,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
         } @else {
           <!-- Occupation du bac (#809, ADR 0172), en tête des points. -->
           @if (capacityLine(); as line) {
-            <p class="status__review-empty" data-review-capacity>{{ capacityText(line) }}</p>
+            <p class="status__review-empty" data-review-capacity>{{ line }}</p>
           }
           <!-- Doyen du bac (#877) : animal vivant le plus âgé. -->
           @if (eldest(); as line) {
@@ -491,7 +489,7 @@ export class DashboardStatus {
   readonly reviewOf = input<(() => readonly ReviewPoint[]) | null>(null);
 
   /** Occupation du bac (#809, `capacityLine`), en tête du bilan ; `null` : rien à afficher. */
-  readonly capacityLine = input<CapacityText | null>(null);
+  readonly capacityLine = input<string | null>(null);
 
   /** Bilan déplié (#514) : il n'apparaît jamais sans demande. */
   readonly reviewOpen = signal(false);
@@ -560,10 +558,6 @@ export class DashboardStatus {
   protected readonly colors = DASHBOARD_COLORS;
   /** Textes de l'interface (#1017, ADR 0212). */
   protected readonly t = inject(I18n).t;
-  /** Ligne d'occupation dans la langue de l'interface (#1054). */
-  protected capacityText(text: CapacityText): string {
-    return capacityTextIn(this.t, text);
-  }
 
   /** Alertes de l'eau et des animaux, ordonnées par gravité, recalculées à chaque relevé. */
   readonly alerts = computed<readonly DashboardAlert[]>(() =>
