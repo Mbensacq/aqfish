@@ -3,24 +3,19 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 
 import {
   filterJournalLines,
+  JOURNAL_EMPTY_TEXT,
+  JOURNAL_FILTER_LABELS,
   JOURNAL_FILTERS,
   type JournalFilter,
   type JournalLine,
 } from '../../sim/journal';
 import {
   journalDays,
+  JOURNAL_VIEW_LABELS,
   JOURNAL_VIEWS,
-  type JournalDay,
   type JournalView,
 } from '../../sim/journal-days';
 import { I18n } from '../i18n/i18n';
-import {
-  journalDayHeadingIn,
-  journalEmptyText,
-  journalFilterLabel,
-  journalLineText,
-  journalViewLabel,
-} from '../tank-texts/tank-texts';
 import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
 
 /**
@@ -43,7 +38,7 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
             [attr.aria-pressed]="view() === option"
             (click)="viewChosen.emit(option)"
           >
-            {{ viewLabel(option) }}
+            {{ viewLabels[option] }}
           </button>
         }
       </p>
@@ -56,7 +51,7 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
             [attr.aria-pressed]="filter() === option"
             (click)="filterChosen.emit(option)"
           >
-            {{ filterLabel(option) }}
+            {{ filterLabels[option] }}
           </button>
         }
       </p>
@@ -66,7 +61,7 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
       <p class="journal__note" data-reproduction-summary>{{ line }}</p>
     }
     @if (shown().length === 0) {
-      <p class="journal__note" data-journal-empty>{{ empty() }}</p>
+      <p class="journal__note" data-journal-empty>{{ empty }}</p>
     } @else if (view() === 'jours') {
       <!-- Par jour (#894) : un en-tête par jour de jeu, ses lignes sans date répétée. -->
       <div class="journal__scroll" data-journal-days>
@@ -74,11 +69,11 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
           <div
             class="journal__day"
             role="group"
-            [attr.aria-label]="headingOf(group)"
+            [attr.aria-label]="group.heading"
             [attr.data-journal-day]="group.day"
             [attr.data-journal-season]="group.season"
           >
-            <p class="journal__day-head" data-journal-day-head>{{ headingOf(group) }}</p>
+            <p class="journal__day-head" data-journal-day-head>{{ group.heading }}</p>
             <ng-container
               [ngTemplateOutlet]="list"
               [ngTemplateOutletContext]="{ $implicit: group.lines, dated: false }"
@@ -113,10 +108,10 @@ import { JOURNAL_ICON_PIXELS, LEVEL_ICON_GRID } from './level-icons';
             </svg>
             @if (dated) {
               <span
-                ><b>{{ t('journal.day', { day: line.day }) }}</b> {{ textOf(line) }}</span
+                ><b>{{ t('journal.day', { day: line.day }) }}</b> {{ line.text }}</span
               >
             } @else {
-              <span>{{ textOf(line) }}</span>
+              <span>{{ line.text }}</span>
             }
           </li>
         }
@@ -142,30 +137,11 @@ export class JournalPanel {
   readonly viewChosen = output<JournalView>();
 
   protected readonly views = JOURNAL_VIEWS;
+  protected readonly viewLabels = JOURNAL_VIEW_LABELS;
   protected readonly filters = JOURNAL_FILTERS;
+  protected readonly filterLabels = JOURNAL_FILTER_LABELS;
   protected readonly iconGrid = LEVEL_ICON_GRID;
-  /** Journal vide, dans la langue de l'interface (#1054). */
-  protected readonly empty = computed(() => journalEmptyText(this.t));
-
-  /** Libellé du bouton de présentation `view` (#1054). */
-  protected viewLabel(view: JournalView): string {
-    return journalViewLabel(this.t, view);
-  }
-
-  /** Libellé du bouton de filtre `filter` (#1054). */
-  protected filterLabel(filter: JournalFilter): string {
-    return journalFilterLabel(this.t, filter);
-  }
-
-  /** En-tête d'un jour de la vue « Par jour » (#1054). */
-  protected headingOf(group: JournalDay): string {
-    return journalDayHeadingIn(this.t, group);
-  }
-
-  /** Texte d'une ligne, dans la langue de l'interface (#1054). */
-  protected textOf(line: JournalLine): string {
-    return journalLineText(this.t, line);
-  }
+  protected readonly empty = JOURNAL_EMPTY_TEXT;
 
   /**
    * Pixels de l'icône d'une ligne (simple lecture de table) : les variables d'un `ng-template` ne

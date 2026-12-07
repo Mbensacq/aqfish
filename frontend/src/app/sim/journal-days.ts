@@ -1,7 +1,12 @@
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import type { JournalLine } from './journal';
-import { describedJournalDayHeading, frenchJournalText, JOURNAL_TEXTS } from './journal-text';
-import { dayOfYear, seasonOfDay, START_DAY_OF_YEAR, type PondSeason } from './pond-season';
+import {
+  dayOfYear,
+  SEASON_LABELS,
+  seasonOfDay,
+  START_DAY_OF_YEAR,
+  type PondSeason,
+} from './pond-season';
 
 /**
  * Vue « Par jour » du journal du bac (#894) : les lignes d'un même jour de jeu regroupées sous un
@@ -17,8 +22,8 @@ export type JournalView = (typeof JOURNAL_VIEWS)[number];
 
 /** Libellé de chaque bouton de présentation. */
 export const JOURNAL_VIEW_LABELS: Readonly<Record<JournalView, string>> = {
-  liste: JOURNAL_TEXTS['view.liste'],
-  jours: JOURNAL_TEXTS['view.jours'],
+  liste: 'Liste',
+  jours: 'Par jour',
 };
 
 /** Un jour de jeu du journal et ses lignes. */
@@ -43,7 +48,8 @@ export function journalDaySeason(day: number, startDay = START_DAY_OF_YEAR): Pon
 
 /** En-tête d'un jour : « Jour 3 · printemps · 1 événement », « … · 2 événements ». */
 export function journalDayHeading(day: number, season: PondSeason, count: number): string {
-  return frenchJournalText(describedJournalDayHeading(day, season, count));
+  const events = count === 1 ? '1 événement' : `${count} événements`;
+  return `Jour ${day} · ${SEASON_LABELS[season]} · ${events}`;
 }
 
 /**

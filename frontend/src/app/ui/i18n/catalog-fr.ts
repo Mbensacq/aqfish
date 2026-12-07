@@ -7,7 +7,6 @@ import { SECTIONS_FR } from './catalog-sections-fr';
 import { PANELS_FR } from './catalog-panels-fr';
 import { PURCHASE_FR } from './catalog-purchase-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
-import { TANK_FR } from './catalog-tank-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
 import { TREATMENTS_FR } from './catalog-treatments-fr';
 
@@ -276,8 +275,6 @@ export const FR = {
   ...HELP_FR,
   // Verdict « avant d'acheter » et trois mois en accéléré (#1053).
   ...PURCHASE_FR,
-  // Séance d'entretien, journal et capacité du bac (#1054).
-  ...TANK_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

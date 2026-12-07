@@ -1,4 +1,3 @@
-import { capacityText, frenchCapacityText, type CapacityText } from './capacity-text';
 import { careModeOf } from './care-mode';
 import type { PopulationCounts } from './population';
 import type { SpeciesId } from './species';
@@ -38,8 +37,6 @@ export interface CapacityLimits {
   readonly limits: PopulationCounts;
   /** Raison chiffrée et sourcée du refus, pour les espèces que la capacité bloque. */
   readonly reasons: Readonly<Partial<Record<SpeciesId, string>>>;
-  /** Mêmes raisons, décrites (#1054) : l'interface les compose dans sa langue. */
-  readonly reasonTexts: Readonly<Partial<Record<SpeciesId, CapacityText>>>;
 }
 
 /** Capacité du bac `world` : volume brut et réel, besoin et occupation, mode. */
@@ -86,9 +83,8 @@ export function capacityLimits(
 ): CapacityLimits {
   const limits: Record<SpeciesId, number> = { ...bounds };
   const reasons: Partial<Record<SpeciesId, string>> = {};
-  const reasonTexts: Partial<Record<SpeciesId, CapacityText>> = {};
   if (tank.mode === 'decor') {
-    return { limits, reasons, reasonTexts };
+    return { limits, reasons };
   }
   for (const id of species) {
     const current = countIn(tank.population, id);
@@ -97,26 +93,23 @@ export function capacityLimits(
       const verdict = canAdd({ ...tank, population: withCount(tank.population, id, count) }, id);
       if (!verdict.ok) {
         reasons[id] = verdict.reason;
-        reasonTexts[id] = verdict.texts;
         break;
       }
       count += 1;
     }
     limits[id] = Math.max(current, Math.min(count, bounds[id]));
   }
-  return { limits, reasons, reasonTexts };
+  return { limits, reasons };
 }
 
 /** Litres au dixième, écrits à la française. */
-function litersText(liters: number): CapacityText {
-  return capacityText('liters', { value: frenchNumber(Math.round(liters * 10) / 10) });
+function litersText(liters: number): string {
+  return `${frenchNumber(Math.round(liters * 10) / 10)} L`;
 }
 
 /** Occupation en pourcentage entier ; « ∞ % » pour un besoin dans un bac sans eau. */
-function percentText(occupation: number): CapacityText {
-  return Number.isFinite(occupation)
-    ? capacityText('percent', { value: Math.round(occupation * 100) })
-    : capacityText('percent.infinite');
+function percentText(occupation: number): string {
+  return Number.isFinite(occupation) ? `${Math.round(occupation * 100)} %` : '∞ %';
 }
 
 /**
@@ -125,22 +118,11 @@ function percentText(occupation: number): CapacityText {
  * déduit) ». Besoins lus dans les fiches (sources ou approximation de jeu, `species-ecology`).
  */
 export function capacityLine(readout: TankCapacityReadout): string {
-  return frenchCapacityText(describedCapacityLine(readout));
-}
-
-/** Ligne de capacité (`capacityLine`), décrite (#1054). */
-export function describedCapacityLine(readout: TankCapacityReadout): CapacityText {
-  const volume = capacityText('water.gross', {
-    liters: litersText(readout.liters),
-    gross: litersText(readout.grossLiters),
-  });
+  const volume = `${litersText(readout.liters)} d’eau réelle (${litersText(readout.grossLiters)} bruts, décor déduit)`;
   if (readout.decor) {
-    return capacityText('line.decor', { volume });
+    return `Mode décor : capacité non contrôlée ; ${volume}`;
   }
-  return capacityText('line', {
-    percent: percentText(readout.status.occupation),
-    needs: needsText(readout, volume),
-  });
+  return `${percentText(readout.status.occupation)} de la capacité : ${needsText(readout, volume)}`;
 }
 
 /**
@@ -151,21 +133,16 @@ export function describedCapacityLine(readout: TankCapacityReadout): CapacityTex
  * nulle, n'est pas écrite : « 37,8 L demandés pour 105 L de milieu (berge comprise) ;
  * 45,7 L d’eau réelle ».
  */
-function needsText(readout: TankCapacityReadout, water: CapacityText): CapacityText {
+function needsText(readout: TankCapacityReadout, water: string): string {
   const { needLiters, milieuNeedLiters } = readout.status;
-  const milieu = capacityText('milieu.bank', { liters: litersText(readout.grossLiters) });
+  const milieu = `${litersText(readout.grossLiters)} de milieu (berge comprise)`;
   if (milieuNeedLiters <= 0) {
-    return capacityText('needs.water', { need: litersText(needLiters), water });
+    return `${litersText(needLiters)} demandés pour ${water}`;
   }
   if (needLiters <= 0) {
-    return capacityText('needs.milieuOnly', { need: litersText(milieuNeedLiters), milieu, water });
+    return `${litersText(milieuNeedLiters)} demandés pour ${milieu} ; ${water}`;
   }
-  return capacityText('needs.both', {
-    need: litersText(needLiters),
-    water,
-    milieuNeed: litersText(milieuNeedLiters),
-    milieu,
-  });
+  return `${litersText(needLiters)} demandés pour ${water} ; et ${litersText(milieuNeedLiters)} pour ${milieu}`;
 }
 
 /**
@@ -173,18 +150,9 @@ function needsText(readout: TankCapacityReadout, water: CapacityText): CapacityT
  * est dans sa capacité ou en mode décor. Rien n'est retiré : l'alerte le dit.
  */
 export function capacityAlert(readout: TankCapacityReadout): string | null {
-  const alert = describedCapacityAlert(readout);
-  return alert === null ? null : frenchCapacityText(alert);
-}
-
-/** Alerte d'un bac trop plein (`capacityAlert`), décrite (#1054). */
-export function describedCapacityAlert(readout: TankCapacityReadout): CapacityText | null {
   if (readout.decor || !readout.status.over) {
     return null;
   }
-  const water = capacityText('water.real', { liters: litersText(readout.liters) });
-  return capacityText('alert', {
-    percent: percentText(readout.status.occupation),
-    needs: needsText(readout, water),
-  });
+  const water = `${litersText(readout.liters)} d’eau réelle`;
+  return `Bac au-delà de sa capacité (${percentText(readout.status.occupation)}) : ${needsText(readout, water)}. Aucun animal n’a été retiré ; ajouts refusés tant que le bac reste trop plein.`;
 }
