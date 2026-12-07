@@ -1,2 +1,2 @@
-Cycle 395 — branche cycle/c395-textes-seance-journal-capacite, PR #1061, commit a13dec13, graine par défaut des captures, 212 captures (9,1 min).
-Comparaison à l'octet avec la série précédente : 211 identiques ; three-quarter-guide.png diffère de 12 pixels (zone 993-1255 × 597-633, liste latérale, hors zone traduite).
+Cycle 396 — branche cycle/c396-traduction-seance-journal, PR #1064, commit d75b570b, graine par défaut des captures, 212 captures (10,9 min).
+Comparaison à l'octet avec la série précédente (c395) : 209 identiques ; 3 diffèrent de quelques pixels (front-avant-acheter 48 px colonne x 626-628, paludarium-three-quarter-oeufs et three-quarter-salvinia 11 px zone 921-925 × 13-79), hors zones traduites : bruit de rendu.
