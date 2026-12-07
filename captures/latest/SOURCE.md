@@ -1,1 +1,9 @@
-Cycle 392, PR #1058, branche cycle/c392-alertes-entretien-traduits, commit f57db50a, graine par défaut, 212 tests de capture (7,5 min), 217 images ; identiques à latest au pixel près sauf : three-quarter-accueil-en (changement voulu : « Maintenance: à jour » devient « up to date »), front-avant-acheter (48 px, bruit), three-quarter-salvinia (11 px, bruit). front et three-quarter (français) identiques à l'octet.
+# Captures du cycle 393
+
+- Branche : cycle/c393-aide-bilan-traduits
+- PR : #1059 (issue #1052)
+- Commit capturé : 99bff6bd
+- Graine : 42 (celle de la suite de captures)
+- Durée : 7,3 min, 212 captures
+- Écart avec la série précédente : 211 identiques à l'octet ; front-avant-acheter.png diffère de 48 pixels
+  (x 626-628, bord de la zone défilante), sans différence visible : artefact de barre de défilement.
