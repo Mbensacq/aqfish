@@ -252,23 +252,11 @@ export function copyMaintenance(state: MaintenanceState): MaintenanceState {
 const isTime = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
-/** Relit un calendrier enregistré ; `null` et un message dans `problems` s'il est invalide. */
-export function readMaintenance(value: unknown, problems: string[]): MaintenanceState | null {
-  const record = value as { lastDone?: unknown; log?: unknown } | null;
-  if (typeof record !== 'object' || record === null || Array.isArray(record)) {
-    problems.push('maintenance doit être un objet');
-    return null;
-  }
-  const saved = record.lastDone as Record<string, unknown> | null | undefined;
-  const log = record.log;
-  if (typeof saved !== 'object' || saved === null) {
-    problems.push('maintenance.lastDone doit être un objet');
-    return null;
-  }
-  if (!MAINTENANCE_TASKS.every((task) => Object.hasOwn(saved, task) && isTime(saved[task]))) {
-    problems.push('maintenance.lastDone doit donner un temps à chaque tâche');
-    return null;
-  }
+/** Temps des tâches de séance (facultatifs) ; `null` et un message si l'un est invalide. */
+function readOptionalTimes(
+  saved: Record<string, unknown>,
+  problems: string[],
+): Partial<Record<SessionMaintenanceTask, number>> | null {
   const optional: Partial<Record<SessionMaintenanceTask, number>> = {};
   for (const task of SESSION_MAINTENANCE_TASKS) {
     const time = saved[task];
@@ -281,6 +269,11 @@ export function readMaintenance(value: unknown, problems: string[]): Maintenance
     }
     optional[task] = time;
   }
+  return optional;
+}
+
+/** Journal enregistré ; `null` et un message s'il est invalide. */
+function readMaintenanceLog(log: unknown, problems: string[]): MaintenanceLogEntry[] | null {
   if (!Array.isArray(log) || log.length > MAINTENANCE_LOG_SIZE) {
     problems.push(`maintenance.log doit être une liste de ${MAINTENANCE_LOG_SIZE} actions au plus`);
     return null;
@@ -298,6 +291,34 @@ export function readMaintenance(value: unknown, problems: string[]): Maintenance
       return null;
     }
     entries.push({ task, time });
+  }
+  return entries;
+}
+
+/** Relit un calendrier enregistré ; `null` et un message dans `problems` s'il est invalide. */
+export function readMaintenance(value: unknown, problems: string[]): MaintenanceState | null {
+  const record = value as { lastDone?: unknown; log?: unknown } | null;
+  if (typeof record !== 'object' || record === null || Array.isArray(record)) {
+    problems.push('maintenance doit être un objet');
+    return null;
+  }
+  const saved = record.lastDone as Record<string, unknown> | null | undefined;
+  const log = record.log;
+  if (typeof saved !== 'object' || saved === null) {
+    problems.push('maintenance.lastDone doit être un objet');
+    return null;
+  }
+  if (!MAINTENANCE_TASKS.every((task) => Object.hasOwn(saved, task) && isTime(saved[task]))) {
+    problems.push('maintenance.lastDone doit donner un temps à chaque tâche');
+    return null;
+  }
+  const optional = readOptionalTimes(saved, problems);
+  if (optional === null) {
+    return null;
+  }
+  const entries = readMaintenanceLog(log, problems);
+  if (entries === null) {
+    return null;
   }
   return {
     lastDone: {

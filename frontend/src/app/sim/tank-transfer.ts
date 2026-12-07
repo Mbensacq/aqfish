@@ -141,6 +141,25 @@ export function transferFish(
   return { ok: true, room: { ...room, tanks }, id, warnings };
 }
 
+/** Nom du milieu du bac d'arrivée (`autre milieu` s'il est inconnu). */
+function environmentName(to: Pick<RoomTank, 'world'> | undefined): string {
+  return to === undefined ? 'autre milieu' : environmentById(to.world.environment).name;
+}
+
+/** Message d'un transfert refusé pour la température (`?` et `null` pour l'inconnu). */
+function temperatureMessage(
+  fish: Pick<Entity, 'species'> | undefined,
+  to: Pick<RoomTank, 'world'> | undefined,
+  destination: string,
+  plural: string,
+): string {
+  const range = fish === undefined ? null : speciesSheet(fish.species).temperatureTolerated;
+  const temperature = to === undefined ? null : Math.round(to.world.water.temperature * 10) / 10;
+  return `Eau de « ${destination} » à ${String(temperature).replace('.', ',')} °C : les ${plural} tolèrent ${
+    range === null ? '?' : `${range.value.min} à ${range.value.max}`
+  } °C`;
+}
+
 /** Message affiché d'un transfert refusé (`fish` et `to` absents si inconnus). */
 export function transferMessage(
   reason: TransferRefusal,
@@ -158,17 +177,9 @@ export function transferMessage(
     case 'animal-inconnu':
       return 'Animal introuvable dans ce bac';
     case 'milieu':
-      return `Les ${plural} ne vivent pas dans « ${destination} » (${
-        to === undefined ? 'autre milieu' : environmentById(to.world.environment).name
-      })`;
-    case 'temperature': {
-      const range = fish === undefined ? null : speciesSheet(fish.species).temperatureTolerated;
-      const temperature =
-        to === undefined ? null : Math.round(to.world.water.temperature * 10) / 10;
-      return `Eau de « ${destination} » à ${String(temperature).replace('.', ',')} °C : les ${plural} tolèrent ${
-        range === null ? '?' : `${range.value.min} à ${range.value.max}`
-      } °C`;
-    }
+      return `Les ${plural} ne vivent pas dans « ${destination} » (${environmentName(to)})`;
+    case 'temperature':
+      return temperatureMessage(fish, to, destination, plural);
     case 'bac-plein':
       return `« ${destination} » est plein pour les ${plural}`;
   }
