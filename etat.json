@@ -14416,10 +14416,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T10:33:03.854Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-07T10:34:42.802Z",
+          "note": "Rétro #1072 (S : #1067 + ROADMAP), plan sprint 58 : #1055, #1068 à #1071 créées"
         }
       },
       "metriques": {}
