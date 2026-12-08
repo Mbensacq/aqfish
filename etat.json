@@ -14816,6 +14816,12 @@
           "debut": "2026-12-08T23:41:31.908Z",
           "fin": "2026-12-08T23:42:06.264Z",
           "note": "Issue #1084 : white cloud (Tanichthys albonubes) pour l'eau froide (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T23:42:46.743Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
