@@ -14612,6 +14612,12 @@
           "debut": "2026-12-08T04:13:58.358Z",
           "fin": "2026-12-08T04:55:58.218Z",
           "note": "Verdict OK, 0 bug, CI verte, captures c403 publiées (216/217 identiques, 11 px dans le panneau Commandes sur paludarium-oeufs)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T04:56:33.475Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
