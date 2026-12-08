@@ -1559,6 +1559,16 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   chemin appelé par boucle : le test lourd existant ne couvrait pas ce chemin (rétro #1072).
   (2026-12-07)
 
+- **Problème de sauvegarde décrit : plus une chaîne** (cycle 406, #1081) : les règles de
+  `sim/save-schema.ts` portent un `SaveProblem` (texte décrit ou français). Trois pièges : un
+  `typeof x === 'string'` qui distinguait « problème » de « objet relu » ne marche plus pour un
+  problème décrit (d'où `FieldRule<string>` gardé dans `save-animals.ts` tant qu'il n'est pas
+  traité, #1088) ; une erreur levée à l'écriture qui joint des problèmes doit les composer
+  (`frenchProblem`), sinon elle affiche `[object Object]` (tests `toThrow(/vitesse/)`) ; une
+  règle déclarée en constante sans annotation (`field('id', uint32, 'id doit…')`) a un type
+  littéral, et `problemsOf` sur elle donne un tableau où l'on ne peut rien pousser d'autre :
+  annoter `const found: SaveProblem[]`. (2026-12-08)
+
 - **Rassembler des poissons sous le distributeur : point visé dans un coin, groupe dispersé**
   (cycle 339, #906) : le point de chute (`feederSpot`) est à 3 cm de la vitre arrière et près
   du bord gauche. Visé tel quel, l'évitement des parois l'emporte (comme l'anémone, #150) :

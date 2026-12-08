@@ -34,9 +34,16 @@ import {
   type TankPlacement,
 } from './room-state';
 import { isCentimetric } from './room-cm-box';
-import { describedRefusal, type SaveRefusal } from './save-refusal-text';
 import {
-  describe,
+  describedValue,
+  frenchProblem,
+  problemIn,
+  saveProblem,
+  uint32Problem,
+  type SaveProblem,
+} from './save-problem-text';
+import { describedRefusal, problemsRefusal, type SaveRefusal } from './save-refusal-text';
+import {
   field,
   firstProblemOf,
   integerIn,
@@ -128,7 +135,7 @@ export function roomSaveData(
   }
   problems.push(...roomLayoutProblems(room));
   if (problems.length > 0) {
-    throw new RangeError(`sauvegarde : ${problems.join(' ; ')}`);
+    throw new RangeError(`sauvegarde : ${problems.map(frenchProblem).join(' ; ')}`);
   }
   const settingsCopy = settingsData(settings);
   return {
@@ -242,7 +249,7 @@ export function parseRoomSaveData(value: unknown): ParseSaveResult {
   }
   if (schema !== SAVE_SCHEMA) {
     return describedRefusal('save.unknownVersion', {
-      schema: describe(schema),
+      schema: describedValue(schema),
       v1: SAVE_SCHEMA_1,
       v2: SAVE_SCHEMA_2,
       v3: SAVE_SCHEMA,
@@ -304,12 +311,12 @@ export function parseSaveWorlds(text: string):
 const ROOM_COUNTER_RULES: readonly FieldRule[] = [
   SEED_RULE,
   TICK_RULE,
-  field('nextTankId', uint32, 'nextTankId doit être un entier 32 bits non signé'),
-  field('selectedTankId', optional(uint32), 'selectedTankId doit être un entier 32 bits non signé'),
+  field('nextTankId', uint32, uint32Problem('nextTankId')),
+  field('selectedTankId', optional(uint32), uint32Problem('selectedTankId')),
 ];
 
 function parseSchema2(value: Record<string, unknown>): ParseSaveResult {
-  const problems = problemsOf(value, ROOM_COUNTER_RULES);
+  const problems: SaveProblem[] = problemsOf(value, ROOM_COUNTER_RULES);
   const nextTankId = own(value, 'nextTankId');
   const settings = parseSettings(own(value, 'settings'), problems);
   const tanks = parseTanks(own(value, 'tanks'), problems);
@@ -323,7 +330,7 @@ function parseSchema2(value: Record<string, unknown>): ParseSaveResult {
     );
   }
   if (problems.length > 0 || settings === null || tanks === null || furniture === null) {
-    return failureOf(problems);
+    return problemsRefusal(problems);
   }
   const room: RoomState = {
     seed: own(value, 'seed') as number,
@@ -334,7 +341,7 @@ function parseSchema2(value: Record<string, unknown>): ParseSaveResult {
   };
   problems.push(...roomLayoutProblems(room));
   if (problems.length > 0) {
-    return failureOf(problems);
+    return problemsRefusal(problems);
   }
   return {
     ok: true,
@@ -352,15 +359,15 @@ function parseSchema2(value: Record<string, unknown>): ParseSaveResult {
  */
 function parseRoomFurniture(
   value: Record<string, unknown>,
-  problems: string[],
+  problems: SaveProblem[],
 ): Pick<RoomState, 'furniture' | 'nextFurnitureId'> | null {
   const furnitureValue = own(value, 'furniture');
   const nextFurnitureValue = own(value, 'nextFurnitureId');
   const furniture = furnitureValue === undefined ? [] : parseFurniture(furnitureValue, problems);
   if (nextFurnitureValue !== undefined && !isUint32(nextFurnitureValue)) {
-    problems.push('nextFurnitureId doit être un entier 32 bits non signé');
+    problems.push(uint32Problem('nextFurnitureId'));
   } else if (nextFurnitureValue === undefined && furniture !== null && furniture.length > 0) {
-    problems.push('nextFurnitureId manquant');
+    problems.push(saveProblem('field.missing', { field: 'nextFurnitureId' }));
   }
   if (furniture === null) {
     return null;
@@ -372,11 +379,11 @@ const TANK_LIST: ListRule = {
   key: 'tanks',
   min: 1,
   max: MAX_ROOM_TANKS,
-  countMessage: (count) => `nombre de bacs hors de [1, ${MAX_ROOM_TANKS}] (${count})`,
+  countMessage: (count) => tankCountProblem(count),
 };
 
 /** Bacs du schéma 2 : liste de 1 à `MAX_ROOM_TANKS` bacs valides, ou `null`. */
-function parseTanks(value: unknown, problems: string[]): RoomTank[] | null {
+function parseTanks(value: unknown, problems: SaveProblem[]): RoomTank[] | null {
   const items = readList(value, TANK_LIST, problems);
   if (items === null) {
     return null;
@@ -392,35 +399,31 @@ function parseTanks(value: unknown, problems: string[]): RoomTank[] | null {
   // Atteignable (#717) : `parseTank` impose la place de chaque bac selon son environnement,
   // mais deux bassins valides sont tous deux au jardin, qui n'en reçoit qu'un.
   if (tanks.filter((tank) => tank.place === 'jardin').length > 1) {
-    problems.push('un seul bac au jardin');
+    problems.push(saveProblem('room.oneGarden'));
   }
   return problems.length > before ? null : tanks;
 }
 
 /** Identifiant d'un bac. */
-const TANK_ID_RULE = field('id', uint32, 'id doit être un entier 32 bits non signé');
+const TANK_ID_RULE = field('id', uint32, uint32Problem('id'));
 
 /** Nom d'un bac : texte non vide, puis longueur bornée. */
 const TANK_NAME_RULES: readonly FieldRule[] = [
-  field(
-    'name',
-    (v) => typeof v === 'string' && v.trim().length > 0,
-    'name doit être un texte non vide',
-  ),
+  field('name', (v) => typeof v === 'string' && v.trim().length > 0, saveProblem('tank.nameEmpty')),
   field(
     'name',
     (v) => (v as string).length <= MAX_TANK_NAME_LENGTH,
-    `name trop long (${MAX_TANK_NAME_LENGTH} caractères au plus)`,
+    saveProblem('tank.nameTooLong', { max: MAX_TANK_NAME_LENGTH }),
   ),
 ];
 
-function parseTank(item: unknown, i: number, problems: string[]): RoomTank | null {
+function parseTank(item: unknown, i: number, problems: SaveProblem[]): RoomTank | null {
   if (!isRecord(item)) {
-    problems.push(`bac ${i} : doit être un objet`);
+    problems.push(problemIn('in.tank', saveProblem('item.notObject'), { id: i }));
     return null;
   }
   const id = own(item, 'id');
-  const found = problemsOf(item, [TANK_ID_RULE]);
+  const found: SaveProblem[] = problemsOf(item, [TANK_ID_RULE]);
   const nameProblem = firstProblemOf(item, TANK_NAME_RULES);
   if (nameProblem !== null) {
     found.push(nameProblem);
@@ -429,15 +432,19 @@ function parseTank(item: unknown, i: number, problems: string[]): RoomTank | nul
   const placementValue = own(item, 'placement');
   const placement = placementValue === undefined ? null : parsePlacement(placementValue, found);
   if (placement !== null && place === 'jardin') {
-    found.push('placement interdit au jardin');
+    found.push(saveProblem('tank.gardenPlacement'));
   }
   const world = parseTankWorld(own(item, 'world'), found);
   if (world !== null && place !== placeOf(world.environment)) {
     found.push(
-      `place doit valoir « ${placeOf(world.environment)} » pour l’environnement ${world.environment}`,
+      saveProblem('tank.wrongPlace', {
+        place: placeOf(world.environment),
+        environment: world.environment,
+      }),
     );
   }
-  problems.push(...found.map((problem) => `bac ${isUint32(id) ? id : i} : ${problem}`));
+  const tankId = isUint32(id) ? id : i;
+  problems.push(...found.map((problem) => problemIn('in.tank', problem, { id: tankId })));
   if (found.length > 0 || world === null) {
     return null;
   }
@@ -446,13 +453,13 @@ function parseTank(item: unknown, i: number, problems: string[]): RoomTank | nul
 }
 
 /** Monde d'un bac : un objet de 256 Kio au plus, au corps valide ; sinon `null`. */
-function parseTankWorld(value: unknown, found: string[]): World | null {
+function parseTankWorld(value: unknown, found: SaveProblem[]): World | null {
   if (!isRecord(value)) {
-    found.push('world doit être un objet');
+    found.push(saveProblem('field.notObject', { field: 'world' }));
     return null;
   }
   if (JSON.stringify(value).length > MAX_SAVE_LENGTH) {
-    found.push(`world trop volumineux (${MAX_SAVE_LENGTH / 1024} Kio au plus)`);
+    found.push(saveProblem('tank.worldTooLarge', { max: MAX_SAVE_LENGTH / 1024 }));
     return null;
   }
   return parseWorldBody(value, found);
@@ -474,27 +481,23 @@ const QUARTER: Validator = integerIn(0, 3);
  * revue avec la disposition.
  */
 const PLACEMENT_RULES: readonly FieldRule[] = [
-  field(
-    'supportId',
-    (v) => v === null || isUint32(v),
-    'placement.supportId doit être null ou un entier 32 bits non signé',
-  ),
+  field('supportId', (v) => v === null || isUint32(v), saveProblem('placement.supportId')),
   {
     valid: hasCentimetricPosition,
-    message: 'placement.x et placement.z doivent être des mètres au centimètre',
+    message: saveProblem('placement.position'),
   },
-  field('quarter', QUARTER, 'placement.quarter doit être 0, 1, 2 ou 3'),
+  field('quarter', QUARTER, saveProblem('placement.quarter')),
   field(
     'level',
     optional(integerIn(0, MAX_SUPPORT_LEVELS - 1)),
-    `placement.level doit être un entier de 0 à ${MAX_SUPPORT_LEVELS - 1}`,
+    saveProblem('placement.level', { max: MAX_SUPPORT_LEVELS - 1 }),
   ),
 ];
 
 /** Position d'un bac relue, ou `null` (problème ajouté à `found`). */
-function parsePlacement(value: unknown, found: string[]): TankPlacement | null {
+function parsePlacement(value: unknown, found: SaveProblem[]): TankPlacement | null {
   if (!isRecord(value)) {
-    found.push('placement doit être un objet');
+    found.push(saveProblem('field.notObject', { field: 'placement' }));
     return null;
   }
   const problems = problemsOf(value, PLACEMENT_RULES);
@@ -515,11 +518,11 @@ function parsePlacement(value: unknown, found: string[]): TankPlacement | null {
 const FURNITURE_LIST: ListRule = {
   key: 'furniture',
   max: MAX_ROOM_SUPPORTS,
-  countMessage: (count) => `trop de meubles (${count}, ${MAX_ROOM_SUPPORTS} au plus)`,
+  countMessage: (count) => saveProblem('room.tooManyFurniture', { count, max: MAX_ROOM_SUPPORTS }),
 };
 
 /** Meuble : un seul message pour tous ses champs. */
-const SUPPORT_MESSAGE = `id, kind (${SUPPORT_KINDS.join(', ')}), x, z ou quarter invalide`;
+const SUPPORT_MESSAGE = saveProblem('room.furnitureInvalid', { kinds: SUPPORT_KINDS.join(', ') });
 const SUPPORT_RULES: readonly FieldRule[] = [
   field('id', uint32, SUPPORT_MESSAGE),
   field('kind', (v) => SUPPORT_KINDS.includes(v as SupportKind), SUPPORT_MESSAGE),
@@ -528,7 +531,7 @@ const SUPPORT_RULES: readonly FieldRule[] = [
 ];
 
 /** Meubles du schéma 2 : liste d'au plus `MAX_ROOM_SUPPORTS` meubles valides, ou `null`. */
-function parseFurniture(value: unknown, problems: string[]): RoomSupport[] | null {
+function parseFurniture(value: unknown, problems: SaveProblem[]): RoomSupport[] | null {
   const items = readList(value, FURNITURE_LIST, problems);
   if (items === null) {
     return null;
@@ -536,14 +539,13 @@ function parseFurniture(value: unknown, problems: string[]): RoomSupport[] | nul
   const before = problems.length;
   const furniture: RoomSupport[] = [];
   items.forEach((item: unknown, i) => {
-    const label = `meuble ${i}`;
     if (!isRecord(item)) {
-      problems.push(`${label} : doit être un objet`);
+      problems.push(problemIn('in.furniture', saveProblem('item.notObject'), { index: i }));
       return;
     }
     const problem = firstProblemOf(item, SUPPORT_RULES);
     if (problem !== null) {
-      problems.push(`${label} : ${problem}`);
+      problems.push(problemIn('in.furniture', problem, { index: i }));
       return;
     }
     const [id, kind, x, z, quarter] = ['id', 'kind', 'x', 'z', 'quarter'].map((key) =>
@@ -558,24 +560,26 @@ function parseFurniture(value: unknown, problems: string[]): RoomSupport[] | nul
  * Problèmes de structure de la pièce : au moins un bac, identifiants strictement croissants,
  * compteur supérieur à tous les identifiants (`nextTankId` `null` : non vérifié).
  */
-function roomProblems(ids: readonly number[], nextTankId: number | null): string[] {
-  const problems: string[] = [];
+function roomProblems(ids: readonly number[], nextTankId: number | null): SaveProblem[] {
+  const problems: SaveProblem[] = [];
   if (ids.length === 0 || ids.length > MAX_ROOM_TANKS) {
-    problems.push(`nombre de bacs hors de [1, ${MAX_ROOM_TANKS}] (${ids.length})`);
+    problems.push(tankCountProblem(ids.length));
   }
   ids.forEach((id, i) => {
     if (i > 0 && id <= (ids[i - 1] as number)) {
-      problems.push(`bac ${id} : identifiants non strictement croissants`);
+      problems.push(problemIn('in.tank', saveProblem('ids.notIncreasing'), { id }));
     }
     if (nextTankId !== null && id >= nextTankId) {
-      problems.push(`bac ${id} : identifiant ≥ nextTankId`);
+      const atLeast = saveProblem('ids.atLeastCounter', { counter: 'nextTankId' });
+      problems.push(problemIn('in.tank', atLeast, { id }));
     }
   });
   return problems;
 }
 
-function failureOf(problems: readonly string[]): SaveRefusal {
-  return failure(problems.slice(0, 5).join(' ; ') + (problems.length > 5 ? ' ; …' : ''));
+/** Problème d'un nombre de bacs hors de [1, `MAX_ROOM_TANKS`]. */
+function tankCountProblem(count: number): SaveProblem {
+  return saveProblem('room.tankCount', { max: MAX_ROOM_TANKS, count });
 }
 
 function failure(error: string): SaveRefusal {

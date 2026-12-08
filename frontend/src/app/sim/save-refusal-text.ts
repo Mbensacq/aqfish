@@ -6,6 +6,7 @@ import {
   type DescribedTranslate,
   type DescribedValue,
 } from './described-text';
+import { problemList, SAVE_PROBLEM_TEXTS, type SaveProblem } from './save-problem-text';
 
 /**
  * Raisons des refus d'une sauvegarde de la pièce et d'un lien partagé (#1055, ADR 0212) :
@@ -13,8 +14,8 @@ import {
  * codage, contenu, plafond). Chaque raison est décrite par une clé de `SAVE_REFUSAL_TEXTS` et
  * ses valeurs ; la simulation en compose son français (`error`), l'interface la même raison
  * dans sa langue (clé `refusalText.<clé>` de son catalogue). Les diagnostics d'un champ précis
- * d'un fichier retouché à la main (`nextTankId doit être…`, `placement.x…`, et ceux de
- * `sim/save.ts`) nomment des champs JSON : ils ne sont pas décrits et restent tels quels.
+ * d'un fichier retouché à la main (`nextTankId doit être…`, `placement.x…`) sont décrits par
+ * `sim/save-problem-text.ts` (#1081), mêmes clés `refusalText.<clé>` : `problemsRefusal`.
  */
 export const SAVE_REFUSAL_TEXTS = {
   empty: 'vide',
@@ -45,8 +46,8 @@ export const SAVE_REFUSAL_TEXTS = {
   'share.unreadableText': 'lien corrompu (texte illisible)',
 } as const;
 
-/** Clé d'une raison de refus. */
-export type SaveRefusalKey = keyof typeof SAVE_REFUSAL_TEXTS;
+/** Clé d'une raison de refus ou d'un problème de champ (`sim/save-problem-text.ts`). */
+export type SaveRefusalKey = keyof typeof SAVE_REFUSAL_TEXTS | keyof typeof SAVE_PROBLEM_TEXTS;
 
 /** Raison de refus décrite par sa clé et ses valeurs. */
 export type SaveRefusalText = DescribedText<SaveRefusalKey>;
@@ -85,7 +86,7 @@ export function composeSaveRefusal(
   return composeDescribed(text, translate);
 }
 
-const FRENCH = frenchOf(SAVE_REFUSAL_TEXTS);
+const FRENCH = frenchOf<SaveRefusalKey>({ ...SAVE_REFUSAL_TEXTS, ...SAVE_PROBLEM_TEXTS });
 
 /** Refus décrit par `key` et `params`, raison française composée. */
 export function describedRefusal(
@@ -93,5 +94,14 @@ export function describedRefusal(
   params?: Readonly<Record<string, DescribedValue<SaveRefusalKey>>>,
 ): DescribedRefusal {
   const texts = saveRefusalText(key, params);
+  return { ok: false, error: composeSaveRefusal(texts, FRENCH), texts };
+}
+
+/**
+ * Refus listant `problems` (au moins un) : les cinq premiers, joints en français dans `error`,
+ * et leur description (`problemList`).
+ */
+export function problemsRefusal(problems: readonly SaveProblem[]): DescribedRefusal {
+  const texts = problemList(problems);
   return { ok: false, error: composeSaveRefusal(texts, FRENCH), texts };
 }

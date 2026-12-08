@@ -1,7 +1,6 @@
 import { environmentWater, type Place } from './environment';
 import { isSpeciesId } from './population';
 import {
-  describe,
   field,
   firstProblemOf,
   insideBox,
@@ -12,6 +11,7 @@ import {
   type FieldRule,
   type ListRule,
 } from './save-schema';
+import { describedValue, problemIn, saveProblem, type SaveProblem } from './save-problem-text';
 import { MAX_EXUVIAE, moltsShell, type Exuvia } from './shrimp-molt';
 import type { SpeciesId } from './species';
 import type { Box3 } from './tank';
@@ -21,7 +21,7 @@ import type { Box3 } from './tank';
  * une liste d'au plus `MAX_EXUVIAE` carapaces d'une espèce qui mue, dans l'eau, de cap, de taille
  * dans ]0, 1] et de temps de mue réels. Seuls les champs connus sont copiés.
  */
-export function parseExuviaList(value: unknown, place: Place, problems: string[]): Exuvia[] {
+export function parseExuviaList(value: unknown, place: Place, problems: SaveProblem[]): Exuvia[] {
   if (value === undefined) {
     return [];
   }
@@ -32,9 +32,9 @@ export function parseExuviaList(value: unknown, place: Place, problems: string[]
   const rules = exuviaRules(environmentWater(place));
   const shells: Exuvia[] = [];
   items.forEach((item: unknown, i) => {
-    const problem = isRecord(item) ? firstProblemOf(item, rules) : 'doit être un objet';
+    const problem = isRecord(item) ? firstProblemOf(item, rules) : saveProblem('item.notObject');
     if (problem !== null) {
-      problems.push(`exuvie ${i} : ${problem}`);
+      problems.push(problemIn('in.exuvia', problem, { index: i }));
       return;
     }
     const shell = item as Record<string, unknown>;
@@ -54,7 +54,7 @@ export function parseExuviaList(value: unknown, place: Place, problems: string[]
 const EXUVIA_LIST: ListRule = {
   key: 'exuviae',
   max: MAX_EXUVIAE,
-  countMessage: (count) => `trop d’exuvies (${count}, ${MAX_EXUVIAE} au plus)`,
+  countMessage: (count) => saveProblem('exuvia.tooMany', { count, max: MAX_EXUVIAE }),
 };
 
 const finite = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
@@ -64,7 +64,7 @@ function exuviaRules(water: Box3): readonly FieldRule[] {
     field(
       'species',
       (v) => isSpeciesId(v) && moltsShell(v),
-      (v) => `espèce sans mue (${describe(v)})`,
+      (v) => saveProblem('exuvia.species', { value: describedValue(v) }),
     ),
     {
       valid: (shell) => {
@@ -76,10 +76,10 @@ function exuviaRules(water: Box3): readonly FieldRule[] {
           insideBox(water, x as number, y as number, z as number)
         );
       },
-      message: 'position hors de l’eau',
+      message: saveProblem('exuvia.position'),
     },
-    field('yaw', finite, 'cap invalide'),
-    field('size', (v) => isNumberIn(v, Number.MIN_VALUE, 1), 'taille hors de ]0, 1]'),
-    field('time', (v) => isNumberIn(v, 0, Number.MAX_VALUE), 'temps de mue invalide'),
+    field('yaw', finite, saveProblem('exuvia.yaw')),
+    field('size', (v) => isNumberIn(v, Number.MIN_VALUE, 1), saveProblem('exuvia.size')),
+    field('time', (v) => isNumberIn(v, 0, Number.MAX_VALUE), saveProblem('exuvia.time')),
   ];
 }

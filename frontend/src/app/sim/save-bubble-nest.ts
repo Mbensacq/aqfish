@@ -15,6 +15,7 @@ import {
   uint32,
   type FieldRule,
 } from './save-schema';
+import { problemIn, saveProblem, type SaveProblem } from './save-problem-text';
 
 /**
  * Nid de bulles d'une sauvegarde (issue #907, `sim/bubble-nest.ts`) : absent, aucun ; présent,
@@ -23,14 +24,14 @@ import {
  * [0, durée] et un temps d'entrée dans l'état positif. Seuls les champs connus sont copiés. Un
  * bâtisseur disparu n'est pas une erreur : le nid est abandonné au pas suivant.
  */
-export function readBubbleNest(value: unknown, problems: string[]): BubbleNest | null {
+export function readBubbleNest(value: unknown, problems: SaveProblem[]): BubbleNest | null {
   if (!isRecord(value)) {
-    problems.push('bubbleNest doit être un objet');
+    problems.push(saveProblem('field.notObject', { field: 'bubbleNest' }));
     return null;
   }
   const problem = firstProblemOf(value, NEST_RULES);
   if (problem !== null) {
-    problems.push(`nid de bulles : ${problem}`);
+    problems.push(problemIn('in.bubbleNest', problem));
     return null;
   }
   return {
@@ -47,18 +48,18 @@ export function readBubbleNest(value: unknown, problems: string[]): BubbleNest |
 const PHASES: readonly string[] = ['construction', 'acheve', 'abandonne'];
 
 const NEST_RULES: readonly FieldRule[] = [
-  field('builder', uint32, 'bâtisseur invalide'),
-  field('x', finiteNumber, 'position invalide'),
-  field('z', finiteNumber, 'position invalide'),
-  field('phase', (v) => typeof v === 'string' && PHASES.includes(v), 'état inconnu'),
+  field('builder', uint32, saveProblem('nest.builder')),
+  field('x', finiteNumber, saveProblem('nest.position')),
+  field('z', finiteNumber, saveProblem('nest.position')),
+  field('phase', (v) => typeof v === 'string' && PHASES.includes(v), saveProblem('nest.phase')),
   field(
     'buildSeconds',
     numberIn(NEST_MIN_BUILD_SECONDS, NEST_MAX_BUILD_SECONDS),
-    'durée de construction hors bornes',
+    saveProblem('nest.buildSeconds'),
   ),
   {
     valid: (nest) => isNumberIn(own(nest, 'built'), 0, own(nest, 'buildSeconds') as number),
-    message: 'construction hors de [0, durée]',
+    message: saveProblem('nest.built'),
   },
-  field('since', numberIn(0, Number.MAX_VALUE), 'temps d’état invalide'),
+  field('since', numberIn(0, Number.MAX_VALUE), saveProblem('nest.since')),
 ];

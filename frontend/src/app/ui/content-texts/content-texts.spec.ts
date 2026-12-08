@@ -226,7 +226,7 @@ describe('pharmacie, nourritures, partage et sauvegarde traduits (#1055)', () =>
     expect(missed).toEqual(['empty']);
   });
 
-  it('un diagnostic de champ, non décrit, reste tel quel', () => {
+  it('un diagnostic de champ est décrit, nom du champ inséré tel quel (#1081)', () => {
     const room = createRoom(1);
     const text = serializeRoom(room, room.tanks[0]!.id).replace(
       /"nextTankId":\d+/,
@@ -235,8 +235,9 @@ describe('pharmacie, nourritures, partage et sauvegarde traduits (#1055)', () =>
     const result = parseSave(text);
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.texts).toBeUndefined();
-      expect(refusalTextIn(en, result)).toBe(result.error);
+      expect(result.error).toBe('nextTankId doit être un entier 32 bits non signé');
+      expect(refusalTextIn(fr, result)).toBe(result.error);
+      expect(refusalTextIn(en, result)).toBe('nextTankId must be an unsigned 32-bit integer');
     }
   });
 

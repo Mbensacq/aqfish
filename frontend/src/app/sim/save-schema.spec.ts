@@ -1,3 +1,4 @@
+import { saveProblem, type SaveProblem } from './save-problem-text';
 import {
   describe as describeValue,
   field,
@@ -91,7 +92,7 @@ describe('save-schema : validateurs composables (#686, lot 5)', () => {
       max: 2,
       countMessage: (count) => `effectif ${count}`,
     };
-    const problems: string[] = [];
+    const problems: SaveProblem[] = [];
     expect(readList([1], rule, problems)).toEqual([1]);
     expect(readList([1, 2], rule, problems)).toEqual([1, 2]);
     expect(problems).toEqual([]);
@@ -102,8 +103,8 @@ describe('save-schema : validateurs composables (#686, lot 5)', () => {
     expect(problems).toEqual([
       'effectif 0',
       'effectif 3',
-      'tanks doit être une liste',
-      'tanks doit être une liste',
+      saveProblem('field.notList', { field: 'tanks' }),
+      saveProblem('field.notList', { field: 'tanks' }),
     ]);
     expect(readList([], { key: 'food', max: 0, countMessage: () => 'x' }, problems)).toEqual([]);
   });

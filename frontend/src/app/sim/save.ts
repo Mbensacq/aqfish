@@ -32,7 +32,16 @@ import { savedWorldInGameUnits, schema1ToMgPerLiter } from './save-units';
 import type { TankDimensions } from './tank';
 import { clampTankDimensionsIn } from './tank-limits';
 import {
-  describe,
+  describedValue,
+  mustBeTrueProblem,
+  problemIn,
+  saveProblem,
+  uint32Problem,
+  unknownEnvironmentProblem,
+  type SaveProblem,
+} from './save-problem-text';
+import { describedRefusal, problemsRefusal, type SaveRefusal } from './save-refusal-text';
+import {
   field,
   finiteNumber,
   firstProblemOf,
@@ -227,7 +236,7 @@ export type ParseWorldResult =
       /** Mondes des autres environnements visités (vide si aucun), dans l'ordre écrit. */
       readonly others: readonly World[];
     }
-  | { readonly ok: false; readonly error: string };
+  | SaveRefusal;
 
 /**
  * Contenu de la sauvegarde de `world`, de `settings` et des mondes `others` des autres
@@ -390,24 +399,25 @@ export function serializeWorld(
  */
 export function parseWorld(text: string): ParseWorldResult {
   if (typeof text !== 'string') {
-    return failure('la sauvegarde doit être un texte');
+    return describedRefusal('save.notText');
   }
   if (text.length > MAX_SAVE_LENGTH) {
-    return failure(
-      `fichier trop volumineux (${Math.ceil(text.length / 1024)} Kio, ${MAX_SAVE_LENGTH / 1024} Kio au plus)`,
-    );
+    return describedRefusal('save.tooLarge', {
+      size: Math.ceil(text.length / 1024),
+      max: MAX_SAVE_LENGTH / 1024,
+    });
   }
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
-    return failure('ce n’est pas un fichier JSON valide');
+    return describedRefusal('save.invalidJson');
   }
   try {
     return parseSaveData(value);
   } catch (error) {
     // Filet de sécurité : une incohérence non prévue par la validation reste un refus.
-    return failure(error instanceof Error ? error.message : 'sauvegarde illisible');
+    return error instanceof Error ? failure(error.message) : describedRefusal('save.unreadable');
   }
 }
 
@@ -416,22 +426,21 @@ export function parseSaveData(json: unknown): ParseWorldResult {
   // Schéma 1 : composés azotés en unités de jeu, convertis avant la validation (#793).
   const value = schema1ToMgPerLiter(json);
   if (!isRecord(value)) {
-    return failure('la sauvegarde doit être un objet JSON');
+    return describedRefusal('save.notObject');
   }
   if (own(value, 'format') !== SAVE_FORMAT) {
-    return failure('ce fichier n’est pas une sauvegarde aqfish');
+    return describedRefusal('save.notAqfish');
   }
   const schema = own(value, 'schema');
   if (schema !== SAVE_SCHEMA_1) {
-    return failure(
-      `version de sauvegarde inconnue (${describe(schema)}, version ${SAVE_SCHEMA_1} attendue)`,
-    );
+    const expected = SAVE_SCHEMA_1;
+    return describedRefusal('save.unknownVersion1', { schema: describedValue(schema), expected });
   }
   const environment = own(value, 'environment');
   if (!isEnvironmentId(environment)) {
-    return failure(`environnement inconnu (${describe(environment)})`);
+    return problemsRefusal([unknownEnvironmentProblem(environment)]);
   }
-  const problems: string[] = [];
+  const problems: SaveProblem[] = [];
   // Réglages lus entre les compteurs et le décor : ordre historique des messages.
   const read: { settings: SaveSettings | null } = { settings: null };
   const world = parseWorldBody(value, problems, () => {
@@ -440,7 +449,7 @@ export function parseSaveData(json: unknown): ParseWorldResult {
   const others = parseOthers(own(value, 'others'), environment, problems);
   const settings = read.settings;
   if (problems.length > 0 || settings === null || world === null) {
-    return failure(problems.slice(0, 5).join(' ; ') + (problems.length > 5 ? ' ; …' : ''));
+    return problems.length > 0 ? problemsRefusal(problems) : describedRefusal('save.unreadable');
   }
   return { ok: true, world, settings, others };
 }
@@ -450,7 +459,7 @@ export function parseSaveData(json: unknown): ParseWorldResult {
  * d'au plus `ENVIRONMENT_IDS.length − 1` corps valides, d'environnements tous différents et
  * différents de `shown`. Les problèmes sont préfixés de l'environnement concerné.
  */
-function parseOthers(value: unknown, shown: EnvironmentId, problems: string[]): World[] {
+function parseOthers(value: unknown, shown: EnvironmentId, problems: SaveProblem[]): World[] {
   if (value === undefined) {
     return [];
   }
@@ -459,18 +468,18 @@ function parseOthers(value: unknown, shown: EnvironmentId, problems: string[]): 
   const worlds: World[] = [];
   items.forEach((item: unknown, i) => {
     if (!isRecord(item)) {
-      problems.push(`autre environnement ${i} : doit être un objet`);
+      problems.push(problemIn('in.other', saveProblem('item.notObject'), { name: i }));
       return;
     }
     const environment = own(item, 'environment');
-    const label = `autre environnement ${isEnvironmentId(environment) ? environment : i}`;
+    const name = isEnvironmentId(environment) ? environment : i;
     if (isEnvironmentId(environment) && seen.has(environment)) {
-      problems.push(`${label} : en double`);
+      problems.push(problemIn('in.other', saveProblem('world.duplicateOther'), { name }));
       return;
     }
-    const found: string[] = [];
+    const found: SaveProblem[] = [];
     const world = parseWorldBody(item, found);
-    problems.push(...found.map((problem) => `${label} : ${problem}`));
+    problems.push(...found.map((problem) => problemIn('in.other', problem, { name })));
     if (world !== null && found.length === 0) {
       seen.add(world.environment);
       worlds.push(world);
@@ -483,27 +492,27 @@ const OTHERS_LIST: ListRule = {
   key: 'others',
   max: ENVIRONMENT_IDS.length - 1,
   countMessage: (count) =>
-    `trop d’autres environnements (${count}, ${ENVIRONMENT_IDS.length - 1} au plus)`,
+    saveProblem('world.tooManyOthers', { count, max: ENVIRONMENT_IDS.length - 1 }),
 };
 
 /** Graine d'un monde ou d'une pièce (schémas 1 et 2). */
-export const SEED_RULE = field('seed', uint32, 'seed doit être un entier 32 bits non signé');
+export const SEED_RULE = field('seed', uint32, uint32Problem('seed'));
 
 /** Compteur de pas d'un monde ou d'une pièce (schémas 1 et 2). */
 export const TICK_RULE = field(
   'tick',
   integerIn(0, MAX_SAVE_TICK),
-  `tick doit être un entier dans [0, ${MAX_SAVE_TICK}]`,
+  saveProblem('field.integerIn', { field: 'tick', min: 0, max: MAX_SAVE_TICK }),
 );
 
 /** Compteurs du corps d'un monde, lus après le lieu. */
 const COUNTER_RULES: readonly FieldRule[] = [
   TICK_RULE,
-  field('nextFishId', uint32, 'nextFishId doit être un entier 32 bits non signé'),
+  field('nextFishId', uint32, uint32Problem('nextFishId')),
   field(
     'nextFoodId',
     integerIn(0, Number.MAX_SAFE_INTEGER),
-    'nextFoodId doit être un entier positif ou nul',
+    saveProblem('field.nonNegative', { field: 'nextFoodId' }),
   ),
 ];
 
@@ -514,28 +523,32 @@ function isSavedCurrent(value: unknown): value is Exclude<CurrentLevel, 'coupe'>
 
 /** Mode du bac (#278) et courant (#460) : absents, mode soins et courant du lieu. */
 const MODE_RULES: readonly FieldRule[] = [
-  field('careMode', optional(isCareMode), (v) => `mode de bac inconnu (${describe(v)})`),
-  field('current', optional(isSavedCurrent), (v) => `force de courant inconnue (${describe(v)})`),
+  field('careMode', optional(isCareMode), (v) =>
+    saveProblem('world.unknownCareMode', { value: describedValue(v) }),
+  ),
+  field('current', optional(isSavedCurrent), (v) =>
+    saveProblem('world.unknownCurrent', { value: describedValue(v) }),
+  ),
 ];
 
 /** Mortalité (#582) : option absente, aucun décès ; jamais écrite à faux. */
 const MORTALITY_RULE = field(
   'mortality',
   optional((v) => v === true),
-  (v) => `mortality doit valoir true (reçu : ${describe(v)})`,
+  (v) => mustBeTrueProblem('mortality', v),
 );
 
 /** Saisons du bassin coupées (#864) : option absente, saisons actives ; jamais écrite à faux. */
 const SEASONS_OFF_RULE = field(
   'seasonsOff',
   optional((v) => v === true),
-  (v) => `seasonsOff doit valoir true (reçu : ${describe(v)})`,
+  (v) => mustBeTrueProblem('seasonsOff', v),
 );
 
 const DECOR_LIST: ListRule = {
   key: 'decor',
   max: MAX_SAVE_DECOR,
-  countMessage: (count) => `trop d’éléments de décor (${count}, ${MAX_SAVE_DECOR} au plus)`,
+  countMessage: (count) => saveProblem('world.tooManyDecor', { count, max: MAX_SAVE_DECOR }),
 };
 
 /** États facultatifs d'un monde, relus par leur module, dans l'ordre des messages. */
@@ -594,14 +607,14 @@ const WORLD_PART_ORDER = [
  */
 export function parseWorldBody(
   value: Record<string, unknown>,
-  problems: string[],
+  problems: SaveProblem[],
   afterCounters?: () => void,
 ): MutableWorld | null {
   const before = problems.length;
   problems.push(...problemsOf(value, [SEED_RULE]));
   const environment = own(value, 'environment');
   if (!isEnvironmentId(environment)) {
-    problems.push(`environnement inconnu (${describe(environment)})`);
+    problems.push(unknownEnvironmentProblem(environment));
     return null;
   }
   const place = parsePlace(value, environment, problems);
@@ -632,7 +645,7 @@ export function parseWorldBody(
 function parsePlace(
   value: Record<string, unknown>,
   environment: EnvironmentId,
-  problems: string[],
+  problems: SaveProblem[],
 ): Place {
   const dimensions = parseDimensions(own(value, 'dimensions'), environment, problems);
   const shape = parseShape(own(value, 'shape'), environment, problems);
@@ -646,7 +659,7 @@ function parsePlace(
 function parseWorldParts(
   value: Record<string, unknown>,
   place: Place,
-  problems: string[],
+  problems: SaveProblem[],
 ): WorldParts {
   const environment = placeEnvironment(place);
   const decor = parseDecor(own(value, 'decor'), place, problems);
@@ -678,7 +691,7 @@ function parseWorldParts(
   };
 }
 
-function parseDecor(value: unknown, place: Place, problems: string[]): DecorItem[] {
+function parseDecor(value: unknown, place: Place, problems: SaveProblem[]): DecorItem[] {
   const items = readList(value, DECOR_LIST, problems);
   if (items === null) {
     return [];
@@ -686,7 +699,7 @@ function parseDecor(value: unknown, place: Place, problems: string[]): DecorItem
   try {
     return parseDecorItems(items, placeDimensions(place));
   } catch (error) {
-    problems.push(`décor : ${(error as Error).message}`);
+    problems.push(problemIn('in.decor', (error as Error).message));
     return [];
   }
 }
@@ -698,18 +711,21 @@ function parseDecor(value: unknown, place: Place, problems: string[]): DecorItem
 function parseStates(
   value: Record<string, unknown>,
   environment: EnvironmentId,
-  problems: string[],
+  problems: SaveProblem[],
 ): WorldStates {
   const states: Record<string, unknown> = {};
   for (const [key, read] of STATE_READERS) {
     const raw = own(value, key);
-    const state = raw === undefined ? null : read(raw, problems);
+    // Messages encore écrits en français par leur module (#1081 : insérés tels quels).
+    const found: string[] = [];
+    const state = raw === undefined ? null : read(raw, found);
+    problems.push(...found);
     if (state !== null) {
       states[key] = state;
     }
   }
   if (states['feeder'] !== undefined && !hasFeeder(environment)) {
-    problems.push(`distributeur impossible dans l’environnement ${environment}`);
+    problems.push(saveProblem('world.noFeeder', { environment }));
   }
   return states as WorldStates;
 }
@@ -721,7 +737,7 @@ function parseStates(
 function parseWaterField(
   value: unknown,
   environment: EnvironmentId,
-  problems: string[],
+  problems: SaveProblem[],
 ): WaterState | undefined {
   if (value === undefined) {
     return undefined;
@@ -736,7 +752,7 @@ function parseWaterField(
 
 /** Dimensions réglées : trois nombres finis, contrôlés dans cet ordre. */
 const DIMENSION_RULES: readonly FieldRule[] = (['width', 'height', 'depth'] as const).map((key) =>
-  field(key, finiteNumber, `dimensions : ${key} doit être un nombre fini`),
+  field(key, finiteNumber, problemIn('in.dimensions', saveProblem('field.finite', { field: key }))),
 );
 
 /**
@@ -747,17 +763,17 @@ const DIMENSION_RULES: readonly FieldRule[] = (['width', 'height', 'depth'] as c
 function parseDimensions(
   value: unknown,
   environment: EnvironmentId,
-  problems: string[],
+  problems: SaveProblem[],
 ): TankDimensions | undefined {
   if (value === undefined) {
     return undefined;
   }
   if (!isTankResizable(environment)) {
-    problems.push(`dimensions non réglables dans l’environnement ${environment}`);
+    problems.push(saveProblem('world.notResizable', { environment }));
     return undefined;
   }
   if (!isRecord(value)) {
-    problems.push('dimensions doit être un objet');
+    problems.push(saveProblem('field.notObject', { field: 'dimensions' }));
     return undefined;
   }
   const problem = firstProblemOf(value, DIMENSION_RULES);
@@ -779,20 +795,20 @@ function parseDimensions(
 function parseShape(
   value: unknown,
   environment: EnvironmentId,
-  problems: string[],
+  problems: SaveProblem[],
 ): PondShape | undefined {
   if (value === undefined) {
     return undefined;
   }
   if (!isPondShape(value)) {
-    problems.push(`forme de bassin inconnue (${describe(value)})`);
+    problems.push(saveProblem('world.unknownShape', { value: describedValue(value) }));
     return undefined;
   }
   if (value === DEFAULT_POND_SHAPE) {
     return undefined;
   }
   if (!isPondShapeable(environment)) {
-    problems.push(`forme non réglable dans l’environnement ${environment}`);
+    problems.push(saveProblem('world.notShapeable', { environment }));
     return undefined;
   }
   return value;
