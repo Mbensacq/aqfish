@@ -14780,6 +14780,12 @@
           "debut": "2026-12-08T14:20:22.199Z",
           "fin": "2026-12-08T14:20:52.631Z",
           "note": "Issue #1083 : anglais de bout en bout vérifié par un test e2e (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T14:21:27.751Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
