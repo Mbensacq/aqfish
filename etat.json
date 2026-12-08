@@ -14665,7 +14665,7 @@
       "type": "retro",
       "issue": 1086,
       "pr": 1087,
-      "version": null,
+      "version": "v1.46.6",
       "phases": {
         "planif": {
           "statut": "termine",
