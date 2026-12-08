@@ -12,6 +12,7 @@ import { CARE_FR } from './catalog-care-fr';
 import { LABELS_FR } from './catalog-labels-fr';
 import { CONTENT_FR } from './catalog-content-fr';
 import { SAVE_FR } from './catalog-save-fr';
+import { GESTURES_FR } from './catalog-gestures-fr';
 import { SHEET_FR } from './catalog-sheet-fr';
 import { SPECIES_FR } from './catalog-species-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
@@ -295,6 +296,8 @@ export const FR = {
   ...LABELS_FR,
   // Problèmes d'une sauvegarde refusée (#1081).
   ...SAVE_FR,
+  // Messages des gestes de soin contre les points blancs (#1082).
+  ...GESTURES_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

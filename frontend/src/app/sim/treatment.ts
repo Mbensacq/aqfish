@@ -1,13 +1,18 @@
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { isIchAge, ICH_AGGRAVATED_AT } from './disease';
 import type { EnvironmentId } from './environment';
-import { SPECIES_LABELS } from './species-catalog';
 import { speciesSheet } from './species-sheet';
 import { SPECIES, type SpeciesId } from './species';
 import { assertTimeStep } from './time-step';
-import { CARBON_MEDICATION_HALF_LIFE, CARBON_TREATMENT_WARNING } from './water-carbon';
-import { FUNGUS_WRONG_TREATMENT } from './fungus';
-import { DROPSY_WRONG_TREATMENT } from './dropsy';
+import { CARBON_MEDICATION_HALF_LIFE } from './water-carbon';
+import {
+  frenchGestureText,
+  gestureText,
+  joinedGestureTexts,
+  speciesListText,
+  TREATMENT_GESTURE_TEXTS,
+  type TreatmentGestureText,
+} from './treatment-gesture-text';
 import {
   MAX_HEATER_TEMPERATURE,
   MAX_MEDICATION,
@@ -178,19 +183,26 @@ export type TreatmentRefusal =
   | 'plafond-espece'
   | 'montee-trop-rapide';
 
-/** Résultat d'un geste de soin : appliqué (avec un message, parfois une mise en garde) ou refusé. */
+/**
+ * Résultat d'un geste de soin : appliqué (avec un message, parfois une mise en garde) ou refusé.
+ * `message` et `warning` sont le français de `texts` et `warningTexts` (#1082), que l'interface
+ * compose dans sa langue (`sim/treatment-gesture-text.ts`).
+ */
 export type TreatmentOutcome =
   | {
       readonly ok: true;
       readonly kind: TreatmentKind;
       readonly message: string;
+      readonly texts: TreatmentGestureText;
       readonly warning?: string;
+      readonly warningTexts?: TreatmentGestureText;
     }
   | {
       readonly ok: false;
       readonly kind: TreatmentKind;
       readonly reason: TreatmentRefusal;
       readonly message: string;
+      readonly texts: TreatmentGestureText;
     };
 
 /** Geste accepté (`TreatmentOutcome` de succès) : message et mise en garde éventuelle. */
@@ -218,10 +230,7 @@ export interface TreatmentContext {
  * Mise en garde d'un sel ou d'une chaleur donnés à un bac qui compte un cas de velours
  * (issue #532) : dans le jeu, seul le médicament le fait reculer.
  */
-export const VELVET_WRONG_TREATMENT =
-  'Velours : le sel et la chaleur ne le soignent pas ; seul le médicament le fait reculer (approximation de jeu).';
-
-const PRODUCTS_PAGE = 'voir la page « Produits et traitements » du wiki';
+export const VELVET_WRONG_TREATMENT = TREATMENT_GESTURE_TEXTS['warning.velvet'];
 
 /** Texte d'un nombre au dixième, virgule décimale (« 2,5 »). */
 export function tenthText(value: number): string {
@@ -347,16 +356,24 @@ export function stepTreatmentInPlace(
   return 0;
 }
 
-function speciesList(ids: Iterable<SpeciesId>): string {
-  return [...new Set(ids)].map((id) => SPECIES_LABELS[id].plural).join(', ');
-}
-
 function refuse(
   kind: TreatmentKind,
   reason: TreatmentRefusal,
-  message: string,
+  texts: TreatmentGestureText,
 ): TreatmentOutcome & { readonly ok: false } {
-  return { ok: false, kind, reason, message };
+  return { ok: false, kind, reason, message: frenchGestureText(texts), texts };
+}
+
+/** Geste accepté de message `texts` et de mise en garde `warningTexts` éventuelle. */
+function accept(
+  kind: TreatmentKind,
+  texts: TreatmentGestureText,
+  warningTexts?: TreatmentGestureText,
+): AcceptedTreatment {
+  const message = frenchGestureText(texts);
+  return warningTexts === undefined
+    ? { ok: true, kind, message, texts }
+    : { ok: true, kind, message, texts, warning: frenchGestureText(warningTexts), warningTexts };
 }
 
 /**
@@ -378,18 +395,18 @@ export function treatmentHazard(
   if (exposed.length === 0) {
     return null;
   }
-  const what = kind === 'sel' ? 'Sel refusé' : 'Médicament refusé';
   const groups = new Set(exposed.map(groupOf));
   const who = [
-    groups.has('amphibien') ? 'les amphibiens (peau qui absorbe les produits)' : '',
-    groups.has('invertebre') ? 'les invertébrés' : '',
-  ]
-    .filter((text) => text !== '')
-    .join(' et ');
+    groups.has('amphibien') ? gestureText('who.amphibians') : null,
+    groups.has('invertebre') ? gestureText('who.invertebrates') : null,
+  ].filter((text) => text !== null);
   return refuse(
     kind,
     'toxique',
-    `${what} : toxique pour ${who} ; présents : ${speciesList(exposed)}. Traiter les poissons à part ; ${PRODUCTS_PAGE}.`,
+    gestureText(`toxic.${kind}`, {
+      who: joinedGestureTexts('who.both', who),
+      species: speciesListText(exposed),
+    }),
   );
 }
 
@@ -428,14 +445,10 @@ function treatmentRefusal(
   context: TreatmentContext,
 ): (TreatmentOutcome & { readonly ok: false }) | null {
   if (!(amount > 0) || !Number.isFinite(amount)) {
-    return refuse(kind, 'dose-invalide', 'Dose invalide : une quantité positive est attendue.');
+    return refuse(kind, 'dose-invalide', gestureText('invalidDose'));
   }
   if (!(context.infected > 0)) {
-    return refuse(
-      kind,
-      'aucun-malade',
-      'Aucun animal malade : pas de traitement à donner (un produit inutile use les poissons).',
-    );
+    return refuse(kind, 'aucun-malade', gestureText('noPatient'));
   }
   return treatmentHazard(kind, context.species);
 }
@@ -463,16 +476,16 @@ function withTreatmentWarnings(
   context: TreatmentContext,
 ): AcceptedTreatment {
   if (outcome.kind === 'medicament' && water.carbon === true) {
-    return { ...outcome, warning: CARBON_TREATMENT_WARNING };
+    return accept(outcome.kind, outcome.texts, gestureText('warning.carbon'));
   }
   if (outcome.kind !== 'medicament') {
     const warnings = [
-      outcome.warning,
-      (context.velvet ?? 0) > 0 ? VELVET_WRONG_TREATMENT : undefined,
-      (context.fungus ?? 0) > 0 ? FUNGUS_WRONG_TREATMENT : undefined,
-    ].filter((w): w is string => w !== undefined);
+      outcome.warningTexts,
+      (context.velvet ?? 0) > 0 ? gestureText('warning.velvet') : undefined,
+      (context.fungus ?? 0) > 0 ? gestureText('warning.fungus') : undefined,
+    ].filter((w) => w !== undefined);
     if (warnings.length > 0) {
-      return { ...outcome, warning: warnings.join(' ') };
+      return accept(outcome.kind, outcome.texts, joinedGestureTexts('sentences', warnings));
     }
   }
   return withDropsyWarning(outcome, context);
@@ -485,13 +498,14 @@ function withDropsyWarning(
   if (!((context.dropsy ?? 0) > 0)) {
     return outcome;
   }
-  return {
-    ...outcome,
-    warning:
-      outcome.warning === undefined
-        ? DROPSY_WRONG_TREATMENT
-        : `${outcome.warning} ${DROPSY_WRONG_TREATMENT}`,
-  };
+  const dropsy = gestureText('warning.dropsy');
+  return accept(
+    outcome.kind,
+    outcome.texts,
+    outcome.warningTexts === undefined
+      ? dropsy
+      : joinedGestureTexts('sentences', [outcome.warningTexts, dropsy]),
+  );
 }
 
 function addSalt(
@@ -501,31 +515,24 @@ function addSalt(
 ): TreatmentOutcome {
   const salt = (water.salt ?? 0) + amount;
   if (salt > MAX_SALT + 1e-9) {
-    return refuse(
-      'sel',
-      'surdosage',
-      `Surdosage refusé : ${tenthText(salt)} g/L dépasseraient les 5 g/L du traitement (Merck) ; ${PRODUCTS_PAGE}.`,
-    );
+    return refuse('sel', 'surdosage', gestureText('salt.overdose', { salt: tenthText(salt) }));
   }
   water.salt = Math.min(salt, MAX_SALT);
-  const parts = [`Sel : ${tenthText(water.salt)} g/L.`];
+  const parts = [gestureText('salt.dose', { salt: tenthText(water.salt) })];
   if (water.salt < ICH_SALT_DOSE - 1e-9) {
-    parts.push(`Il en faut 5 g/L pour agir.`);
+    parts.push(gestureText('salt.tooLittle'));
   }
   if (water.temperature < ICH_SALT_MIN_TEMPERATURE) {
-    parts.push(`Le sel n'agit qu'à 24 °C au moins (Merck).`);
+    parts.push(gestureText('salt.tooCold'));
   }
   const sensitive = context.species.filter((id) => SALT_SENSITIVE.has(id));
-  return {
-    ok: true,
-    kind: 'sel',
-    message: parts.join(' '),
-    ...(sensitive.length === 0
-      ? {}
-      : {
-          warning: `Prudence : ${speciesList(sensitive)} tolèrent mal le sel (tétras : UF/IFAS ; autres : non vérifié).`,
-        }),
-  };
+  return accept(
+    'sel',
+    joinedGestureTexts('sentences', parts),
+    sensitive.length === 0
+      ? undefined
+      : gestureText('salt.sensitive', { species: speciesListText(sensitive) }),
+  );
 }
 
 function addMedication(water: MutableWaterState, amount: number): TreatmentOutcome {
@@ -534,15 +541,31 @@ function addMedication(water: MutableWaterState, amount: number): TreatmentOutco
     return refuse(
       'medicament',
       'surdosage',
-      `Surdosage refusé : la dose précédente agit encore (${tenthText(current)} dose) ; redoser le lendemain au plus tôt, tous les deux jours (notice).`,
+      gestureText('medication.overdose', { current: tenthText(current) }),
     );
   }
   water.medication = current + amount;
-  return {
-    ok: true,
-    kind: 'medicament',
-    message: `Dose ajoutée (${tenthText(water.medication)} dans l'eau) : redoser tous les deux jours, jusqu'à la fin.`,
-  };
+  return accept(
+    'medicament',
+    gestureText('medication.added', { medication: tenthText(water.medication) }),
+  );
+}
+
+/**
+ * Texte `key` de la chaleur, avec l'espèce qui fixe le plafond et ce plafond s'il y en a une
+ * (variante `.species`).
+ */
+function heatLimitText(
+  key: 'heat.ceiling' | 'heat.reached',
+  limiting: SpeciesId | null,
+  ceiling: number,
+): TreatmentGestureText {
+  return limiting === null
+    ? gestureText(key)
+    : gestureText(`${key}.species`, {
+        species: speciesListText([limiting]),
+        ceiling: tenthText(ceiling),
+      });
 }
 
 function raiseHeat(
@@ -553,31 +576,24 @@ function raiseHeat(
   const target = targetTemperature(water, context.environment);
   const ceiling = heatCeiling(context.species);
   const limiting = ceilingSpecies(context.species);
-  const limitText =
-    limiting === null ? '' : ` (${SPECIES_LABELS[limiting].plural} : ${tenthText(ceiling)} °C)`;
   if (target >= ceiling - 1e-9) {
-    return refuse(
-      'chaleur',
-      'plafond-espece',
-      `Chaleur refusée : au-delà, l'eau sortirait de la plage tolérée${limitText}.`,
-    );
+    return refuse('chaleur', 'plafond-espece', heatLimitText('heat.ceiling', limiting, ceiling));
   }
   if (target - water.temperature >= HEAT_MAX_LAG || amount > HEAT_MAX_LAG) {
     return refuse(
       'chaleur',
       'montee-trop-rapide',
-      `Chaleur refusée : attendre que l'eau rejoigne ${tenthText(target)} °C ; un changement brusque stresse les poissons.`,
+      gestureText('heat.tooFast', { target: tenthText(target) }),
     );
   }
   const next = Math.min(target + amount, ceiling);
-  const set = setHeaterInPlace(water, next);
-  return {
-    ok: true,
-    kind: 'chaleur',
-    message:
-      `Chauffage : ${tenthText(set)} °C. Plus chaud, le cycle du parasite raccourcit, donc le traitement.` +
-      (next < target + amount ? ` Plafond atteint${limitText}.` : ''),
-  };
+  const set = gestureText('heat.set', { set: tenthText(setHeaterInPlace(water, next)) });
+  return accept(
+    'chaleur',
+    next < target + amount
+      ? joinedGestureTexts('sentences', [set, heatLimitText('heat.reached', limiting, ceiling)])
+      : set,
+  );
 }
 
 /** Jours simulés avant que `medication` doses tombent sous `MEDICATION_EFFECTIVE`. */

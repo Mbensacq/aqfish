@@ -12,6 +12,7 @@ import {
 } from '../../sim/pharmacy';
 import type { PhRegulatorDirection } from '../../sim/ph-regulator';
 import { TREATMENTS, type TreatmentKind } from '../../sim/treatment';
+import type { TreatmentGestureText } from '../../sim/treatment-gesture-text';
 import {
   sameTreatment,
   treatmentReadout,
@@ -62,6 +63,9 @@ interface CareOutcome {
   readonly ok: boolean;
   readonly message: string;
   readonly warning?: string | null;
+  /** Description du message et de la mise en garde (points blancs, #1082) ; sinon absentes. */
+  readonly texts?: TreatmentGestureText;
+  readonly warningTexts?: TreatmentGestureText;
 }
 
 /** Échantillon d'un test de l'eau (#564) : valeurs exactes du bac, dureté résolue. */
@@ -240,10 +244,13 @@ export class WaterCareController {
    */
   private answer(world: World, outcome: CareOutcome): void {
     this.noticeWorld = world;
+    const { texts, warningTexts } = outcome;
     this.notice.set({
       ok: outcome.ok,
       text: outcome.message,
       warning: outcome.ok ? (outcome.warning ?? null) : null,
+      ...(texts === undefined ? {} : { texts }),
+      ...(outcome.ok && warningTexts !== undefined ? { warningTexts } : {}),
     });
     if (outcome.ok) {
       this.ports.refreshWater();

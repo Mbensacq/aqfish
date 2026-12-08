@@ -46,7 +46,7 @@ export const PERIMETRE = readdirSync(join(APP, 'ui'), { recursive: true })
 /**
  * Fichiers du catalogue de référence, relatifs à `src/app` : `catalog-fr.ts` et les parties
  * qu'il fusionne (`...SETTINGS_FR`, `...PANELS_FR`, `...TOOLS_FR`,
- * `...CONTROL_FR`, `...SECTIONS_FR`, `...HOST_FR`, `...GUIDES_FR`, `...SAVE_FR`…).
+ * `...CONTROL_FR`, `...SECTIONS_FR`, `...HOST_FR`, `...GUIDES_FR`, `...SAVE_FR`, `...GESTURES_FR`…).
  */
 export const CATALOGUES = [
   'ui/i18n/catalog-fr.ts',
@@ -68,6 +68,7 @@ export const CATALOGUES = [
   'ui/i18n/catalog-care-fr.ts',
   'ui/i18n/catalog-labels-fr.ts',
   'ui/i18n/catalog-save-fr.ts',
+  'ui/i18n/catalog-gestures-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */

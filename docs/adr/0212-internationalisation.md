@@ -512,6 +512,32 @@ parenthèses), qui restent telles quelles.
   `save-animals.ts` (poissons, corps, granulés, œufs) et les lecteurs d'états d'autres modules
   (eau, journal, entretien, distributeur, parcours, pièce, décor) : #1088 et #1082.
 
+## Partie B, gestes de soin contre les points blancs (cycle 407, #1082)
+
+- **Messages décrits** (`sim/treatment-gesture-text.ts`, `TREATMENT_GESTURE_TEXTS`) : refus,
+  doses acceptées et mises en garde de `applyTreatmentInPlace` portent `texts` (et
+  `warningTexts`) en plus de `message` et `warning`, qui restent leur français mot pour mot
+  (tests existants des traitements, du velours, des champignons, de l'hydropisie et du charbon).
+  Les mises en garde reprises d'autres modules (`FUNGUS_WRONG_TREATMENT`,
+  `DROPSY_WRONG_TREATMENT`, `CARBON_TREATMENT_WARNING`) sont des clés du même recueil, dont le
+  français est la constante elle-même.
+- **Espèces traduites** : une liste d'espèces est décrite par des clés `plural.<espèce>`, que
+  l'interface compose avec `careText.plural.<espèce>` (`treatmentGestureTextIn`) ; les nombres
+  à virgule restent insérés tels quels, comme dans les états du traitement (#1048).
+- **Affichage** : `TreatmentNotice` (sim) porte la description facultative ; le composant
+  `app-treatment-notice` la compose dans la langue courante à l'affichage, sinon montre le texte
+  tel quel (conditionneur, charbon, régulateur de pH, amorce : encore français). Le lien
+  « Produits et traitements » est cherché dans la langue de l'interface (guillemets anglais “ ”
+  en anglais), puis en français.
+- **Catalogues** : `catalog-gestures-fr.ts` / `catalog-gestures-en.ts` (`GESTURES_FR`,
+  `GESTURES_EN`), ajoutés à `CATALOGUES` du contrôle des textes en dur.
+- **Laissés** : `treatment-text.ts` n'affiche plus rien de lui-même (l'interface compose déjà
+  ses textes, #1048) ; `tank-capacity.ts` (`capacity-text.ts`, #1054) et `verdict-matrix.ts`
+  (`describedReason`, reste une table de documentation) sont déjà décrits. Non examinés à ce
+  cycle, pour une issue de suite : `decor.ts` (diagnostics d'une sauvegarde), `first-tank-path.ts`,
+  `maintenance.ts`, `tank-transfer.ts`, `water-dashboard.ts`, `health-summary.ts`, `water.ts`, et
+  les messages des autres produits du panneau « Soins » (conditionneur, charbon, pH, amorce).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

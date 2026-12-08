@@ -1,15 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { GUIDE_PAGE_TITLES, type GuidePage } from '../../sim/care-guide';
 import type { TreatmentNotice as Notice } from '../../sim/treatment-text';
+import { I18n } from '../i18n/i18n';
+import { treatmentGestureTextIn } from '../treatment-texts/treatment-texts';
 
 /**
- * Titre de la page du wiki que citent les messages des produits (amorce, conditionneur…) :
- * celui du guide de `sim/`, dans la langue de ces messages (français pour l'instant, #1028).
+ * Titre de la page du wiki que citent, en français, les messages des produits encore composés
+ * par `sim/` (amorce, conditionneur…, #1028) : celui du guide de `sim/`.
  */
-const PRODUCTS_TITLE = GUIDE_PAGE_TITLES.produits;
-/** Le titre tel qu'il est cité, entre guillemets français, dans le texte des messages. */
-const PRODUCTS_QUOTE = `« ${PRODUCTS_TITLE} »`;
+const FRENCH_PRODUCTS_TITLE = GUIDE_PAGE_TITLES.produits;
 
 /**
  * Message du dernier geste de soin (#361), dans la section « Soins » du panneau : le texte,
@@ -36,12 +36,12 @@ const PRODUCTS_QUOTE = `« ${PRODUCTS_TITLE} »`;
         data-products-link
         (click)="wikiPageRequested.emit('produits')"
       >
-        {{ title }}</button
+        {{ part.title }}</button
       >{{ part.after }}
     } @else {
-      {{ notice().text }}
+      {{ text() }}
     }
-    @if (notice().warning; as warning) {
+    @if (warning(); as warning) {
       <span class="treatment-notice__warning" data-treatment-warning>{{ warning }}</span>
     }
   `,
@@ -53,18 +53,38 @@ export class TreatmentNotice {
   /** Lien « Produits et traitements » du message (#554) : l'application ouvre cette page. */
   readonly wikiPageRequested = output<GuidePage>();
 
-  protected readonly title = PRODUCTS_TITLE;
+  private readonly t = inject(I18n).t;
 
-  /** Texte avant et après le titre cité, ou `null` si le message ne renvoie pas au wiki. */
+  /** Texte du message dans la langue de l'interface s'il est décrit (#1082), sinon tel quel. */
+  protected readonly text = computed(() => {
+    const { texts, text } = this.notice();
+    return texts === undefined ? text : treatmentGestureTextIn(this.t, texts);
+  });
+
+  /** Mise en garde dans la langue de l'interface si elle est décrite, sinon telle quelle. */
+  protected readonly warning = computed(() => {
+    const { warningTexts, warning } = this.notice();
+    return warningTexts === undefined ? warning : treatmentGestureTextIn(this.t, warningTexts);
+  });
+
+  /**
+   * Texte avant et après le titre cité entre guillemets, et ce titre, ou `null` si le message ne
+   * renvoie pas au wiki. Le titre est cherché dans la langue de l'interface, puis en français
+   * (messages encore composés par `sim/`), entre guillemets français ou anglais.
+   */
   protected readonly parts = computed(() => {
-    const text = this.notice().text;
-    const at = text.indexOf(PRODUCTS_QUOTE);
-    if (at < 0) {
-      return null;
+    const text = this.text();
+    for (const title of [this.t('guides.title.produits'), FRENCH_PRODUCTS_TITLE]) {
+      for (const quote of [`« ${title} »`, `“${title}”`]) {
+        const at = text.indexOf(quote);
+        if (at >= 0) {
+          // Les guillemets restent du texte : seul le titre est le lien.
+          const start = at + quote.indexOf(title);
+          const end = start + title.length;
+          return { before: text.slice(0, start), title, after: text.slice(end) };
+        }
+      }
     }
-    // Les guillemets restent du texte : seul le titre est le lien.
-    const start = at + PRODUCTS_QUOTE.indexOf(PRODUCTS_TITLE);
-    const end = start + PRODUCTS_TITLE.length;
-    return { before: text.slice(0, start), after: text.slice(end) };
+    return null;
   });
 }

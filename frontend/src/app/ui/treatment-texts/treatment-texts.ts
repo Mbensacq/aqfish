@@ -8,6 +8,12 @@ import {
   type TreatmentGroup,
   type TreatmentKind,
 } from '../../sim/treatment';
+import {
+  composeGestureText,
+  gesturePluralSpecies,
+  type TreatmentGestureText,
+  type TreatmentGesturePhraseKey,
+} from '../../sim/treatment-gesture-text';
 import type { TreatmentReadout } from '../../sim/treatment-text';
 import type { WaterProducts } from '../../sim/water';
 import type { MessageKey } from '../i18n/catalog-fr';
@@ -131,4 +137,17 @@ export function treatedWaterText(
   );
   const key = group === 'amphibien' ? 'amphibian' : 'text';
   return t(`treatments.treatedWater.${key}`, { what, animals: t(`careText.plural.${species}`) });
+}
+
+/**
+ * Message d'un geste de soin contre les points blancs (`sim/treatment-gesture-text.ts`, #1082)
+ * dans la langue de `t` : phrases `treatmentGesture.*`, espèces par `careText.plural.*`.
+ */
+export function treatmentGestureTextIn(t: Translate, text: TreatmentGestureText): string {
+  return composeGestureText(text, (key, params) => {
+    const species = gesturePluralSpecies(key);
+    return species === null
+      ? t(`treatmentGesture.${key as TreatmentGesturePhraseKey}`, params)
+      : t(`careText.plural.${species}`);
+  });
 }
