@@ -1020,6 +1020,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   “ est collé au titre et le texte lu devient `“ Products…`. Un test qui compare le texte lu
   retire cette espace après le guillemet ouvrant ; Prettier remet le gabarit en l'état si on
   colle le titre au chevron. (2026-12-08)
+- **Contrôle « aucun français » de bout en bout : ce qu'il ne voit pas** (cycle 408, #1083) :
+  `e2e/anglais-bout-en-bout.spec.ts` (outils : `e2e/outils-francais.ts`) ne repère que les
+  accents `é è ê à ù ç` et sept mots outils. Un mot français sans accent passe (« Bon »,
+  « Faim », « Malades » du bandeau, « Vue de dessus ») : regarder aussi les captures `*-en.png`.
+  `innerText` lit les textes masqués visuellement (lecteur d'écran, `clip`) : le résumé lu de la
+  santé y apparaît. « pour » est aussi un verbe anglais (exception `you pour`). Une lacune
+  connue (`KNOWN_GAPS`) cite son issue ; la corriger, c'est aussi retirer son entrée.
+  (2026-12-08)
 - **Texte extrait dans le catalogue : captures identiques si le texte est recopié espaces
   réduits** (cycle 373, #1009) : Angular réduit les blancs d'un gabarit ; un paragraphe coupé
   sur deux lignes s'écrit sur une seule dans `ui/i18n/catalog-fr.ts`, apostrophes typographiques
