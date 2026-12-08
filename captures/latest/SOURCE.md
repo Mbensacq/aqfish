@@ -1,6 +1,6 @@
-Branche : cycle/c400-fiche-especes-traduite
-PR : #1075
-Commit : 9db02380
+Branche : cycle/c401-noms-especes
+PR : #1076
+Commit : 007edcd8 (captures) ; 193be389 ajoute un test e2e sans effet sur le rendu
 Graine : celle de e2e/captures.spec.ts (par défaut)
-Date : 2026-12-07
-Résultat : 215/217 identiques à latest (front et three-quarter identiques à l'octet) ; 2 diffs de bruit connu, les mêmes qu'en c399 (paludarium-three-quarter-oeufs, three-quarter-salvinia)
+Date : 2026-12-08
+Résultat : 217/217 identiques à latest (cmp) ; front et three-quarter identiques à l'octet, regardés
