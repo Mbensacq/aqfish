@@ -10,6 +10,7 @@ import { SECTIONS_EN } from './catalog-sections-en';
 import { SETTINGS_EN } from './catalog-settings-en';
 import { TANK_EN } from './catalog-tank-en';
 import { CARE_EN } from './catalog-care-en';
+import { LABELS_EN } from './catalog-labels-en';
 import { CONTENT_EN } from './catalog-content-en';
 import { SHEET_EN } from './catalog-sheet-en';
 import { SPECIES_EN } from './catalog-species-en';
@@ -281,4 +282,5 @@ export const EN: Catalog = {
   ...SHEET_EN,
   ...SPECIES_EN,
   ...CARE_EN,
+  ...LABELS_EN,
 };

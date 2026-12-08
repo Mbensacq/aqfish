@@ -467,6 +467,30 @@ RangeError('…')`) est un message de développeur, jamais affiché : il n'est p
   `CATALOGUES`). Restent tels quels : références, organismes (DDPP, CITES, OATA), noms
   scientifiques ; « À éviter avec » garde les libellés de `SPECIES_LABELS` (#1028).
 
+## Partie B, libellés d'espèces, mélanges et noms de plantes (cycle 403, #1071)
+
+Tranche 11 de #1028 : `sim/species-catalog.ts`, `sim/plant-species-data.ts`,
+`sim/species-ecology.ts`. Textes affichés recomptés : 78 (29 singuliers et 29 pluriels de
+`SPECIES_LABELS`, 3 raisons et la phrase de `mixWarningText`, 16 noms de plantes) ;
+`species-ecology.ts` n'affiche que des références de sources (adresses et précisions entre
+parenthèses), qui restent telles quelles.
+
+- **Libellés recomposés** (`ui/catalog-texts/catalog-texts.ts`, `speciesLabelsIn`) : singulier
+  par `catalogText.singular.<espèce>`, pluriel par les clés déjà là (`careText.plural.*`, une
+  seule clé par pluriel) ; le genre reste celui de `sim/` et ne sert qu'à choisir une clé.
+- **Mélange déconseillé** (`mixWarningTextIn`) : phrase et raisons par clés
+  (`catalogText.mix.*`), pluriels traduits en paramètres.
+- **Noms de plantes** (`plantNameIn`) : clé `catalogText.plant.<identifiant en camelCase>`
+  (`anubias-nana` → `anubiasNana`, une clé ne peut pas porter de tiret).
+- **Consommateurs** : panneau « Population » (noms accessibles des boutons, du champ et du
+  curseur, mélanges déconseillés, `catalogIn` qui traduit aussi `labels`), légende des espèces,
+  suivi de la caméra, transferts entre bacs, eau traitée, « À éviter avec » de la fiche, verdict
+  « avant d'acheter » (noms des espèces et des plantes).
+- **Un catalogue de plus, `catalog-labels-*.ts`** (`LABELS_FR`, `LABELS_EN`, ajouté à
+  `CATALOGUES`). Restent en français : la ligne de cartel des plantes de l'éditeur de décor
+  (`sim/plant-cartel.ts`) et les textes de `sim/` qui composent eux-mêmes un libellé (tranches
+  suivantes de #1028).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

@@ -10,6 +10,7 @@ import {
   type WikiEntry,
   type WikiLists,
 } from '../../sim/species-wiki';
+import { speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import type { Translate } from '../i18n/i18n';
 import { sheetRowsIn } from '../sheet-texts/sheet-texts';
 
@@ -28,9 +29,16 @@ export function speciesNameIn(t: Translate, id: SpeciesId): string {
   return t(`speciesText.name.${id}`);
 }
 
-/** Entrées de catalogue dont le nom est écrit dans la langue de `t` ; le reste est inchangé. */
+/**
+ * Entrées de catalogue dont le nom et les libellés (#1071) sont écrits dans la langue de `t` ;
+ * le reste est inchangé.
+ */
 export function catalogIn(t: Translate, catalog: readonly CatalogEntry[]): readonly CatalogEntry[] {
-  return catalog.map((entry) => ({ ...entry, name: speciesNameIn(t, entry.species) }));
+  return catalog.map((entry) => ({
+    ...entry,
+    name: speciesNameIn(t, entry.species),
+    labels: speciesLabelsIn(t, entry.species),
+  }));
 }
 
 function entryIn(t: Translate, entry: WikiEntry): WikiEntry {
