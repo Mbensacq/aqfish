@@ -14636,6 +14636,12 @@
           "debut": "2026-12-08T05:30:42.393Z",
           "fin": "2026-12-08T05:31:21.908Z",
           "note": "Issue #1079 : speciesPlural morte + liens des sources du panneau Fiche + tableau vide figé (#995 pts 1 et 3) (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T05:31:59.681Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
