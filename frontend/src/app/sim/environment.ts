@@ -595,7 +595,10 @@ export function placeDimensions(place: Place): TankDimensions {
  * modifié après sa création. On garde l'environnement avec la clé, au cas où le même objet
  * servirait à deux environnements.
  */
-const PLACE_KEYS = new WeakMap<TankDimensions, { environment: EnvironmentId; key: string }>();
+const PLACE_KEYS = new WeakMap<
+  TankDimensions,
+  { environment: EnvironmentId; shape: PondShape; key: string }
+>();
 
 /** Nombre de clés de lieu construites (`placeKey`) depuis le chargement du module (tests). */
 let placeKeyBuilds = 0;
@@ -607,7 +610,9 @@ export function placeKeyBuildCount(): number {
 
 /**
  * Clé d'un lieu pour les tables de valeurs calculées une fois : l'identifiant de
- * l'environnement sans dimensions réglées, sinon l'identifiant suivi des trois dimensions.
+ * l'environnement sans dimensions réglées, sinon l'identifiant suivi des trois dimensions ;
+ * une forme autre que le rectangle s'ajoute dans les deux cas (`~forme`, issue #334), pour
+ * que deux lieux de même taille et de formes différentes ne partagent pas une table.
  * Aucune allocation, sauf au premier appel pour un objet `dimensions` donné (`PLACE_KEYS`).
  */
 export function placeKey(place: Place): string {
@@ -621,13 +626,15 @@ export function placeKey(place: Place): string {
       ? place.environment
       : shapedKey(place.environment, shape);
   }
+  const shape = place.shape ?? DEFAULT_POND_SHAPE;
   const hit = PLACE_KEYS.get(d);
-  if (hit !== undefined && hit.environment === place.environment) {
+  if (hit !== undefined && hit.environment === place.environment && hit.shape === shape) {
     return hit.key;
   }
   placeKeyBuilds += 1;
-  const key = `${place.environment}:${d.width}:${d.height}:${d.depth}`;
-  PLACE_KEYS.set(d, { environment: place.environment, key });
+  const sized = `${place.environment}:${d.width}:${d.height}:${d.depth}`;
+  const key = shape === DEFAULT_POND_SHAPE ? sized : `${sized}~${shape}`;
+  PLACE_KEYS.set(d, { environment: place.environment, shape, key });
   return key;
 }
 
