@@ -14710,10 +14710,10 @@
           "note": "Issue #1081 : textes des sauvegardes en anglais, suite de #1028 (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T09:32:39.835Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T10:44:34.970Z",
+          "note": "PR #1089 : problèmes d'une sauvegarde refusée traduits (partiel : save-animals reporté à #1088), CI verte ; pied d'attribution réinséré par l'environnement dans la description"
         }
       },
       "metriques": {}
