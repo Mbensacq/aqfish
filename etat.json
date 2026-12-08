@@ -14644,10 +14644,10 @@
           "note": "PR #1080 : speciesPlural retirée (assertions reportées sur speciesLabelsIn), CI verte ; #995 pts 1 et 3 déjà faits par #998, commenté ; pied d'attribution réinséré par l'environnement dans la description"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T06:10:45.886Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T06:46:46.000Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c404 publiées (216/217 identiques, 11 px sur paludarium-oeufs = identique à c402)"
         }
       },
       "metriques": {}
