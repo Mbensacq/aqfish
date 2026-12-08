@@ -14560,10 +14560,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T01:30:55.934Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T01:31:16.833Z",
+          "note": "Issue #1070 : traduire mentions légales et soins des espèces, tranche 10 de #1028 (M)"
         }
       },
       "metriques": {}
