@@ -14752,10 +14752,10 @@
           "note": "PR #1090 : gestes de soin des points blancs traduits (partiel : treatment.ts seul, 7 fichiers à une suite), CI verte ; pied d'attribution réinséré par l'environnement dans la description"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T12:55:40.813Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T13:44:49.123Z",
+          "note": "Verdict OK, 0 bug, CI verte, e2e anglais des soins ajouté, captures c407 complètes (215/217 identiques, 2 écarts de 11-12 px sans lien)"
         }
       },
       "metriques": {}
