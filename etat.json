@@ -14708,6 +14708,12 @@
           "debut": "2026-12-08T09:31:31.604Z",
           "fin": "2026-12-08T09:31:57.442Z",
           "note": "Issue #1081 : textes des sauvegardes en anglais, suite de #1028 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T09:32:39.835Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
