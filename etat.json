@@ -14786,6 +14786,12 @@
           "debut": "2026-12-08T14:21:27.751Z",
           "fin": "2026-12-08T14:57:57.059Z",
           "note": "PR #1095 : e2e de l'anglais de bout en bout (10 écrans, contre-exemple, 2 exceptions) + captures -en, CI verte ; partiel : bandeau encore français (Bon, Faim, Malades…), lacunes tolérées avec issues #1091 #1092 #1093 #1094 ; pied d'attribution réinséré par l'environnement dans la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T14:58:39.958Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
