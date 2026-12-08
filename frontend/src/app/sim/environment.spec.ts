@@ -26,9 +26,11 @@ import { terrainAt, terrainMaxRise } from './terrain';
 
 describe('environnements', () => {
   it('aucun environnement n’a à la fois des dimensions et une forme réglables (#334)', () => {
-    // Dimensions et forme ne se composent pas encore : la clé de lieu (`placeKey`) et les
-    // lieux de `createWorld` et `parseWorldBody` perdent la forme dès qu'il y a des
-    // dimensions. Combiner les deux demande de les y ajouter d'abord.
+    // La clé de lieu (`placeKey`) compose dimensions et forme, mais les lieux construits
+    // ailleurs perdent encore la forme dès qu'il y a des dimensions : `createWorld`
+    // (`world.ts`), `parsePlace` (`save.ts`), `setTankDimensionsInPlace` (`tank-resize.ts`),
+    // `room-state.ts`, `tank-water-volume.ts`, `planned-tank.ts`. Rendre un environnement à
+    // la fois redimensionnable et de forme réglable demande d'y ajouter la forme d'abord.
     const both = RESIZABLE_ENVIRONMENTS.filter((id) => SHAPED_ENVIRONMENTS.includes(id));
     expect(both).toEqual([]);
     for (const id of ENVIRONMENT_IDS) {

@@ -323,6 +323,22 @@ describe('clé du lieu d’un bac redimensionné (#185)', () => {
     expect(placeKey('bassin')).toBe('bassin');
     expect(placeKeyBuildCount()).toBe(before);
   });
+
+  it('la forme entre dans la clé d’un lieu aux dimensions réglées (#334)', () => {
+    // Aucun environnement n'a aujourd'hui les deux réglages (`environment.spec.ts`) : la clé
+    // les compose quand même, pour qu'un lieu ovale ne reprenne pas les tables du rectangle.
+    const dimensions = { ...SMALL };
+    const rect = { environment: 'bassin' as const, dimensions };
+    const oval = { environment: 'bassin' as const, dimensions, shape: 'ovale' as const };
+    expect(placeKey(rect)).toBe('bassin:0.6:0.5:0.3');
+    expect(placeKey(oval)).toBe('bassin:0.6:0.5:0.3~ovale');
+    expect(placeKey({ ...rect, shape: 'rectangle' })).toBe(placeKey(rect));
+    // Le même objet `dimensions` sous une autre forme ne reprend pas la clé mémorisée.
+    expect(placeKey(rect)).toBe('bassin:0.6:0.5:0.3');
+    const before = placeKeyBuildCount();
+    expect(placeKey(rect)).toBe('bassin:0.6:0.5:0.3');
+    expect(placeKeyBuildCount()).toBe(before);
+  });
 });
 
 describe('dimensions par défaut (#171) : monde inchangé', () => {
