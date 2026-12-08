@@ -14720,6 +14720,12 @@
           "debut": "2026-12-08T10:45:31.855Z",
           "fin": "2026-12-08T11:15:19.639Z",
           "note": "Verdict OK, 0 bug, CI verte, e2e anglais ajouté, captures c406 partielles (188/217, 1 écart de 11 px sans lien)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T11:16:03.315Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
