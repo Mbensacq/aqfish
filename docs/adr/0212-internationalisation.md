@@ -439,7 +439,33 @@ RangeError('…')`) est un message de développeur, jamais affiché : il n'est p
   messages d'erreur de validation de `sim/species.ts` (développeur). **Restent en français**
   (#1028) : nom d'espèce du cartel d'un animal dans la scène, de « Avant d'acheter », de l'âge
   et de la reproduction (autres fichiers de `sim/`), libellés accordés `SPECIES_LABELS` (« À
-  éviter avec », compteurs), ligne d'alimentation du cartel et raisons de la cohabitation.
+  éviter avec », compteurs), ligne d'alimentation du cartel ; les raisons de la cohabitation
+  sont traduites depuis #1070.
+
+## Partie B, statut légal et soins des espèces (cycle 402, #1070)
+
+- **Deux fichiers de `sim/`** : `species-legal.ts` (régime, précision, prudence « DDPP »,
+  confiance) et `species-care.ts` (alimentation, zone de repas, raisons de la cohabitation,
+  comparaison avec l'eau du bac). Compte des textes affichés : 122 clés, dont 29 pluriels
+  d'espèces, 29 nourritures et 16 précisions légales distinctes (les 119 chaînes mesurées par
+  Planif comptaient aussi les références, non traduites).
+- **Textes partagés retrouvés par leur français** (`ui/care-texts/catalog-text.ts`) : une
+  précision légale ou une fréquence de repas commune à plusieurs espèces a une seule clé
+  (`legalText.note.*`, `careText.frequency.*`), retrouvée par l'égalité de son texte français
+  avec celui de `sim/` ; un texte sans clé reste en français (rien ne disparaît) et un test
+  exige une clé pour chaque texte du jeu. La nourriture, propre à chaque espèce, a une clé par
+  espèce (`careText.foods.<espèce>`).
+- **Pluriels des espèces en catalogue** (`careText.plural.<espèce>`) pour les raisons
+  « prédateur » ; l'accord « plus petits / plus petites » est une clé distincte.
+- **Comparaison avec le bac recomposée** (`tankComparisonIn`) : lignes et verdicts de
+  `tankComparison`, textes, nombres (séparateur de la langue) et noms de plage traduits ;
+  `rangeLabel` devient un texte libre dans la vue (`TankComparisonView`).
+- **Consommateurs** : fiche du wiki (statut légal et sa confiance via `sheetRowsIn`,
+  comparaison, alimentation, raisons et statut de la cohabitation via `wikiCareIn`). Le bilan
+  du bac (`sim/bilan.ts`) garde les textes de `tankComparison` : sa tranche le traitera.
+- **Un catalogue de plus, `catalog-care-*.ts`** (`CARE_FR`, `CARE_EN`, ajouté à
+  `CATALOGUES`). Restent tels quels : références, organismes (DDPP, CITES, OATA), noms
+  scientifiques ; « À éviter avec » garde les libellés de `SPECIES_LABELS` (#1028).
 
 ## Options écartées
 
