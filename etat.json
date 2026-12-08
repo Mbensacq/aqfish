@@ -14704,10 +14704,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T09:31:31.604Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T09:31:57.442Z",
+          "note": "Issue #1081 : textes des sauvegardes en anglais, suite de #1028 (M)"
         }
       },
       "metriques": {}
