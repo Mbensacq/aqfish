@@ -14606,6 +14606,12 @@
           "debut": "2026-12-08T03:22:52.190Z",
           "fin": "2026-12-08T04:13:20.262Z",
           "note": "PR #1078 : libellés d'espèces, mélanges et noms de plantes traduits (78 textes, ecology = références seules), CI verte, 99 captures FR identiques ; 1 test corrigé (commit séparé) ; e2e complet en CI seulement ; pied d'attribution réinséré par l'environnement dans la description"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T04:13:58.358Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
