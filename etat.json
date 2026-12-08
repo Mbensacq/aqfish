@@ -14750,6 +14750,12 @@
           "debut": "2026-12-08T11:50:49.361Z",
           "fin": "2026-12-08T12:55:01.320Z",
           "note": "PR #1090 : gestes de soin des points blancs traduits (partiel : treatment.ts seul, 7 fichiers à une suite), CI verte ; pied d'attribution réinséré par l'environnement dans la description"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T12:55:40.813Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
