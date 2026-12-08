@@ -15571,6 +15571,10 @@
         "bugsOuverts": 0,
         "ciMain": "success",
         "mutation": null
+      },
+      "rapport": {
+        "statut": "termine",
+        "note": "9 cycles, 1 incident (c395 annulé), 0 pause"
       }
     }
   }
