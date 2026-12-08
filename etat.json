@@ -14564,6 +14564,12 @@
           "debut": "2026-12-08T01:30:55.934Z",
           "fin": "2026-12-08T01:31:16.833Z",
           "note": "Issue #1070 : traduire mentions légales et soins des espèces, tranche 10 de #1028 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T01:31:55.091Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
