@@ -14765,6 +14765,24 @@
         }
       },
       "metriques": {}
+    },
+    "408": {
+      "numero": 408,
+      "date": "2026-12-08",
+      "debut": "2026-12-08T14:20:22.199Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T14:20:22.199Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
