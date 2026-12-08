@@ -14657,6 +14657,24 @@
         }
       },
       "metriques": {}
+    },
+    "405": {
+      "numero": 405,
+      "date": "2026-12-08",
+      "debut": "2026-12-08T07:20:40.884Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T07:20:40.884Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
