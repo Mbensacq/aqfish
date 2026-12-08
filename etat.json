@@ -14794,10 +14794,10 @@
           "note": "Verdict RÉSERVES, 0 bug nouveau : captures -en montrent encore le bandeau en français (#1091), CI verte, captures c408 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T15:21:07.888Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T16:18:15.359Z",
+          "note": "PR #1095 fusionnée → v1.47.2 publiée (release + Pages OK), CI main verte ; #1083 fermée, critère captures en partiel suivi par #1091 ; suppression de branche refusée par l'environnement ; pied d'attribution réinséré par l'environnement dans la description de PR ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
