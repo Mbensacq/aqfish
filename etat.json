@@ -14740,10 +14740,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T11:49:29.718Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T11:50:01.540Z",
+          "note": "Issue #1082 : derniers textes affichés par sim/ en anglais, tranche 13 de #1028 (M)"
         }
       },
       "metriques": {}
