@@ -14614,10 +14614,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c403 publiées (216/217 identiques, 11 px dans le panneau Commandes sur paludarium-oeufs)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T04:56:33.475Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T05:30:01.983Z",
+          "note": "PR #1078 fusionnée → v1.46.4 publiée (release + Pages OK), CI main verte ; #1071 fermée ; dette #1079 (speciesPlural morte) ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
