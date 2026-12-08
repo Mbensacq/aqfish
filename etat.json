@@ -14716,10 +14716,10 @@
           "note": "PR #1089 : problèmes d'une sauvegarde refusée traduits (partiel : save-animals reporté à #1088), CI verte ; pied d'attribution réinséré par l'environnement dans la description"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T10:45:31.855Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T11:15:19.639Z",
+          "note": "Verdict OK, 0 bug, CI verte, e2e anglais ajouté, captures c406 partielles (188/217, 1 écart de 11 px sans lien)"
         }
       },
       "metriques": {}
