@@ -14621,6 +14621,24 @@
         }
       },
       "metriques": {}
+    },
+    "404": {
+      "numero": 404,
+      "date": "2026-12-08",
+      "debut": "2026-12-08T05:30:42.393Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T05:30:42.393Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
