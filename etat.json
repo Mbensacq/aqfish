@@ -14566,10 +14566,10 @@
           "note": "Issue #1070 : traduire mentions légales et soins des espèces, tranche 10 de #1028 (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T01:31:55.091Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T02:26:42.230Z",
+          "note": "PR #1077 : statut légal et soins des espèces traduits (122 clés), CI verte, captures FR identiques ; e2e complet en CI seulement ; pied d'attribution réinséré par l'environnement dans la description"
         }
       },
       "metriques": {}
