@@ -14758,10 +14758,10 @@
           "note": "Verdict OK, 0 bug, CI verte, e2e anglais des soins ajouté, captures c407 complètes (215/217 identiques, 2 écarts de 11-12 px sans lien)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T13:45:30.761Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T14:19:38.323Z",
+          "note": "PR #1090 fusionnée → v1.47.1 publiée (release + Pages OK), CI main verte ; #1082 fermée, suite #1091 créée ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
