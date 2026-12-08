@@ -14572,10 +14572,10 @@
           "note": "PR #1077 : statut légal et soins des espèces traduits (122 clés), CI verte, captures FR identiques ; e2e complet en CI seulement ; pied d'attribution réinséré par l'environnement dans la description"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T02:27:15.662Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T02:49:37.382Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c402 publiées (217/217 identiques)"
         }
       },
       "metriques": {}
