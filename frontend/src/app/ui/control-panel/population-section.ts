@@ -18,7 +18,8 @@ import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environmen
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { possibleReasonText } from '../../sim/possible-species-text';
 import type { SpeciesId } from '../../sim/species';
-import { mixWarningText, SPECIES_LABELS, type SpeciesLabels } from '../../sim/species-catalog';
+import { SPECIES_LABELS, type SpeciesLabels } from '../../sim/species-catalog';
+import { mixWarningTextIn, speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import { addWarnings, addWarningText } from '../../sim/add-warnings';
 import { NO_CAPACITY, type CapacityShown } from '../../sim/capacity-shown';
 import type { CapacityText } from '../../sim/capacity-text';
@@ -82,9 +83,9 @@ export function speciesStepLabel(
   species: SpeciesId,
   delta: -1 | 1,
   t: Translate,
-  labels: Readonly<Record<SpeciesId, SpeciesLabels>> = SPECIES_LABELS,
+  labels?: Readonly<Record<SpeciesId, SpeciesLabels>>,
 ): string {
-  const { singular: name, feminine } = labels[species];
+  const { singular: name, feminine } = labels?.[species] ?? speciesLabelsIn(t, species);
   if (delta < 0) {
     return feminine ? t('population.remove.feminine', { name }) : t('population.remove', { name });
   }
@@ -101,7 +102,7 @@ function elided(plural: string): boolean {
  * devant une voyelle, #130), dans la langue de `t`.
  */
 export function speciesCountLabel(species: SpeciesId, t: Translate): string {
-  const plural = speciesPlural(species);
+  const plural = speciesLabelsIn(t, species).plural;
   return elided(plural)
     ? t('population.count.elided', { plural })
     : t('population.count', { plural });
@@ -112,7 +113,7 @@ export function speciesCountLabel(species: SpeciesId, t: Translate): string {
  * nombre de néons », « Curseur du nombre d’axolotls », dans la langue de `t`.
  */
 export function speciesSliderLabel(species: SpeciesId, t: Translate): string {
-  const plural = speciesPlural(species);
+  const plural = speciesLabelsIn(t, species).plural;
   return elided(plural)
     ? t('population.slider.elided', { plural })
     : t('population.slider', { plural });
@@ -417,7 +418,7 @@ export class PopulationSection {
           this.catalog().map((entry) => entry.species),
           this.population(),
         )
-    ).map(mixWarningText),
+    ).map((warning) => mixWarningTextIn(this.t, warning)),
   );
   /** Espèce dont la fiche est ouverte (#237), refermée au changement d'environnement. */
   protected readonly openSheet = linkedSignal<EnvironmentId, SpeciesId | null>({

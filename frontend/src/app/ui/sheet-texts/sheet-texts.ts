@@ -1,6 +1,5 @@
 import type { FieldStatus, ValueRange } from '../../sim/sheet-field';
 import { SEMI_TERRESTRIAL_NEEDS } from '../../sim/semi-terrestrial-needs';
-import { SPECIES_LABELS } from '../../sim/species-catalog';
 import {
   PROJECT_DOCUMENTATION,
   publicReference,
@@ -101,7 +100,7 @@ const FIELD_VALUES: Readonly<
   avoid: (t, s) =>
     s.avoid.value.length === 0
       ? t('sheetText.value.avoidNone')
-      : s.avoid.value.map((id) => SPECIES_LABELS[id].plural).join(', '),
+      : s.avoid.value.map((id) => t(`careText.plural.${id}`)).join(', '),
   legal: (t, s) => legalTextIn(t, s.legal.value),
 };
 

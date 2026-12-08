@@ -22,8 +22,10 @@ import { PLANT_SPECIES, type PlantSpeciesId } from '../../sim/plant-species';
 import { purchaseVerdict, type PurchaseLine, type PurchasePlan } from '../../sim/purchase-verdict';
 import { speciesCatalog } from '../../sim/species-catalog';
 import type { SpeciesId } from '../../sim/species';
+import { plantNameIn } from '../catalog-texts/catalog-texts';
 import { I18n } from '../i18n/i18n';
 import { purchaseLevelLabel } from '../purchase-texts/purchase-texts';
+import { catalogIn } from '../species-texts/species-texts';
 import { PurchaseForecastPanel } from './purchase-forecast';
 import { PurchaseLines } from './purchase-lines';
 
@@ -119,7 +121,7 @@ export function boundedInteger(text: string, min: number, max: number): number {
                 (change)="togglePlant(plant.id)"
               />
               <span
-                ><b>{{ plant.name }}</b> · <i>{{ plant.scientificName }}</i></span
+                ><b>{{ plantName(plant.id) }}</b> · <i>{{ plant.scientificName }}</i></span
               >
             </label>
           }
@@ -169,7 +171,10 @@ export class PurchaseVerdict {
   private readonly counts = signal<ReadonlyMap<SpeciesId, number>>(new Map());
   protected readonly chosenPlants = signal<readonly PlantSpeciesId[]>([]);
 
-  protected readonly catalog = computed(() => speciesCatalog(this.environment()));
+  /** Espèces du milieu, noms dans la langue de l'interface (#1071). */
+  protected readonly catalog = computed(() =>
+    catalogIn(this.t, speciesCatalog(this.environment())),
+  );
   protected readonly plants = computed(() =>
     PLANT_SPECIES.filter((plant) => plant.habitats.includes(this.environment())),
   );
@@ -200,6 +205,11 @@ export class PurchaseVerdict {
 
   protected environmentName(id: EnvironmentId): string {
     return ENVIRONMENTS[id].name;
+  }
+
+  /** Nom courant de la plante `id` dans la langue de l'interface (#1071). */
+  protected plantName(id: PlantSpeciesId): string {
+    return plantNameIn(this.t, id);
   }
 
   protected levelLabel(level: PurchaseLine['level']): string {

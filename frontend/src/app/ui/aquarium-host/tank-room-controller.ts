@@ -30,7 +30,6 @@ import {
   type RoomState,
   type RoomTank,
 } from '../../sim/room-state';
-import { SPECIES_LABELS } from '../../sim/species-catalog';
 import { addWarningText } from '../../sim/add-warnings';
 import { tankList, worstAlert, type TankListEntry } from '../../sim/tank-list';
 import { transferFish } from '../../sim/tank-transfer';
@@ -38,6 +37,7 @@ import type { TreatmentKind } from '../../sim/treatment';
 import { waterProducts } from '../../sim/water';
 import type { Entity, MutableWorld, World } from '../../sim/world-types';
 import type { SpeciesId } from '../../sim/species';
+import { speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n, type Translate } from '../i18n/i18n';
 import { treatedWaterText } from '../treatment-texts/treatment-texts';
@@ -94,7 +94,7 @@ const MOVED_KEYS = ['tankRoom.moved', 'tankRoom.moved.feminine'] as const;
 const BACK_KEYS = ['tankRoom.back', 'tankRoom.back.feminine'] as const;
 
 /**
- * « Néon transféré dans « Bac 2 » » : nom de l'espèce (venu de `sim/`, #1028) avec une
+ * « Néon transféré dans « Bac 2 » » : nom de l'espèce (dans la langue de `t`, #1071) avec une
  * majuscule, accordé par le choix de la clé (#1038).
  */
 function movedText(
@@ -103,7 +103,7 @@ function movedText(
   keys: readonly [MessageKey, MessageKey],
   tank: string,
 ): string {
-  const { singular, feminine } = SPECIES_LABELS[species];
+  const { singular, feminine } = speciesLabelsIn(t, species);
   const name = `${singular.charAt(0).toUpperCase()}${singular.slice(1)}`;
   return t(keys[feminine ? 1 : 0], { species: name, tank });
 }

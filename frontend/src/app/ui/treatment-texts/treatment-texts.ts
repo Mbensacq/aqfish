@@ -1,4 +1,3 @@
-import { SPECIES_LABELS } from '../../sim/species-catalog';
 import type { SpeciesId } from '../../sim/species';
 import {
   tenthText,
@@ -131,5 +130,5 @@ export function treatedWaterText(
     `treatments.treatedWater.what.${both ? 'both' : products.salted ? 'salt' : 'medication'}`,
   );
   const key = group === 'amphibien' ? 'amphibian' : 'text';
-  return t(`treatments.treatedWater.${key}`, { what, animals: SPECIES_LABELS[species].plural });
+  return t(`treatments.treatedWater.${key}`, { what, animals: t(`careText.plural.${species}`) });
 }

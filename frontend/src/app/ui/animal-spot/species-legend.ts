@@ -10,7 +10,7 @@ import {
 
 import { NO_FISH, SPECIES_IDS, type PopulationCounts } from '../../sim/population';
 import { SPECIES, type SpeciesId } from '../../sim/species';
-import { SPECIES_LABELS } from '../../sim/species-catalog';
+import { speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import { I18n, type Translate } from '../i18n/i18n';
 
 /** Ligne de la légende : une espèce présente dans le bac et son effectif. */
@@ -25,10 +25,10 @@ export interface LegendEntry {
 
 /**
  * Nom accessible du bouton d'une espèce : « Montrer le néon », « Montrer les 12 néons ». La
- * traduction `t` vient de l'appelant (`I18n.t`) ; les noms d'espèces viennent de `sim/`.
+ * traduction `t` vient de l'appelant (`I18n.t`), qui traduit aussi les noms d'espèces (#1071).
  */
 export function showSpeciesLabel(species: SpeciesId, count: number, t: Translate): string {
-  const { singular, plural, feminine } = SPECIES_LABELS[species];
+  const { singular, plural, feminine } = speciesLabelsIn(t, species);
   if (count === 1) {
     return t(feminine ? 'legend.show.feminine' : 'legend.show.masculine', { name: singular });
   }
