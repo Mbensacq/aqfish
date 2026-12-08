@@ -176,9 +176,9 @@ describe('Interface en anglais : sections du panneau, seconde moitié (#1037)', 
 
   it('libellés des compteurs : sans élision ni genre en anglais', () => {
     expect(speciesCountLabel('axolotl', en)).toBe('Number of axolotls');
-    expect(speciesSliderLabel('neon', en)).toBe('Slider for the number of néons');
-    expect(speciesStepLabel('neon', 1, en)).toBe('Add one néon');
-    expect(speciesStepLabel('neon', -1, en)).toBe('Remove one néon');
+    expect(speciesSliderLabel('neon', en)).toBe('Slider for the number of neon tetras');
+    expect(speciesStepLabel('neon', 1, en)).toBe('Add one neon tetra');
+    expect(speciesStepLabel('neon', -1, en)).toBe('Remove one neon tetra');
     const labels = { ...SPECIES_LABELS, neon: { ...SPECIES_LABELS.neon, feminine: true } };
     expect(speciesStepLabel('neon', 1, en, labels)).toBe('Add one néon');
   });
