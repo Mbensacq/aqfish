@@ -37,6 +37,7 @@ import { SpeciesSheet } from './species-sheet';
 import { followLabel } from '../follow/follow-label';
 import { FollowStore } from '../follow/follow-store';
 import { I18n, type Translate } from '../i18n/i18n';
+import { catalogIn } from '../species-texts/species-texts';
 import { capacityTextIn } from '../tank-texts/tank-texts';
 import { treatedWaterText } from '../treatment-texts/treatment-texts';
 import { SectionLegend, SettingMark } from '../settings-window/settings-search-filter';
@@ -382,8 +383,10 @@ export class PopulationSection {
   /** Espèce suivie par la caméra (#893), `null` sans suivi. */
   protected readonly followed = computed(() => this.follow.request()?.species ?? null);
 
-  /** Catalogue des espèces de l'environnement affiché (#88, #189). */
-  protected readonly catalog = computed(() => panelCatalog(this.environment(), this.careMode()));
+  /** Catalogue des espèces de l'environnement affiché (#88, #189), noms dans la langue (#1069). */
+  protected readonly catalog = computed(() =>
+    catalogIn(this.t, panelCatalog(this.environment(), this.careMode())),
+  );
   protected readonly filters = POPULATION_FILTERS;
   protected readonly sorts = POPULATION_SORTS;
   /** Filtre choisi (#723) : « Toutes » au départ. */

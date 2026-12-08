@@ -999,6 +999,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   intitulés, valeurs et mises en garde, et vérifier les statuts par leur forme (`Source: …`,
   `Game approximation`). Dans un composant, ne lire que les lignes de la tranche : la fiche du
   wiki montre aussi la comparaison, l'alimentation et l'âge, encore français. (2026-12-07)
+- **Traduire un nom affiché qui sert aussi de clé de recherche ou de tri** (cycle 401, #1069) :
+  la recherche du wiki (`matchesWikiSearch`) ne connaît que les noms de `sim/` ; traduire le
+  seul affichage laissait « Goldfish » à l'écran, introuvable en tapant « gold ». Filtrer dans
+  `ui/` sur le nom de `sim/` **ou** le nom traduit (`wikiListsIn`). De même, décider d'un cas
+  par la donnée (`minGroup ≤ 1`) et non par le texte affiché (`'peut vivre seul'`), qui change
+  avec la langue. Dans un test de composant, le titre de la fiche du wiki
+  (`.species-wiki__name`) contient aussi le nom scientifique : comparer par motif. (2026-12-08)
 - **Clé d'un recueil de `sim/` écrite dans `ui/` : « clé absente du catalogue »** (cycle 399,
   #1055) : `advice.texts.key === 'advice.noProduct'` dans `ui/` est lu par le contrôle des textes
   en dur comme une clé du catalogue (forme `a.b`), absente puisque le catalogue la préfixe
