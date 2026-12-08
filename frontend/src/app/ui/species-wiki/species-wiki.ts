@@ -18,21 +18,17 @@ import { ageRows, NO_AGES, type AgeReadout } from '../../sim/aging-text';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { type SpeciesId } from '../../sim/species';
 import { addWarnings, addWarningText } from '../../sim/add-warnings';
-import { tankComparison } from '../../sim/species-care';
-import { wikiCare, wikiSheet } from '../../sim/species-wiki';
+import { wikiSheet } from '../../sim/species-wiki';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
+import { wikiCareIn } from '../care-texts/care-texts';
+import { tankComparisonIn } from '../care-texts/tank-texts';
 import { GUIDE_DISCLAIMER_KEY, guideTexts, guideTitleKey } from './guide-texts';
 import { PH_ZONE_COLORS } from '../dashboard-frame/dashboard-frame';
 import type { PopulationRequest } from '../control-panel/control-panel';
 import { I18n } from '../i18n/i18n';
 import { detailRowsIn, sheetNotesIn, sheetRowsIn } from '../sheet-texts/sheet-texts';
 import { SourceText } from '../source-text/source-text';
-import {
-  cartelLineIn,
-  cohabitationIn,
-  speciesNameIn,
-  wikiListsIn,
-} from '../species-texts/species-texts';
+import { cartelLineIn, speciesNameIn, wikiListsIn } from '../species-texts/species-texts';
 
 /** Identifiant du panneau (cible de `aria-controls`). */
 export const SPECIES_WIKI_ID = 'wiki-especes';
@@ -433,24 +429,20 @@ export class SpeciesWiki {
     const id = this.selected();
     return id === null ? [] : ageRows(id, this.ages()[id]);
   });
-  /** Comparaison de l'espèce affichée avec l'eau du bac (#291). */
+  /** Comparaison de l'espèce affichée avec l'eau du bac (#291), dans la langue (#1070). */
   protected readonly comparison = computed(() => {
     const id = this.selected();
     return id === null
       ? []
-      : tankComparison(id, this.waterTemperature(), this.waterPh(), {
+      : tankComparisonIn(this.t, id, this.waterTemperature(), this.waterPh(), {
           gh: this.waterGh(),
           kh: this.waterKh(),
         });
   });
-  /** Alimentation et cohabitation de l'espèce affichée (#291), noms dans la langue (#1069). */
+  /** Alimentation et cohabitation de l'espèce affichée (#291), dans la langue (#1069, #1070). */
   protected readonly care = computed(() => {
     const id = this.selected();
-    if (id === null) {
-      return null;
-    }
-    const care = wikiCare(id);
-    return { ...care, cohabitation: cohabitationIn(this.t, care.cohabitation) };
+    return id === null ? null : wikiCareIn(this.t, id);
   });
   protected readonly guide = computed(() => {
     const current = this.page();

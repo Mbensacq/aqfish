@@ -8,6 +8,7 @@ import { PANELS_FR } from './catalog-panels-fr';
 import { PURCHASE_FR } from './catalog-purchase-fr';
 import { SETTINGS_FR } from './catalog-settings-fr';
 import { TANK_FR } from './catalog-tank-fr';
+import { CARE_FR } from './catalog-care-fr';
 import { CONTENT_FR } from './catalog-content-fr';
 import { SHEET_FR } from './catalog-sheet-fr';
 import { SPECIES_FR } from './catalog-species-fr';
@@ -286,6 +287,8 @@ export const FR = {
   ...SHEET_FR,
   // Noms des espèces et cartel du wiki (#1069).
   ...SPECIES_FR,
+  // Statut légal et soins des espèces (#1070).
+  ...CARE_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

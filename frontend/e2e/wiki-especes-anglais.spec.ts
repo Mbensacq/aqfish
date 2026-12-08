@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Wiki des espèces en anglais (tranche 9 de #1028) : noms et cartel traduits, recherche par
- * le nom traduit, retour au français au choix. Simulation à l'arrêt (`vitesse=0`).
+ * Wiki des espèces en anglais (tranches 9 et 10 de #1028) : noms, cartel, statut légal et soins
+ * traduits, recherche par le nom traduit, retour au français au choix. Simulation à l'arrêt (`vitesse=0`).
  */
 test.describe('Wiki des espèces en anglais (#1069)', () => {
   test.use({ locale: 'en-US' });
@@ -42,6 +42,23 @@ test.describe('Wiki des espèces en anglais (#1069)', () => {
     await expect(sheet.locator('[data-wiki-cartel]')).not.toContainText(
       /Adulte|conseillés|recommandés/,
     );
+
+    // Statut légal, comparaison avec le bac, alimentation et cohabitation (#1070).
+    await expect(sheet.locator('[data-wiki-field="legal"] dd')).toContainText(
+      'never release into the wild (OATA); to be checked with the DDPP',
+    );
+    await expect(sheet.locator('[data-wiki-compare="temperature"] dt')).toHaveText('Temperature');
+    await expect(sheet.locator('[data-wiki-compare="temperature"] dd')).toContainText(
+      /Tank: .* °C/,
+    );
+    await expect(sheet.locator('[data-wiki-feeding="foods"] dt')).toHaveText('Food');
+    await expect(sheet.locator('[data-wiki-feeding="quantity"] dd')).toContainText(
+      'what is eaten in about two minutes',
+    );
+    await expect(sheet.locator('[data-wiki-cohabitation]')).not.toContainText(
+      /mangent|aucun conflit|eau froide/,
+    );
+    await expect(sheet).not.toContainText(/DDPP ;|Nourriture|Quantité prudente|Préférée/);
     expect(errors).toEqual([]);
   });
 });

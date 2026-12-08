@@ -1,7 +1,6 @@
 import type { FieldStatus, ValueRange } from '../../sim/sheet-field';
 import { SEMI_TERRESTRIAL_NEEDS } from '../../sim/semi-terrestrial-needs';
 import { SPECIES_LABELS } from '../../sim/species-catalog';
-import { confidenceText, legalText } from '../../sim/species-legal';
 import {
   PROJECT_DOCUMENTATION,
   publicReference,
@@ -17,6 +16,7 @@ import {
 import type { SpeciesId } from '../../sim/species';
 import { NO_DOCUMENTS, statusDocuments, type StatusView } from '../../sim/source-reference';
 import { COMPOUND_THRESHOLDS, type WaterCompound } from '../../sim/water-quality';
+import { confidenceTextIn, legalTextIn } from '../care-texts/legal-texts';
 import { FR, type MessageKey } from '../i18n/catalog-fr';
 import type { Translate } from '../i18n/i18n';
 
@@ -25,8 +25,9 @@ import type { Translate } from '../i18n/i18n';
  * wiki et mises en garde de `sim/species-sheet.ts`, recomposées avec les clés `sheetText.*` du
  * catalogue à partir des données de la fiche (`speciesSheet`). La simulation garde ses textes
  * français, identiques à ceux composés ici en français (un test le vérifie). Restent tels quels :
- * références des sources (sauf « documentation du projet »), noms d'espèces de « À éviter
- * avec », statut légal et sa confiance (`sim/species-legal.ts`, #1028). Module sans Angular.
+ * références des sources (sauf « documentation du projet ») et noms d'espèces de « À éviter
+ * avec » (#1028). Le statut légal et sa confiance viennent de `legal-texts.ts` (#1070). Module
+ * sans Angular.
  */
 
 /** Comportement décrit d'une espèce (ligne « Comportement », #427). */
@@ -47,7 +48,7 @@ export function sheetNumber(t: Translate, value: number): string {
 }
 
 /** Plage écrite dans la langue de `t` : « 6,8 – 7,2 », ou une seule valeur, puis l'unité. */
-function rangeIn(t: Translate, { min, max }: ValueRange, unit = ''): string {
+export function rangeIn(t: Translate, { min, max }: ValueRange, unit = ''): string {
   const text =
     min === max ? sheetNumber(t, min) : `${sheetNumber(t, min)} – ${sheetNumber(t, max)}`;
   return unit === '' ? text : `${text} ${unit}`;
@@ -101,7 +102,7 @@ const FIELD_VALUES: Readonly<
     s.avoid.value.length === 0
       ? t('sheetText.value.avoidNone')
       : s.avoid.value.map((id) => SPECIES_LABELS[id].plural).join(', '),
-  legal: (_t, s) => legalText(s.legal.value),
+  legal: (t, s) => legalTextIn(t, s.legal.value),
 };
 
 /** Ligne d'un champ de la fiche ; le statut légal ajoute sa confiance au statut. */
@@ -111,7 +112,7 @@ function fieldRow(t: Translate, sheet: SpeciesSheet, field: SheetFieldName): She
     field === 'legal'
       ? t('sheetText.status.legal', {
           status: view.status,
-          confidence: confidenceText(sheet.legal.value.confidence),
+          confidence: confidenceTextIn(t, sheet.legal.value.confidence),
         })
       : view.status;
   return {

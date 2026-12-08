@@ -287,6 +287,11 @@ const FEEDING: Readonly<Record<SpeciesId, FeedingGuide>> = {
   },
 };
 
+/** Alimentation de l'espèce `id` (textes et statuts de `FEEDING`, partagés). */
+export function feedingGuide(id: SpeciesId): FeedingGuide {
+  return FEEDING[id];
+}
+
 /** Ligne affichée d'une section du wiki : intitulé, valeur, texte du statut. */
 export interface CareRow extends StatusView {
   readonly field: string;
