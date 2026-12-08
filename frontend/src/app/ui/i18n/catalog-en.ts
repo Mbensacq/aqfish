@@ -12,6 +12,7 @@ import { TANK_EN } from './catalog-tank-en';
 import { CARE_EN } from './catalog-care-en';
 import { LABELS_EN } from './catalog-labels-en';
 import { CONTENT_EN } from './catalog-content-en';
+import { SAVE_EN } from './catalog-save-en';
 import { SHEET_EN } from './catalog-sheet-en';
 import { SPECIES_EN } from './catalog-species-en';
 import { TOOLS_EN } from './catalog-tools-en';
@@ -283,4 +284,5 @@ export const EN: Catalog = {
   ...SPECIES_EN,
   ...CARE_EN,
   ...LABELS_EN,
+  ...SAVE_EN,
 };

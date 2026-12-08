@@ -11,6 +11,7 @@ import { TANK_FR } from './catalog-tank-fr';
 import { CARE_FR } from './catalog-care-fr';
 import { LABELS_FR } from './catalog-labels-fr';
 import { CONTENT_FR } from './catalog-content-fr';
+import { SAVE_FR } from './catalog-save-fr';
 import { SHEET_FR } from './catalog-sheet-fr';
 import { SPECIES_FR } from './catalog-species-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
@@ -292,6 +293,8 @@ export const FR = {
   ...CARE_FR,
   // Libellés d'espèces, mélanges déconseillés et noms de plantes (#1071).
   ...LABELS_FR,
+  // Problèmes d'une sauvegarde refusée (#1081).
+  ...SAVE_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

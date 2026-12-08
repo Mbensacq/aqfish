@@ -40,6 +40,7 @@ import {
   type ListRule,
   type Rule,
 } from './save-schema';
+import type { SaveProblem } from './save-problem-text';
 import { isColonySpecies } from './shrimp-colony';
 import { SPECIES, type SpeciesId } from './species';
 import type { Fish } from './swimmer';
@@ -111,7 +112,7 @@ export function parseDeadList(
   value: unknown,
   context: AnimalContext,
   living: readonly { readonly id: number }[],
-  problems: string[],
+  problems: SaveProblem[],
 ): DeadAnimal[] {
   if (value === undefined) {
     return [];
@@ -179,7 +180,7 @@ const DEAD_LIST: AnimalListRule = {
 export function parseFishList(
   value: unknown,
   context: AnimalContext,
-  problems: string[],
+  problems: SaveProblem[],
   rule: AnimalListRule = FISH_LIST,
 ): Entity[] {
   const items = readList(value, rule, problems);
@@ -219,7 +220,7 @@ export function parseFishList(
 function fishIdentityRules(
   environment: EnvironmentId,
   careMode: CareMode | undefined,
-): readonly FieldRule[] {
+): readonly FieldRule<string>[] {
   return [
     field('id', uint32, 'id doit être un entier 32 bits non signé'),
     field('species', isSpeciesId, (v) => `espèce inconnue (${describe(v)})`),
@@ -235,7 +236,7 @@ function fishIdentityRules(
  * Champs numériques d'un poisson, puis sa santé (issue #208) juste après la faim : facultative,
  * une sauvegarde antérieure n'en a pas (animal en pleine santé).
  */
-const FISH_FIELD_RULES: readonly FieldRule[] = FISH_NUMBER_KEYS.flatMap((key) => {
+const FISH_FIELD_RULES: readonly FieldRule<string>[] = FISH_NUMBER_KEYS.flatMap((key) => {
   const rule = field(key, finiteNumber, `${key} doit être un nombre fini`);
   return key === 'hunger'
     ? [rule, field('health', optional(finiteNumber), 'health doit être un nombre fini')]
@@ -369,7 +370,7 @@ function readDeficiency(
 }
 
 /** Bornes d'un poisson de l'espèce dans le lieu, contrôlées dans cet ordre. */
-function fishRangeRules(species: SpeciesId, place: Place): readonly Rule<Fish>[] {
+function fishRangeRules(species: SpeciesId, place: Place): readonly Rule<Fish, string>[] {
   const def = SPECIES[species];
   const hard = boundsFor(species, place).hard;
   const pitch = numberIn(-def.maxPitch, def.maxPitch, VALUE_EPSILON);
@@ -413,7 +414,7 @@ const FOOD_LIST: ListRule = {
 };
 
 /** Champs numériques d'un granulé. */
-const FOOD_FIELD_RULES: readonly FieldRule[] = FOOD_NUMBER_KEYS.map((key) =>
+const FOOD_FIELD_RULES: readonly FieldRule<string>[] = FOOD_NUMBER_KEYS.map((key) =>
   field(key, finiteNumber, `${key} doit être un nombre fini`),
 );
 
@@ -422,7 +423,7 @@ function foodRangeRules(
   water: Box3,
   previousId: number,
   nextFoodId: unknown,
-): readonly Rule<FoodPellet>[] {
+): readonly Rule<FoodPellet, string>[] {
   return [
     {
       valid: (p) => isIntegerIn(p.id, 0, Number.MAX_SAFE_INTEGER),
@@ -452,7 +453,7 @@ export function parseFoodList(
   value: unknown,
   place: Place,
   nextFoodId: unknown,
-  problems: string[],
+  problems: SaveProblem[],
 ): FoodPellet[] {
   const items = readList(value, FOOD_LIST, problems);
   if (items === null) {
@@ -510,7 +511,7 @@ const EGG_LIST: ListRule = {
 };
 
 /** Œuf d'une espèce ovipare, dans l'eau, d'âge et de surface valides. */
-function eggRules(water: Box3): readonly FieldRule[] {
+function eggRules(water: Box3): readonly FieldRule<string>[] {
   return [
     field(
       'species',
@@ -543,7 +544,7 @@ function eggRules(water: Box3): readonly FieldRule[] {
  * `MAX_EGGS` œufs d'une espèce ovipare, dans l'eau, d'âge dans [0, `EGG_HATCH_TIME`), sur une
  * surface connue. Seuls les champs connus sont copiés.
  */
-export function parseEggList(value: unknown, place: Place, problems: string[]): Egg[] {
+export function parseEggList(value: unknown, place: Place, problems: SaveProblem[]): Egg[] {
   if (value === undefined) {
     return [];
   }

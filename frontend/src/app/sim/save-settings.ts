@@ -2,7 +2,8 @@ import { DEFAULT_FOOD_STYLE, isFoodStyle, type FoodStyle } from '../core/food-st
 import { createDayClock, DEFAULT_DAY_CLOCK, HOURS_PER_DAY, type DayClock } from './daylight';
 import { clampRoom, DEFAULT_ROOM, readRoom, roomData, type Room } from './room';
 import { tidyRoom } from './room-furniture';
-import { describe, isNumberIn, isRecord, own, problemsOf, type Rule } from './save-schema';
+import { isNumberIn, isRecord, own, problemsOf, type Rule } from './save-schema';
+import { describedValue, frenchProblem, saveProblem, type SaveProblem } from './save-problem-text';
 import { DEFAULT_SIM_SPEED, isSimSpeed, type SimSpeed } from './sim-speed';
 
 /**
@@ -55,7 +56,7 @@ export const DEFAULT_SAVE_SETTINGS: SaveSettings = {
 export function settingsData(settings: SaveSettings): SaveSettings {
   const problems = settingsProblems(settings);
   if (problems.length > 0) {
-    throw new RangeError(`sauvegarde : ${problems.join(' ; ')}`);
+    throw new RangeError(`sauvegarde : ${problems.map(frenchProblem).join(' ; ')}`);
   }
   return {
     speed: settings.speed,
@@ -70,9 +71,9 @@ export function settingsData(settings: SaveSettings): SaveSettings {
 }
 
 /** Relit les réglages (communs aux schémas 1 et 2) ; `null` si un problème a été ajouté. */
-export function parseSettings(value: unknown, problems: string[]): SaveSettings | null {
+export function parseSettings(value: unknown, problems: SaveProblem[]): SaveSettings | null {
   if (!isRecord(value)) {
-    problems.push('settings doit être un objet');
+    problems.push(saveProblem('field.notObject', { field: 'settings' }));
     return null;
   }
   const clockValue = own(value, 'clock');
@@ -116,7 +117,7 @@ export function parseSettings(value: unknown, problems: string[]): SaveSettings 
 const SPEED_RULES: readonly Rule<SaveSettings>[] = [
   {
     valid: (s) => typeof s.speed === 'number' && isSimSpeed(s.speed),
-    message: (s) => `vitesse inconnue (${describe(s.speed)})`,
+    message: (s) => saveProblem('settings.unknownSpeed', { value: describedValue(s.speed) }),
   },
 ];
 
@@ -124,15 +125,18 @@ const SPEED_RULES: readonly Rule<SaveSettings>[] = [
 const CLOCK_RULES: readonly Rule<Record<string, unknown>>[] = [
   {
     valid: (c) => isNumberIn(c['startHour'], 0, HOURS_PER_DAY) && c['startHour'] !== HOURS_PER_DAY,
-    message: 'heure de l’horloge hors de [0, 24)',
+    message: saveProblem('settings.clockHour'),
   },
   {
     valid: (c) => isNumberIn(c['dayLengthSeconds'], MIN_DAY_LENGTH_SECONDS, MAX_DAY_LENGTH_SECONDS),
-    message: `durée de la journée hors de [${MIN_DAY_LENGTH_SECONDS}, ${MAX_DAY_LENGTH_SECONDS}] s`,
+    message: saveProblem('settings.dayLength', {
+      min: MIN_DAY_LENGTH_SECONDS,
+      max: MAX_DAY_LENGTH_SECONDS,
+    }),
   },
   {
     valid: (c) => typeof c['frozen'] === 'boolean',
-    message: 'horloge : frozen doit être un booléen',
+    message: saveProblem('settings.frozen'),
   },
 ];
 
@@ -140,7 +144,8 @@ const CLOCK_RULES: readonly Rule<Record<string, unknown>>[] = [
 const LOOK_RULES: readonly Rule<SaveSettings>[] = [
   {
     valid: (s) => s.foodStyle === undefined || isFoodStyle(s.foodStyle),
-    message: (s) => `rendu des granulés inconnu (${describe(s.foodStyle)})`,
+    message: (s) =>
+      saveProblem('settings.unknownFoodStyle', { value: describedValue(s.foodStyle) }),
   },
   {
     valid: (s) => s.room === undefined || readRoom(s.room).ok,
@@ -151,11 +156,11 @@ const LOOK_RULES: readonly Rule<SaveSettings>[] = [
   },
 ];
 
-function settingsProblems(settings: SaveSettings): string[] {
+function settingsProblems(settings: SaveSettings): SaveProblem[] {
   const problems = problemsOf(settings, SPEED_RULES);
   const clock: unknown = settings.clock;
   if (!isRecord(clock)) {
-    problems.push('horloge absente');
+    problems.push(saveProblem('settings.noClock'));
     return problems;
   }
   return [...problems, ...problemsOf(clock, CLOCK_RULES), ...problemsOf(settings, LOOK_RULES)];

@@ -491,6 +491,27 @@ parenthèses), qui restent telles quelles.
   (`sim/plant-cartel.ts`) et les textes de `sim/` qui composent eux-mêmes un libellé (tranches
   suivantes de #1028).
 
+## Partie B, problèmes d'une sauvegarde refusée (cycle 406, #1081)
+
+- **Diagnostics de champ décrits** (`sim/save-problem-text.ts`, `SAVE_PROBLEM_TEXTS`) : les
+  règles de `sim/save-schema.ts` (`Rule`, `field`, `readList`) portent un problème décrit
+  (`SaveProblem`, clé et valeurs) ou, pour un module pas encore traité, un texte français inséré
+  tel quel. Les noms de champ JSON (`seed`, `nextTankId`, `placement.x`…), d'environnement et de
+  lieu sont des valeurs insérées, jamais traduites : ce sont des diagnostics pour qui retouche un
+  fichier.
+- **La liste des problèmes est un texte décrit** (`problemList`) : les cinq premiers joints deux
+  à deux (`problems.join`, espace avant le point-virgule en français, aucune en anglais), puis
+  « … ». Le refus garde donc un seul `texts`, composé par `refusalTextIn` comme les raisons de
+  la tranche 7 ; les clés des problèmes sont dans le même espace `refusalText.*`
+  (`SaveRefusalKey`), catalogues `catalog-save-fr.ts` / `catalog-save-en.ts`.
+- **Le français ne change pas** : chaque message se compose mot pour mot comme avant
+  (`describedValue` rend ce que rendait `describe`), les tests existants des sauvegardes le
+  vérifient ; les erreurs levées à l'écriture composent leur français (`frenchProblem`).
+- **Traités** : `save.ts`, `room-save.ts`, `save-schema.ts`, `save-settings.ts`,
+  `save-bubble-nest.ts`, `save-exuviae.ts`. **Laissés en français** (insérés tels quels) :
+  `save-animals.ts` (poissons, corps, granulés, œufs) et les lecteurs d'états d'autres modules
+  (eau, journal, entretien, distributeur, parcours, pièce, décor) : #1088 et #1082.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

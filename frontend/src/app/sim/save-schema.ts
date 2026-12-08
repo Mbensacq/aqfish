@@ -1,4 +1,5 @@
 import { MAX_SEED } from '../core/random/prng';
+import { saveProblem, type SaveProblem } from './save-problem-text';
 import type { Box3 } from './tank';
 
 /**
@@ -47,7 +48,10 @@ export function insideBox(box: Box3, x: number, y: number, z: number): boolean {
   );
 }
 
-/** Description courte d'une valeur reçue, pour les messages (jamais le texte entier). */
+/**
+ * Description courte d'une valeur reçue, pour les messages encore écrits en français (jamais le
+ * texte entier) ; décrite pour l'interface : `describedValue` de `sim/save-problem-text.ts`.
+ */
 export function describe(value: unknown): string {
   if (typeof value === 'string') {
     return `« ${value.slice(0, 20)}${value.length > 20 ? '…' : ''} »`;
@@ -67,14 +71,17 @@ export function describe(value: unknown): string {
 /** Validateur : vrai si la valeur reçue convient. */
 export type Validator = (value: unknown) => boolean;
 
-/** Règle sur un sujet (objet relu) : le contrôle et le message en cas d'échec. */
-export interface Rule<T> {
+/**
+ * Règle sur un sujet (objet relu) : le contrôle et le message en cas d'échec, décrit ou en
+ * français (`P` : `string` pour un module dont les messages ne sont pas encore décrits).
+ */
+export interface Rule<T, P extends SaveProblem = SaveProblem> {
   readonly valid: (subject: T) => boolean;
-  readonly message: string | ((subject: T) => string);
+  readonly message: P | ((subject: T) => P);
 }
 
 /** Règle sur un champ propre d'un objet JSON (`own`). */
-export type FieldRule = Rule<Record<string, unknown>>;
+export type FieldRule<P extends SaveProblem = SaveProblem> = Rule<Record<string, unknown>, P>;
 
 /** Nombre fini. */
 export const finiteNumber: Validator = (value) =>
@@ -101,23 +108,26 @@ export function optional(valid: Validator): Validator {
 /**
  * Règle sur le champ `key` : `message` est fixe, ou calculé à partir de la valeur reçue.
  */
-export function field(
+export function field<P extends SaveProblem>(
   key: string,
   valid: Validator,
-  message: string | ((value: unknown) => string),
-): FieldRule {
+  message: P | ((value: unknown) => P),
+): FieldRule<P> {
   return {
     valid: (record) => valid(own(record, key)),
-    message: typeof message === 'string' ? message : (record) => message(own(record, key)),
+    message: typeof message === 'function' ? (record) => message(own(record, key)) : message,
   };
 }
 
-function messageOf<T>(rule: Rule<T>, subject: T): string {
-  return typeof rule.message === 'string' ? rule.message : rule.message(subject);
+function messageOf<T, P extends SaveProblem>(rule: Rule<T, P>, subject: T): P {
+  return typeof rule.message === 'function' ? rule.message(subject) : rule.message;
 }
 
 /** Messages de toutes les règles en échec, dans l'ordre des règles. */
-export function problemsOf<T>(subject: T, rules: readonly Rule<T>[]): string[] {
+export function problemsOf<T, P extends SaveProblem>(
+  subject: T,
+  rules: readonly Rule<T, P>[],
+): P[] {
   return rules.filter((rule) => !rule.valid(subject)).map((rule) => messageOf(rule, subject));
 }
 
@@ -125,7 +135,10 @@ export function problemsOf<T>(subject: T, rules: readonly Rule<T>[]): string[] {
  * Message de la première règle en échec, ou `null` : les règles suivantes ne sont pas
  * évaluées (elles peuvent supposer les précédentes satisfaites).
  */
-export function firstProblemOf<T>(subject: T, rules: readonly Rule<T>[]): string | null {
+export function firstProblemOf<T, P extends SaveProblem>(
+  subject: T,
+  rules: readonly Rule<T, P>[],
+): P | null {
   const failed = rules.find((rule) => !rule.valid(subject));
   return failed === undefined ? null : messageOf(failed, subject);
 }
@@ -136,7 +149,7 @@ export interface ListRule {
   readonly min?: number;
   readonly max: number;
   /** Message d'un effectif hors de [min, max]. */
-  readonly countMessage: (count: number) => string;
+  readonly countMessage: (count: number) => SaveProblem;
 }
 
 /**
@@ -146,10 +159,10 @@ export interface ListRule {
 export function readList(
   value: unknown,
   rule: ListRule,
-  problems: string[],
+  problems: SaveProblem[],
 ): readonly unknown[] | null {
   if (!Array.isArray(value)) {
-    problems.push(`${rule.key} doit être une liste`);
+    problems.push(saveProblem('field.notList', { field: rule.key }));
     return null;
   }
   if (value.length < (rule.min ?? 0) || value.length > rule.max) {
