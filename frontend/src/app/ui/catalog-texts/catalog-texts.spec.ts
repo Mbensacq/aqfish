@@ -66,6 +66,15 @@ describe('Libellés d’espèces, mélanges et noms de plantes traduits (#1071)'
     expect(speciesLabelsIn(fr, id)).toEqual(SPECIES_LABELS[id]);
   });
 
+  it('pluriels en minuscules, portés par le catalogue (repris de speciesPlural, #1079)', () => {
+    expect(speciesLabelsIn(fr, 'neon').plural).toBe('néons');
+    expect(speciesLabelsIn(fr, 'guppy').plural).toBe('guppys');
+    expect(speciesLabelsIn(fr, 'corydora').plural).toBe('corydoras');
+    expect(speciesLabelsIn(fr, 'axolotl').plural).toBe('axolotls');
+    expect(speciesLabelsIn(fr, 'clown').plural).toBe('poissons-clowns');
+    expect(speciesLabelsIn(fr, 'chirurgien').plural).toBe('chirurgiens bleus');
+  });
+
   it('en français : chaque mélange déconseillé identique mot pour mot à sim/', () => {
     for (const warning of WARNINGS) {
       expect(mixWarningTextIn(fr, warning)).toBe(mixWarningText(warning));

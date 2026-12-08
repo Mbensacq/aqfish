@@ -25,6 +25,7 @@ import type { CurrentLevel } from '../../sim/water-current';
 import { MAX_HEATER_TEMPERATURE, MIN_HEATER_TEMPERATURE } from '../../sim/water';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
 import { SPECIES_LABELS } from '../../sim/species-catalog';
+import { speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import type { RoomCatalog } from '../aquarium-host/aquarium-host';
 import type { TankNotice } from '../aquarium-host/tank-room-controller';
 import type { TankListEntry } from '../../sim/tank-list';
@@ -49,7 +50,6 @@ import {
   saveStatusText,
   sliderHour,
   speciesCountLabel,
-  speciesPlural,
   speciesSliderLabel,
   speciesStepLabel,
   speedAt,
@@ -158,13 +158,6 @@ describe('fonctions du panneau de contrôle', () => {
     expect(saveStatusText('plein', fr)).toMatch(/plein/);
     expect(saveStatusText('indisponible', fr)).toMatch(/indisponible/);
     expect(saveStatusText(null, fr)).toMatch(/désactivée/);
-  });
-
-  it('speciesPlural : nom de l’espèce au pluriel, en minuscules', () => {
-    expect(speciesPlural('neon')).toBe('néons');
-    expect(speciesPlural('guppy')).toBe('guppys');
-    expect(speciesPlural('corydora')).toBe('corydoras');
-    expect(speciesPlural('axolotl')).toBe('axolotls');
   });
 
   it('speciesCountLabel : élision devant une voyelle (#130)', () => {
@@ -1168,9 +1161,9 @@ describe('ControlPanel', () => {
     expect(section.querySelector('[data-population-empty]')).toBeNull();
     expect(byLabel('Nombre de poissons-clowns')).not.toBeNull();
     expect(byLabel('Nombre de chirurgiens bleus')).not.toBeNull();
-    expect(speciesPlural('clown')).toBe('poissons-clowns');
-    expect(speciesPlural('chirurgien')).toBe('chirurgiens bleus');
-    expect(speciesPlural('neon')).toBe('néons');
+    expect(speciesLabelsIn(fr, 'clown').plural).toBe('poissons-clowns');
+    expect(speciesLabelsIn(fr, 'chirurgien').plural).toBe('chirurgiens bleus');
+    expect(speciesLabelsIn(fr, 'neon').plural).toBe('néons');
   });
 
   it('liste des environnements nommée, sélection fournie par l’hôte, choix émis (#87)', async () => {

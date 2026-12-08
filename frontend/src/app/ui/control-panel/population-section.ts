@@ -18,7 +18,7 @@ import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environmen
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { possibleReasonText } from '../../sim/possible-species-text';
 import type { SpeciesId } from '../../sim/species';
-import { SPECIES_LABELS, type SpeciesLabels } from '../../sim/species-catalog';
+import type { SpeciesLabels } from '../../sim/species-catalog';
 import { mixWarningTextIn, speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import { addWarnings, addWarningText } from '../../sim/add-warnings';
 import { NO_CAPACITY, type CapacityShown } from '../../sim/capacity-shown';
@@ -64,14 +64,6 @@ export function populationInput(value: string | number, max: number): number | n
 export interface PopulationRequest {
   readonly species: SpeciesId;
   readonly count: number;
-}
-
-/**
- * Nom d'une espèce au pluriel, en minuscules (« néons », « poissons-clowns », « chirurgiens
- * bleus ») : porté par le catalogue (`SPECIES_LABELS`, #95), pas deviné.
- */
-export function speciesPlural(species: SpeciesId): string {
-  return SPECIES_LABELS[species].plural;
 }
 
 /**

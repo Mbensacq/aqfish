@@ -82,7 +82,6 @@ import { TanksSection } from './tanks-section';
 export {
   populationInput,
   speciesCountLabel,
-  speciesPlural,
   speciesSliderLabel,
   speciesStepLabel,
   type PopulationRequest,
