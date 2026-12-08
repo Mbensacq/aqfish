@@ -14650,10 +14650,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c404 publiées (216/217 identiques, 11 px sur paludarium-oeufs = identique à c402)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T06:47:27.164Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T07:20:03.535Z",
+          "note": "PR #1080 fusionnée → v1.46.5 publiée (release + Pages OK), CI main verte ; #1079 fermée ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
