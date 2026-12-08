@@ -163,6 +163,8 @@ export class X {}`;
     assert.equal(isControlled('sim/journal.ts'), false);
     assert.ok(PERIMETRE.includes('ui/aquarium-host/save-share-controller.ts'));
     assert.ok(PERIMETRE.includes('ui/control-panel/population-view.ts'));
+    assert.ok(PERIMETRE.includes('ui/control-panel/treatment-notice.ts'));
+    assert.equal(isControlled('ui/i18n/catalog-gestures-fr.ts'), false);
     assert.ok(PERIMETRE.length > 100);
   });
 
@@ -170,6 +172,7 @@ export class X {}`;
     const keys = referenceKeys();
     assert.ok(keys.size > 0);
     assert.ok(keys.has('setting.lighting.name'), 'clés des parties fusionnées (#1018)');
+    assert.ok(keys.has('treatmentGesture.salt.dose'), 'messages des gestes de soin (#1082)');
     for (const file of PERIMETRE) {
       const source = readFileSync(join(APP, file), 'utf8');
       assert.deepEqual(fileProblems(ts, file, source, keys), [], file);

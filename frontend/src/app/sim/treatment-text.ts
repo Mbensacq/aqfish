@@ -14,6 +14,7 @@ import {
 } from './treatment';
 import { SPECIES_LABELS } from './species-catalog';
 import type { SpeciesId } from './species';
+import type { TreatmentGestureText } from './treatment-gesture-text';
 import type { WaterProducts, WaterState } from './water';
 
 /**
@@ -147,6 +148,14 @@ export interface TreatmentNotice {
   readonly ok: boolean;
   readonly text: string;
   readonly warning: string | null;
+  /**
+   * Description de `text` pour un geste contre les points blancs (#1082), que l'interface
+   * compose dans sa langue ; absente pour les autres gestes (conditionneur, charbon…), encore
+   * en français.
+   */
+  readonly texts?: TreatmentGestureText;
+  /** Description de `warning`, s'il en a une. */
+  readonly warningTexts?: TreatmentGestureText;
 }
 
 /**

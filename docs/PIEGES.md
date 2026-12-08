@@ -1013,6 +1013,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   comparer à cette constante. Dans un test « aucun reste français », une partie fixe que
   l'anglais garde telle quelle (« , version ») est un faux positif : ne chercher que les parties
   absentes du texte anglais de la même clé. (2026-12-07)
+- **Lien dans un message traduit : blanc en tête du bouton dans `textContent`** (cycle 407,
+  #1082) : le gabarit de `app-treatment-notice` (Prettier) met le titre du lien sur sa propre
+  ligne ; Angular garde une espace en tête du bouton, non rendue (début d'un bloc en ligne) mais
+  présente dans `textContent`. En français, elle se fond dans l'espace qui suit « ; en anglais,
+  “ est collé au titre et le texte lu devient `“ Products…`. Un test qui compare le texte lu
+  retire cette espace après le guillemet ouvrant ; Prettier remet le gabarit en l'état si on
+  colle le titre au chevron. (2026-12-08)
 - **Texte extrait dans le catalogue : captures identiques si le texte est recopié espaces
   réduits** (cycle 373, #1009) : Angular réduit les blancs d'un gabarit ; un paragraphe coupé
   sur deux lignes s'écrit sur une seule dans `ui/i18n/catalog-fr.ts`, apostrophes typographiques
