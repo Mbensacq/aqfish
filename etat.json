@@ -14744,6 +14744,12 @@
           "debut": "2026-12-08T11:49:29.718Z",
           "fin": "2026-12-08T11:50:01.540Z",
           "note": "Issue #1082 : derniers textes affichés par sim/ en anglais, tranche 13 de #1028 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T11:50:49.361Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
