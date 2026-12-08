@@ -14536,10 +14536,10 @@
           "note": "PR #1076 : noms des espèces et cartel du wiki traduits (31 textes), CI verte, captures FR identiques"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T00:21:47.628Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T00:56:48.761Z",
+          "note": "Verdict OK, 0 bug, 1 réserve de forme (ligne d'attribution dans la description de PR), CI verte, e2e wiki anglais ajouté, captures c401 publiées (217/217 identiques)"
         }
       },
       "metriques": {}
