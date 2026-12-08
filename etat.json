@@ -14534,6 +14534,12 @@
           "debut": "2026-12-07T23:42:23.596Z",
           "fin": "2026-12-08T00:21:13.356Z",
           "note": "PR #1076 : noms des espèces et cartel du wiki traduits (31 textes), CI verte, captures FR identiques"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T00:21:47.628Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
