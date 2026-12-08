@@ -19,7 +19,7 @@ import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { type SpeciesId } from '../../sim/species';
 import { addWarnings, addWarningText } from '../../sim/add-warnings';
 import { tankComparison } from '../../sim/species-care';
-import { wikiCare, wikiLists, wikiSheet } from '../../sim/species-wiki';
+import { wikiCare, wikiSheet } from '../../sim/species-wiki';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { GUIDE_DISCLAIMER_KEY, guideTexts, guideTitleKey } from './guide-texts';
 import { PH_ZONE_COLORS } from '../dashboard-frame/dashboard-frame';
@@ -27,6 +27,12 @@ import type { PopulationRequest } from '../control-panel/control-panel';
 import { I18n } from '../i18n/i18n';
 import { detailRowsIn, sheetNotesIn, sheetRowsIn } from '../sheet-texts/sheet-texts';
 import { SourceText } from '../source-text/source-text';
+import {
+  cartelLineIn,
+  cohabitationIn,
+  speciesNameIn,
+  wikiListsIn,
+} from '../species-texts/species-texts';
 
 /** Identifiant du panneau (cible de `aria-controls`). */
 export const SPECIES_WIKI_ID = 'wiki-especes';
@@ -399,10 +405,14 @@ export class SpeciesWiki {
     computation: () => null,
   });
 
+  /** Listes du wiki, noms dans la langue et recherche aussi par nom traduit (#1069). */
   protected readonly lists = computed(() =>
-    wikiLists(this.environment(), this.population(), this.query()),
+    wikiListsIn(this.t, this.environment(), this.population(), this.query()),
   );
-  /** Fiche affichée ; lignes, fiche complète et mises en garde dans la langue (#1068). */
+  /**
+   * Fiche affichée ; nom, cartel (#1069), lignes, fiche complète et mises en garde (#1068)
+   * dans la langue.
+   */
   protected readonly sheet = computed(() => {
     const id = this.selected();
     if (id === null) {
@@ -411,6 +421,8 @@ export class SpeciesWiki {
     const t = this.t;
     return {
       ...wikiSheet(id),
+      name: speciesNameIn(t, id),
+      cartel: cartelLineIn(t, id),
       rows: sheetRowsIn(t, id),
       details: detailRowsIn(t, id),
       notes: sheetNotesIn(t, id),
@@ -431,10 +443,14 @@ export class SpeciesWiki {
           kh: this.waterKh(),
         });
   });
-  /** Alimentation et cohabitation de l'espèce affichée (#291). */
+  /** Alimentation et cohabitation de l'espèce affichée (#291), noms dans la langue (#1069). */
   protected readonly care = computed(() => {
     const id = this.selected();
-    return id === null ? null : wikiCare(id);
+    if (id === null) {
+      return null;
+    }
+    const care = wikiCare(id);
+    return { ...care, cohabitation: cohabitationIn(this.t, care.cohabitation) };
   });
   protected readonly guide = computed(() => {
     const current = this.page();

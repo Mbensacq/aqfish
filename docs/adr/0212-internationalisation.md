@@ -419,6 +419,28 @@ RangeError('…')`) est un message de développeur, jamais affiché : il n'est p
   l'eau du bac et alimentation (`sim/species-care.ts`), âge et durée de vie moyenne
   (`sim/aging-text.ts`).
 
+## Partie B, noms des espèces et cartel du wiki (cycle 401, #1069)
+
+- **Noms recomposés par l'interface** (`ui/species-texts/`) : `speciesNameIn` lit
+  `speciesText.name.<espèce>` ; `catalogIn` (tuiles du panneau « Population » et titre de sa
+  fiche), `wikiListsIn` (listes du wiki) et `cohabitationIn` (« À éviter », « Ensemble »,
+  autres milieux) remplacent le nom de `sim/` par le nom traduit. En français, chaque résultat
+  est égal objet pour objet à celui de `sim/` (`species-texts.spec.ts`).
+- **Recherche du wiki aussi par le nom traduit** : `wikiListsIn` garde une espèce trouvée par
+  ses noms de `sim/` (`matchesWikiSearch`) ou par son nom traduit (`searchKey`) ; « goldfish »
+  et « poisson rouge » trouvent tous deux le poisson rouge en anglais.
+- **Cartel composé en une phrase par cas** (`speciesText.cartel.group`, `.alone`), les valeurs
+  venant des lignes traduites de la fiche (`sheetRowsIn`) ; « peut vivre seul » est décidé par
+  la donnée (`minGroup ≤ 1`), plus par la comparaison au texte affiché.
+- **Un catalogue de plus, `catalog-species-*.ts`** (`SPECIES_FR`, `SPECIES_EN`, ajouté à
+  `CATALOGUES`), 31 textes. Noms anglais courants en aquariophilie ; noms scientifiques tels
+  quels.
+- **Non traduits ici** : noms des variantes (`Koï kohaku`, `Guppy mâle`…), jamais affichés ;
+  messages d'erreur de validation de `sim/species.ts` (développeur). **Restent en français**
+  (#1028) : nom d'espèce du cartel d'un animal dans la scène, de « Avant d'acheter », de l'âge
+  et de la reproduction (autres fichiers de `sim/`), libellés accordés `SPECIES_LABELS` (« À
+  éviter avec », compteurs), ligne d'alimentation du cartel et raisons de la cohabitation.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
