@@ -14729,6 +14729,24 @@
         }
       },
       "metriques": {}
+    },
+    "407": {
+      "numero": 407,
+      "date": "2026-12-08",
+      "debut": "2026-12-08T11:49:29.718Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T11:49:29.718Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
