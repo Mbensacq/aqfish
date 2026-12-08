@@ -26,6 +26,7 @@ import {
   starveWorldInPlace,
 } from '../src/app/sim/world';
 import type { MutableWorld, World } from '../src/app/sim/world-types';
+import { frenchOnScreen } from './outils-francais';
 import { fermerReglages, ouvrirReglages } from './outils-panneau';
 
 /**
@@ -1081,6 +1082,37 @@ test.describe('Captures', () => {
       });
       expect(errors).toEqual([]);
     });
+  });
+
+  // Interface en anglais sous les 5 angles (#1083) : bac par défaut, interface affichée
+  // (bandeau, barre des vues, réglages fermés), simulation à l'arrêt à midi. L'aide-mémoire est
+  // replié : ses descriptions sont encore françaises (#1092, lacune connue de
+  // `e2e/outils-francais.ts`). Chaque photo est contrôlée : aucun texte français à l'écran.
+  test.describe('interface en anglais', () => {
+    test.use({ locale: 'en-US' });
+
+    for (const camera of CAMERA_PRESETS) {
+      test(`${camera}-en`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await page.addInitScript(() => {
+          localStorage.setItem('aqfish.guide-debutant.v1', 'vu');
+          localStorage.setItem('aqfish.parcours-premier-bac.v1', 'ouvert');
+          localStorage.setItem('aqfish.aide-commandes', 'replie');
+        });
+        await page.goto(`/?seed=${SEED}&camera=${camera}&heure=12&vitesse=0`);
+        await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+        await expect(page.locator('app-aquarium-host')).toHaveAttribute('data-aqfish-tick', '0');
+        expect(await frenchOnScreen(page, camera)).toEqual([]);
+        await poserSourisAuRepos(page);
+        await page.screenshot({
+          path: join(OUTPUT_DIR, `${camera}-en.png`),
+          animations: 'disabled',
+        });
+        expect(errors).toEqual([]);
+      });
+    }
   });
 
   // Verdict « avant d'acheter » complet (#996, ADR 0209), vue de face, bureau : six néons dans
