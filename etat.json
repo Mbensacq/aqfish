@@ -14530,10 +14530,10 @@
           "note": "Issue #1069 : traduire les descriptions des espèces, tranche 9 de #1028 (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-07T23:42:23.596Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T00:21:13.356Z",
+          "note": "PR #1076 : noms des espèces et cartel du wiki traduits (31 textes), CI verte, captures FR identiques"
         }
       },
       "metriques": {}
