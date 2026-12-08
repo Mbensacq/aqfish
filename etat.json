@@ -14578,10 +14578,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c402 publiées (217/217 identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T02:50:11.039Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T03:21:17.426Z",
+          "note": "PR #1077 fusionnée → v1.46.3 publiée (release + Pages OK), CI main verte ; #1070 fermée ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
