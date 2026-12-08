@@ -14801,6 +14801,24 @@
         }
       },
       "metriques": {}
+    },
+    "409": {
+      "numero": 409,
+      "date": "2026-12-09",
+      "debut": "2026-12-08T23:41:31.908Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-08T23:41:31.908Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
