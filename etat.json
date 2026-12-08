@@ -14542,10 +14542,10 @@
           "note": "Verdict OK, 0 bug, 1 réserve de forme (ligne d'attribution dans la description de PR), CI verte, e2e wiki anglais ajouté, captures c401 publiées (217/217 identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T00:57:27.628Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T01:30:17.078Z",
+          "note": "PR #1076 fusionnée → v1.46.2 publiée (release + Pages OK), CI main verte ; #1069 fermée ; suppression de branche refusée par l'environnement ; pied d'attribution de la description réinséré par l'environnement (corps du squash propre) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
