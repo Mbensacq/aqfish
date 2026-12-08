@@ -14680,10 +14680,10 @@
           "note": "PR #1087 : forme dans la clé de lieu (#334) + ROADMAP v1.46/v1.47, CI verte ; #1028 commentée ; pied d'attribution réinséré par l'environnement dans la description"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T08:19:57.799Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-08T08:57:42.791Z",
+          "note": "Verdict OK, 0 bug, CI verte, captures c405 (214/217 identiques à c404)"
         }
       },
       "metriques": {}
