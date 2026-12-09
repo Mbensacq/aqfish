@@ -15104,6 +15104,12 @@
           "debut": "2026-12-09T23:41:39.086Z",
           "fin": "2026-12-09T23:42:08.406Z",
           "note": "Issue #1102 : textes restants de sim/ en anglais, décor, entretien, soins (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T23:42:45.643Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
