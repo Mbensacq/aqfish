@@ -15068,6 +15068,12 @@
           "debut": "2026-12-09T13:07:37.319Z",
           "fin": "2026-12-09T13:08:11.225Z",
           "note": "Issue #1088 : problèmes des animaux d'une sauvegarde en anglais (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T13:08:55.109Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
