@@ -14828,6 +14828,12 @@
           "debut": "2026-12-09T01:20:36.863Z",
           "fin": "2026-12-09T01:40:17.445Z",
           "note": "Verdict RÉSERVES, 0 bug : white cloud peu lisible en côté/dessus, CI verte, captures c409 publiées (latest : anciens fichiers non purgés, rm refusé)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T01:40:54.369Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
