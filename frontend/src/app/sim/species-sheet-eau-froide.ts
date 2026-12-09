@@ -75,7 +75,11 @@ export const COLD_WATER_SHEET_DATA: Readonly<
     diet: sourced('omnivore', `${FB_NUAGE} (zooplancton et détritus)`),
     minGroup: sourced(10, `${SF_NUAGE} (10 et plus) ; FishKeeper : 6 et plus`),
     minLiters: sourced(54, `${SF_NUAGE} (base 60 × 30 cm, environ 54 L)`),
-    hardness: sourced(gh(5, 19), `${FB_NUAGE} (5 à 19 °dH)`),
+    // Même plage que l'écologie (`hardnessTolerated`, #1097) : Seriously Fish, source principale.
+    hardness: sourced(
+      gh(5, 20),
+      `${SF_NUAGE} (5 à 20 °dGH) ; désaccord : FishBase, 5 à 19 °dH ; FishKeeper, jusqu'à 20 °dH`,
+    ),
     lifespan: years(3, 5),
     notes: [
       note(

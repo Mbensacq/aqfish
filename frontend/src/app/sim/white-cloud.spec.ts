@@ -77,11 +77,13 @@ describe('white cloud (#1084) : espèce et fiche', () => {
     expect(sheet.temperatureTolerated.value).toEqual({ min: 10, max: 24 });
     expect(sheet.minGroup.value).toBe(10);
     expect(sheet.minLiters.value).toBe(54);
-    expect(sheet.hardness.value).toEqual({ kind: 'gh', min: 5, max: 19 });
+    expect(sheet.hardness.value).toEqual({ kind: 'gh', min: 5, max: 20 });
     expect(sheet.diet.value).toBe('omnivore');
     // Désaccords écrits dans la référence, jamais arbitrés en silence.
     const preferred = sheet.temperaturePreferred.status;
     expect(preferred.kind === 'source' && preferred.reference).toContain('désaccord');
+    const hardness = sheet.hardness.status;
+    expect(hardness.kind === 'source' && hardness.reference).toContain('désaccord');
     for (const row of sheetRows('nuage')) {
       expect(row.value.trim(), row.field).not.toBe('');
       expect(row.status.trim(), row.field).not.toBe('');
@@ -132,6 +134,8 @@ describe('white cloud (#1084) : espèce et fiche', () => {
     expect(ecology.predators.status.kind).toBe('source');
     expect(SPECIES_ECOLOGY.rouge.prey.value.map((prey) => prey.species)).toContain('nuage');
     expect(ecology.hardnessTolerated.value).toEqual({ kind: 'gh', min: 5, max: 20 });
+    // Une seule plage de dureté (#1097) : la fiche et l'écologie ne se contredisent plus.
+    expect(ecology.hardnessTolerated.value).toEqual(speciesSheet('nuage').hardness.value);
     // Classe des petits poissons (approximation) : 10 adultes de 4 cm, 60 L au plafond.
     expect(ecology.densityClass).toMatchObject({
       value: 'tropical',

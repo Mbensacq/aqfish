@@ -222,7 +222,9 @@ sur `docs/SOINS.md` § 11 jusqu'à vérification.
 - **Eau** : 14–22 °C, pH 6,0–8,5, 5–20 dGH (Seriously Fish) ; FishBase : 18–22 °C, pH 6,0–8,0,
   5–19 dH, survit jusqu'à 5 °C ; FishKeeper : 10–24 °C, pH 6,0–8,0, jusqu'à 20 dH, sous 10 °C
   seulement brièvement. Une chaleur permanente raccourcit sa vie (Seriously Fish). Sans
-  chauffage.
+  chauffage. Dureté retenue par le jeu, dans la fiche comme dans l'écologie : 5–20 dGH
+  (Seriously Fish) ; la borne de FishBase (19 dH) est notée en désaccord dans la référence
+  (#1097).
 - **Volume** : base de 60 × 30 cm, environ 54 L (Seriously Fish).
 - **Groupe** : poisson de banc, 10 et plus (Seriously Fish) ; 6 et plus (FishKeeper).
 - **Alimentation** : micro-prédateur en nature (petits insectes, vers, crustacés, zooplancton) ;

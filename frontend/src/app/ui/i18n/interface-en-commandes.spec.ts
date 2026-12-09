@@ -18,10 +18,13 @@ import {
 import { ViewPresetsBar } from '../view-presets-bar/view-presets-bar';
 import { COMMANDS_EN } from './catalog-commands-en';
 import { COMMANDS_FR } from './catalog-commands-fr';
+import { TOOLS_EN } from './catalog-tools-en';
+import { TOOLS_FR } from './catalog-tools-fr';
 import { I18n, LOCALE_STORE } from './i18n';
 
 type Locale = 'fr' | 'en';
 const CATALOGS = { fr: COMMANDS_FR, en: COMMANDS_EN } as const;
+const TOOLS = { fr: TOOLS_FR, en: TOOLS_EN } as const;
 
 /** Textes des éléments `selector` de `root`, blancs réduits. */
 function texts(root: HTMLElement, selector: string, attribute?: string): string[] {
@@ -85,6 +88,17 @@ describe('Interface en anglais : aide-mémoire des commandes (#1092)', () => {
     }
     expect(CATALOGS[locale]['commands.effect.scrape'].length).toBeLessThanOrEqual(38);
   });
+
+  it.each(['fr', 'en'] as const)(
+    'en %s : le geste « spot » nomme le cartel et son bouton de fiche, sur une ligne',
+    (locale) => {
+      // #1099 : « Species card » (nom anglais du cartel, #919) et « Sheet », son bouton.
+      const text = CATALOGS[locale]['commands.effect.spot'];
+      expect(text.length).toBeLessThanOrEqual(38);
+      expect(text.toLowerCase()).toContain(TOOLS[locale]['cartel.sheet'].toLowerCase());
+      expect(text).toMatch(locale === 'en' ? /^Species card: / : /^Cartel : /);
+    },
+  );
 
   it('caméra libre : les touches de déplacement de chaque disposition, et le glisser', () => {
     expect(COMMANDS_FR['commands.key.cameraLibre']).toBe('Caméra libre : ZQSD, E/C, glisser');
