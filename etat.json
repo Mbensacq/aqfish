@@ -14968,10 +14968,10 @@
           "note": "PR #1107 : âge, nourrissage et effets secondaires en anglais (#1093), CI verte au 1er essai ; doyen du bilan traduit aussi ; lacunes réglages/récif rattachées à #1101 ; verify local : e2e limités aux specs concernées (CI complète verte)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T08:38:53.378Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T09:02:27.942Z",
+          "note": "Verdict OK, 0 bug, captures c413 publiées (224, 1 écart de 11 px sur paludarium-oeufs) ; verify local interrompu par le délai, CI verte"
         }
       },
       "metriques": {}
