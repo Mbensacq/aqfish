@@ -14860,10 +14860,10 @@
           "note": "PR #1098 : aide-mémoire des commandes et noms accessibles de la barre en anglais (core/commands en identifiants, catalogue commands fr/en), lacune #1092 retirée, CI verte au 2e essai (2 e2e lisaient les champs retirés, piège noté) ; e2e complète en CI seulement ; pied d'attribution réinséré par l'environnement dans la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T03:16:14.587Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T03:33:35.444Z",
+          "note": "Verdict OK, 0 bug : aide-mémoire et aria-label en anglais, français inchangé, console propre, captures c410 publiées (12 px de bruit sur three-quarter-guide)"
         }
       },
       "metriques": {}
