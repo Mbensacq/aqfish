@@ -14960,6 +14960,12 @@
           "debut": "2026-12-09T07:50:15.424Z",
           "fin": "2026-12-09T07:50:45.460Z",
           "note": "Issue #1093 : wiki et pharmacie en anglais, âge, alimentation, effets secondaires (S à M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T07:51:17.997Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
