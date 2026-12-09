@@ -14809,7 +14809,7 @@
       "type": "fonctionnalite",
       "issue": 1084,
       "pr": 1096,
-      "version": null,
+      "version": "v1.47.3",
       "phases": {
         "planif": {
           "statut": "termine",
