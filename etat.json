@@ -14992,10 +14992,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T09:37:18.176Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T09:37:51.203Z",
+          "note": "Issue #1101 : réglages et « Avant d'acheter » en anglais (S)"
         }
       },
       "metriques": {}
