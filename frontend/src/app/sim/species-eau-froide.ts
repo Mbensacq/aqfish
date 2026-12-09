@@ -134,19 +134,22 @@ export const NUAGE: SpeciesDefinition = {
   defaultPopulation: 10,
   maxPopulation: 20,
   schooling: {
+    // Banc lâche (#1097) : deux longueurs de corps d'écart au moins, pour que les dix se
+    // distinguent de côté au lieu de s'empiler en un amas.
     neighborRadius: 0.28,
-    separationRadius: 0.05,
-    separationWeight: 1.1,
+    separationRadius: 0.1,
+    separationWeight: 1.4,
     alignmentWeight: 1,
-    cohesionWeight: 0.9,
+    cohesionWeight: 0.6,
     turnRate: 1.8,
-    minDistance: 0.025,
+    minDistance: 0.05,
   },
   silhouette: 'nuage',
   colors: {
     stripe: '#f2c14e',
     accent: '#1c1c22',
-    back: '#86765b',
+    // Brun sombre de la palette (#1097) : le dos se détache du sable vu de dessus.
+    back: '#45423e',
     belly: '#f2ead8',
     fin: '#e63946',
     eye: '#1c1c22',

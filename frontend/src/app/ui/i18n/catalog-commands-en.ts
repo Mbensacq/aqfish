@@ -50,5 +50,5 @@ export const COMMANDS_EN: Readonly<Record<keyof typeof COMMANDS_FR, string>> = {
   'commands.effect.feed': 'Drop pellets',
   'commands.effect.scrape': 'Scraper: scrub off algae',
   'commands.effect.prune': 'Trim with the shears',
-  'commands.effect.spot': 'Label: name and sheet',
+  'commands.effect.spot': 'Species card: name and sheet',
 };
