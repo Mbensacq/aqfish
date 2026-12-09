@@ -15064,10 +15064,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T13:07:37.319Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T13:08:11.225Z",
+          "note": "Issue #1088 : problèmes des animaux d'une sauvegarde en anglais (S)"
         }
       },
       "metriques": {}
