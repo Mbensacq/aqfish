@@ -2,7 +2,9 @@ import { Component, DestroyRef, DOCUMENT, inject } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { GESTURE_COMMANDS, KEY_COMMANDS, keyCommandFor } from '../../core/commands/commands';
+import { FR } from '../i18n/catalog-fr';
 import { ViewPresetsBar } from '../view-presets-bar/view-presets-bar';
+import { GESTURE_EFFECT_KEYS, GESTURE_KEYS, KEY_COMMAND_KEYS } from './command-texts';
 import {
   HiddenInterfaceState,
   listenToHiddenInterface,
@@ -125,7 +127,7 @@ describe('CommandsHelp (#74)', () => {
       const row = root().querySelector(`[data-command="${command.id}"]`);
       expect(row, command.id).not.toBeNull();
       expect(row!.querySelector('kbd')?.textContent?.trim()).toBe(command.display);
-      expect(row!.querySelector('dd')?.textContent?.trim()).toBe(command.description);
+      expect(row!.querySelector('dd')?.textContent?.trim()).toBe(FR[KEY_COMMAND_KEYS[command.id]]);
     }
   });
 
@@ -134,8 +136,10 @@ describe('CommandsHelp (#74)', () => {
     for (const gesture of GESTURE_COMMANDS) {
       const row = root().querySelector(`[data-command="${gesture.id}"]`);
       expect(row, gesture.id).not.toBeNull();
-      expect(row!.querySelector('dt')?.textContent?.trim()).toBe(gesture.gesture);
-      expect(row!.querySelector('dd')?.textContent?.trim()).toBe(gesture.description);
+      expect(row!.querySelector('dt')?.textContent?.trim()).toBe(FR[GESTURE_KEYS[gesture.id]]);
+      expect(row!.querySelector('dd')?.textContent?.trim()).toBe(
+        FR[GESTURE_EFFECT_KEYS[gesture.effect]],
+      );
     }
     const mouse = root().querySelector('[data-group="souris"]')!.textContent!;
     expect(mouse).toContain('Molette');

@@ -78,8 +78,11 @@ test.describe('Interface anglaise de bout en bout (#1083)', () => {
     expect(await frenchOnScreen(page, 'injecté')).toEqual([
       'injecté : Nettoyer les vitres avec la raclette',
     ]);
-    // Sans les lacunes connues, l'aide-mémoire encore français (#1092) est repéré lui aussi.
-    expect(await frenchOnScreen(page, 'brut', [])).toContain('brut : Vue de côté');
+    // Aide-mémoire déplié (ouvert par défaut sur bureau), contrôlé plus haut sans lacune tolérée :
+    // traduit (#1092).
+    await expect(page.locator('#aide-commandes [data-command="vue-cote"] dd')).toHaveText(
+      'Side view',
+    );
     expect(errors).toEqual([]);
   });
 
