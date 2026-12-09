@@ -50,7 +50,7 @@ import { environmentName } from './panel-views';
         >
           @for (id of environmentIds; track id) {
             <option [value]="id" [selected]="id === environment()">
-              {{ environmentName(id) }}
+              {{ environmentName(t, id) }}
             </option>
           }
         </select>

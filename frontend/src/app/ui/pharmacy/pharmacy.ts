@@ -35,12 +35,8 @@ import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import type { TreatmentReadout } from '../../sim/treatment-text';
 import { DEFAULT_WATER_SAMPLE, type WaterSample } from '../../sim/water-dashboard';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
-import {
-  WATER_KIT_INFO,
-  WATER_KITS,
-  type WaterKit,
-  type WaterTestView,
-} from '../../sim/water-test';
+import { WATER_KITS, type WaterKit, type WaterTestView } from '../../sim/water-test';
+import { waterKitKey } from '../equipment-texts/equipment-texts';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
 
@@ -132,7 +128,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
               [disabled]="testRunning()"
               (click)="waterTestRequested.emit(kit)"
             >
-              {{ kitInfo[kit].label }}
+              {{ t(kitKey(kit)) }}
             </button>
           }
         </div>
@@ -148,7 +144,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
           @if (waterTest(); as test) {
             @if (test.done) {
               <p>
-                {{ t('pharmacy.test.done', { kit: kitInfo[test.kit].label }) }}
+                {{ t('pharmacy.test.done', { kit: t(kitKey(test.kit)) }) }}
                 <!-- Plusieurs grandeurs (dureté : GH puis KH, #574) : séparées par « · ». -->
                 @for (result of test.results; track result.label; let first = $first) {
                   @if (!first) {
@@ -164,7 +160,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
               <p>
                 {{
                   t('pharmacy.test.running', {
-                    kit: kitInfo[test.kit].label,
+                    kit: t(kitKey(test.kit)),
                     seconds: test.remainingSeconds,
                   })
                 }}
@@ -250,7 +246,8 @@ export class Pharmacy {
       ) as Readonly<Record<PharmacyProduct, string | null>>,
   );
   protected readonly kits = WATER_KITS;
-  protected readonly kitInfo = WATER_KIT_INFO;
+  /** Clé du nom d'un kit, traduit à l'affichage (#1101). */
+  protected readonly kitKey = waterKitKey;
   /** Conseil du wiki sur les tests d'eau (entrée « tests » des produits, #1046). */
   protected readonly testGuideAdvice = 'guides.produits.tests.advice' satisfies MessageKey;
   /** Un test court : les kits attendent son résultat. */

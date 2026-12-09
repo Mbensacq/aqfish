@@ -4,9 +4,10 @@ import { DEFAULT_LIGHTING_HOURS } from '../../sim/algae';
 import { formatHour } from '../../sim/daylight';
 import { DEFAULT_LAMP_ON_HOUR, LAMP_MAX_HOURS, LAMP_MIN_HOURS, isLampOnHour } from '../../sim/lamp';
 import { MAX_HEATER_TEMPERATURE, MIN_HEATER_TEMPERATURE } from '../../sim/water';
-import { CURRENT_LEVEL_LABELS, type CurrentLevel } from '../../sim/water-current';
+import type { CurrentLevel } from '../../sim/water-current';
 import { formatTenth } from '../../sim/water-dashboard';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
+import { currentLevelKey } from '../equipment-texts/equipment-texts';
 import { I18n, type Translate } from '../i18n/i18n';
 import { formNumber } from './panel-views';
 import { SettingMark } from '../settings-window/settings-search-filter';
@@ -82,10 +83,10 @@ export function heaterText(readout: WaterReadout, t: Translate): string {
         appSetting="current"
         data-current
         [attr.data-level]="current()"
-        [attr.aria-label]="t('water.current.label', { level: currentLabels[current()] })"
+        [attr.aria-label]="t('water.current.label', { level: currentLabel() })"
         (click)="currentToggled.emit()"
       >
-        {{ t('water.current', { level: currentLabels[current()] }) }}
+        {{ t('water.current', { level: currentLabel() }) }}
       </button>
       <button
         type="button"
@@ -185,7 +186,8 @@ export class WaterSection {
   readonly lampOnChanged = output<number>();
 
   protected readonly t = inject(I18n).t;
-  protected readonly currentLabels = CURRENT_LEVEL_LABELS;
+  /** Force du courant dans la langue de l'interface (#1101). */
+  protected readonly currentLabel = computed(() => this.t(currentLevelKey(this.current())));
   protected readonly heaterLabel = computed(() => heaterText(this.water(), this.t));
   protected readonly lightingLabel = computed(() => lightingText(this.lighting(), this.t));
   protected readonly lampOnLabel = computed(() => lampOnText(this.lampOn(), this.t));

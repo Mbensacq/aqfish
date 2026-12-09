@@ -30,7 +30,7 @@ import { environmentById, DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { EMPTY_HEALTH_SUMMARY, healthItems, type HealthSummary } from '../../sim/health-summary';
 import { DEFAULT_WATER_SAMPLE, type GaugeLevel, type WaterSample } from '../../sim/water-dashboard';
-import type { LampReadout } from '../../sim/lamp';
+import type { LampAdvice, LampReadout } from '../../sim/lamp';
 import type { FeederReadout } from '../../sim/auto-feeder';
 import type { TreatmentReadout } from '../../sim/treatment-text';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
@@ -40,6 +40,7 @@ import { JournalPanel } from './journal-panel';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { I18n } from '../i18n/i18n';
 import { capacityTextIn } from '../tank-texts/tank-texts';
+import { lampAdviceText } from '../equipment-texts/equipment-texts';
 import { publishHostHeight } from '../publish-host-height';
 import { reviewPointView, whyTopicTitle } from '../help-texts/help-texts';
 import { guideTitleKey } from '../species-wiki/guide-texts';
@@ -270,7 +271,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
         @if (lamp(); as l) {
           <p class="status__lamp" data-lamp [attr.data-lamp-advice]="l.advice">
             {{ t('status.lamp') }} <b>{{ t('status.lampHours', { hours: l.hours }) }}</b
-            >, {{ l.schedule }} — {{ l.text }}
+            >, {{ l.schedule }} — {{ lampAdvice(l.advice) }}
           </p>
         }
         @if (feederAvailable()) {
@@ -563,6 +564,10 @@ export class DashboardStatus {
   /** Ligne d'occupation dans la langue de l'interface (#1054). */
   protected capacityText(text: CapacityText): string {
     return capacityTextIn(this.t, text);
+  }
+  /** Avis sur la durée d'éclairage dans la langue de l'interface (#1101). */
+  protected lampAdvice(advice: LampAdvice): string {
+    return lampAdviceText(this.t, advice);
   }
 
   /** Alertes de l'eau et des animaux, ordonnées par gravité, recalculées à chaque relevé. */

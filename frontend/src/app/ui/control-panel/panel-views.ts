@@ -1,5 +1,5 @@
 import type { CareMode } from '../../sim/care-mode';
-import { ENVIRONMENTS, type EnvironmentId } from '../../sim/environment';
+import type { EnvironmentId } from '../../sim/environment';
 import type { QuarantineView } from '../../sim/quarantine';
 import { decorCatalog, speciesCatalog, type CatalogEntry } from '../../sim/species-catalog';
 import type { TreatmentKind } from '../../sim/treatment';
@@ -12,9 +12,12 @@ import { treatmentSourceLabel } from '../treatment-texts/treatment-texts';
  * que deux sections qui affichent la même chose ne la calculent pas chacune à sa façon.
  */
 
-/** Nom d'un environnement, tel que l'affichent les listes du panneau. */
-export function environmentName(id: EnvironmentId): string {
-  return ENVIRONMENTS[id].name;
+/**
+ * Nom d'un environnement, tel que l'affichent les listes du panneau, dans la langue de `t`
+ * (#1101) ; en français, celui de `sim/environment.ts`.
+ */
+export function environmentName(t: Translate, id: EnvironmentId): string {
+  return t(`environment.${id}`);
 }
 
 /**

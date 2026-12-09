@@ -149,6 +149,10 @@ export const CONTROL_EN: Readonly<Record<keyof typeof CONTROL_FR, string>> = {
   'water.title': 'Water',
   'water.current': 'Current: {level}',
   'water.current.label': 'Current: {level}, change strength',
+  // Current strengths (#1101).
+  'water.currentLevel.coupe': 'off',
+  'water.currentLevel.doux': 'gentle',
+  'water.currentLevel.fort': 'strong',
   'water.change': 'Change the water',
   'water.heater': 'Heater',
   'water.heater.label': 'Heater setting',

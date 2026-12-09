@@ -54,11 +54,6 @@ export const KNOWN_GAPS: readonly KnownGap[] = [
   // Jauges et résumé de santé du tableau de bord (`sim/water-dashboard.ts`, `health-summary.ts`).
   { issue: 1091, line: /^(Idéal|Santé|Détresse)$/ },
   { issue: 1091, line: /^(Santé moyenne|Faim moyenne|Animaux en détresse ou affamés) : / },
-  // Réglages : test de l'eau, courant, lampe (`sim/water-test.ts`, `water-current.ts`, `lamp.ts`).
-  { issue: 1101, line: /^(Dureté|Current: coupé)$/ },
-  { issue: 1101, line: /^Lamp: .* durée conseillée/ },
-  // « Avant d'acheter » : nom du récif lu dans `sim/environment.ts`.
-  { issue: 1101, line: /^Récif$/ },
 ];
 
 /** Ce qui reste d'une ligne une fois les exceptions retirées. */

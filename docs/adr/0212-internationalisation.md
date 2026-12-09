@@ -579,6 +579,20 @@ parenthèses), qui restent telles quelles.
   constructeur, comme les autres contrôleurs de l'hôte ; composée à chaque relevé, elle suit un
   changement de langue au relevé suivant).
 
+## Partie B, équipement du bac et noms des milieux (cycle 414, #1101)
+
+- **Textes de l'équipement par clé.** Force du courant (`water.currentLevel.<force>`), nom des
+  kits de test de l'eau (`pharmacy.kit.<kit>`) et avis sur la durée d'éclairage
+  (`status.lampAdvice`, `status.lampAdvice.<avis>`) : `ui/equipment-texts/` associe à chaque
+  identifiant de `sim/` sa clé (`currentLevelKey`, `waterKitKey`) et compose l'avis de la
+  lampe (`lampAdviceText`). Le français du catalogue est celui de `CURRENT_LEVEL_LABELS`,
+  `WATER_KIT_INFO` et `lampReadout(…).text` mot pour mot (test) ; la simulation garde ses
+  textes, que l'interface n'affiche plus.
+- **Nom d'un milieu par la clé `environment.<id>`.** `environmentName` de
+  `ui/control-panel/panel-views.ts` reçoit la traduction (sections « Milieu », « Pièce » et
+  résumé des réglages sur téléphone), comme le sélecteur de « Avant d'acheter ». Les noms
+  venus de `sim/tank-list.ts` (liste des bacs) restent à traduire.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
