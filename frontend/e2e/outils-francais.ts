@@ -20,7 +20,19 @@ const FRENCH_WORDS: ReadonlySet<string> = new Set([
   'une',
   'pour',
   'avec',
+  // Libellés courts du tableau de bord restés français malgré tout (#1105).
+  'bonne',
+  'mauvaise',
+  'faim',
+  'malades',
 ]);
+
+/**
+ * Lignes entières françaises faites d'un mot qui existe aussi en anglais (#1105) : repérées
+ * seules sur leur ligne, comme le tableau de bord les affiche (libellé d'une jauge ou d'un
+ * niveau), jamais au milieu d'une phrase anglaise. Comparaison exacte, casse comprise.
+ */
+const FRENCH_LINES: ReadonlySet<string> = new Set(['Bon', 'Critique']);
 
 /**
  * Textes admis dans l'interface anglaise malgré les règles ci-dessus : 20 entrées au plus,
@@ -51,9 +63,9 @@ export interface KnownGap {
 }
 
 export const KNOWN_GAPS: readonly KnownGap[] = [
-  // Jauges et résumé de santé du tableau de bord (`sim/water-dashboard.ts`, `health-summary.ts`).
-  { issue: 1091, line: /^(Idéal|Santé|Détresse)$/ },
-  { issue: 1091, line: /^(Santé moyenne|Faim moyenne|Animaux en détresse ou affamés) : / },
+  // Détail d'une ligne de la liste des bacs (`sim/tank-list.ts`, « 24 animaux · 288 L · faim
+  // 50 % ») : repéré depuis que « faim » est un mot français du contrôle (#1105).
+  { issue: 1110, line: /^(vide|\d+ anima(l|ux)) · \d+ L( · |$)/ },
 ];
 
 /** Ce qui reste d'une ligne une fois les exceptions retirées. */
@@ -65,13 +77,16 @@ function withoutExceptions(line: string, exceptions: readonly string[]): string 
   return rest;
 }
 
-/** Vrai si `line` (exceptions retirées) contient une lettre accentuée ou un mot outil français. */
+/**
+ * Vrai si `line` (exceptions retirées) contient une lettre accentuée ou un mot outil français, ou
+ * n'est faite que d'un libellé français ambigu (`FRENCH_LINES`).
+ */
 export function looksFrench(
   line: string,
   exceptions: readonly string[] = ENGLISH_EXCEPTIONS,
 ): boolean {
   const rest = withoutExceptions(line, exceptions);
-  if (FRENCH_LETTERS.test(rest)) {
+  if (FRENCH_LINES.has(rest.trim()) || FRENCH_LETTERS.test(rest)) {
     return true;
   }
   const words = rest.toLowerCase().match(/\p{L}+/gu) ?? [];

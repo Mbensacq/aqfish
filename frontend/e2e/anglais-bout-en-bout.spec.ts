@@ -63,6 +63,14 @@ test.describe('Interface anglaise de bout en bout (#1083)', () => {
     expect(looksFrench('Eau changée')).toBe(true);
     expect(looksFrench('Nettoyer LES vitres')).toBe(true);
     expect(looksFrench('Language: Français')).toBe(false);
+    // Libellés courts du tableau de bord (#1105) : mots seuls, ou ligne entière ambiguë.
+    expect(looksFrench('Faim')).toBe(true);
+    expect(looksFrench('Malades')).toBe(true);
+    expect(looksFrench('Bonne')).toBe(true);
+    expect(looksFrench('Bon')).toBe(true);
+    expect(looksFrench('Critique')).toBe(true);
+    expect(looksFrench('A bon voyage critique of the tank')).toBe(false);
+    expect(looksFrench('Good')).toBe(false);
     expect(ENGLISH_EXCEPTIONS.length).toBeLessThanOrEqual(MAX_EXCEPTIONS);
     expect(frenchLines('x', 'Fine\nPour le bac\nFine')).toEqual(['x : Pour le bac']);
 

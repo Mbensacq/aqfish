@@ -28,7 +28,7 @@ import { mixWarnings } from '../../sim/compatibility';
 import type { CapacityText } from '../../sim/capacity-text';
 import { environmentById, DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
-import { EMPTY_HEALTH_SUMMARY, healthItems, type HealthSummary } from '../../sim/health-summary';
+import { EMPTY_HEALTH_SUMMARY, type HealthSummary } from '../../sim/health-summary';
 import { DEFAULT_WATER_SAMPLE, type GaugeLevel, type WaterSample } from '../../sim/water-dashboard';
 import type { LampAdvice, LampReadout } from '../../sim/lamp';
 import type { FeederReadout } from '../../sim/auto-feeder';
@@ -41,6 +41,7 @@ import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { I18n } from '../i18n/i18n';
 import { capacityTextIn } from '../tank-texts/tank-texts';
 import { lampAdviceText } from '../equipment-texts/equipment-texts';
+import { healthItemsIn } from '../gauge-texts/gauge-texts';
 import { publishHostHeight } from '../publish-host-height';
 import { reviewPointView, whyTopicTitle } from '../help-texts/help-texts';
 import { guideTitleKey } from '../species-wiki/guide-texts';
@@ -582,7 +583,7 @@ export class DashboardStatus {
     }),
   );
 
-  protected readonly items = computed(() => healthItems(this.health()));
+  protected readonly items = computed(() => healthItemsIn(this.t, this.health()));
   protected readonly visible = computed(() => shownAlerts(this.alerts()));
   protected readonly announcement = computed(() => alertsAnnouncementText(this.t, this.alerts()));
   /** Alerte dépliée encore affichée (une alerte disparue referme son détail). */

@@ -35,12 +35,8 @@ import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID, levelIconPixels } from './level-i
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { WaterHistoryChart } from './water-history-chart';
 import { publishHostHeight } from '../publish-host-height';
-import {
-  DEFAULT_WATER_READOUT,
-  GAUGE_MAX,
-  WATER_QUALITY_LABELS,
-  type WaterReadout,
-} from '../../sim/water-quality';
+import { DEFAULT_WATER_READOUT, GAUGE_MAX, type WaterReadout } from '../../sim/water-quality';
+import { gaugeIn, waterQualityLabelIn } from '../gauge-texts/gauge-texts';
 
 export { LEVEL_ICON_GRID, levelIconPixels } from './level-icons';
 
@@ -350,12 +346,18 @@ export class DashboardFrame {
     computation: (sample, previous) => nextTrendState(previous?.value ?? EMPTY_TREND_STATE, sample),
   });
 
-  protected readonly gauges = computed(() =>
-    dashboardGauges(this.sample(), this.readout(), gaugeTrends(this.trendState(), this.sample())),
-  );
+  /** Jauges, textes dans la langue de l'interface (#1091). */
+  protected readonly gauges = computed(() => {
+    const sample = this.sample();
+    return dashboardGauges(sample, this.readout(), gaugeTrends(this.trendState(), sample)).map(
+      (gauge) => gaugeIn(this.t, gauge, sample[gauge.id]),
+    );
+  });
   protected readonly phBackground = computed(() => phGaugeBackground(this.readout().phBands));
   protected readonly qualityLevel = computed(() => QUALITY_LEVELS[this.readout().quality]);
-  protected readonly qualityText = computed(() => WATER_QUALITY_LABELS[this.readout().quality]);
+  protected readonly qualityText = computed(() =>
+    waterQualityLabelIn(this.t, this.readout().quality),
+  );
   protected readonly toggleLabel = computed(() =>
     this.t(this.expanded() ? 'dashboard.toggleFold' : 'dashboard.toggleUnfold', {
       quality: this.qualityText().toLowerCase(),

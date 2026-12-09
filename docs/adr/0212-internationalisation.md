@@ -593,6 +593,32 @@ parenthèses), qui restent telles quelles.
   résumé des réglages sur téléphone), comme le sélecteur de « Avant d'acheter ». Les noms
   venus de `sim/tank-list.ts` (liste des bacs) restent à traduire.
 
+## Partie B, jauges de l'eau et résumé de santé (cycle 415, #1091, #1105)
+
+- **Traités par l'interface, la simulation inchangée.** `ui/gauge-texts/` recompose dans la
+  langue de l'interface les objets que préparent `sim/water-dashboard.ts` (`dashboardGauges` :
+  nom court et complet, valeur, libellé du niveau, texte lu), `sim/water-quality.ts`
+  (`WATER_QUALITY_LABELS`) et `sim/health-summary.ts` (`healthItems`) : `gaugeIn`,
+  `waterQualityLabelIn`, `healthItemsIn`. Niveaux, remplissages, tendances et comptes viennent
+  toujours de la simulation ; en français, l'objet recomposé est égal à celui de la simulation
+  (`gauge-texts.spec.ts`), qui garde ses textes (tests, empreintes intactes).
+- **Nombres et unités.** Les valeurs prennent le séparateur décimal de la langue
+  (`sheetText.decimal` : « 25,0 », « 25.0 ») ; le pourcentage s'écrit « 92 % » en français,
+  « 92% » en anglais (`healthText.percent`). Unités courtes (°C, mg/L) et formules chimiques ne
+  se traduisent pas ; les unités lues, si (« milligrammes par litre », « milligrams per litre »).
+  La courbe sur 24 h (`water-history-chart.ts`) lit les mêmes fonctions.
+- **Catalogue `catalog-gauges-*.ts`** (`GAUGES_FR`, `GAUGES_EN`, ajouté à `CATALOGUES`) :
+  `gaugeText.<clé>` et `healthText.<clé>`, 40 textes.
+- **Détecteur de l'e2e anglais** (`e2e/outils-francais.ts`) : « bonne », « mauvaise », « faim »,
+  « malades » sont des mots français ; « Bon » et « Critique », qui existent aussi en anglais, ne
+  sont repérés que seuls sur leur ligne (`FRENCH_LINES`), comme le tableau de bord les affiche.
+  Le mot « faim » a fait apparaître le détail de la liste des bacs (« 24 animaux · 288 L · faim
+  50 % », `sim/tank-list.ts`) : lacune ajoutée à `KNOWN_GAPS` pour #1110.
+- **Laissé** : `sim/water.ts` n'affiche rien de lui-même (erreurs de programmation et
+  diagnostics de sauvegarde `eau : …`, insérés tels quels comme ceux des autres lecteurs d'état,
+  voir #1081). Saison du bassin (`sim/pond-season.ts`, bandeau du haut au bassin) et vitesse
+  (`speedLabel`) : hors périmètre, à examiner avec #1102.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
