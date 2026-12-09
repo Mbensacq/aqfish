@@ -15053,6 +15053,24 @@
         }
       },
       "metriques": {}
+    },
+    "416": {
+      "numero": 416,
+      "date": "2026-12-09",
+      "debut": "2026-12-09T13:07:37.319Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T13:07:37.319Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
