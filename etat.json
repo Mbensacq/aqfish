@@ -15028,10 +15028,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T11:10:13.992Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T11:10:51.804Z",
+          "note": "Issue #1091 : tableau de bord et résumé de santé en anglais, avec le bug #1105 (M)"
         }
       },
       "metriques": {}
