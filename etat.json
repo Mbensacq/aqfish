@@ -15095,7 +15095,7 @@
       "date": "2026-12-10",
       "debut": "2026-12-09T23:41:39.086Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1102,
       "pr": null,
       "version": null,
       "phases": {
