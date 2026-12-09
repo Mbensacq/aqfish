@@ -14936,6 +14936,12 @@
           "debut": "2026-12-09T06:40:07.299Z",
           "fin": "2026-12-09T07:15:02.514Z",
           "note": "Verdict OK, 1 bug mineur (#1105), captures c412 publiées (série partielle, identique à c411)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T07:15:44.014Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
