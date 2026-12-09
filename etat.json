@@ -14818,10 +14818,10 @@
           "note": "Issue #1084 : white cloud (Tanichthys albonubes) pour l'eau froide (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-08T23:42:46.743Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T01:19:58.995Z",
+          "note": "PR #1096 : white cloud au bac d'eau froide (fiche sourcée SF/FishBase/FishKeeper, statut légal à vérifier, fr/en, captures côté/dessus), CI verte ; données d'eau froide sorties de 3 fichiers au plafond, exceptions abaissées ; e2e complète en CI seulement (verify local : unitaires/lint/build + e2e ciblés) ; pied d'attribution réinséré par l'environnement dans la PR"
         }
       },
       "metriques": {}
