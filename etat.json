@@ -15032,6 +15032,12 @@
           "debut": "2026-12-09T11:10:13.992Z",
           "fin": "2026-12-09T11:10:51.804Z",
           "note": "Issue #1091 : tableau de bord et résumé de santé en anglais, avec le bug #1105 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T11:11:31.172Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
