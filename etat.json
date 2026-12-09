@@ -15044,6 +15044,12 @@
           "debut": "2026-12-09T12:08:27.603Z",
           "fin": "2026-12-09T12:32:05.786Z",
           "note": "Verdict OK, 0 bug, captures c415 publiées (224, 216 identiques, 6 anglaises attendues, 2 écarts de 11 px intermittents)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T12:32:51.169Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
