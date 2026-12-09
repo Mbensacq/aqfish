@@ -14962,10 +14962,10 @@
           "note": "Issue #1093 : wiki et pharmacie en anglais, âge, alimentation, effets secondaires (S à M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T07:51:17.997Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T08:38:15.406Z",
+          "note": "PR #1107 : âge, nourrissage et effets secondaires en anglais (#1093), CI verte au 1er essai ; doyen du bilan traduit aussi ; lacunes réglages/récif rattachées à #1101 ; verify local : e2e limités aux specs concernées (CI complète verte)"
         }
       },
       "metriques": {}
