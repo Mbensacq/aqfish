@@ -15038,6 +15038,12 @@
           "debut": "2026-12-09T11:11:31.172Z",
           "fin": "2026-12-09T12:07:48.325Z",
           "note": "PR #1111 : jauges de l'eau et résumé de santé en anglais (#1091 + bug #1105), CI verte au 1er essai ; lacunes 1091 retirées de KNOWN_GAPS ; détecteur e2e : bonne/mauvaise/faim/malades + lignes Bon/Critique ; faim a révélé la liste des bacs (#1110) ajoutée à KNOWN_GAPS ; sim/ inchangé ; e2e local limité aux specs concernées ; pied d'attribution réajouté par l'environnement à la description de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T12:08:27.603Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
