@@ -1012,11 +1012,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 - **Test « aucun reste français » : les références des sources contiennent du français**
   (cycle 400, #1068) : la fiche du poisson rouge cite
   `OATA (peut vivre seul : 100 L pour un adulte)`, que le test confondait avec la valeur « peut
-  vivre seul » du catalogue. Les
-  références sont insérées telles quelles : ne chercher les restes français que dans les
-  intitulés, valeurs et mises en garde, et vérifier les statuts par leur forme (`Source: …`,
-  `Game approximation`). Dans un composant, ne lire que les lignes de la tranche : la fiche du
-  wiki montre aussi la comparaison, l'alimentation et l'âge, encore français. (2026-12-07)
+  vivre seul » du catalogue. Depuis #1094 (cycle 412), les précisions des références se
+  traduisent (`ui/source-text/source-notes.ts`, clés `sourceNote.*` retrouvées par leur
+  français, la plus longue d'abord, adresses web jamais touchées) ; seul le titre officiel
+  « arrêté du … » reste français (`ENGLISH_EXCEPTIONS`). Une référence nouvelle ou modifiée
+  dans `sim/` avec une précision française sans clé fait échouer
+  `source-notes.spec.ts` : ajouter la clé (français mot pour mot, apostrophe comprise : `’` ou
+  `'`). Dans un composant, ne lire que les lignes de la tranche : la fiche du wiki montre aussi
+  la comparaison, l'alimentation et l'âge, encore français. (2026-12-09)
 - **Traduire un nom affiché qui sert aussi de clé de recherche ou de tri** (cycle 401, #1069) :
   la recherche du wiki (`matchesWikiSearch`) ne connaît que les noms de `sim/` ; traduire le
   seul affichage laissait « Goldfish » à l'écran, introuvable en tapant « gold ». Filtrer dans

@@ -16,6 +16,7 @@ import { SAVE_EN } from './catalog-save-en';
 import { COMMANDS_EN } from './catalog-commands-en';
 import { GESTURES_EN } from './catalog-gestures-en';
 import { SHEET_EN } from './catalog-sheet-en';
+import { SOURCES_EN } from './catalog-sources-en';
 import { SPECIES_EN } from './catalog-species-en';
 import { TOOLS_EN } from './catalog-tools-en';
 import { TREATMENTS_EN } from './catalog-treatments-en';
@@ -291,4 +292,6 @@ export const EN: Catalog = {
   ...GESTURES_EN,
   // Controls reminder (#1092).
   ...COMMANDS_EN,
+  // Notes of source references (#1094).
+  ...SOURCES_EN,
 };
