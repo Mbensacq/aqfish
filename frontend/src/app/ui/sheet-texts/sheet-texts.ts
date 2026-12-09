@@ -18,13 +18,14 @@ import { COMPOUND_THRESHOLDS, type WaterCompound } from '../../sim/water-quality
 import { confidenceTextIn, legalTextIn } from '../care-texts/legal-texts';
 import { FR, type MessageKey } from '../i18n/catalog-fr';
 import type { Translate } from '../i18n/i18n';
+import { sourceNotesIn } from '../source-text/source-notes';
 
 /**
  * Fiche des espèces dans la langue de l'interface (#1068, ADR 0212) : lignes, fiche complète du
  * wiki et mises en garde de `sim/species-sheet.ts`, recomposées avec les clés `sheetText.*` du
  * catalogue à partir des données de la fiche (`speciesSheet`). La simulation garde ses textes
  * français, identiques à ceux composés ici en français (un test le vérifie). Restent tels quels :
- * références des sources (sauf « documentation du projet ») et noms d'espèces de « À éviter
+ * adresses et noms des sources (leurs précisions se traduisent, #1094) et noms d'espèces de « À éviter
  * avec » (#1028). Le statut légal et sa confiance viennent de `legal-texts.ts` (#1070). Module
  * sans Angular.
  */
@@ -53,9 +54,12 @@ export function rangeIn(t: Translate, { min, max }: ValueRange, unit = ''): stri
   return unit === '' ? text : `${text} ${unit}`;
 }
 
-/** Référence dont chaque « documentation du projet » est traduite par `t`. */
+/**
+ * Référence dans la langue de `t` : ses précisions (`sourceNotesIn`, #1094), puis chaque
+ * « documentation du projet ».
+ */
 function referenceIn(t: Translate, reference: string): string {
-  return publicReference(reference).replaceAll(
+  return sourceNotesIn(t, publicReference(reference)).replaceAll(
     PROJECT_DOCUMENTATION,
     t('sourceText.projectDocumentation'),
   );

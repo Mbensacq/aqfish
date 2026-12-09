@@ -31,6 +31,9 @@ export const ENGLISH_EXCEPTIONS: readonly string[] = [
   'Français',
   // Verbe anglais « to pour » (pharmacie : « The products you pour into the water »).
   'you pour',
+  // Titre officiel d'un texte réglementaire français, cité tel quel par le statut légal des
+  // amphibiens dans le wiki (décision de #1094).
+  'arrêté du 8 octobre 2018 modifié le 5 septembre 2025',
 ];
 
 /** Plafond de la liste d'exceptions (critère de #1083). */
@@ -61,8 +64,6 @@ export const KNOWN_GAPS: readonly KnownGap[] = [
   { issue: 1093, line: /^Lamp: .* durée conseillée/ },
   // « Avant d'acheter » : nom du récif lu dans `sim/environment.ts`.
   { issue: 1093, line: /^Récif$/ },
-  // Notes françaises des références de sources du wiki.
-  { issue: 1094, line: /^Source: / },
 ];
 
 /** Ce qui reste d'une ligne une fois les exceptions retirées. */

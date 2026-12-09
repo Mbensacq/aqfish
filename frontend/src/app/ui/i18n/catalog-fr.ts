@@ -15,6 +15,7 @@ import { SAVE_FR } from './catalog-save-fr';
 import { COMMANDS_FR } from './catalog-commands-fr';
 import { GESTURES_FR } from './catalog-gestures-fr';
 import { SHEET_FR } from './catalog-sheet-fr';
+import { SOURCES_FR } from './catalog-sources-fr';
 import { SPECIES_FR } from './catalog-species-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
 import { TREATMENTS_FR } from './catalog-treatments-fr';
@@ -301,6 +302,8 @@ export const FR = {
   ...GESTURES_FR,
   // Aide-mémoire des commandes (#1092).
   ...COMMANDS_FR,
+  // Précisions des références de sources (#1094).
+  ...SOURCES_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */
