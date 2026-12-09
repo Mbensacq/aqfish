@@ -27,7 +27,7 @@ describe('TankRoomController (#696)', () => {
       hasView: () => true,
       isCapture: () => capture,
       dayClock: () => DEFAULT_DAY_CLOCK,
-      records: new TankRecordsController({ isCapture: () => capture }),
+      records: new TankRecordsController({ isCapture: () => capture }, fr),
       layout: {
         refresh: () => calls.push('catalogue'),
         floor: () => ({ area: { minX: -5, maxX: 5, minZ: -5, maxZ: 5 }, obstacles: [] }),
