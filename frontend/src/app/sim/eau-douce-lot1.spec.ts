@@ -211,8 +211,9 @@ describe('eau douce, lot 1 (#238) : bac tropical et compatibilité', () => {
       'miel',
       'gramma',
       'blennie',
-      // Poisson rouge, eau froide (#654).
+      // Poisson rouge (#654) et white cloud (#1084), eau froide.
       'rouge',
+      'nuage',
     ]);
   });
 

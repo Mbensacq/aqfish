@@ -36,6 +36,7 @@ const TOUTES: readonly SpeciesId[] = [
   'blennie',
   'koi',
   'rouge',
+  'nuage',
   'axolotl',
   'grenouille',
   'triton',
@@ -72,8 +73,8 @@ function rspcaLiters(adults: number): number {
 }
 
 describe('données d’écologie : figées et statuts cohérents (#788, #790)', () => {
-  it('les 29 espèces des trois tranches, la table et les classes de densité sont figées en profondeur', () => {
-    expect(new Set(TOUTES).size).toBe(29);
+  it('les 30 espèces des tranches, la table et les classes de densité sont figées en profondeur', () => {
+    expect(new Set(TOUTES).size).toBe(30);
     expect(Object.keys(SPECIES_ECOLOGY).sort()).toEqual([...TOUTES].sort());
     for (const id of TOUTES) {
       expect(unfrozenPaths(ecologyOf(id), id)).toEqual([]);
@@ -117,7 +118,10 @@ describe('données d’écologie : figées et statuts cohérents (#788, #790)', 
   });
 
   it('le poisson rouge déclare la crevette cerise en proie adulte, qui le compte parmi ses prédateurs', () => {
-    expect(ecologyOf('rouge').prey.value).toEqual([{ species: 'cerise', stage: 'adult' }]);
+    expect(ecologyOf('rouge').prey.value).toEqual([
+      { species: 'cerise', stage: 'adult' },
+      { species: 'nuage', stage: 'adult' },
+    ]);
     expect(ecologyOf('cerise').predators.value).toContain('rouge');
   });
 

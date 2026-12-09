@@ -55,6 +55,7 @@ const EXPECTED: Partial<Record<SpeciesId, string>> = {
   molly: '06c18d06083ffa',
   neon: '124eb9b97ca3d1',
   neritine: '12a04c6ec25a67',
+  nuage: '0aaf301acdf19e',
   otocinclus: '178e79d9267f08',
   platy: '19941f9d29bf8f',
   rasbora: '158bce079c0d28',

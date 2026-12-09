@@ -38,6 +38,7 @@ import {
   BLENNIE,
   CERISE,
   NERITINE,
+  NUAGE,
   ROUGE,
   XIPHO,
   CHROMIS,
@@ -95,6 +96,7 @@ describe('bornes de population', () => {
       'cerise',
       'neritine',
       'rouge',
+      'nuage',
     ]);
   });
 
@@ -146,6 +148,7 @@ describe('bornes de population', () => {
       cerise: 0,
       neritine: 0,
       rouge: 0,
+      nuage: 0,
     });
     expect(populationCounts(createWorld(42))).toEqual({
       neon: 0,
@@ -177,6 +180,7 @@ describe('bornes de population', () => {
       cerise: 0,
       neritine: 0,
       rouge: 0,
+      nuage: 0,
     });
     expect(populationCounts(createWorld(42))).toEqual(NO_FISH);
   });
@@ -212,6 +216,7 @@ describe('bornes de population', () => {
       cerise: CERISE.maxPopulation,
       neritine: NERITINE.maxPopulation,
       rouge: ROUGE.maxPopulation,
+      nuage: NUAGE.maxPopulation,
     });
   });
 
@@ -313,6 +318,7 @@ describe('setPopulation', () => {
       cerise: 0,
       neritine: 0,
       rouge: 0,
+      nuage: 0,
     });
   });
 
@@ -364,6 +370,7 @@ describe('setPopulation', () => {
       cerise: 0,
       neritine: 0,
       rouge: 0,
+      nuage: 0,
     });
     // Bac plein : plus aucun ajout possible, quelle que soit l'espèce.
     for (const id of SPECIES_IDS) {

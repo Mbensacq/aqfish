@@ -699,6 +699,7 @@ describe('buildVoxelMesh (caractérisation, #698)', () => {
     cerise: [1509765299, 173967005],
     neritine: [3431558567, 2235164533],
     rouge: [1930561911, 2316556299],
+    nuage: [3979259849, 2858581103],
   };
 
   it.each(SILHOUETTE_IDS)('même maillage, corps et queue : %s', (id) => {

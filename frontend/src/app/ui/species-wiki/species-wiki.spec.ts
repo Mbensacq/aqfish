@@ -225,8 +225,8 @@ describe('SpeciesWiki (#287)', () => {
     await openWiki();
     expect((root().querySelector('input[type="search"]') as HTMLInputElement).value).toBe('');
     expect(names('present')).toEqual(['axolotl']);
-    // Le poisson rouge est proposé au bac d'eau froide depuis #862.
-    expect(names('addable')).toEqual(['rouge']);
+    // Poisson rouge (#862) et white cloud (#1084) proposés au bac d'eau froide.
+    expect(names('addable')).toEqual(['rouge', 'nuage']);
   });
 });
 
@@ -271,6 +271,7 @@ describe('SpeciesWiki, lot 2/2 (#291)', () => {
       'koi',
       'axolotl',
       'rouge',
+      'nuage',
     ]);
     // Guppy, corydoras et les quatorze espèces des lots 1 à 4 d'eau douce (#238, #362, #391,
     // #425).

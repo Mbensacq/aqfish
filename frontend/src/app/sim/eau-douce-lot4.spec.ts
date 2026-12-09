@@ -85,8 +85,8 @@ describe('eau douce, lot 4 (#425) : catalogue complet', () => {
     const freshwater = Object.values(SPECIES).filter(
       (def) => !NEW.includes(def.id) && !livesIn('recif', def.id),
     );
-    // 16 poissons (bac tropical, koï et poisson rouge, #654) et 3 amphibiens.
-    expect(freshwater.length).toBe(19);
+    // 17 poissons (bac tropical, koï, poisson rouge #654, white cloud #1084) et 3 amphibiens.
+    expect(freshwater.length).toBe(20);
   });
 
   it.each(NEW)('%s : fiche complète, chaque champ sourcé ou approximation', (id) => {
