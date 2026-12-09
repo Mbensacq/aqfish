@@ -14884,10 +14884,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T04:09:24.442Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T04:10:08.967Z",
+          "note": "Issue #1097 : lisibilité du banc white cloud et dureté, lot avec #1099 (S)"
         }
       },
       "metriques": {}
