@@ -14920,10 +14920,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T05:50:10.183Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T05:51:50.900Z",
+          "note": "Issue #1103 : Rétro sprint 59, Dev : #1094 (S) et ROADMAP ; #1093 et #1091 redécoupées, #1101 et #1102 créées"
         }
       },
       "metriques": {}
