@@ -14888,6 +14888,12 @@
           "debut": "2026-12-09T04:09:24.442Z",
           "fin": "2026-12-09T04:10:08.967Z",
           "note": "Issue #1097 : lisibilité du banc white cloud et dureté, lot avec #1099 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T04:10:46.850Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
