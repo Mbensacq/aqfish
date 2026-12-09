@@ -27,6 +27,9 @@ const FRENCH_PARTS = Object.entries(SAVE_FR).flatMap(([key, text]) => {
 const FRENCH_WORDS =
   /\b(doit|doivent|être|hors|bac|meuble|inconnue?|trop|au plus|manquant|absente)\b/;
 
+/** Mots français des problèmes des animaux (#1088). */
+const ANIMAL_WORDS = /\b(poisson|corps|granulé|œuf|espèce|vitesse|identifiant|plancher|fond)/;
+
 type Json = Record<string, unknown>;
 
 /** Sauvegarde d'une pièce neuve à un bac, retouchée par `edit` comme on le ferait à la main. */
@@ -162,10 +165,109 @@ describe('problèmes d’une sauvegarde refusée traduits (#1081)', () => {
     expect(refusalTextIn(en, place)).toBe('unknown environment (“lune”)');
   });
 
-  it('un problème pas encore décrit (animaux) reste inséré tel quel', () => {
-    const text = editedRoom((_, __, world) => (world['fish'] = [42]));
+  it('un problème pas encore décrit (distributeur) reste inséré tel quel', () => {
+    const text = editedRoom((_, __, world) => (world['feeder'] = 42));
     const refusal = refusalOf(parseSave(text));
-    expect(refusal.error).toBe('bac 0 : poisson 0 : doit être un objet');
-    expect(refusalTextIn(en, refusal)).toBe('tank 0: poisson 0 : doit être un objet');
+    expect(refusal.error).toBe('bac 0 : feeder doit être un objet');
+    expect(refusalTextIn(en, refusal)).toBe('tank 0: feeder doit être un objet');
+  });
+});
+
+/** Premier poisson d'un monde neuf, retouché par `edit`. */
+function editedFish(edit: (fish: Json, world: Json) => void): string {
+  return editedRoom((_, __, world) => edit((world['fish'] as Json[])[0]!, world));
+}
+
+/** Granulé valide d'un monde neuf (posé au fond du bac tropical). */
+function pellet(fields: Json = {}): Json {
+  return {
+    id: 0,
+    x: 0,
+    y: 0.1,
+    z: 0,
+    vy: 0,
+    age: 0,
+    floatY: 0.2,
+    floatTime: 5,
+    restY: 0.05,
+    ...fields,
+  };
+}
+
+/** Problèmes des animaux d'une sauvegarde retouchée et leur raison attendue (#1088). */
+const ANIMALS: readonly {
+  readonly text: string;
+  readonly french: string;
+  readonly english: string;
+}[] = [
+  {
+    text: editedRoom((_, __, world) => {
+      world['fish'] = [42];
+      world['food'] = [7];
+      world['eggs'] = ['œuf'];
+    }),
+    french:
+      'bac 0 : poisson 0 : doit être un objet ; bac 0 : granulé 0 : doit être un objet ; ' +
+      'bac 0 : œuf 0 : doit être un objet',
+    english:
+      'tank 0: fish 0: must be an object; tank 0: pellet 0: must be an object; ' +
+      'tank 0: egg 0: must be an object',
+  },
+  {
+    text: editedFish((fish) => {
+      fish['yaw'] = 4;
+    }),
+    french: 'bac 0 : poisson 0 : yaw hors de [-π, π]',
+    english: 'tank 0: fish 0: yaw outside [-π, π]',
+  },
+  {
+    text: editedFish((fish) => (fish['species'] = 'requin')),
+    french: 'bac 0 : poisson 0 : espèce inconnue (« requin »)',
+    english: 'tank 0: fish 0: unknown species (“requin”)',
+  },
+  {
+    text: editedFish((fish) => (fish['speed'] = 100)),
+    french: 'bac 0 : poisson 0 : vitesse hors bornes',
+    english: 'tank 0: fish 0: speed out of bounds',
+  },
+  {
+    text: editedFish((fish) => (fish['health'] = -5)),
+    french: 'bac 0 : poisson 0 : health hors de [plancher, 1]',
+    english: 'tank 0: fish 0: health outside [floor, 1]',
+  },
+  {
+    text: editedFish((fish, world) => {
+      world['fish'] = [];
+      world['dead'] = [{ ...fish, deadFor: 1, cause: 'noyade' }];
+    }),
+    french: 'bac 0 : corps 0 : cause inconnue (« noyade »)',
+    english: 'tank 0: body 0: unknown cause (“noyade”)',
+  },
+  {
+    text: editedRoom((_, __, world) => (world['food'] = [pellet({ kind: 'steak' })])),
+    french: 'bac 0 : granulé 0 : kind inconnu',
+    english: 'tank 0: pellet 0: unknown kind',
+  },
+  {
+    text: editedRoom((_, __, world) => {
+      world['eggs'] = [{ species: 'requin', x: 0, y: 0.1, z: 0, age: 0, surface: 'sol' }];
+    }),
+    french: 'bac 0 : œuf 0 : espèce sans œufs (« requin »)',
+    english: 'tank 0: egg 0: species without eggs (“requin”)',
+  },
+];
+
+describe('problèmes des animaux d’une sauvegarde traduits (#1088)', () => {
+  it('français mot pour mot, anglais sans un mot de français', () => {
+    for (const { text, french, english } of ANIMALS) {
+      const refusal = refusalOf(parseSave(text));
+      expect(refusal.error).toBe(french);
+      expect(refusalTextIn(fr, refusal)).toBe(french);
+      const shown = refusalTextIn(en, refusal);
+      expect(shown).toBe(english);
+      expect(FRENCH_PARTS.filter((part) => shown.includes(part))).toEqual([]);
+      expect(shown).not.toMatch(FRENCH_WORDS);
+      expect(shown).not.toMatch(ANIMAL_WORDS);
+    }
   });
 });

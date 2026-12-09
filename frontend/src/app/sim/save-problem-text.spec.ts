@@ -12,7 +12,6 @@ import {
   type SaveProblemValue,
 } from './save-problem-text';
 import { problemsRefusal } from './save-refusal-text';
-import { describe as describeValue } from './save-schema';
 
 const french = frenchOf<SaveProblemKey>(SAVE_PROBLEM_TEXTS);
 
@@ -22,23 +21,25 @@ function frenchValue(value: SaveProblemValue): string {
 }
 
 describe('problèmes d’une sauvegarde décrits (#1081)', () => {
-  it('une valeur décrite se compose comme describeValue(), cas limites compris', () => {
-    const values: unknown[] = [
-      'abc',
-      '',
-      'x'.repeat(20),
-      'y'.repeat(21),
-      0,
-      -1.5,
-      Number.NaN,
-      true,
-      undefined,
-      null,
-      {},
-      [],
+  it('une valeur décrite se compose en français, cas limites compris', () => {
+    const cases: readonly (readonly [unknown, string])[] = [
+      ['abc', '« abc »'],
+      ['', '«  »'],
+      ['x'.repeat(20), `« ${'x'.repeat(20)} »`],
+      ['y'.repeat(21), `« ${'y'.repeat(20)}… »`],
+      [0, '0'],
+      [-1.5, '-1.5'],
+      [-0, '0'],
+      [false, 'false'],
+      [Number.NaN, 'NaN'],
+      [true, 'true'],
+      [undefined, 'absente'],
+      [null, 'object'],
+      [{}, 'object'],
+      [[], 'object'],
     ];
-    for (const value of values) {
-      expect(frenchValue(describedValue(value))).toBe(describeValue(value));
+    for (const [value, expected] of cases) {
+      expect(frenchValue(describedValue(value))).toBe(expected);
     }
   });
 

@@ -22,7 +22,6 @@ import { HEALTH_FLOOR, HEALTH_START } from './health-scale';
 import { DEAD_MAX_AGE, isDeadAge, type DeadAnimal } from './mortality';
 import { isSpeciesId, MAX_TOTAL_FISH } from './population';
 import {
-  describe,
   field,
   finiteNumber,
   firstProblemOf,
@@ -40,7 +39,14 @@ import {
   type ListRule,
   type Rule,
 } from './save-schema';
-import type { SaveProblem } from './save-problem-text';
+import {
+  describedValue,
+  problemIn,
+  saveProblem,
+  uint32Problem,
+  type SaveProblem,
+  type SaveProblemKey,
+} from './save-problem-text';
 import { isColonySpecies } from './shrimp-colony';
 import { SPECIES, type SpeciesId } from './species';
 import type { Fish } from './swimmer';
@@ -51,8 +57,27 @@ import type { Entity } from './world-types';
 /**
  * Animaux et granulés d'une sauvegarde (`sim/save.ts`) : poissons, corps, granulés et œufs,
  * relus par des règles déclaratives (`sim/save-schema.ts`) dans l'ordre historique des
- * contrôles. Chaque élément invalide ajoute un problème préfixé de son rang.
+ * contrôles. Chaque élément invalide ajoute un problème décrit (#1088), préfixé de son rang.
  */
+
+/** Élément relu, ou le premier problème qui l'écarte (un problème décrit n'est pas un texte). */
+type Parsed<T> = { readonly value: T } | { readonly problem: SaveProblem };
+
+/** Problème d'un objet attendu. */
+const NOT_OBJECT = saveProblem('item.notObject');
+
+/** Problème d'un champ `key` qui doit être un nombre fini. */
+function finiteProblem(key: string): SaveProblem {
+  return fieldProblem('field.finite', key);
+}
+
+/** Problème `problemKey` d'un champ `key` (« yaw hors de [-π, π] »…). */
+function fieldProblem(problemKey: SaveProblemKey, key: string): SaveProblem {
+  return saveProblem(problemKey, { field: key });
+}
+
+/** Position d'un granulé ou d'un œuf hors de l'eau. */
+const OUT_OF_WATER = saveProblem('animal.outOfWater');
 
 /** Tolérance sur les bornes angulaires et de vitesse. */
 const VALUE_EPSILON = 1e-12;
@@ -128,17 +153,20 @@ export function parseDeadList(
   const dead: DeadAnimal[] = [];
   (value as unknown[]).forEach((item, i) => {
     const age = own(item as Record<string, unknown>, 'deadFor');
+    const bodyProblem = (problem: SaveProblem): void => {
+      problems.push(problemIn('in.body', problem, { index: i }));
+    };
     if (!isDeadAge(age)) {
-      problems.push(`corps ${i} : deadFor hors de [0, ${DEAD_MAX_AGE}]`);
+      bodyProblem(saveProblem('field.upTo', { field: 'deadFor', max: DEAD_MAX_AGE }));
       return;
     }
     if (livingIds.has(bodies[i].id)) {
-      problems.push(`corps ${i} : identifiant ${bodies[i].id} déjà porté par un animal vivant`);
+      bodyProblem(saveProblem('ids.usedByLiving', { id: bodies[i].id }));
       return;
     }
     const cause = own(item as Record<string, unknown>, 'cause');
     if (cause !== undefined && cause !== 'vieillesse') {
-      problems.push(`corps ${i} : cause inconnue (${describe(cause)})`);
+      bodyProblem(saveProblem('body.unknownCause', { value: describedValue(cause) }));
       return;
     }
     dead.push({ ...bodies[i], deadFor: age, ...(cause === undefined ? {} : { cause }) });
@@ -149,7 +177,7 @@ export function parseDeadList(
 /** Liste d'animaux enregistrés : règle de la liste et nom d'un élément dans les messages. */
 interface AnimalListRule extends ListRule {
   /** Préfixe des problèmes d'un élément (« poisson 0 : … », « corps 0 : … »). */
-  readonly item: string;
+  readonly item: SaveProblemKey;
   /**
    * Identifiants strictement croissants exigés (poissons) ; sinon seulement distincts : les
    * corps sont dans l'ordre des décès, pas des identifiants (#857).
@@ -157,24 +185,24 @@ interface AnimalListRule extends ListRule {
   readonly ordered: boolean;
 }
 
-const ORDER_PROBLEM = 'identifiants non strictement croissants';
-const DUPLICATE_PROBLEM = 'identifiant en double';
+const ORDER_PROBLEM = saveProblem('ids.notIncreasing');
+const DUPLICATE_PROBLEM = saveProblem('ids.duplicate');
 
 const FISH_LIST: AnimalListRule = {
   key: 'fish',
-  item: 'poisson',
+  item: 'in.fish',
   ordered: true,
   max: MAX_TOTAL_FISH,
-  countMessage: (count) => `trop de poissons (${count}, ${MAX_TOTAL_FISH} au plus)`,
+  countMessage: (count) => saveProblem('fish.tooMany', { count, max: MAX_TOTAL_FISH }),
 };
 
 /** Corps (#582) : mêmes règles que `fish`, problèmes signalés comme tels (#717). */
 const DEAD_LIST: AnimalListRule = {
   key: 'dead',
-  item: 'corps',
+  item: 'in.body',
   ordered: false,
   max: MAX_TOTAL_FISH,
-  countMessage: (count) => `trop de corps (${count}, ${MAX_TOTAL_FISH} au plus)`,
+  countMessage: (count) => saveProblem('body.tooMany', { count, max: MAX_TOTAL_FISH }),
 };
 
 export function parseFishList(
@@ -192,17 +220,21 @@ export function parseFishList(
   let previousId = -1;
   const seen = new Set<number>();
   items.forEach((item: unknown, i) => {
-    const fish = parseFish(item, context);
-    if (typeof fish === 'string') {
-      problems.push(`${rule.item} ${i} : ${fish}`);
+    const itemProblem = (problem: SaveProblem): void => {
+      problems.push(problemIn(rule.item, problem, { index: i }));
+    };
+    const parsed = parseFish(item, context);
+    if ('problem' in parsed) {
+      itemProblem(parsed.problem);
       return;
     }
+    const fish = parsed.value;
     if (rule.ordered ? fish.id <= previousId : seen.has(fish.id)) {
-      problems.push(`${rule.item} ${i} : ${rule.ordered ? ORDER_PROBLEM : DUPLICATE_PROBLEM}`);
+      itemProblem(rule.ordered ? ORDER_PROBLEM : DUPLICATE_PROBLEM);
     }
     seen.add(fish.id);
     if (typeof context.nextFishId === 'number' && fish.id >= context.nextFishId) {
-      problems.push(`${rule.item} ${i} : identifiant ${fish.id} ≥ nextFishId`);
+      itemProblem(saveProblem('ids.idAtLeastCounter', { id: fish.id, counter: 'nextFishId' }));
     }
     previousId = fish.id;
     counts.set(fish.species, (counts.get(fish.species) ?? 0) + 1);
@@ -210,7 +242,13 @@ export function parseFishList(
   });
   for (const [species, count] of counts) {
     if (count > SPECIES[species].maxPopulation) {
-      problems.push(`trop de ${species} (${count}, ${SPECIES[species].maxPopulation} au plus)`);
+      problems.push(
+        saveProblem('fish.tooManyOfSpecies', {
+          species,
+          count,
+          max: SPECIES[species].maxPopulation,
+        }),
+      );
     }
   }
   return fishes;
@@ -220,14 +258,16 @@ export function parseFishList(
 function fishIdentityRules(
   environment: EnvironmentId,
   careMode: CareMode | undefined,
-): readonly FieldRule<string>[] {
+): readonly FieldRule[] {
   return [
-    field('id', uint32, 'id doit être un entier 32 bits non signé'),
-    field('species', isSpeciesId, (v) => `espèce inconnue (${describe(v)})`),
+    field('id', uint32, uint32Problem('id')),
+    field('species', isSpeciesId, (v) =>
+      saveProblem('fish.unknownSpecies', { value: describedValue(v) }),
+    ),
     field(
       'species',
       (v) => acceptsSavedSpecies(environment, careMode, v as SpeciesId),
-      (v) => `l’espèce ${v as string} ne vit pas dans l’environnement ${environment}`,
+      (v) => saveProblem('fish.wrongEnvironment', { species: v as string, environment }),
     ),
   ];
 }
@@ -236,24 +276,24 @@ function fishIdentityRules(
  * Champs numériques d'un poisson, puis sa santé (issue #208) juste après la faim : facultative,
  * une sauvegarde antérieure n'en a pas (animal en pleine santé).
  */
-const FISH_FIELD_RULES: readonly FieldRule<string>[] = FISH_NUMBER_KEYS.flatMap((key) => {
-  const rule = field(key, finiteNumber, `${key} doit être un nombre fini`);
+const FISH_FIELD_RULES: readonly FieldRule[] = FISH_NUMBER_KEYS.flatMap((key) => {
+  const rule = field(key, finiteNumber, finiteProblem(key));
   return key === 'hunger'
-    ? [rule, field('health', optional(finiteNumber), 'health doit être un nombre fini')]
+    ? [rule, field('health', optional(finiteNumber), finiteProblem('health'))]
     : [rule];
 });
 
-/** Poisson relu, ou le message de son premier problème. */
-function parseFish(item: unknown, context: AnimalContext): Entity | string {
+/** Poisson relu, ou son premier problème. */
+function parseFish(item: unknown, context: AnimalContext): Parsed<Entity> {
   if (!isRecord(item)) {
-    return 'doit être un objet';
+    return { problem: NOT_OBJECT };
   }
   const environment = placeEnvironment(context.place);
   const problem =
     firstProblemOf(item, fishIdentityRules(environment, context.careMode)) ??
     firstProblemOf(item, FISH_FIELD_RULES);
   if (problem !== null) {
-    return problem;
+    return { problem };
   }
   const species = own(item, 'species') as SpeciesId;
   const fish: Record<string, number | string> = {
@@ -273,10 +313,11 @@ function parseFish(item: unknown, context: AnimalContext): Entity | string {
     readBirth(item, fish) ??
     readDeficiency(item, fish);
   if (extra !== null) {
-    return extra;
+    return { problem: extra };
   }
   const f = fish as unknown as Fish;
-  return firstProblemOf(f, fishRangeRules(species, context.place)) ?? f;
+  const range = firstProblemOf(f, fishRangeRules(species, context.place));
+  return range === null ? { value: f } : { problem: range };
 }
 
 /**
@@ -289,7 +330,7 @@ function readDiseases(
   item: Record<string, unknown>,
   fish: Record<string, number | string>,
   environment: EnvironmentId,
-): string | null {
+): SaveProblem | null {
   const species = fish['species'] as SpeciesId;
   for (const disease of DISEASES) {
     const progress = own(item, disease.field);
@@ -297,7 +338,7 @@ function readDiseases(
       continue;
     }
     if (!disease.isProgress(progress)) {
-      return `${disease.field} hors de [0, ${disease.max}]`;
+      return saveProblem('field.upTo', { field: disease.field, max: disease.max });
     }
     if (disease.catches(species, environment)) {
       fish[disease.field] = progress;
@@ -315,17 +356,17 @@ function readDiseases(
 function readGrowth(
   item: Record<string, unknown>,
   fish: Record<string, number | string>,
-): string | null {
+): SaveProblem | null {
   const growth = own(item, 'growth');
   if (growth === undefined) {
     return null;
   }
   const species = fish['species'] as SpeciesId;
   if (!hasFry(species) && !hatchesToFry(species) && !isColonySpecies(species)) {
-    return `l’espèce ${species} n’a pas d’alevins`;
+    return saveProblem('fish.noFry', { species });
   }
   if (!isFryAge(growth)) {
-    return `growth hors de [0, ${FRY_GROWTH_TIME}[`;
+    return saveProblem('field.below', { field: 'growth', max: FRY_GROWTH_TIME });
   }
   fish['growth'] = growth;
   return null;
@@ -338,13 +379,13 @@ function readGrowth(
 function readBirth(
   item: Record<string, unknown>,
   fish: Record<string, number | string>,
-): string | null {
+): SaveProblem | null {
   const bornAt = own(item, 'bornAt');
   if (bornAt === undefined) {
     return null;
   }
   if (!isBirthTime(bornAt)) {
-    return 'bornAt doit être un nombre fini';
+    return finiteProblem('bornAt');
   }
   fish['bornAt'] = bornAt;
   return null;
@@ -357,65 +398,74 @@ function readBirth(
 function readDeficiency(
   item: Record<string, unknown>,
   fish: Record<string, number | string>,
-): string | null {
+): SaveProblem | null {
   const deficiency = own(item, 'deficiency');
   if (deficiency === undefined) {
     return null;
   }
   if (!isDeficiencyValue(deficiency)) {
-    return 'deficiency hors de [0, 1]';
+    return saveProblem('field.upTo', { field: 'deficiency', max: 1 });
   }
   fish['deficiency'] = deficiency;
   return null;
 }
 
 /** Bornes d'un poisson de l'espèce dans le lieu, contrôlées dans cet ordre. */
-function fishRangeRules(species: SpeciesId, place: Place): readonly Rule<Fish, string>[] {
+function fishRangeRules(species: SpeciesId, place: Place): readonly Rule<Fish>[] {
   const def = SPECIES[species];
   const hard = boundsFor(species, place).hard;
   const pitch = numberIn(-def.maxPitch, def.maxPitch, VALUE_EPSILON);
   const angle = numberIn(-Math.PI, Math.PI, VALUE_EPSILON);
   const phase = numberIn(0, 2 * Math.PI);
   return [
-    { valid: (f) => insideBox(hard, f.x, f.y, f.z), message: 'position hors de la zone de nage' },
+    { valid: (f) => insideBox(hard, f.x, f.y, f.z), message: saveProblem('fish.position') },
     {
       valid: (f) => insideBox(hard, f.px, f.py, f.pz),
-      message: 'position précédente hors de la zone de nage',
+      message: saveProblem('fish.previousPosition'),
     },
-    { valid: (f) => angle(f.yaw), message: 'yaw hors de [-π, π]' },
-    { valid: (f) => angle(f.pyaw), message: 'pyaw hors de [-π, π]' },
-    { valid: (f) => pitch(f.pitch), message: 'pitch hors bornes' },
-    { valid: (f) => pitch(f.ppitch), message: 'ppitch hors bornes' },
-    { valid: (f) => pitch(f.pitchTarget), message: 'pitchTarget hors bornes' },
+    { valid: (f) => angle(f.yaw), message: fieldProblem('field.angle', 'yaw') },
+    { valid: (f) => angle(f.pyaw), message: fieldProblem('field.angle', 'pyaw') },
+    { valid: (f) => pitch(f.pitch), message: fieldProblem('field.outOfBounds', 'pitch') },
+    { valid: (f) => pitch(f.ppitch), message: fieldProblem('field.outOfBounds', 'ppitch') },
+    {
+      valid: (f) => pitch(f.pitchTarget),
+      message: fieldProblem('field.outOfBounds', 'pitchTarget'),
+    },
     {
       valid: (f) => isNumberIn(f.speed, def.minSpeed, def.maxSpeed, VALUE_EPSILON),
-      message: 'vitesse hors bornes',
+      message: saveProblem('fish.speed'),
     },
     {
       valid: (f) => isNumberIn(f.turn, -def.wanderTurnRate, def.wanderTurnRate, VALUE_EPSILON),
-      message: 'turn hors bornes',
+      message: fieldProblem('field.outOfBounds', 'turn'),
     },
-    { valid: (f) => phase(f.phase), message: 'phase hors de [0, 2π]' },
-    { valid: (f) => phase(f.pphase), message: 'pphase hors de [0, 2π]' },
-    { valid: (f) => isNumberIn(f.ascent, 0, MAX_DURATION_SECONDS), message: 'ascent hors bornes' },
-    { valid: (f) => isNumberIn(f.hunger, 0, 1), message: 'hunger hors de [0, 1]' },
+    { valid: (f) => phase(f.phase), message: fieldProblem('field.phase', 'phase') },
+    { valid: (f) => phase(f.pphase), message: fieldProblem('field.phase', 'pphase') },
+    {
+      valid: (f) => isNumberIn(f.ascent, 0, MAX_DURATION_SECONDS),
+      message: fieldProblem('field.outOfBounds', 'ascent'),
+    },
+    {
+      valid: (f) => isNumberIn(f.hunger, 0, 1),
+      message: saveProblem('field.upTo', { field: 'hunger', max: 1 }),
+    },
     {
       valid: (f) => isNumberIn(f.health, HEALTH_FLOOR, 1),
-      message: 'health hors de [plancher, 1]',
+      message: saveProblem('fish.health'),
     },
-    { valid: (f) => isUint32(f.rng), message: 'rng doit être un entier 32 bits non signé' },
+    { valid: (f) => isUint32(f.rng), message: uint32Problem('rng') },
   ];
 }
 
 const FOOD_LIST: ListRule = {
   key: 'food',
   max: MAX_FOOD,
-  countMessage: (count) => `trop de granulés (${count}, ${MAX_FOOD} au plus)`,
+  countMessage: (count) => saveProblem('food.tooMany', { count, max: MAX_FOOD }),
 };
 
 /** Champs numériques d'un granulé. */
-const FOOD_FIELD_RULES: readonly FieldRule<string>[] = FOOD_NUMBER_KEYS.map((key) =>
-  field(key, finiteNumber, `${key} doit être un nombre fini`),
+const FOOD_FIELD_RULES: readonly FieldRule[] = FOOD_NUMBER_KEYS.map((key) =>
+  field(key, finiteNumber, finiteProblem(key)),
 );
 
 /** Bornes d'un granulé, après l'identifiant `previousId` du granulé précédent. */
@@ -423,28 +473,37 @@ function foodRangeRules(
   water: Box3,
   previousId: number,
   nextFoodId: unknown,
-): readonly Rule<FoodPellet, string>[] {
+): readonly Rule<FoodPellet>[] {
   return [
     {
       valid: (p) => isIntegerIn(p.id, 0, Number.MAX_SAFE_INTEGER),
-      message: 'id doit être un entier positif ou nul',
+      message: saveProblem('field.nonNegative', { field: 'id' }),
     },
-    { valid: (p) => p.id > previousId, message: 'identifiants non strictement croissants' },
+    { valid: (p) => p.id > previousId, message: ORDER_PROBLEM },
     {
       valid: (p) => typeof nextFoodId !== 'number' || p.id < nextFoodId,
-      message: (p) => `identifiant ${p.id} ≥ nextFoodId`,
+      message: (p) => saveProblem('ids.idAtLeastCounter', { id: p.id, counter: 'nextFoodId' }),
     },
-    { valid: (p) => insideBox(water, p.x, p.y, p.z), message: 'position hors de l’eau' },
-    { valid: (p) => isNumberIn(p.floatY, water.minY, water.maxY), message: 'floatY hors de l’eau' },
+    { valid: (p) => insideBox(water, p.x, p.y, p.z), message: OUT_OF_WATER },
+    {
+      valid: (p) => isNumberIn(p.floatY, water.minY, water.maxY),
+      message: fieldProblem('field.outOfWater', 'floatY'),
+    },
     {
       valid: (p) => isNumberIn(p.restY, water.minY, p.floatY),
-      message: 'restY hors de [fond, floatY]',
+      message: saveProblem('food.restY'),
     },
-    { valid: (p) => isNumberIn(p.vy, -MAX_FOOD_SINK_SPEED, 0), message: 'vy hors bornes' },
-    { valid: (p) => isNumberIn(p.age, 0, MAX_DURATION_SECONDS), message: 'age hors bornes' },
+    {
+      valid: (p) => isNumberIn(p.vy, -MAX_FOOD_SINK_SPEED, 0),
+      message: fieldProblem('field.outOfBounds', 'vy'),
+    },
+    {
+      valid: (p) => isNumberIn(p.age, 0, MAX_DURATION_SECONDS),
+      message: fieldProblem('field.outOfBounds', 'age'),
+    },
     {
       valid: (p) => isNumberIn(p.floatTime, FOOD_MIN_FLOAT_SECONDS, FOOD_MAX_FLOAT_SECONDS),
-      message: 'floatTime hors bornes',
+      message: fieldProblem('field.outOfBounds', 'floatTime'),
     },
   ];
 }
@@ -463,30 +522,31 @@ export function parseFoodList(
   const food: FoodPellet[] = [];
   let previousId = -1;
   items.forEach((item: unknown, i) => {
-    const pellet = parsePellet(item, water, previousId, nextFoodId);
-    if (typeof pellet === 'string') {
-      problems.push(`granulé ${i} : ${pellet}`);
+    const parsed = parsePellet(item, water, previousId, nextFoodId);
+    if ('problem' in parsed) {
+      problems.push(problemIn('in.pellet', parsed.problem, { index: i }));
       return;
     }
+    const pellet = parsed.value;
     previousId = pellet.id;
     food.push(pellet);
   });
   return food;
 }
 
-/** Granulé relu (champs connus seulement), ou le message de son premier problème. */
+/** Granulé relu (champs connus seulement), ou son premier problème. */
 function parsePellet(
   item: unknown,
   water: Box3,
   previousId: number,
   nextFoodId: unknown,
-): FoodPellet | string {
+): Parsed<FoodPellet> {
   if (!isRecord(item)) {
-    return 'doit être un objet';
+    return { problem: NOT_OBJECT };
   }
   const problem = firstProblemOf(item, FOOD_FIELD_RULES);
   if (problem !== null) {
-    return problem;
+    return { problem };
   }
   const pellet: Record<string, unknown> = {};
   for (const key of FOOD_NUMBER_KEYS) {
@@ -495,28 +555,29 @@ function parsePellet(
   // Type de nourriture (issue #892, ADR 0192) : absent (sauvegarde d'avant) = paillettes.
   const kind = own(item, 'kind');
   if (kind !== undefined && !isFoodKind(kind)) {
-    return 'kind inconnu';
+    return { problem: fieldProblem('field.unknown', 'kind') };
   }
   if (kind !== undefined && kind !== DEFAULT_FOOD_KIND) {
     pellet['kind'] = kind;
   }
   const p = pellet as unknown as FoodPellet;
-  return firstProblemOf(p, foodRangeRules(water, previousId, nextFoodId)) ?? p;
+  const range = firstProblemOf(p, foodRangeRules(water, previousId, nextFoodId));
+  return range === null ? { value: p } : { problem: range };
 }
 
 const EGG_LIST: ListRule = {
   key: 'eggs',
   max: MAX_EGGS,
-  countMessage: (count) => `trop d’œufs (${count}, ${MAX_EGGS} au plus)`,
+  countMessage: (count) => saveProblem('egg.tooMany', { count, max: MAX_EGGS }),
 };
 
 /** Œuf d'une espèce ovipare, dans l'eau, d'âge et de surface valides. */
-function eggRules(water: Box3): readonly FieldRule<string>[] {
+function eggRules(water: Box3): readonly FieldRule[] {
   return [
     field(
       'species',
       (v) => isSpeciesId(v) && laysEggs(v),
-      (v) => `espèce sans œufs (${describe(v)})`,
+      (v) => saveProblem('egg.species', { value: describedValue(v) }),
     ),
     {
       valid: (egg) => {
@@ -528,13 +589,13 @@ function eggRules(water: Box3): readonly FieldRule<string>[] {
           insideBox(water, x, y, z)
         );
       },
-      message: 'position hors de l’eau',
+      message: OUT_OF_WATER,
     },
-    field('age', isEggAge, `age hors de [0, ${EGG_HATCH_TIME}[`),
+    field('age', isEggAge, saveProblem('field.below', { field: 'age', max: EGG_HATCH_TIME })),
     field(
       'surface',
       (v) => EGG_SURFACES.includes(v as EggSurface),
-      (v) => `surface inconnue (${describe(v)})`,
+      (v) => saveProblem('egg.unknownSurface', { value: describedValue(v) }),
     ),
   ];
 }
@@ -555,9 +616,9 @@ export function parseEggList(value: unknown, place: Place, problems: SaveProblem
   const rules = eggRules(environmentWater(place));
   const eggs: Egg[] = [];
   items.forEach((item: unknown, i) => {
-    const problem = isRecord(item) ? firstProblemOf(item, rules) : 'doit être un objet';
+    const problem = isRecord(item) ? firstProblemOf(item, rules) : NOT_OBJECT;
     if (problem !== null) {
-      problems.push(`œuf ${i} : ${problem}`);
+      problems.push(problemIn('in.egg', problem, { index: i }));
       return;
     }
     const egg = item as Record<string, unknown>;
