@@ -14830,10 +14830,10 @@
           "note": "Verdict RÉSERVES, 0 bug : white cloud peu lisible en côté/dessus, CI verte, captures c409 publiées (latest : anciens fichiers non purgés, rm refusé)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T01:40:54.369Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T02:14:55.937Z",
+          "note": "PR #1096 fusionnée → v1.47.3 publiée (release + Pages OK), CI main verte ; #1084 fermée ; réserves QA (lisibilité) et dureté incohérente suivies par #1097 (dette) ; suppression de branche refusée par l'environnement ; pied d'attribution réinséré par l'environnement dans la description de PR ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
