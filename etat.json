@@ -15010,10 +15010,10 @@
           "note": "Verdict OK, 0 bug, captures c414 publiées (224, 1 écart de 11 px sur salvinia) ; ng test local interrompu par le délai, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T10:35:30.175Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T11:09:30.240Z",
+          "note": "PR #1109 fusionnée → v1.48.1 (release + Pages OK), CI main verte ; #1101 fermée ; dette #1110 ; suppression de branche refusée par l'environnement ; pied d'attribution réajouté par l'environnement à la description de PR ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
