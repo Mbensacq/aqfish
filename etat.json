@@ -14900,6 +14900,12 @@
           "debut": "2026-12-09T04:51:57.445Z",
           "fin": "2026-12-09T05:16:31.694Z",
           "note": "Verdict OK, 0 bug, captures c411 publiées (white cloud et aide-mémoire anglais changent comme voulu, 11 px de bruit hors périmètre)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T05:17:08.479Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
