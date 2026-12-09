@@ -14852,6 +14852,12 @@
           "debut": "2026-12-09T02:15:30.493Z",
           "fin": "2026-12-09T02:16:26.098Z",
           "note": "Issue #1092 : aide-mémoire des commandes traduit en anglais (S à M) ; #1085 danio fermée : espèce déjà au catalogue (#362)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T02:17:00.216Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
