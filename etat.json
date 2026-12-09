@@ -14864,6 +14864,12 @@
           "debut": "2026-12-09T03:16:14.587Z",
           "fin": "2026-12-09T03:33:35.444Z",
           "note": "Verdict OK, 0 bug : aide-mémoire et aria-label en anglais, français inchangé, console propre, captures c410 publiées (12 px de bruit sur three-quarter-guide)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T03:34:11.833Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
