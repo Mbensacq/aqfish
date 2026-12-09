@@ -14938,10 +14938,10 @@
           "note": "Verdict OK, 1 bug mineur (#1105), captures c412 publiées (série partielle, identique à c411)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T07:15:44.014Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T07:49:39.438Z",
+          "note": "PR #1104 fusionnée → v1.47.6 (release + Pages OK), CI main verte ; #1094 et #1103 fermées ; dette #1106 (remplacement sans limite de mot) ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
