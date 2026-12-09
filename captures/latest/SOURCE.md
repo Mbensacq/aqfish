@@ -1,7 +1,7 @@
-# Captures du cycle 410
-- Branche : cycle/c410-aide-memoire-anglais
-- PR : #1098 (issue #1092)
-- Commit : 565db703
+# Captures du cycle 411
+- Branche : cycle/c411-white-cloud-lisibilite
+- PR : #1100 (issues #1097 et #1099)
+- Commit : 1baca563
 - Graine : celle de e2e/captures.spec.ts (inchangée)
-- Produites le 2026-12-09 par QA (npm run captures, 219 captures)
-- Écart avec c409 : three-quarter-accueil-en.png (voulu : aide-mémoire en anglais) ; three-quarter-guide.png (12 pixels, zone des boutons Pharmacie/Wiki, sans lien avec la PR)
+- Produites le 2026-12-09 par QA (npm run captures, 225 captures en trois passes à cause du délai)
+- Écart avec c410 : eaufroide-side-white-cloud.png et eaufroide-top-white-cloud.png (voulu : banc lâche, dos sombre) ; three-quarter-accueil-en.png (voulu : libellé anglais du geste « spot » dans l'aide-mémoire) ; three-quarter-guide.png (4 pixels) et three-quarter-salvinia.png (7 pixels), bruit sans lien avec la PR
