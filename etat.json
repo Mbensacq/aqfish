@@ -15074,6 +15074,12 @@
           "debut": "2026-12-09T13:08:55.109Z",
           "fin": "2026-12-09T13:56:45.517Z",
           "note": "PR #1112 : problèmes des animaux d'une sauvegarde en anglais (#1088), CI verte au 1er essai ; 31 clés refusalText ajoutées (fr/en), Parsed<T> dans save-animals, describe retiré ; français et empreintes inchangés ; e2e local limité à sauvegarde + anglais ; pied d'attribution réajouté par l'environnement à la description de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T13:57:22.375Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
