@@ -15076,10 +15076,10 @@
           "note": "PR #1112 : problèmes des animaux d'une sauvegarde en anglais (#1088), CI verte au 1er essai ; 31 clés refusalText ajoutées (fr/en), Parsed<T> dans save-animals, describe retiré ; français et empreintes inchangés ; e2e local limité à sauvegarde + anglais ; pied d'attribution réajouté par l'environnement à la description de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T13:57:22.375Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T14:53:42.639Z",
+          "note": "Verdict OK, 0 bug, captures c416 publiées (224, 223 identiques, salvinia 11 px intermittent), e2e ajouté : poisson corrompu en anglais ; verify local e2e arrêté, CI verte"
         }
       },
       "metriques": {}
