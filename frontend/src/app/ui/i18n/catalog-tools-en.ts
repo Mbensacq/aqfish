@@ -16,6 +16,12 @@ export const TOOLS_EN: Readonly<Record<keyof typeof TOOLS_FR, string>> = {
   'pharmacy.noAlert': 'No alert: no product to add.',
   'pharmacy.tests': 'Water tests',
   'pharmacy.testsLabel': 'Run a water test',
+  // Kit names (#1101).
+  'pharmacy.kit.ph': 'pH',
+  'pharmacy.kit.ammoniaque': 'Ammonia',
+  'pharmacy.kit.nitrites': 'Nitrite',
+  'pharmacy.kit.nitrates': 'Nitrate',
+  'pharmacy.kit.durete': 'Hardness',
   'pharmacy.test.done': '{kit} test:',
   'pharmacy.test.running': '{kit} test in progress: result in {seconds} s.',
   'pharmacy.test.idle': 'Pick a kit: the result arrives after a few seconds of simulation.',

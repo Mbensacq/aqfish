@@ -2,7 +2,8 @@ import type { SaveStatus } from '../../core/save-storage/save-storage';
 import { formatHour } from '../../sim/daylight';
 import { environmentById, type EnvironmentId } from '../../sim/environment';
 import { speedLabel } from '../../sim/sim-speed';
-import { CURRENT_LEVEL_LABELS, type CurrentLevel } from '../../sim/water-current';
+import type { CurrentLevel } from '../../sim/water-current';
+import { currentLevelKey } from '../equipment-texts/equipment-texts';
 import type { SettingsCategoryId } from '../settings-window/settings-categories';
 import type { Translate } from '../i18n/i18n';
 import { environmentName } from './panel-views';
@@ -54,7 +55,7 @@ function whole(value: number): number {
 }
 
 function tankSummary(state: SettingsSummaryState, t: Translate): string {
-  const name = environmentName(state.environment);
+  const name = environmentName(t, state.environment);
   return state.tankCount > 1 ? t('summary.tanks', { name, count: state.tankCount }) : name;
 }
 
@@ -63,7 +64,7 @@ function waterSummary(state: SettingsSummaryState, t: Translate): string {
   const water = t('summary.water', { temperature });
   return state.current === 'coupe'
     ? water
-    : t('summary.water.current', { water, level: CURRENT_LEVEL_LABELS[state.current] });
+    : t('summary.water.current', { water, level: t(currentLevelKey(state.current)) });
 }
 
 function careSummary(state: SettingsSummaryState, t: Translate): string {

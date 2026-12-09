@@ -17,6 +17,12 @@ export const TOOLS_FR = {
   'pharmacy.noAlert': 'Aucune alerte : aucun produit à verser.',
   'pharmacy.tests': 'Tests de l’eau',
   'pharmacy.testsLabel': 'Lancer un test de l’eau',
+  // Noms des kits (#1101) : mot pour mot `WATER_KIT_INFO` de `sim/water-test.ts`.
+  'pharmacy.kit.ph': 'pH',
+  'pharmacy.kit.ammoniaque': 'Ammoniaque',
+  'pharmacy.kit.nitrites': 'Nitrites',
+  'pharmacy.kit.nitrates': 'Nitrates',
+  'pharmacy.kit.durete': 'Dureté',
   'pharmacy.test.done': 'Test {kit} :',
   'pharmacy.test.running': 'Test {kit} en cours : résultat dans {seconds} s.',
   'pharmacy.test.idle':

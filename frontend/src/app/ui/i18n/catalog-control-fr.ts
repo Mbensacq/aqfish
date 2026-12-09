@@ -151,6 +151,10 @@ export const CONTROL_FR = {
   'water.title': 'Eau',
   'water.current': 'Courant : {level}',
   'water.current.label': 'Courant : {level}, changer de force',
+  // Forces du courant (#1101) : mot pour mot `CURRENT_LEVEL_LABELS` de `sim/water-current.ts`.
+  'water.currentLevel.coupe': 'coupé',
+  'water.currentLevel.doux': 'doux',
+  'water.currentLevel.fort': 'fort',
   'water.change': 'Changer l’eau',
   'water.heater': 'Chauffage',
   'water.heater.label': 'Consigne du chauffage',

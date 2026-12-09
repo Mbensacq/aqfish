@@ -78,7 +78,7 @@ export function roomTankStatus(tank: RoomCatalogTank, t: Translate): string {
       >
         @for (id of roomEnvironmentIds; track id) {
           <option [value]="id" [selected]="id === newTankEnvironment()">
-            {{ environmentName(id) }}
+            {{ environmentName(t, id) }}
           </option>
         }
       </select>

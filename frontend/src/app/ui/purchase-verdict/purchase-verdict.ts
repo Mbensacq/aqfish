@@ -12,12 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import {
-  ENVIRONMENT_IDS,
-  ENVIRONMENTS,
-  isEnvironmentId,
-  type EnvironmentId,
-} from '../../sim/environment';
+import { ENVIRONMENT_IDS, isEnvironmentId, type EnvironmentId } from '../../sim/environment';
 import { PLANT_SPECIES, type PlantSpeciesId } from '../../sim/plant-species';
 import { purchaseVerdict, type PurchaseLine, type PurchasePlan } from '../../sim/purchase-verdict';
 import { speciesCatalog } from '../../sim/species-catalog';
@@ -203,8 +198,9 @@ export class PurchaseVerdict {
     );
   }
 
+  /** Nom du milieu `id` dans la langue de l'interface (#1101). */
   protected environmentName(id: EnvironmentId): string {
-    return ENVIRONMENTS[id].name;
+    return this.t(`environment.${id}`);
   }
 
   /** Nom courant de la plante `id` dans la langue de l'interface (#1071). */

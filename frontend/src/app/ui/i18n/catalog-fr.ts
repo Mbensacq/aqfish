@@ -215,6 +215,11 @@ export const FR = {
   'status.doneLabel': '{task} : marquer comme fait',
   'status.lamp': 'Lampe :',
   'status.lampHours': '{hours} h par jour',
+  // Avis sur la durée d'éclairage (#1101) : mot pour mot `lampReadout` de `sim/lamp.ts`.
+  'status.lampAdvice': '{advice} (conseillé : {min} à {max} h, approximation de jeu)',
+  'status.lampAdvice.courte': 'trop courte : les plantes poussent moins vite',
+  'status.lampAdvice.conseillee': 'durée conseillée',
+  'status.lampAdvice.longue': 'trop longue : les algues poussent',
   'status.feeder': 'Distributeur automatique',
   'status.lastActions': 'Dernières actions',
   'status.logLine': 'Jour {day} : {label}',

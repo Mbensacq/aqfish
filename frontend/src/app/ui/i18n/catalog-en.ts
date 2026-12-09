@@ -210,6 +210,11 @@ export const EN: Catalog = {
   'status.doneLabel': '{task}: mark as done',
   'status.lamp': 'Lamp:',
   'status.lampHours': '{hours} h a day',
+  // Advice on the lighting duration (#1101).
+  'status.lampAdvice': '{advice} (advised: {min} to {max} h, game approximation)',
+  'status.lampAdvice.courte': 'too short: plants grow more slowly',
+  'status.lampAdvice.conseillee': 'advised duration',
+  'status.lampAdvice.longue': 'too long: algae grow',
   'status.feeder': 'Automatic feeder',
   'status.lastActions': 'Recent actions',
   'status.logLine': 'Day {day}: {label}',
