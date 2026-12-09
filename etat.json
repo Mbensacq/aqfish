@@ -14930,6 +14930,12 @@
           "debut": "2026-12-09T05:52:36.493Z",
           "fin": "2026-12-09T06:39:24.718Z",
           "note": "PR #1104 : précisions des sources traduites (63 clés sourceNote, #1094), ROADMAP v1.47/v1.48 ; CI verte au 1er essai ; vu au passage : about.accessibilite.p1-p3 en français dans catalog-en.ts"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T06:40:07.299Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
