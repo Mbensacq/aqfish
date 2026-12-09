@@ -15089,6 +15089,24 @@
         }
       },
       "metriques": {}
+    },
+    "417": {
+      "numero": 417,
+      "date": "2026-12-10",
+      "debut": "2026-12-09T23:41:39.086Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T23:41:39.086Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
