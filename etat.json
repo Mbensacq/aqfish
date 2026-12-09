@@ -14972,6 +14972,12 @@
           "debut": "2026-12-09T08:38:53.378Z",
           "fin": "2026-12-09T09:02:27.942Z",
           "note": "Verdict OK, 0 bug, captures c413 publiées (224, 1 écart de 11 px sur paludarium-oeufs) ; verify local interrompu par le délai, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T09:03:08.602Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
