@@ -14854,10 +14854,10 @@
           "note": "Issue #1092 : aide-mémoire des commandes traduit en anglais (S à M) ; #1085 danio fermée : espèce déjà au catalogue (#362)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T02:17:00.216Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T03:15:41.082Z",
+          "note": "PR #1098 : aide-mémoire des commandes et noms accessibles de la barre en anglais (core/commands en identifiants, catalogue commands fr/en), lacune #1092 retirée, CI verte au 2e essai (2 e2e lisaient les champs retirés, piège noté) ; e2e complète en CI seulement ; pied d'attribution réinséré par l'environnement dans la PR"
         }
       },
       "metriques": {}
