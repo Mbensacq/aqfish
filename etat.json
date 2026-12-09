@@ -14981,6 +14981,24 @@
         }
       },
       "metriques": {}
+    },
+    "414": {
+      "numero": 414,
+      "date": "2026-12-09",
+      "debut": "2026-12-09T09:37:18.176Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T09:37:18.176Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
