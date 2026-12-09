@@ -15008,6 +15008,12 @@
           "debut": "2026-12-09T10:12:58.439Z",
           "fin": "2026-12-09T10:34:49.566Z",
           "note": "Verdict OK, 0 bug, captures c414 publiées (224, 1 écart de 11 px sur salvinia) ; ng test local interrompu par le délai, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T10:35:30.175Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
