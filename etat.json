@@ -14932,10 +14932,10 @@
           "note": "PR #1104 : précisions des sources traduites (63 clés sourceNote, #1094), ROADMAP v1.47/v1.48 ; CI verte au 1er essai ; vu au passage : about.accessibilite.p1-p3 en français dans catalog-en.ts"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T06:40:07.299Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T07:15:02.514Z",
+          "note": "Verdict OK, 1 bug mineur (#1105), captures c412 publiées (série partielle, identique à c411)"
         }
       },
       "metriques": {}
