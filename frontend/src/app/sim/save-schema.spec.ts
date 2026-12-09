@@ -1,6 +1,5 @@
 import { saveProblem, type SaveProblem } from './save-problem-text';
 import {
-  describe as describeValue,
   field,
   finiteNumber,
   firstProblemOf,
@@ -59,11 +58,11 @@ describe('save-schema : validateurs composables (#686, lot 5)', () => {
   it('message fixe ou calculé à partir de la valeur reçue', () => {
     const rules: FieldRule[] = [
       field('a', finiteNumber, 'a invalide'),
-      field('b', finiteNumber, (v) => `b invalide (${describeValue(v)})`),
+      field('b', finiteNumber, (v) => `b invalide (${typeof v})`),
     ];
     expect(problemsOf({ a: 'x', b: 'texte' }, rules)).toEqual([
       'a invalide',
-      'b invalide (« texte »)',
+      'b invalide (string)',
     ]);
     expect(problemsOf({ a: 1, b: 2 }, rules)).toEqual([]);
   });
@@ -107,15 +106,5 @@ describe('save-schema : validateurs composables (#686, lot 5)', () => {
       saveProblem('field.notList', { field: 'tanks' }),
     ]);
     expect(readList([], { key: 'food', max: 0, countMessage: () => 'x' }, problems)).toEqual([]);
-  });
-
-  it('describe : texte tronqué à 20 caractères, type pour les objets', () => {
-    expect(describeValue('x'.repeat(21))).toBe(`« ${'x'.repeat(20)}… »`);
-    expect(describeValue('court')).toBe('« court »');
-    expect(describeValue(-0)).toBe('0');
-    expect(describeValue(false)).toBe('false');
-    expect(describeValue(undefined)).toBe('absente');
-    expect(describeValue(null)).toBe('object');
-    expect(describeValue([])).toBe('object');
   });
 });

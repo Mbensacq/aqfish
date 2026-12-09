@@ -9,10 +9,11 @@ import {
 /**
  * Problèmes d'une sauvegarde refusée (#1081, ADR 0212) : diagnostics des champs relus par
  * `sim/save-schema.ts`, `sim/save.ts`, `sim/room-save.ts`, `sim/save-settings.ts`,
- * `sim/save-bubble-nest.ts` et `sim/save-exuviae.ts`. Chaque problème est décrit par une clé de
- * `SAVE_PROBLEM_TEXTS` et ses valeurs ; les noms de champ JSON (`seed`, `nextTankId`…) sont des
+ * `sim/save-bubble-nest.ts`, `sim/save-exuviae.ts` et `sim/save-animals.ts` (poissons, corps,
+ * granulés, œufs, #1088). Chaque problème est décrit par une clé de `SAVE_PROBLEM_TEXTS` et ses
+ * valeurs ; les noms de champ JSON (`seed`, `nextTankId`…), d'espèce et d'environnement sont des
  * valeurs insérées, jamais traduites. Les problèmes encore écrits en français par leur module
- * (animaux, eau, journal, entretien…) restent des textes, insérés tels quels.
+ * (eau, journal, entretien…) restent des textes, insérés tels quels.
  *
  * La liste des problèmes d'un refus est elle-même un texte décrit (`problemList`) : les cinq
  * premiers, joints deux à deux (`problems.join`), puis « … » s'il en reste.
@@ -32,6 +33,13 @@ export const SAVE_PROBLEM_TEXTS = {
   'field.integerIn': '{field} doit être un entier dans [{min}, {max}]',
   'field.mustBeTrue': '{field} doit valoir true (reçu : {value})',
   'field.missing': '{field} manquant',
+  'field.unknown': '{field} inconnu',
+  'field.outOfBounds': '{field} hors bornes',
+  'field.upTo': '{field} hors de [0, {max}]',
+  'field.below': '{field} hors de [0, {max}[',
+  'field.angle': '{field} hors de [-π, π]',
+  'field.phase': '{field} hors de [0, 2π]',
+  'field.outOfWater': '{field} hors de l’eau',
   'in.tank': 'bac {id} : {problem}',
   'in.furniture': 'meuble {index} : {problem}',
   'in.other': 'autre environnement {name} : {problem}',
@@ -39,8 +47,15 @@ export const SAVE_PROBLEM_TEXTS = {
   'in.decor': 'décor : {problem}',
   'in.dimensions': 'dimensions : {problem}',
   'in.bubbleNest': 'nid de bulles : {problem}',
+  'in.fish': 'poisson {index} : {problem}',
+  'in.body': 'corps {index} : {problem}',
+  'in.pellet': 'granulé {index} : {problem}',
+  'in.egg': 'œuf {index} : {problem}',
   'ids.notIncreasing': 'identifiants non strictement croissants',
   'ids.atLeastCounter': 'identifiant ≥ {counter}',
+  'ids.idAtLeastCounter': 'identifiant {id} ≥ {counter}',
+  'ids.duplicate': 'identifiant en double',
+  'ids.usedByLiving': 'identifiant {id} déjà porté par un animal vivant',
   'save.unknownVersion1': 'version de sauvegarde inconnue ({schema}, version {expected} attendue)',
   'world.unknownEnvironment': 'environnement inconnu ({value})',
   'world.tooManyOthers': 'trop d’autres environnements ({count}, {max} au plus)',
@@ -83,6 +98,23 @@ export const SAVE_PROBLEM_TEXTS = {
   'exuvia.yaw': 'cap invalide',
   'exuvia.size': 'taille hors de ]0, 1]',
   'exuvia.time': 'temps de mue invalide',
+  'animal.outOfWater': 'position hors de l’eau',
+  'fish.tooMany': 'trop de poissons ({count}, {max} au plus)',
+  'fish.tooManyOfSpecies': 'trop de {species} ({count}, {max} au plus)',
+  'fish.unknownSpecies': 'espèce inconnue ({value})',
+  'fish.wrongEnvironment': 'l’espèce {species} ne vit pas dans l’environnement {environment}',
+  'fish.noFry': 'l’espèce {species} n’a pas d’alevins',
+  'fish.position': 'position hors de la zone de nage',
+  'fish.previousPosition': 'position précédente hors de la zone de nage',
+  'fish.speed': 'vitesse hors bornes',
+  'fish.health': 'health hors de [plancher, 1]',
+  'body.tooMany': 'trop de corps ({count}, {max} au plus)',
+  'body.unknownCause': 'cause inconnue ({value})',
+  'food.tooMany': 'trop de granulés ({count}, {max} au plus)',
+  'food.restY': 'restY hors de [fond, floatY]',
+  'egg.tooMany': 'trop d’œufs ({count}, {max} au plus)',
+  'egg.species': 'espèce sans œufs ({value})',
+  'egg.unknownSurface': 'surface inconnue ({value})',
 } as const;
 
 /** Clé d'un problème de sauvegarde. */

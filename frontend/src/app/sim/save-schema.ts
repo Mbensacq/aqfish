@@ -49,20 +49,6 @@ export function insideBox(box: Box3, x: number, y: number, z: number): boolean {
 }
 
 /**
- * Description courte d'une valeur reçue, pour les messages encore écrits en français (jamais le
- * texte entier) ; décrite pour l'interface : `describedValue` de `sim/save-problem-text.ts`.
- */
-export function describe(value: unknown): string {
-  if (typeof value === 'string') {
-    return `« ${value.slice(0, 20)}${value.length > 20 ? '…' : ''} »`;
-  }
-  if (typeof value === 'number' || typeof value === 'boolean') {
-    return String(value);
-  }
-  return value === undefined ? 'absente' : typeof value;
-}
-
-/**
  * Schémas déclaratifs (lot 5 de #686) : un corps de sauvegarde est décrit par une liste de
  * règles, contrôlées dans l'ordre. L'ordre des règles fixe l'ordre des messages, donc le
  * premier message d'un refus.
@@ -72,8 +58,8 @@ export function describe(value: unknown): string {
 export type Validator = (value: unknown) => boolean;
 
 /**
- * Règle sur un sujet (objet relu) : le contrôle et le message en cas d'échec, décrit ou en
- * français (`P` : `string` pour un module dont les messages ne sont pas encore décrits).
+ * Règle sur un sujet (objet relu) : le contrôle et le message en cas d'échec, décrit
+ * (`sim/save-problem-text.ts`) ou en français (`P` restreint le type des messages).
  */
 export interface Rule<T, P extends SaveProblem = SaveProblem> {
   readonly valid: (subject: T) => boolean;
