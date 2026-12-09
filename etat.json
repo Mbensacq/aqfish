@@ -14902,10 +14902,10 @@
           "note": "Verdict OK, 0 bug, captures c411 publiées (white cloud et aide-mémoire anglais changent comme voulu, 11 px de bruit hors périmètre)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T05:17:08.479Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T05:49:30.870Z",
+          "note": "PR #1100 fusionnée → v1.47.5 publiée (release + Pages OK), CI main verte ; #1097 et #1099 fermées ; suppression de branche refusée par l'environnement ; pied d'attribution de la PR réinséré par l'environnement (absent du commit de fusion) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
