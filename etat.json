@@ -14837,6 +14837,24 @@
         }
       },
       "metriques": {}
+    },
+    "410": {
+      "numero": 410,
+      "date": "2026-12-09",
+      "debut": "2026-12-09T02:15:30.493Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T02:15:30.493Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
