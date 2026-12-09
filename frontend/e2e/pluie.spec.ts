@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { keyCommand } from '../src/app/core/commands/commands';
 import { PALETTE } from '../src/app/render/palette';
+import { KEY_COMMAND_KEYS } from '../src/app/ui/commands-help/command-texts';
+import { FR } from '../src/app/ui/i18n/catalog-fr';
 import { fermerReglages, ouvrirReglages } from './outils-panneau';
 
 /**
@@ -67,10 +68,9 @@ test.describe('Pluie (#106)', () => {
 
     // Fenêtre refermée : « Commandes », replié le temps de la fenêtre (#722), est rendu.
     await fermerReglages(page);
-    const command = keyCommand('pluie');
     const row = page.locator('#aide-commandes [data-command="pluie"]');
     await expect(row.locator('kbd')).toHaveText('R');
-    await expect(row.locator('dd')).toHaveText(command.description);
+    await expect(row.locator('dd')).toHaveText(FR[KEY_COMMAND_KEYS.pluie]);
     expect(errors).toEqual([]);
   });
 

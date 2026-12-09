@@ -1,6 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { GESTURE_COMMANDS, KEY_COMMANDS } from '../src/app/core/commands/commands';
+import {
+  GESTURE_EFFECT_KEYS,
+  GESTURE_KEYS,
+  KEY_COMMAND_KEYS,
+} from '../src/app/ui/commands-help/command-texts';
+import { FR } from '../src/app/ui/i18n/catalog-fr';
 
 /**
  * Aide-mémoire des commandes (issue #74) : généré depuis `core/commands`, repliable par `?`,
@@ -30,12 +36,12 @@ test('liste toutes les touches et tous les gestes déclarés, ouvert par défaut
   for (const command of KEY_COMMANDS) {
     const row = panel(page).locator(`[data-command="${command.id}"]`);
     await expect(row.locator('kbd')).toHaveText(command.display);
-    await expect(row.locator('dd')).toHaveText(command.description);
+    await expect(row.locator('dd')).toHaveText(FR[KEY_COMMAND_KEYS[command.id]]);
   }
   for (const gesture of GESTURE_COMMANDS) {
-    await expect(panel(page).locator(`[data-command="${gesture.id}"] dt`)).toHaveText(
-      gesture.gesture,
-    );
+    const row = panel(page).locator(`[data-command="${gesture.id}"]`);
+    await expect(row.locator('dt')).toHaveText(FR[GESTURE_KEYS[gesture.id]]);
+    await expect(row.locator('dd')).toHaveText(FR[GESTURE_EFFECT_KEYS[gesture.effect]]);
   }
   expect(errors).toEqual([]);
 });
