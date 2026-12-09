@@ -2,9 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 
 import {
   DEFAULT_WATER_SAMPLE,
-  GAUGE_NAMES,
-  GAUGE_UNITS,
-  formatGaugeValue,
   type DashboardGaugeId,
   type WaterSample,
 } from '../../sim/water-dashboard';
@@ -15,6 +12,12 @@ import {
 } from '../../sim/water-history';
 import type { PhBands } from '../../sim/water-ph';
 import { DEFAULT_WATER_READOUT } from '../../sim/water-quality';
+import {
+  gaugeNameIn,
+  gaugeValueIn,
+  shownGaugeValueIn,
+  spokenGaugeValueIn,
+} from '../gauge-texts/gauge-texts';
 import { I18n, type Translate } from '../i18n/i18n';
 
 /** Hauteur de la courbe, en pixels de la grille (largeur : un pixel par relevé). */
@@ -111,20 +114,6 @@ function clippedBand(
   return bottom > y ? { y, height: bottom - y } : null;
 }
 
-/** Valeur lue, avec son unité parlée (« 12,5 milligrammes par litre »). */
-function spokenValue(value: number, id: DashboardGaugeId): string {
-  const unit = GAUGE_UNITS[id].spoken;
-  const shown = formatGaugeValue(id, value);
-  return unit === '' ? shown : `${shown} ${unit}`;
-}
-
-/** Valeur affichée, avec son unité courte (« 12,5 mg/L »). */
-function shownValue(value: number, id: DashboardGaugeId): string {
-  const unit = GAUGE_UNITS[id].short;
-  const shown = formatGaugeValue(id, value);
-  return unit === '' ? shown : `${shown} ${unit}`;
-}
-
 /** « aucun changement d’eau », « 1 changement d’eau », « 3 changements d’eau ». */
 function changesText(count: number, t: Translate): string {
   if (count === 0) {
@@ -135,7 +124,7 @@ function changesText(count: number, t: Translate): string {
 
 /**
  * Phrase lue aux lecteurs d'écran : valeur actuelle, extrêmes, changements d'eau, dans la
- * langue de `t` (#1038 ; noms et unités des jauges venus de `sim/`, encore français).
+ * langue de `t` (#1038 ; noms, valeurs et unités des jauges traduits depuis #1091).
  */
 export function curveSummary(
   id: DashboardGaugeId,
@@ -144,15 +133,15 @@ export function curveSummary(
   waterChanges: number,
   t: Translate,
 ): string {
-  const name = GAUGE_NAMES[id].full;
+  const name = gaugeNameIn(t, id);
   if (geometry.range === null) {
     return t('curve.summary.empty', { name });
   }
   return t('curve.summary', {
     name,
-    current: spokenValue(current, id),
-    min: spokenValue(geometry.range.min, id),
-    max: spokenValue(geometry.range.max, id),
+    current: spokenGaugeValueIn(t, id, current),
+    min: spokenGaugeValueIn(t, id, geometry.range.min),
+    max: spokenGaugeValueIn(t, id, geometry.range.max),
     changes: changesText(waterChanges, t),
   });
 }
@@ -244,7 +233,7 @@ export class WaterHistoryChart {
   protected readonly width = WATER_HISTORY_CAPACITY;
   protected readonly height = CURVE_HEIGHT;
 
-  protected readonly name = computed(() => GAUGE_NAMES[this.gauge()].full);
+  protected readonly name = computed(() => gaugeNameIn(this.t, this.gauge()));
   protected readonly geometry = computed(() => {
     const id = this.gauge();
     const history = this.history();
@@ -255,12 +244,14 @@ export class WaterHistoryChart {
       CURVE_MIN_SPAN[id],
     );
   });
-  protected readonly now = computed(() => shownValue(this.sample()[this.gauge()], this.gauge()));
+  protected readonly now = computed(() =>
+    shownGaugeValueIn(this.t, this.gauge(), this.sample()[this.gauge()]),
+  );
   protected readonly extremes = computed(() => {
     const range = this.geometry().range;
     return range === null
       ? this.t('curve.noReading')
-      : `min ${formatGaugeValue(this.gauge(), range.min)} · max ${formatGaugeValue(this.gauge(), range.max)}`;
+      : `min ${gaugeValueIn(this.t, this.gauge(), range.min)} · max ${gaugeValueIn(this.t, this.gauge(), range.max)}`;
   });
   protected readonly summary = computed(() =>
     curveSummary(

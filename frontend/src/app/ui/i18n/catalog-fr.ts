@@ -1,4 +1,5 @@
 import { ADVICE_FR } from './catalog-advice-fr';
+import { GAUGES_FR } from './catalog-gauges-fr';
 import { ALERTS_FR } from './catalog-alerts-fr';
 import { CONTROL_FR } from './catalog-control-fr';
 import { HOST_FR } from './catalog-host-fr';
@@ -312,6 +313,8 @@ export const FR = {
   ...SOURCES_FR,
   // Âge, conseil de nourrissage et effets secondaires des produits (#1093).
   ...ADVICE_FR,
+  // Jauges de l'eau et résumé de santé du tableau de bord (#1091, #1105).
+  ...GAUGES_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

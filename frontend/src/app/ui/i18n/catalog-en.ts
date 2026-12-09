@@ -1,5 +1,6 @@
 import type { Catalog } from './catalog-fr';
 import { ADVICE_EN } from './catalog-advice-en';
+import { GAUGES_EN } from './catalog-gauges-en';
 import { ALERTS_EN } from './catalog-alerts-en';
 import { CONTROL_EN } from './catalog-control-en';
 import { HOST_EN } from './catalog-host-en';
@@ -302,4 +303,6 @@ export const EN: Catalog = {
   ...SOURCES_EN,
   // Âge, conseil de nourrissage et effets secondaires des produits (#1093).
   ...ADVICE_EN,
+  // Jauges de l'eau et résumé de santé du tableau de bord (#1091, #1105).
+  ...GAUGES_EN,
 };

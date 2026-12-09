@@ -1,0 +1,50 @@
+/**
+ * Catalogue français des jauges de l'eau et du résumé de santé du tableau de bord (#1091, #1105,
+ * ADR 0212) : partie de `catalog-fr.ts`, fusionnée dans `FR`. Les textes sont ceux de
+ * `sim/water-dashboard.ts` (`gaugeText.<clé>`), `sim/water-quality.ts` (`gaugeText.quality.*`) et
+ * `sim/health-summary.ts` (`healthText.<clé>`), mot pour mot (un test le vérifie) : la simulation
+ * garde les siens (tests, empreintes).
+ */
+export const GAUGES_FR = {
+  'gaugeText.quality.bonne': 'Bonne',
+  'gaugeText.quality.aSurveiller': 'À surveiller',
+  'gaugeText.quality.mauvaise': 'Mauvaise',
+  'gaugeText.level.vert': 'Bon',
+  'gaugeText.level.orange': 'À surveiller',
+  'gaugeText.level.rouge': 'Critique',
+  'gaugeText.phLevel.vert': 'Idéal',
+  'gaugeText.phLevel.orange': 'Toléré',
+  'gaugeText.phLevel.rouge': 'Hors plage',
+  'gaugeText.short.temperature': 'Temp.',
+  'gaugeText.short.ammonia': 'NH₃/NH₄⁺',
+  'gaugeText.short.nitrite': 'NO₂⁻',
+  'gaugeText.short.nitrate': 'NO₃⁻',
+  'gaugeText.short.ph': 'pH',
+  'gaugeText.name.temperature': 'Température',
+  'gaugeText.name.ammonia': 'Ammoniaque (NH₃/NH₄⁺)',
+  'gaugeText.name.nitrite': 'Nitrites (NO₂⁻)',
+  'gaugeText.name.nitrate': 'Nitrates (NO₃⁻)',
+  'gaugeText.name.ph': 'pH',
+  'gaugeText.unit.degrees': 'degrés',
+  'gaugeText.unit.milligrams': 'milligrammes par litre',
+  'gaugeText.trend.hausse': 'en hausse',
+  'gaugeText.trend.stable': 'stable',
+  'gaugeText.trend.baisse': 'en baisse',
+  'gaugeText.spoken': '{name} : {reading}, {level}, {trend}',
+
+  'healthText.label.health': 'Santé',
+  'healthText.label.hunger': 'Faim',
+  'healthText.label.sick': 'Malades',
+  'healthText.label.distressed': 'Détresse',
+  'healthText.percent': '{value} %',
+  'healthText.level.vert': 'bon',
+  'healthText.level.orange': 'à surveiller',
+  'healthText.level.rouge': 'critique',
+  'healthText.noAnimal': 'aucun animal',
+  'healthText.noFedAnimal': 'aucun animal nourri aux granulés',
+  'healthText.ich': ', dont {count} avec des points blancs',
+  'healthText.spoken.health': 'Santé moyenne : {share}, {level}',
+  'healthText.spoken.hunger': 'Faim moyenne : {share}, {level}',
+  'healthText.spoken.sick': 'Animaux malades : {count} sur {total}{ich}, {level}',
+  'healthText.spoken.distressed': 'Animaux en détresse ou affamés : {count} sur {total}, {level}',
+} as const satisfies Readonly<Record<string, string>>;
