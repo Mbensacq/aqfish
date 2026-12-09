@@ -4,6 +4,7 @@ import type { CameraPreset } from '../../core/capture/capture-params';
 import { VIEW_COMMAND_PRESETS, commandKey, keyCommand } from '../../core/commands/commands';
 import { isTypingContext } from '../../core/keyboard/keyboard';
 import { MIDNIGHT_HOUR, NOON_HOUR } from '../../sim/daylight';
+import { KEY_COMMAND_KEYS } from '../commands-help/command-texts';
 import { FoodKindPicker } from '../food-kind-picker/food-kind-picker';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
@@ -15,7 +16,8 @@ export interface ViewPresetButton {
   readonly preset: CameraPreset;
   /** Clé du libellé visible (catalogue, ADR 0212). */
   readonly label: MessageKey;
-  readonly ariaLabel: string;
+  /** Clé du nom accessible : l'effet de la touche (`core/commands`, #1092). */
+  readonly ariaLabel: MessageKey;
   readonly key: string;
 }
 
@@ -25,7 +27,7 @@ function viewButton(id: keyof typeof VIEW_COMMAND_PRESETS, label: MessageKey): V
   return {
     preset: VIEW_COMMAND_PRESETS[id],
     label,
-    ariaLabel: command.description,
+    ariaLabel: KEY_COMMAND_KEYS[id],
     key: command.display,
   };
 }
@@ -141,7 +143,7 @@ export function presetForKey(key: string): CameraPreset | null {
           type="button"
           class="view-presets-bar__button"
           [class.view-presets-bar__button--active]="activePreset() === button.preset"
-          [attr.aria-label]="t('toolbar.keyHint', { label: button.ariaLabel, key: button.key })"
+          [attr.aria-label]="t('toolbar.keyHint', { label: t(button.ariaLabel), key: button.key })"
           [attr.aria-keyshortcuts]="button.key"
           [attr.aria-pressed]="activePreset() === button.preset"
           [attr.data-preset]="button.preset"
@@ -157,7 +159,7 @@ export function presetForKey(key: string): CameraPreset | null {
           class="view-presets-bar__button"
           [class.view-presets-bar__button--active]="freeCamera()"
           [attr.aria-label]="
-            t('toolbar.keyHint', { label: freeCameraDescription, key: freeCameraKey })
+            t('toolbar.keyHint', { label: t(freeCameraDescription), key: freeCameraKey })
           "
           [attr.aria-keyshortcuts]="freeCameraKey"
           [attr.aria-pressed]="freeCamera()"
@@ -185,7 +187,7 @@ export function presetForKey(key: string): CameraPreset | null {
     <button
       type="button"
       class="view-presets-bar__button"
-      [attr.aria-label]="t('toolbar.keyHint', { label: feedDescription, key: feedKey })"
+      [attr.aria-label]="t('toolbar.keyHint', { label: t(feedDescription), key: feedKey })"
       [attr.aria-keyshortcuts]="feedKey"
       data-action="nourrir"
       (click)="feed()"
@@ -304,7 +306,7 @@ export class ViewPresetsBar {
   protected readonly icons = TOOLBAR_ICON_PIXELS;
   /** Touche de la caméra libre telle qu'affichée (`L`) et sa description (nom accessible). */
   protected readonly freeCameraKey = keyCommand('camera-libre').display;
-  protected readonly freeCameraDescription = keyCommand('camera-libre').description;
+  protected readonly freeCameraDescription = KEY_COMMAND_KEYS['camera-libre'];
 
   protected toggleFreeCamera(): void {
     this.freeCameraToggled.emit();
@@ -314,7 +316,7 @@ export class ViewPresetsBar {
 
   /** Touche de nourrissage telle qu'affichée (`G`) et sa description (nom accessible). */
   protected readonly feedKey = keyCommand('nourrir').display;
-  protected readonly feedDescription = keyCommand('nourrir').description;
+  protected readonly feedDescription = KEY_COMMAND_KEYS.nourrir;
 
   protected feed(): void {
     this.fed.emit();

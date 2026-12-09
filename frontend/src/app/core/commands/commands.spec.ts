@@ -46,7 +46,6 @@ describe('commandes (#74)', () => {
       expect(command.key).toBe(command.key.toLowerCase());
       expect([...command.key]).toHaveLength(1);
       expect(command.display.toLowerCase()).toBe(command.key);
-      expect(command.description.trim()).not.toBe('');
     }
   });
 
@@ -63,14 +62,12 @@ describe('commandes (#74)', () => {
   });
 
   it('chaque commande appartient à un groupe déclaré ; aucun groupe orphelin', () => {
-    const groups = new Set(COMMAND_GROUPS.map((group) => group.id));
+    const groups = new Set(COMMAND_GROUPS);
     expect(groups.size).toBe(COMMAND_GROUPS.length);
     for (const command of [...KEY_COMMANDS, ...GESTURE_COMMANDS]) {
       expect(groups.has(command.group)).toBe(true);
     }
-    expect(helpSections().map((section) => section.id)).toEqual(
-      COMMAND_GROUPS.map((group) => group.id),
-    );
+    expect(helpSections().map((section) => section.id)).toEqual(COMMAND_GROUPS);
   });
 
   it('keyCommandFor : insensible à la casse, null pour une touche non déclarée', () => {
@@ -101,19 +98,19 @@ describe('commandes (#74)', () => {
     it('réglage actuel : gauche tourne, molette (milieu) zoome, droit déplace', () => {
       expect(ORBIT_MOUSE_BUTTONS).toEqual({ left: 'rotate', middle: 'dolly', right: 'pan' });
       const byId = new Map(GESTURE_COMMANDS.map((gesture) => [gesture.id, gesture]));
-      expect(byId.get('souris-gauche')?.description).toBe('Tourner autour du bac');
-      expect(byId.get('souris-molette')?.description).toBe('Zoomer');
-      expect(byId.get('souris-droit')?.description).toBe('Déplacer la vue');
-      expect(byId.get('souris-milieu')?.description).toBe('Rapprocher ou éloigner');
-      expect(byId.get('souris-maj')?.description).toBe('Déplacer la vue');
-      expect(byId.get('tactile-un-doigt')?.description).toBe('Tourner autour du bac');
-      expect(byId.get('tactile-deux-doigts')?.description).toMatch(/zoomer.*déplacer/);
+      expect(byId.get('souris-gauche')?.effect).toBe('rotate');
+      expect(byId.get('souris-molette')?.effect).toBe('zoom');
+      expect(byId.get('souris-droit')?.effect).toBe('pan');
+      expect(byId.get('souris-milieu')?.effect).toBe('dolly');
+      expect(byId.get('souris-maj')?.effect).toBe('pan');
+      expect(byId.get('tactile-un-doigt')?.effect).toBe('rotate');
+      expect(byId.get('tactile-deux-doigts')?.effect).toBe('dolly-pan');
     });
 
     it('nourrissage (#67) : un clic ou un toucher sur l’eau dépose des granulés, touche G', () => {
       const byId = new Map(GESTURE_COMMANDS.map((gesture) => [gesture.id, gesture]));
-      expect(byId.get('souris-clic')?.description).toMatch(/granulés/);
-      expect(byId.get('tactile-toucher')?.description).toMatch(/granulés/);
+      expect(byId.get('souris-clic')?.effect).toBe('feed');
+      expect(byId.get('tactile-toucher')?.effect).toBe('feed');
       expect(keyCommandFor('G')?.id).toBe('nourrir');
       expect(keyCommand('nourrir').group).toBe('nourriture');
     });
@@ -122,11 +119,7 @@ describe('commandes (#74)', () => {
       const byId = new Map(GESTURE_COMMANDS.map((gesture) => [gesture.id, gesture]));
       const scrape = byId.get('souris-raclette');
       expect(scrape?.group).toBe('souris');
-      expect(scrape?.gesture).toBe('Clic sur le bac');
-      expect(scrape?.description).toMatch(/raclette en main/i);
-      expect(scrape?.description).toMatch(/algues/);
-      // Une ligne de l'aide-mémoire, comme les autres descriptions.
-      expect(scrape?.description.length).toBeLessThanOrEqual(38);
+      expect(scrape?.effect).toBe('scrape');
       const souris = helpSections().find((section) => section.id === 'souris');
       const ids = souris?.entries.map((entry) => entry.id) ?? [];
       expect(ids.indexOf('souris-raclette')).toBe(ids.indexOf('souris-clic') + 1);
@@ -137,11 +130,9 @@ describe('commandes (#74)', () => {
       const mouse = byId.get('souris-secateur');
       const touch = byId.get('tactile-secateur');
       expect(mouse?.group).toBe('souris');
-      expect(mouse?.gesture).toBe('Clic sur une plante');
       expect(touch?.group).toBe('tactile');
-      expect(touch?.gesture).toBe('Toucher une plante');
       for (const gesture of [mouse, touch]) {
-        expect(gesture?.description).toBe('Tailler au sécateur');
+        expect(gesture?.effect).toBe('prune');
       }
       const sections = helpSections();
       const souris = sections.find((section) => section.id === 'souris');
@@ -157,11 +148,9 @@ describe('commandes (#74)', () => {
       const mouse = byId.get('souris-animal');
       const touch = byId.get('tactile-animal');
       expect(mouse?.group).toBe('souris');
-      expect(mouse?.gesture).toBe('Survoler un animal');
       expect(touch?.group).toBe('tactile');
-      expect(touch?.gesture).toBe('Toucher un animal');
       for (const gesture of [mouse, touch]) {
-        expect(gesture?.description).toBe('Cartel : nom et fiche');
+        expect(gesture?.effect).toBe('spot');
       }
       const ids = GESTURE_COMMANDS.map((gesture) => gesture.id);
       expect(ids.indexOf('souris-animal')).toBe(ids.indexOf('souris-secateur') + 1);
@@ -170,42 +159,34 @@ describe('commandes (#74)', () => {
       expect(ids.at(-1)).toBe('tactile-deux-doigts');
     });
 
-    it('les libellés suivent le réglage des boutons (pas de description en dur)', () => {
+    it('les effets suivent le réglage des boutons (pas d’effet en dur)', () => {
       const swapped = orbitGestures(
         { left: 'pan', middle: 'dolly', right: 'rotate' },
         { one: 'pan', two: 'dolly-rotate' },
       );
       const byId = new Map(swapped.map((gesture) => [gesture.id, gesture]));
-      expect(byId.get('souris-gauche')?.description).toBe('Déplacer la vue');
-      expect(byId.get('souris-droit')?.description).toBe('Tourner autour du bac');
+      expect(byId.get('souris-gauche')?.effect).toBe('pan');
+      expect(byId.get('souris-droit')?.effect).toBe('rotate');
       expect(byId.has('souris-maj')).toBe(false);
-      expect(byId.get('tactile-un-doigt')?.description).toBe('Déplacer la vue');
-      expect(byId.get('tactile-deux-doigts')?.description).toMatch(/tourner/);
+      expect(byId.get('tactile-un-doigt')?.effect).toBe('pan');
+      expect(byId.get('tactile-deux-doigts')?.effect).toBe('dolly-rotate');
     });
 
-    it('identifiants uniques, gestes non vides', () => {
+    it('identifiants uniques', () => {
       const ids = GESTURE_COMMANDS.map((gesture) => gesture.id);
       expect(new Set(ids).size).toBe(ids.length);
-      for (const gesture of GESTURE_COMMANDS) {
-        expect(gesture.gesture.trim()).not.toBe('');
-      }
     });
   });
 
   describe('caméra libre (#343)', () => {
-    it('touche L, sur une ligne du groupe « Vues », qui résume les déplacements', () => {
+    it('touche L, sur une ligne du groupe « Vues »', () => {
       expect(keyCommandFor('L')?.id).toBe('camera-libre');
-      const command = keyCommand('camera-libre');
-      expect(command.group).toBe('vues');
-      // Tient sur une ligne de l'aide-mémoire, comme la plus longue description existante.
-      expect(command.description.length).toBeLessThanOrEqual(38);
+      expect(keyCommand('camera-libre').group).toBe('vues');
       const vues = helpSections().find((section) => section.id === 'vues');
-      expect(vues?.entries.map((entry) => entry.label)).toEqual(['1', '2', '3', '4', '5', 'L']);
-      // Chaque déplacement y est nommé par sa touche AZERTY ; l'orientation par le geste.
-      const text = command.description.toLowerCase();
-      expect(text).toContain('zqsd');
-      expect(text).toContain('e/c');
-      expect(text).toContain('glisser');
+      expect(
+        vues?.entries.map((entry) => (entry.kind === 'touche' ? entry.label : entry.id)),
+      ).toEqual(['1', '2', '3', '4', '5', 'L']);
+      // L'effet de la touche (catalogue, #1092) nomme les déplacements par leur touche AZERTY.
       for (const move of FREE_MOVE_COMMANDS) {
         expect('zqsdec', move.id).toContain(move.keys[0]);
       }
@@ -275,16 +256,18 @@ describe('commandes (#74)', () => {
 
     it('affiche la touche telle que déclarée (majuscule) et l’ordre des groupes', () => {
       const sections = helpSections();
-      expect(sections.map((section) => section.title)).toEqual([
-        'Vues',
-        'Affichage',
-        'Heure',
-        'Nourriture',
-        'Souris',
-        'Écran tactile',
-        'Aide',
+      expect(sections.map((section) => section.id)).toEqual([
+        'vues',
+        'affichage',
+        'heure',
+        'nourriture',
+        'souris',
+        'tactile',
+        'aide',
       ]);
-      expect(sections[2].entries.map((entry) => entry.label)).toEqual(['H', 'J', 'N']);
+      expect(
+        sections[2].entries.map((entry) => (entry.kind === 'touche' ? entry.label : entry.id)),
+      ).toEqual(['H', 'J', 'N']);
     });
 
     it('omet les groupes vides', () => {

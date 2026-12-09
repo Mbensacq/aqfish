@@ -48,8 +48,6 @@ export interface KnownGap {
 }
 
 export const KNOWN_GAPS: readonly KnownGap[] = [
-  // Aide-mémoire : descriptions de `core/commands` en français.
-  { issue: 1092, zone: '#aide-commandes' },
   // Jauges et résumé de santé du tableau de bord (`sim/water-dashboard.ts`, `health-summary.ts`).
   { issue: 1091, line: /^(Idéal|Santé|Détresse)$/ },
   { issue: 1091, line: /^(Santé moyenne|Faim moyenne|Animaux en détresse ou affamés) : / },

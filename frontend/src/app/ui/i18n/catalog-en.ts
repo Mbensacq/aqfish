@@ -13,6 +13,7 @@ import { CARE_EN } from './catalog-care-en';
 import { LABELS_EN } from './catalog-labels-en';
 import { CONTENT_EN } from './catalog-content-en';
 import { SAVE_EN } from './catalog-save-en';
+import { COMMANDS_EN } from './catalog-commands-en';
 import { GESTURES_EN } from './catalog-gestures-en';
 import { SHEET_EN } from './catalog-sheet-en';
 import { SPECIES_EN } from './catalog-species-en';
@@ -288,4 +289,6 @@ export const EN: Catalog = {
   ...SAVE_EN,
   // Messages des gestes de soin contre les points blancs (#1082).
   ...GESTURES_EN,
+  // Controls reminder (#1092).
+  ...COMMANDS_EN,
 };

@@ -9,10 +9,11 @@ import {
   signal,
 } from '@angular/core';
 
-import { helpSections, keyCommand, keyCommandFor } from '../../core/commands/commands';
+import { keyCommand, keyCommandFor } from '../../core/commands/commands';
 import { isTypingContext } from '../../core/keyboard/keyboard';
 import { I18n } from '../i18n/i18n';
 import { WelcomeState } from '../welcome/welcome-state';
+import { helpBlocks } from './command-texts';
 import { COMMANDS_HELP_DEFAULT_OPEN, COMMANDS_HELP_STORE } from './commands-help-store';
 
 /** Clé de stockage de l'état de l'aide-mémoire. */
@@ -77,18 +78,18 @@ export function initialOpen(stored: string | null, defaultOpen: boolean): boolea
           </button>
         </div>
         @for (section of sections; track section.id) {
-          <h3 class="commands-help__group">{{ section.title }}</h3>
+          <h3 class="commands-help__group">{{ t(section.title) }}</h3>
           <dl class="commands-help__list" [attr.data-group]="section.id">
-            @for (entry of section.entries; track entry.id) {
-              <div class="commands-help__row" [attr.data-command]="entry.id">
+            @for (row of section.rows; track row.id) {
+              <div class="commands-help__row" [attr.data-command]="row.id">
                 <dt>
-                  @if (entry.kind === 'touche') {
-                    <kbd class="commands-help__key">{{ entry.label }}</kbd>
+                  @if (row.kind === 'touche') {
+                    <kbd class="commands-help__key">{{ row.label }}</kbd>
                   } @else {
-                    <span class="commands-help__gesture">{{ entry.label }}</span>
+                    <span class="commands-help__gesture">{{ t(row.gesture) }}</span>
                   }
                 </dt>
-                <dd>{{ entry.description }}</dd>
+                <dd>{{ t(row.text) }}</dd>
               </div>
             }
           </dl>
@@ -128,7 +129,8 @@ export class CommandsHelp {
     initialOpen(this.store.read(COMMANDS_HELP_STORAGE_KEY), inject(COMMANDS_HELP_DEFAULT_OPEN)),
   );
 
-  protected readonly sections = helpSections();
+  /** Groupes et lignes, en clés du catalogue (#1092) : traduits dans le gabarit. */
+  protected readonly sections = helpBlocks();
 
   /** Touche de l'aide telle qu'affichée (`?`). */
   protected readonly helpKey = keyCommand('aide').display;

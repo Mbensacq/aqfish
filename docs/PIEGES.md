@@ -945,6 +945,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Les e2e ne sont pas vérifiées par le compilateur** (cycle 410, #1092) : `npm run lint` et
+  `ng test` ne compilent pas `e2e/`, et Playwright efface les types sans les contrôler. Un champ
+  retiré d'un type de `src/` (`KeyCommand.description`) laisse `e2e/aide-commandes.spec.ts` et
+  `e2e/pluie.spec.ts` lire `undefined` : l'échec n'apparaît qu'en CI (`expected value must be a
+string`). Avant de retirer ou renommer un champ exporté, chercher ses lectures dans `e2e/`
+  (`grep -rn "core/commands" e2e`), pas seulement dans `src/`.
+
 - **Service workers bloqués dans Playwright** (cycle 375, #921, ADR 0213) : le worker du
   hors-ligne (`public/sw.js`) s'enregistre sur toute page ; il intercepterait les requêtes avant
   `page.route` (Playwright ne voit plus celles servies par le worker : `blockEngine` ne
@@ -1004,7 +1011,7 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   les restes français que dans les zones traduites. (2026-12-06)
 - **Test « aucun reste français » : les références des sources contiennent du français**
   (cycle 400, #1068) : la fiche du poisson rouge cite `OATA (peut vivre seul : 100 L pour un
-  adulte)`, que le test confondait avec la valeur « peut vivre seul » du catalogue. Les
+adulte)`, que le test confondait avec la valeur « peut vivre seul » du catalogue. Les
   références sont insérées telles quelles : ne chercher les restes français que dans les
   intitulés, valeurs et mises en garde, et vérifier les statuts par leur forme (`Source: …`,
   `Game approximation`). Dans un composant, ne lire que les lignes de la tranche : la fiche du

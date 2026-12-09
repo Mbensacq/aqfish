@@ -13,20 +13,19 @@ import type { CameraPreset } from '../capture/capture-params';
 export type CommandGroupId =
   'vues' | 'affichage' | 'heure' | 'nourriture' | 'souris' | 'tactile' | 'aide';
 
-export interface CommandGroup {
-  readonly id: CommandGroupId;
-  readonly title: string;
-}
-
-/** Groupes de l'aide-mémoire, dans l'ordre d'affichage. */
-export const COMMAND_GROUPS: readonly CommandGroup[] = [
-  { id: 'vues', title: 'Vues' },
-  { id: 'affichage', title: 'Affichage' },
-  { id: 'heure', title: 'Heure' },
-  { id: 'nourriture', title: 'Nourriture' },
-  { id: 'souris', title: 'Souris' },
-  { id: 'tactile', title: 'Écran tactile' },
-  { id: 'aide', title: 'Aide' },
+/**
+ * Groupes de l'aide-mémoire, dans l'ordre d'affichage. Leurs titres, comme les effets des
+ * touches et les gestes, vivent dans le catalogue de l'interface (#1092, ADR 0212) : ce module
+ * ne déclare que des identifiants, que `ui/commands-help/command-texts.ts` traduit.
+ */
+export const COMMAND_GROUPS: readonly CommandGroupId[] = [
+  'vues',
+  'affichage',
+  'heure',
+  'nourriture',
+  'souris',
+  'tactile',
+  'aide',
 ];
 
 export type KeyCommandId =
@@ -45,7 +44,7 @@ export type KeyCommandId =
   | 'nourrir'
   | 'aide';
 
-/** Raccourci clavier. */
+/** Raccourci clavier ; son effet est un texte du catalogue, choisi par son identifiant. */
 export interface KeyCommand {
   readonly id: KeyCommandId;
   /**
@@ -53,87 +52,29 @@ export interface KeyCommand {
    * la casse (`p` et `P`).
    */
   readonly key: string;
-  /** Touche telle qu'affichée à l'écran (`P`, `?`). */
+  /** Touche telle qu'affichée à l'écran (`P`, `?`), identique dans toutes les langues. */
   readonly display: string;
-  /** Effet de la touche, en français. */
-  readonly description: string;
   readonly group: CommandGroupId;
 }
 
 /** Tous les raccourcis clavier, dans l'ordre de l'aide-mémoire. */
 export const KEY_COMMANDS: readonly KeyCommand[] = [
-  { id: 'vue-dessus', key: '1', display: '1', description: 'Vue de dessus', group: 'vues' },
-  { id: 'vue-dessous', key: '2', display: '2', description: 'Vue de dessous', group: 'vues' },
-  { id: 'vue-face', key: '3', display: '3', description: 'Vue de face', group: 'vues' },
-  { id: 'vue-cote', key: '4', display: '4', description: 'Vue de côté', group: 'vues' },
-  {
-    id: 'vue-trois-quarts',
-    key: '5',
-    display: '5',
-    description: 'Vue trois-quarts',
-    group: 'vues',
-  },
-  {
-    id: 'camera-libre',
-    key: 'l',
-    display: 'L',
-    // Une seule ligne de l'aide-mémoire, qui doit tenir sans défilement à 1280 × 720
-    // (`e2e/cadrage-panneaux.spec.ts`) : les touches principales seulement (WASD, flèches et
-    // Page ↑ / ↓ marchent aussi, ADR 0084).
-    description: 'Caméra libre : ZQSD, E/C, glisser',
-    group: 'vues',
-  },
-  {
-    id: 'pixel-art',
-    key: 'p',
-    display: 'P',
-    description: 'Activer ou couper le filtre pixel art',
-    group: 'affichage',
-  },
-  {
-    id: 'pluie',
-    key: 'r',
-    display: 'R',
-    description: 'Pluie dans le bassin : marche ou arrêt',
-    group: 'affichage',
-  },
-  {
-    id: 'masquer-interface',
-    key: 'i',
-    display: 'I',
-    // « Masquer l'interface » (#725) : Échap ou un appui long la font aussi revenir.
-    description: 'Masquer ou réafficher l’interface',
-    group: 'affichage',
-  },
-  {
-    id: 'horloge',
-    key: 'h',
-    display: 'H',
-    description: 'Figer ou reprendre l’heure',
-    group: 'heure',
-  },
-  {
-    id: 'plein-jour',
-    key: 'j',
-    display: 'J',
-    description: 'Figer en plein jour (midi)',
-    group: 'heure',
-  },
-  { id: 'nuit', key: 'n', display: 'N', description: 'Figer la nuit (minuit)', group: 'heure' },
-  {
-    id: 'nourrir',
-    key: 'g',
-    display: 'G',
-    description: 'Nourrir : granulés au centre du bac',
-    group: 'nourriture',
-  },
-  {
-    id: 'aide',
-    key: '?',
-    display: '?',
-    description: 'Afficher ou replier cet aide-mémoire',
-    group: 'aide',
-  },
+  { id: 'vue-dessus', key: '1', display: '1', group: 'vues' },
+  { id: 'vue-dessous', key: '2', display: '2', group: 'vues' },
+  { id: 'vue-face', key: '3', display: '3', group: 'vues' },
+  { id: 'vue-cote', key: '4', display: '4', group: 'vues' },
+  { id: 'vue-trois-quarts', key: '5', display: '5', group: 'vues' },
+  // Caméra libre : son effet résume les touches principales (ZQSD, E/C, ADR 0084).
+  { id: 'camera-libre', key: 'l', display: 'L', group: 'vues' },
+  { id: 'pixel-art', key: 'p', display: 'P', group: 'affichage' },
+  { id: 'pluie', key: 'r', display: 'R', group: 'affichage' },
+  // « Masquer l'interface » (#725) : Échap ou un appui long la font aussi revenir.
+  { id: 'masquer-interface', key: 'i', display: 'I', group: 'affichage' },
+  { id: 'horloge', key: 'h', display: 'H', group: 'heure' },
+  { id: 'plein-jour', key: 'j', display: 'J', group: 'heure' },
+  { id: 'nuit', key: 'n', display: 'N', group: 'heure' },
+  { id: 'nourrir', key: 'g', display: 'G', group: 'nourriture' },
+  { id: 'aide', key: '?', display: '?', group: 'aide' },
 ];
 
 /** Raccourci déclaré pour `id` (lève une erreur si l'identifiant n'est pas déclaré). */
@@ -184,93 +125,51 @@ export const ORBIT_TOUCHES: Readonly<{ one: 'rotate' | 'pan'; two: 'dolly-pan' |
     two: 'dolly-pan',
   };
 
-const ORBIT_ACTION_DESCRIPTIONS: Readonly<Record<OrbitAction, string>> = {
-  rotate: 'Tourner autour du bac',
-  // Sans « la vue » (#725) : une seule ligne dans l'aide-mémoire, qui accueille la touche `I`
-  // sans défiler à 1280 × 720 (`e2e/cadrage-panneaux-commandes.spec.ts`).
-  dolly: 'Rapprocher ou éloigner',
-  pan: 'Déplacer la vue',
-};
-
-const TOUCH_DESCRIPTIONS: Readonly<
-  Record<'rotate' | 'pan' | 'dolly-pan' | 'dolly-rotate', string>
-> = {
-  rotate: ORBIT_ACTION_DESCRIPTIONS.rotate,
-  pan: ORBIT_ACTION_DESCRIPTIONS.pan,
-  'dolly-pan': 'Pincer pour zoomer, glisser pour déplacer',
-  'dolly-rotate': 'Pincer pour zoomer, glisser pour tourner',
-};
-
 /**
- * Clic (ou toucher) sans glisser sur l'eau : nourrissage (issue #67, `AquariumView`). Une
- * seule ligne (#494) : la place gagnée accueille le sécateur sans faire défiler le panneau.
+ * Effet d'un geste dans l'aide-mémoire : une action de la caméra orbitale, ou `zoom` (molette),
+ * `dolly-pan` et `dolly-rotate` (deux doigts), `feed` (granulés, #67), `scrape` (raclette, #476),
+ * `prune` (sécateur, #477) et `spot` (cartel d'un animal, #919).
  */
-const FEED_DESCRIPTION = 'Déposer des granulés';
+export type GestureEffect =
+  OrbitAction | 'zoom' | 'dolly-pan' | 'dolly-rotate' | 'feed' | 'scrape' | 'prune' | 'spot';
 
-/** Clic sur le bac, raclette en main : retire une plaque d'algues (issue #476, #488). */
-const SCRAPE_DESCRIPTION = 'Raclette en main : gratter les algues';
-
-/**
- * Clic (ou toucher) sur une plante haute, sécateur en main : la taille (issue #477, #494).
- * Courte, sur une ligne : à 1280 × 720, le panneau tient sans défiler (#79).
- */
-const PRUNE_DESCRIPTION = 'Tailler au sécateur';
+/** Geste de la souris ou de l'écran tactile ; son libellé se déduit de l'identifiant. */
+export type GestureId =
+  | 'souris-gauche'
+  | 'souris-molette'
+  | 'souris-droit'
+  | 'souris-milieu'
+  | 'souris-maj'
+  | 'souris-clic'
+  | 'souris-raclette'
+  | 'souris-secateur'
+  | 'souris-animal'
+  | 'tactile-toucher'
+  | 'tactile-secateur'
+  | 'tactile-animal'
+  | 'tactile-un-doigt'
+  | 'tactile-deux-doigts';
 
 /** Geste de la souris ou de l'écran tactile, tel qu'affiché dans l'aide-mémoire. */
 export interface GestureCommand {
-  readonly id: string;
-  /** Geste, en français (`Molette`, `Clic droit + glisser`). */
-  readonly gesture: string;
-  readonly description: string;
+  readonly id: GestureId;
+  readonly effect: GestureEffect;
   readonly group: 'souris' | 'tactile';
 }
 
-/** Effet du survol ou du toucher bref d'un animal (#919, #991) : son cartel. */
-const SPOT_DESCRIPTION = 'Cartel : nom et fiche';
-
 /** Gestes des outils à la souris (nourrir, raclette, sécateur) et repérage des animaux. */
 const MOUSE_TOOL_GESTURES: readonly GestureCommand[] = [
-  { id: 'souris-clic', gesture: 'Clic sur l’eau', description: FEED_DESCRIPTION, group: 'souris' },
-  {
-    id: 'souris-raclette',
-    gesture: 'Clic sur le bac',
-    description: SCRAPE_DESCRIPTION,
-    group: 'souris',
-  },
-  {
-    id: 'souris-secateur',
-    gesture: 'Clic sur une plante',
-    description: PRUNE_DESCRIPTION,
-    group: 'souris',
-  },
-  {
-    id: 'souris-animal',
-    gesture: 'Survoler un animal',
-    description: SPOT_DESCRIPTION,
-    group: 'souris',
-  },
+  { id: 'souris-clic', effect: 'feed', group: 'souris' },
+  { id: 'souris-raclette', effect: 'scrape', group: 'souris' },
+  { id: 'souris-secateur', effect: 'prune', group: 'souris' },
+  { id: 'souris-animal', effect: 'spot', group: 'souris' },
 ];
 
 /** Gestes des outils au doigt, avant ceux de la caméra (un et deux doigts). */
 const TOUCH_TOOL_GESTURES: readonly GestureCommand[] = [
-  {
-    id: 'tactile-toucher',
-    gesture: 'Toucher l’eau',
-    description: FEED_DESCRIPTION,
-    group: 'tactile',
-  },
-  {
-    id: 'tactile-secateur',
-    gesture: 'Toucher une plante',
-    description: PRUNE_DESCRIPTION,
-    group: 'tactile',
-  },
-  {
-    id: 'tactile-animal',
-    gesture: 'Toucher un animal',
-    description: SPOT_DESCRIPTION,
-    group: 'tactile',
-  },
+  { id: 'tactile-toucher', effect: 'feed', group: 'tactile' },
+  { id: 'tactile-secateur', effect: 'prune', group: 'tactile' },
+  { id: 'tactile-animal', effect: 'spot', group: 'tactile' },
 ];
 
 /** Axe de déplacement de la caméra libre (#343) et sens. */
@@ -350,73 +249,34 @@ export function orbitGestures(
   touches: typeof ORBIT_TOUCHES = ORBIT_TOUCHES,
 ): readonly GestureCommand[] {
   const mouse: GestureCommand[] = [
-    {
-      id: 'souris-gauche',
-      gesture: 'Glisser',
-      description: ORBIT_ACTION_DESCRIPTIONS[buttons.left],
-      group: 'souris',
-    },
-    {
-      id: 'souris-molette',
-      gesture: 'Molette',
-      description: 'Zoomer',
-      group: 'souris',
-    },
-    {
-      id: 'souris-droit',
-      gesture: 'Clic droit + glisser',
-      description: ORBIT_ACTION_DESCRIPTIONS[buttons.right],
-      group: 'souris',
-    },
-    {
-      id: 'souris-milieu',
-      gesture: 'Clic milieu + glisser',
-      description: ORBIT_ACTION_DESCRIPTIONS[buttons.middle],
-      group: 'souris',
-    },
+    { id: 'souris-gauche', effect: buttons.left, group: 'souris' },
+    { id: 'souris-molette', effect: 'zoom', group: 'souris' },
+    { id: 'souris-droit', effect: buttons.right, group: 'souris' },
+    { id: 'souris-milieu', effect: buttons.middle, group: 'souris' },
   ];
   if (buttons.left === 'rotate') {
-    mouse.push({
-      id: 'souris-maj',
-      gesture: 'Maj + glisser',
-      description: ORBIT_ACTION_DESCRIPTIONS.pan,
-      group: 'souris',
-    });
+    mouse.push({ id: 'souris-maj', effect: 'pan', group: 'souris' });
   }
   return [
     ...mouse,
     ...MOUSE_TOOL_GESTURES,
     ...TOUCH_TOOL_GESTURES,
-    {
-      id: 'tactile-un-doigt',
-      gesture: 'Un doigt',
-      description: TOUCH_DESCRIPTIONS[touches.one],
-      group: 'tactile',
-    },
-    {
-      id: 'tactile-deux-doigts',
-      gesture: 'Deux doigts',
-      description: TOUCH_DESCRIPTIONS[touches.two],
-      group: 'tactile',
-    },
+    { id: 'tactile-un-doigt', effect: touches.one, group: 'tactile' },
+    { id: 'tactile-deux-doigts', effect: touches.two, group: 'tactile' },
   ];
 }
 
 /** Gestes de la caméra orbitale telle que réglée par `AquariumView`. */
 export const GESTURE_COMMANDS: readonly GestureCommand[] = orbitGestures();
 
-/** Ligne de l'aide-mémoire : touche ou geste, et son effet. */
-export interface HelpEntry {
-  readonly id: string;
-  readonly kind: 'touche' | 'geste';
-  readonly label: string;
-  readonly description: string;
-}
+/** Ligne de l'aide-mémoire : une touche (affichée telle quelle) ou un geste, et son effet. */
+export type HelpEntry =
+  | { readonly kind: 'touche'; readonly id: KeyCommandId; readonly label: string }
+  | { readonly kind: 'geste'; readonly id: GestureId; readonly effect: GestureEffect };
 
 /** Section de l'aide-mémoire. */
 export interface HelpSection {
   readonly id: CommandGroupId;
-  readonly title: string;
   readonly entries: readonly HelpEntry[];
 }
 
@@ -429,25 +289,14 @@ export function helpSections(
   gestures: readonly GestureCommand[] = GESTURE_COMMANDS,
 ): readonly HelpSection[] {
   return COMMAND_GROUPS.map((group) => ({
-    id: group.id,
-    title: group.title,
+    id: group,
     entries: [
       ...keys
-        .filter((command) => command.group === group.id)
-        .map((command): HelpEntry => ({
-          id: command.id,
-          kind: 'touche',
-          label: command.display,
-          description: command.description,
-        })),
+        .filter((command) => command.group === group)
+        .map((command): HelpEntry => ({ kind: 'touche', id: command.id, label: command.display })),
       ...gestures
-        .filter((gesture) => gesture.group === group.id)
-        .map((gesture): HelpEntry => ({
-          id: gesture.id,
-          kind: 'geste',
-          label: gesture.gesture,
-          description: gesture.description,
-        })),
+        .filter((gesture) => gesture.group === group)
+        .map((gesture): HelpEntry => ({ kind: 'geste', id: gesture.id, effect: gesture.effect })),
     ],
   })).filter((section) => section.entries.length > 0);
 }

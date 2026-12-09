@@ -538,6 +538,22 @@ parenthèses), qui restent telles quelles.
   `maintenance.ts`, `tank-transfer.ts`, `water-dashboard.ts`, `health-summary.ts`, `water.ts`, et
   les messages des autres produits du panneau « Soins » (conditionneur, charbon, pH, amorce).
 
+## Partie B, aide-mémoire des commandes (cycle 410, #1092)
+
+- **`core/commands` ne porte plus de texte.** La déclaration unique des commandes (ADR 0020)
+  garde touches, groupes et gestes, mais par identifiants : `CommandGroupId`, `KeyCommandId`,
+  `GestureId` (libellé du geste) et `GestureEffect` (effet, déduit du réglage de la caméra
+  orbitale : un bouton inversé change l'effet, pas un texte). Les touches affichées (`L`, `?`)
+  restent dans `core/` : elles ne se traduisent pas.
+- **Tables typées côté interface.** `ui/commands-help/command-texts.ts` associe à chaque
+  identifiant une clé de la partie `catalog-commands-*.ts` (`Record<identifiant, clé>` : un
+  identifiant nouveau sans clé ne compile pas). L'aide-mémoire (`helpBlocks`) et les noms
+  accessibles de la barre des vues lisent ces tables ; les textes français sont ceux de
+  `core/commands`, mot pour mot.
+- **Longueur des lignes dans chaque langue.** La limite d'une ligne du panneau (38 caractères
+  pour l'effet d'une touche, #79) est vérifiée en français et en anglais ; la caméra libre cite
+  ZQSD en français, WASD en anglais (les deux sont reconnues).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
