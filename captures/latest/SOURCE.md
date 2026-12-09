@@ -1,8 +1,5 @@
-# Captures c413
-
-- Branche : cycle/c413-ages-alimentation-effets
-- PR : #1107
-- Commit : d5964a4a
-- Graine : celle de captures.spec.ts (par défaut)
-- Temps : 2026-12-09, 219 tests en 11,4 min
-- Écart avec la série précédente : 1 fichier sur 224 (paludarium-three-quarter-oeufs.png, 11 pixels dans une bande de 4 x 66 px en haut à droite du bandeau, hors scène)
+Branche : cycle/c414-reglages-anglais
+PR : #1109
+Commit : c521d1e2
+Graine : celle par défaut des captures
+Résultat : 224 captures ; 223 identiques au pixel près à la série c413 ; three-quarter-salvinia.png diffère de 11 px (bande de 4 px de large en haut à droite, même type d'écart que c413 sur paludarium-oeufs, hors périmètre de la PR).
