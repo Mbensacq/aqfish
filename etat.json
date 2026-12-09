@@ -15082,10 +15082,10 @@
           "note": "Verdict OK, 0 bug, captures c416 publiées (224, 223 identiques, salvinia 11 px intermittent), e2e ajouté : poisson corrompu en anglais ; verify local e2e arrêté, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T14:54:23.733Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T15:27:50.288Z",
+          "note": "PR #1112 fusionnée → v1.48.3 (release + Pages OK), CI main verte ; #1088 fermée ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
