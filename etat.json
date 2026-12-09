@@ -14890,10 +14890,10 @@
           "note": "Issue #1097 : lisibilité du banc white cloud et dureté, lot avec #1099 (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T04:10:46.850Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T04:51:20.404Z",
+          "note": "PR #1100 : banc white cloud lisible (espacement doublé, dos #45423e), dureté 5-20 °dGH alignée fiche/écologie, spot anglais 'Species card', PIEGES réindenté ; CI verte au 1er essai ; e2e en CI seulement ; pied d'attribution réinséré par l'environnement dans la PR"
         }
       },
       "metriques": {}
