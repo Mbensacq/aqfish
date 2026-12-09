@@ -14881,7 +14881,7 @@
       "type": "dette",
       "issue": 1097,
       "pr": 1100,
-      "version": null,
+      "version": "v1.47.5",
       "phases": {
         "planif": {
           "statut": "termine",
