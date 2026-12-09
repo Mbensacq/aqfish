@@ -14924,6 +14924,12 @@
           "debut": "2026-12-09T05:50:10.183Z",
           "fin": "2026-12-09T05:51:50.900Z",
           "note": "Issue #1103 : Rétro sprint 59, Dev : #1094 (S) et ROADMAP ; #1093 et #1091 redécoupées, #1101 et #1102 créées"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T05:52:36.493Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
