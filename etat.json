@@ -14866,10 +14866,10 @@
           "note": "Verdict OK, 0 bug : aide-mémoire et aria-label en anglais, français inchangé, console propre, captures c410 publiées (12 px de bruit sur three-quarter-guide)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T03:34:11.833Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T04:08:42.858Z",
+          "note": "PR #1098 fusionnée → v1.47.4 publiée (release + Pages OK), CI main verte ; #1092 fermée ; remarques mineures (libellé anglais du cartel, indentation PIEGES) suivies par #1099 ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
