@@ -1,7 +1,6 @@
-# Captures du cycle 411
-- Branche : cycle/c411-white-cloud-lisibilite
-- PR : #1100 (issues #1097 et #1099)
-- Commit : 1baca563
-- Graine : celle de e2e/captures.spec.ts (inchangée)
-- Produites le 2026-12-09 par QA (npm run captures, 225 captures en trois passes à cause du délai)
-- Écart avec c410 : eaufroide-side-white-cloud.png et eaufroide-top-white-cloud.png (voulu : banc lâche, dos sombre) ; three-quarter-accueil-en.png (voulu : libellé anglais du geste « spot » dans l'aide-mémoire) ; three-quarter-guide.png (4 pixels) et three-quarter-salvinia.png (7 pixels), bruit sans lien avec la PR
+# Captures c412
+
+- Branche : cycle/c412-notes-sources-anglais (PR #1104)
+- Commit : 4fd828f63d2a6b397b1dee51fe4cc52993fce804
+- Graine : celle des specs de capture (inchangée)
+- Série PARTIELLE : `npm run captures` interrompu par le délai de 400 s (260 fichiers sur ~270). Les fichiers produits sont identiques octet pour octet à la série c411 ; les manquants (alerte-animaux, salvinia, tableau-de-bord-alerte, trajectoires…) restent ceux de `latest/`.
