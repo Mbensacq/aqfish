@@ -1,5 +1,6 @@
-Branche : cycle/c408-anglais-bout-en-bout
-PR : #1095
-Commit : 8da97d4
-Graine : celle des captures par défaut
-Série : 221 images (216 identiques à c407, 1 écart de 12 px sur three-quarter-minuit-guide sans lien avec la PR, 5 nouvelles `*-en`)
+# Captures du cycle 409
+- Branche : cycle/c409-white-cloud
+- PR : #1096 (issue #1084)
+- Commit : bf321da8
+- Graine : celle de e2e/captures.spec.ts (inchangée)
+- Produites le 2026-12-09 par QA (npm run captures, 213 captures)
