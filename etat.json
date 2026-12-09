@@ -14873,6 +14873,24 @@
         }
       },
       "metriques": {}
+    },
+    "411": {
+      "numero": 411,
+      "date": "2026-12-09",
+      "debut": "2026-12-09T04:09:24.442Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-09T04:09:24.442Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
