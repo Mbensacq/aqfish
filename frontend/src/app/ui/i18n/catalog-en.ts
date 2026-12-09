@@ -1,4 +1,5 @@
 import type { Catalog } from './catalog-fr';
+import { ADVICE_EN } from './catalog-advice-en';
 import { ALERTS_EN } from './catalog-alerts-en';
 import { CONTROL_EN } from './catalog-control-en';
 import { HOST_EN } from './catalog-host-en';
@@ -294,4 +295,6 @@ export const EN: Catalog = {
   ...COMMANDS_EN,
   // Notes of source references (#1094).
   ...SOURCES_EN,
+  // Âge, conseil de nourrissage et effets secondaires des produits (#1093).
+  ...ADVICE_EN,
 };

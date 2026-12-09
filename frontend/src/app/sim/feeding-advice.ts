@@ -1,3 +1,4 @@
+import { formatMessage } from '../core/i18n/i18n';
 import { dietOf, FOOD_KIND_LABELS, type FoodKind } from './food-kind';
 import { SPECIES, type SpeciesId } from './species';
 
@@ -53,16 +54,53 @@ export function recommendedKinds(id: SpeciesId): readonly FoodKind[] {
 }
 
 /**
+ * Textes français du conseil de nourrissage, par clé (#1093, ADR 0212) : l'interface compose
+ * la même ligne dans sa langue (clé `feedingText.<clé>` de son catalogue), avec les noms des
+ * types de nourriture de son catalogue.
+ */
+export const FEEDING_TEXTS = {
+  line: 'À donner : {first} ou {second}, ce qui est mangé en deux minutes, {frequency}.',
+  'frequency.daily': 'une à deux fois par jour',
+  'frequency.weekly': 'deux à trois fois par semaine',
+} as const;
+
+/** Clé d'un texte du conseil de nourrissage. */
+export type FeedingTextKey = keyof typeof FEEDING_TEXTS;
+
+/** Fréquence des repas : quotidienne, ou espacée pour les amphibiens et les marcheurs. */
+export type FeedingFrequency = 'daily' | 'weekly';
+
+/** Conseil de nourrissage : les deux types conseillés, le plus adapté d'abord, et la fréquence. */
+export interface FeedingAdvice {
+  readonly first: FoodKind;
+  readonly second: FoodKind;
+  readonly frequency: FeedingFrequency;
+}
+
+/**
+ * Conseil de nourrissage de `id`. Les amphibiens et les espèces qui marchent sur le fond
+ * mangent moins souvent.
+ */
+export function feedingAdvice(id: SpeciesId): FeedingAdvice {
+  const def = SPECIES[id];
+  const [first, second] = recommendedKinds(id);
+  return {
+    first,
+    second,
+    frequency: def.walker === undefined && def.amphibian === undefined ? 'daily' : 'weekly',
+  };
+}
+
+/**
  * Ligne « quoi et combien donner » du cartel de `id`, par exemple « À donner : granulés
  * coulants ou pastilles végétales, ce qui est mangé en deux minutes, une à deux fois par
- * jour. » Les amphibiens et les espèces qui marchent sur le fond mangent moins souvent.
+ * jour. »
  */
 export function feedingLine(id: SpeciesId): string {
-  const def = SPECIES[id];
-  const [first, second] = recommendedKinds(id).map((kind) => FOOD_KIND_LABELS[kind]);
-  const frequency =
-    def.walker === undefined && def.amphibian === undefined
-      ? 'une à deux fois par jour'
-      : 'deux à trois fois par semaine';
-  return `À donner : ${first.toLowerCase()} ou ${second.toLowerCase()}, ce qui est mangé en deux minutes, ${frequency}.`;
+  const { first, second, frequency } = feedingAdvice(id);
+  return formatMessage(FEEDING_TEXTS.line, {
+    first: FOOD_KIND_LABELS[first].toLowerCase(),
+    second: FOOD_KIND_LABELS[second].toLowerCase(),
+    frequency: FEEDING_TEXTS[`frequency.${frequency}`],
+  });
 }

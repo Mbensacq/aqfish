@@ -19,6 +19,7 @@ import {
   pharmacyProductView,
   pharmacyStatusLabel,
 } from '../content-texts/content-texts';
+import { sideEffectWarningIn } from '../advice-texts/advice-texts';
 import { alertTextIn } from '../dashboard-texts/dashboard-texts';
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
 import { EMPTY_HEALTH_SUMMARY, type HealthSummary } from '../../sim/health-summary';
@@ -31,7 +32,6 @@ import {
   type PharmacyState,
 } from '../../sim/pharmacy';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
-import { sideEffectWarning } from '../../sim/side-effects';
 import type { TreatmentReadout } from '../../sim/treatment-text';
 import { DEFAULT_WATER_SAMPLE, type WaterSample } from '../../sim/water-dashboard';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
@@ -46,11 +46,6 @@ import { I18n } from '../i18n/i18n';
 
 /** Identifiant du panneau (cible de `aria-controls`). */
 export const PHARMACY_ID = 'pharmacie-bac';
-
-/** Avertissement de chaque produit, ou `null` sans effet secondaire (#549). */
-const WARNINGS = Object.fromEntries(
-  PHARMACY_PRODUCTS.map((product) => [product, sideEffectWarning(product)]),
-) as Readonly<Record<PharmacyProduct, string | null>>;
 
 /** Éléments qui peuvent recevoir le focus au clavier (piège du focus). */
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
@@ -119,7 +114,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
               }
               {{ adviceText() }}
             </p>
-            @if (view.product !== null && warnings[view.product]; as warning) {
+            @if (view.product !== null && warnings()[view.product]; as warning) {
               <!-- Effets secondaires du produit conseillé, lus à l'ouverture (#549). -->
               <p class="pharmacy__warning" data-pharmacy-advice-warning>{{ warning }}</p>
             }
@@ -244,8 +239,16 @@ export class Pharmacy {
   /** Pharmacie ouverte (fermée par défaut : captures et premier regard inchangés). */
   readonly open = signal(false);
   protected readonly panelId = PHARMACY_ID;
-  /** Effets secondaires déclarés de chaque produit (`sim/side-effects.ts`, #549). */
-  protected readonly warnings = WARNINGS;
+  /**
+   * Effets secondaires déclarés de chaque produit (`sim/side-effects.ts`, #549), ou `null`,
+   * dans la langue de l'interface (#1093).
+   */
+  protected readonly warnings = computed(
+    () =>
+      Object.fromEntries(
+        PHARMACY_PRODUCTS.map((product) => [product, sideEffectWarningIn(this.t, product)]),
+      ) as Readonly<Record<PharmacyProduct, string | null>>,
+  );
   protected readonly kits = WATER_KITS;
   protected readonly kitInfo = WATER_KIT_INFO;
   /** Conseil du wiki sur les tests d'eau (entrée « tests » des produits, #1046). */
@@ -288,7 +291,7 @@ export class Pharmacy {
         ...pharmacyProductView(this.t, product),
         status,
         statusLabel: pharmacyStatusLabel(this.t, status),
-        warning: WARNINGS[product],
+        warning: this.warnings()[product],
       };
     });
   });

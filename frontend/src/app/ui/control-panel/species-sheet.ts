@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
-import { ageRows, type AgeSpan } from '../../sim/aging-text';
+import type { AgeSpan } from '../../sim/aging-text';
+import { ageRowsIn } from '../advice-texts/advice-texts';
 import type { CatalogEntry } from '../../sim/species-catalog';
 import { followLabel } from '../follow/follow-label';
 import { I18n } from '../i18n/i18n';
@@ -91,9 +92,9 @@ export class SpeciesSheet {
   protected readonly follow = inject(FollowStore);
   protected readonly followName = computed(() => followLabel(this.entry().species, this.t));
   protected readonly notes = computed(() => sheetNotesIn(this.t, this.entry().species));
-  /** Lignes de la fiche, puis l'âge dans le bac et la durée de vie moyenne (#857). */
+  /** Lignes de la fiche, puis l'âge dans le bac et la durée de vie moyenne (#857, #1093). */
   protected readonly rows = computed(() => [
     ...sheetRowsIn(this.t, this.entry().species),
-    ...ageRows(this.entry().species, this.ages()),
+    ...ageRowsIn(this.t, this.entry().species, this.ages()),
   ]);
 }

@@ -1041,6 +1041,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   “ est collé au titre et le texte lu devient `“ Products…`. Un test qui compare le texte lu
   retire cette espace après le guillemet ouvrant ; Prettier remet le gabarit en l'état si on
   colle le titre au chevron. (2026-12-08)
+- **Accord choisi par la simulation selon la règle française** (cycle 413, #1093) : « 1,5 an »
+  est singulier en français (moins de deux), « 1.5 years » pluriel en anglais (tout sauf 1).
+  Une clé `….one` / `….many` choisie par `sim/` avec la règle française donne « 1.5 year » en
+  anglais. Choisir la clé par la valeur en séparant les cas où les langues divergent
+  (`lifespan.one`, `lifespan.underTwo`, `lifespan.many`), chaque langue y mettant son accord ;
+  les nombres décrits restent des nombres, chaque langue les écrit avec son séparateur
+  (`sheetNumber`). (2026-12-09)
 - **Contrôle « aucun français » de bout en bout : ce qu'il ne voit pas** (cycle 408, #1083) :
   `e2e/anglais-bout-en-bout.spec.ts` (outils : `e2e/outils-francais.ts`) ne repère que les
   accents `é è ê à ù ç` et sept mots outils. Un mot français sans accent passe (« Bon »,

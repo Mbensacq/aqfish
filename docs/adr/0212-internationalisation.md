@@ -554,6 +554,31 @@ parenthèses), qui restent telles quelles.
   pour l'effet d'une touche, #79) est vérifiée en français et en anglais ; la caméra libre cite
   ZQSD en français, WASD en anglais (les deux sont reconnues).
 
+## Partie B, âge, conseil de nourrissage et effets secondaires (cycle 413, #1093)
+
+- **Trois fichiers de `sim/` composent leur français par clés** : `aging-text.ts`
+  (`AGING_TEXTS`), `feeding-advice.ts` (`FEEDING_TEXTS`) et `side-effects.ts`
+  (`SIDE_EFFECT_TEXTS`). Les fonctions françaises (`ageText`, `ageRows`, `lifespanText`,
+  `eldestText`, `feedingLine`, `sideEffectText`, `sideEffectWarning`) gardent leur signature et
+  leur texte mot pour mot (tests de `sim/` inchangés, empreintes intactes) ; elles composent la
+  version décrite (`describedAge`, `describedAgeSpan`, `describedLifespan`,
+  `describedSideEffectWarning`) ou les données (`feedingAdvice` : deux types de nourriture et une
+  fréquence). Un effet secondaire déclare des clés (`effect`, `source`), plus de texte.
+- **Accord qui diffère d'une langue à l'autre : une clé de plus.** « 1,5 an » est singulier en
+  français, « 1.5 years » pluriel en anglais : la durée de vie moyenne a trois clés
+  (`lifespan.one`, `lifespan.underTwo`, `lifespan.many`), choisies par la valeur ; chaque
+  langue y met son accord. Les nombres insérés prennent le séparateur décimal de la langue
+  (`sheetNumber`), la virgule en français.
+- **Un catalogue de plus, `catalog-advice-*.ts`** (`ADVICE_FR`, `ADVICE_EN`, ajouté à
+  `CATALOGUES`) : `agingText.<clé>`, `feedingText.<clé>`, `sideEffectText.<clé>`, 29 textes.
+  Fonctions pures dans `ui/advice-texts/`, la traduction en premier paramètre :
+  `ageRowsIn`, `eldestTextIn`, `feedingLineIn` (noms des nourritures de `foodText.kind.*`),
+  `sideEffectWarningIn`. Consommateurs : fiche du wiki (âge, alimentation), fiche du panneau
+  « Population » (âge), pharmacie et infobulle des gestes de soin (effets secondaires), ligne
+  du doyen du bilan (`TankRecordsController`, la traduction en second paramètre du
+  constructeur, comme les autres contrôleurs de l'hôte ; composée à chaque relevé, elle suit un
+  changement de langue au relevé suivant).
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

@@ -1,3 +1,4 @@
+import { ADVICE_FR } from './catalog-advice-fr';
 import { ALERTS_FR } from './catalog-alerts-fr';
 import { CONTROL_FR } from './catalog-control-fr';
 import { HOST_FR } from './catalog-host-fr';
@@ -304,6 +305,8 @@ export const FR = {
   ...COMMANDS_FR,
   // Précisions des références de sources (#1094).
   ...SOURCES_FR,
+  // Âge, conseil de nourrissage et effets secondaires des produits (#1093).
+  ...ADVICE_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

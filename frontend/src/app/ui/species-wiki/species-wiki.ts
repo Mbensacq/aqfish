@@ -14,11 +14,12 @@ import {
 
 import { type EnvironmentId, DEFAULT_ENVIRONMENT_ID, environmentById } from '../../sim/environment';
 import { GUIDE_PAGES, type GuidePage } from '../../sim/care-guide';
-import { ageRows, NO_AGES, type AgeReadout } from '../../sim/aging-text';
+import { NO_AGES, type AgeReadout } from '../../sim/aging-text';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { type SpeciesId } from '../../sim/species';
 import { addWarnings, addWarningText } from '../../sim/add-warnings';
 import { wikiSheet } from '../../sim/species-wiki';
+import { ageRowsIn, feedingLineIn } from '../advice-texts/advice-texts';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
 import { wikiCareIn } from '../care-texts/care-texts';
 import { tankComparisonIn } from '../care-texts/tank-texts';
@@ -406,8 +407,8 @@ export class SpeciesWiki {
     wikiListsIn(this.t, this.environment(), this.population(), this.query()),
   );
   /**
-   * Fiche affichée ; nom, cartel (#1069), lignes, fiche complète et mises en garde (#1068)
-   * dans la langue.
+   * Fiche affichée ; nom, cartel (#1069), lignes, fiche complète et mises en garde (#1068),
+   * conseil de nourrissage (#1093) dans la langue.
    */
   protected readonly sheet = computed(() => {
     const id = this.selected();
@@ -419,15 +420,16 @@ export class SpeciesWiki {
       ...wikiSheet(id),
       name: speciesNameIn(t, id),
       cartel: cartelLineIn(t, id),
+      feeding: feedingLineIn(t, id),
       rows: sheetRowsIn(t, id),
       details: detailRowsIn(t, id),
       notes: sheetNotesIn(t, id),
     };
   });
-  /** Âge dans le bac et durée de vie moyenne de l'espèce affichée (#857). */
+  /** Âge dans le bac et durée de vie moyenne de l'espèce affichée (#857), dans la langue. */
   protected readonly ageRows = computed(() => {
     const id = this.selected();
-    return id === null ? [] : ageRows(id, this.ages()[id]);
+    return id === null ? [] : ageRowsIn(this.t, id, this.ages()[id]);
   });
   /** Comparaison de l'espèce affichée avec l'eau du bac (#291), dans la langue (#1070). */
   protected readonly comparison = computed(() => {

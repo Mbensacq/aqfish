@@ -6,7 +6,11 @@ import { initialMaintenance } from '../../sim/maintenance';
 import { WATER_HISTORY_INTERVAL_TICKS } from '../../sim/water-history';
 import { advanceInPlace, createWorld } from '../../sim/world';
 import type { MutableWorld } from '../../sim/world-types';
+import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { TankRecordsController } from './tank-records-controller';
+
+const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
 
 describe('TankRecordsController (#696)', () => {
   let capture: boolean;
@@ -17,7 +21,7 @@ describe('TankRecordsController (#696)', () => {
 
   beforeEach(() => {
     capture = false;
-    records = new TankRecordsController({ isCapture: () => capture });
+    records = new TankRecordsController({ isCapture: () => capture }, fr);
   });
 
   describe('entretien (#513)', () => {
@@ -96,7 +100,7 @@ describe('TankRecordsController (#696)', () => {
       records.advanceAndRecord(w, WATER_HISTORY_INTERVAL_TICKS, DEFAULT_DAY_CLOCK);
       records.keepWaterHistory(w);
       expect(w.waterHistory).toBeDefined();
-      const reread = new TankRecordsController({ isCapture: () => false });
+      const reread = new TankRecordsController({ isCapture: () => false }, fr);
       expect(reread.waterHistoryOf(w).count).toBe(records.waterHistoryOf(w).count);
     });
 
