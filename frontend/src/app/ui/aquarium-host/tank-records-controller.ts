@@ -1,7 +1,6 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
 
 import { eldest } from '../../sim/aging';
-import { eldestText } from '../../sim/aging-text';
 import type { DayClock } from '../../sim/daylight';
 import {
   advanceFirstTankPath,
@@ -51,6 +50,8 @@ import {
   worldHasPrunablePlants,
 } from '../../sim/world';
 import type { MutableWorld, World } from '../../sim/world-types';
+import { eldestTextIn } from '../advice-texts/advice-texts';
+import { I18n, type Translate } from '../i18n/i18n';
 
 /** Ce dont le suivi du bac a besoin de l'hôte (#696). */
 export interface TankRecordsPorts {
@@ -100,7 +101,14 @@ export class TankRecordsController {
   /** Dernier état de parcours publié dans `firstTankPath` (`null` : aucun). */
   private shownFirstTankPath: FirstTankPathState | null = null;
 
-  constructor(private readonly ports: TankRecordsPorts) {}
+  /**
+   * `t` : traduction de la ligne du doyen (#1093), lue dans le contexte d'injection de l'hôte qui
+   * crée le contrôleur ; les tests passent la traduction française de référence.
+   */
+  constructor(
+    private readonly ports: TankRecordsPorts,
+    private readonly t: Translate = inject(I18n).t,
+  ) {}
 
   /**
    * Publie le suivi du bac affiché, au rythme des relevés de l'eau : calendrier, historique,
@@ -316,6 +324,6 @@ export class TankRecordsController {
     }
     // Relu à chaque relevé : la période glisse avec les jours ; le texte, inchangé, ne republie rien.
     this.reproduction.set(reproductionText(reproductionSummary(journal.entries, world.time)));
-    this.eldest.set(eldestText(eldest(world)));
+    this.eldest.set(eldestTextIn(this.t, eldest(world)));
   }
 }

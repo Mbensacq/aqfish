@@ -1,3 +1,4 @@
+import { composeDescribed, describedText, frenchOf, type DescribedText } from './described-text';
 import type { PharmacyProduct } from './pharmacy';
 import type { WaterState } from './water';
 
@@ -19,25 +20,56 @@ import type { WaterState } from './water';
  *
  * Sans effet déclaré (conditionneur, amorce, charbon, régulateur de pH, catappa), rien ne
  * change ; sans sel ni médicament dans l'eau, les facteurs valent exactement 1.
+ *
+ * Les textes sont décrits par une clé de `SIDE_EFFECT_TEXTS` (#1093, ADR 0212) : la simulation
+ * en compose son français, l'interface le même texte dans sa langue (clé
+ * `sideEffectText.<clé>` de son catalogue).
  */
+
+/** Textes français des effets secondaires, par clé. */
+export const SIDE_EFFECT_TEXTS = {
+  'target.plantes': 'Plantes',
+  'target.invertebres': 'Invertébrés',
+  'target.filtre': 'Filtre',
+  'effect.filterSlower': 'un filtre jeune mûrit 25 % moins vite',
+  'effect.plantSlower': 'pousse ralentie de 10 % par g/L',
+  'effect.invertebratesRefused': 'toxique, refusé si le bac en compte',
+  'source.prudence': 'prudence, non vérifié',
+  'source.approximation': 'approximation de jeu',
+  line: '{target} : {effect} ({source})',
+  join: '{first} ; {second}',
+  warning: 'Effets secondaires : {effects}.',
+} as const;
+
+/** Clé d'un texte des effets secondaires. */
+export type SideEffectTextKey = keyof typeof SIDE_EFFECT_TEXTS;
+
+/** Texte d'un effet secondaire décrit par sa clé et ses valeurs. */
+export type SideEffectText = DescribedText<SideEffectTextKey>;
 
 /** Élément du bac que peut abîmer un produit. */
 export type SideEffectTarget = 'plantes' | 'invertebres' | 'filtre';
 
 /** Libellé affiché de chaque élément. */
 export const SIDE_EFFECT_TARGET_LABELS: Readonly<Record<SideEffectTarget, string>> = {
-  plantes: 'Plantes',
-  invertebres: 'Invertébrés',
-  filtre: 'Filtre',
+  plantes: SIDE_EFFECT_TEXTS['target.plantes'],
+  invertebres: SIDE_EFFECT_TEXTS['target.invertebres'],
+  filtre: SIDE_EFFECT_TEXTS['target.filtre'],
 };
+
+/** Clé de l'effet en clair, court (« pousse ralentie »). */
+export type SideEffectEffectKey = Extract<SideEffectTextKey, `effect.${string}`>;
+
+/** Clé d'une source. */
+export type SideEffectSourceKey = Extract<SideEffectTextKey, `source.${string}`>;
 
 /** Effet secondaire déclaré d'un produit. */
 export interface SideEffect {
   readonly target: SideEffectTarget;
   /** Effet en clair, court (« pousse ralentie »). */
-  readonly text: string;
+  readonly effect: SideEffectEffectKey;
   /** Source consultable ; `null` : approximation de jeu. */
-  readonly source: string | null;
+  readonly source: SideEffectSourceKey | null;
 }
 
 /** Ralentissement de la pousse des plantes par g/L de sel. Approximation de jeu. */
@@ -47,20 +79,17 @@ export const MEDICATION_FILTER_SLOWDOWN = 0.25;
 
 const INVERTEBRATES_REFUSED: SideEffect = {
   target: 'invertebres',
-  text: 'toxique, refusé si le bac en compte',
-  source: 'prudence, non vérifié',
+  effect: 'effect.invertebratesRefused',
+  source: 'source.prudence',
 };
 
 /** Effets secondaires déclarés, par produit ; un produit absent n'en a pas. */
 export const SIDE_EFFECTS: Readonly<Partial<Record<PharmacyProduct, readonly SideEffect[]>>> = {
   medicament: [
-    { target: 'filtre', text: 'un filtre jeune mûrit 25 % moins vite', source: null },
+    { target: 'filtre', effect: 'effect.filterSlower', source: null },
     INVERTEBRATES_REFUSED,
   ],
-  sel: [
-    { target: 'plantes', text: 'pousse ralentie de 10 % par g/L', source: null },
-    INVERTEBRATES_REFUSED,
-  ],
+  sel: [{ target: 'plantes', effect: 'effect.plantSlower', source: null }, INVERTEBRATES_REFUSED],
 };
 
 /** Effets secondaires de `product` (liste vide s'il n'en déclare pas). */
@@ -68,19 +97,38 @@ export function sideEffectsOf(product: PharmacyProduct): readonly SideEffect[] {
   return SIDE_EFFECTS[product] ?? [];
 }
 
+const FRENCH = frenchOf(SIDE_EFFECT_TEXTS);
+
+/** Un effet décrit : élément, effet et source (« approximation de jeu » sans source). */
+export function describedSideEffect(effect: SideEffect): SideEffectText {
+  return describedText<SideEffectTextKey>('line', {
+    target: describedText(`target.${effect.target}`),
+    effect: describedText(effect.effect),
+    source: describedText(effect.source ?? 'source.approximation'),
+  });
+}
+
+/** Avertissement décrit de `product`, ou `null` s'il n'a pas d'effet secondaire. */
+export function describedSideEffectWarning(product: PharmacyProduct): SideEffectText | null {
+  const effects = sideEffectsOf(product).map(describedSideEffect);
+  if (effects.length === 0) {
+    return null;
+  }
+  const joined = effects.reduce((first, second) =>
+    describedText<SideEffectTextKey>('join', { first, second }),
+  );
+  return describedText('warning', { effects: joined });
+}
+
 /** Un effet en une ligne : « Filtre : un filtre jeune mûrit 25 % moins vite (approximation de jeu) ». */
 export function sideEffectText(effect: SideEffect): string {
-  const source = effect.source ?? 'approximation de jeu';
-  return `${SIDE_EFFECT_TARGET_LABELS[effect.target]} : ${effect.text} (${source})`;
+  return composeDescribed(describedSideEffect(effect), FRENCH);
 }
 
 /** Avertissement d'un produit en une phrase, ou `null` s'il n'a pas d'effet secondaire. */
 export function sideEffectWarning(product: PharmacyProduct): string | null {
-  const effects = sideEffectsOf(product);
-  if (effects.length === 0) {
-    return null;
-  }
-  return `Effets secondaires : ${effects.map(sideEffectText).join(' ; ')}.`;
+  const warning = describedSideEffectWarning(product);
+  return warning === null ? null : composeDescribed(warning, FRENCH);
 }
 
 /** Facteur de pousse des plantes dans `water` (1 sans sel, jamais négatif). */

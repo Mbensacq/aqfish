@@ -54,16 +54,11 @@ export const KNOWN_GAPS: readonly KnownGap[] = [
   // Jauges et résumé de santé du tableau de bord (`sim/water-dashboard.ts`, `health-summary.ts`).
   { issue: 1091, line: /^(Idéal|Santé|Détresse)$/ },
   { issue: 1091, line: /^(Santé moyenne|Faim moyenne|Animaux en détresse ou affamés) : / },
-  // Âge et durée de vie de la fiche du wiki (`sim/aging-text.ts`).
-  { issue: 1093, line: /^(Âge dans le bac|Durée de vie moyenne)$/ },
-  { issue: 1093, line: /^de \d+ ans? et \d+ jours? à \d+ ans? et \d+ jours?$/ },
-  // Alimentation de la fiche (`sim/feeding-advice.ts`), effets secondaires (`side-effects.ts`).
-  { issue: 1093, line: /^(À donner|Effets secondaires) : / },
   // Réglages : test de l'eau, courant, lampe (`sim/water-test.ts`, `water-current.ts`, `lamp.ts`).
-  { issue: 1093, line: /^(Dureté|Current: coupé)$/ },
-  { issue: 1093, line: /^Lamp: .* durée conseillée/ },
+  { issue: 1101, line: /^(Dureté|Current: coupé)$/ },
+  { issue: 1101, line: /^Lamp: .* durée conseillée/ },
   // « Avant d'acheter » : nom du récif lu dans `sim/environment.ts`.
-  { issue: 1093, line: /^Récif$/ },
+  { issue: 1101, line: /^Récif$/ },
 ];
 
 /** Ce qui reste d'une ligne une fois les exceptions retirées. */
