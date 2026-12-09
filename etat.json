@@ -14926,10 +14926,10 @@
           "note": "Issue #1103 : Rétro sprint 59, Dev : #1094 (S) et ROADMAP ; #1093 et #1091 redécoupées, #1101 et #1102 créées"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T05:52:36.493Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T06:39:24.718Z",
+          "note": "PR #1104 : précisions des sources traduites (63 clés sourceNote, #1094), ROADMAP v1.47/v1.48 ; CI verte au 1er essai ; vu au passage : about.accessibilite.p1-p3 en français dans catalog-en.ts"
         }
       },
       "metriques": {}
