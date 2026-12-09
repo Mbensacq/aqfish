@@ -14974,10 +14974,10 @@
           "note": "Verdict OK, 0 bug, captures c413 publiées (224, 1 écart de 11 px sur paludarium-oeufs) ; verify local interrompu par le délai, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T09:03:08.602Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T09:36:42.443Z",
+          "note": "PR #1107 fusionnée → v1.48.0 (release + Pages OK), CI main verte ; #1093 fermée ; dette #1108 ; suppression de branche refusée par l'environnement ; pied d'attribution réajouté par l'environnement à la description de PR ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
