@@ -102,10 +102,10 @@
     "max-params": 7
   },
   "sim/species-sheet.ts": {
-    "max-lines": 805
+    "max-lines": 780
   },
   "sim/species.ts": {
-    "max-lines": 1877,
+    "max-lines": 1802,
     "complexity": 24
   },
   "sim/swimmer.ts": {

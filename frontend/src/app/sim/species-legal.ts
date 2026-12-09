@@ -174,6 +174,14 @@ export const LEGAL_STATUS: Readonly<Record<SpeciesId, LegalStatus>> = {
     ESPECES,
     'statut de la forme domestique non vérifié ; ne jamais relâcher (OATA)',
   ),
+  // White cloud (#1084) : ni l'annexe 2 ni la liste de l'Union relues ; non évalué par la CITES
+  // (FishBase) ; sujets du commerce tous issus d'élevages (Seriously Fish).
+  nuage: legal(
+    'a-verifier',
+    'non-verifie',
+    ESPECES,
+    'aucune ligne de l’annexe 2 ni de la liste de l’Union vérifiée ; hors CITES (FishBase) ; sujets du commerce issus d’élevages (Seriously Fish) ; ne jamais relâcher',
+  ),
   neritine: legal(
     'a-verifier',
     'non-verifie',

@@ -53,6 +53,8 @@ export const DIURNAL: Readonly<Record<SpeciesId, boolean>> = {
   neritine: false,
   // Poisson rouge (#654) : diurne comme la koï (approximation de jeu).
   rouge: true,
+  // White cloud (#1084) : poisson de banc diurne (approximation de jeu).
+  nuage: true,
 };
 
 /** Ralentissement en pleine nuit : le déplacement y garde `1 − NIGHT_SLOWDOWN` de sa longueur. */

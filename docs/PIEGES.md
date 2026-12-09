@@ -179,6 +179,16 @@ haut de sa section.
   `Record<SpeciesId, …>`), catalogues d'environnement (`koi.spec`, `species-catalog.spec`) et
   listes « à éviter » des fiches et du wiki. Prévoir un commit `test` séparé pour ces
   énumérations ; le compilateur signale les tables `Record<SpeciesId, …>` du code. (2026-11-16)
+- **Nouvelle espèce : trois fichiers au plafond de taille** (cycle 409, #1084) : `sim/species.ts`
+  et `sim/species-sheet.ts` sont à leur seuil de `qualite-exceptions.json`, `render/fish-model.ts`
+  à 600 lignes : une définition, une fiche ou un gabarit de plus fait échouer le lint
+  (`max-lines`). Ranger l'espèce dans un module de son groupe, importé par la table
+  (`sim/species-eau-froide.ts`, `sim/species-sheet-eau-froide.ts`,
+  `render/fish-templates-eau-froide.ts` : types seuls en retour, pour ne créer aucun cycle
+  d'import), puis `npm run qualite:bilan -- --ecrire`. Le white cloud ajoute aussi une ligne aux
+  listes « à éviter » de toutes les espèces tropicales (règle de température) et regénère la
+  matrice des verdicts de `docs/ESPECES.md` (`sim/verdict-matrix.ts`, sortie passée à Prettier
+  dans un fichier temporaire, puis collée). (2026-12-09)
 - **Captures d'interface « avant » faussées par la charge de la machine** (cycle 228, #638) :
   `interface-liste-bacs` et `telephone-fiche-espece` de `main`, générées pendant que les tests
   unitaires tournaient dans l'autre arbre, différaient de 2 et 13 pixels de celles de la

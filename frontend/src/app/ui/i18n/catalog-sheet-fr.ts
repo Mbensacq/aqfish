@@ -123,4 +123,9 @@ export const SHEET_FR = {
     'Grand adulte : 100 L pour le premier, 50 L de plus par adulte ; ne jamais relâcher dans la nature',
   'sheetText.note.rouge.3':
     'Reproduction : fraie dès 15 °C, quand l’eau se réchauffe ; œufs déposés dans la végétation aquatique, éclosion en 48 à 72 h ; dans le jeu, le groupe nourri pond sous les nénuphars ou au pied des plantes, et les adultes mangent les œufs qu’ils croisent',
+  'sheetText.note.nuage.1':
+    'Poisson d’eau fraîche : sans chauffage ; une chaleur permanente raccourcit sa vie',
+  'sheetText.note.nuage.2': 'Pas avec le poisson rouge, qui finit par le manger',
+  'sheetText.note.nuage.3':
+    'Rare à l’état sauvage (Chine, Viêt Nam) ; les sujets du commerce sont tous issus d’élevages : ne jamais relâcher dans la nature',
 } as const satisfies Readonly<Record<string, string>>;

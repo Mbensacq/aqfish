@@ -249,6 +249,7 @@ describe('eau douce, lot 2 (#362) : bac tropical et compatibilité', () => {
       'koi',
       'axolotl',
       'rouge',
+      'nuage',
     ]);
   });
 

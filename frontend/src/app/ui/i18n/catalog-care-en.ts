@@ -45,6 +45,8 @@ export const CARE_EN: Readonly<Record<keyof typeof CARE_FR, string>> = {
     'no line of annex 2 or of the Union list checked; origin of animals not checked; never release into the wild',
   'legalText.note.rouge':
     'status of the domestic form not checked; never release into the wild (OATA)',
+  'legalText.note.nuage':
+    'no line of annex 2 or of the Union list checked; not covered by CITES (FishBase); animals on sale all captive-bred (Seriously Fish); never release into the wild',
   'legalText.note.neritine':
     'no line of annex 2 or of the Union list checked; probably wild-caught (does not breed in fresh water), origin not checked',
   'careText.label.foods': 'Food',
@@ -97,6 +99,8 @@ export const CARE_EN: Readonly<Record<keyof typeof CARE_FR, string>> = {
     'algae and spirulina wafers, vegetables (cucumber, blanched spinach); few protein-rich foods',
   'careText.foods.rouge':
     'pellets, sticks, flakes, frozen or live foods; in late autumn, a wheat-germ food lower in protein',
+  'careText.foods.nuage':
+    'flakes, micro-pellets and small frozen foods (daphnia, brine shrimp, mosquito larvae, cyclops)',
   'careText.frequency.fish': 'once or twice a day, one fasting day a week is possible',
   'careText.frequency.amphibian': 'two or three times a week for an adult',
   'careText.frequency.coldWater': 'depends on water temperature: less often when it is cold',
@@ -146,6 +150,7 @@ export const CARE_EN: Readonly<Record<keyof typeof CARE_FR, string>> = {
   'careText.plural.cerise': 'cherry shrimp',
   'careText.plural.neritine': 'zebra nerite snails',
   'careText.plural.rouge': 'goldfish',
+  'careText.plural.nuage': 'White Cloud Mountain minnows',
   'careText.compare.temperature': 'Temperature',
   'careText.compare.ph': 'pH',
   'careText.compare.unknown': 'unknown',

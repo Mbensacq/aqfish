@@ -652,6 +652,15 @@ test.describe('Captures', () => {
     { name: 'eaufroide-three-quarter', query: 'environnement=eaufroide' },
     { name: 'eaufroide-side', query: 'environnement=eaufroide&camera=side' },
     { name: 'eaufroide-top', query: 'environnement=eaufroide&camera=top' },
+    // White cloud (#1084) : un banc de dix, sans axolotl (qui le mangerait), de côté et de dessus.
+    {
+      name: 'eaufroide-side-white-cloud',
+      query: 'environnement=eaufroide&camera=side&population=axolotl:0,nuage:10',
+    },
+    {
+      name: 'eaufroide-top-white-cloud',
+      query: 'environnement=eaufroide&camera=top&population=axolotl:0,nuage:10',
+    },
   ] as const;
   for (const { name, query } of COLD_CAPTURES) {
     test(`angle ${name}`, async ({ page }) => {

@@ -110,13 +110,13 @@ describe('fiches d’espèces (#237)', () => {
     });
     expect(byField['minGroup'].value).toBe('6 individus');
     expect(byField['minLiters'].value).toBe('60 L');
-    expect(byField['avoid'].value).toBe('koïs, axolotls, poissons rouges');
+    expect(byField['avoid'].value).toBe('koïs, axolotls, poissons rouges, white clouds');
     expect(sheetRows('axolotl').find((r) => r.field === 'minGroup')?.value).toBe('peut vivre seul');
     expect(sheetRows('guppy').find((r) => r.field === 'avoid')?.value).toBe(
-      'koïs, axolotls, poissons rouges',
+      'koïs, axolotls, poissons rouges, white clouds',
     );
     expect(sheetRows('chirurgien').find((r) => r.field === 'avoid')?.value).toBe(
-      'koïs, axolotls, poissons rouges',
+      'koïs, axolotls, poissons rouges, white clouds',
     );
     for (const id of IDS) {
       for (const row of sheetRows(id)) {
@@ -444,7 +444,7 @@ describe('textes affichés, figés à la lettre (#304)', () => {
       temperament: 'paisible',
       minGroup: '6 individus',
       minLiters: '60 L',
-      avoid: 'koïs, axolotls, poissons rouges',
+      avoid: 'koïs, axolotls, poissons rouges, white clouds',
     });
   });
 

@@ -116,4 +116,8 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
     'Large adult: 100 L for the first, 50 L more per adult; never release into the wild',
   'sheetText.note.rouge.3':
     'Breeding: spawns from 15 °C, when the water warms up; eggs laid among aquatic plants, hatching in 48 to 72 h; in the game, the fed group spawns under the water lilies or at the foot of plants, and the adults eat the eggs they come across',
+  'sheetText.note.nuage.1': 'Cool-water fish: no heater; constant warmth shortens its life',
+  'sheetText.note.nuage.2': 'Not with goldfish, which end up eating it',
+  'sheetText.note.nuage.3':
+    'Rare in the wild (China, Vietnam); animals on sale are all captive-bred: never release into the wild',
 };

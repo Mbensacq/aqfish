@@ -175,7 +175,7 @@ describe('données d’écologie, eau douce tropicale (#784)', () => {
 
   it('toutes les espèces de SPECIES ont toutes leurs données (champ obligatoire, #786)', () => {
     const all = Object.keys(SPECIES) as SpeciesId[];
-    expect(all).toHaveLength(29);
+    expect(all).toHaveLength(30);
     expect(Object.keys(SPECIES_ECOLOGY).sort()).toEqual([...all].sort());
     for (const id of all) {
       const ecology = speciesSheet(id).ecology;

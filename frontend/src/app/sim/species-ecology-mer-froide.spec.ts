@@ -123,7 +123,10 @@ describe('données d’écologie, mer et eau froide (#785)', () => {
   });
 
   it('le poisson rouge mange les crevettes cerises adultes, qui le comptent parmi leurs prédateurs', () => {
-    expect(ecologyOf('rouge').prey.value).toEqual([{ species: 'cerise', stage: 'adult' }]);
+    expect(ecologyOf('rouge').prey.value).toEqual([
+      { species: 'cerise', stage: 'adult' },
+      { species: 'nuage', stage: 'adult' },
+    ]);
     expect(ecologyOf('cerise').predators.value).toContain('rouge');
     for (const id of TRANCHE) {
       for (const prey of ecologyOf(id).prey.value) {

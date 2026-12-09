@@ -194,6 +194,7 @@ describe('AquariumView (pipeline pixel art)', () => {
       'poissons-rouge-commun',
       'poissons-rouge-sarasa',
       'poissons-rouge-jaune',
+      'poissons-nuage',
     ]);
   });
 

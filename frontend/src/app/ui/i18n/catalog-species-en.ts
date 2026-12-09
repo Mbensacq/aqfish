@@ -35,6 +35,7 @@ export const SPECIES_EN: Readonly<Record<keyof typeof SPECIES_FR, string>> = {
   'speciesText.name.cerise': 'Cherry shrimp',
   'speciesText.name.neritine': 'Zebra nerite snail',
   'speciesText.name.rouge': 'Goldfish',
+  'speciesText.name.nuage': 'White Cloud Mountain minnow',
   'speciesText.cartel.group':
     'Adult: {size}. Water at {temperature}, pH {ph}. In groups of at least {group}, {liters} recommended.',
   'speciesText.cartel.alone':
