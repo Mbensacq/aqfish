@@ -124,6 +124,9 @@ export const SPECIES_PH: Readonly<Record<SpeciesId, SpeciesPh>> = {
   // Poisson rouge (#654) : 6,0–8,0 (OATA) toléré, 7,0–8,0 « neutre à alcalin » (FishKeeper)
   // idéal ; sources consultées le 2026-11-16 (`sim/species-sheet.ts`).
   rouge: { tolerated: { min: 6, max: 8 }, ideal: { min: 7, max: 8 } },
+  // White cloud (#1084) : 6,0–8,0 toléré (FishBase, FishKeeper ; 6,0–8,5 pour Seriously Fish),
+  // idéal 6,5–7,5 choisi dans cette plage (approximation de jeu) ; consultés le 2026-12-09.
+  nuage: { tolerated: { min: 6, max: 8 }, ideal: { min: 6.5, max: 7.5 } },
 };
 
 /** pH de l'eau neuve de l'environnement `environment`. */

@@ -46,6 +46,8 @@ export const CARE_FR = {
   'legalText.note.cerise':
     'aucune ligne de l’annexe 2 ni de la liste de l’Union vérifiée ; origine des sujets non vérifiée ; ne jamais relâcher',
   'legalText.note.rouge': 'statut de la forme domestique non vérifié ; ne jamais relâcher (OATA)',
+  'legalText.note.nuage':
+    'aucune ligne de l’annexe 2 ni de la liste de l’Union vérifiée ; hors CITES (FishBase) ; sujets du commerce issus d’élevages (Seriously Fish) ; ne jamais relâcher',
   'legalText.note.neritine':
     'aucune ligne de l’annexe 2 ni de la liste de l’Union vérifiée ; sujets sauvages probables (ne se reproduit pas en eau douce), origine non vérifiée',
   'careText.label.foods': 'Nourriture',
@@ -99,6 +101,8 @@ export const CARE_FR = {
     'pastilles d’algues et de spiruline, légumes (concombre, épinards blanchis) ; peu d’aliments riches en protéines',
   'careText.foods.rouge':
     'granulés, bâtonnets, flocons, aliments congelés ou vivants ; en fin d’automne, aliment au germe de blé moins riche en protéines',
+  'careText.foods.nuage':
+    'flocons, micro-granulés et petits aliments congelés (daphnies, artémias, larves de moustique, cyclops)',
   'careText.frequency.fish': 'une à deux fois par jour, un jour de jeûne par semaine possible',
   'careText.frequency.amphibian': 'deux à trois fois par semaine pour un adulte',
   'careText.frequency.coldWater':
@@ -150,6 +154,7 @@ export const CARE_FR = {
   'careText.plural.cerise': 'crevettes cerises',
   'careText.plural.neritine': 'néritines zèbres',
   'careText.plural.rouge': 'poissons rouges',
+  'careText.plural.nuage': 'white clouds',
   'careText.compare.temperature': 'Température',
   'careText.compare.ph': 'pH',
   'careText.compare.unknown': 'inconnue',

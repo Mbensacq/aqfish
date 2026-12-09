@@ -93,6 +93,9 @@ const WP = 'https://en.wikipedia.org/wiki/';
 const OATA_ROUGE =
   'https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-goldfish-in-an-aquarium-fishtank/';
 const FK_ROUGE = 'https://www.fishkeeper.co.uk/fish/freshwater/pond-fish/goldfish-';
+/** Fiches du white cloud déjà citées par `sim/species-sheet.ts` (#1084). */
+const FK_NUAGE =
+  'https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/white-cloud-mountain-minnow-';
 
 /**
  * Litres par cm de poisson adulte, par classe : `min` est le plafond (au-delà, le bac est
@@ -360,10 +363,31 @@ export const SPECIES_ECOLOGY: Readonly<Record<SpeciesId, SpeciesEcology>> = froz
     hardnessTolerated: approx(gh(4, 22)),
     foods: sourced(foods('pellets'), `${FK_ROUGE} (granulés, flocons, aliments congelés)`),
     prey: sourced(
-      Object.freeze([Object.freeze({ species: 'cerise', stage: 'adult' as const })]),
-      `${PF_SHRIMP} (les poissons rouges mangent les crevettes « tôt ou tard »)`,
+      Object.freeze([
+        Object.freeze({ species: 'cerise', stage: 'adult' as const }),
+        Object.freeze({ species: 'nuage', stage: 'adult' as const }),
+      ]),
+      `${PF_SHRIMP} (les poissons rouges mangent les crevettes « tôt ou tard ») ; ${FK_NUAGE} (le white cloud devient « un en-cas » du poisson rouge adulte)`,
     ),
     predators: NO_PREDATOR,
+    territorial: NO,
+    finNipper: NO,
+    fastSwimmer: NO,
+  },
+  // White cloud (#1084) : la classe d'eau froide de la RSPCA est écrite pour le poisson rouge,
+  // gros producteur de déchets ; pour ce poisson de 4 cm, la classe des petits poissons (1,5 à
+  // 2 L/cm) redonne l'ordre de grandeur de Seriously Fish (54 L pour un groupe de 10 et plus) :
+  // approximation de jeu. Seriously Fish et FishKeeper pour le reste.
+  nuage: {
+    densityClass: approx('tropical'),
+    extraLitersPerAdult: NO_EXTRA,
+    hardnessTolerated: sourced(gh(5, 20), `${SF}tanichthys-albonubes (5 à 20 °dGH)`),
+    foods: sourced(foods('pellets'), `${FK_NUAGE} (flocons, micro-granulés, petits congelés)`),
+    prey: NO_PREY,
+    predators: sourced(
+      ids('rouge'),
+      `${SF}tanichthys-albonubes (pas un compagnon pour le poisson rouge) ; ${FK_NUAGE} (« un en-cas » du poisson rouge adulte)`,
+    ),
     territorial: NO,
     finNipper: NO,
     fastSwimmer: NO,

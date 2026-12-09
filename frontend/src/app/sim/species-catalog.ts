@@ -61,6 +61,7 @@ export const SPECIES_LABELS: Readonly<Record<SpeciesId, SpeciesLabels>> = {
   cerise: { singular: 'crevette cerise', plural: 'crevettes cerises', feminine: true },
   neritine: { singular: 'néritine zèbre', plural: 'néritines zèbres', feminine: true },
   rouge: { singular: 'poisson rouge', plural: 'poissons rouges', feminine: false },
+  nuage: { singular: 'white cloud', plural: 'white clouds', feminine: false },
 };
 
 /** Entrée du catalogue d'un environnement. */

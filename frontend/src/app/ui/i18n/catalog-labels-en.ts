@@ -36,6 +36,7 @@ export const LABELS_EN: Readonly<Record<keyof typeof LABELS_FR, string>> = {
   'catalogText.singular.cerise': 'cherry shrimp',
   'catalogText.singular.neritine': 'zebra nerite snail',
   'catalogText.singular.rouge': 'goldfish',
+  'catalogText.singular.nuage': 'White Cloud Mountain minnow',
   'catalogText.mix.warning': 'Not recommended together: {first} and {second} ({reason})',
   'catalogText.mix.reason.predateur': 'predator',
   'catalogText.mix.reason.territorial': 'two territorial species',

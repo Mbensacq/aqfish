@@ -69,6 +69,8 @@ export const TEMPERAMENTS: Readonly<Record<SpeciesId, Temperament>> = {
   neritine: 'paisible',
   // Poisson rouge (#654) : « sociable » (FishKeeper), sans conflit de son fait.
   rouge: 'paisible',
+  // White cloud (#1084) : « très paisible » (Seriously Fish).
+  nuage: 'paisible',
 };
 
 /**
@@ -110,6 +112,8 @@ export const WATER_CLASSES: Readonly<Record<SpeciesId, WaterClass>> = {
   cerise: 'tropicale',
   neritine: 'tropicale',
   rouge: 'froide',
+  // White cloud (#1084) : 14–22 °C, pas de chaleur permanente (Seriously Fish).
+  nuage: 'froide',
 };
 
 /** Vrai si les eaux des deux espèces n'ont aucune plage commune (froide et tropicale). */
@@ -136,6 +140,9 @@ export const EXTRA_PREDATORS: Readonly<Partial<Record<SpeciesId, readonly Specie
   // poisson rouge, plus grand que l'axolotl du jeu, en mordille les branchies : **approximation
   // de jeu**, motif courant des conseils de maintenance, non sourcé ici.
   axolotl: ['rouge'],
+  // White cloud (#1084) : « pas un compagnon convenable pour le poisson rouge » (Seriously
+  // Fish) ; il « devient un en-cas » du poisson rouge adulte (FishKeeper).
+  nuage: ['rouge'],
 };
 
 /**

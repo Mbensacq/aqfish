@@ -37,6 +37,7 @@ export const LABELS_FR = {
   'catalogText.singular.cerise': 'crevette cerise',
   'catalogText.singular.neritine': 'néritine zèbre',
   'catalogText.singular.rouge': 'poisson rouge',
+  'catalogText.singular.nuage': 'white cloud',
   'catalogText.mix.warning': 'Mélange déconseillé : {first} et {second} ({reason})',
   'catalogText.mix.reason.predateur': 'prédateur',
   'catalogText.mix.reason.territorial': 'deux espèces territoriales',

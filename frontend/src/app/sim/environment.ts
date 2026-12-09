@@ -29,6 +29,7 @@ import {
   MOLLY,
   NEON,
   NERITINE,
+  NUAGE,
   OTOCINCLUS,
   PLATY,
   RASBORA,
@@ -461,8 +462,10 @@ export const COLD_TANK: Environment = {
   floatingLeaves: false,
   current: NO_CURRENT,
   // Issue #862 (ADR 0190) : le poisson rouge y est proposé sans y être peuplé d'office ; la
-  // compatibilité refuse toujours de le mêler aux axolotls (`sim/compatibility.ts`).
-  species: [AXOLOTL.id, ROUGE.id],
+  // compatibilité refuse toujours de le mêler aux axolotls (`sim/compatibility.ts`). Le white
+  // cloud (#1084) y est proposé de même : déconseillé avec l'axolotl et le poisson rouge, qui le
+  // mangent, il vit en bac d'eau froide entre congénères.
+  species: [AXOLOTL.id, ROUGE.id, NUAGE.id],
   population: defaultPopulation([AXOLOTL]),
 };
 

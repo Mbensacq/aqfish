@@ -285,6 +285,15 @@ const FEEDING: Readonly<Record<SpeciesId, FeedingGuide>> = {
     frequency: approx('selon la température de l’eau : moins souvent quand elle est froide'),
     quantity: PRUDENT_QUANTITY,
   },
+  // White cloud (#1084) : FishKeeper, consulté le 2026-12-09.
+  nuage: {
+    foods: sourced(
+      'flocons, micro-granulés et petits aliments congelés (daphnies, artémias, larves de moustique, cyclops)',
+      'https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/white-cloud-mountain-minnow-',
+    ),
+    frequency: FISH_FREQUENCY,
+    quantity: PRUDENT_QUANTITY,
+  },
 };
 
 /** Alimentation de l'espèce `id` (textes et statuts de `FEEDING`, partagés). */

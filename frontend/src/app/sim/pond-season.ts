@@ -86,6 +86,8 @@ export const COLD_SLOWED: Readonly<Record<SpeciesId, boolean>> = {
   neritine: false,
   // Poisson rouge : carpe d'eau froide comme la koï, même repos hivernal (approximation de jeu).
   rouge: true,
+  // White cloud (#1084) : absent du bassin, aucun repos hivernal modélisé.
+  nuage: false,
 };
 
 /** Saison d'un jour de l'année (saisons météorologiques de l'hémisphère nord). */

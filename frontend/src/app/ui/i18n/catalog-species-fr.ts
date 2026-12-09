@@ -35,6 +35,7 @@ export const SPECIES_FR = {
   'speciesText.name.cerise': 'Crevette cerise',
   'speciesText.name.neritine': 'Néritine zèbre',
   'speciesText.name.rouge': 'Poisson rouge',
+  'speciesText.name.nuage': 'White cloud',
   'speciesText.cartel.group':
     'Adulte : {size}. Eau à {temperature}, pH {ph}. En groupe de {group} au moins, {liters} conseillés.',
   'speciesText.cartel.alone':
