@@ -14998,10 +14998,10 @@
           "note": "Issue #1101 : réglages et « Avant d'acheter » en anglais (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-09T09:38:25.387Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-09T10:12:21.598Z",
+          "note": "PR #1109 : courant, kits de test, lampe et noms des milieux en anglais (#1101), CI verte au 1er essai ; lacunes 1101 retirées de KNOWN_GAPS ; noms des milieux du panneau traduits aussi ; reste : liste des bacs (sim/tank-list) ; verify local : e2e limités aux specs concernées ; pied d'attribution réajouté par l'environnement à la description de PR"
         }
       },
       "metriques": {}
