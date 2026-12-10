@@ -1,6 +1,7 @@
 import { careModeOf, isDecorMode, type CareMode } from './care-mode';
 import { isFeederEmpty } from './auto-feeder';
 import { mixWarnings } from './compatibility';
+import { frenchOf, type DescribedTranslate } from './described-text';
 import { dashboardAlerts, type AlertSeverity, type DashboardAlert } from './dashboard-alerts';
 import { environmentById, environmentWater, type EnvironmentId } from './environment';
 import { healthSummary } from './health-summary';
@@ -101,17 +102,48 @@ export function tankListEntry(
   };
 }
 
+/**
+ * Textes français d'une ligne de la liste (#1110, ADR 0212) : la simulation en compose son
+ * français ; l'interface compose les mêmes textes dans sa langue avec la clé
+ * `tankListText.<clé>` de son catalogue (fonctions ci-dessous, `translate` en dernier paramètre).
+ */
+export const TANK_LIST_TEXTS = {
+  empty: 'vide',
+  'animals.one': '{count} animal',
+  'animals.many': '{count} animaux',
+  liters: '{liters} L',
+  hunger: 'faim {hunger} %',
+  noPellets: 'sans granulés',
+  'hint.noPellets': 'Aucun animal de ce bac ne mange de granulés : pas de faim à suivre.',
+  'hint.partial': 'Faim moyenne des seuls animaux nourris aux granulés ({fed} sur {animals}).',
+} as const;
+
+/** Clé d'un texte de la liste des bacs. */
+export type TankListTextKey = keyof typeof TANK_LIST_TEXTS;
+
+/** Composition française des textes de la liste (nombres entiers : aucun séparateur décimal). */
+const FRENCH: DescribedTranslate<TankListTextKey> = frenchOf(TANK_LIST_TEXTS);
+
 /** Contenu d'un bac en toutes lettres : « vide », « 1 animal », « 3 animaux ». */
-export function animalCountText(animals: number): string {
-  return animals === 0 ? 'vide' : `${animals} anima${animals === 1 ? 'l' : 'ux'}`;
+export function animalCountText(
+  animals: number,
+  translate: DescribedTranslate<TankListTextKey> = FRENCH,
+): string {
+  if (animals === 0) {
+    return translate('empty', {});
+  }
+  return translate(animals === 1 ? 'animals.one' : 'animals.many', { count: animals });
 }
 
 /**
  * Faim moyenne en clair (#318) : « faim 40 % », ou `null` sans animal nourri aux granulés
  * (bac vide, crevettes seules : aucune moyenne, aucune division par zéro).
  */
-export function hungerText(hunger: number | null): string | null {
-  return hunger === null || !Number.isFinite(hunger) ? null : `faim ${hunger} %`;
+export function hungerText(
+  hunger: number | null,
+  translate: DescribedTranslate<TankListTextKey> = FRENCH,
+): string | null {
+  return hunger === null || !Number.isFinite(hunger) ? null : translate('hunger', { hunger });
 }
 
 /**
@@ -121,18 +153,19 @@ export function hungerText(hunger: number | null): string | null {
 export function tankListDetail(
   entry: Pick<TankListEntry, 'animals' | 'liters'> &
     Partial<Pick<TankListEntry, 'hunger' | 'pelletFed'>>,
+  translate: DescribedTranslate<TankListTextKey> = FRENCH,
 ): string {
-  const hunger = hungerText(entry.hunger ?? null);
+  const hunger = hungerText(entry.hunger ?? null, translate);
   return [
-    `${animalCountText(entry.animals)} · ${entry.liters} L`,
-    hunger ?? (withoutPellets(entry) ? NO_PELLETS_TEXT : null),
+    `${animalCountText(entry.animals, translate)} · ${translate('liters', { liters: entry.liters })}`,
+    hunger ?? (withoutPellets(entry) ? translate('noPellets', {}) : null),
   ]
     .filter((part) => part !== null)
     .join(' · ');
 }
 
 /** Indicateur d'un bac habité dont aucun animal ne mange de granulés (#492, Paludarium). */
-export const NO_PELLETS_TEXT = 'sans granulés';
+export const NO_PELLETS_TEXT = TANK_LIST_TEXTS.noPellets;
 
 /** Vrai si le bac a des animaux et qu'aucun ne mange de granulés (`pelletFed` connu et nul). */
 function withoutPellets(entry: Partial<Pick<TankListEntry, 'animals' | 'pelletFed'>>): boolean {
@@ -145,12 +178,13 @@ function withoutPellets(entry: Partial<Pick<TankListEntry, 'animals' | 'pelletFe
  */
 export function tankListHint(
   entry: Pick<TankListEntry, 'animals' | 'hunger' | 'pelletFed'>,
+  translate: DescribedTranslate<TankListTextKey> = FRENCH,
 ): string | null {
   if (withoutPellets(entry)) {
-    return 'Aucun animal de ce bac ne mange de granulés : pas de faim à suivre.';
+    return translate('hint.noPellets', {});
   }
   if (entry.hunger !== null && entry.pelletFed < entry.animals) {
-    return `Faim moyenne des seuls animaux nourris aux granulés (${entry.pelletFed} sur ${entry.animals}).`;
+    return translate('hint.partial', { fed: entry.pelletFed, animals: entry.animals });
   }
   return null;
 }

@@ -1,4 +1,6 @@
+import { formatMessage } from '../core/i18n/i18n';
 import { SIM_DT } from './constants';
+import { WATER_TEST_TEXTS, type WaterTestTextKey } from './water-test-text';
 import { COMPOUND_THRESHOLDS, type QualityThresholds } from './water-quality';
 
 /**
@@ -194,61 +196,69 @@ export function waterTestDone(test: WaterTest, tick: number): boolean {
   return waterTestRemainingTicks(test, tick) === 0;
 }
 
-/** Valeur affichée : « 7,2 », « ≥ 8 mg/L », « 7 gouttes ». */
-export function formatKitValue(kit: WaterKit, value: KitValue): string {
-  const unit = WATER_KIT_INFO[kit].unit;
-  const prefix = value.bound === 'au-dessus' ? '≥ ' : value.bound === 'au-dessous' ? '≤ ' : '';
-  // pH à une décimale, comme sur la carte (« 7,0 ») ; les autres paliers tels quels.
-  const number = (kit === 'ph' ? value.value.toFixed(1) : String(value.value)).replace('.', ',');
-  const suffix =
-    unit === 'gouttes' ? ` goutte${value.value > 1 ? 's' : ''}` : unit === '' ? '' : ` ${unit}`;
-  return `${prefix}${number}${suffix}`;
-}
-
-const WATER_CHANGE = 'changer une partie de l’eau (Réglages, Eau et matériel)';
-
-function compoundAdvice(
-  value: KitValue,
-  thresholds: QualityThresholds,
-  remedy: string,
-): string | null {
-  if (value.bound === 'au-dessus' || value.value >= thresholds.bad) {
-    return `trop haut : ${remedy}.`;
-  }
-  return value.value >= thresholds.watch ? `à surveiller : ${remedy}.` : null;
+/** Préfixe d'une valeur hors des bornes du kit : « ≥ », « ≤ », rien dedans. */
+export function boundPrefix(value: KitValue): string {
+  return value.bound === 'au-dessus' ? '≥ ' : value.bound === 'au-dessous' ? '≤ ' : '';
 }
 
 /**
- * Conseil d'un résultat, en une phrase : ce que le palier lu demande. Lu sur le palier (le
- * joueur ne voit que lui) avec les seuils du tableau de bord (`COMPOUND_THRESHOLDS`).
+ * Nombre lu, séparateur décimal en point (la langue le remplace) : pH à une décimale, comme sur
+ * la carte (« 7.0 ») ; les autres paliers tels quels.
  */
-export function kitAdvice(kit: WaterKit, values: readonly KitValue[]): string {
+export function kitNumber(kit: WaterKit, value: KitValue): string {
+  return kit === 'ph' ? value.value.toFixed(1) : String(value.value);
+}
+
+/** Clé du texte d'une valeur lue (`WATER_TEST_TEXTS`) : sans unité, avec unité, en gouttes. */
+export function kitValueKey(kit: WaterKit, value: KitValue): WaterTestTextKey {
+  const unit = WATER_KIT_INFO[kit].unit;
+  if (unit === 'gouttes') {
+    return value.value > 1 ? 'value.drops' : 'value.drop';
+  }
+  return unit === '' ? 'value.plain' : 'value.unit';
+}
+
+/** Valeur affichée : « 7,2 », « ≥ 8 mg/L », « 7 gouttes ». */
+export function formatKitValue(kit: WaterKit, value: KitValue): string {
+  return formatMessage(WATER_TEST_TEXTS[kitValueKey(kit, value)], {
+    prefix: boundPrefix(value),
+    number: kitNumber(kit, value).replace('.', ','),
+    unit: WATER_KIT_INFO[kit].unit,
+  });
+}
+
+/** Niveau d'une valeur lue face aux seuils du tableau de bord. */
+function compoundLevel(value: KitValue, thresholds: QualityThresholds): 'ok' | 'watch' | 'high' {
+  if (value.bound === 'au-dessus' || value.value >= thresholds.bad) {
+    return 'high';
+  }
+  return value.value >= thresholds.watch ? 'watch' : 'ok';
+}
+
+/**
+ * Clé du conseil d'un résultat (`WATER_TEST_TEXTS`) : ce que le palier lu demande. Lu sur le
+ * palier (le joueur ne voit que lui) avec les seuils du tableau de bord (`COMPOUND_THRESHOLDS`).
+ */
+export function kitAdviceKey(kit: WaterKit, values: readonly KitValue[]): WaterTestTextKey {
   const first = values[0];
   switch (kit) {
     case 'ph':
-      return 'Comparer à la plage des espèces (fiches du wiki) ; corriger pas à pas (régulateur de pH, catappa pour acidifier doucement).';
+      return 'advice.ph';
     case 'ammoniaque':
     case 'nitrites': {
-      const advice =
-        first === undefined
-          ? null
-          : compoundAdvice(
-              first,
-              COMPOUND_THRESHOLDS[kit === 'ammoniaque' ? 'ammonia' : 'nitrite'],
-              `${WATER_CHANGE}, nourrir moins ; filtre jeune : amorce de bactéries`,
-            );
-      return advice === null ? 'Rien à signaler : le filtre suit.' : `Valeur ${advice}`;
+      const thresholds = COMPOUND_THRESHOLDS[kit === 'ammoniaque' ? 'ammonia' : 'nitrite'];
+      return `advice.compound.${first === undefined ? 'ok' : compoundLevel(first, thresholds)}`;
     }
-    case 'nitrates': {
-      const advice =
-        first === undefined
-          ? null
-          : compoundAdvice(first, COMPOUND_THRESHOLDS.nitrate, WATER_CHANGE);
-      return advice === null ? 'Rien à signaler.' : `Valeur ${advice}`;
-    }
+    case 'nitrates':
+      return `advice.nitrate.${first === undefined ? 'ok' : compoundLevel(first, COMPOUND_THRESHOLDS.nitrate)}`;
     case 'durete':
-      return 'Dureté de l’eau du robinet : seul le changement d’eau la fait bouger.';
+      return 'advice.durete';
   }
+}
+
+/** Conseil d'un résultat, en une phrase (`kitAdviceKey`). */
+export function kitAdvice(kit: WaterKit, values: readonly KitValue[]): string {
+  return WATER_TEST_TEXTS[kitAdviceKey(kit, values)];
 }
 
 /** Vue d'un test pour la pharmacie. */
@@ -262,6 +272,8 @@ export interface WaterTestView {
   readonly results: readonly { readonly label: string; readonly text: string }[];
   /** Conseil du résultat (`kitAdvice`) ; `null` tant que le test court. */
   readonly advice: string | null;
+  /** Valeurs lues, pour composer résultats et conseil dans une autre langue ; vide tant que le test court. */
+  readonly values: readonly KitValue[];
 }
 
 /** Vue de `test` au pas `tick`. */
@@ -281,6 +293,7 @@ export function waterTestView(test: WaterTest, tick: number): WaterTestView {
         }))
       : [],
     advice: done ? kitAdvice(test.kit, test.values) : null,
+    values: done ? test.values : [],
   };
 }
 

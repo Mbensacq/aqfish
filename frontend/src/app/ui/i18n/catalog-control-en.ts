@@ -164,4 +164,14 @@ export const CONTROL_EN: Readonly<Record<keyof typeof CONTROL_FR, string>> = {
   'water.lamp': 'Lamp',
   'water.lamp.label': 'Lamp switch-on time',
   'water.lamp.value': 'on at {hour}',
+  // Row of the tank list (`sim/tank-list.ts`, `TANK_LIST_TEXTS`, #1110).
+  'tankListText.empty': 'empty',
+  'tankListText.animals.one': '{count} animal',
+  'tankListText.animals.many': '{count} animals',
+  'tankListText.liters': '{liters} L',
+  'tankListText.hunger': 'hunger {hunger}%',
+  'tankListText.noPellets': 'no pellets',
+  'tankListText.hint.noPellets': 'No animal in this tank eats pellets: no hunger to track.',
+  'tankListText.hint.partial':
+    'Average hunger of the pellet-fed animals only ({fed} of {animals}).',
 };

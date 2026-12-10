@@ -96,4 +96,22 @@ export const TOOLS_EN: Readonly<Record<keyof typeof TOOLS_FR, string>> = {
   'embed.privacy':
     'Everything is computed in your browser: nothing is sent, nothing is stored, no cookies.',
   'embed.licence': 'aqfish, free software (AGPL-3.0); texts under CC BY-SA 4.0.',
+  // Result of a water test (`sim/water-test-text.ts`, #1110).
+  'waterTestText.value.plain': '{prefix}{number}',
+  'waterTestText.value.unit': '{prefix}{number} {unit}',
+  'waterTestText.value.drop': '{prefix}{number} drop',
+  'waterTestText.value.drops': '{prefix}{number} drops',
+  'waterTestText.advice.ph':
+    'Compare with the range of the species (wiki sheets); adjust step by step (pH regulator, catappa leaves to acidify gently).',
+  'waterTestText.advice.compound.ok': 'Nothing to report: the filter keeps up.',
+  'waterTestText.advice.compound.watch':
+    'Value to watch: change part of the water (Settings, Water and equipment), feed less; young filter: bacteria starter.',
+  'waterTestText.advice.compound.high':
+    'Value too high: change part of the water (Settings, Water and equipment), feed less; young filter: bacteria starter.',
+  'waterTestText.advice.nitrate.ok': 'Nothing to report.',
+  'waterTestText.advice.nitrate.watch':
+    'Value to watch: change part of the water (Settings, Water and equipment).',
+  'waterTestText.advice.nitrate.high':
+    'Value too high: change part of the water (Settings, Water and equipment).',
+  'waterTestText.advice.durete': 'Tap water hardness: only a water change moves it.',
 };

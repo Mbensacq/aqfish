@@ -166,4 +166,15 @@ export const CONTROL_FR = {
   'water.lamp': 'Lampe',
   'water.lamp.label': 'Heure d’allumage de la lampe',
   'water.lamp.value': 'allumée à {hour}',
+  // Ligne de la liste des bacs (`sim/tank-list.ts`, `TANK_LIST_TEXTS`, #1110).
+  'tankListText.empty': 'vide',
+  'tankListText.animals.one': '{count} animal',
+  'tankListText.animals.many': '{count} animaux',
+  'tankListText.liters': '{liters} L',
+  'tankListText.hunger': 'faim {hunger} %',
+  'tankListText.noPellets': 'sans granulés',
+  'tankListText.hint.noPellets':
+    'Aucun animal de ce bac ne mange de granulés : pas de faim à suivre.',
+  'tankListText.hint.partial':
+    'Faim moyenne des seuls animaux nourris aux granulés ({fed} sur {animals}).',
 } as const satisfies Readonly<Record<string, string>>;

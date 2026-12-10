@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { ENVIRONMENT_IDS } from '../src/app/sim/environment';
 import { SAVE_FORMAT } from '../src/app/sim/save';
+import { WATER_KITS } from '../src/app/sim/water-test';
 import { SETTINGS_CATEGORIES } from '../src/app/ui/settings-window/settings-categories';
 import {
   ENGLISH_EXCEPTIONS,
@@ -139,6 +140,22 @@ test.describe('Interface anglaise de bout en bout (#1083)', () => {
     await expect(page.locator('#pharmacie-bac')).toBeVisible();
     found.push(...(await frenchOnScreen(page, 'pharmacie')));
 
+    expect(found).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('résultat de chaque kit de test de l’eau, conseil compris (#1110)', async ({ page }) => {
+    test.setTimeout(120_000);
+    const found: string[] = [];
+    const errors = watchErrors(page);
+    // Résultat prêt au chargement (`test-eau=`), pharmacie ouverte.
+    for (const kit of WATER_KITS) {
+      await openEnglish(page, `&test-eau=${kit}`);
+      await page.locator('[data-pharmacy-toggle]').click();
+      await expect(page.locator('[data-water-test]')).toHaveAttribute('data-state', 'termine');
+      await expect(page.locator('[data-water-test-advice]')).not.toBeEmpty();
+      found.push(...(await frenchOnScreen(page, `test de l’eau ${kit}`)));
+    }
     expect(found).toEqual([]);
     expect(errors).toEqual([]);
   });

@@ -29,11 +29,12 @@ import {
 } from '../../sim/quarantine';
 import { MAX_TANK_NAME_LENGTH } from '../../sim/room-state';
 import type { SpeciesId } from '../../sim/species';
-import { tankListDetail, tankListHint, type TankListEntry } from '../../sim/tank-list';
+import type { TankListEntry } from '../../sim/tank-list';
+import { tankListDetailIn, tankListHintIn } from '../tank-list-texts/tank-list-texts';
 import type { TreatmentKind } from '../../sim/treatment';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
 import type { TankNotice } from '../aquarium-host/tank-room-controller';
-import { isQuarantineShown, panelCatalog } from './panel-views';
+import { environmentName, isQuarantineShown, panelCatalog } from './panel-views';
 import { I18n } from '../i18n/i18n';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { SettingMark } from '../settings-window/settings-search-filter';
@@ -139,7 +140,7 @@ import { QuarantineSection } from './quarantine-section';
             [attr.title]="tankHint(tank)"
             (click)="tank.selectable && !tank.selected && tankSelected.emit(tank.id)"
           >
-            <span class="control-panel__tank-name">{{ tank.name }}</span>
+            <span class="control-panel__tank-name">{{ tankTitle(tank) }}</span>
             @if (tank.worst; as worst) {
               <span class="control-panel__tank-alert" [attr.data-level]="worst">{{
                 severity(worst)
@@ -443,11 +444,21 @@ export class TanksSection {
     return this.catalog().find((entry) => entry.species === id)?.name ?? id;
   }
 
+  /**
+   * Nom affiché d'une ligne : le nom par défaut d'un bac (celui de son milieu, `defaultTankName`)
+   * suit la langue de l'interface (#1110) ; un nom choisi par le joueur reste tel quel.
+   */
+  protected tankTitle(tank: TankListEntry): string {
+    return tank.environmentName === tank.name
+      ? environmentName(this.t, tank.environment)
+      : tank.name;
+  }
+
   /** Sous-titre d'une ligne : environnement (s'il diffère du nom), contenu, bac posé. */
   protected tankDetail(tank: TankListEntry): string {
     return [
-      tank.environmentName === tank.name ? null : tank.environmentName,
-      tankListDetail(tank),
+      tank.environmentName === tank.name ? null : environmentName(this.t, tank.environment),
+      tankListDetailIn(this.t, tank),
       tank.mode === 'decor' ? this.t('tanks.row.decor') : null,
       tank.selectable ? null : this.t('tanks.row.placed'),
     ]
@@ -457,18 +468,18 @@ export class TanksSection {
 
   /** Infobulle d'une ligne (#492) : absence de faim ou faim partielle expliquée. */
   protected tankHint(tank: TankListEntry): string | null {
-    return tankListHint(tank);
+    return tankListHintIn(this.t, tank);
   }
 
   /** Nom accessible d'une ligne : nom, sélection, alerte, contenu. */
   protected tankLabel(tank: TankListEntry): string {
     return [
-      tank.name,
+      this.tankTitle(tank),
       tank.selected ? this.t('tanks.row.selected') : null,
       tank.worst === null
         ? this.t('tanks.row.noAlert')
         : this.t('tanks.row.alert', { level: severityLabel(this.t, tank.worst).toLowerCase() }),
-      `${tank.environmentName}, ${tankListDetail(tank)}`,
+      `${environmentName(this.t, tank.environment)}, ${tankListDetailIn(this.t, tank)}`,
       tank.mode === 'decor' ? this.t('tanks.row.decorMode') : null,
       tank.selectable ? null : this.t('tanks.row.notSelectable'),
     ]

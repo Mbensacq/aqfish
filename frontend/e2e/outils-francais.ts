@@ -62,11 +62,7 @@ export interface KnownGap {
   readonly zone?: string;
 }
 
-export const KNOWN_GAPS: readonly KnownGap[] = [
-  // Détail d'une ligne de la liste des bacs (`sim/tank-list.ts`, « 24 animaux · 288 L · faim
-  // 50 % ») : repéré depuis que « faim » est un mot français du contrôle (#1105).
-  { issue: 1110, line: /^(vide|\d+ anima(l|ux)) · \d+ L( · |$)/ },
-];
+export const KNOWN_GAPS: readonly KnownGap[] = [];
 
 /** Ce qui reste d'une ligne une fois les exceptions retirées. */
 function withoutExceptions(line: string, exceptions: readonly string[]): string {

@@ -115,6 +115,8 @@ describe('Interface en anglais : sections « Bacs » et « Produits » (#1032)',
       tankList: [
         tank(),
         tank({ id: 1, name: 'Bac B', selected: false, selectable: false, mode: 'decor' }),
+        // Nom par défaut (celui du milieu) : suit la langue de l'interface (#1110).
+        tank({ id: 2, name: 'Bac tropical', selected: false }),
       ],
       population: { ...NO_FISH, neon: 3 },
     });
@@ -130,11 +132,19 @@ describe('Interface en anglais : sections « Bacs » et « Produits » (#1032)',
       'Tank list',
     );
     const rows = [...root.querySelectorAll('.control-panel__tank')];
-    expect(rows[0]?.getAttribute('aria-label')).toMatch(
-      /^Bac A, selected tank, no alert, Bac tropical, \d/,
+    // Milieu et contenu de la ligne traduits (#1110) ; le nom choisi « Bac A » reste tel quel.
+    expect(rows[0]?.getAttribute('aria-label')).toBe(
+      'Bac A, selected tank, no alert, Tropical tank, 3 animals · 120 L · no pellets',
+    );
+    expect(rows[0]?.querySelector('.control-panel__sheet-status')?.textContent).toBe(
+      'Tropical tank · 3 animals · 120 L · no pellets',
     );
     expect(rows[1]?.getAttribute('aria-label')).toMatch(
       /, decor mode, placed, not selectable yet$/,
+    );
+    expect(rows[2]?.querySelector('.control-panel__tank-name')?.textContent).toBe('Tropical tank');
+    expect(rows[2]?.querySelector('.control-panel__sheet-status')?.textContent).toBe(
+      '3 animals · 120 L · no pellets',
     );
     expect(rows[1]?.querySelector('.control-panel__sheet-status')?.textContent).toMatch(
       / · decor · placed$/,
