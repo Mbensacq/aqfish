@@ -15332,6 +15332,12 @@
           "debut": "2026-12-10T11:11:52.115Z",
           "fin": "2026-12-10T11:23:21.472Z",
           "note": "Verdict OK, 0 bug, CI 12/12 verte, e2e scénarios 4/4 locaux, captures c423 publiées (5 angles identiques à c422 ; 3 captures du guide décalées de 32 px de défilement)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T11:24:03.547Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
