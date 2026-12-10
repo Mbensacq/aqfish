@@ -87,6 +87,20 @@ export const HOST_FR = {
   'curve.changes.none': 'aucun changement d’eau',
   'curve.changes.one': '1 changement d’eau',
   'curve.changes.many': '{count} changements d’eau',
+  'curve.export': 'Exporter les mesures (CSV)',
+  'curve.exportHint': 'Télécharge les relevés des dernières 24 h, pour un tableur',
+  'curve.exported': 'Mesures exportées',
+  'curve.exportFailed': 'Export des mesures impossible',
+
+  // Colonnes de l'export CSV des mesures (#1116).
+  'waterCsv.time': 'Temps de jeu (h)',
+  'waterCsv.temperature': 'Température (°C)',
+  'waterCsv.ammonia': 'Ammoniaque NH₃/NH₄⁺ (mg/L)',
+  'waterCsv.nitrite': 'Nitrites NO₂⁻ (mg/L)',
+  'waterCsv.nitrate': 'Nitrates NO₃⁻ (mg/L)',
+  'waterCsv.ph': 'pH',
+  'waterCsv.event': 'Évènement',
+  'waterCsv.waterChange': 'Changement d’eau',
 
   // Indicateur du moment de la journée (#73).
   'dayPhase.label': 'Moment de la journée : {phase}',

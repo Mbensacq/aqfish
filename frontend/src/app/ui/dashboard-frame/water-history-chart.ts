@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 
 import {
   DEFAULT_WATER_SAMPLE,
@@ -18,7 +26,9 @@ import {
   shownGaugeValueIn,
   spokenGaugeValueIn,
 } from '../gauge-texts/gauge-texts';
+import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n, type Translate } from '../i18n/i18n';
+import { downloadWaterCsv } from './water-csv-download';
 
 /** Hauteur de la courbe, en pixels de la grille (largeur : un pixel par relevé). */
 export const CURVE_HEIGHT = 24;
@@ -219,16 +229,41 @@ export function curveSummary(
       <span>{{ t('curve.now') }}</span>
     </p>
     <p class="curve__legend" aria-hidden="true">{{ t('curve.legend') }}</p>
+    <!-- Export des mesures en CSV (#1116), pour un tableur. -->
+    <p class="curve__export">
+      <button
+        type="button"
+        class="curve__button"
+        data-water-csv
+        [attr.title]="t('curve.exportHint')"
+        [disabled]="history() === null"
+        (click)="exportCsv()"
+      >
+        {{ t('curve.export') }}
+      </button>
+      <span role="status" data-water-csv-status>{{ exportMessage() }}</span>
+    </p>
   </section>`,
   styleUrl: './water-history-chart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaterHistoryChart {
-  protected readonly t = inject(I18n).t;
+  private readonly i18n = inject(I18n);
+  private readonly document = inject(DOCUMENT);
+  protected readonly t = this.i18n.t;
   readonly gauge = input.required<DashboardGaugeId>();
   readonly history = input<WaterHistoryView | null>(null);
   readonly sample = input<WaterSample>(DEFAULT_WATER_SAMPLE);
   readonly bands = input<PhBands>(DEFAULT_WATER_READOUT.phBands);
+  /** Nom du bac affiché, repris dans le nom du fichier exporté (#1116). */
+  readonly tankName = input('');
+
+  /** Issue du dernier export (gardée par sa clé, traduite à l'affichage) ; `null` : aucun. */
+  private readonly exportResult = signal<MessageKey | null>(null);
+  protected readonly exportMessage = computed(() => {
+    const key = this.exportResult();
+    return key === null ? '' : this.t(key);
+  });
 
   protected readonly width = WATER_HISTORY_CAPACITY;
   protected readonly height = CURVE_HEIGHT;
@@ -253,6 +288,21 @@ export class WaterHistoryChart {
       ? this.t('curve.noReading')
       : `min ${gaugeValueIn(this.t, this.gauge(), range.min)} · max ${gaugeValueIn(this.t, this.gauge(), range.max)}`;
   });
+  /** Bouton « Exporter les mesures (CSV) » (#1116) : télécharge l'historique affiché. */
+  protected exportCsv(): void {
+    const view = this.history();
+    if (view === null) {
+      return;
+    }
+    const done = downloadWaterCsv(this.document, {
+      view,
+      tankName: this.tankName(),
+      locale: this.i18n.locale(),
+      t: this.t,
+    });
+    this.exportResult.set(done ? 'curve.exported' : 'curve.exportFailed');
+  }
+
   protected readonly summary = computed(() =>
     curveSummary(
       this.gauge(),

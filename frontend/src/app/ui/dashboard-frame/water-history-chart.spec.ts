@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
 import { WATER_HISTORY_CAPACITY, type WaterHistoryView } from '../../sim/water-history';
@@ -89,6 +90,7 @@ describe('mini-courbe : composant (#511)', () => {
       ph: [7, 7, 7],
     },
     marks: [2],
+    lastSlot: 2,
   };
 
   function render(history: WaterHistoryView | null) {
@@ -113,9 +115,44 @@ describe('mini-courbe : composant (#511)', () => {
     expect(root.querySelector('svg')?.getAttribute('aria-label')).toContain('1 changement d’eau');
   });
 
-  it('sans historique : le dit', () => {
+  it('sans historique : le dit, et l’export est désactivé', () => {
     const root = render(null);
     expect(root.querySelector('[data-water-curve]')?.getAttribute('data-points')).toBe('0');
     expect(root.textContent).toContain('pas encore de relevé');
+    expect(root.querySelector<HTMLButtonElement>('[data-water-csv]')?.disabled).toBe(true);
+  });
+
+  it('« Exporter les mesures (CSV) » télécharge le fichier nommé d’après le bac (#1116)', () => {
+    const create = vi.fn(() => 'blob:mesures');
+    const revoke = vi.fn();
+    const names: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    const urls = URL as unknown as Record<string, unknown>;
+    const saved = { create: urls['createObjectURL'], revoke: urls['revokeObjectURL'] };
+    urls['createObjectURL'] = create;
+    urls['revokeObjectURL'] = revoke;
+    try {
+      const fixture = TestBed.createComponent(WaterHistoryChart);
+      fixture.componentRef.setInput('gauge', 'nitrate');
+      fixture.componentRef.setInput('history', view);
+      fixture.componentRef.setInput('tankName', 'Bac tropical');
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const button = root.querySelector<HTMLButtonElement>('[data-water-csv]')!;
+      expect(button.textContent?.trim()).toBe('Exporter les mesures (CSV)');
+      button.click();
+      fixture.detectChanges();
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(names).toEqual(['aqfish-mesures-bac-tropical.csv']);
+      expect(root.querySelector('[data-water-csv-status]')?.textContent).toBe('Mesures exportées');
+    } finally {
+      click.mockRestore();
+      urls['createObjectURL'] = saved.create;
+      urls['revokeObjectURL'] = saved.revoke;
+    }
   });
 });

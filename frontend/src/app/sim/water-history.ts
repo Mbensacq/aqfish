@@ -71,6 +71,8 @@ export interface WaterHistoryView {
   readonly series: Readonly<Record<DashboardGaugeId, readonly number[]>>;
   /** Rangs des relevés qui portent un changement d'eau. */
   readonly marks: readonly number[];
+  /** Tranche de temps du relevé le plus récent (date les relevés, export CSV #1116) ; -1 : aucun. */
+  readonly lastSlot: number;
 }
 
 /** Historique vide. */
@@ -187,6 +189,7 @@ export function waterHistoryView(history: WaterHistory): WaterHistoryView {
       ph: seriesOf(4),
     },
     marks: markedRanks(history),
+    lastSlot: history.lastSlot,
   };
 }
 

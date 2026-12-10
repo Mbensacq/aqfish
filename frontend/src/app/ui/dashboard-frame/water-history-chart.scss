@@ -58,3 +58,27 @@
 .curve__legend {
   font-size: 11px;
 }
+
+.curve .curve__export {
+  align-items: center;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.curve__button {
+  min-height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: layout.$radius-control;
+  background: transparent;
+  color: var(--dashboard-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.curve__button:disabled {
+  cursor: default;
+  opacity: layout.$opacity-disabled;
+}

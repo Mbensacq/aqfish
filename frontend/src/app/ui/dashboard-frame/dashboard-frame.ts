@@ -250,6 +250,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
           [history]="history()"
           [sample]="sample()"
           [bands]="readout().phBands"
+          [tankName]="tankName()"
         />
       }
     }
@@ -318,6 +319,8 @@ export class DashboardFrame {
 
   /** Historique de l'eau du bac affiché (#511) ; `null` : aucun. */
   readonly history = input<WaterHistoryView | null>(null);
+  /** Nom du bac affiché, pour le fichier des mesures exportées (#1116). */
+  readonly tankName = input('');
 
   /** Moment de la journée (indicateur du jour, #73). */
   readonly phase = input<DayPhase>('jour');

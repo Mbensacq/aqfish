@@ -2571,3 +2571,10 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   sans erreur de compilation. Un recueil lu par un module de bas niveau n'importe que
   `described-text` (`care-product-text.ts`), et le recueil plus large l'intègre par `...`.
   Lancer `node scripts/cycles-imports.mjs` dès qu'un import est ajouté sous `sim/`. (2026-12-10)
+- **Tester un téléchargement en unitaire : jsdom n'a pas `URL.createObjectURL`** (cycle 421,
+  #1116) : `URL.createObjectURL` et `revokeObjectURL` sont absents de jsdom, et le clic d'un
+  lien `download` y tente une navigation. Passer au code un document dont `defaultView` est une
+  fausse fenêtre (`water-csv-download.spec.ts`), ou, dans un test de composant, remplacer les
+  deux fonctions de `URL` et `HTMLAnchorElement.prototype.click` le temps du test, puis les
+  remettre (`finally`). En e2e, `page.waitForEvent('download')` ; `readFileSync(…, 'utf8')`
+  garde la marque d'ordre des octets (`﻿`) en tête du texte. (2026-12-10)
