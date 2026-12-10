@@ -15116,6 +15116,12 @@
           "debut": "2026-12-10T00:36:14.807Z",
           "fin": "2026-12-10T01:00:04.795Z",
           "note": "Verdict OK, 0 bug, captures c417 publiées (224 identiques à c416), e2e ajouté : produits de soins en anglais ; npm test local non terminé (délai), CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T01:00:39.894Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
