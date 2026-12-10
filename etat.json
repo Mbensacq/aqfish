@@ -15370,10 +15370,10 @@
           "note": "Verdict OK, 0 bug, CI 12/12, unitaires 8063 verts, e2e lien 3/3 locaux, 5 angles identiques à c423, captures c424 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T14:02:52.686Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T14:35:10.166Z",
+          "note": "PR #1129 fusionnée → v1.49.4 (release + Pages OK), CI main verte ; #1119 fermée ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
