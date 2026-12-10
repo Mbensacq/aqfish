@@ -1,4 +1,5 @@
 import { compatibility, type Compatibility } from './compatibility';
+import { frenchOf } from './described-text';
 import { SEMI_TERRESTRIAL_NEEDS } from './semi-terrestrial-needs';
 import { MIX_REASON_TEXT, SPECIES_LABELS, type SpeciesLabels } from './species-catalog';
 import { speciesSheet } from './species-sheet';
@@ -92,10 +93,68 @@ export function addWarnings(
   return warnings;
 }
 
+/**
+ * Textes des avertissements d'ajout (#1113, ADR 0212) : la simulation en compose son français,
+ * l'interface le même texte dans sa langue (clé `addWarning.<clé>` de son catalogue). Le genre
+ * de l'espèce choisit la clé (`masculine`, `feminine`), chaque langue l'accorde à sa façon.
+ * `{plural}` porte sa majuscule en tête de phrase (`incompatible.*`).
+ */
+export const ADD_WARNING_TEXTS = {
+  volume: 'Bac trop petit pour des {plural} : {liters} L, {minLiters} L conseillés',
+  'group.masculine': 'Groupe trop petit : {count} {animals}, {minGroup} au moins conseillés',
+  'group.feminine': 'Groupe trop petit : {count} {animals}, {minGroup} au moins conseillées',
+  'incompatible.masculine': '{plural} déconseillés avec les {others} ({reason})',
+  'incompatible.feminine': '{plural} déconseillées avec les {others} ({reason})',
+} as const;
+
+/** Clé d'un texte d'avertissement d'ajout. */
+export type AddWarningKey = keyof typeof ADD_WARNING_TEXTS;
+
+/** Ce qu'il faut pour écrire un avertissement d'ajout dans une langue. */
+export interface AddWarningLanguage {
+  /** Phrase de clé `key`, valeurs insérées. */
+  readonly phrase: (
+    key: AddWarningKey,
+    params: Readonly<Record<string, string | number>>,
+  ) => string;
+  /** Libellés de l'espèce `id`. */
+  readonly labels: (id: SpeciesId) => SpeciesLabels;
+  /** Raison d'un mélange déconseillé. */
+  readonly reason: (reason: Exclude<Compatibility, 'compatible'>) => string;
+}
+
+/** Texte d'un avertissement d'ajout écrit dans la langue `language`. */
+export function composeAddWarning(warning: AddWarning, language: AddWarningLanguage): string {
+  const { singular, plural, feminine } = language.labels(warning.species);
+  const gender = feminine ? 'feminine' : 'masculine';
+  switch (warning.kind) {
+    case 'volume':
+      return language.phrase('volume', {
+        plural,
+        liters: Math.round(warning.liters),
+        minLiters: warning.minLiters,
+      });
+    case 'groupe':
+      return language.phrase(`group.${gender}`, {
+        count: warning.count,
+        animals: warning.count === 1 ? singular : plural,
+        minGroup: warning.minGroup,
+      });
+    case 'incompatible':
+      return language.phrase(`incompatible.${gender}`, {
+        plural: capitalize(plural),
+        others: language.labels(warning.other).plural,
+        reason: language.reason(warning.reason),
+      });
+  }
+}
+
 /** Texte affiché d'un avertissement d'ajout (libellés du catalogue, `SPECIES_LABELS`). */
 export function addWarningText(warning: AddWarning): string {
   return addWarningTextWith(warning, SPECIES_LABELS);
 }
+
+const FRENCH_PHRASES = frenchOf<AddWarningKey>(ADD_WARNING_TEXTS);
 
 /**
  * `addWarningText` avec des libellés donnés : les tests y exercent les accords sur des libellés
@@ -105,17 +164,11 @@ export function addWarningTextWith(
   warning: AddWarning,
   labels: Readonly<Record<SpeciesId, SpeciesLabels>>,
 ): string {
-  const { singular, plural, feminine } = labels[warning.species];
-  switch (warning.kind) {
-    case 'volume':
-      return `Bac trop petit pour des ${plural} : ${Math.round(warning.liters)} L, ${warning.minLiters} L conseillés`;
-    case 'groupe':
-      return `Groupe trop petit : ${warning.count} ${warning.count === 1 ? singular : plural}, ${warning.minGroup} au moins conseillé${feminine ? 'e' : ''}s`;
-    case 'incompatible':
-      return `${capitalize(plural)} déconseillé${feminine ? 'e' : ''}s avec les ${labels[warning.other].plural} (${
-        MIX_REASON_TEXT[warning.reason]
-      })`;
-  }
+  return composeAddWarning(warning, {
+    phrase: FRENCH_PHRASES,
+    labels: (id) => labels[id],
+    reason: (reason) => MIX_REASON_TEXT[reason],
+  });
 }
 
 function capitalize(text: string): string {

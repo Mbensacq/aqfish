@@ -10,15 +10,12 @@ import {
 
 import type { CareMode } from '../../sim/care-mode';
 import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
-import {
-  EMPTY_QUARANTINE,
-  QUARANTINE_DURATION_TEXT,
-  type QuarantineEntry,
-  type QuarantineView,
-} from '../../sim/quarantine';
+import { EMPTY_QUARANTINE, type QuarantineEntry, type QuarantineView } from '../../sim/quarantine';
 import type { SpeciesId } from '../../sim/species';
 import { TREATMENT_KINDS, type TreatmentKind } from '../../sim/treatment';
 import { I18n } from '../i18n/i18n';
+import { quarantineTextIn } from '../arrival-texts/arrival-texts';
+import { quarantineText } from '../../sim/quarantine-text';
 import { treatmentAriaKey, treatmentButtonKey } from '../treatment-texts/treatment-texts';
 import { panelCatalog, treatmentTitle } from './panel-views';
 
@@ -110,7 +107,7 @@ import { panelCatalog, treatmentTitle } from './panel-views';
         </button>
       }
     }
-    <p class="control-panel__note" data-quarantine-duration>{{ quarantineDuration }}</p>
+    <p class="control-panel__note" data-quarantine-duration>{{ quarantineDuration() }}</p>
   `,
 })
 export class QuarantineSection {
@@ -133,7 +130,9 @@ export class QuarantineSection {
   protected readonly buttonKey = treatmentButtonKey;
   protected readonly ariaKey = treatmentAriaKey;
   protected readonly treatmentTitle = treatmentTitle;
-  protected readonly quarantineDuration = QUARANTINE_DURATION_TEXT;
+  protected readonly quarantineDuration = computed(() =>
+    quarantineTextIn(this.t, quarantineText('duration')),
+  );
 
   /** Catalogue des espèces du bac affiché : noms de la liste « Animal à ramener ». */
   private readonly catalog = computed(() => panelCatalog(this.environment(), this.careMode()));

@@ -22,11 +22,7 @@ import type { AlertSeverity } from '../../sim/dashboard-alerts';
 import { severityLabel } from '../dashboard-texts/dashboard-texts';
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
-import {
-  EMPTY_QUARANTINE,
-  QUARANTINE_DURATION_TEXT,
-  type QuarantineView,
-} from '../../sim/quarantine';
+import { EMPTY_QUARANTINE, type QuarantineView } from '../../sim/quarantine';
 import { MAX_TANK_NAME_LENGTH } from '../../sim/room-state';
 import type { SpeciesId } from '../../sim/species';
 import type { TankListEntry } from '../../sim/tank-list';
@@ -36,6 +32,8 @@ import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-qualit
 import type { TankNotice } from '../aquarium-host/tank-room-controller';
 import { environmentName, isQuarantineShown, panelCatalog } from './panel-views';
 import { I18n } from '../i18n/i18n';
+import { quarantineTextIn } from '../arrival-texts/arrival-texts';
+import { quarantineText } from '../../sim/quarantine-text';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { SettingMark } from '../settings-window/settings-search-filter';
 import { QuarantineSection } from './quarantine-section';
@@ -207,7 +205,7 @@ import { QuarantineSection } from './quarantine-section';
         data-quarantine-install
         appSetting="quarantine"
         [attr.aria-label]="t('tanks.quarantine.installLabel')"
-        [attr.title]="quarantineDuration"
+        [attr.title]="quarantineDuration()"
         (click)="onQuarantineInstall()"
       >
         {{ t('tanks.quarantine.install') }}
@@ -337,7 +335,9 @@ export class TanksSection {
   protected readonly unsuitableReasonText = unsuitableReasonText;
   /** Longueur maximale d'un nom de bac (#316), aussi bornée par l'hôte. */
   protected readonly maxTankName = MAX_TANK_NAME_LENGTH;
-  protected readonly quarantineDuration = QUARANTINE_DURATION_TEXT;
+  protected readonly quarantineDuration = computed(() =>
+    quarantineTextIn(this.t, quarantineText('duration')),
+  );
 
   /** Catalogue des espèces du bac affiché : noms des listes « Animal ». */
   private readonly catalog = computed(() => panelCatalog(this.environment(), this.careMode()));

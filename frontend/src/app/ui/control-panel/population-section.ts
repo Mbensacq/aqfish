@@ -20,7 +20,8 @@ import { possibleReasonText } from '../../sim/possible-species-text';
 import type { SpeciesId } from '../../sim/species';
 import type { SpeciesLabels } from '../../sim/species-catalog';
 import { mixWarningTextIn, speciesLabelsIn } from '../catalog-texts/catalog-texts';
-import { addWarnings, addWarningText } from '../../sim/add-warnings';
+import { addWarnings } from '../../sim/add-warnings';
+import { addWarningTextIn } from '../arrival-texts/arrival-texts';
 import { NO_CAPACITY, type CapacityShown } from '../../sim/capacity-shown';
 import type { CapacityText } from '../../sim/capacity-text';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
@@ -447,7 +448,7 @@ export class PopulationSection {
       this.tankLiters() ?? Number.NaN,
       population,
       this.catalog().map((entry) => entry.species),
-    ).map(addWarningText);
+    ).map((warning) => addWarningTextIn(this.t, warning));
     // Amphibien ajouté dans une eau déjà traitée (#374) : le produit lui est toxique.
     const treated = treatedWaterText(this.t, id, this.water().products);
     return treated === null ? texts : [...texts, treated];

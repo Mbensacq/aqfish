@@ -1,4 +1,5 @@
 import { ADVICE_FR } from './catalog-advice-fr';
+import { ARRIVAL_FR } from './catalog-arrival-fr';
 import { GAUGES_FR } from './catalog-gauges-fr';
 import { ALERTS_FR } from './catalog-alerts-fr';
 import { CONTROL_FR } from './catalog-control-fr';
@@ -318,6 +319,8 @@ export const FR = {
   ...GAUGES_FR,
   // Transfert refusé à l'épuisette (#1102).
   ...TRANSFER_FR,
+  // Avertissements d'ajout et messages de la quarantaine (#1113).
+  ...ARRIVAL_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

@@ -17,7 +17,8 @@ import { GUIDE_PAGES, type GuidePage } from '../../sim/care-guide';
 import { NO_AGES, type AgeReadout } from '../../sim/aging-text';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { type SpeciesId } from '../../sim/species';
-import { addWarnings, addWarningText } from '../../sim/add-warnings';
+import { addWarnings } from '../../sim/add-warnings';
+import { addWarningTextIn } from '../arrival-texts/arrival-texts';
 import { wikiSheet } from '../../sim/species-wiki';
 import { ageRowsIn, feedingLineIn } from '../advice-texts/advice-texts';
 import { BeginnerGuideState } from '../beginner-guide/beginner-guide-state';
@@ -463,7 +464,7 @@ export class SpeciesWiki {
       this.tankLiters() ?? Number.NaN,
       population,
       environmentById(this.environment()).species,
-    ).map(addWarningText);
+    ).map((warning) => addWarningTextIn(this.t, warning));
   });
 
   toggle(): void {
