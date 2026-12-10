@@ -15,6 +15,9 @@ import { GUIDE_STEPS, whyTopics, type WhyTopicId } from '../../sim/beginner-help
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { guideStepView, whyTopicView } from '../help-texts/help-texts';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
+import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenario';
+import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
+import { SCENARIO_KEYS } from '../classroom-scenario/scenario-texts';
 import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { SourceText } from '../source-text/source-text';
@@ -121,6 +124,17 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
           {{ t('guide.resumePath') }}
         </button>
       }
+      <h3 class="guide__group">{{ t('guide.scenarios') }}</h3>
+      @for (scenario of scenarios(); track scenario.id) {
+        <button
+          type="button"
+          class="guide__button"
+          [attr.data-guide-scenario]="scenario.id"
+          (click)="launchScenario(scenario.id)"
+        >
+          {{ scenario.label }}
+        </button>
+      }
       <p class="guide__disclaimer">{{ t('guide.disclaimer') }}</p>
     </div>
   }`,
@@ -151,6 +165,15 @@ export class BeginnerGuide {
     whyTopics().map((topic) => whyTopicView(this.t, topic)),
   );
 
+  private readonly scenarioSession = inject(ClassroomScenarioSession);
+  /** Scénarios guidés pour la classe (#1117), avec le libellé de leur bouton de lancement. */
+  protected readonly scenarios = computed(() =>
+    CLASSROOM_SCENARIOS.map((scenario) => ({
+      id: scenario.id,
+      label: this.t('guide.scenarioLaunch', { title: this.t(SCENARIO_KEYS[scenario.id].title) }),
+    })),
+  );
+
   /** Explication dépliée (une à la fois) : celle demandée à l'ouverture, puis au choix. */
   readonly expanded = linkedSignal<WhyTopicId | null>(() => this.state.topic());
 
@@ -161,6 +184,13 @@ export class BeginnerGuide {
         this.focusOnOpen(topic);
       }
     });
+  }
+
+  /** Lance le scénario `id` (#1117) et referme le guide s'il a démarré. */
+  protected launchScenario(id: string): void {
+    if (this.scenarioSession.launch(id)) {
+      this.state.hide();
+    }
   }
 
   /** Déplie l'explication `id`, ou la replie si elle l'était. */

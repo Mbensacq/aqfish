@@ -91,12 +91,16 @@
         (showAnimalsRequested)="aquarium.highlightAlertAnimals($event)"
         (wikiPageRequested)="onWikiPageRequested($event)"
       />
-      <!-- Parcours « Mon premier aquarium » (#512) : languette en bordure, jamais bloquante. -->
+      <!-- Parcours « Mon premier aquarium » (#512) : languette en bordure, jamais bloquante ; un scénario guidé (#1117) prend sa place. -->
       @if (firstTankPathShown()) {
-        <app-first-tank-path
-          [view]="aquarium.firstTankPath()"
-          (wikiPageRequested)="onWikiPageRequested($event)"
-        />
+        @if (scenario.view()) {
+          <app-classroom-scenario />
+        } @else {
+          <app-first-tank-path
+            [view]="aquarium.firstTankPath()"
+            (wikiPageRequested)="onWikiPageRequested($event)"
+          />
+        }
       }
     }
     <!-- Panneau de contrôle (#52) : environnement (#87) et pièce (#187), bacs et meubles (#305), vitesse, heure et pluie (#106), décor et granulés (#117), eau (#207), soins (#361), population (#69), sauvegarde (#70). Fermé par défaut. -->

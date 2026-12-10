@@ -142,6 +142,10 @@ export class SaveShareController {
    * recharge ne réécrive pas l'aquarium qu'on vient d'effacer (`pagehide`, onglet masqué).
    */
   private restarting = false;
+  /** Sauvegarde automatique coupée jusqu'au rechargement (scénario guidé, #1117). */
+  private suspended = false;
+  /** Sauvegarde automatique complète (suivi du bac compris), posée par `activate`. */
+  private autosave: (() => void) | null = null;
 
   /**
    * `t` : traduction des messages (#1038) ; par défaut celle de l'application, lue dans le
@@ -190,7 +194,7 @@ export class SaveShareController {
    */
   saveNow(): SaveStatus | null {
     const world = this.ports.world();
-    if (!world || this.ports.isCapture() || this.restarting) {
+    if (!world || this.ports.isCapture() || this.restarting || this.suspended) {
       return null;
     }
     let status: SaveStatus;
@@ -201,6 +205,15 @@ export class SaveShareController {
     }
     this.publishStatus(status);
     return status;
+  }
+
+  /**
+   * Scénario guidé (#1117, ADR 0214) : enregistre une dernière fois le bac en cours, puis coupe
+   * toute écriture du stockage jusqu'au rechargement de la page, qui relit donc ce bac.
+   */
+  suspendAutosave(): void {
+    this.autosave?.();
+    this.suspended = true;
   }
 
   /** Expose l'état de la sauvegarde (`data-aqfish-save` et signal `status`). */
@@ -428,6 +441,7 @@ export class SaveShareController {
       this.ports.beforeAutosave();
       this.saveNow();
     };
+    this.autosave = save;
     const onVisibility = () => {
       if (doc.visibilityState === 'hidden') {
         save();

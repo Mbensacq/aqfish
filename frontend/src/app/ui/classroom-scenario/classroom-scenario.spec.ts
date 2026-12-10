@@ -1,0 +1,87 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { createFallbackStore } from '../commands-help/commands-help-store';
+import { I18n, LOCALE_STORE } from '../i18n/i18n';
+import { parseWorld } from '../../sim/save';
+import { ClassroomScenarioPanel, formatMgPerLiter } from './classroom-scenario';
+import { ClassroomScenarioSession, type ScenarioHost } from './classroom-scenario-session';
+import { NITROGEN_CYCLE_SCENARIO } from '../../sim/classroom-scenario';
+import type { World } from '../../sim/world-types';
+
+function setup(launch = true) {
+  TestBed.configureTestingModule({
+    providers: [{ provide: LOCALE_STORE, useValue: createFallbackStore(null) }],
+  });
+  const session = TestBed.inject(ClassroomScenarioSession);
+  let world: World | null = null;
+  const host: ScenarioHost = {
+    saves: { suspendAutosave: () => undefined },
+    importSave: (text) => {
+      const result = parseWorld(text);
+      world = result.ok ? result.world : null;
+      return result.ok;
+    },
+    get world() {
+      return world;
+    },
+    water: () => null,
+    population: () => null,
+    maintenance: () => null,
+  };
+  TestBed.runInInjectionContext(() => session.follow(() => host));
+  if (launch) {
+    session.launch('cycle-azote');
+  }
+  const fixture = TestBed.createComponent(ClassroomScenarioPanel);
+  fixture.detectChanges();
+  const root = fixture.nativeElement as HTMLElement;
+  const q = (selector: string) => root.querySelector<HTMLElement>(selector);
+  return { fixture, root, q, session };
+}
+
+describe('ClassroomScenarioPanel (#1117)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('sans scénario : rien d’affiché', () => {
+    const { q } = setup(false);
+    expect(q('[data-classroom-scenario]')).toBeNull();
+  });
+
+  it('scénario lancé : titre, avancement, toutes les consignes, la première détaillée', () => {
+    const { q, root } = setup();
+    const panel = q('[data-classroom-scenario]');
+    expect(panel?.getAttribute('aria-label')).toBe('Scénario guidé');
+    expect(panel?.getAttribute('data-step')).toBe('add-fish');
+    expect(q('.scenario__title')?.textContent).toContain('Scénario : Le cycle de l’azote');
+    expect(q('.scenario__title')?.textContent).toContain('0/6');
+    const steps = root.querySelectorAll('[data-scenario-step]');
+    expect(steps).toHaveLength(NITROGEN_CYCLE_SCENARIO.steps.length);
+    expect(
+      [...root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].every(
+        (box) => !box.checked && box.disabled,
+      ),
+    ).toBe(true);
+    expect(q('[data-scenario-step="add-fish"]')?.textContent).toContain(
+      NITROGEN_CYCLE_SCENARIO.steps[0].action,
+    );
+    expect(q('[data-scenario-end]')).toBeNull();
+    expect(q('[data-scenario-quit]')?.textContent?.trim()).toBe('Quitter le scénario');
+  });
+
+  it('en anglais : textes du catalogue anglais', () => {
+    const { q, fixture } = setup();
+    TestBed.inject(I18n).setLocale('en');
+    fixture.detectChanges();
+    expect(q('.scenario__title')?.textContent).toContain('Scenario: The nitrogen cycle');
+    expect(q('[data-scenario-step="add-fish"]')?.textContent).toContain('Add three fish');
+  });
+});
+
+describe('formatMgPerLiter', () => {
+  it('deux décimales, virgule en français, point en anglais, 0 pour une valeur non finie', () => {
+    expect(formatMgPerLiter(0.054, 'fr')).toBe('0,05');
+    expect(formatMgPerLiter(0.054, 'en')).toBe('0.05');
+    expect(formatMgPerLiter(Number.NaN, 'fr')).toBe('0,00');
+  });
+});

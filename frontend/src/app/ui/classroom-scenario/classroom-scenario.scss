@@ -1,0 +1,119 @@
+// Panneau « Scénario » (#1117, docs/DA.md, « Interface ») : panneau sombre plein en bordure
+// gauche, à la place du parcours « Mon premier aquarium », sous les panneaux (aucun z-index).
+@use '../panel-layout' as layout;
+
+:host {
+  position: fixed;
+  bottom: 124px;
+  left: layout.$edge;
+  display: block;
+  color: layout.$panel-ink;
+  font: 400 13px / 1.35 layout.$font-text;
+}
+
+.scenario {
+  box-sizing: border-box;
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  padding: 8px 10px 10px;
+  border: 1px solid layout.$panel-rule;
+  border-radius: layout.$radius-control;
+  background: layout.$panel-background;
+
+  p {
+    margin: 4px 0;
+  }
+}
+
+.scenario__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.scenario__count {
+  color: layout.$brass;
+  font-family: layout.$font-mono;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenario__step {
+  padding: 2px 0;
+  color: layout.$panel-ink-muted;
+
+  &--current {
+    color: inherit;
+  }
+}
+
+.scenario__check {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+
+  input {
+    margin: 0;
+    accent-color: layout.$brass;
+  }
+}
+
+.scenario__step--current .scenario__check {
+  font-weight: 600;
+}
+
+.scenario__action,
+.scenario__why,
+.scenario__measure {
+  padding-left: 19px;
+}
+
+.scenario__why,
+.scenario__note {
+  color: layout.$panel-ink-muted;
+}
+
+.scenario__measure {
+  color: layout.$brass;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario__note {
+  font-size: 12px;
+}
+
+.scenario__quit {
+  display: block;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-control;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+// Téléphone : même place que la languette du parcours (`first-tank-path.scss`), au-dessus du
+// rappel d'entretien et du bandeau santé et alertes ; hauteur bornée, défilement interne.
+@media (max-width: 480px) {
+  :host {
+    bottom: max(164px, calc(128px + var(--aqfish-status-height, 0px)));
+    left: layout.$edge-phone;
+  }
+
+  .scenario {
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 260px);
+  }
+}

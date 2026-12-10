@@ -1,0 +1,245 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  advanceScenario,
+  CLASSROOM_SCENARIOS,
+  classroomScenarioById,
+  conditionMet,
+  NITROGEN_CYCLE_SCENARIO,
+  NITROGEN_FISH,
+  scenarioFacts,
+  scenarioStartWorld,
+  scenarioView,
+  startScenario,
+  validateScenario,
+  type ClassroomScenario,
+  type ScenarioCondition,
+  type ScenarioFacts,
+  type ScenarioProgress,
+} from './classroom-scenario';
+import { isFilterCycling } from './filter-maturation';
+import { initialMaintenance, maintenanceDone } from './maintenance';
+import { MAX_CONCENTRATIONS } from './water-units';
+import { applySpeciesCountsInPlace } from './species-counts';
+import { NORMAL_CARE, runScenario } from './testing/ecosystem-scenario';
+import { cloneWorld, createDefaultWorld } from './world';
+import type { MutableWorld, World } from './world-types';
+
+/** Jours de jeu au plus pour voir monter un composé (pics vers les jours 6 et 17). */
+const MAX_DAYS = 30;
+
+function stepOf(id: string): ScenarioCondition {
+  const step = NITROGEN_CYCLE_SCENARIO.steps.find((candidate) => candidate.id === id);
+  if (!step) {
+    throw new Error(`consigne inconnue : ${id}`);
+  }
+  return step.condition;
+}
+
+/** Bac de départ peuplé de trois guppys. */
+function withFish(): MutableWorld {
+  const world = scenarioStartWorld(NITROGEN_CYCLE_SCENARIO);
+  applySpeciesCountsInPlace(world, [{ species: 'guppy', count: NITROGEN_FISH }]);
+  return world;
+}
+
+/**
+ * Fait tourner `world` jour après jour, nourri une fois par jour de jeu, jusqu'à ce que
+ * `condition` soit vraie : renvoie le premier jour où elle l'est, `null` après `MAX_DAYS`.
+ */
+function dayWhenMet(
+  world: World,
+  condition: ScenarioCondition,
+  progress: ScenarioProgress,
+): number | null {
+  let current = world;
+  for (let day = 1; day <= MAX_DAYS; day++) {
+    current = runScenario({
+      world: current,
+      care: { feedEverySeconds: NORMAL_CARE.feedEverySeconds },
+      days: 1,
+    }).world;
+    if (conditionMet(condition, progress, scenarioFacts(current))) {
+      return day;
+    }
+  }
+  return null;
+}
+
+describe('scénario « Le cycle de l’azote » (#1117)', () => {
+  const start = scenarioStartWorld(NITROGEN_CYCLE_SCENARIO);
+  const progress = startScenario(NITROGEN_CYCLE_SCENARIO, scenarioFacts(start));
+
+  it('bac de départ : tropical, sans animal, filtre neuf, sans ammoniaque ni nitrites', () => {
+    expect(start.environment).toBe('tropical');
+    expect(start.entities).toEqual([]);
+    expect(isFilterCycling(start.water)).toBe(true);
+    expect(start.water.ammonia).toBe(0);
+    expect(start.water.nitrite).toBe(0);
+  });
+
+  it('bac de départ : même graine, même bac ; le bac par défaut n’est pas touché', () => {
+    const reference = createDefaultWorld(1, 'tropical');
+    const before = JSON.stringify(reference);
+    expect(JSON.stringify(scenarioStartWorld(NITROGEN_CYCLE_SCENARIO))).toBe(JSON.stringify(start));
+    expect(JSON.stringify(reference)).toBe(before);
+  });
+
+  it('chaque condition est fausse au départ', () => {
+    for (const step of NITROGEN_CYCLE_SCENARIO.steps) {
+      expect(conditionMet(step.condition, progress, scenarioFacts(start)), step.id).toBe(false);
+    }
+  });
+
+  it('« ajouter trois poissons » : vraie après trois guppys, fausse à deux', () => {
+    const two = scenarioStartWorld(NITROGEN_CYCLE_SCENARIO);
+    applySpeciesCountsInPlace(two, [{ species: 'guppy', count: NITROGEN_FISH - 1 }]);
+    expect(conditionMet(stepOf('add-fish'), progress, scenarioFacts(two))).toBe(false);
+    expect(conditionMet(stepOf('add-fish'), progress, scenarioFacts(withFish()))).toBe(true);
+  });
+
+  it('« nourrir » : vraie après un granulé déposé, fausse sans animal', () => {
+    const fed = withFish();
+    fed.nextFoodId = start.nextFoodId + 1;
+    const empty = cloneWorld(start);
+    empty.nextFoodId = start.nextFoodId + 1;
+    expect(conditionMet(stepOf('feed'), progress, scenarioFacts(fed))).toBe(true);
+    expect(conditionMet(stepOf('feed'), progress, scenarioFacts(empty))).toBe(false);
+  });
+
+  it('« ammoniaque » puis « nitrites » : vraies en nourrissant trois guppys, l’ammoniaque d’abord', () => {
+    const ammoniaDay = dayWhenMet(withFish(), stepOf('ammonia'), progress);
+    const nitriteDay = dayWhenMet(withFish(), stepOf('nitrite'), progress);
+    expect(ammoniaDay).not.toBeNull();
+    expect(nitriteDay).not.toBeNull();
+    expect(ammoniaDay!).toBeLessThan(nitriteDay!);
+  }, 30_000);
+
+  it('« mesurer » et « changer l’eau » : vraies une fois notées au journal après le départ', () => {
+    for (const [id, task] of [
+      ['test-water', 'waterTest'],
+      ['change-water', 'waterChange'],
+    ] as const) {
+      const world = withFish();
+      world.maintenance = maintenanceDone(initialMaintenance(0), task, 10);
+      expect(conditionMet(stepOf(id), progress, scenarioFacts(world)), id).toBe(true);
+      expect(
+        conditionMet(stepOf(id), { ...progress, startedAt: 11 }, scenarioFacts(world)),
+        id,
+      ).toBe(false);
+    }
+  });
+
+  it('les consignes se valident dans l’ordre : des nitrites sans poissons ne cochent rien', () => {
+    const facts: ScenarioFacts = {
+      ...scenarioFacts(start),
+      compounds: { ammonia: 1, nitrite: 1, nitrate: 0 },
+    };
+    expect(advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts)).toBe(progress);
+  });
+
+  it('tout rempli d’un coup : toutes les consignes cochées, puis le texte de fin', () => {
+    const facts: ScenarioFacts = {
+      time: 100,
+      animals: 3,
+      foodDropped: start.nextFoodId + 2,
+      compounds: { ammonia: 1, nitrite: 1, nitrate: 0 },
+      log: [
+        { task: 'waterTest', time: 50 },
+        { task: 'waterChange', time: 60 },
+      ],
+    };
+    const next = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts);
+    const view = scenarioView(NITROGEN_CYCLE_SCENARIO, next);
+    expect(next.done).toBe(NITROGEN_CYCLE_SCENARIO.steps.length);
+    expect(view.current).toBeNull();
+    expect(advanceScenario(NITROGEN_CYCLE_SCENARIO, next, facts)).toBe(next);
+  });
+
+  it('une consigne faite le reste, même si sa condition redevient fausse', () => {
+    const withAnimals: ScenarioFacts = { ...scenarioFacts(start), time: 5, animals: 3 };
+    const one = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, withAnimals);
+    expect(one.done).toBe(1);
+    expect(advanceScenario(NITROGEN_CYCLE_SCENARIO, one, { ...withAnimals, animals: 0 })).toBe(one);
+    expect(scenarioView(NITROGEN_CYCLE_SCENARIO, one).current?.id).toBe('feed');
+  });
+
+  it('bac revenu en arrière : le scénario repart de zéro ; instantané non fini : rien ne change', () => {
+    const later = { ...progress, startedAt: 100, done: 2 };
+    const back = advanceScenario(NITROGEN_CYCLE_SCENARIO, later, {
+      ...scenarioFacts(start),
+      time: 50,
+    });
+    expect(back.done).toBe(0);
+    expect(back.startedAt).toBe(50);
+    expect(
+      advanceScenario(NITROGEN_CYCLE_SCENARIO, later, {
+        ...scenarioFacts(start),
+        time: Number.NaN,
+      }),
+    ).toBe(later);
+  });
+});
+
+describe('validation d’un scénario (#1117)', () => {
+  function variant(condition: ScenarioCondition): ClassroomScenario {
+    return {
+      ...NITROGEN_CYCLE_SCENARIO,
+      steps: [
+        ...NITROGEN_CYCLE_SCENARIO.steps,
+        { ...NITROGEN_CYCLE_SCENARIO.steps[0], id: 'x', condition },
+      ],
+    };
+  }
+
+  it('chaque scénario proposé est valide, et retrouvé par son identifiant', () => {
+    for (const scenario of CLASSROOM_SCENARIOS) {
+      expect(validateScenario(scenario)).toEqual({ ok: true });
+      expect(classroomScenarioById(scenario.id)).toBe(scenario);
+    }
+    expect(classroomScenarioById('inconnu')).toBeUndefined();
+  });
+
+  it('refuse une consigne impossible : nitrites au-delà du plafond de la simulation', () => {
+    const result = validateScenario(
+      variant({
+        kind: 'compound-at-least',
+        compound: 'nitrite',
+        mgPerLiter: MAX_CONCENTRATIONS.nitrite + 1,
+      }),
+    );
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.error).toContain('impossible à atteindre');
+  });
+
+  it('refuse un seuil nul, négatif ou non fini, et un effectif hors bornes', () => {
+    for (const condition of [
+      { kind: 'compound-at-least', compound: 'ammonia', mgPerLiter: 0 },
+      { kind: 'compound-at-least', compound: 'ammonia', mgPerLiter: -1 },
+      { kind: 'compound-at-least', compound: 'ammonia', mgPerLiter: Number.NaN },
+      { kind: 'animals-at-least', count: 0 },
+      { kind: 'animals-at-least', count: 1000 },
+      { kind: 'animals-at-least', count: 2.5 },
+    ] as const) {
+      expect(validateScenario(variant(condition)).ok, JSON.stringify(condition)).toBe(false);
+    }
+  });
+
+  it('refuse une consigne déjà vraie au départ, une liste vide et des identifiants en double', () => {
+    const always = validateScenario({
+      ...NITROGEN_CYCLE_SCENARIO,
+      start: { ...NITROGEN_CYCLE_SCENARIO.start, population: [{ species: 'guppy', count: 3 }] },
+    });
+    const empty = validateScenario({ ...NITROGEN_CYCLE_SCENARIO, steps: [] });
+    const twice = validateScenario({
+      ...NITROGEN_CYCLE_SCENARIO,
+      steps: [NITROGEN_CYCLE_SCENARIO.steps[0], NITROGEN_CYCLE_SCENARIO.steps[0]],
+    });
+    expect(always).toEqual({
+      ok: false,
+      error: 'cycle-azote, add-fish : déjà vraie sur le bac de départ',
+    });
+    expect(empty.ok).toBe(false);
+    expect(twice.ok).toBe(false);
+  });
+});

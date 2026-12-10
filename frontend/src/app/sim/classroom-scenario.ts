@@ -1,0 +1,339 @@
+import { MAX_TOTAL_FISH } from './constants';
+import { startFilterCyclingInPlace } from './filter-maturation';
+import type { MaintenanceLogEntry, MaintenanceTask } from './maintenance';
+import { cloneWorld, createDefaultWorld } from './world';
+import type { MutableWaterState } from './water';
+import { MAX_CONCENTRATIONS } from './water-units';
+import type { MutableWorld, World } from './world-types';
+import type { EnvironmentId } from './environment';
+import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
+
+/**
+ * Scénarios guidés pour la classe (issue #1117, ADR 0214, `docs/EDITION-GRAND-PUBLIC.md` § 2) :
+ * un bac de départ, des consignes ordonnées, et pour chacune une **condition** décrite en données
+ * et évaluée sur un instantané du bac. Pas de script : une condition est une fonction pure de
+ * l'instantané et du point de départ du scénario. Même principe que le parcours « Mon premier
+ * aquarium » (`sim/first-tank-path.ts`, ADR 0119) : sans hasard ni horloge, le monde n'est jamais
+ * modifié.
+ *
+ * Différence avec le parcours : les consignes se valident **dans l'ordre** (on observe
+ * l'ammoniaque avant les nitrites), et une consigne faite le reste.
+ */
+
+/** Composé azoté mesuré par une condition. */
+export type ScenarioCompound = keyof typeof MAX_CONCENTRATIONS;
+
+/** Condition de réussite d'une consigne, en données. */
+export type ScenarioCondition =
+  /** Au moins `count` animaux dans le bac. */
+  | { readonly kind: 'animals-at-least'; readonly count: number }
+  /** Des granulés déposés depuis le début du scénario, avec au moins un animal. */
+  | { readonly kind: 'fed' }
+  /** Concentration de `compound` au moins égale à `mgPerLiter`. */
+  | {
+      readonly kind: 'compound-at-least';
+      readonly compound: ScenarioCompound;
+      readonly mgPerLiter: number;
+    }
+  /** Tâche d'entretien notée au journal depuis le début du scénario. */
+  | { readonly kind: 'maintenance-done'; readonly task: MaintenanceTask };
+
+/** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
+export interface ScenarioStep {
+  readonly id: string;
+  readonly title: string;
+  /** Ce qu'il faut faire, et où. */
+  readonly action: string;
+  /** Pourquoi, avec sa source ou la mention « approximation de jeu ». */
+  readonly why: string;
+  readonly condition: ScenarioCondition;
+}
+
+/** Bac de départ d'un scénario. */
+export interface ScenarioStartTank {
+  readonly environment: EnvironmentId;
+  /** Filtre neuf, presque vide de bactéries (`sim/filter-maturation.ts`). */
+  readonly newFilter: boolean;
+  /** Animaux de départ ; absent : aucun. */
+  readonly population?: readonly SpeciesCountRequest[];
+}
+
+/** Scénario guidé. */
+export interface ClassroomScenario {
+  readonly id: string;
+  readonly title: string;
+  readonly start: ScenarioStartTank;
+  readonly steps: readonly ScenarioStep[];
+  /** Texte affiché une fois toutes les consignes faites. */
+  readonly conclusion: string;
+}
+
+/** Graine du bac de départ : le même bac pour toute la classe. */
+export const SCENARIO_SEED = 1;
+
+/**
+ * Seuils d'observation du cycle de l'azote, en mg/L. **Approximation de jeu** : avec trois petits
+ * poissons nourris une fois par jour de jeu dans le bac tropical neuf, l'ammoniaque culmine vers
+ * 0,10 à 0,14 mg/L (jours 5 à 6) et les nitrites vers 0,02 à 0,03 mg/L (jours 14 à 17), sous les
+ * seuils « à surveiller » de `COMPOUND_THRESHOLDS` : un pic se lit sur la courbe, pas à l'alerte.
+ */
+export const NITROGEN_OBSERVATION = { ammonia: 0.05, nitrite: 0.01 } as const;
+
+/** Nombre de poissons à ajouter dans « Le cycle de l'azote ». */
+export const NITROGEN_FISH = 3;
+
+/** « Le cycle de l'azote » (`docs/ECOSYSTEME.md` § 4, scénario S4 ; `docs/SOINS.md` § 2). */
+export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
+  id: 'cycle-azote',
+  title: 'Le cycle de l’azote',
+  start: { environment: 'tropical', newFilter: true },
+  steps: [
+    {
+      id: 'add-fish',
+      title: 'Ajouter trois poissons',
+      action: 'Réglages, Population : trois petits poissons (néons ou guppys).',
+      why: 'Le bac est neuf et vide : son filtre contient encore très peu de bactéries.',
+      condition: { kind: 'animals-at-least', count: NITROGEN_FISH },
+    },
+    {
+      id: 'feed',
+      title: 'Nourrir',
+      action: 'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
+      why: 'Les déchets des poissons et les restes de nourriture produisent de l’ammoniaque.',
+      condition: { kind: 'fed' },
+    },
+    {
+      id: 'ammonia',
+      title: 'Observer la montée de l’ammoniaque',
+      action:
+        'Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NH₃/NH₄⁺.',
+      why: 'Un filtre neuf demande 6 à 8 semaines pour éliminer l’ammoniaque (UF/IFAS) : elle s’accumule d’abord. Seuil d’observation : approximation de jeu.',
+      condition: {
+        kind: 'compound-at-least',
+        compound: 'ammonia',
+        mgPerLiter: NITROGEN_OBSERVATION.ammonia,
+      },
+    },
+    {
+      id: 'nitrite',
+      title: 'Observer la montée des nitrites',
+      action: 'Continuez à nourrir chaque jour ; suivez la courbe NO₂⁻.',
+      why: 'Des bactéries transforment l’ammoniaque en nitrites, que d’autres transforment ensuite en nitrates : le pic des nitrites suit celui de l’ammoniaque. Seuil d’observation : approximation de jeu.',
+      condition: {
+        kind: 'compound-at-least',
+        compound: 'nitrite',
+        mgPerLiter: NITROGEN_OBSERVATION.nitrite,
+      },
+    },
+    {
+      id: 'test-water',
+      title: 'Mesurer l’eau',
+      action:
+        'Notez les valeurs des jauges, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+      why: 'Un test montre le problème avant que les poissons en souffrent.',
+      condition: { kind: 'maintenance-done', task: 'waterTest' },
+    },
+    {
+      id: 'change-water',
+      title: 'Changer une partie de l’eau',
+      action: 'Réglages, Eau et matériel : « Changer l’eau ».',
+      why: 'Changer 25 à 50 % de l’eau dilue l’ammoniaque et les nitrites pendant que le filtre mûrit (UF/IFAS).',
+      condition: { kind: 'maintenance-done', task: 'waterChange' },
+    },
+  ],
+  conclusion:
+    'Vous avez suivi le cycle de l’azote : ammoniaque, puis nitrites, puis nitrates. Dans un vrai bac, il dure 6 à 8 semaines ; ici, quelques heures de jeu.',
+};
+
+/** Scénarios proposés, dans l'ordre d'affichage. */
+export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [NITROGEN_CYCLE_SCENARIO];
+
+/** Instantané du bac lu par les conditions. */
+export interface ScenarioFacts {
+  /** Temps simulé, en secondes. */
+  readonly time: number;
+  readonly animals: number;
+  /** Compteur de granulés déposés depuis la création du bac (`World.nextFoodId`). */
+  readonly foodDropped: number;
+  /** Concentrations, en mg/L. */
+  readonly compounds: Readonly<Record<ScenarioCompound, number>>;
+  /** Journal d'entretien. */
+  readonly log: readonly MaintenanceLogEntry[];
+}
+
+/** Avancement d'un scénario. */
+export interface ScenarioProgress {
+  readonly scenario: string;
+  /** Temps simulé du début, en secondes. */
+  readonly startedAt: number;
+  /** Compteur de granulés au début. */
+  readonly foodAtStart: number;
+  /** Nombre de consignes faites, depuis la première. */
+  readonly done: number;
+}
+
+/** Modèle de vue : consignes, faites ou non, et consigne en cours (`null` : terminé). */
+export interface ScenarioView {
+  readonly scenario: ClassroomScenario;
+  readonly done: number;
+  readonly current: ScenarioStep | null;
+}
+
+/** Résultat de la validation d'un scénario. */
+export type ScenarioValidation =
+  { readonly ok: true } | { readonly ok: false; readonly error: string };
+
+/** Instantané de `world`, sans le modifier. */
+export function scenarioFacts(world: World): ScenarioFacts {
+  return {
+    time: world.time,
+    animals: world.entities.length,
+    foodDropped: world.nextFoodId,
+    compounds: {
+      ammonia: world.water.ammonia,
+      nitrite: world.water.nitrite,
+      nitrate: world.water.nitrate,
+    },
+    log: world.maintenance?.log ?? [],
+  };
+}
+
+/**
+ * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
+ * de départ, filtre neuf si demandé, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac
+ * enregistré.
+ */
+export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
+  const world = cloneWorld(createDefaultWorld(SCENARIO_SEED, scenario.start.environment));
+  world.entities = [];
+  applySpeciesCountsInPlace(world, scenario.start.population ?? []);
+  if (scenario.start.newFilter) {
+    startFilterCyclingInPlace(world.water as MutableWaterState);
+  }
+  return world;
+}
+
+/** Avancement neuf de `scenario`, qui commence à l'instantané `facts`. */
+export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts): ScenarioProgress {
+  return { scenario: scenario.id, startedAt: facts.time, foodAtStart: facts.foodDropped, done: 0 };
+}
+
+/** Vrai si `condition` est remplie par `facts`, pour un scénario commencé en `progress`. */
+export function conditionMet(
+  condition: ScenarioCondition,
+  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart'>,
+  facts: ScenarioFacts,
+): boolean {
+  switch (condition.kind) {
+    case 'animals-at-least':
+      return facts.animals >= condition.count;
+    case 'fed':
+      return facts.animals > 0 && facts.foodDropped > progress.foodAtStart;
+    case 'compound-at-least':
+      return facts.compounds[condition.compound] >= condition.mgPerLiter;
+    case 'maintenance-done':
+      return facts.log.some(
+        (entry) => entry.task === condition.task && entry.time >= progress.startedAt,
+      );
+  }
+}
+
+function usable(facts: ScenarioFacts): boolean {
+  return (
+    Number.isFinite(facts.time) &&
+    Number.isFinite(facts.animals) &&
+    Number.isFinite(facts.foodDropped)
+  );
+}
+
+/**
+ * Avancement après lecture de `facts` : la consigne en cours, puis les suivantes tant que leur
+ * condition est vraie. Le même objet si rien ne change (aucune allocation à chaque relevé). Un
+ * instantané non fini ne change rien ; un bac revenu en arrière (temps ou granulés plus petits
+ * qu'au départ) fait repartir le scénario de zéro.
+ */
+export function advanceScenario(
+  scenario: ClassroomScenario,
+  progress: ScenarioProgress,
+  facts: ScenarioFacts,
+): ScenarioProgress {
+  if (!usable(facts)) {
+    return progress;
+  }
+  if (facts.time < progress.startedAt || facts.foodDropped < progress.foodAtStart) {
+    return startScenario(scenario, facts);
+  }
+  let done = progress.done;
+  while (
+    done < scenario.steps.length &&
+    conditionMet(scenario.steps[done].condition, progress, facts)
+  ) {
+    done++;
+  }
+  return done === progress.done ? progress : { ...progress, done };
+}
+
+/** Modèle de vue de `progress`. */
+export function scenarioView(
+  scenario: ClassroomScenario,
+  progress: ScenarioProgress,
+): ScenarioView {
+  const done = Math.min(progress.done, scenario.steps.length);
+  return { scenario, done, current: scenario.steps[done] ?? null };
+}
+
+/** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
+function unreachable(condition: ScenarioCondition): string | null {
+  switch (condition.kind) {
+    case 'animals-at-least':
+      return Number.isInteger(condition.count) &&
+        condition.count >= 1 &&
+        condition.count <= MAX_TOTAL_FISH
+        ? null
+        : `effectif dans [1, ${MAX_TOTAL_FISH}] attendu (reçu : ${condition.count})`;
+    case 'fed':
+      return null;
+    case 'compound-at-least': {
+      const max = MAX_CONCENTRATIONS[condition.compound];
+      return Number.isFinite(condition.mgPerLiter) &&
+        condition.mgPerLiter > 0 &&
+        condition.mgPerLiter <= max
+        ? null
+        : `${condition.compound} dans ]0, ${max}] mg/L attendu (reçu : ${condition.mgPerLiter})`;
+    }
+    case 'maintenance-done':
+      return null;
+  }
+}
+
+/**
+ * Valide `scenario` : au moins une consigne, identifiants uniques, chaque condition atteignable
+ * (bornes de la simulation) et **fausse** sur le bac de départ (sinon la consigne se cocherait
+ * seule). Ne lève jamais.
+ */
+export function validateScenario(scenario: ClassroomScenario): ScenarioValidation {
+  if (scenario.steps.length === 0) {
+    return { ok: false, error: `${scenario.id} : aucune consigne` };
+  }
+  const ids = scenario.steps.map((step) => step.id);
+  if (new Set(ids).size !== ids.length) {
+    return { ok: false, error: `${scenario.id} : identifiants de consignes en double` };
+  }
+  const facts = scenarioFacts(scenarioStartWorld(scenario));
+  const progress = startScenario(scenario, facts);
+  for (const step of scenario.steps) {
+    const reason = unreachable(step.condition);
+    if (reason !== null) {
+      return { ok: false, error: `${scenario.id}, ${step.id} : impossible à atteindre, ${reason}` };
+    }
+    if (conditionMet(step.condition, progress, facts)) {
+      return { ok: false, error: `${scenario.id}, ${step.id} : déjà vraie sur le bac de départ` };
+    }
+  }
+  return { ok: true };
+}
+
+/** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */
+export function classroomScenarioById(id: string): ClassroomScenario | undefined {
+  return CLASSROOM_SCENARIOS.find((scenario) => scenario.id === id);
+}

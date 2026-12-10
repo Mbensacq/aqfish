@@ -1,6 +1,7 @@
 import type { Catalog } from './catalog-fr';
 import { ADVICE_EN } from './catalog-advice-en';
 import { ARRIVAL_EN } from './catalog-arrival-en';
+import { CLASSROOM_EN } from './catalog-classroom-en';
 import { GAUGES_EN } from './catalog-gauges-en';
 import { ALERTS_EN } from './catalog-alerts-en';
 import { CONTROL_EN } from './catalog-control-en';
@@ -311,4 +312,6 @@ export const EN: Catalog = {
   ...TRANSFER_EN,
   // Avertissements d'ajout et messages de la quarantaine (#1113).
   ...ARRIVAL_EN,
+  // Scénarios guidés pour la classe (#1117).
+  ...CLASSROOM_EN,
 };
