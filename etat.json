@@ -15140,6 +15140,12 @@
           "debut": "2026-12-10T01:35:07.846Z",
           "fin": "2026-12-10T01:35:43.949Z",
           "note": "Issue #1108 : nombres des textes décrits + #1106 limites de mot des sources (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T01:36:25.482Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
