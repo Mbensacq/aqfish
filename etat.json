@@ -15296,6 +15296,12 @@
           "debut": "2026-12-10T09:25:33.816Z",
           "fin": "2026-12-10T09:47:08.772Z",
           "note": "Verdict OK, 0 bug (1 remarque mineure petit écran), captures c422 publiées (three-quarter identique, 1 bruit de 11 px) ; verify local interrompu en e2e, unitaires 8025 verts"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T09:47:51.237Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
