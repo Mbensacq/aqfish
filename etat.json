@@ -15169,7 +15169,7 @@
       "type": "retro",
       "issue": 1120,
       "pr": 1121,
-      "version": null,
+      "version": "v1.48.6",
       "phases": {
         "planif": {
           "statut": "termine",
