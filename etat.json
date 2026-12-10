@@ -15280,10 +15280,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T08:31:04.345Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T08:32:00.190Z",
+          "note": "Issue #1117 : scénarios guidés, mécanisme et « Le cycle de l'azote » (M)"
         }
       },
       "metriques": {}
