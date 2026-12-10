@@ -1,8 +1,8 @@
-# Captures c423
+# Captures c424
 
-- Branche : cycle/c423-scenarios-surpopulation-panne
-- PR : #1127
-- Commit : 3097ea2b
+- Branche : cycle/c424-scenario-par-lien
+- PR : #1129
+- Commit : 5bae2766
 - Graine : 42 (contrat de capture)
-- Résultat : 5 angles principaux (front, side, top, bottom, three-quarter) identiques au pixel près à c422 ; 3 captures du guide (telephone-guide, three-quarter-guide, three-quarter-minuit-guide) diffèrent par un décalage de défilement de 32 px, contenu inchangé
-- Ajout : dev-scenario-panne-chauffage-side.png (produite par l'e2e de Dev)
+- Résultat : 5 angles principaux (front, side, top, bottom, three-quarter) identiques au pixel près à la série c423. Écart isolé : paludarium-three-quarter-oeufs.png (11 pixels, zone 921-925 x 13-79), sans rapport avec la PR, à surveiller. Les captures du guide ne sont pas dans cette série locale (en CI : captures vertes).
+- Ajouts de Dev : dev-lien-inconnu, dev-guide-copier-lien, dev-guide-copier-lien-telephone
