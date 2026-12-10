@@ -15334,10 +15334,10 @@
           "note": "Verdict OK, 0 bug, CI 12/12 verte, e2e scénarios 4/4 locaux, captures c423 publiées (5 angles identiques à c422 ; 3 captures du guide décalées de 32 px de défilement)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T11:24:03.547Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T11:55:46.408Z",
+          "note": "PR #1127 fusionnée → v1.49.3 (release + Pages OK), CI main verte ; #1118 fermée ; dette #1128 (validation bac de départ, comptage sans allocation) ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
