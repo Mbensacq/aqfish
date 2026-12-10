@@ -99,4 +99,23 @@ export const TOOLS_FR = {
   'embed.privacy':
     'Tout est calculé dans votre navigateur : rien n’est envoyé, rien n’est enregistré, aucun cookie.',
   'embed.licence': 'aqfish, logiciel libre (AGPL-3.0) ; textes sous CC BY-SA 4.0.',
+  // Résultat d'un test de l'eau (`sim/water-test-text.ts`, #1110).
+  'waterTestText.value.plain': '{prefix}{number}',
+  'waterTestText.value.unit': '{prefix}{number} {unit}',
+  'waterTestText.value.drop': '{prefix}{number} goutte',
+  'waterTestText.value.drops': '{prefix}{number} gouttes',
+  'waterTestText.advice.ph':
+    'Comparer à la plage des espèces (fiches du wiki) ; corriger pas à pas (régulateur de pH, catappa pour acidifier doucement).',
+  'waterTestText.advice.compound.ok': 'Rien à signaler : le filtre suit.',
+  'waterTestText.advice.compound.watch':
+    'Valeur à surveiller : changer une partie de l’eau (Réglages, Eau et matériel), nourrir moins ; filtre jeune : amorce de bactéries.',
+  'waterTestText.advice.compound.high':
+    'Valeur trop haut : changer une partie de l’eau (Réglages, Eau et matériel), nourrir moins ; filtre jeune : amorce de bactéries.',
+  'waterTestText.advice.nitrate.ok': 'Rien à signaler.',
+  'waterTestText.advice.nitrate.watch':
+    'Valeur à surveiller : changer une partie de l’eau (Réglages, Eau et matériel).',
+  'waterTestText.advice.nitrate.high':
+    'Valeur trop haut : changer une partie de l’eau (Réglages, Eau et matériel).',
+  'waterTestText.advice.durete':
+    'Dureté de l’eau du robinet : seul le changement d’eau la fait bouger.',
 } as const;

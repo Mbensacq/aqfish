@@ -36,6 +36,7 @@ import type { TreatmentReadout } from '../../sim/treatment-text';
 import { DEFAULT_WATER_SAMPLE, type WaterSample } from '../../sim/water-dashboard';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
 import { WATER_KITS, type WaterKit, type WaterTestView } from '../../sim/water-test';
+import { kitAdviceIn, kitResultsIn } from '../water-test-texts/water-test-texts';
 import { waterKitKey } from '../equipment-texts/equipment-texts';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
@@ -146,7 +147,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
               <p>
                 {{ t('pharmacy.test.done', { kit: t(kitKey(test.kit)) }) }}
                 <!-- Plusieurs grandeurs (dureté : GH puis KH, #574) : séparées par « · ». -->
-                @for (result of test.results; track result.label; let first = $first) {
+                @for (result of results(test); track result.label; let first = $first) {
                   @if (!first) {
                     <span class="pharmacy__separator">{{ ' · ' }}</span>
                   }
@@ -155,7 +156,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
                   >
                 }
               </p>
-              <p data-water-test-advice>{{ test.advice }}</p>
+              <p data-water-test-advice>{{ testAdvice(test) }}</p>
             } @else {
               <p>
                 {{
@@ -248,6 +249,18 @@ export class Pharmacy {
   protected readonly kits = WATER_KITS;
   /** Clé du nom d'un kit, traduit à l'affichage (#1101). */
   protected readonly kitKey = waterKitKey;
+
+  /** Valeurs lues d'un test terminé, dans la langue de l'interface (#1110). */
+  protected results(
+    test: WaterTestView,
+  ): readonly { readonly label: string; readonly text: string }[] {
+    return kitResultsIn(this.t, test.kit, test.values);
+  }
+
+  /** Conseil d'un test terminé, dans la langue de l'interface (#1110). */
+  protected testAdvice(test: WaterTestView): string {
+    return kitAdviceIn(this.t, test.kit, test.values);
+  }
   /** Conseil du wiki sur les tests d'eau (entrée « tests » des produits, #1046). */
   protected readonly testGuideAdvice = 'guides.produits.tests.advice' satisfies MessageKey;
   /** Un test court : les kits attendent son résultat. */
