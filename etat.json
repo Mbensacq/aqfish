@@ -15178,10 +15178,10 @@
           "note": "Rétro sprint 60 #1120 ; Dev : #1110 (S) + ROADMAP ; sprint 61 = Classe (#1113, #1116 à #1119)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T02:59:08.364Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T03:52:05.377Z",
+          "note": "PR #1121 : liste des bacs et test de l'eau en anglais (#1110), KNOWN_GAPS vide, ROADMAP v1.48/v1.49 et #229/#252 ; CI verte au 1er essai ; local : lint + 7976 tests unitaires + 15 e2e ciblés verts (build/e2e complets : CI) ; pied d'attribution réinséré par l'environnement dans le corps de PR"
         }
       },
       "metriques": {}
