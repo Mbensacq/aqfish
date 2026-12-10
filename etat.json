@@ -15262,10 +15262,10 @@
           "note": "Verdict OK, 0 bug, captures c421 publiées (223/224 identiques à c420, 1 écart de 11 px de bruit) ; e2e petit écran ajouté ; verify local interrompu en e2e (CI 12/12 verte)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T07:54:48.279Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T08:30:21.169Z",
+          "note": "PR #1124 fusionnée → v1.49.1 (release + Pages OK), CI main verte ; #1116 fermée ; aucune dette ; suppression de branche refusée par l'environnement ; commit QA 8d8a2fe signé « Claude » (identité git par défaut, hors main après squash) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
