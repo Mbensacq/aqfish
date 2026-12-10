@@ -15133,7 +15133,7 @@
       "type": "dette",
       "issue": 1108,
       "pr": 1115,
-      "version": null,
+      "version": "v1.48.5",
       "phases": {
         "planif": {
           "statut": "termine",
