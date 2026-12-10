@@ -15118,10 +15118,10 @@
           "note": "Verdict OK, 0 bug, captures c417 publiées (224 identiques à c416), e2e ajouté : produits de soins en anglais ; npm test local non terminé (délai), CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T01:00:39.894Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T01:34:31.840Z",
+          "note": "PR #1114 fusionnée → v1.48.4 (release + Pages OK), CI main verte ; #1102 fermée ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
