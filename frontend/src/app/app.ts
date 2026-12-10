@@ -153,15 +153,13 @@ export class App {
 
   constructor() {
     this.renderQuality.applyStartup();
-    // Première visite (#240, ADR 0072) : le guide s'ouvre une fois, jamais en mode capture
-    // ni en fond d'écran (#279). Toute première visite (#917, ADR 0210) : l'accueil à deux
-    // portes prend sa place, et le guide est compté comme vu (il reste dans le wiki).
+    // Accueil, guide et scénarios : jamais en mode capture ni en fond d'écran (#279).
     if (this.interfaceShown) {
-      const guide = inject(BeginnerGuideState);
-      if (inject(WelcomeState).startup(guide.firstVisit())) {
-        guide.markSeen();
-      } else {
-        guide.showOnFirstVisit();
+      // Lien d'un scénario (#1119) : le scénario se lance dès que le bac est prêt ; l'accueil et
+      // le guide de première visite ne le recouvrent pas (ils restent dus à la visite suivante).
+      const link = this.scenario.openFromLink(this.win?.location.search ?? '');
+      if (link.kind !== 'ok') {
+        this.startWelcome();
       }
       this.scenario.follow(() => this.aquarium());
       // Scénario lancé depuis le guide (#1117) : le wiki d'où vient le guide se referme, pour
@@ -181,6 +179,20 @@ export class App {
         untracked(() => this.onInterfaceHidden());
       }
     });
+  }
+
+  /**
+   * Première visite (#240, ADR 0072) : le guide s'ouvre une fois. Toute première visite (#917,
+   * ADR 0210) : l'accueil à deux portes prend sa place, et le guide est compté comme vu (il
+   * reste dans le wiki). À appeler dans le constructeur (contexte d'injection).
+   */
+  private startWelcome(): void {
+    const guide = inject(BeginnerGuideState);
+    if (inject(WelcomeState).startup(guide.firstVisit())) {
+      guide.markSeen();
+    } else {
+      guide.showOnFirstVisit();
+    }
   }
 
   /** Interface masquée : referme la fenêtre des réglages et rend le focus à la page. */

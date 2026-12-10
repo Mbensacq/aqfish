@@ -134,3 +134,75 @@ describe('ClassroomScenarioSession (#1117)', () => {
     expect(session.measure()).toBeNull();
   });
 });
+
+describe('ClassroomScenarioSession, lien de la page (#1119)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('scénario connu : lancé dès que l’hôte a son bac, une seule fois', () => {
+    const { host, session, settle } = setup();
+    expect(session.openFromLink('?scenario=cycle-azote').kind).toBe('ok');
+    settle();
+    // Pas encore de bac : rien n'est lancé, la demande attend.
+    expect(session.view()).toBeNull();
+    expect(host.suspended).toBe(0);
+
+    host.world = createDefaultWorld(5);
+    host.tick.update((n) => n + 1);
+    settle();
+    expect(session.view()?.scenario).toBe(NITROGEN_CYCLE_SCENARIO);
+    expect(host.suspended).toBe(1);
+    expect(session.launched()).toBe(1);
+    expect(session.unknownLinkId()).toBeNull();
+
+    // Les relevés suivants ne relancent pas le scénario.
+    host.tick.update((n) => n + 1);
+    settle();
+    expect(session.launched()).toBe(1);
+    expect(host.suspended).toBe(1);
+  });
+
+  it('identifiant inconnu : message, rien de lancé, bac inchangé ; fermeture du message', () => {
+    const { host, session, settle } = setup();
+    host.world = createDefaultWorld(5);
+    const shown = host.world;
+    expect(session.openFromLink('?scenario=maree-noire')).toEqual({
+      kind: 'unknown',
+      id: 'maree-noire',
+    });
+    host.tick.update((n) => n + 1);
+    settle();
+    expect(session.unknownLinkId()).toBe('maree-noire');
+    expect(session.view()).toBeNull();
+    expect(host.suspended).toBe(0);
+    expect(host.world).toBe(shown);
+
+    session.dismissUnknownLink();
+    expect(session.unknownLinkId()).toBeNull();
+  });
+
+  it('sans paramètre : ni message ni lancement', () => {
+    const { host, session, settle } = setup();
+    expect(session.openFromLink('?seed=3').kind).toBe('none');
+    host.world = createDefaultWorld(5);
+    host.tick.update((n) => n + 1);
+    settle();
+    expect(session.unknownLinkId()).toBeNull();
+    expect(session.view()).toBeNull();
+    expect(host.suspended).toBe(0);
+  });
+
+  it('bac refusé par l’hôte : la demande n’est pas retentée', () => {
+    const { host, session, settle } = setup();
+    host.accept = false;
+    session.openFromLink('?scenario=cycle-azote');
+    host.world = createDefaultWorld(5);
+    host.tick.update((n) => n + 1);
+    settle();
+    expect(session.view()).toBeNull();
+    host.accept = true;
+    host.tick.update((n) => n + 1);
+    settle();
+    expect(session.view()).toBeNull();
+    expect(session.launched()).toBe(0);
+  });
+});

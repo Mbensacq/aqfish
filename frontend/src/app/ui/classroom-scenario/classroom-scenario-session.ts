@@ -14,6 +14,7 @@ import {
 } from '../../sim/classroom-scenario';
 import { classroomScenarioById } from '../../sim/classroom-scenarios';
 import { serializeWorld } from '../../sim/save';
+import { parseScenarioLink, type ScenarioLink } from '../../sim/scenario-link';
 import { DEFAULT_SAVE_SETTINGS, type SaveSettings } from '../../sim/save-settings';
 import type { World } from '../../sim/world-types';
 
@@ -58,6 +59,15 @@ export class ClassroomScenarioSession {
 
   private readonly compounds = signal<ScenarioFacts['compounds'] | null>(null);
   private readonly launches = signal(0);
+  /** Scénario demandé par le lien de la page (#1119), lancé dès que le bac est prêt. */
+  private pendingLink: string | null = null;
+  private readonly unknownLink = signal<string | null>(null);
+
+  /**
+   * Identifiant inconnu donné par le lien de la page (#1119), affiché dans le message du panneau
+   * jusqu'à sa fermeture ; `null` sinon.
+   */
+  readonly unknownLinkId = this.unknownLink.asReadonly();
 
   /** Nombre de scénarios lancés depuis l'ouverture de la page (l'application referme le wiki). */
   readonly launched = this.launches.asReadonly();
@@ -99,7 +109,10 @@ export class ClassroomScenarioSession {
       current?.maintenance();
       const world = current?.world;
       if (world) {
-        untracked(() => this.refresh(world));
+        untracked(() => {
+          this.launchPendingLink();
+          this.refresh(world);
+        });
       }
     });
   }
@@ -125,6 +138,37 @@ export class ClassroomScenarioSession {
     this.compounds.set(facts.compounds);
     this.launches.update((count) => count + 1);
     return true;
+  }
+
+  /**
+   * Lien de la page (#1119) : `search` (`location.search`) demande-t-il un scénario ? Connu, il
+   * sera lancé dès que l'hôte suivi par `follow` aura son bac (la sauvegarde relue au démarrage
+   * est enregistrée telle quelle par `launch`, jamais remplacée) ; inconnu, le message du panneau
+   * le dit et le bac habituel reste affiché. Renvoie le résultat de l'analyse.
+   */
+  openFromLink(search: string): ScenarioLink {
+    const link = parseScenarioLink(search);
+    if (link.kind === 'ok') {
+      this.pendingLink = link.scenario.id;
+    } else if (link.kind === 'unknown') {
+      this.unknownLink.set(link.id);
+    }
+    return link;
+  }
+
+  /** Ferme le message d'identifiant inconnu (#1119). */
+  dismissUnknownLink(): void {
+    this.unknownLink.set(null);
+  }
+
+  /** Lance une fois le scénario demandé par le lien, si l'hôte a son bac. */
+  private launchPendingLink(): void {
+    const id = this.pendingLink;
+    if (id === null) {
+      return;
+    }
+    this.pendingLink = null;
+    this.launch(id);
   }
 
   /** Avance le scénario en cours d'après `world` ; sans scénario, ne fait rien. */

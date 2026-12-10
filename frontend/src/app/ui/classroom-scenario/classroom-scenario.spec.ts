@@ -78,6 +78,41 @@ describe('ClassroomScenarioPanel (#1117)', () => {
   });
 });
 
+describe('ClassroomScenarioPanel, lien inconnu (#1119)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('message en français, fermé par son bouton', () => {
+    const { q, fixture, session } = setup(false);
+    session.openFromLink('?scenario=maree-noire');
+    fixture.detectChanges();
+    const notice = q('[data-scenario-unknown]');
+    expect(notice?.getAttribute('role')).toBe('status');
+    expect(notice?.textContent).toContain('Le scénario « maree-noire » n’existe pas');
+    expect(q('[data-classroom-scenario]')).toBeNull();
+
+    q('[data-scenario-unknown-close]')?.click();
+    fixture.detectChanges();
+    expect(q('[data-scenario-unknown]')).toBeNull();
+  });
+
+  it('en anglais', () => {
+    const { q, fixture, session } = setup(false);
+    TestBed.inject(I18n).setLocale('en');
+    session.openFromLink('?scenario=oil-spill');
+    fixture.detectChanges();
+    expect(q('[data-scenario-unknown]')?.textContent).toContain('There is no scenario “oil-spill”');
+    expect(q('[data-scenario-unknown-close]')?.textContent?.trim()).toBe('Close');
+  });
+
+  it('un scénario en cours prime sur le message', () => {
+    const { q, fixture, session } = setup();
+    session.openFromLink('?scenario=maree-noire');
+    fixture.detectChanges();
+    expect(q('[data-classroom-scenario]')).not.toBeNull();
+    expect(q('[data-scenario-unknown]')).toBeNull();
+  });
+});
+
 describe('formatMgPerLiter', () => {
   it('deux décimales, virgule en français, point en anglais, 0 pour une valeur non finie', () => {
     expect(formatMgPerLiter(0.054, 'fr')).toBe('0,05');

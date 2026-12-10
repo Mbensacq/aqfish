@@ -132,6 +132,20 @@
   padding: 4px 12px;
 }
 
+// Scénario pour la classe (#1119) : « Lancer » et « Copier le lien » côte à côte.
+.guide__scenario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.guide__link {
+  margin: 4px 0 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 .guide__why {
   display: flex;
   align-items: center;

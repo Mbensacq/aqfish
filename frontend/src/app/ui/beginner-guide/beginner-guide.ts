@@ -3,11 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DOCUMENT,
   effect,
   ElementRef,
   inject,
   Injector,
   linkedSignal,
+  signal,
   untracked,
 } from '@angular/core';
 
@@ -15,7 +17,10 @@ import { GUIDE_STEPS, whyTopics, type WhyTopicId } from '../../sim/beginner-help
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { guideStepView, whyTopicView } from '../help-texts/help-texts';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
+import { copyText } from '../../core/clipboard/copy-text';
 import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
+import { scenarioLinkUrl } from '../../sim/scenario-link';
+import { fullTankUrl } from '../embed/embed-mode';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
 import { SCENARIO_KEYS } from '../classroom-scenario/scenario-texts';
 import { I18n } from '../i18n/i18n';
@@ -33,6 +38,13 @@ export function whyTextId(id: WhyTopicId): string {
 
 /** Éléments qui peuvent recevoir le focus au clavier. */
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex="0"]';
+
+/** Issue de la copie du lien d'un scénario (#1119). */
+interface ScenarioLinkCopy {
+  readonly id: string;
+  readonly ok: boolean;
+  readonly url: string;
+}
 
 /**
  * « Guide du débutant » (issue #240, ADR 0072) : dialogue modal (rôle `dialog`,
@@ -126,14 +138,37 @@ const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tab
       }
       <h3 class="guide__group">{{ t('guide.scenarios') }}</h3>
       @for (scenario of scenarios(); track scenario.id) {
-        <button
-          type="button"
-          class="guide__button"
-          [attr.data-guide-scenario]="scenario.id"
-          (click)="launchScenario(scenario.id)"
-        >
-          {{ scenario.label }}
-        </button>
+        <div class="guide__scenario">
+          <button
+            type="button"
+            class="guide__button"
+            [attr.data-guide-scenario]="scenario.id"
+            (click)="launchScenario(scenario.id)"
+          >
+            {{ scenario.label }}
+          </button>
+          <button
+            type="button"
+            class="guide__button"
+            [attr.data-guide-scenario-link]="scenario.id"
+            [attr.data-copied]="linkCopy()?.id === scenario.id ? linkCopy()?.ok : null"
+            [attr.aria-label]="scenario.copyLabel"
+            (click)="copyScenarioLink(scenario.id)"
+          >
+            {{
+              linkCopy()?.id === scenario.id && linkCopy()?.ok
+                ? t('guide.scenarioCopied')
+                : t('guide.scenarioCopy')
+            }}
+          </button>
+        </div>
+        @if (linkCopy(); as copy) {
+          @if (copy.id === scenario.id && !copy.ok) {
+            <p class="guide__link" data-guide-scenario-link-failed role="status">
+              {{ t('guide.scenarioCopyFailed', { url: copy.url }) }}
+            </p>
+          }
+        }
       }
       <p class="guide__disclaimer">{{ t('guide.disclaimer') }}</p>
     </div>
@@ -166,13 +201,23 @@ export class BeginnerGuide {
   );
 
   private readonly scenarioSession = inject(ClassroomScenarioSession);
-  /** Scénarios guidés pour la classe (#1117), avec le libellé de leur bouton de lancement. */
+  private readonly document = inject(DOCUMENT);
+  /**
+   * Scénarios guidés pour la classe (#1117), avec le libellé de leur bouton de lancement et
+   * celui, lu par les lecteurs d'écran, de leur bouton « Copier le lien » (#1119).
+   */
   protected readonly scenarios = computed(() =>
-    CLASSROOM_SCENARIOS.map((scenario) => ({
-      id: scenario.id,
-      label: this.t('guide.scenarioLaunch', { title: this.t(SCENARIO_KEYS[scenario.id].title) }),
-    })),
+    CLASSROOM_SCENARIOS.map((scenario) => {
+      const title = this.t(SCENARIO_KEYS[scenario.id].title);
+      return {
+        id: scenario.id,
+        label: this.t('guide.scenarioLaunch', { title }),
+        copyLabel: this.t('guide.scenarioCopyLabel', { title }),
+      };
+    }),
   );
+  /** Dernière copie du lien d'un scénario (#1119) : scénario, réussite, lien ; `null` : aucune. */
+  protected readonly linkCopy = signal<ScenarioLinkCopy | null>(null);
 
   /** Explication dépliée (une à la fois) : celle demandée à l'ouverture, puis au choix. */
   readonly expanded = linkedSignal<WhyTopicId | null>(() => this.state.topic());
@@ -191,6 +236,20 @@ export class BeginnerGuide {
     if (this.scenarioSession.launch(id)) {
       this.state.hide();
     }
+  }
+
+  /**
+   * « Copier le lien » (#1119) : copie l'adresse du bac complet suivie de `?scenario=<id>`. Copie
+   * refusée : le lien est affiché, à copier à la main.
+   */
+  protected async copyScenarioLink(id: string): Promise<void> {
+    const win = this.document.defaultView;
+    if (!win) {
+      return;
+    }
+    const url = scenarioLinkUrl(fullTankUrl(win.location), id);
+    const ok = await copyText(win, url);
+    this.linkCopy.set({ id, ok, url });
   }
 
   /** Déplie l'explication `id`, ou la replie si elle l'était. */

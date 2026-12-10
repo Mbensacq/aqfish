@@ -91,9 +91,9 @@
         (showAnimalsRequested)="aquarium.highlightAlertAnimals($event)"
         (wikiPageRequested)="onWikiPageRequested($event)"
       />
-      <!-- Parcours « Mon premier aquarium » (#512) : languette en bordure, jamais bloquante ; un scénario guidé (#1117) prend sa place. -->
+      <!-- Parcours « Mon premier aquarium » (#512) : languette en bordure, jamais bloquante ; un scénario guidé (#1117), ou le message d'un lien de scénario inconnu (#1119), prend sa place. -->
       @if (firstTankPathShown()) {
-        @if (scenario.view()) {
+        @if (scenario.view() || scenario.unknownLinkId()) {
           <app-classroom-scenario />
         } @else {
           <app-first-tank-path

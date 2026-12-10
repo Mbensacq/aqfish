@@ -282,6 +282,76 @@ describe('Guide du débutant (#240)', () => {
     expect(dialog()).toBeNull();
   });
 
+  it('« Copier le lien » (#1119) : copie l’adresse avec `?scenario=`, puis le dit', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    const writeText = vi.fn(() => Promise.resolve());
+    const original = Object.getOwnPropertyDescriptor(window.navigator, 'clipboard');
+    Object.defineProperty(window.navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    try {
+      state.show();
+      await fixture.whenStable();
+      const links = root().querySelectorAll<HTMLButtonElement>('[data-guide-scenario-link]');
+      expect(links.length).toBe(root().querySelectorAll('[data-guide-scenario]').length);
+      const button = root().querySelector<HTMLButtonElement>(
+        '[data-guide-scenario-link="trop-de-poissons"]',
+      );
+      expect(button?.textContent?.trim()).toBe('Copier le lien');
+      expect(button?.getAttribute('aria-label')).toBe(
+        'Copier le lien qui ouvre « Trop de poissons »',
+      );
+
+      button?.click();
+      await vi.waitFor(() => expect(button?.getAttribute('data-copied')).toBe('true'));
+      await fixture.whenStable();
+      const expected = `${window.location.origin}${window.location.pathname}?scenario=trop-de-poissons`;
+      expect(writeText).toHaveBeenCalledWith(expected);
+      expect(button?.textContent?.trim()).toBe('Lien copié');
+      // Les autres boutons ne changent pas, le guide reste ouvert.
+      expect(
+        root().querySelector('[data-guide-scenario-link="cycle-azote"]')?.textContent?.trim(),
+      ).toBe('Copier le lien');
+      expect(dialog()).not.toBeNull();
+    } finally {
+      if (original) {
+        Object.defineProperty(window.navigator, 'clipboard', original);
+      } else {
+        delete (window.navigator as { clipboard?: unknown }).clipboard;
+      }
+    }
+  });
+
+  it('« Copier le lien » refusé (#1119) : le lien est affiché, à copier à la main', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    const original = Object.getOwnPropertyDescriptor(window.navigator, 'clipboard');
+    Object.defineProperty(window.navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('refusé')) },
+      configurable: true,
+    });
+    try {
+      state.show();
+      await fixture.whenStable();
+      const button = root().querySelector<HTMLButtonElement>(
+        '[data-guide-scenario-link="panne-chauffage"]',
+      );
+      button?.click();
+      await vi.waitFor(() => expect(button?.getAttribute('data-copied')).toBe('false'));
+      await fixture.whenStable();
+      const failed = root().querySelector('[data-guide-scenario-link-failed]');
+      expect(failed?.textContent).toContain('Copie refusée. Lien à copier :');
+      expect(failed?.textContent).toContain('?scenario=panne-chauffage');
+      expect(button?.textContent?.trim()).toBe('Copier le lien');
+    } finally {
+      if (original) {
+        Object.defineProperty(window.navigator, 'clipboard', original);
+      } else {
+        delete (window.navigator as { clipboard?: unknown }).clipboard;
+      }
+    }
+  });
+
   it('magasin par défaut adossé à localStorage', () => {
     const defaultStore = TestBed.inject(BEGINNER_GUIDE_STORE);
     try {
