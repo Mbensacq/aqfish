@@ -15248,6 +15248,12 @@
           "debut": "2026-12-10T06:27:43.500Z",
           "fin": "2026-12-10T06:28:15.337Z",
           "note": "Issue #1116 : exporter les mesures de l'eau en CSV (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T06:28:56.571Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
