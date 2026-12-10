@@ -1,5 +1,6 @@
 import type { Catalog } from './catalog-fr';
 import { ADVICE_EN } from './catalog-advice-en';
+import { ARRIVAL_EN } from './catalog-arrival-en';
 import { GAUGES_EN } from './catalog-gauges-en';
 import { ALERTS_EN } from './catalog-alerts-en';
 import { CONTROL_EN } from './catalog-control-en';
@@ -308,4 +309,6 @@ export const EN: Catalog = {
   ...GAUGES_EN,
   // Transfert refusé à l'épuisette (#1102).
   ...TRANSFER_EN,
+  // Avertissements d'ajout et messages de la quarantaine (#1113).
+  ...ARRIVAL_EN,
 };

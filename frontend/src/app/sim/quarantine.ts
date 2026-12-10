@@ -5,6 +5,13 @@ import { filterMaturityPercent } from './filter-maturation';
 import { findTank, placeOf, type RoomState, type RoomTank, type TankSizeId } from './room-state';
 import type { EnvironmentId } from './environment';
 import type { SpeciesId } from './species';
+import {
+  frenchTankCareRefusal,
+  quarantineText,
+  QUARANTINE_TEXTS,
+  type QuarantineKey,
+  type TankCareRefusal,
+} from './quarantine-text';
 import { TREATMENTS, type AcceptedTreatment, type TreatmentKind } from './treatment';
 import { cloneWorld, doseWorldBacteriaStarterInPlace, treatWorldInPlace } from './world';
 
@@ -32,15 +39,13 @@ export const QUARANTINE_TANK_SIZE: TankSizeId = 'petit';
  * / hôpital » ; § 5, koïs) : 30 jours en général, 4 à 6 semaines pour les koïs. Le jeu ne
  * l'impose pas : le temps y est compressé, l'animal revient quand on le décide.
  */
-export const QUARANTINE_DURATION_TEXT =
-  'Durée conseillée : 30 jours, 4 à 6 semaines pour les koïs (UC Davis ; Colombie-Britannique ; Merck). Dans le jeu, le temps est compressé : l’animal revient quand vous le décidez (approximation de jeu).';
+export const QUARANTINE_DURATION_TEXT: string = QUARANTINE_TEXTS.duration;
 
 /**
  * Rappel d'acclimatation au retour (page « L'acclimatation » de l'aide, `sim/beginner-help.ts`) :
  * l'eau de la quarantaine et celle du bac principal diffèrent.
  */
-export const QUARANTINE_ACCLIMATION_REMINDER =
-  'Acclimatation : mélangez lentement les deux eaux plutôt que de le verser d’un coup';
+export const QUARANTINE_ACCLIMATION_REMINDER: string = QUARANTINE_TEXTS.acclimation;
 
 /**
  * Environnement d'un bac de quarantaine installé depuis un bac d'environnement `selected` :
@@ -60,10 +65,35 @@ export function quarantineTanks(room: RoomState, selectedTankId: number): RoomTa
   return room.tanks.filter((tank) => tank.placement !== null && tank.id !== selectedTankId);
 }
 
+/**
+ * Soin refusé à un bac posé : la pièce inchangée, le message en français (`message`) et décrit
+ * pour l'interface (`texts`, #1113).
+ */
+export interface TankCareRefused {
+  readonly ok: false;
+  readonly room: RoomState;
+  readonly message: string;
+  readonly texts: TankCareRefusal;
+}
+
+/** Refus décrit par `texts`, avec son français. */
+function refused(room: RoomState, texts: TankCareRefusal): TankCareRefused {
+  return { ok: false, room, message: frenchTankCareRefusal(texts), texts };
+}
+
+/** Refus propre à la quarantaine de clé `key` (nom du bac `name` pour le mode décor). */
+function refusedTank(room: RoomState, key: 'unknownTank' | 'unknownTreatment'): TankCareRefused;
+function refusedTank(room: RoomState, key: 'decor', name: string): TankCareRefused;
+function refusedTank(room: RoomState, key: QuarantineKey, name?: string): TankCareRefused {
+  return refused(room, {
+    quarantine: quarantineText(key, name === undefined ? undefined : { name }),
+  });
+}
+
 /** Résultat d'un soin donné à un bac de la pièce. */
 export type TankTreatmentResult =
   | { readonly ok: true; readonly room: RoomState; readonly outcome: AcceptedTreatment }
-  | { readonly ok: false; readonly room: RoomState; readonly message: string };
+  | TankCareRefused;
 
 /**
  * Un geste du traitement `kind` (`TREATMENTS`, dose d'un pas) dans le bac `tankId` **seul** :
@@ -79,18 +109,18 @@ export function treatTank(
 ): TankTreatmentResult {
   const tank = findTank(room, tankId);
   if (tank === undefined) {
-    return { ok: false, room, message: 'Bac introuvable' };
+    return refusedTank(room, 'unknownTank');
   }
   if (!Object.hasOwn(TREATMENTS, kind)) {
-    return { ok: false, room, message: 'Traitement inconnu' };
+    return refusedTank(room, 'unknownTreatment');
   }
   if (isDecorMode(tank.world)) {
-    return { ok: false, room, message: `« ${tank.name} » est en mode décor : pas de soins` };
+    return refusedTank(room, 'decor', tank.name);
   }
   const world = cloneWorld(tank.world);
   const outcome = treatWorldInPlace(world, kind, TREATMENTS[kind].step);
   if (!outcome.ok) {
-    return { ok: false, room, message: outcome.message };
+    return refused(room, { gesture: outcome.texts });
   }
   const tanks = room.tanks.map((t) => (t.id === tankId ? { ...t, world } : t));
   return { ok: true, room: { ...room, tanks }, outcome };
@@ -99,7 +129,7 @@ export function treatTank(
 /** Résultat d'une dose d'amorce de bactéries versée dans un bac de la pièce (#553). */
 export type TankStarterResult =
   | { readonly ok: true; readonly room: RoomState; readonly outcome: BacteriaStarterOutcome }
-  | { readonly ok: false; readonly room: RoomState; readonly message: string };
+  | TankCareRefused;
 
 /**
  * Une dose d'amorce de bactéries (`doseWorldBacteriaStarterInPlace`, issue #529) dans le bac
@@ -112,15 +142,15 @@ export type TankStarterResult =
 export function doseTankStarter(room: RoomState, tankId: number): TankStarterResult {
   const tank = findTank(room, tankId);
   if (tank === undefined) {
-    return { ok: false, room, message: 'Bac introuvable' };
+    return refusedTank(room, 'unknownTank');
   }
   if (isDecorMode(tank.world)) {
-    return { ok: false, room, message: `« ${tank.name} » est en mode décor : pas de soins` };
+    return refusedTank(room, 'decor', tank.name);
   }
   const world = cloneWorld(tank.world);
   const outcome = doseWorldBacteriaStarterInPlace(world);
   if (!outcome.ok) {
-    return { ok: false, room, message: outcome.message };
+    return refused(room, { gesture: outcome.texts });
   }
   const tanks = room.tanks.map((t) => (t.id === tankId ? { ...t, world } : t));
   return { ok: true, room: { ...room, tanks }, outcome };

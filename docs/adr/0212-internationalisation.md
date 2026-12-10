@@ -644,6 +644,28 @@ parenthèses), qui restent telles quelles.
   refus, rappel d'acclimatation), les avertissements d'ajout (`addWarningText`) joints au message
   d'un transfert réussi, et les noms par défaut des bacs.
 
+## Partie B, quarantaine et avertissements d'ajout (cycle 420, #1113)
+
+- **Quarantaine décrite** (`sim/quarantine-text.ts`, `QUARANTINE_TEXTS`) : refus d'un soin ou
+  d'une amorce dans un bac posé (bac introuvable, traitement inconnu, mode décor), cadre
+  « « nom » : message », rappel d'acclimatation et durée conseillée. `treatTank` et
+  `doseTankStarter` refusés portent `texts` (`TankCareRefusal`) : refus propre à la quarantaine
+  (`quarantine`) ou refus du geste (`gesture`, ses `texts` existants, #1082, #1102).
+  `QUARANTINE_DURATION_TEXT` et `QUARANTINE_ACCLIMATION_REMINDER` restent exportés, lus dans
+  le recueil. Recueil sans autre import que `described-text` et `treatment-gesture-text`.
+- **Avertissements d'ajout** (`sim/add-warnings.ts`, `ADD_WARNING_TEXTS`) : l'avertissement est
+  déjà une donnée (`AddWarning`) ; `composeAddWarning` l'écrit dans une langue donnée (phrases,
+  libellés d'espèces, raisons d'un mélange). Le genre choisit la clé (`group.feminine`…), le
+  pluriel en tête de phrase prend sa majuscule à la composition, pas par fragments. Le français
+  (`addWarningText`) et l'interface (`addWarningTextIn`) passent par la même composition.
+- Catalogues `catalog-arrival-*.ts` (`addWarning.*`, `quarantineText.*`), ajoutés à
+  `CATALOGUES` ; composition par `ui/arrival-texts/` (transfert réussi, retour de quarantaine,
+  ajout au panneau et au wiki, durée de la quarantaine).
+- **Restent en français** : noms par défaut des bacs (« Quarantaine », « Bac 2 », hors
+  périmètre) et raisons des animaux inadaptés de la liste des bacs (`unsuitableReasonText`,
+  `sim/care-return.ts` : milieu, température, et avertissements d'ajout par `addWarningText`),
+  pour une issue de suite.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un
