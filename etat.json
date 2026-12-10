@@ -15286,10 +15286,10 @@
           "note": "Issue #1117 : scénarios guidés, mécanisme et « Le cycle de l'azote » (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T08:32:39.171Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T09:24:50.445Z",
+          "note": "PR #1125 : scénarios guidés, « Le cycle de l'azote » (#1117), CI verte 12/12 au 1er essai ; local : verify sans e2e complet + 49 e2e ciblés (partage:126 échoue seulement sur build de prod local, window.ng) ; ADR 0214 ; seuils d'observation bas (approximation de jeu) ; avancement en session, pas sauvegardé ; pied d'attribution réinséré par l'environnement dans le corps de PR"
         }
       },
       "metriques": {}
