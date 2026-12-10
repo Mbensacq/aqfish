@@ -8,7 +8,7 @@ import {
   type AgingText,
   type AgingTextKey,
 } from '../../sim/aging-text';
-import { composeDescribed } from '../../sim/described-text';
+import { composeDescribed, withNumbers } from '../../sim/described-text';
 import { feedingAdvice, type FeedingTextKey } from '../../sim/feeding-advice';
 import type { PharmacyProduct } from '../../sim/pharmacy';
 import { describedSideEffectWarning, type SideEffectTextKey } from '../../sim/side-effects';
@@ -46,15 +46,11 @@ export function sideEffectKey(key: SideEffectTextKey): MessageKey {
 
 /** Texte de l'âge `text` dans la langue de `t` ; les nombres prennent son séparateur décimal. */
 export function agingTextIn(t: Translate, text: AgingText): string {
-  return composeDescribed(text, (key, params) =>
-    t(
-      agingKey(key),
-      Object.fromEntries(
-        Object.entries(params).map(([name, value]) => [
-          name,
-          typeof value === 'number' ? sheetNumber(t, value) : value,
-        ]),
-      ),
+  return composeDescribed(
+    text,
+    withNumbers(
+      (key, params) => t(agingKey(key), params),
+      (value) => sheetNumber(t, value),
     ),
   );
 }

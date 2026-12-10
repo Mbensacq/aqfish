@@ -302,7 +302,7 @@ export const EN: Catalog = {
   ...COMMANDS_EN,
   // Notes of source references (#1094).
   ...SOURCES_EN,
-  // Âge, conseil de nourrissage et effets secondaires des produits (#1093).
+  // Age, feeding advice and product side effects (#1093).
   ...ADVICE_EN,
   // Jauges de l'eau et résumé de santé du tableau de bord (#1091, #1105).
   ...GAUGES_EN,
