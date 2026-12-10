@@ -15212,6 +15212,12 @@
           "debut": "2026-12-10T04:39:16.047Z",
           "fin": "2026-12-10T04:39:40.557Z",
           "note": "Issue #1113 : quarantaine et avertissements d'ajout en anglais (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T04:40:18.360Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
