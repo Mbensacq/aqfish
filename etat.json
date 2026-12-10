@@ -15152,6 +15152,12 @@
           "debut": "2026-12-10T02:04:13.895Z",
           "fin": "2026-12-10T02:22:48.366Z",
           "note": "Verdict OK, 0 bug, captures c418 publiées (224 identiques à c417) ; npm test local non terminé (délai), CI verte ; mutation : non lancée (délai)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T02:23:37.943Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
