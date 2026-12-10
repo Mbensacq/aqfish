@@ -15224,6 +15224,12 @@
           "debut": "2026-12-10T05:13:33.609Z",
           "fin": "2026-12-10T05:53:26.587Z",
           "note": "Verdict OK, 0 bug bloquant, captures c420 publiées (224 identiques à c419) ; e2e ajouté quarantaine-anglais, CI verte 13/13 ; verify local complet non lancé (build/e2e : CI)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T05:54:07.152Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
