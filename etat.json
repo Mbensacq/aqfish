@@ -15161,6 +15161,24 @@
         }
       },
       "metriques": {}
+    },
+    "419": {
+      "numero": 419,
+      "date": "2026-12-10",
+      "debut": "2026-12-10T02:56:27.496Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T02:56:27.496Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
