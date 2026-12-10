@@ -15208,10 +15208,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T04:39:16.047Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T04:39:40.557Z",
+          "note": "Issue #1113 : quarantaine et avertissements d'ajout en anglais (S)"
         }
       },
       "metriques": {}
