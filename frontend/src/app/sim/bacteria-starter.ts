@@ -1,5 +1,6 @@
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { filterMaturityPercent } from './filter-maturation';
+import { productMessage, type CareProductText } from './care-product-text';
 import type { MutableWaterState, WaterState } from './water';
 
 /**
@@ -34,12 +35,18 @@ export const BACTERIA_STARTER_TRACE = 0.01;
 /** Raison d'un refus : dose invalide, filtre déjà mûr, dose précédente pas assez consommée. */
 export type BacteriaStarterRefusal = 'dose-invalide' | 'filtre-mur' | 'surdosage';
 
-/** Résultat d'une dose : versée ou refusée, toujours avec un message pour le joueur. */
+/**
+ * Résultat d'une dose : versée ou refusée, toujours avec un message pour le joueur, en français
+ * (`message`) et décrit pour l'interface (`texts`, #1102).
+ */
 export type BacteriaStarterOutcome =
-  | { readonly ok: true; readonly message: string }
-  | { readonly ok: false; readonly reason: BacteriaStarterRefusal; readonly message: string };
-
-const PRODUCTS_PAGE = 'voir la page « Produits et traitements » du wiki';
+  | { readonly ok: true; readonly message: string; readonly texts: CareProductText }
+  | {
+      readonly ok: false;
+      readonly reason: BacteriaStarterRefusal;
+      readonly message: string;
+      readonly texts: CareProductText;
+    };
 
 /** Vrai si le filtre de `water` est déjà à son efficacité maximale. */
 export function isFilterMature(water: Pick<WaterState, 'filter'>): boolean {
@@ -56,27 +63,19 @@ export function doseBacteriaStarterInPlace(
   amount: number,
 ): BacteriaStarterOutcome {
   if (!(amount > 0) || !Number.isFinite(amount)) {
-    return { ok: false, reason: 'dose-invalide', message: 'Dose d’amorce invalide.' };
+    return { ok: false, reason: 'dose-invalide', ...productMessage('starter.invalidDose') };
   }
   if (isFilterMature(water)) {
-    return {
-      ok: false,
-      reason: 'filtre-mur',
-      message: `Filtre déjà mûr : l’amorce de bactéries n’apporterait rien (${PRODUCTS_PAGE}).`,
-    };
+    return { ok: false, reason: 'filtre-mur', ...productMessage('starter.matureFilter') };
   }
   const reserve = water.bacteriaStarter ?? 0;
   if (reserve > BACTERIA_STARTER_REDOSE_AT) {
-    return {
-      ok: false,
-      reason: 'surdosage',
-      message: 'Amorce encore active : attendre avant d’en verser de nouveau.',
-    };
+    return { ok: false, reason: 'surdosage', ...productMessage('starter.stillActive') };
   }
   water.bacteriaStarter = Math.min(MAX_BACTERIA_STARTER, reserve + amount);
   return {
     ok: true,
-    message: `Amorce de bactéries versée : le filtre (efficace à ${filterMaturityPercent(water)} %) mûrit plus vite, sans effet immédiat sur l’eau (${PRODUCTS_PAGE}).`,
+    ...productMessage('starter.dosed', { percent: filterMaturityPercent(water) }),
   };
 }
 

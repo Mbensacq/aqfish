@@ -1,3 +1,9 @@
+import {
+  CARE_PRODUCT_TEXTS,
+  frenchProductText,
+  productText,
+  type CareProductText,
+} from './care-product-text';
 import type { MutableWaterState, WaterState } from './water';
 
 /**
@@ -14,26 +20,41 @@ import type { MutableWaterState, WaterState } from './water';
 export const CARBON_MEDICATION_HALF_LIFE = 120;
 
 /** Texte de la mise en garde : un médicament et du charbon dans le même bac. */
-export const CARBON_TREATMENT_WARNING =
-  'Charbon actif présent : il retire le médicament de l’eau. Le retirer pendant le traitement.';
+export const CARBON_TREATMENT_WARNING = CARE_PRODUCT_TEXTS['warning.carbon'];
 
-/** Résultat d'un changement du charbon : un message, parfois une mise en garde. */
+/**
+ * Résultat d'un changement du charbon : un message, parfois une mise en garde, en français
+ * (`message`, `warning`) et décrits pour l'interface (`texts`, `warningTexts`, #1102).
+ */
 export interface CarbonOutcome {
   readonly message: string;
+  readonly texts: CareProductText;
   readonly warning?: string;
+  readonly warningTexts?: CareProductText;
+}
+
+/** Résultat décrit par `texts` et, s'il y en a une, la mise en garde `warningTexts`. */
+function carbonOutcome(
+  texts: CareProductText,
+  warningTexts: CareProductText | null = null,
+): CarbonOutcome {
+  const message = frenchProductText(texts);
+  return warningTexts === null
+    ? { message, texts }
+    : { message, texts, warning: frenchProductText(warningTexts), warningTexts };
 }
 
 /** Place (`present`) ou retire le charbon de `water`, **en le modifiant**. */
 export function setCarbonInPlace(water: MutableWaterState, present: boolean): CarbonOutcome {
   if (!present) {
     delete water.carbon;
-    return { message: 'Charbon actif retiré du filtre.' };
+    return carbonOutcome(productText('carbon.removed'));
   }
   water.carbon = true;
-  return {
-    message: 'Charbon actif dans le filtre : il retire médicaments et couleur des tanins.',
-    ...(carbonAgainstMedication(water) ? { warning: CARBON_TREATMENT_WARNING } : {}),
-  };
+  return carbonOutcome(
+    productText('carbon.added'),
+    carbonAgainstMedication(water) ? productText('warning.carbon') : null,
+  );
 }
 
 /** Vrai si du charbon côtoie un médicament encore dans l'eau. */

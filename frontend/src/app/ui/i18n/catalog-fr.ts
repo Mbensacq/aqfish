@@ -20,6 +20,7 @@ import { SHEET_FR } from './catalog-sheet-fr';
 import { SOURCES_FR } from './catalog-sources-fr';
 import { SPECIES_FR } from './catalog-species-fr';
 import { TOOLS_FR } from './catalog-tools-fr';
+import { TRANSFER_FR } from './catalog-transfer-fr';
 import { TREATMENTS_FR } from './catalog-treatments-fr';
 
 /**
@@ -305,7 +306,7 @@ export const FR = {
   ...LABELS_FR,
   // Problèmes d'une sauvegarde refusée (#1081).
   ...SAVE_FR,
-  // Messages des gestes de soin contre les points blancs (#1082).
+  // Messages des gestes de soin (points blancs #1082, autres produits #1102).
   ...GESTURES_FR,
   // Aide-mémoire des commandes (#1092).
   ...COMMANDS_FR,
@@ -315,6 +316,8 @@ export const FR = {
   ...ADVICE_FR,
   // Jauges de l'eau et résumé de santé du tableau de bord (#1091, #1105).
   ...GAUGES_FR,
+  // Transfert refusé à l'épuisette (#1102).
+  ...TRANSFER_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

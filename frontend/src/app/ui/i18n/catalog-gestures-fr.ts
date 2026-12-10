@@ -1,6 +1,6 @@
 /**
- * Catalogue français des messages des gestes de soin contre les points blancs (#1082, ADR 0212) :
- * partie de `catalog-fr.ts`, fusionnée dans `FR`. Les textes sont ceux de
+ * Catalogue français des messages des gestes de soin (points blancs #1082, autres produits du
+ * panneau « Soins » #1102, ADR 0212) : partie de `catalog-fr.ts`, fusionnée dans `FR`. Les textes sont ceux de
  * `sim/treatment-gesture-text.ts`, mot pour mot (un test le vérifie) : la simulation garde les
  * siens (`message` et `warning` des gestes, tests). Clés : `treatmentGesture.<clé du recueil>` ;
  * les pluriels d'espèces sont ceux de `careText.plural.*`.
@@ -47,4 +47,28 @@ export const GESTURES_FR = {
     'Hydropisie : ni le sel, ni la chaleur, ni ce médicament ne la soignent ; eau propre et quarantaine (approximation de jeu).',
   'treatmentGesture.warning.carbon':
     'Charbon actif présent : il retire le médicament de l’eau. Le retirer pendant le traitement.',
+  'treatmentGesture.conditioner.invalidDose': 'Dose de conditionneur invalide.',
+  'treatmentGesture.conditioner.noChlorine':
+    'Aucun chlore dans l’eau : le conditionneur n’apporterait rien (voir la page « Produits et traitements » du wiki).',
+  'treatmentGesture.conditioner.chlorine':
+    'Chlore neutralisé (voir la page « Produits et traitements » du wiki).',
+  'treatmentGesture.conditioner.ammonia':
+    'Chlore neutralisé, ammoniaque liée pour deux jours : elle reste mesurée, le filtre doit suivre (voir la page « Produits et traitements » du wiki).',
+  'treatmentGesture.carbon.removed': 'Charbon actif retiré du filtre.',
+  'treatmentGesture.carbon.added':
+    'Charbon actif dans le filtre : il retire médicaments et couleur des tanins.',
+  'treatmentGesture.ph.value': '{units},{tenths}',
+  'treatmentGesture.ph.set': 'pH : {ph}.',
+  'treatmentGesture.ph.limit': 'Dose refusée : le pH est déjà à sa limite ({ph}).',
+  'treatmentGesture.ph.tooSoon':
+    'Dose refusée : attendre avant de corriger encore le pH. {warning}',
+  'treatmentGesture.ph.warning':
+    'Éviter les variations brusques : au plus 0,3 de pH par jour, elles stressent les animaux.',
+  'treatmentGesture.starter.invalidDose': 'Dose d’amorce invalide.',
+  'treatmentGesture.starter.matureFilter':
+    'Filtre déjà mûr : l’amorce de bactéries n’apporterait rien (voir la page « Produits et traitements » du wiki).',
+  'treatmentGesture.starter.stillActive':
+    'Amorce encore active : attendre avant d’en verser de nouveau.',
+  'treatmentGesture.starter.dosed':
+    'Amorce de bactéries versée : le filtre (efficace à {percent} %) mûrit plus vite, sans effet immédiat sur l’eau (voir la page « Produits et traitements » du wiki).',
 } as const;

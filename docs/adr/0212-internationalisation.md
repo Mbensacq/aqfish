@@ -619,6 +619,31 @@ parenthèses), qui restent telles quelles.
   voir #1081). Saison du bassin (`sim/pond-season.ts`, bandeau du haut au bassin) et vitesse
   (`speedLabel`) : hors périmètre, à examiner avec #1102.
 
+## Partie B, produits du panneau « Soins » et transfert refusé (cycle 417, #1102)
+
+- **Produits décrits comme les traitements.** Conditionneur, charbon actif, régulateur de pH et
+  amorce de bactéries composent leurs messages depuis `sim/care-product-text.ts`
+  (`CARE_PRODUCT_TEXTS`) : leurs résultats portent `texts` (et `warningTexts`) en plus de
+  `message` et `warning`, qui restent leur français mot pour mot. Le recueil fait partie de
+  `TREATMENT_GESTURE_TEXTS` (clés `treatmentGesture.*`, catalogues `catalog-gestures-*.ts`) :
+  `app-treatment-notice` compose déjà ces descriptions, tous les gestes du panneau sont donc
+  traduits. Recueil à part, sans autre import que `described-text` : les modules de l'eau le
+  lisent sans cycle d'import (voir `docs/PIEGES.md`). Le pH s'insère décrit (`ph.value`,
+  « 6,9 » / « 6.9 »).
+- **Transfert refusé décrit** (`sim/transfer-text.ts`, `TRANSFER_TEXTS`) : `transferFish` refusé
+  porte `texts` ; `transferMessage` compose son français depuis `describedTransferMessage`.
+  Espèces par `plural.<espèce>` (lu dans `careText.plural.*`), milieux par
+  `environment.<milieu>` (lu dans `environment.*`), température au dixième décrite
+  (`decimal`). Catalogues `catalog-transfer-*.ts` (`TRANSFER_FR`, `TRANSFER_EN`), ajoutés à
+  `CATALOGUES` ; composition par `transferTextIn` (`ui/transfer-texts/`).
+- **Examinés et laissés** : `sim/decor.ts`, `sim/first-tank-path.ts` et `sim/maintenance.ts`
+  n'affichent d'eux-mêmes que des diagnostics de sauvegarde nommant des champs JSON, insérés tels
+  quels (#1081) ; les étapes du parcours et les tâches d'entretien sont déjà composées par
+  l'interface depuis leurs identifiants (#1010, #1051). Restent en français, pour une issue de
+  suite : les messages de la quarantaine (`sim/quarantine.ts` : soin et amorce d'un bac posé,
+  refus, rappel d'acclimatation), les avertissements d'ajout (`addWarningText`) joints au message
+  d'un transfert réussi, et les noms par défaut des bacs.
+
 ## Options écartées
 
 - **`@angular/localize` (i18n de compilation).** Une construction par langue, servie sous un

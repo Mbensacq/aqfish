@@ -1,4 +1,5 @@
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
+import { productMessage as said, type CareProductText } from './care-product-text';
 import type { MutableWaterState, WaterState } from './water';
 
 /**
@@ -40,12 +41,18 @@ export type ConditionerKind = 'thiosulfate' | 'liant';
 /** Raison d'un refus : dose invalide, ou conditionneur simple sans chlore à neutraliser. */
 export type ConditionerRefusal = 'dose-invalide' | 'sans-chlore';
 
-/** Résultat d'une dose : versée ou refusée, toujours avec un message pour le joueur. */
+/**
+ * Résultat d'une dose : versée ou refusée, toujours avec un message pour le joueur, en français
+ * (`message`) et décrit pour l'interface (`texts`, #1102).
+ */
 export type ConditionerOutcome =
-  | { readonly ok: true; readonly message: string }
-  | { readonly ok: false; readonly reason: ConditionerRefusal; readonly message: string };
-
-const PRODUCTS_PAGE = 'voir la page « Produits et traitements » du wiki';
+  | { readonly ok: true; readonly message: string; readonly texts: CareProductText }
+  | {
+      readonly ok: false;
+      readonly reason: ConditionerRefusal;
+      readonly message: string;
+      readonly texts: CareProductText;
+    };
 
 /**
  * Verse `amount` doses de conditionneur `kind` dans `water`, **en le modifiant** : le chlore
@@ -59,24 +66,17 @@ export function doseConditionerInPlace(
   amount: number,
 ): ConditionerOutcome {
   if (!(amount > 0) || !Number.isFinite(amount)) {
-    return { ok: false, reason: 'dose-invalide', message: 'Dose de conditionneur invalide.' };
+    return { ok: false, reason: 'dose-invalide', ...said('conditioner.invalidDose') };
   }
   if (kind === 'thiosulfate' && water.chlorine === undefined) {
-    return {
-      ok: false,
-      reason: 'sans-chlore',
-      message: `Aucun chlore dans l’eau : le conditionneur n’apporterait rien (${PRODUCTS_PAGE}).`,
-    };
+    return { ok: false, reason: 'sans-chlore', ...said('conditioner.noChlorine') };
   }
   delete water.chlorine;
   if (kind === 'thiosulfate') {
-    return { ok: true, message: `Chlore neutralisé (${PRODUCTS_PAGE}).` };
+    return { ok: true, ...said('conditioner.chlorine') };
   }
   water.ammoniaBinder = AMMONIA_BINDER_SECONDS;
-  return {
-    ok: true,
-    message: `Chlore neutralisé, ammoniaque liée pour deux jours : elle reste mesurée, le filtre doit suivre (${PRODUCTS_PAGE}).`,
-  };
+  return { ok: true, ...said('conditioner.ammonia') };
 }
 
 /**

@@ -63,7 +63,7 @@ interface CareOutcome {
   readonly ok: boolean;
   readonly message: string;
   readonly warning?: string | null;
-  /** Description du message et de la mise en garde (points blancs, #1082) ; sinon absentes. */
+  /** Description du message et de la mise en garde (#1082, #1102), si elles en ont une. */
   readonly texts?: TreatmentGestureText;
   readonly warningTexts?: TreatmentGestureText;
 }
@@ -164,7 +164,7 @@ export class WaterCareController {
         usedProducts(this.pharmacyUsed.get(world) ?? [], ['conditionneur']),
       );
     }
-    this.answer(world, { ok: outcome.ok, message: outcome.message });
+    this.answer(world, outcome);
   }
 
   /** Bascule l'eau du robinet entre traitée et non traitée (#530), enregistrée avec le bac. */
@@ -185,7 +185,7 @@ export class WaterCareController {
       return;
     }
     const outcome = setWorldCarbonInPlace(world, world.water.carbon !== true);
-    this.answer(world, { ok: true, message: outcome.message, warning: outcome.warning });
+    this.answer(world, { ok: true, ...outcome });
   }
 
   /** Dose de régulateur de pH (#531), acceptée ou refusée avec un message. */
@@ -209,7 +209,7 @@ export class WaterCareController {
       return;
     }
     const outcome = doseWorldBacteriaStarterInPlace(world);
-    this.answer(world, { ok: outcome.ok, message: outcome.message });
+    this.answer(world, outcome);
   }
 
   /**

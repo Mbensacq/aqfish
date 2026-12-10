@@ -149,9 +149,8 @@ export interface TreatmentNotice {
   readonly text: string;
   readonly warning: string | null;
   /**
-   * Description de `text` pour un geste contre les points blancs (#1082), que l'interface
-   * compose dans sa langue ; absente pour les autres gestes (conditionneur, charbon…), encore
-   * en français.
+   * Description de `text` (points blancs #1082, autres produits du panneau « Soins » #1102), que
+   * l'interface compose dans sa langue ; absente, le texte s'affiche tel quel.
    */
   readonly texts?: TreatmentGestureText;
   /** Description de `warning`, s'il en a une. */

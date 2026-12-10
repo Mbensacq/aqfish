@@ -4,11 +4,17 @@ import { environmentById, environmentWater, livesIn } from './environment';
 import { populationCounts, populationLimit } from './population';
 import { findTank, type RoomState, type RoomTank } from './room-state';
 import { SPECIES } from './species';
-import { SPECIES_LABELS } from './species-catalog';
 import { speciesSheet } from './species-sheet';
 import { addWarnings, type AddWarning } from './add-warnings';
 import { waterLiters } from './water';
 import { bondedCount, cloneWorld, homeForRank, spawnEntity, worldAnemoneHomes } from './world';
+import {
+  frenchTransferText,
+  tenthValue,
+  transferText,
+  type TransferText,
+  type TransferValue,
+} from './transfer-text';
 import type { Entity } from './world-types';
 
 /**
@@ -33,7 +39,13 @@ export type TransferResult =
       /** Avertissements d'ajout du bac d'arrivée (#237), non bloquants. */
       readonly warnings: readonly AddWarning[];
     }
-  | { readonly ok: false; readonly reason: TransferRefusal; readonly message: string };
+  | {
+      readonly ok: false;
+      readonly reason: TransferRefusal;
+      /** Message en français ; `texts` le décrit pour l'interface (#1102). */
+      readonly message: string;
+      readonly texts: TransferText;
+    };
 
 /**
  * Raison pour laquelle l'animal `fishId` du bac `fromId` ne peut pas aller dans le bac
@@ -96,7 +108,8 @@ export function transferFish(
   const fish = from?.world.entities.find((entity) => entity.id === fishId);
   if (refusal !== null || from === undefined || to === undefined || fish === undefined) {
     const reason = refusal ?? 'bac-inconnu';
-    return { ok: false, reason, message: transferMessage(reason, fish, to) };
+    const texts = describedTransferMessage(reason, fish, to);
+    return { ok: false, reason, message: frenchTransferText(texts), texts };
   }
   const departure = cloneWorld(from.world);
   departure.entities = departure.entities.filter((entity) => entity.id !== fishId);
@@ -141,49 +154,62 @@ export function transferFish(
   return { ok: true, room: { ...room, tanks }, id, warnings };
 }
 
-/** Nom du milieu du bac d'arrivée (`autre milieu` s'il est inconnu). */
-function environmentName(to: Pick<RoomTank, 'world'> | undefined): string {
-  return to === undefined ? 'autre milieu' : environmentById(to.world.environment).name;
+/** Milieu du bac d'arrivée (`autre milieu` s'il est inconnu). */
+function environmentText(to: Pick<RoomTank, 'world'> | undefined): TransferText {
+  return to === undefined
+    ? transferText('otherEnvironment')
+    : transferText(`environment.${to.world.environment}`);
 }
 
 /** Message d'un transfert refusé pour la température (`?` pour l'inconnu). */
-function temperatureMessage(
+function temperatureText(
   fish: Pick<Entity, 'species'> | undefined,
   to: Pick<RoomTank, 'world'> | undefined,
-  destination: string,
-  plural: string,
-): string {
-  const range = fish === undefined ? null : speciesSheet(fish.species).temperatureTolerated;
-  const temperature =
-    to === undefined
-      ? '?'
-      : String(Math.round(to.world.water.temperature * 10) / 10).replace('.', ',');
-  return `Eau de « ${destination} » à ${temperature} °C : les ${plural} tolèrent ${
-    range === null ? '?' : `${range.value.min} à ${range.value.max}`
-  } °C`;
+  common: Readonly<Record<'destination' | 'plural', TransferValue>>,
+): TransferText {
+  const range = fish === undefined ? null : speciesSheet(fish.species).temperatureTolerated.value;
+  return transferText('temperature', {
+    ...common,
+    temperature: to === undefined ? '?' : tenthValue(to.world.water.temperature),
+    range:
+      range === null ? '?' : transferText('range', { min: `${range.min}`, max: `${range.max}` }),
+  });
 }
 
-/** Message affiché d'un transfert refusé (`fish` et `to` absents si inconnus). */
+/**
+ * Message décrit d'un transfert refusé (`fish` et `to` absents si inconnus), que l'interface
+ * compose dans sa langue (#1102).
+ */
+export function describedTransferMessage(
+  reason: TransferRefusal,
+  fish: Pick<Entity, 'species'> | undefined,
+  to: Pick<RoomTank, 'name' | 'world'> | undefined,
+): TransferText {
+  const common = {
+    plural: fish === undefined ? transferText('animals') : transferText(`plural.${fish.species}`),
+    destination: to?.name ?? transferText('thisTank'),
+  };
+  switch (reason) {
+    case 'bac-inconnu':
+      return transferText('unknownTank');
+    case 'meme-bac':
+      return transferText('sameTank');
+    case 'animal-inconnu':
+      return transferText('unknownAnimal');
+    case 'milieu':
+      return transferText('environment', { ...common, environment: environmentText(to) });
+    case 'temperature':
+      return temperatureText(fish, to, common);
+    case 'bac-plein':
+      return transferText('full', common);
+  }
+}
+
+/** Message affiché d'un transfert refusé, en français (`fish` et `to` absents si inconnus). */
 export function transferMessage(
   reason: TransferRefusal,
   fish: Pick<Entity, 'species'> | undefined,
   to: Pick<RoomTank, 'name' | 'world'> | undefined,
 ): string {
-  const label = fish === undefined ? null : SPECIES_LABELS[fish.species];
-  const plural = label?.plural ?? 'animaux';
-  const destination = to?.name ?? 'ce bac';
-  switch (reason) {
-    case 'bac-inconnu':
-      return 'Bac introuvable';
-    case 'meme-bac':
-      return 'Choisir un autre bac que celui de départ';
-    case 'animal-inconnu':
-      return 'Animal introuvable dans ce bac';
-    case 'milieu':
-      return `Les ${plural} ne vivent pas dans « ${destination} » (${environmentName(to)})`;
-    case 'temperature':
-      return temperatureMessage(fish, to, destination, plural);
-    case 'bac-plein':
-      return `« ${destination} » est plein pour les ${plural}`;
-  }
+  return frenchTransferText(describedTransferMessage(reason, fish, to));
 }

@@ -2563,3 +2563,11 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   Tab en comptant `button` seulement n'arrive plus sur le bon élément : compter
   `button, a[href]`. Le gabarit de `SourceText` est écrit sans blanc (`prettier-ignore`) pour
   que le texte lu reste celui du statut à l'identique (`toHaveText` avec `^…$`). (2026-12-03)
+- **Recueil de textes importé par un module de l'eau : constantes `undefined` par cycle
+  d'import** (cycle 417, #1102) : faire importer `treatment-gesture-text.ts` (qui lit
+  `species-catalog`, donc `environment`…) par `water-conditioner.ts` a créé un cycle avec
+  `water.ts`, qui lit `MAX_CHLORINE` et `AMMONIA_BINDER_SECONDS` à l'évaluation : la lecture
+  d'une sauvegarde rendait « dans [0, undefined] » (`water-lecture-caracterisation.spec.ts`),
+  sans erreur de compilation. Un recueil lu par un module de bas niveau n'importe que
+  `described-text` (`care-product-text.ts`), et le recueil plus large l'intègre par `...`.
+  Lancer `node scripts/cycles-imports.mjs` dès qu'un import est ajouté sous `sim/`. (2026-12-10)

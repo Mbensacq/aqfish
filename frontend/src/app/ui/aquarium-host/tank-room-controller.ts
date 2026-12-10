@@ -41,6 +41,7 @@ import { speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n, type Translate } from '../i18n/i18n';
 import { treatedWaterText } from '../treatment-texts/treatment-texts';
+import { transferTextIn } from '../transfer-texts/transfer-texts';
 import type { TankRecordsController } from './tank-records-controller';
 
 /**
@@ -363,7 +364,7 @@ export class TankRoomController {
     }
     const result = transferFish(room, this.selected, toId, fish.id);
     if (!result.ok) {
-      this.notice.set({ kind: 'erreur', text: result.message });
+      this.notice.set({ kind: 'erreur', text: transferTextIn(this.t, result.texts) });
       return;
     }
     // Une chute en cours se termine d'abord, comme avant tout changement du monde affiché.
@@ -534,7 +535,7 @@ export class TankRoomController {
     }
     const result = transferFish(room, fromId, this.selected, fish.id);
     if (!result.ok) {
-      this.notice.set({ kind: 'erreur', text: result.message });
+      this.notice.set({ kind: 'erreur', text: transferTextIn(this.t, result.texts) });
       return;
     }
     this.ports.finishDrop();

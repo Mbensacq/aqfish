@@ -6,8 +6,9 @@ import { I18n } from '../i18n/i18n';
 import { treatmentGestureTextIn } from '../treatment-texts/treatment-texts';
 
 /**
- * Titre de la page du wiki que citent, en français, les messages des produits encore composés
- * par `sim/` (amorce, conditionneur…, #1028) : celui du guide de `sim/`.
+ * Titre de la page du wiki que citent, en français, les messages sans description, affichés tels
+ * que `sim/` les compose : celui du guide de `sim/`. Depuis #1102, tous les gestes du panneau
+ * « Soins » sont décrits ; le repli reste pour un message qui ne le serait pas.
  */
 const FRENCH_PRODUCTS_TITLE = GUIDE_PAGE_TITLES.produits;
 
@@ -70,7 +71,7 @@ export class TreatmentNotice {
   /**
    * Texte avant et après le titre cité entre guillemets, et ce titre, ou `null` si le message ne
    * renvoie pas au wiki. Le titre est cherché dans la langue de l'interface, puis en français
-   * (messages encore composés par `sim/`), entre guillemets français ou anglais.
+   * (message sans description), entre guillemets français ou anglais.
    */
   protected readonly parts = computed(() => {
     const text = this.text();
