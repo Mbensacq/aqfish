@@ -15260,6 +15260,12 @@
           "debut": "2026-12-10T07:15:36.056Z",
           "fin": "2026-12-10T07:54:05.232Z",
           "note": "Verdict OK, 0 bug, captures c421 publiées (223/224 identiques à c420, 1 écart de 11 px de bruit) ; e2e petit écran ajouté ; verify local interrompu en e2e (CI 12/12 verte)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T07:54:48.279Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
