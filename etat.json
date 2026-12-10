@@ -15142,10 +15142,10 @@
           "note": "Issue #1108 : nombres des textes décrits + #1106 limites de mot des sources (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T01:36:25.482Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T02:03:29.916Z",
+          "note": "PR #1115 : withNumbers commun (#1108) + limites de mot Unicode des sources (#1106), CI verte au 1er essai ; tests unitaires locaux verts (426), e2e local interrompu (CI 7/7 vertes) ; pied d'attribution réajouté par l'environnement à la description de PR"
         }
       },
       "metriques": {}
