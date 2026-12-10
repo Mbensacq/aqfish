@@ -15250,10 +15250,10 @@
           "note": "Issue #1116 : exporter les mesures de l'eau en CSV (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T06:28:56.571Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T07:14:54.264Z",
+          "note": "PR #1124 : export des mesures de l'eau en CSV (#1116), CI verte 12/12 au 1er essai ; local : lint + 7997 tests unitaires + e2e ciblés (mesures-csv, courbe-eau, anglais-bout-en-bout), capture front identique à c420 ; BOM UTF-8 retenu ; pas de colonne dureté (non relevée par l'historique) ; pied d'attribution réinséré par l'environnement dans le corps de PR"
         }
       },
       "metriques": {}
