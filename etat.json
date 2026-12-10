@@ -15188,6 +15188,12 @@
           "debut": "2026-12-10T03:52:45.033Z",
           "fin": "2026-12-10T04:05:31.062Z",
           "note": "Verdict OK, 0 bug, captures c419 publiées (224 identiques à c418) ; e2e anglais 4/4 et 121 tests ciblés verts, CI 11/11 verte ; verify local complet et mutation non lancés"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T04:06:10.672Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
