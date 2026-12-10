@@ -15125,6 +15125,24 @@
         }
       },
       "metriques": {}
+    },
+    "418": {
+      "numero": 418,
+      "date": "2026-12-10",
+      "debut": "2026-12-10T01:35:07.846Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T01:35:07.846Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
