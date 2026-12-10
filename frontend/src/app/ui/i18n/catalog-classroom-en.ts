@@ -15,6 +15,13 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.quit': 'Quit the scenario',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
+  'guide.scenarioCopy': 'Copy link',
+  'guide.scenarioCopyLabel': 'Copy the link that opens “{title}”',
+  'guide.scenarioCopied': 'Link copied',
+  'guide.scenarioCopyFailed': 'Copy refused. Link to copy: {url}',
+  'scenario.unknownLink':
+    "There is no scenario “{id}”: your usual tank is shown. Scenarios are in the beginner's guide.",
+  'scenario.unknownLinkClose': 'Close',
   'scenario.cycleAzote.title': 'The nitrogen cycle',
   'scenario.cycleAzote.conclusion':
     'You have followed the nitrogen cycle: ammonia, then nitrite, then nitrate. In a real tank it takes 6 to 8 weeks; here, a few hours of play.',

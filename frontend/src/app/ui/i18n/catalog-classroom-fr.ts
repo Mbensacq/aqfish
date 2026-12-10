@@ -1,7 +1,8 @@
 /**
  * Catalogue français des scénarios guidés pour la classe (#1117, ADR 0214) : panneau
- * « Scénario », bouton de lancement du guide, et textes du scénario « Le cycle de l'azote », mot
- * pour mot ceux de `sim/classroom-scenario.ts` (vérifié par `scenario-texts.spec.ts`).
+ * « Scénario », boutons de lancement et de lien du guide (#1119), message de lien inconnu, et
+ * textes du scénario « Le cycle de l'azote », mot pour mot ceux de `sim/classroom-scenario.ts`
+ * (vérifié par `scenario-texts.spec.ts`).
  */
 export const CLASSROOM_FR = {
   'scenario.region': 'Scénario guidé',
@@ -14,6 +15,13 @@ export const CLASSROOM_FR = {
   'scenario.quit': 'Quitter le scénario',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
+  'guide.scenarioCopy': 'Copier le lien',
+  'guide.scenarioCopyLabel': 'Copier le lien qui ouvre « {title} »',
+  'guide.scenarioCopied': 'Lien copié',
+  'guide.scenarioCopyFailed': 'Copie refusée. Lien à copier : {url}',
+  'scenario.unknownLink':
+    'Le scénario « {id} » n’existe pas : votre bac habituel est affiché. Les scénarios sont dans le guide du débutant.',
+  'scenario.unknownLinkClose': 'Fermer',
   'scenario.cycleAzote.title': 'Le cycle de l’azote',
   'scenario.cycleAzote.conclusion':
     'Vous avez suivi le cycle de l’azote : ammoniaque, puis nitrites, puis nitrates. Dans un vrai bac, il dure 6 à 8 semaines ; ici, quelques heures de jeu.',

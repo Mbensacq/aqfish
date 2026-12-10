@@ -8,6 +8,7 @@ import {
   type SaveStorage,
   writeStoredSave,
 } from '../../core/save-storage/save-storage';
+import { copyText } from '../../core/clipboard/copy-text';
 import { refusalTextIn } from '../content-texts/content-texts';
 import { environmentById } from '../../sim/environment';
 import { parseSaveWorlds } from '../../sim/room-save';
@@ -55,28 +56,6 @@ export type ShareOffer =
       readonly tanks: number;
     }
   | { readonly kind: 'erreur'; readonly text: string };
-
-/** Délai au-delà duquel la copie dans le presse-papiers est tenue pour refusée (#426). */
-const CLIPBOARD_TIMEOUT_MS = 1500;
-
-/** Copie `text` dans le presse-papiers ; `false` si refusé, absent ou sans réponse. Ne lève jamais. */
-async function copyText(win: Window, text: string): Promise<boolean> {
-  const clipboard = win.navigator.clipboard as Clipboard | undefined;
-  if (!clipboard || typeof clipboard.writeText !== 'function') {
-    return false;
-  }
-  let timer = 0;
-  const timeout = new Promise<boolean>((resolve) => {
-    timer = win.setTimeout(() => resolve(false), CLIPBOARD_TIMEOUT_MS);
-  });
-  try {
-    return await Promise.race([clipboard.writeText(text).then(() => true), timeout]);
-  } catch {
-    return false;
-  } finally {
-    win.clearTimeout(timer);
-  }
-}
 
 /** Adresse de la page sans requête ni fragment : base d'un lien partagé (#426). */
 export function shareBase(href: string): string {

@@ -67,6 +67,24 @@ Ajouter un `id` à l'`iframe`, puis ce script, n'importe où après elle :
 Le contrôle de `event.origin` garantit que seule la page d'aqfish peut changer la hauteur. Si
 vous hébergez votre propre copie d'aqfish, remplacez l'adresse et l'origine par les vôtres.
 
+## Ouvrir un scénario pour la classe
+
+Un enseignant peut donner à ses élèves un lien qui ouvre directement l'un des scénarios guidés
+du simulateur complet (#1119) : l'adresse du simulateur suivie de `?scenario=` et de
+l'identifiant du scénario.
+
+| Scénario | Lien |
+|---|---|
+| Le cycle de l'azote | <https://mbensacq.github.io/aqfish/?scenario=cycle-azote> |
+| Trop de poissons | <https://mbensacq.github.io/aqfish/?scenario=trop-de-poissons> |
+| La panne de chauffage | <https://mbensacq.github.io/aqfish/?scenario=panne-chauffage> |
+
+Le bouton « Copier le lien », à côté de chaque scénario dans le guide du débutant, donne la même
+adresse. À l'ouverture, le scénario démarre sur son propre bac ; le bac que l'élève avait
+enregistré sur cet appareil n'est pas modifié, et « Quitter le scénario » le retrouve. Un
+identifiant inconnu affiche un message et le bac habituel. Le lien ne s'applique pas au module
+intégrable (`#integrer`), qui n'a pas de scénarios.
+
 ## Conditions
 
 - **Code** : aqfish est un logiciel libre sous licence

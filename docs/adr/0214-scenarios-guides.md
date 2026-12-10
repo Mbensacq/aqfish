@@ -89,3 +89,27 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   vers 0,2 mg/L (testé).
 - **Mesure affichée** : le panneau n'affiche une mesure chiffrée que pour un composé ; la
   température se lit sur la jauge du tableau de bord.
+
+## Lot 4/4 : ouvrir un scénario par un lien (#1119, Dev, cycle 424)
+
+- **Requête, pas fragment** : `?scenario=<identifiant>` sur l'adresse du bac complet. Le fragment
+  est déjà pris par `#integrer` (ADR 0211) et `#partage=` (ADR 0105) ; la requête les laisse
+  intacts. Analyse pure dans `sim/scenario-link.ts` (`parseScenarioLink`) : premier paramètre si
+  répété, espaces de bord retirés, vide ou absent sans effet, identifiant de plus de 64
+  caractères inconnu sans recherche.
+- **Lancement sans confirmation, sauvegarde intacte** : le scénario se lance dès que le bac est
+  prêt, par `ClassroomScenarioSession.launch`, comme depuis le guide. Le bac relu au démarrage
+  est enregistré tel quel puis la sauvegarde automatique est coupée : la sauvegarde existante
+  n'est ni remplacée ni lue comme bac du scénario, et « Quitter » la retrouve. Une
+  confirmation (comme pour un lien partagé) n'apporterait rien, puisque rien n'est écrasé ; elle
+  ajouterait un clic à chaque élève.
+- **Accueil et guide de première visite non ouverts** sur un lien valide : ils recouvriraient le
+  panneau du scénario. Ils restent dus à la visite suivante (rien n'est mémorisé).
+- **Identifiant inconnu** : message dans l'emplacement du panneau, refermable, et démarrage
+  normal (sauvegarde relue).
+- **Ignoré en capture et en fond d'écran** (l'interface y est absente) : captures inchangées.
+- **« Copier le lien »** à côté de chaque bouton de lancement du guide : `fullTankUrl` (ADR 0211)
+  suivie de `?scenario=<id>`. Copie refusée : le lien est affiché pour être copié à la main. La
+  copie dans le presse-papiers passe dans `core/clipboard/copy-text.ts`, partagée avec le lien
+  de partage.
+
