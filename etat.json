@@ -15226,10 +15226,10 @@
           "note": "Verdict OK, 0 bug bloquant, captures c420 publiées (224 identiques à c419) ; e2e ajouté quarantaine-anglais, CI verte 13/13 ; verify local complet non lancé (build/e2e : CI)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T05:54:07.152Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T06:26:59.418Z",
+          "note": "PR #1122 fusionnée → v1.49.0 (release + Pages OK), CI main verte ; #1113 fermée ; dette #1123 (noms par défaut, unsuitableReasonText, guillemets) ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
