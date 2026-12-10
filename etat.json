@@ -15298,10 +15298,10 @@
           "note": "Verdict OK, 0 bug (1 remarque mineure petit écran), captures c422 publiées (three-quarter identique, 1 bruit de 11 px) ; verify local interrompu en e2e, unitaires 8025 verts"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T09:47:51.237Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T10:24:24.407Z",
+          "note": "PR #1125 fusionnée → v1.49.2 (release + Pages OK), CI main verte ; #1117 fermée ; dette #1126 (sauvegarde coupée si import échoue, panneau sur téléphone, taille ~730 l.) ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
