@@ -15112,10 +15112,10 @@
           "note": "PR #1114 : produits de « Soins » et transfert refusé en anglais (#1102), CI verte au 1er essai ; decor/first-tank-path/maintenance examinés et laissés ; suite #1113 (quarantaine, avertissements d'ajout) ; e2e local ciblé ; pied d'attribution réajouté par l'environnement à la description de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T00:36:14.807Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T01:00:04.795Z",
+          "note": "Verdict OK, 0 bug, captures c417 publiées (224 identiques à c416), e2e ajouté : produits de soins en anglais ; npm test local non terminé (délai), CI verte"
         }
       },
       "metriques": {}
