@@ -15184,10 +15184,10 @@
           "note": "PR #1121 : liste des bacs et test de l'eau en anglais (#1110), KNOWN_GAPS vide, ROADMAP v1.48/v1.49 et #229/#252 ; CI verte au 1er essai ; local : lint + 7976 tests unitaires + 15 e2e ciblés verts (build/e2e complets : CI) ; pied d'attribution réinséré par l'environnement dans le corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T03:52:45.033Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T04:05:31.062Z",
+          "note": "Verdict OK, 0 bug, captures c419 publiées (224 identiques à c418) ; e2e anglais 4/4 et 121 tests ciblés verts, CI 11/11 verte ; verify local complet et mutation non lancés"
         }
       },
       "metriques": {}
