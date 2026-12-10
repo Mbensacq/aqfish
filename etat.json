@@ -15320,6 +15320,12 @@
           "debut": "2026-12-10T10:25:09.063Z",
           "fin": "2026-12-10T10:25:39.823Z",
           "note": "Issue #1118 : scénarios « Trop de poissons » et « La panne de chauffage » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T10:26:16.633Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
