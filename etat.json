@@ -15167,7 +15167,7 @@
       "date": "2026-12-10",
       "debut": "2026-12-10T02:56:27.496Z",
       "type": "retro",
-      "issue": null,
+      "issue": 1120,
       "pr": null,
       "version": null,
       "phases": {
