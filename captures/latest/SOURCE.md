@@ -1,7 +1,7 @@
-# Captures du cycle 420
-- Branche : cycle/c420-quarantaine-avertissements-anglais
-- PR : #1122
-- Commit : 96e5d3d5fee179e2a448108d2e16d1eeab4b3761
-- Graine : 42 (harnais de captures, valeurs par défaut)
-- Série : 224 images, toutes identiques octet pour octet à c419
-- Temps : 8,0 min (219 tests de capture)
+# Captures c421
+
+- Branche : cycle/c421-export-mesures-csv
+- PR : #1124
+- Commit : 3116d260 (avant test e2e QA), tête 8d8a2fe7
+- Graine : 42 (contrat de capture)
+- Résultat : 223/224 identiques à c420 ; paludarium-three-quarter-oeufs diffère de 11 pixels (écart de 1 niveau de couleur sur un canal, fond, bruit de rendu)
