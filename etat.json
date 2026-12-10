@@ -15244,10 +15244,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T06:27:43.500Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T06:28:15.337Z",
+          "note": "Issue #1116 : exporter les mesures de l'eau en CSV (S)"
         }
       },
       "metriques": {}
