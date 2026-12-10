@@ -15172,10 +15172,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T02:56:27.496Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T02:58:30.673Z",
+          "note": "Rétro sprint 60 #1120 ; Dev : #1110 (S) + ROADMAP ; sprint 61 = Classe (#1113, #1116 à #1119)"
         }
       },
       "metriques": {}
