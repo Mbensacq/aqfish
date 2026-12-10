@@ -15364,10 +15364,10 @@
           "note": "PR #1129 : ouvrir un scénario par un lien ?scenario= (#1119), CI verte (e2e 7/7 relancé une fois : échec d'installation apt des polices Playwright, pas du code) ; analyse sim/scenario-link.ts, lancement sans confirmation (sauvegarde jamais écrasée), message d'identifiant inconnu, « Copier le lien » dans le guide, copyText déplacé dans core/clipboard ; 5 angles identiques, 3 captures du guide décalées (guide plus haut, voulu) ; e2e local ciblé ; pied d'attribution réinséré par l'environnement dans le corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T13:17:48.893Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T14:02:05.189Z",
+          "note": "Verdict OK, 0 bug, CI 12/12, unitaires 8063 verts, e2e lien 3/3 locaux, 5 angles identiques à c423, captures c424 publiées"
         }
       },
       "metriques": {}
