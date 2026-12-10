@@ -15256,10 +15256,10 @@
           "note": "PR #1124 : export des mesures de l'eau en CSV (#1116), CI verte 12/12 au 1er essai ; local : lint + 7997 tests unitaires + e2e ciblés (mesures-csv, courbe-eau, anglais-bout-en-bout), capture front identique à c420 ; BOM UTF-8 retenu ; pas de colonne dureté (non relevée par l'historique) ; pied d'attribution réinséré par l'environnement dans le corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T07:15:36.056Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T07:54:05.232Z",
+          "note": "Verdict OK, 0 bug, captures c421 publiées (223/224 identiques à c420, 1 écart de 11 px de bruit) ; e2e petit écran ajouté ; verify local interrompu en e2e (CI 12/12 verte)"
         }
       },
       "metriques": {}
