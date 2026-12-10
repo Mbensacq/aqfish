@@ -1,8 +1,8 @@
-# Captures c422
+# Captures c423
 
-- Branche : cycle/c422-scenario-cycle-azote
-- PR : #1125
-- Commit : 0ae99bd3
+- Branche : cycle/c423-scenarios-surpopulation-panne
+- PR : #1127
+- Commit : 3097ea2b
 - Graine : 42 (contrat de capture)
-- Résultat : 223/224 séries d'angles identiques à c421 (three-quarter identique au pixel près) ; paludarium-three-quarter-oeufs diffère de 11 pixels (même bruit de rendu qu'en c421)
-- Ajouts : scenario-classe-fr.png, scenario-classe-en.png (bureau), scenario-classe-telephone.png (390 × 844), produits par e2e/scenario-classe.spec.ts avec CAPTURE_DIR
+- Résultat : 5 angles principaux (front, side, top, bottom, three-quarter) identiques au pixel près à c422 ; 3 captures du guide (telephone-guide, three-quarter-guide, three-quarter-minuit-guide) diffèrent par un décalage de défilement de 32 px, contenu inchangé
+- Ajout : dev-scenario-panne-chauffage-side.png (produite par l'e2e de Dev)
