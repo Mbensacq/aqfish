@@ -50,3 +50,21 @@ test.describe('en anglais', () => {
     await expect(page.locator('[data-water-csv-status]')).toHaveText('Measurements exported');
   });
 });
+
+test.describe('petit écran (390 × 844)', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('le bouton reste entier dans la fenêtre et exporte', async ({ page }, testInfo) => {
+    testInfo.setTimeout(120_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const { name, text } = await exportFromCurve(page);
+    expect(name).toBe(waterCsvFileName(defaultTankName('tropical'), 'fr'));
+    expect(text.startsWith('﻿Temps de jeu (h);')).toBe(true);
+    const box = await page.locator('[data-water-csv]').boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+    expect(errors).toEqual([]);
+  });
+});
