@@ -15352,10 +15352,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T11:56:37.588Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T11:57:39.903Z",
+          "note": "Issue #1119 : Classe 4/4, ouvrir un scénario par un lien (S)"
         }
       },
       "metriques": {}
