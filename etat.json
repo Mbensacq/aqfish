@@ -15326,6 +15326,12 @@
           "debut": "2026-12-10T10:26:16.633Z",
           "fin": "2026-12-10T11:11:03.092Z",
           "note": "PR #1127 : scénarios « Trop de poissons » et « La panne de chauffage » (#1118), CI verte 12/12 au 1er essai ; 5 conditions ajoutées (effectif max, température, chauffage, points blancs), liste dans sim/classroom-scenarios.ts, ADR 0214 complétée ; capture side regardée (equipe c423) ; e2e local ciblé seulement ; pied d'attribution réinséré par l'environnement dans le corps de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T11:11:52.115Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
