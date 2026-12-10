@@ -15214,10 +15214,10 @@
           "note": "Issue #1113 : quarantaine et avertissements d'ajout en anglais (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T04:40:18.360Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T05:12:53.385Z",
+          "note": "PR #1122 : quarantaine et avertissements d'ajout en anglais (#1113), CI verte 12/12 au 1er essai ; local : lint + 7982 tests unitaires + 2 e2e ciblés (build/e2e complets : CI) ; reste en français : unsuitableReasonText (liste des bacs), noms par défaut ; pied d'attribution réinséré par l'environnement dans le corps de PR"
         }
       },
       "metriques": {}
