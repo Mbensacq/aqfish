@@ -15392,6 +15392,12 @@
           "debut": "2026-12-10T23:41:46.439Z",
           "fin": "2026-12-10T23:42:15.559Z",
           "note": "Issue #1128 : dette scénarios, validation du bac de départ + points 1 et 2 de #1126 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T23:42:51.738Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
