@@ -15349,7 +15349,7 @@
       "type": "fonctionnalite",
       "issue": 1119,
       "pr": 1129,
-      "version": null,
+      "version": "v1.49.4",
       "phases": {
         "planif": {
           "statut": "termine",
