@@ -15377,6 +15377,24 @@
         }
       },
       "metriques": {}
+    },
+    "425": {
+      "numero": 425,
+      "date": "2026-12-11",
+      "debut": "2026-12-10T23:41:46.439Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T23:41:46.439Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
