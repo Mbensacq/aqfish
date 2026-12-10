@@ -15368,6 +15368,12 @@
           "debut": "2026-12-10T13:17:48.893Z",
           "fin": "2026-12-10T14:02:05.189Z",
           "note": "Verdict OK, 0 bug, CI 12/12, unitaires 8063 verts, e2e lien 3/3 locaux, 5 angles identiques à c423, captures c424 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-10T14:02:52.686Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
