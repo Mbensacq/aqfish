@@ -86,6 +86,20 @@ export const HOST_EN: Readonly<Record<keyof typeof HOST_FR, string>> = {
   'curve.changes.none': 'no water change',
   'curve.changes.one': '1 water change',
   'curve.changes.many': '{count} water changes',
+  'curve.export': 'Export measurements (CSV)',
+  'curve.exportHint': 'Downloads the readings of the last 24 h, for a spreadsheet',
+  'curve.exported': 'Measurements exported',
+  'curve.exportFailed': 'Could not export the measurements',
+
+  // Columns of the CSV export of the measurements (#1116).
+  'waterCsv.time': 'Game time (h)',
+  'waterCsv.temperature': 'Temperature (°C)',
+  'waterCsv.ammonia': 'Ammonia NH₃/NH₄⁺ (mg/L)',
+  'waterCsv.nitrite': 'Nitrite NO₂⁻ (mg/L)',
+  'waterCsv.nitrate': 'Nitrate NO₃⁻ (mg/L)',
+  'waterCsv.ph': 'pH',
+  'waterCsv.event': 'Event',
+  'waterCsv.waterChange': 'Water change',
 
   // Time of day indicator (#73).
   'dayPhase.label': 'Time of day: {phase}',

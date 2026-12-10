@@ -133,6 +133,13 @@ export class App {
     firstTankPathVisible(this.panel()?.open() ?? false, this.status()?.detailOpen() ?? false),
   );
   private readonly aquarium = viewChild<AquariumHost>('aquarium');
+  /** Nom du bac affiché, repris dans le nom du fichier des mesures exportées (#1116). */
+  protected readonly shownTankName = computed(
+    () =>
+      this.aquarium()
+        ?.tankList()
+        .find((tank) => tank.selected)?.name ?? '',
+  );
   private readonly wiki = viewChild<SpeciesWiki>('wiki');
   private readonly pharmacy = viewChild<Pharmacy>('pharmacy');
   private readonly album = viewChild<PhotoAlbum>('album');
