@@ -43,4 +43,59 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.cycleAzote.changeWater.action': 'Settings, Water and equipment: “Change the water”.',
   'scenario.cycleAzote.changeWater.why':
     'Changing 25 to 50% of the water dilutes ammonia and nitrite while the filter matures (UF/IFAS).',
+  'scenario.tropDePoissons.title': 'Too many fish',
+  'scenario.tropDePoissons.conclusion':
+    'An overstocked tank gets dirty faster than its filter can clean it. Fewer fish, sensibly fed, and regular water changes keep the water healthy.',
+  'scenario.tropDePoissons.feed.title': 'Feed',
+  'scenario.tropDePoissons.feed.action': '“Feed” button or the G key, once per game day.',
+  'scenario.tropDePoissons.feed.why':
+    'Pollution follows what you feed: more fish, more food, so more ammonia (Global Seafood Alliance).',
+  'scenario.tropDePoissons.ammonia.title': 'Watch ammonia rise',
+  'scenario.tropDePoissons.ammonia.action':
+    'Let the tank run (speed x4), feeding every day; follow the NH3/NH4+ curve.',
+  'scenario.tropDePoissons.ammonia.why':
+    "Fifty animals exceed this tank's capacity: its filter, mature as it is, no longer removes all the ammonia. With 24 animals, it stays below this threshold. Observation threshold: game approximation.",
+  'scenario.tropDePoissons.testWater.title': 'Measure the water',
+  'scenario.tropDePoissons.testWater.action':
+    'Write down the gauge values, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.tropDePoissons.testWater.why':
+    'A test shows the problem before the fish suffer from it.',
+  'scenario.tropDePoissons.remove.title': 'Remove animals',
+  'scenario.tropDePoissons.remove.action':
+    'Settings, Population: 24 animals at most, all species included.',
+  'scenario.tropDePoissons.remove.why':
+    'Tropical fish need 1.5 to 2 L of water per cm of adult fish (RSPCA); the capacity shown in Settings, Population works it out for each species.',
+  'scenario.tropDePoissons.changeWater.title': 'Change part of the water',
+  'scenario.tropDePoissons.changeWater.action':
+    'Settings, Water and equipment: “Change the water”.',
+  'scenario.tropDePoissons.changeWater.why':
+    'Fewer fish make less waste; changing part of the water removes some of the ammonia already there straight away (UF/IFAS).',
+  'scenario.panneChauffage.title': 'The heater breakdown',
+  'scenario.panneChauffage.conclusion':
+    'A heater breakdown cools the water within hours and weakens tropical fish. Against white spot: raise the temperature, then treat several days in a row (Settings, Care and products).',
+  'scenario.panneChauffage.cooling.title': 'Watch the temperature drop',
+  'scenario.panneChauffage.cooling.action':
+    'Let the tank run (speed x4); follow the water temperature down to 18 °C.',
+  'scenario.panneChauffage.cooling.why':
+    'The heater broke down during the night: the water, already at 20 °C, is falling towards room temperature (16 °C, game approximation), far from the 24 °C neons and guppies live in.',
+  'scenario.panneChauffage.testWater.title': 'Measure the water',
+  'scenario.panneChauffage.testWater.action':
+    'Write down the temperature, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.panneChauffage.testWater.why':
+    'The test confirms what the thermometer shows: the water is too cold for these fish.',
+  'scenario.panneChauffage.spots.title': 'Spot the white spots',
+  'scenario.panneChauffage.spots.action':
+    'Look closely at the fish: white spots appear on their skin and fins.',
+  'scenario.panneChauffage.spots.why':
+    'A sudden temperature change stresses the fish, and the white spot parasite takes advantage (game approximation). Untreated, it can kill many fish at once (Merck).',
+  'scenario.panneChauffage.heater.title': 'Fix the heater',
+  'scenario.panneChauffage.heater.action':
+    'Settings, Water and equipment: set the heater back to 24 °C.',
+  'scenario.panneChauffage.heater.why':
+    "A thermostatic heater keeps the water at the species' temperature, whatever the room temperature.",
+  'scenario.panneChauffage.warm.title': 'Let the water warm up',
+  'scenario.panneChauffage.warm.action':
+    'Follow the temperature: the water slowly rises to at least 23 °C.',
+  'scenario.panneChauffage.warm.why':
+    'In warm water the parasite completes its cycle faster: repeated treatment gets rid of it sooner (aquariumscience.org, secondary source). Heat alone does not cure it.',
 };

@@ -67,3 +67,25 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
 - Le cycle complet dure des jours de jeu : environ un quart d'heure à ×4 pour l'ammoniaque,
   une heure pour les nitrites. Les tests de bout en bout importent un bac avancé plutôt que
   d'attendre (`docs/PIEGES.md`, cycle 179).
+
+## Lot 3/4 : « Trop de poissons » et « La panne de chauffage » (#1118, Dev, cycle 423)
+
+- **Liste séparée** : les scénarios proposés et `classroomScenarioById` passent dans
+  `sim/classroom-scenarios.ts`, qui importe le mécanisme ; `sim/classroom-scenario.ts` ne garde
+  que le modèle, les conditions et « Le cycle de l'azote ». Pas de cycle d'import, et le
+  mécanisme ne grossit plus à chaque scénario.
+- **Conditions ajoutées** : effectif maximal (`animals-at-most`), température de l'eau minimale
+  ou maximale (`temperature-at-least`, `temperature-at-most`), température visée par le
+  chauffage minimale (`heater-at-least`, `targetTemperature`), nombre d'animaux aux points
+  blancs visibles (`ich-visible-at-least`, stade contagieux de `sim/disease.ts`).
+  `scenarioFacts` lit en plus la température, la température visée et ce nombre.
+- **Bac de départ** : consigne du chauffage et température de l'eau facultatives. La panne
+  commence « cette nuit » (eau déjà à 20 °C, chauffage à 16 °C) : une condition « eau à 23 °C
+  au moins » serait vraie sur un bac à 24 °C, et la validation refuse à raison toute consigne
+  vraie au départ, même si l'ordre l'empêcherait de se cocher seule.
+- **Pas d'oxygène** : l'oxygène dissous n'est pas simulé ; « Trop de poissons » ne parle que
+  d'ammoniaque. Seuil d'observation 0,4 mg/L (approximation de jeu) : 50 animaux, filtre mûr,
+  nourris une fois par jour de jeu, le dépassent dès le deuxième jour ; 24 animaux plafonnent
+  vers 0,2 mg/L (testé).
+- **Mesure affichée** : le panneau n'affiche une mesure chiffrée que pour un composé ; la
+  température se lit sur la jauge du tableau de bord.

@@ -15,7 +15,7 @@ import { GUIDE_STEPS, whyTopics, type WhyTopicId } from '../../sim/beginner-help
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-icons';
 import { guideStepView, whyTopicView } from '../help-texts/help-texts';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
-import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenario';
+import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
 import { SCENARIO_KEYS } from '../classroom-scenario/scenario-texts';
 import { I18n } from '../i18n/i18n';

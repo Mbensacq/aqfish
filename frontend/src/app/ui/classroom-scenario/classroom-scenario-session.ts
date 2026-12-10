@@ -2,7 +2,6 @@ import { computed, DOCUMENT, effect, inject, Injectable, signal, untracked } fro
 
 import {
   advanceScenario,
-  classroomScenarioById,
   scenarioFacts,
   scenarioStartWorld,
   scenarioView,
@@ -13,6 +12,7 @@ import {
   type ScenarioProgress,
   type ScenarioView,
 } from '../../sim/classroom-scenario';
+import { classroomScenarioById } from '../../sim/classroom-scenarios';
 import { serializeWorld } from '../../sim/save';
 import { DEFAULT_SAVE_SETTINGS, type SaveSettings } from '../../sim/save-settings';
 import type { World } from '../../sim/world-types';

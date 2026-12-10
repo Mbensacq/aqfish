@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   advanceScenario,
-  CLASSROOM_SCENARIOS,
-  classroomScenarioById,
   conditionMet,
   NITROGEN_CYCLE_SCENARIO,
   NITROGEN_FISH,
@@ -17,6 +15,7 @@ import {
   type ScenarioFacts,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
 import { isFilterCycling } from './filter-maturation';
 import { initialMaintenance, maintenanceDone } from './maintenance';
 import { MAX_CONCENTRATIONS } from './water-units';
@@ -148,6 +147,9 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
         { task: 'waterTest', time: 50 },
         { task: 'waterChange', time: 60 },
       ],
+      temperature: 24,
+      heater: 24,
+      ichVisible: 0,
     };
     const next = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts);
     const view = scenarioView(NITROGEN_CYCLE_SCENARIO, next);
@@ -212,7 +214,7 @@ describe('validation d’un scénario (#1117)', () => {
     expect(!result.ok && result.error).toContain('impossible à atteindre');
   });
 
-  it('refuse un seuil nul, négatif ou non fini, et un effectif hors bornes', () => {
+  it('refuse un seuil nul, négatif, non fini ou hors bornes, et un effectif hors bornes', () => {
     for (const condition of [
       { kind: 'compound-at-least', compound: 'ammonia', mgPerLiter: 0 },
       { kind: 'compound-at-least', compound: 'ammonia', mgPerLiter: -1 },
@@ -220,6 +222,14 @@ describe('validation d’un scénario (#1117)', () => {
       { kind: 'animals-at-least', count: 0 },
       { kind: 'animals-at-least', count: 1000 },
       { kind: 'animals-at-least', count: 2.5 },
+      { kind: 'animals-at-most', count: -1 },
+      { kind: 'animals-at-most', count: 1000 },
+      { kind: 'ich-visible-at-least', count: 0 },
+      { kind: 'temperature-at-most', celsius: -5 },
+      { kind: 'temperature-at-least', celsius: 50 },
+      { kind: 'temperature-at-least', celsius: Number.NaN },
+      { kind: 'heater-at-least', celsius: 10 },
+      { kind: 'heater-at-least', celsius: 40 },
     ] as const) {
       expect(validateScenario(variant(condition)).ok, JSON.stringify(condition)).toBe(false);
     }

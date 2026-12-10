@@ -44,4 +44,59 @@ export const CLASSROOM_FR = {
   'scenario.cycleAzote.changeWater.action': 'Réglages, Eau et matériel : « Changer l’eau ».',
   'scenario.cycleAzote.changeWater.why':
     'Changer 25 à 50 % de l’eau dilue l’ammoniaque et les nitrites pendant que le filtre mûrit (UF/IFAS).',
+  'scenario.tropDePoissons.title': 'Trop de poissons',
+  'scenario.tropDePoissons.conclusion':
+    'Un bac surpeuplé se pollue plus vite que son filtre ne le nettoie. Des poissons moins nombreux, nourris raisonnablement, et des changements d’eau réguliers gardent l’eau saine.',
+  'scenario.tropDePoissons.feed.title': 'Nourrir',
+  'scenario.tropDePoissons.feed.action':
+    'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
+  'scenario.tropDePoissons.feed.why':
+    'La pollution suit ce qu’on donne à manger : plus de poissons, plus de nourriture, donc plus d’ammoniaque (Global Seafood Alliance).',
+  'scenario.tropDePoissons.ammonia.title': 'Observer la montée de l’ammoniaque',
+  'scenario.tropDePoissons.ammonia.action':
+    'Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NH₃/NH₄⁺.',
+  'scenario.tropDePoissons.ammonia.why':
+    'Cinquante animaux dépassent la capacité de ce bac : son filtre, pourtant mûr, n’élimine plus toute l’ammoniaque. Avec 24 animaux, elle reste sous ce seuil. Seuil d’observation : approximation de jeu.',
+  'scenario.tropDePoissons.testWater.title': 'Mesurer l’eau',
+  'scenario.tropDePoissons.testWater.action':
+    'Notez les valeurs des jauges, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.tropDePoissons.testWater.why':
+    'Un test montre le problème avant que les poissons en souffrent.',
+  'scenario.tropDePoissons.remove.title': 'Retirer des animaux',
+  'scenario.tropDePoissons.remove.action':
+    'Réglages, Population : 24 animaux au plus, toutes espèces comprises.',
+  'scenario.tropDePoissons.remove.why':
+    'Il faut de 1,5 à 2 L d’eau par cm de poisson tropical adulte (RSPCA) ; la capacité affichée dans Réglages, Population le calcule pour chaque espèce.',
+  'scenario.tropDePoissons.changeWater.title': 'Changer une partie de l’eau',
+  'scenario.tropDePoissons.changeWater.action': 'Réglages, Eau et matériel : « Changer l’eau ».',
+  'scenario.tropDePoissons.changeWater.why':
+    'Moins de poissons produisent moins de déchets ; changer une partie de l’eau retire tout de suite une partie de l’ammoniaque déjà là (UF/IFAS).',
+  'scenario.panneChauffage.title': 'La panne de chauffage',
+  'scenario.panneChauffage.conclusion':
+    'Une panne de chauffage refroidit l’eau en quelques heures et affaiblit les poissons tropicaux. Contre les points blancs : remonter la température, puis traiter plusieurs jours de suite (Réglages, Soins et produits).',
+  'scenario.panneChauffage.cooling.title': 'Observer la baisse de température',
+  'scenario.panneChauffage.cooling.action':
+    'Laissez tourner le bac (vitesse ×4) ; suivez la température de l’eau jusqu’à 18 °C.',
+  'scenario.panneChauffage.cooling.why':
+    'Le chauffage est tombé en panne cette nuit : l’eau, déjà à 20 °C, descend vers la température de la pièce (16 °C, approximation de jeu), loin des 24 °C où vivent les néons et les guppys.',
+  'scenario.panneChauffage.testWater.title': 'Mesurer l’eau',
+  'scenario.panneChauffage.testWater.action':
+    'Notez la température, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.panneChauffage.testWater.why':
+    'Le test confirme ce que montre le thermomètre : l’eau est trop froide pour ces poissons.',
+  'scenario.panneChauffage.spots.title': 'Repérer les points blancs',
+  'scenario.panneChauffage.spots.action':
+    'Regardez les poissons de près : des points blancs apparaissent sur la peau et les nageoires.',
+  'scenario.panneChauffage.spots.why':
+    'Un brusque changement de température stresse les poissons, et le parasite des points blancs en profite (approximation de jeu). Sans traitement, il peut tuer beaucoup de poissons d’un coup (Merck).',
+  'scenario.panneChauffage.heater.title': 'Réparer le chauffage',
+  'scenario.panneChauffage.heater.action':
+    'Réglages, Eau et matériel : remettez le chauffage à 24 °C.',
+  'scenario.panneChauffage.heater.why':
+    'Un chauffage à thermostat garde l’eau à la température de l’espèce, quelle que soit celle de la pièce.',
+  'scenario.panneChauffage.warm.title': 'Laisser l’eau se réchauffer',
+  'scenario.panneChauffage.warm.action':
+    'Suivez la température : l’eau remonte doucement jusqu’à 23 °C au moins.',
+  'scenario.panneChauffage.warm.why':
+    'Au chaud, le parasite boucle son cycle plus vite : un traitement répété en vient à bout plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.',
 } as const;
