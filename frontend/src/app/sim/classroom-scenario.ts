@@ -1,8 +1,17 @@
 import { MAX_TOTAL_FISH } from './constants';
+import { isIchContagious } from './disease';
 import { startFilterCyclingInPlace } from './filter-maturation';
 import type { MaintenanceLogEntry, MaintenanceTask } from './maintenance';
 import { cloneWorld, createDefaultWorld } from './world';
-import type { MutableWaterState } from './water';
+import {
+  MAX_HEATER_TEMPERATURE,
+  MAX_WATER_TEMPERATURE,
+  MIN_HEATER_TEMPERATURE,
+  MIN_WATER_TEMPERATURE,
+  setHeaterInPlace,
+  targetTemperature,
+  type MutableWaterState,
+} from './water';
 import { MAX_CONCENTRATIONS } from './water-units';
 import type { MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
@@ -18,6 +27,8 @@ import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-c
  *
  * Différence avec le parcours : les consignes se valident **dans l'ordre** (on observe
  * l'ammoniaque avant les nitrites), et une consigne faite le reste.
+ *
+ * Les scénarios proposés et leur ordre d'affichage : `sim/classroom-scenarios.ts`.
  */
 
 /** Composé azoté mesuré par une condition. */
@@ -36,7 +47,17 @@ export type ScenarioCondition =
       readonly mgPerLiter: number;
     }
   /** Tâche d'entretien notée au journal depuis le début du scénario. */
-  | { readonly kind: 'maintenance-done'; readonly task: MaintenanceTask };
+  | { readonly kind: 'maintenance-done'; readonly task: MaintenanceTask }
+  /** Au plus `count` animaux dans le bac (#1118 : retirer des animaux). */
+  | { readonly kind: 'animals-at-most'; readonly count: number }
+  /** Eau à `celsius` °C au plus (#1118). */
+  | { readonly kind: 'temperature-at-most'; readonly celsius: number }
+  /** Eau à `celsius` °C au moins (#1118). */
+  | { readonly kind: 'temperature-at-least'; readonly celsius: number }
+  /** Température visée par le chauffage (consigne, sinon celle du milieu) à `celsius` °C au moins. */
+  | { readonly kind: 'heater-at-least'; readonly celsius: number }
+  /** Au moins `count` animaux aux points blancs visibles (`sim/disease.ts`, contagieux). */
+  | { readonly kind: 'ich-visible-at-least'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -56,6 +77,10 @@ export interface ScenarioStartTank {
   readonly newFilter: boolean;
   /** Animaux de départ ; absent : aucun. */
   readonly population?: readonly SpeciesCountRequest[];
+  /** Consigne du chauffage, en °C ; absente : non réglée (#1118, panne de chauffage). */
+  readonly heater?: number;
+  /** Température de l'eau au départ, en °C ; absente : celle du bac par défaut. */
+  readonly temperature?: number;
 }
 
 /** Scénario guidé. */
@@ -145,9 +170,6 @@ export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
     'Vous avez suivi le cycle de l’azote : ammoniaque, puis nitrites, puis nitrates. Dans un vrai bac, il dure 6 à 8 semaines ; ici, quelques heures de jeu.',
 };
 
-/** Scénarios proposés, dans l'ordre d'affichage. */
-export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [NITROGEN_CYCLE_SCENARIO];
-
 /** Instantané du bac lu par les conditions. */
 export interface ScenarioFacts {
   /** Temps simulé, en secondes. */
@@ -159,6 +181,12 @@ export interface ScenarioFacts {
   readonly compounds: Readonly<Record<ScenarioCompound, number>>;
   /** Journal d'entretien. */
   readonly log: readonly MaintenanceLogEntry[];
+  /** Température de l'eau, en °C. */
+  readonly temperature: number;
+  /** Température visée (`targetTemperature` : consigne du chauffage, sinon celle du milieu). */
+  readonly heater: number;
+  /** Animaux aux points blancs visibles (stade visible ou aggravé). */
+  readonly ichVisible: number;
 }
 
 /** Avancement d'un scénario. */
@@ -195,12 +223,16 @@ export function scenarioFacts(world: World): ScenarioFacts {
       nitrate: world.water.nitrate,
     },
     log: world.maintenance?.log ?? [],
+    temperature: world.water.temperature,
+    heater: targetTemperature(world.water, world.environment),
+    ichVisible: world.entities.filter((entity) => isIchContagious(entity.ich)).length,
   };
 }
 
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
- * de départ, filtre neuf si demandé, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac
+ * de départ, filtre neuf, consigne du chauffage et température de l'eau si demandés, graine
+ * `SCENARIO_SEED`. Un monde neuf, distinct de tout bac
  * enregistré.
  */
 export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
@@ -209,6 +241,12 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   applySpeciesCountsInPlace(world, scenario.start.population ?? []);
   if (scenario.start.newFilter) {
     startFilterCyclingInPlace(world.water as MutableWaterState);
+  }
+  if (scenario.start.heater !== undefined) {
+    setHeaterInPlace(world.water as MutableWaterState, scenario.start.heater);
+  }
+  if (scenario.start.temperature !== undefined) {
+    (world.water as MutableWaterState).temperature = scenario.start.temperature;
   }
   return world;
 }
@@ -235,6 +273,16 @@ export function conditionMet(
       return facts.log.some(
         (entry) => entry.task === condition.task && entry.time >= progress.startedAt,
       );
+    case 'animals-at-most':
+      return facts.animals <= condition.count;
+    case 'temperature-at-most':
+      return facts.temperature <= condition.celsius;
+    case 'temperature-at-least':
+      return facts.temperature >= condition.celsius;
+    case 'heater-at-least':
+      return facts.heater >= condition.celsius;
+    case 'ich-visible-at-least':
+      return facts.ichVisible >= condition.count;
   }
 }
 
@@ -282,15 +330,45 @@ export function scenarioView(
   return { scenario, done, current: scenario.steps[done] ?? null };
 }
 
+/** Vrai si `value` est un entier dans [`min`, `max`]. */
+function isCountIn(value: number, min: number, max: number): boolean {
+  return Number.isInteger(value) && value >= min && value <= max;
+}
+
+/** `null` si `value` est un réel dans [`min`, `max`], la raison sinon (`what` : la grandeur). */
+function outOf(value: number, min: number, max: number, what: string): string | null {
+  return Number.isFinite(value) && value >= min && value <= max
+    ? null
+    : `${what} dans [${min}, ${max}] attendu (reçu : ${value})`;
+}
+
 /** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
 function unreachable(condition: ScenarioCondition): string | null {
   switch (condition.kind) {
     case 'animals-at-least':
-      return Number.isInteger(condition.count) &&
-        condition.count >= 1 &&
-        condition.count <= MAX_TOTAL_FISH
+    case 'ich-visible-at-least':
+      return isCountIn(condition.count, 1, MAX_TOTAL_FISH)
         ? null
         : `effectif dans [1, ${MAX_TOTAL_FISH}] attendu (reçu : ${condition.count})`;
+    case 'animals-at-most':
+      return isCountIn(condition.count, 0, MAX_TOTAL_FISH)
+        ? null
+        : `effectif dans [0, ${MAX_TOTAL_FISH}] attendu (reçu : ${condition.count})`;
+    case 'temperature-at-most':
+    case 'temperature-at-least':
+      return outOf(
+        condition.celsius,
+        MIN_WATER_TEMPERATURE,
+        MAX_WATER_TEMPERATURE,
+        'température (°C)',
+      );
+    case 'heater-at-least':
+      return outOf(
+        condition.celsius,
+        MIN_HEATER_TEMPERATURE,
+        MAX_HEATER_TEMPERATURE,
+        'consigne du chauffage (°C)',
+      );
     case 'fed':
       return null;
     case 'compound-at-least': {
@@ -331,9 +409,4 @@ export function validateScenario(scenario: ClassroomScenario): ScenarioValidatio
     }
   }
   return { ok: true };
-}
-
-/** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */
-export function classroomScenarioById(id: string): ClassroomScenario | undefined {
-  return CLASSROOM_SCENARIOS.find((scenario) => scenario.id === id);
 }

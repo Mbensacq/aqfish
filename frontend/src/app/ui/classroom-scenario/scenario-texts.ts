@@ -16,7 +16,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -55,6 +55,68 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.cycleAzote.changeWater.title',
         action: 'scenario.cycleAzote.changeWater.action',
         why: 'scenario.cycleAzote.changeWater.why',
+      },
+    },
+  },
+  'trop-de-poissons': {
+    title: 'scenario.tropDePoissons.title',
+    conclusion: 'scenario.tropDePoissons.conclusion',
+    steps: {
+      feed: {
+        title: 'scenario.tropDePoissons.feed.title',
+        action: 'scenario.tropDePoissons.feed.action',
+        why: 'scenario.tropDePoissons.feed.why',
+      },
+      ammonia: {
+        title: 'scenario.tropDePoissons.ammonia.title',
+        action: 'scenario.tropDePoissons.ammonia.action',
+        why: 'scenario.tropDePoissons.ammonia.why',
+      },
+      'test-water': {
+        title: 'scenario.tropDePoissons.testWater.title',
+        action: 'scenario.tropDePoissons.testWater.action',
+        why: 'scenario.tropDePoissons.testWater.why',
+      },
+      remove: {
+        title: 'scenario.tropDePoissons.remove.title',
+        action: 'scenario.tropDePoissons.remove.action',
+        why: 'scenario.tropDePoissons.remove.why',
+      },
+      'change-water': {
+        title: 'scenario.tropDePoissons.changeWater.title',
+        action: 'scenario.tropDePoissons.changeWater.action',
+        why: 'scenario.tropDePoissons.changeWater.why',
+      },
+    },
+  },
+  'panne-chauffage': {
+    title: 'scenario.panneChauffage.title',
+    conclusion: 'scenario.panneChauffage.conclusion',
+    steps: {
+      cooling: {
+        title: 'scenario.panneChauffage.cooling.title',
+        action: 'scenario.panneChauffage.cooling.action',
+        why: 'scenario.panneChauffage.cooling.why',
+      },
+      'test-water': {
+        title: 'scenario.panneChauffage.testWater.title',
+        action: 'scenario.panneChauffage.testWater.action',
+        why: 'scenario.panneChauffage.testWater.why',
+      },
+      spots: {
+        title: 'scenario.panneChauffage.spots.title',
+        action: 'scenario.panneChauffage.spots.action',
+        why: 'scenario.panneChauffage.spots.why',
+      },
+      heater: {
+        title: 'scenario.panneChauffage.heater.title',
+        action: 'scenario.panneChauffage.heater.action',
+        why: 'scenario.panneChauffage.heater.why',
+      },
+      warm: {
+        title: 'scenario.panneChauffage.warm.title',
+        action: 'scenario.panneChauffage.warm.action',
+        why: 'scenario.panneChauffage.warm.why',
       },
     },
   },

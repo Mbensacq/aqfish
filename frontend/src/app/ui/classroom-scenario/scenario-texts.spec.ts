@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenario';
+import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
 import { FR } from '../i18n/catalog-fr';
 import { SCENARIO_KEYS } from './scenario-texts';
 
