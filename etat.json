@@ -15136,10 +15136,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T01:35:07.846Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T01:35:43.949Z",
+          "note": "Issue #1108 : nombres des textes décrits + #1106 limites de mot des sources (S)"
         }
       },
       "metriques": {}
