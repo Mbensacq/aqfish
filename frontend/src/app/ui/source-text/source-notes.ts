@@ -33,10 +33,16 @@ const NOTE_BY_FRENCH: ReadonlyMap<string, MessageKey> = new Map(
   NOTE_KEYS.map((key) => [FR[key], key]),
 );
 
-/** Toutes les précisions en une passe, la plus longue d'abord : rien n'est traduit deux fois. */
+/**
+ * Toutes les précisions en une passe, la plus longue d'abord : rien n'est traduit deux fois.
+ * Limites de mot Unicode : une précision n'est jamais prise dans un mot plus long
+ * (« environ » dans « environnement », #1106).
+ */
 const NOTES = new RegExp(
-  NOTE_KEYS.map((key) => FR[key].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'),
-  'g',
+  `(?<![\\p{L}\\p{N}])(?:${NOTE_KEYS.map((key) =>
+    FR[key].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+  ).join('|')})(?![\\p{L}\\p{N}])`,
+  'gu',
 );
 
 /** Précisions françaises connues (`sourceNote.*`), pour les tests. */

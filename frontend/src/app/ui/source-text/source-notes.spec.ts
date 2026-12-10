@@ -51,11 +51,9 @@ const FRENCH_WORDS = new Set(
   (
     'le la les des du de un une et ou en au aux pour par avec selon environ soit plus moins ' +
     'seul couple sujet milieu entier longueur totale secondaire secondaires autres ' +
-    'désaccord vers proies algues flocons granulés base'
+    'désaccord vers proies algues flocons granulés'
   ).split(' '),
 );
-// « base 60 × 30 cm » est aussi de l'anglais : le mot ne compte pas.
-FRENCH_WORDS.delete('base');
 
 /** Mots français restants de `status` (adresses et titres officiels retirés). */
 function frenchRest(status: string): string[] {
@@ -112,6 +110,15 @@ describe('précisions des références de sources (#1094)', () => {
       'a pair or a small group; a pair',
     );
     expect(sourceNotesIn(en, '')).toBe('');
+  });
+
+  it('une précision n’est jamais prise dans un mot plus long (#1106)', () => {
+    expect(sourceNotesIn(en, 'environnement calme')).toBe('environnement calme');
+    expect(sourceNotesIn(en, 'sélection ; environ 5 cm')).toBe('sélection; about 5 cm');
+    expect(sourceNotesIn(en, 'environ, selon')).toBe('about, according to');
+    expect(sourceNotesIn(en, '(environ)')).toBe('(about)');
+    expect(sourceNotesIn(en, 'environ\u00a05 cm')).toBe('about\u00a05 cm');
+    expect(sourceNotesIn(en, 'environ2')).toBe('environ2');
   });
 
   it('texte réglementaire : titre officiel gardé, le reste traduit', () => {

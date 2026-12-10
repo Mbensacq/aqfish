@@ -5,11 +5,12 @@ import {
   lifespanSeconds,
   type Eldest,
 } from './aging';
-import { formatMessage } from '../core/i18n/i18n';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import {
   composeDescribed,
   describedText,
+  frenchOf,
+  withNumbers,
   type DescribedText,
   type DescribedTranslate,
   type DescribedValue,
@@ -57,16 +58,7 @@ export type AgingTextKey = keyof typeof AGING_TEXTS;
 export type AgingText = DescribedText<AgingTextKey>;
 
 /** Composition française : les nombres à virgule prennent la virgule (« 1,5 an »). */
-const FRENCH: DescribedTranslate<AgingTextKey> = (key, params) =>
-  formatMessage(
-    AGING_TEXTS[key],
-    Object.fromEntries(
-      Object.entries(params).map(([name, value]) => [
-        name,
-        typeof value === 'number' ? frenchNumber(value) : value,
-      ]),
-    ),
-  );
+const FRENCH: DescribedTranslate<AgingTextKey> = withNumbers(frenchOf(AGING_TEXTS), frenchNumber);
 
 /** Texte français de `text`. */
 export function frenchAgingText(text: AgingText): string {

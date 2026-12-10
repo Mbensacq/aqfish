@@ -46,3 +46,20 @@ export function frenchOf<K extends string>(
 ): DescribedTranslate<K> {
   return (key, params) => formatMessage(texts[key], params);
 }
+
+/**
+ * `translate`, chaque nombre inséré étant écrit par `formatNumber` (séparateur décimal de la
+ * langue) ; les textes déjà composés passent tels quels.
+ */
+export function withNumbers<K extends string>(
+  translate: DescribedTranslate<K>,
+  formatNumber: (value: number) => string,
+): DescribedTranslate<K> {
+  return (key, params) => {
+    const written: Record<string, string> = {};
+    for (const [name, value] of Object.entries(params)) {
+      written[name] = typeof value === 'number' ? formatNumber(value) : value;
+    }
+    return translate(key, written);
+  };
+}
