@@ -1,4 +1,6 @@
 import { catalogIssues, formatMessage, type MessageParams } from '../../core/i18n/i18n';
+import { BACTERIA_STARTER_REDOSE_AT, doseBacteriaStarterInPlace } from '../../sim/bacteria-starter';
+import { dosePhRegulatorInPlace, type PhRegulatorDirection } from '../../sim/ph-regulator';
 import { SPECIES } from '../../sim/species';
 import {
   applyTreatmentInPlace,
@@ -7,8 +9,14 @@ import {
   type TreatmentKind,
   type TreatmentOutcome,
 } from '../../sim/treatment';
-import { TREATMENT_GESTURE_TEXTS } from '../../sim/treatment-gesture-text';
+import {
+  TREATMENT_GESTURE_TEXTS,
+  type TreatmentGestureText,
+} from '../../sim/treatment-gesture-text';
 import { freshWater, MAX_HEATER_TEMPERATURE, type MutableWaterState } from '../../sim/water';
+import { setCarbonInPlace } from '../../sim/water-carbon';
+import { doseConditionerInPlace, type ConditionerKind } from '../../sim/water-conditioner';
+import { MAX_PH } from '../../sim/water-ph';
 import { EN } from '../i18n/catalog-en';
 import { FR, type MessageKey } from '../i18n/catalog-fr';
 import { GESTURES_EN } from '../i18n/catalog-gestures-en';
@@ -36,8 +44,51 @@ function gesture(
   });
 }
 
+/** Message d'un geste, en français et décrit (traitement ou autre produit du panneau). */
+interface DescribedOutcome {
+  readonly ok: boolean;
+  readonly message: string;
+  readonly texts: TreatmentGestureText;
+  readonly warning?: string;
+  readonly warningTexts?: TreatmentGestureText;
+}
+
+/** Eau tropicale neuve modifiée par `water`. */
+function tropical(water: Partial<MutableWaterState> = {}): MutableWaterState {
+  return { ...freshWater('tropical'), ...water } as MutableWaterState;
+}
+
+const conditioner = (kind: ConditionerKind, water = {}, amount = 1): DescribedOutcome =>
+  doseConditionerInPlace(tropical(water), kind, amount);
+const carbon = (present: boolean, water = {}): DescribedOutcome => ({
+  ok: true,
+  ...setCarbonInPlace(tropical(water), present),
+});
+const ph = (direction: PhRegulatorDirection, water = {}): DescribedOutcome =>
+  dosePhRegulatorInPlace(tropical(water), direction);
+const starter = (water = {}, amount = 1): DescribedOutcome =>
+  doseBacteriaStarterInPlace(tropical(water), amount);
+
+/** Un geste par message des autres produits du panneau « Soins » (#1102). */
+const PRODUCT_OUTCOMES: readonly DescribedOutcome[] = [
+  conditioner('thiosulfate', {}, 0),
+  conditioner('thiosulfate'),
+  conditioner('thiosulfate', { chlorine: 1 }),
+  conditioner('liant'),
+  carbon(false, { carbon: true }),
+  carbon(true),
+  carbon(true, { medication: 1 }),
+  ph(1, { ph: 7 }),
+  ph(1, { ph: MAX_PH }),
+  ph(-1, { phRegulatorWait: 1 }),
+  starter({ filter: 0.5 }, 0),
+  starter({ filter: 1 }),
+  starter({ filter: 0.5, bacteriaStarter: BACTERIA_STARTER_REDOSE_AT + 0.1 }),
+  starter({ filter: 0.5 }),
+];
+
 /** Un geste par message : refus, doses acceptées, mises en garde, plafonds de la chaleur. */
-const OUTCOMES: readonly TreatmentOutcome[] = [
+const TREATMENT_OUTCOMES: readonly TreatmentOutcome[] = [
   gesture('sel', {}, {}, 0),
   gesture('sel', { infected: 0 }),
   gesture('sel', { species: ['axolotl', 'crevette', 'guppy'] }),
@@ -60,8 +111,10 @@ const OUTCOMES: readonly TreatmentOutcome[] = [
   ),
 ];
 
+const OUTCOMES: readonly DescribedOutcome[] = [...TREATMENT_OUTCOMES, ...PRODUCT_OUTCOMES];
+
 /** Message et mise en garde décrits d'un geste. */
-function descriptions(outcome: TreatmentOutcome) {
+function descriptions(outcome: DescribedOutcome) {
   return outcome.ok && outcome.warningTexts !== undefined
     ? [outcome.texts, outcome.warningTexts]
     : [outcome.texts];
@@ -88,7 +141,7 @@ const FRENCH = [
     .map(([french]) => french!),
 ];
 
-describe('messages des gestes de soin dans la langue de l’interface (#1082)', () => {
+describe('messages des gestes de soin dans la langue de l’interface (#1082, #1102)', () => {
   it('le catalogue français reprend les textes de sim/ mot pour mot', () => {
     const expected = Object.fromEntries(
       Object.entries(TREATMENT_GESTURE_TEXTS).map(([key, text]) => [
@@ -136,6 +189,7 @@ describe('messages des gestes de soin dans la langue de l’interface (#1082)', 
   it('en anglais : aucun texte français du catalogue, espèces comprises', () => {
     const english = OUTCOMES.flatMap(descriptions).map((text) => treatmentGestureTextIn(en, text));
     expect(english.join('\n')).toContain('axolotls');
+    expect(english).toContain('pH: 7.1.');
     for (const text of english) {
       expect(FRENCH.filter((french) => text.includes(french))).toEqual([]);
       expect(text).not.toMatch(/[éèàùç«»]/);

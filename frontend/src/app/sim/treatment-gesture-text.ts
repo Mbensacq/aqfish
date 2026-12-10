@@ -6,15 +6,17 @@ import {
   type DescribedTranslate,
   type DescribedValue,
 } from './described-text';
+import { CARE_PRODUCT_TEXTS } from './care-product-text';
 import { DROPSY_WRONG_TREATMENT } from './dropsy';
 import { FUNGUS_WRONG_TREATMENT } from './fungus';
 import { SPECIES_LABELS } from './species-catalog';
 import type { SpeciesId } from './species';
-import { CARBON_TREATMENT_WARNING } from './water-carbon';
 
 /**
  * Messages des gestes de soin contre les points blancs (#1082, ADR 0212) : refus, dose acceptée
- * et mises en garde de `applyTreatmentInPlace` (`sim/treatment.ts`). Chaque message est décrit
+ * et mises en garde de `applyTreatmentInPlace` (`sim/treatment.ts`) ; puis ceux des autres
+ * produits du panneau « Soins » (#1102, `CARE_PRODUCT_TEXTS` de `sim/care-product-text.ts`).
+ * Chaque message est décrit
  * par une clé de `TREATMENT_GESTURE_TEXTS` et ses valeurs ; la simulation en compose son
  * français (`message`, `warning`), l'interface le même message dans sa langue (clé
  * `treatmentGesture.<clé>` de son catalogue). Les nombres à virgule sont insérés tels quels ;
@@ -58,7 +60,7 @@ export const TREATMENT_GESTURE_TEXTS = {
     'Velours : le sel et la chaleur ne le soignent pas ; seul le médicament le fait reculer (approximation de jeu).',
   'warning.fungus': FUNGUS_WRONG_TREATMENT,
   'warning.dropsy': DROPSY_WRONG_TREATMENT,
-  'warning.carbon': CARBON_TREATMENT_WARNING,
+  ...CARE_PRODUCT_TEXTS,
 } as const;
 
 /** Clé d'un message d'un geste de soin (hors pluriels d'espèces). */

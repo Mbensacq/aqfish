@@ -21,6 +21,7 @@ import { SHEET_EN } from './catalog-sheet-en';
 import { SOURCES_EN } from './catalog-sources-en';
 import { SPECIES_EN } from './catalog-species-en';
 import { TOOLS_EN } from './catalog-tools-en';
+import { TRANSFER_EN } from './catalog-transfer-en';
 import { TREATMENTS_EN } from './catalog-treatments-en';
 
 /**
@@ -295,7 +296,7 @@ export const EN: Catalog = {
   ...CARE_EN,
   ...LABELS_EN,
   ...SAVE_EN,
-  // Messages des gestes de soin contre les points blancs (#1082).
+  // Messages des gestes de soin (points blancs #1082, autres produits #1102).
   ...GESTURES_EN,
   // Controls reminder (#1092).
   ...COMMANDS_EN,
@@ -305,4 +306,6 @@ export const EN: Catalog = {
   ...ADVICE_EN,
   // Jauges de l'eau et résumé de santé du tableau de bord (#1091, #1105).
   ...GAUGES_EN,
+  // Transfert refusé à l'épuisette (#1102).
+  ...TRANSFER_EN,
 };

@@ -1,9 +1,10 @@
 import type { GESTURES_FR } from './catalog-gestures-fr';
 
 /**
- * Catalogue anglais des messages des gestes de soin contre les points blancs (#1082) : mêmes
- * clés que `catalog-gestures-fr.ts`. Les références (Merck, UF/IFAS, notice) ne se traduisent
- * pas ; les nombres à virgule sont insérés par la simulation.
+ * Catalogue anglais des messages des gestes de soin (points blancs #1082, autres produits du
+ * panneau « Soins » #1102) : mêmes clés que `catalog-gestures-fr.ts`. Les références (Merck,
+ * UF/IFAS, notice) ne se traduisent pas ; les nombres à virgule des traitements sont insérés par
+ * la simulation, le pH prend le point décimal (`ph.value`).
  */
 export const GESTURES_EN: Readonly<Record<keyof typeof GESTURES_FR, string>> = {
   'treatmentGesture.sentences': '{first} {second}',
@@ -47,4 +48,26 @@ export const GESTURES_EN: Readonly<Record<keyof typeof GESTURES_FR, string>> = {
     'Dropsy: neither salt, nor heat, nor this medication cures it; clean water and quarantine (game approximation).',
   'treatmentGesture.warning.carbon':
     'Activated carbon present: it removes the medication from the water. Remove it during the treatment.',
+  'treatmentGesture.conditioner.invalidDose': 'Invalid conditioner dose.',
+  'treatmentGesture.conditioner.noChlorine':
+    'No chlorine in the water: the conditioner would do nothing (see the “Products and treatments” page of the wiki).',
+  'treatmentGesture.conditioner.chlorine':
+    'Chlorine neutralized (see the “Products and treatments” page of the wiki).',
+  'treatmentGesture.conditioner.ammonia':
+    'Chlorine neutralized, ammonia bound for two days: it is still measured, the filter must keep up (see the “Products and treatments” page of the wiki).',
+  'treatmentGesture.carbon.removed': 'Activated carbon removed from the filter.',
+  'treatmentGesture.carbon.added':
+    'Activated carbon in the filter: it removes medications and the tannin color.',
+  'treatmentGesture.ph.value': '{units}.{tenths}',
+  'treatmentGesture.ph.set': 'pH: {ph}.',
+  'treatmentGesture.ph.limit': 'Dose refused: the pH is already at its limit ({ph}).',
+  'treatmentGesture.ph.tooSoon': 'Dose refused: wait before correcting the pH again. {warning}',
+  'treatmentGesture.ph.warning':
+    'Avoid sudden changes: at most 0.3 pH per day, they stress the animals.',
+  'treatmentGesture.starter.invalidDose': 'Invalid starter dose.',
+  'treatmentGesture.starter.matureFilter':
+    'Filter already mature: the bacteria starter would do nothing (see the “Products and treatments” page of the wiki).',
+  'treatmentGesture.starter.stillActive': 'Starter still active: wait before adding more.',
+  'treatmentGesture.starter.dosed':
+    'Bacteria starter added: the filter ({percent}% effective) matures faster, with no immediate effect on the water (see the “Products and treatments” page of the wiki).',
 };
