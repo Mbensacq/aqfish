@@ -15154,10 +15154,10 @@
           "note": "Verdict OK, 0 bug, captures c418 publiées (224 identiques à c417) ; npm test local non terminé (délai), CI verte ; mutation : non lancée (délai)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-10T02:23:37.943Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-10T02:55:43.841Z",
+          "note": "PR #1115 fusionnée → v1.48.5 (release + Pages OK), CI main verte ; #1108 et #1106 fermées ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
