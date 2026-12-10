@@ -7,6 +7,7 @@ import {
   FIRST_TANK_PATH_STORAGE_KEY,
   FirstTankPathPrefs,
 } from '../first-tank-path/first-tank-path-prefs';
+import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
 import { BEGINNER_GUIDE_TITLE_ID, BeginnerGuide, whyTextId } from './beginner-guide';
 import {
   BEGINNER_GUIDE_SEEN,
@@ -261,6 +262,24 @@ describe('Guide du débutant (#240)', () => {
     resume()?.click();
     expect(prefs.mode()).toBe('ouvert');
     window.localStorage.removeItem(FIRST_TANK_PATH_STORAGE_KEY);
+  });
+
+  it('scénarios pour la classe (#1117) : un bouton par scénario ; lancé, le guide se referme', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    const session = TestBed.inject(ClassroomScenarioSession);
+    const launch = vi.spyOn(session, 'launch').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    state.show();
+    await fixture.whenStable();
+    const button = root().querySelector<HTMLButtonElement>('[data-guide-scenario="cycle-azote"]');
+    expect(button?.textContent?.trim()).toBe('Lancer « Le cycle de l’azote »');
+
+    button?.click();
+    await fixture.whenStable();
+    expect(dialog()).not.toBeNull();
+    button?.click();
+    await fixture.whenStable();
+    expect(launch).toHaveBeenCalledWith('cycle-azote');
+    expect(dialog()).toBeNull();
   });
 
   it('magasin par défaut adossé à localStorage', () => {

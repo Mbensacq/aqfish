@@ -75,6 +75,7 @@ export const CATALOGUES = [
   'ui/i18n/catalog-gauges-fr.ts',
   'ui/i18n/catalog-transfer-fr.ts',
   'ui/i18n/catalog-arrival-fr.ts',
+  'ui/i18n/catalog-classroom-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */

@@ -146,6 +146,27 @@ describe('SaveShareController (#696)', () => {
     expect(autosaves).toBe(2);
   });
 
+  it('suspendAutosave : dernière sauvegarde complète, puis plus aucune écriture, import compris (#1117)', () => {
+    saves.activate(window);
+    const before = text(world!);
+    saves.suspendAutosave();
+    expect(autosaves).toBe(1);
+    expect(storage!.data.get(SAVE_STORAGE_KEY)).toBe(before);
+
+    world = createDefaultWorld(9, 'bassin');
+    expect(saves.saveNow()).toBeNull();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(saves.importSave(text(createDefaultWorld(8, 'bassin')))).toBe(true);
+    expect(storage!.data.get(SAVE_STORAGE_KEY)).toBe(before);
+  });
+
+  it('suspendAutosave avant activation : rien n’est écrit, les écritures suivantes sont coupées', () => {
+    saves.suspendAutosave();
+    expect(autosaves).toBe(0);
+    expect(saves.saveNow()).toBeNull();
+    expect(storage!.data.has(SAVE_STORAGE_KEY)).toBe(false);
+  });
+
   it('shareBase : sans requête ni fragment', () => {
     expect(shareBase('https://a.test/x/?seed=1#partage=z.A')).toBe('https://a.test/x/');
   });

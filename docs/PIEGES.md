@@ -2578,3 +2578,13 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   deux fonctions de `URL` et `HTMLAnchorElement.prototype.click` le temps du test, puis les
   remettre (`finally`). En e2e, `page.waitForEvent('download')` ; `readFileSync(…, 'utf8')`
   garde la marque d'ordre des octets (`﻿`) en tête du texte. (2026-12-10)
+- **Nouvelle partie du catalogue : l'inscrire dans `scripts/textes-en-dur.mjs`** (cycle 422,
+  #1117) : le contrôle des textes en dur lit la liste `CATALOGUES`, pas `catalog-fr.ts` ; une
+  partie `catalog-*-fr.ts` fusionnée dans `FR` mais absente de la liste fait échouer
+  `npm run lint` avec « clé absente du catalogue » pour chacune de ses clés. (2026-12-10)
+- **`aquarium-host.ts` à sa limite : brancher une fonctionnalité sans y toucher** (cycle 422,
+  #1117) : son exception de taille est au plus juste. Une session (`ui/classroom-scenario/`)
+  peut lire l'hôte par une interface étroite qu'il satisfait déjà (`saves`, `importSave`,
+  `world`, signaux de relevés) et être branchée par le composant racine (`app.ts`, `follow`).
+  Avec la sauvegarde automatique coupée (`suspendAutosave`), même l'enregistrement qui suit un
+  import n'écrit plus rien : couper **avant** d'importer le bac de scénario. (2026-12-10)

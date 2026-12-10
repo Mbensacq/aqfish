@@ -25,6 +25,8 @@ import { DecorBadge } from './ui/decor-badge/decor-badge';
 import { DecorEditor } from './ui/decor-editor/decor-editor';
 import { EXCLUSIVE_PANELS, firstTankPathVisible } from './ui/exclusive-panels/exclusive-panels';
 import { FirstTankPath } from './ui/first-tank-path/first-tank-path';
+import { ClassroomScenarioPanel } from './ui/classroom-scenario/classroom-scenario';
+import { ClassroomScenarioSession } from './ui/classroom-scenario/classroom-scenario-session';
 import { GuidedTour } from './ui/welcome/guided-tour';
 import { Welcome } from './ui/welcome/welcome';
 import { WelcomeState } from './ui/welcome/welcome-state';
@@ -80,6 +82,7 @@ import type { SpeciesId } from './sim/species';
     DecorBadge,
     DecorEditor,
     FirstTankPath,
+    ClassroomScenarioPanel,
     GuidedTour,
     Pharmacy,
     PhotoAlbum,
@@ -133,6 +136,8 @@ export class App {
     firstTankPathVisible(this.panel()?.open() ?? false, this.status()?.detailOpen() ?? false),
   );
   private readonly aquarium = viewChild<AquariumHost>('aquarium');
+  /** Scénario guidé en cours (#1117) : son panneau prend la place du parcours. */
+  protected readonly scenario = inject(ClassroomScenarioSession);
   /** Nom du bac affiché, repris dans le nom du fichier des mesures exportées (#1116). */
   protected readonly shownTankName = computed(
     () =>
@@ -158,6 +163,14 @@ export class App {
       } else {
         guide.showOnFirstVisit();
       }
+      this.scenario.follow(() => this.aquarium());
+      // Scénario lancé depuis le guide (#1117) : le wiki d'où vient le guide se referme, pour
+      // laisser voir le bac et le panneau du scénario (sur téléphone, il couvre tout l'écran).
+      effect(() => {
+        if (this.scenario.launched() > 0) {
+          untracked(() => this.wiki()?.close());
+        }
+      });
       const stop = listenToHiddenInterface(inject(DOCUMENT), this.hiddenInterface);
       inject(DestroyRef).onDestroy(stop);
     }

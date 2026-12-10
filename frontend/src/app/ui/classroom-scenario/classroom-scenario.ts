@@ -1,0 +1,115 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+
+import type { Locale } from '../../core/i18n/i18n';
+import { I18n } from '../i18n/i18n';
+import { ClassroomScenarioSession } from './classroom-scenario-session';
+import { SCENARIO_KEYS, type ScenarioStepKeys } from './scenario-texts';
+
+/** Concentration en mg/L à deux décimales, avec la virgule en français. */
+export function formatMgPerLiter(value: number, locale: Locale): string {
+  const text = (Number.isFinite(value) ? value : 0).toFixed(2);
+  return locale === 'fr' ? text.replace('.', ',') : text;
+}
+
+/** Consigne affichée : clés de ses textes, faite ou non, en cours ou non. */
+interface StepLine {
+  readonly id: string;
+  readonly keys: ScenarioStepKeys;
+  readonly done: boolean;
+  readonly current: boolean;
+}
+
+/**
+ * Panneau « Scénario » (#1117, ADR 0214) : la liste des consignes, chacune cochée d'elle-même
+ * quand sa condition devient vraie, la consigne en cours détaillée (action, pourquoi, mesure du
+ * composé suivi), puis le texte de fin. En bordure gauche, sans voile ni focus imposé, à la
+ * place du parcours « Mon premier aquarium » le temps du scénario.
+ */
+@Component({
+  selector: 'app-classroom-scenario',
+  template: `@if (session.view(); as view) {
+    <aside
+      class="scenario"
+      data-classroom-scenario
+      [attr.data-scenario]="view.scenario.id"
+      [attr.data-step]="view.current?.id ?? 'fin'"
+      [attr.data-done]="view.done"
+      [attr.aria-label]="t('scenario.region')"
+    >
+      <h2 class="scenario__title">
+        {{ t('scenario.label') }} {{ t(keys().title) }}
+        <span class="scenario__count">{{ view.done }}/{{ view.scenario.steps.length }}</span>
+      </h2>
+      <ol class="scenario__steps" [attr.aria-label]="t('scenario.steps')" aria-live="polite">
+        @for (line of lines(); track line.id) {
+          <li
+            class="scenario__step"
+            [class.scenario__step--current]="line.current"
+            [attr.data-scenario-step]="line.id"
+            [attr.data-checked]="line.done"
+          >
+            <label class="scenario__check">
+              <input type="checkbox" disabled [checked]="line.done" />
+              {{ t(line.keys.title) }}
+            </label>
+            @if (line.current) {
+              <p class="scenario__action">{{ t(line.keys.action) }}</p>
+              <p class="scenario__why">
+                <b>{{ t('scenario.why') }}</b> {{ t(line.keys.why) }}
+              </p>
+              @if (measureText(); as text) {
+                <p class="scenario__measure" data-scenario-measure>{{ text }}</p>
+              }
+            }
+          </li>
+        }
+      </ol>
+      @if (!view.current) {
+        <p class="scenario__end" data-scenario-end>
+          <b>{{ t('scenario.done') }}</b> {{ t(keys().conclusion) }}
+        </p>
+      }
+      <p class="scenario__note">{{ t('scenario.savedTank') }}</p>
+      <button type="button" class="scenario__quit" data-scenario-quit (click)="session.quit()">
+        {{ t('scenario.quit') }}
+      </button>
+    </aside>
+  }`,
+  styleUrl: './classroom-scenario.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ClassroomScenarioPanel {
+  private readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
+  protected readonly session = inject(ClassroomScenarioSession);
+
+  /** Clés des textes du scénario en cours. */
+  protected readonly keys = computed(() => SCENARIO_KEYS[this.session.view()?.scenario.id ?? '']);
+
+  protected readonly lines = computed<readonly StepLine[]>(() => {
+    const view = this.session.view();
+    const keys = this.keys();
+    if (!view || !keys) {
+      return [];
+    }
+    return view.scenario.steps.map((step, index) => ({
+      id: step.id,
+      keys: keys.steps[step.id],
+      done: index < view.done,
+      current: index === view.done,
+    }));
+  });
+
+  /** Mesure du composé suivi par la consigne en cours, dans la langue de l'interface. */
+  protected readonly measureText = computed(() => {
+    const measure = this.session.measure();
+    if (!measure) {
+      return null;
+    }
+    const locale = this.i18n.locale();
+    return this.t('scenario.measure', {
+      value: formatMgPerLiter(measure.value, locale),
+      target: formatMgPerLiter(measure.target, locale),
+    });
+  });
+}
