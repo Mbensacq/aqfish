@@ -135,7 +135,12 @@ describe('quarantaine : isolement des traitements (#547)', () => {
   it('refus sans changement : bac inconnu, aucun malade, mode décor, traitement inconnu', () => {
     const room = roomWithQuarantine();
     const unknown = treatTank(room, 99, 'sel');
-    expect(unknown).toEqual({ ok: false, room, message: 'Bac introuvable' });
+    expect(unknown).toEqual({
+      ok: false,
+      room,
+      message: 'Bac introuvable',
+      texts: { quarantine: { key: 'unknownTank' } },
+    });
     // La quarantaine est vide : aucun malade à soigner.
     const empty = treatTank(room, 1, 'medicament');
     expect(empty.ok).toBe(false);
@@ -317,7 +322,12 @@ describe('amorce de bactéries d’un bac posé (#553)', () => {
   it('refus sans changement : bac inconnu, filtre mûr, amorce encore active, mode décor', () => {
     const room = roomWithQuarantine();
     const unknown = doseTankStarter(room, 99);
-    expect(unknown).toEqual({ ok: false, room, message: 'Bac introuvable' });
+    expect(unknown).toEqual({
+      ok: false,
+      room,
+      message: 'Bac introuvable',
+      texts: { quarantine: { key: 'unknownTank' } },
+    });
     // Bac de départ : filtre mûr.
     const mature = doseTankStarter(room, 0);
     expect(mature.ok).toBe(false);
@@ -339,6 +349,7 @@ describe('amorce de bactéries d’un bac posé (#553)', () => {
       ok: false,
       room: decorRoom,
       message: '« Quarantaine » est en mode décor : pas de soins',
+      texts: { quarantine: { key: 'decor', params: { name: 'Quarantaine' } } },
     });
   });
 
