@@ -15470,6 +15470,12 @@
           "debut": "2026-12-11T03:55:05.388Z",
           "fin": "2026-12-11T04:29:01.491Z",
           "note": "PR #1138 : scénario « Les plantes et les nitrates » (#1131), CI verte 12/12 ; unitaires 8085 verts, e2e ciblés 2/2 local ; capture c427 trois-quarts regardée"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T04:29:37.079Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
