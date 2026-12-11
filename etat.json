@@ -15404,6 +15404,12 @@
           "debut": "2026-12-11T00:50:18.743Z",
           "fin": "2026-12-11T01:18:47.440Z",
           "note": "Verdict OK, 0 bug, CI 12/12, unitaires 8069 verts, e2e scénario 3/3 locaux, 5 angles identiques à c424, captures c425 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T01:19:25.138Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
