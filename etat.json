@@ -15472,10 +15472,10 @@
           "note": "PR #1138 : scénario « Les plantes et les nitrates » (#1131), CI verte 12/12 ; unitaires 8085 verts, e2e ciblés 2/2 local ; capture c427 trois-quarts regardée"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T04:29:37.079Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T04:51:20.136Z",
+          "note": "Verdict OK, 0 bug, CI 12/12, unitaires/lint/format verts, e2e ciblés verts ; 5 angles identiques à c426, captures c427 publiées"
         }
       },
       "metriques": {}
