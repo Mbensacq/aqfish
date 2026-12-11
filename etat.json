@@ -15464,6 +15464,12 @@
           "debut": "2026-12-11T03:54:08.105Z",
           "fin": "2026-12-11T03:54:28.702Z",
           "note": "Issue #1131 : scénario « Les plantes et les nitrates » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T03:55:05.388Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
