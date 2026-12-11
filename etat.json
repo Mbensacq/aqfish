@@ -15568,10 +15568,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T08:43:19.892Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T08:43:43.580Z",
+          "note": "Issue #1134 : bilan de scénario imprimable (S)"
         }
       },
       "metriques": {}
