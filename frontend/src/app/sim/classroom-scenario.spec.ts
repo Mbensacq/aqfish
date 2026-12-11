@@ -19,6 +19,7 @@ import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenario
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { isFilterCycling } from './filter-maturation';
 import { initialMaintenance, maintenanceDone } from './maintenance';
+import { FRESH_PH, MAX_PH, MIN_PH } from './water-ph';
 import { MAX_CONCENTRATIONS } from './water-units';
 import {
   MAX_HEATER_TEMPERATURE,
@@ -158,6 +159,7 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
       heater: 24,
       ichVisible: 0,
       plants: 0,
+      ph: 7,
     };
     const next = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts);
     const view = scenarioView(NITROGEN_CYCLE_SCENARIO, next);
@@ -398,5 +400,96 @@ describe('conditions « plantes » et « composé au plus » (#1131)', () => {
       ok: false,
       error: 'cycle-azote, add-fish : déjà vraie sur le bac de départ',
     });
+  });
+});
+
+describe('conditions « pH au moins / au plus » (#1132)', () => {
+  const start = scenarioStartWorld(NITROGEN_CYCLE_SCENARIO);
+  const progress = startScenario(NITROGEN_CYCLE_SCENARIO, scenarioFacts(start));
+  const facts = (ph: number): ScenarioFacts => ({ ...scenarioFacts(start), ph });
+
+  /** `NITROGEN_CYCLE_SCENARIO` réduit à une consigne `condition`, bac de départ à pH `ph`. */
+  function single(condition: ScenarioCondition, ph?: number): ClassroomScenario {
+    return {
+      ...NITROGEN_CYCLE_SCENARIO,
+      start: { ...NITROGEN_CYCLE_SCENARIO.start, ph },
+      steps: [{ ...NITROGEN_CYCLE_SCENARIO.steps[0], condition }],
+    };
+  }
+
+  it('pH relevé tel quel, sans changer le bac ; départ sans pH : celui de l’eau neuve', () => {
+    expect(scenarioFacts(start).ph).toBe(FRESH_PH.tropical);
+    const before = JSON.stringify(start);
+    scenarioFacts(start);
+    expect(JSON.stringify(start)).toBe(before);
+    expect(scenarioFacts(scenarioStartWorld(single({ kind: 'fed' }, 5.5))).ph).toBe(5.5);
+  });
+
+  it('« pH au moins » : vraie au seuil et au-dessus, fausse juste en dessous', () => {
+    const condition: ScenarioCondition = { kind: 'ph-at-least', ph: 6.8 };
+    expect(conditionMet(condition, progress, facts(6.79))).toBe(false);
+    expect(conditionMet(condition, progress, facts(6.8))).toBe(true);
+    expect(conditionMet(condition, progress, facts(MAX_PH))).toBe(true);
+    expect(conditionMet(condition, progress, facts(Number.NaN))).toBe(false);
+  });
+
+  it('« pH au plus » : vraie au seuil et en dessous, fausse juste au-dessus', () => {
+    const condition: ScenarioCondition = { kind: 'ph-at-most', ph: 6.5 };
+    expect(conditionMet(condition, progress, facts(6.51))).toBe(false);
+    expect(conditionMet(condition, progress, facts(6.5))).toBe(true);
+    expect(conditionMet(condition, progress, facts(MIN_PH))).toBe(true);
+    expect(conditionMet(condition, progress, facts(Number.NaN))).toBe(false);
+  });
+
+  it('seuils aux bornes : le maximum pour « au moins », le minimum pour « au plus »', () => {
+    expect(validateScenario(single({ kind: 'ph-at-least', ph: MAX_PH }))).toEqual({ ok: true });
+    expect(validateScenario(single({ kind: 'ph-at-most', ph: MIN_PH }))).toEqual({ ok: true });
+    expect(validateScenario(single({ kind: 'ph-at-least', ph: 6.5 }, 6.4))).toEqual({ ok: true });
+  });
+
+  it('refuse un seuil toujours vrai, hors bornes ou non fini', () => {
+    const cases: readonly [ScenarioCondition, string][] = [
+      [
+        { kind: 'ph-at-least', ph: MIN_PH },
+        `pH dans ]${MIN_PH}, ${MAX_PH}] attendu (reçu : ${MIN_PH})`,
+      ],
+      [{ kind: 'ph-at-least', ph: 10 }, `pH dans ]${MIN_PH}, ${MAX_PH}] attendu (reçu : 10)`],
+      [
+        { kind: 'ph-at-most', ph: MAX_PH },
+        `pH dans [${MIN_PH}, ${MAX_PH}[ attendu (reçu : ${MAX_PH})`,
+      ],
+      [{ kind: 'ph-at-most', ph: 3 }, `pH dans [${MIN_PH}, ${MAX_PH}[ attendu (reçu : 3)`],
+      [
+        { kind: 'ph-at-most', ph: Number.NaN },
+        `pH dans [${MIN_PH}, ${MAX_PH}[ attendu (reçu : NaN)`,
+      ],
+    ];
+    for (const [condition, reason] of cases) {
+      const result = validateScenario(single(condition));
+      expect(result.ok, JSON.stringify(condition)).toBe(false);
+      expect(result.ok ? '' : result.error).toContain(reason);
+    }
+  });
+
+  it('refuse une consigne de pH déjà vraie au départ', () => {
+    expect(validateScenario(single({ kind: 'ph-at-least', ph: 7 }))).toEqual({
+      ok: false,
+      error: 'cycle-azote, add-fish : déjà vraie sur le bac de départ',
+    });
+    expect(validateScenario(single({ kind: 'ph-at-most', ph: 7 }))).toEqual({
+      ok: false,
+      error: 'cycle-azote, add-fish : déjà vraie sur le bac de départ',
+    });
+  });
+
+  it('bac de départ : refuse un pH hors bornes ou non fini, accepte les bornes', () => {
+    const fed: ScenarioCondition = { kind: 'fed' };
+    expect(validateScenario(single(fed, MIN_PH))).toEqual({ ok: true });
+    expect(validateScenario(single(fed, MAX_PH))).toEqual({ ok: true });
+    for (const ph of [MIN_PH - 0.1, MAX_PH + 0.1, Number.NaN]) {
+      const result = validateScenario(single(fed, ph));
+      expect(result.ok, String(ph)).toBe(false);
+      expect(result.ok ? '' : result.error).toContain(`pH dans [${MIN_PH}, ${MAX_PH}] attendu`);
+    }
   });
 });

@@ -129,4 +129,25 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'Let the tank run (speed x4), feeding every day; follow the NO3- curve down to 27 mg/L.',
   'scenario.plantesNitrates.nitrate.why':
     'Without water changes, it is the plants that bring nitrates down, all the more as they grow. Observation threshold: game approximation.',
+  'scenario.phDerive.title': 'The drifting pH',
+  'scenario.phDerive.conclusion':
+    'The pH of a stocked tank slowly falls over time. Regular water changes keep it within the range of the species; a regulator only corrects in small steps, and does not replace a test.',
+  'scenario.phDerive.testWater.title': 'Measure the pH',
+  'scenario.phDerive.testWater.action':
+    'Write down the pH (pH gauge), then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.phDerive.testWater.why':
+    'In a stocked tank, turning waste into nitrates acidifies the water: without water changes, the pH slowly falls (UF/IFAS, Merck). Here it is at 6.4, below the guppy range (6.5 to 8.5, game approximation): the gauge is red.',
+  'scenario.phDerive.changeWater.title': 'Change part of the water',
+  'scenario.phDerive.changeWater.action': 'Settings, Water and equipment: “Change the water”.',
+  'scenario.phDerive.changeWater.why':
+    'Fresh water (pH 7 in this tank) raises the pH: replacing 30% of it brings the pH 30% of the way back (game approximation).',
+  'scenario.phDerive.tolerated.title': 'Back within the guppy range',
+  'scenario.phDerive.tolerated.action': 'Look at the pH gauge: it turns orange above 6.5.',
+  'scenario.phDerive.tolerated.why':
+    'Within their tolerated range, the health of the guppies stops falling. Most freshwater fish cope with slow pH changes between 5.5 and 8.5 (VIN/WSAVA).',
+  'scenario.phDerive.ideal.title': 'Reach the ideal pH',
+  'scenario.phDerive.ideal.action':
+    'Change the water again, or Settings, Care and products: “pH +”, one dose at a time, up to at least 6.8.',
+  'scenario.phDerive.ideal.why':
+    'A sudden pH change harms animals: it is corrected step by step. The regulator is limited to three doses per game day (game approximation). At 6.8, the gauge turns green.',
 };

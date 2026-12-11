@@ -16,7 +16,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -143,6 +143,32 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.plantesNitrates.nitrate.title',
         action: 'scenario.plantesNitrates.nitrate.action',
         why: 'scenario.plantesNitrates.nitrate.why',
+      },
+    },
+  },
+  'ph-derive': {
+    title: 'scenario.phDerive.title',
+    conclusion: 'scenario.phDerive.conclusion',
+    steps: {
+      'test-water': {
+        title: 'scenario.phDerive.testWater.title',
+        action: 'scenario.phDerive.testWater.action',
+        why: 'scenario.phDerive.testWater.why',
+      },
+      'change-water': {
+        title: 'scenario.phDerive.changeWater.title',
+        action: 'scenario.phDerive.changeWater.action',
+        why: 'scenario.phDerive.changeWater.why',
+      },
+      tolerated: {
+        title: 'scenario.phDerive.tolerated.title',
+        action: 'scenario.phDerive.tolerated.action',
+        why: 'scenario.phDerive.tolerated.why',
+      },
+      ideal: {
+        title: 'scenario.phDerive.ideal.title',
+        action: 'scenario.phDerive.ideal.action',
+        why: 'scenario.phDerive.ideal.why',
       },
     },
   },

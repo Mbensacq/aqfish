@@ -13,6 +13,7 @@ import {
   targetTemperature,
   type MutableWaterState,
 } from './water';
+import { MAX_PH, MIN_PH } from './water-ph';
 import { MAX_CONCENTRATIONS } from './water-units';
 import type { MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
@@ -66,7 +67,11 @@ export type ScenarioCondition =
       readonly kind: 'compound-at-most';
       readonly compound: ScenarioCompound;
       readonly mgPerLiter: number;
-    };
+    }
+  /** pH de l'eau au moins égal à `ph` (#1132 : remonter un pH qui a dérivé). */
+  | { readonly kind: 'ph-at-least'; readonly ph: number }
+  /** pH de l'eau au plus égal à `ph` (#1132). */
+  | { readonly kind: 'ph-at-most'; readonly ph: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -94,6 +99,8 @@ export interface ScenarioStartTank {
   readonly withoutPlants?: boolean;
   /** Nitrates au départ, en mg/L ; absents : ceux du bac par défaut (#1131). */
   readonly nitrate?: number;
+  /** pH de l'eau au départ ; absent : celui de l'eau neuve de l'environnement (#1132). */
+  readonly ph?: number;
 }
 
 /** Scénario guidé. */
@@ -202,6 +209,8 @@ export interface ScenarioFacts {
   readonly ichVisible: number;
   /** Plantes du décor (#1131). */
   readonly plants: number;
+  /** pH de l'eau (#1132). */
+  readonly ph: number;
 }
 
 /** Avancement d'un scénario. */
@@ -242,6 +251,7 @@ export function scenarioFacts(world: World): ScenarioFacts {
     heater: targetTemperature(world.water, world.environment),
     ichVisible: countIchVisible(world),
     plants: countPlants(world),
+    ph: world.water.ph,
   };
 }
 
@@ -269,8 +279,8 @@ function countIchVisible(world: World): number {
 
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
- * de départ, filtre neuf, consigne du chauffage, température de l'eau, nitrates et décor sans
- * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
+ * de départ, filtre neuf, consigne du chauffage, température de l'eau, nitrates, pH et décor
+ * sans plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
 export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   const { start } = scenario;
@@ -287,7 +297,7 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   return world;
 }
 
-/** Filtre neuf, chauffage, température et nitrates de départ de `start`, appliqués à `water`. */
+/** Filtre neuf, chauffage, température, nitrates et pH de départ de `start`, appliqués à `water`. */
 function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
   if (start.newFilter) {
     startFilterCyclingInPlace(water);
@@ -300,6 +310,9 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
   }
   if (start.nitrate !== undefined) {
     water.nitrate = start.nitrate;
+  }
+  if (start.ph !== undefined) {
+    water.ph = start.ph;
   }
 }
 
@@ -339,6 +352,10 @@ export function conditionMet(
       return facts.plants >= condition.count;
     case 'compound-at-most':
       return facts.compounds[condition.compound] <= condition.mgPerLiter;
+    case 'ph-at-least':
+      return facts.ph >= condition.ph;
+    case 'ph-at-most':
+      return facts.ph <= condition.ph;
   }
 }
 
@@ -424,6 +441,19 @@ function compoundOutOf(
   return `${compound} dans ${bounds} mg/L attendu (reçu : ${mgPerLiter})`;
 }
 
+/**
+ * `null` si `ph` est un pH qu'une condition peut viser, la raison sinon : dans ]MIN_PH, MAX_PH]
+ * pour « au moins » (le minimum serait toujours vrai), dans [MIN_PH, MAX_PH[ pour « au plus ».
+ */
+function phOutOf(ph: number, atMost: boolean): string | null {
+  const inside = atMost ? ph >= MIN_PH && ph < MAX_PH : ph > MIN_PH && ph <= MAX_PH;
+  if (Number.isFinite(ph) && inside) {
+    return null;
+  }
+  const bounds = atMost ? `[${MIN_PH}, ${MAX_PH}[` : `]${MIN_PH}, ${MAX_PH}]`;
+  return `pH dans ${bounds} attendu (reçu : ${ph})`;
+}
+
 /** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
 function unreachable(condition: ScenarioCondition): string | null {
   switch (condition.kind) {
@@ -453,6 +483,10 @@ function unreachable(condition: ScenarioCondition): string | null {
       return compoundOutOf(condition.compound, condition.mgPerLiter, false);
     case 'compound-at-most':
       return compoundOutOf(condition.compound, condition.mgPerLiter, true);
+    case 'ph-at-least':
+      return phOutOf(condition.ph, false);
+    case 'ph-at-most':
+      return phOutOf(condition.ph, true);
     case 'fed':
     case 'maintenance-done':
       return null;
@@ -465,6 +499,7 @@ function invalidStart(start: ScenarioStartTank): string | null {
     [start.heater, MIN_HEATER_TEMPERATURE, MAX_HEATER_TEMPERATURE, 'consigne du chauffage (°C)'],
     [start.temperature, MIN_WATER_TEMPERATURE, MAX_WATER_TEMPERATURE, 'température (°C)'],
     [start.nitrate, 0, MAX_CONCENTRATIONS.nitrate, 'nitrates (mg/L)'],
+    [start.ph, MIN_PH, MAX_PH, 'pH'],
   ];
   for (const [value, min, max, what] of checks) {
     const reason = value === undefined ? null : outOf(value, min, max, what);
@@ -477,7 +512,7 @@ function invalidStart(start: ScenarioStartTank): string | null {
 
 /**
  * Valide `scenario` : au moins une consigne, identifiants uniques, bac de départ dans les bornes
- * (consigne du chauffage, température de l'eau, nitrates), chaque condition atteignable
+ * (consigne du chauffage, température de l'eau, nitrates, pH), chaque condition atteignable
  * (bornes de la simulation) et **fausse** sur le bac de départ (sinon la consigne se cocherait
  * seule). Ne lève jamais.
  */

@@ -132,4 +132,26 @@ export const CLASSROOM_FR = {
     'Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NO₃⁻ jusqu’à 27 mg/L.',
   'scenario.plantesNitrates.nitrate.why':
     'Sans changement d’eau, ce sont les plantes qui font baisser les nitrates, et d’autant plus qu’elles poussent. Seuil d’observation : approximation de jeu.',
+  'scenario.phDerive.title': 'Le pH qui dérive',
+  'scenario.phDerive.conclusion':
+    'Le pH d’un bac peuplé baisse doucement avec le temps. Des changements d’eau réguliers le gardent dans la plage des espèces ; un régulateur ne corrige qu’à petits pas, et ne remplace pas un test.',
+  'scenario.phDerive.testWater.title': 'Mesurer le pH',
+  'scenario.phDerive.testWater.action':
+    'Notez le pH (jauge pH), puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.phDerive.testWater.why':
+    'Dans un bac peuplé, la transformation des déchets en nitrates acidifie l’eau : sans changement d’eau, le pH baisse peu à peu (UF/IFAS, Merck). Ici, il est à 6,4, sous la plage des guppys (6,5 à 8,5, approximation de jeu) : la jauge est au rouge.',
+  'scenario.phDerive.changeWater.title': 'Changer une partie de l’eau',
+  'scenario.phDerive.changeWater.action': 'Réglages, Eau et matériel : « Changer l’eau ».',
+  'scenario.phDerive.changeWater.why':
+    'L’eau neuve (pH 7 dans ce bac) remonte le pH : en remplacer 30 % le rapproche de 30 % du chemin (approximation de jeu).',
+  'scenario.phDerive.tolerated.title': 'Revenir dans la plage des guppys',
+  'scenario.phDerive.tolerated.action':
+    'Regardez la jauge pH : elle passe à l’orange au-dessus de 6,5.',
+  'scenario.phDerive.tolerated.why':
+    'Dans leur plage tolérée, la santé des guppys cesse de baisser. La plupart des poissons d’eau douce supportent des changements lents de pH entre 5,5 et 8,5 (VIN/WSAVA).',
+  'scenario.phDerive.ideal.title': 'Atteindre le pH idéal',
+  'scenario.phDerive.ideal.action':
+    'Changez encore l’eau, ou Réglages, Soins et produits : « pH + », une dose à la fois, jusqu’à 6,8 au moins.',
+  'scenario.phDerive.ideal.why':
+    'Un pH qui change brusquement fait du tort aux animaux : on le corrige pas à pas. Le régulateur est limité à trois doses par jour de jeu (approximation de jeu). À 6,8, la jauge passe au vert.',
 } as const;
