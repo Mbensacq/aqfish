@@ -78,6 +78,7 @@ l'identifiant du scénario.
 | Le cycle de l'azote | <https://mbensacq.github.io/aqfish/?scenario=cycle-azote> |
 | Trop de poissons | <https://mbensacq.github.io/aqfish/?scenario=trop-de-poissons> |
 | La panne de chauffage | <https://mbensacq.github.io/aqfish/?scenario=panne-chauffage> |
+| Les plantes et les nitrates | <https://mbensacq.github.io/aqfish/?scenario=plantes-nitrates> |
 
 Le bouton « Copier le lien », à côté de chaque scénario dans le guide du débutant, donne la même
 adresse. À l'ouverture, le scénario démarre sur son propre bac ; le bac que l'élève avait

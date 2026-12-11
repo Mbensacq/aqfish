@@ -113,3 +113,21 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   copie dans le presse-papiers passe dans `core/clipboard/copy-text.ts`, partagée avec le lien
   de partage.
 
+## Lot 5 : « Les plantes et les nitrates » (#1131, Dev, cycle 427)
+
+- **Conditions ajoutées** : plantes du décor en nombre minimal (`plants-at-least`, de 1 à
+  `MAX_DECOR_ITEMS`) et composé sous un seuil (`compound-at-most`, seuil dans
+  [0, maximum[ : au maximum, la condition serait toujours vraie). `scenarioFacts` compte en plus
+  les plantes du décor, sans tableau intermédiaire.
+- **Bac de départ** : deux options facultatives, `withoutPlants` (plantes du décor par défaut
+  retirées par `setDecorInPlace`, rochers et bois gardés, obstacles recalculés) et `nitrate`
+  (mg/L, borné comme la simulation, vérifié par `validateScenario`). Le scénario part d'un bac
+  tropical mûr de six néons, sans plantes, à 30 mg/L (entre « à surveiller » et « mauvaise ») :
+  une consigne « au moins dix plantes » serait vraie sur le bac par défaut, qui en a huit.
+- **Modèle d'absorption inchangé** (`sim/plant-uptake.ts`) : avec six radeaux de salvinia et
+  quatre grandes plantes posés à l'éditeur, nourri une fois par jour de jeu, les nitrates
+  passent sous 27 mg/L le sixième jour (une demi-heure à la vitesse ×4) ; sans plante, ils
+  montent (testé). Seuil de 27 mg/L : approximation de jeu. Une baisse plus forte demanderait
+  des dizaines de plantes ou des jours de jeu de plus.
+- **Mesure affichée** : le panneau montre aussi la mesure d'un composé « au plus », avec son
+  objectif.

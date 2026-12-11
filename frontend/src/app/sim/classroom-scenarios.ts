@@ -2,7 +2,7 @@ import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-sce
 import { WATER_TEMPERATURES } from './water';
 
 /**
- * Scénarios guidés proposés à la classe (#1117, #1118, ADR 0214), en données : bac de départ,
+ * Scénarios guidés proposés à la classe (#1117, #1118, #1131, ADR 0214), en données : bac de départ,
  * consignes et texte de fin. Chaque affirmation cite sa source (`docs/ECOSYSTEME.md`,
  * `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
@@ -154,11 +154,82 @@ export const HEATER_FAILURE_SCENARIO: ClassroomScenario = {
     'Une panne de chauffage refroidit l’eau en quelques heures et affaiblit les poissons tropicaux. Contre les points blancs : remonter la température, puis traiter plusieurs jours de suite (Réglages, Soins et produits).',
 };
 
+/** Animaux de départ de « Les plantes et les nitrates » : un petit banc, nourri chaque jour. */
+export const PLANTS_POPULATION = [{ species: 'neon', count: 6 }] as const;
+
+/**
+ * Nitrates au départ de « Les plantes et les nitrates », en mg/L : un bac mûr qui tourne depuis
+ * longtemps sans plantes ni changement d'eau, entre les seuils « à surveiller » (20) et
+ * « mauvaise » (40) de `COMPOUND_THRESHOLDS`.
+ */
+export const PLANTS_START_NITRATE = 30;
+
+/** Plantes à poser dans « Les plantes et les nitrates ». */
+export const PLANTS_TO_ADD = 10;
+
+/**
+ * Nitrates à atteindre, en mg/L. **Approximation de jeu** : dix plantes (six radeaux de salvinia,
+ * quatre grandes plantes) les y amènent en six jours de jeu (une demi-heure à la vitesse ×4), en
+ * nourrissant chaque jour ; sans plante, ils montent (testé).
+ */
+export const PLANTS_TARGET_NITRATE = 27;
+
+/** « Les plantes et les nitrates » (`docs/ECOSYSTEME.md` § 3.3 ; `sim/plant-uptake.ts`). */
+export const PLANTS_NITRATE_SCENARIO: ClassroomScenario = {
+  id: 'plantes-nitrates',
+  title: 'Les plantes et les nitrates',
+  start: {
+    environment: 'tropical',
+    newFilter: false,
+    withoutPlants: true,
+    population: PLANTS_POPULATION,
+    nitrate: PLANTS_START_NITRATE,
+  },
+  steps: [
+    {
+      id: 'test-water',
+      title: 'Mesurer l’eau',
+      action:
+        'Notez les nitrates (jauge NO₃⁻), puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+      why: `Ce bac sans plantes tourne depuis longtemps : les nitrates, dernier maillon du cycle de l’azote, s’y accumulent (${PLANTS_START_NITRATE} mg/L). Le filtre ne les retire pas ; un changement d’eau, si (UF/IFAS).`,
+      condition: { kind: 'maintenance-done', task: 'waterTest' },
+    },
+    {
+      id: 'plant',
+      title: 'Planter',
+      action: `Réglages, Décor : « Éditer le décor », puis posez au moins ${PLANTS_TO_ADD} plantes. La salvinia flottante absorbe le plus.`,
+      why: 'Les plantes prennent l’azote dissous pour pousser : l’ammonium d’abord, puis les nitrates. Les plantes flottantes en prennent plus que les plantes à tige (Reddy et De Busk 1985).',
+      condition: { kind: 'plants-at-least', count: PLANTS_TO_ADD },
+    },
+    {
+      id: 'feed',
+      title: 'Nourrir',
+      action: 'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
+      why: 'Les poissons continuent de produire de l’azote : pour que les nitrates baissent, les plantes doivent en prendre plus que les poissons n’en rejettent.',
+      condition: { kind: 'fed' },
+    },
+    {
+      id: 'nitrate',
+      title: 'Laisser pousser et suivre les nitrates',
+      action: `Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NO₃⁻ jusqu’à ${PLANTS_TARGET_NITRATE} mg/L.`,
+      why: 'Sans changement d’eau, ce sont les plantes qui font baisser les nitrates, et d’autant plus qu’elles poussent. Seuil d’observation : approximation de jeu.',
+      condition: {
+        kind: 'compound-at-most',
+        compound: 'nitrate',
+        mgPerLiter: PLANTS_TARGET_NITRATE,
+      },
+    },
+  ],
+  conclusion:
+    'Les plantes retirent de l’eau une partie de l’azote que produisent les poissons. Elles ne remplacent pas les changements d’eau, mais un bac bien planté se pollue moins vite.',
+};
+
 /** Scénarios proposés, dans l'ordre d'affichage. */
 export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   NITROGEN_CYCLE_SCENARIO,
   OVERSTOCK_SCENARIO,
   HEATER_FAILURE_SCENARIO,
+  PLANTS_NITRATE_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

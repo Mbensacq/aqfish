@@ -16,7 +16,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -117,6 +117,32 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.panneChauffage.warm.title',
         action: 'scenario.panneChauffage.warm.action',
         why: 'scenario.panneChauffage.warm.why',
+      },
+    },
+  },
+  'plantes-nitrates': {
+    title: 'scenario.plantesNitrates.title',
+    conclusion: 'scenario.plantesNitrates.conclusion',
+    steps: {
+      'test-water': {
+        title: 'scenario.plantesNitrates.testWater.title',
+        action: 'scenario.plantesNitrates.testWater.action',
+        why: 'scenario.plantesNitrates.testWater.why',
+      },
+      plant: {
+        title: 'scenario.plantesNitrates.plant.title',
+        action: 'scenario.plantesNitrates.plant.action',
+        why: 'scenario.plantesNitrates.plant.why',
+      },
+      feed: {
+        title: 'scenario.plantesNitrates.feed.title',
+        action: 'scenario.plantesNitrates.feed.action',
+        why: 'scenario.plantesNitrates.feed.why',
+      },
+      nitrate: {
+        title: 'scenario.plantesNitrates.nitrate.title',
+        action: 'scenario.plantesNitrates.nitrate.action',
+        why: 'scenario.plantesNitrates.nitrate.why',
       },
     },
   },

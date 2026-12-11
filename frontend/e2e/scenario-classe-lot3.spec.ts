@@ -22,6 +22,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'cycle-azote': 'Lancer « Le cycle de l’azote »',
   'trop-de-poissons': 'Lancer « Trop de poissons »',
   'panne-chauffage': 'Lancer « La panne de chauffage »',
+  'plantes-nitrates': 'Lancer « Les plantes et les nitrates »',
 };
 
 /**

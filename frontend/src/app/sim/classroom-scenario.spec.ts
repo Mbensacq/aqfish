@@ -16,6 +16,7 @@ import {
   type ScenarioProgress,
 } from './classroom-scenario';
 import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
+import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { isFilterCycling } from './filter-maturation';
 import { initialMaintenance, maintenanceDone } from './maintenance';
 import { MAX_CONCENTRATIONS } from './water-units';
@@ -156,6 +157,7 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
       temperature: 24,
       heater: 24,
       ichVisible: 0,
+      plants: 0,
     };
     const next = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts);
     const view = scenarioView(NITROGEN_CYCLE_SCENARIO, next);
@@ -236,6 +238,12 @@ describe('validation d’un scénario (#1117)', () => {
       { kind: 'temperature-at-least', celsius: Number.NaN },
       { kind: 'heater-at-least', celsius: 10 },
       { kind: 'heater-at-least', celsius: 40 },
+      { kind: 'plants-at-least', count: 0 },
+      { kind: 'plants-at-least', count: MAX_DECOR_ITEMS + 1 },
+      { kind: 'plants-at-least', count: 1.5 },
+      { kind: 'compound-at-most', compound: 'nitrate', mgPerLiter: -1 },
+      { kind: 'compound-at-most', compound: 'nitrate', mgPerLiter: Number.NaN },
+      { kind: 'compound-at-most', compound: 'nitrate', mgPerLiter: MAX_CONCENTRATIONS.nitrate },
     ] as const) {
       expect(validateScenario(variant(condition)).ok, JSON.stringify(condition)).toBe(false);
     }
@@ -260,7 +268,11 @@ describe('validation d’un scénario (#1117)', () => {
   });
 
   it('bac de départ : refuse une température ou une consigne hors bornes, accepte les bornes (#1128)', () => {
-    function startWith(start: { heater?: number; temperature?: number }): ClassroomScenario {
+    function startWith(start: {
+      heater?: number;
+      temperature?: number;
+      nitrate?: number;
+    }): ClassroomScenario {
       return { ...NITROGEN_CYCLE_SCENARIO, start: { ...NITROGEN_CYCLE_SCENARIO.start, ...start } };
     }
     for (const start of [
@@ -271,6 +283,9 @@ describe('validation d’un scénario (#1117)', () => {
       { heater: MAX_HEATER_TEMPERATURE + 0.1 },
       { heater: Number.POSITIVE_INFINITY },
       { heater: 24, temperature: MAX_WATER_TEMPERATURE + 1 },
+      { nitrate: -0.1 },
+      { nitrate: MAX_CONCENTRATIONS.nitrate + 0.1 },
+      { nitrate: Number.NaN },
     ]) {
       const result = validateScenario(startWith(start));
       expect(result.ok, JSON.stringify(start)).toBe(false);
@@ -281,6 +296,8 @@ describe('validation d’un scénario (#1117)', () => {
       { temperature: MAX_WATER_TEMPERATURE },
       { heater: MIN_HEATER_TEMPERATURE },
       { heater: MAX_HEATER_TEMPERATURE },
+      { nitrate: 0 },
+      { nitrate: MAX_CONCENTRATIONS.nitrate },
     ]) {
       expect(validateScenario(startWith(start)), JSON.stringify(start)).toEqual({ ok: true });
     }
@@ -292,5 +309,94 @@ describe('validation d’un scénario (#1117)', () => {
     const before = JSON.stringify(world);
     scenarioFacts(world);
     expect(JSON.stringify(world)).toBe(before);
+  });
+});
+
+describe('conditions « plantes » et « composé au plus » (#1131)', () => {
+  const start = scenarioStartWorld(NITROGEN_CYCLE_SCENARIO);
+  const progress = startScenario(NITROGEN_CYCLE_SCENARIO, scenarioFacts(start));
+  const plants = start.decor.filter((item) => item.kind === 'plant');
+
+  /** Bac de départ réduit aux `count` premières plantes de son décor, rochers et bois gardés. */
+  function withPlants(count: number): MutableWorld {
+    const world = cloneWorld(start);
+    setDecorInPlace(world, [
+      ...start.decor.filter((item) => item.kind !== 'plant'),
+      ...plants.slice(0, count),
+    ]);
+    return world;
+  }
+
+  it('plantes : comptées dans le décor, sans changer le bac ; bac sans plante à zéro', () => {
+    expect(plants.length).toBeGreaterThan(2);
+    expect(scenarioFacts(start).plants).toBe(plants.length);
+    expect(scenarioFacts(withPlants(0)).plants).toBe(0);
+    const before = JSON.stringify(start);
+    scenarioFacts(start);
+    expect(JSON.stringify(start)).toBe(before);
+  });
+
+  it('« au moins n plantes » : fausse sans plante et à n − 1, vraie à n et au-delà', () => {
+    const condition: ScenarioCondition = { kind: 'plants-at-least', count: 2 };
+    expect(conditionMet(condition, progress, scenarioFacts(withPlants(0)))).toBe(false);
+    expect(conditionMet(condition, progress, scenarioFacts(withPlants(1)))).toBe(false);
+    expect(conditionMet(condition, progress, scenarioFacts(withPlants(2)))).toBe(true);
+    expect(conditionMet(condition, progress, scenarioFacts(withPlants(3)))).toBe(true);
+  });
+
+  it('« composé au plus » : vraie au seuil et en dessous, fausse au-dessus', () => {
+    const condition: ScenarioCondition = {
+      kind: 'compound-at-most',
+      compound: 'nitrate',
+      mgPerLiter: 25,
+    };
+    const facts = (nitrate: number): ScenarioFacts => ({
+      ...scenarioFacts(start),
+      compounds: { ammonia: 0, nitrite: 0, nitrate },
+    });
+    expect(conditionMet(condition, progress, facts(25.01))).toBe(false);
+    expect(conditionMet(condition, progress, facts(25))).toBe(true);
+    expect(conditionMet(condition, progress, facts(0))).toBe(true);
+  });
+
+  it('seuils aux bornes acceptés : une plante, le plafond du décor, des nitrates nuls', () => {
+    for (const condition of [
+      { kind: 'plants-at-least', count: 1 },
+      { kind: 'plants-at-least', count: MAX_DECOR_ITEMS },
+    ] as const) {
+      const scenario: ClassroomScenario = {
+        ...NITROGEN_CYCLE_SCENARIO,
+        start: { ...NITROGEN_CYCLE_SCENARIO.start, withoutPlants: true },
+        steps: [{ ...NITROGEN_CYCLE_SCENARIO.steps[0], condition }],
+      };
+      expect(validateScenario(scenario), JSON.stringify(condition)).toEqual({ ok: true });
+    }
+    const atMost: ClassroomScenario = {
+      ...NITROGEN_CYCLE_SCENARIO,
+      start: { ...NITROGEN_CYCLE_SCENARIO.start, nitrate: 10 },
+      steps: [
+        {
+          ...NITROGEN_CYCLE_SCENARIO.steps[0],
+          condition: { kind: 'compound-at-most', compound: 'nitrate', mgPerLiter: 0 },
+        },
+      ],
+    };
+    expect(validateScenario(atMost)).toEqual({ ok: true });
+  });
+
+  it('« au moins une plante » refusée sur un bac de départ qui en a déjà', () => {
+    const scenario: ClassroomScenario = {
+      ...NITROGEN_CYCLE_SCENARIO,
+      steps: [
+        {
+          ...NITROGEN_CYCLE_SCENARIO.steps[0],
+          condition: { kind: 'plants-at-least', count: 1 },
+        },
+      ],
+    };
+    expect(validateScenario(scenario)).toEqual({
+      ok: false,
+      error: 'cycle-azote, add-fish : déjà vraie sur le bac de départ',
+    });
   });
 });

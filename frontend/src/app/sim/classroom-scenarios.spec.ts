@@ -21,8 +21,13 @@ import {
   OVERSTOCK_AMMONIA,
   OVERSTOCK_MAX_ANIMALS,
   OVERSTOCK_SCENARIO,
+  PLANTS_NITRATE_SCENARIO,
+  PLANTS_START_NITRATE,
+  PLANTS_TARGET_NITRATE,
+  PLANTS_TO_ADD,
   WARM_AGAIN,
 } from './classroom-scenarios';
+import { addDecorItem, setDecorInPlace, type DecorChoiceId } from './decor-edit';
 import { isFilterCycling } from './filter-maturation';
 import { initialMaintenance, maintenanceDone } from './maintenance';
 import { NORMAL_CARE, runScenario } from './testing/ecosystem-scenario';
@@ -69,11 +74,12 @@ function advanceSeconds(world: MutableWorld, seconds: number): void {
 }
 
 describe('scénarios proposés (#1118)', () => {
-  it('trois scénarios, dans l’ordre, tous valides', () => {
+  it('quatre scénarios, dans l’ordre, tous valides', () => {
     expect(CLASSROOM_SCENARIOS.map((scenario) => scenario.id)).toEqual([
       'cycle-azote',
       'trop-de-poissons',
       'panne-chauffage',
+      'plantes-nitrates',
     ]);
     for (const scenario of CLASSROOM_SCENARIOS) {
       expect(validateScenario(scenario), scenario.id).toEqual({ ok: true });
@@ -231,4 +237,105 @@ describe('scénario « La panne de chauffage » (#1118)', () => {
     delete (world.water as { heater?: number }).heater;
     expect(scenarioFacts(world).heater).toBe(HEATER_REPAIRED);
   });
+});
+
+describe('scénario « Les plantes et les nitrates » (#1131)', () => {
+  const start = scenarioStartWorld(PLANTS_NITRATE_SCENARIO);
+  const progress = startScenario(PLANTS_NITRATE_SCENARIO, scenarioFacts(start));
+  /** Jours de jeu au plus pour atteindre le seuil (35 min à la vitesse ×4 ; six suffisent). */
+  const MAX_DAYS = 7;
+
+  /** Copie de `world` où l'on a posé, à l'éditeur, six radeaux de salvinia et quatre grandes plantes. */
+  function planted(world: World): MutableWorld {
+    const copy = cloneWorld(world);
+    const choices: readonly (readonly [DecorChoiceId, number, number])[] = [
+      ...[-0.4, -0.24, -0.08, 0.08, 0.24, 0.4].map(
+        (x, i) => ['floating', x, i % 2 === 0 ? 0.05 : -0.05] as const,
+      ),
+      ...[-0.36, -0.12, 0.12, 0.36].map((x) => ['tall', x, -0.17] as const),
+    ];
+    let decor = copy.decor;
+    for (const [choice, x, z] of choices) {
+      const next = addDecorItem(decor, choice, x, z, copy.seed, copy.environment);
+      if (next === null) {
+        throw new Error(`pose refusée : ${choice} en (${x}, ${z})`);
+      }
+      decor = next;
+    }
+    setDecorInPlace(copy, decor);
+    return copy;
+  }
+
+  /** Nitrates relevés à la fin de chaque jour de jeu, nourri une fois par jour. */
+  function nitrateByDay(world: World, days: number): number[] {
+    const values: number[] = [];
+    let current = world;
+    for (let day = 0; day < days; day++) {
+      current = runScenario({
+        world: current,
+        care: { feedEverySeconds: NORMAL_CARE.feedEverySeconds },
+        days: 1,
+      }).world;
+      values.push(current.water.nitrate);
+    }
+    return values;
+  }
+
+  it('bac de départ : tropical mûr, six néons, sans plante, rochers et bois gardés, nitrates élevés', () => {
+    const facts = scenarioFacts(start);
+    expect(start.environment).toBe('tropical');
+    expect(start.entities.length).toBe(6);
+    expect(isFilterCycling(start.water)).toBe(false);
+    expect(facts.plants).toBe(0);
+    expect(start.decor.length).toBeGreaterThan(0);
+    expect(start.obstacles.length).toBeGreaterThanOrEqual(start.decor.length);
+    expect(facts.compounds.nitrate).toBe(PLANTS_START_NITRATE);
+  });
+
+  it('chaque consigne est fausse au départ', () => {
+    expect(allFalseAtStart(PLANTS_NITRATE_SCENARIO)).toBe(true);
+  });
+
+  it('dix plantes posées : « planter » vraie, à neuf non', () => {
+    const condition = stepOf(PLANTS_NITRATE_SCENARIO, 'plant');
+    const world = planted(start);
+    expect(scenarioFacts(world).plants).toBe(PLANTS_TO_ADD);
+    expect(conditionMet(condition, progress, scenarioFacts(world))).toBe(true);
+    const fewer = cloneWorld(world);
+    setDecorInPlace(fewer, world.decor.slice(0, -1));
+    expect(conditionMet(condition, progress, scenarioFacts(fewer))).toBe(false);
+  });
+
+  it(`plantées, les nitrates passent sous le seuil en ${MAX_DAYS} jours au plus ; sans plante, ils montent`, () => {
+    const withPlants = nitrateByDay(planted(start), MAX_DAYS);
+    const day = withPlants.findIndex((nitrate) => nitrate <= PLANTS_TARGET_NITRATE);
+    expect(day).toBeGreaterThanOrEqual(0);
+    const without = nitrateByDay(start, MAX_DAYS);
+    expect(Math.min(...without)).toBeGreaterThan(PLANTS_TARGET_NITRATE);
+    expect(without[MAX_DAYS - 1]).toBeGreaterThan(PLANTS_START_NITRATE);
+    // Déterministe : même bac, mêmes relevés.
+    expect(nitrateByDay(planted(start), MAX_DAYS)).toEqual(withPlants);
+  }, 60_000);
+
+  it('parcours complet : mesurer, planter, nourrir, attendre la baisse des nitrates', () => {
+    let world: MutableWorld = cloneWorld(start);
+    world.maintenance = maintenanceDone(initialMaintenance(0), 'waterTest', world.time);
+    let current = advanceScenario(PLANTS_NITRATE_SCENARIO, progress, scenarioFacts(world));
+    expect(current.done).toBe(1);
+    world = planted(world);
+    world.nextFoodId += 1;
+    current = advanceScenario(PLANTS_NITRATE_SCENARIO, current, scenarioFacts(world));
+    expect(current.done).toBe(3);
+    for (let day = 0; day < MAX_DAYS && current.done < 4; day++) {
+      world = cloneWorld(
+        runScenario({
+          world,
+          care: { feedEverySeconds: NORMAL_CARE.feedEverySeconds },
+          days: 1,
+        }).world,
+      );
+      current = advanceScenario(PLANTS_NITRATE_SCENARIO, current, scenarioFacts(world));
+    }
+    expect(current.done).toBe(PLANTS_NITRATE_SCENARIO.steps.length);
+  }, 60_000);
 });
