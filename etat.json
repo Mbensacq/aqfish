@@ -15442,10 +15442,10 @@
           "note": "Verdict OK, 0 bug, CI 12/12, unitaires 8074 verts, e2e ciblés 7/7 ; verify complet local > 10 min (npm run verify, e2e laissé à la CI) ; 5 angles identiques à c425, captures c426 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T03:18:29.492Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T03:53:24.352Z",
+          "note": "PR #1137 fusionnée → v1.49.6 (release + Pages OK), CI main verte ; #1123 et #1136 fermées ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
