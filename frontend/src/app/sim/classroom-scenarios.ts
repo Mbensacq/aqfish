@@ -1,8 +1,9 @@
 import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-scenario';
 import { WATER_TEMPERATURES } from './water';
+import { SPECIES_PH } from './water-ph';
 
 /**
- * Scénarios guidés proposés à la classe (#1117, #1118, #1131, ADR 0214), en données : bac de départ,
+ * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, ADR 0214), en données : bac de départ,
  * consignes et texte de fin. Chaque affirmation cite sa source (`docs/ECOSYSTEME.md`,
  * `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
@@ -224,12 +225,80 @@ export const PLANTS_NITRATE_SCENARIO: ClassroomScenario = {
     'Les plantes retirent de l’eau une partie de l’azote que produisent les poissons. Elles ne remplacent pas les changements d’eau, mais un bac bien planté se pollue moins vite.',
 };
 
+/** Animaux de départ de « Le pH qui dérive » : des guppys, qui aiment l'eau neutre à basique. */
+export const PH_DRIFT_POPULATION = [{ species: 'guppy', count: 8 }] as const;
+
+/**
+ * pH au départ de « Le pH qui dérive » : celui d'un bac peuplé qu'on n'a pas changé depuis
+ * longtemps, sous la plage tolérée des guppys (6,5 à 8,5, `SPECIES_PH`, approximation de jeu).
+ * Six dixièmes sous l'eau neuve du bac tropical (7) : des semaines de dérive dans le modèle
+ * (`sim/water-ph.ts`), résumées au départ.
+ */
+export const PH_DRIFT_START = 6.4;
+
+/** Bas de la plage tolérée des guppys (`SPECIES_PH`) : au-dessous, leur santé baisse. */
+export const PH_DRIFT_TOLERATED = SPECIES_PH.guppy.tolerated.min;
+
+/** Bas de la plage idéale des guppys (`SPECIES_PH`) : la jauge pH y passe au vert. */
+export const PH_DRIFT_IDEAL = SPECIES_PH.guppy.ideal.min;
+
+/**
+ * « Le pH qui dérive » (`docs/SOINS.md` §§ 2 et 3 ; `sim/water-ph.ts`, `sim/ph-regulator.ts`).
+ * Chaque changement d'eau remplace 30 % de l'eau par de l'eau neuve à pH 7 : de 6,4, le premier
+ * remonte le pH à 6,58 (plage tolérée), le deuxième à 6,71 ; une dose de régulateur ajoute 0,1
+ * (6,81), ou un quatrième changement d'eau, le troisième s'arrêtant à 6,79 (testé).
+ */
+export const PH_DRIFT_SCENARIO: ClassroomScenario = {
+  id: 'ph-derive',
+  title: 'Le pH qui dérive',
+  start: {
+    environment: 'tropical',
+    newFilter: false,
+    population: PH_DRIFT_POPULATION,
+    ph: PH_DRIFT_START,
+  },
+  steps: [
+    {
+      id: 'test-water',
+      title: 'Mesurer le pH',
+      action: 'Notez le pH (jauge pH), puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+      why: 'Dans un bac peuplé, la transformation des déchets en nitrates acidifie l’eau : sans changement d’eau, le pH baisse peu à peu (UF/IFAS, Merck). Ici, il est à 6,4, sous la plage des guppys (6,5 à 8,5, approximation de jeu) : la jauge est au rouge.',
+      condition: { kind: 'maintenance-done', task: 'waterTest' },
+    },
+    {
+      id: 'change-water',
+      title: 'Changer une partie de l’eau',
+      action: 'Réglages, Eau et matériel : « Changer l’eau ».',
+      why: 'L’eau neuve (pH 7 dans ce bac) remonte le pH : en remplacer 30 % le rapproche de 30 % du chemin (approximation de jeu).',
+      condition: { kind: 'maintenance-done', task: 'waterChange' },
+    },
+    {
+      id: 'tolerated',
+      title: 'Revenir dans la plage des guppys',
+      action: 'Regardez la jauge pH : elle passe à l’orange au-dessus de 6,5.',
+      why: 'Dans leur plage tolérée, la santé des guppys cesse de baisser. La plupart des poissons d’eau douce supportent des changements lents de pH entre 5,5 et 8,5 (VIN/WSAVA).',
+      condition: { kind: 'ph-at-least', ph: PH_DRIFT_TOLERATED },
+    },
+    {
+      id: 'ideal',
+      title: 'Atteindre le pH idéal',
+      action:
+        'Changez encore l’eau, ou Réglages, Soins et produits : « pH + », une dose à la fois, jusqu’à 6,8 au moins.',
+      why: 'Un pH qui change brusquement fait du tort aux animaux : on le corrige pas à pas. Le régulateur est limité à trois doses par jour de jeu (approximation de jeu). À 6,8, la jauge passe au vert.',
+      condition: { kind: 'ph-at-least', ph: PH_DRIFT_IDEAL },
+    },
+  ],
+  conclusion:
+    'Le pH d’un bac peuplé baisse doucement avec le temps. Des changements d’eau réguliers le gardent dans la plage des espèces ; un régulateur ne corrige qu’à petits pas, et ne remplace pas un test.',
+};
+
 /** Scénarios proposés, dans l'ordre d'affichage. */
 export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   NITROGEN_CYCLE_SCENARIO,
   OVERSTOCK_SCENARIO,
   HEATER_FAILURE_SCENARIO,
   PLANTS_NITRATE_SCENARIO,
+  PH_DRIFT_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

@@ -131,3 +131,22 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   des dizaines de plantes ou des jours de jeu de plus.
 - **Mesure affichée** : le panneau montre aussi la mesure d'un composé « au plus », avec son
   objectif.
+
+## Lot 6 : « Le pH qui dérive » (#1132, Dev, cycle 428)
+
+- **Conditions ajoutées** : pH au moins (`ph-at-least`, seuil dans ]`MIN_PH`, `MAX_PH`] : au
+  minimum, la condition serait toujours vraie) et pH au plus (`ph-at-most`, seuil dans
+  [`MIN_PH`, `MAX_PH`[). `scenarioFacts` relève en plus le pH de l'eau. Seule « au moins » sert
+  au scénario ; « au plus » est prête pour un bac trop basique (récif, eau dure).
+- **Bac de départ** : option facultative `ph`, bornée comme la simulation et vérifiée par
+  `validateScenario`. Le scénario part d'un bac tropical mûr de huit guppys à pH 6,4, sous leur
+  plage tolérée (6,5 à 8,5, `SPECIES_PH`) : la jauge pH est au rouge. La dérive du modèle
+  (`sim/water-ph.ts`) est trop lente pour être observée en classe (de l'ordre de 0,01 par jour de
+  jeu pour le bac par défaut) : le scénario part d'un pH déjà dérivé, et la consigne porte sur la
+  correction.
+- **Modèle inchangé** : un changement d'eau (30 %, eau neuve à pH 7) remonte le pH de 6,4 à 6,58
+  (plage tolérée, jauge orange) ; trois changements s'arrêtent à 6,79, quatre, ou deux et une
+  dose de régulateur (+0,1, trois par jour au plus), atteignent le bas de la plage idéale (6,8,
+  jauge verte). Testé à gros pas, déterministe.
+- **Pas de mesure affichée** dans le panneau pour le pH : la jauge pH du tableau de bord change
+  de couleur aux deux seuils du scénario, ce qui suffit à suivre la consigne.

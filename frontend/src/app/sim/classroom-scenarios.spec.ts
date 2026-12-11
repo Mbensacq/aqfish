@@ -24,6 +24,10 @@ import {
   PLANTS_NITRATE_SCENARIO,
   PLANTS_START_NITRATE,
   PLANTS_TARGET_NITRATE,
+  PH_DRIFT_IDEAL,
+  PH_DRIFT_SCENARIO,
+  PH_DRIFT_START,
+  PH_DRIFT_TOLERATED,
   PLANTS_TO_ADD,
   WARM_AGAIN,
 } from './classroom-scenarios';
@@ -32,7 +36,13 @@ import { isFilterCycling } from './filter-maturation';
 import { initialMaintenance, maintenanceDone } from './maintenance';
 import { NORMAL_CARE, runScenario } from './testing/ecosystem-scenario';
 import { setHeaterInPlace, type MutableWaterState } from './water';
-import { advanceInPlace, cloneWorld } from './world';
+import {
+  advanceInPlace,
+  changeWorldWaterInPlace,
+  cloneWorld,
+  doseWorldPhRegulatorInPlace,
+} from './world';
+import { phBands, phZone } from './water-ph';
 import type { MutableWorld, World } from './world-types';
 
 /** Pas de simulation par seconde (`SIM_DT` = 1/60 s). */
@@ -74,12 +84,13 @@ function advanceSeconds(world: MutableWorld, seconds: number): void {
 }
 
 describe('scénarios proposés (#1118)', () => {
-  it('quatre scénarios, dans l’ordre, tous valides', () => {
+  it('cinq scénarios, dans l’ordre, tous valides', () => {
     expect(CLASSROOM_SCENARIOS.map((scenario) => scenario.id)).toEqual([
       'cycle-azote',
       'trop-de-poissons',
       'panne-chauffage',
       'plantes-nitrates',
+      'ph-derive',
     ]);
     for (const scenario of CLASSROOM_SCENARIOS) {
       expect(validateScenario(scenario), scenario.id).toEqual({ ok: true });
@@ -337,5 +348,90 @@ describe('scénario « Les plantes et les nitrates » (#1131)', () => {
       current = advanceScenario(PLANTS_NITRATE_SCENARIO, current, scenarioFacts(world));
     }
     expect(current.done).toBe(PLANTS_NITRATE_SCENARIO.steps.length);
+  }, 60_000);
+});
+
+describe('scénario « Le pH qui dérive » (#1132)', () => {
+  const start = scenarioStartWorld(PH_DRIFT_SCENARIO);
+  const progress = startScenario(PH_DRIFT_SCENARIO, scenarioFacts(start));
+
+  /** Copie de `world` après `count` changements d'eau notés au journal. */
+  function changed(world: World, count: number): MutableWorld {
+    const copy = cloneWorld(world);
+    for (let i = 0; i < count; i++) {
+      changeWorldWaterInPlace(copy);
+      copy.maintenance = maintenanceDone(
+        copy.maintenance ?? initialMaintenance(0),
+        'waterChange',
+        copy.time,
+      );
+    }
+    return copy;
+  }
+
+  /** `world` après `days` jours de jeu à gros pas, nourri une fois par jour. */
+  function days(world: World, count: number): MutableWorld {
+    return cloneWorld(
+      runScenario({
+        world,
+        care: { feedEverySeconds: NORMAL_CARE.feedEverySeconds },
+        days: count,
+      }).world,
+    );
+  }
+
+  it('bac de départ : tropical mûr, huit guppys, pH sous leur plage tolérée', () => {
+    const facts = scenarioFacts(start);
+    expect(start.environment).toBe('tropical');
+    expect(start.entities.length).toBe(8);
+    expect(start.entities.every((animal) => animal.species === 'guppy')).toBe(true);
+    expect(isFilterCycling(start.water)).toBe(false);
+    expect(facts.ph).toBe(PH_DRIFT_START);
+    expect(PH_DRIFT_START).toBeLessThan(PH_DRIFT_TOLERATED);
+    expect(PH_DRIFT_TOLERATED).toBeLessThan(PH_DRIFT_IDEAL);
+    expect(phZone(facts.ph, phBands(['guppy']))).toBe('hors-plage');
+  });
+
+  it('chaque consigne est fausse au départ', () => {
+    expect(allFalseAtStart(PH_DRIFT_SCENARIO)).toBe(true);
+  });
+
+  it('sans correction, le pH ne remonte pas seul en sept jours de jeu', () => {
+    const later = days(start, 7);
+    expect(later.water.ph).toBeLessThanOrEqual(PH_DRIFT_START);
+    expect(later.entities.length).toBeGreaterThan(0);
+  });
+
+  it('un changement d’eau ramène dans la plage tolérée (orange), trois ne suffisent pas pour l’idéal, quatre oui', () => {
+    const tolerated = stepOf(PH_DRIFT_SCENARIO, 'tolerated');
+    const ideal = stepOf(PH_DRIFT_SCENARIO, 'ideal');
+    const once = scenarioFacts(changed(start, 1));
+    expect(once.ph).toBeCloseTo(6.58, 10);
+    expect(conditionMet(tolerated, progress, once)).toBe(true);
+    expect(phZone(once.ph, phBands(['guppy']))).toBe('tolere');
+    expect(conditionMet(ideal, progress, scenarioFacts(changed(start, 3)))).toBe(false);
+    const four = scenarioFacts(changed(start, 4));
+    expect(conditionMet(ideal, progress, four)).toBe(true);
+    expect(phZone(four.ph, phBands(['guppy']))).toBe('ideal');
+  });
+
+  it('parcours complet à gros pas : mesurer, changer l’eau, attendre, changer, une dose de pH +', () => {
+    let world: MutableWorld = cloneWorld(start);
+    world.maintenance = maintenanceDone(initialMaintenance(0), 'waterTest', world.time);
+    let current = advanceScenario(PH_DRIFT_SCENARIO, progress, scenarioFacts(world));
+    expect(current.done).toBe(1);
+    world = changed(days(world, 1), 1);
+    current = advanceScenario(PH_DRIFT_SCENARIO, current, scenarioFacts(world));
+    expect(current.done).toBe(3);
+    world = changed(days(world, 1), 1);
+    expect(doseWorldPhRegulatorInPlace(world, 1).ok).toBe(true);
+    expect(doseWorldPhRegulatorInPlace(world, 1).ok).toBe(false);
+    current = advanceScenario(PH_DRIFT_SCENARIO, current, scenarioFacts(world));
+    expect(current.done).toBe(PH_DRIFT_SCENARIO.steps.length);
+    expect(world.water.ph).toBeLessThan(PH_DRIFT_IDEAL + 0.05);
+    // Déterministe : même parcours, même pH.
+    const again = changed(days(changed(days(start, 1), 1), 1), 1);
+    doseWorldPhRegulatorInPlace(again, 1);
+    expect(again.water.ph).toBe(world.water.ph);
   }, 60_000);
 });
