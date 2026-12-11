@@ -14,6 +14,13 @@ import {
 } from '../../sim/classroom-scenario';
 import { classroomScenarioById } from '../../sim/classroom-scenarios';
 import { serializeWorld } from '../../sim/save';
+import {
+  scenarioReport,
+  startPeaks,
+  updatePeaks,
+  type ScenarioPeaks,
+  type ScenarioReport,
+} from '../../sim/scenario-report';
 import { parseScenarioLink, type ScenarioLink } from '../../sim/scenario-link';
 import { DEFAULT_SAVE_SETTINGS, type SaveSettings } from '../../sim/save-settings';
 import type { World } from '../../sim/world-types';
@@ -58,6 +65,9 @@ export class ClassroomScenarioSession {
   private readonly progress = signal<ScenarioProgress | null>(null);
 
   private readonly compounds = signal<ScenarioFacts['compounds'] | null>(null);
+  /** Pics relevés depuis le lancement, et temps simulé du dernier relevé (#1134). */
+  private readonly peaks = signal<ScenarioPeaks | null>(null);
+  private readonly lastTime = signal(0);
   private readonly launches = signal(0);
   /** Scénario demandé par le lien de la page (#1119), lancé dès que le bac est prêt. */
   private pendingLink: string | null = null;
@@ -100,6 +110,20 @@ export class ClassroomScenarioSession {
   });
 
   /**
+   * Bilan imprimable du scénario (#1134) : consignes réussies, durée et pics ; `null` sans
+   * scénario ou tant qu'une consigne reste à faire.
+   */
+  readonly report = computed<ScenarioReport | null>(() => {
+    const view = this.view();
+    const progress = this.progress();
+    const peaks = this.peaks();
+    if (!view || !progress || !peaks) {
+      return null;
+    }
+    return scenarioReport({ view, progress, peaks, time: this.lastTime() });
+  });
+
+  /**
    * Suit l'hôte du bac : à chaque relevé nouveau, avance le scénario en cours. À appeler dans un
    * contexte d'injection (constructeur du composant racine).
    */
@@ -114,7 +138,8 @@ export class ClassroomScenarioSession {
       if (world) {
         untracked(() => {
           this.launchPendingLink();
-          this.refresh(world);
+          // Relu après un éventuel lancement : `world` serait le bac d'avant l'import (#1134).
+          this.refresh(current.world ?? world);
         });
       }
     });
@@ -148,6 +173,8 @@ export class ClassroomScenarioSession {
     const facts = scenarioFacts(host.world);
     this.progress.set(startScenario(scenario, facts));
     this.compounds.set(facts.compounds);
+    this.peaks.set(startPeaks(facts));
+    this.lastTime.set(facts.time);
     this.launches.update((count) => count + 1);
     return true;
   }
@@ -192,6 +219,8 @@ export class ClassroomScenarioSession {
     }
     const facts = scenarioFacts(world);
     this.compounds.set(facts.compounds);
+    this.peaks.update((peaks) => (peaks ? updatePeaks(peaks, facts) : startPeaks(facts)));
+    this.lastTime.set(facts.time);
     const next = advanceScenario(scenario, progress, facts);
     if (next !== progress) {
       this.progress.set(next);
