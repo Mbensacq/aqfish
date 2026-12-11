@@ -15557,6 +15557,24 @@
         }
       },
       "metriques": {}
+    },
+    "430": {
+      "numero": 430,
+      "date": "2026-12-11",
+      "debut": "2026-12-11T08:43:19.892Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T08:43:19.892Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
