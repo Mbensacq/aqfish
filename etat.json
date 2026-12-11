@@ -15676,10 +15676,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T23:41:38.248Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T23:43:09.462Z",
+          "note": "Issue #1150 : rétro sprint 62 + dette max-params rendu, plan sprint 63 (#1145 #1149 #1147 #1146 #1148) (S)"
         }
       },
       "metriques": {}
