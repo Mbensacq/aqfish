@@ -16492,6 +16492,10 @@
         "bugsOuverts": 0,
         "ciMain": "success",
         "mutation": "c425"
+      },
+      "rapport": {
+        "statut": "termine",
+        "note": "8 cycles, 2 alertes"
       }
     }
   }
