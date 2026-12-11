@@ -15436,10 +15436,10 @@
           "note": "PR #1137 : #1123 noms par défaut des bacs, animaux inadaptés et guillemets en anglais + ROADMAP v1.49/v1.50, CI verte 12/12 ; 93 captures identiques à c425 ; e2e local partiel : npx playwright test e2e/quarantaine-anglais.spec.ts e2e/quarantaine.spec.ts e2e/mode-decor.spec.ts e2e/anglais-bout-en-bout.spec.ts e2e/liste-bacs.spec.ts (12/12), suite complète en CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T02:42:16.707Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T03:17:51.532Z",
+          "note": "Verdict OK, 0 bug, CI 12/12, unitaires 8074 verts, e2e ciblés 7/7 ; verify complet local > 10 min (npm run verify, e2e laissé à la CI) ; 5 angles identiques à c425, captures c426 publiées"
         }
       },
       "metriques": {}
