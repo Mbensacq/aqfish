@@ -15536,6 +15536,12 @@
           "debut": "2026-12-11T07:05:33.961Z",
           "fin": "2026-12-11T07:05:53.639Z",
           "note": "Issue #1133 : scénario « Le poisson malade » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T07:06:31.578Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
