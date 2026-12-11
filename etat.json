@@ -15514,10 +15514,10 @@
           "note": "Verdict OK, 0 bug, CI 12/12, format/lint/unitaires ciblés/e2e ciblés verts ; 5 angles identiques à c427, captures c428 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T06:27:12.542Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T07:04:55.912Z",
+          "note": "PR #1139 fusionnée → v1.50.1 (release + Pages OK), CI main verte ; #1132 fermée ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
