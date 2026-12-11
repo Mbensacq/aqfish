@@ -160,6 +160,16 @@ describe('SaveShareController (#696)', () => {
     expect(storage!.data.get(SAVE_STORAGE_KEY)).toBe(before);
   });
 
+  it('resumeAutosave : les écritures reprennent après une coupure (#1126)', () => {
+    saves.activate(window);
+    saves.suspendAutosave();
+    expect(saves.saveNow()).toBeNull();
+    saves.resumeAutosave();
+    world = createDefaultWorld(9, 'bassin');
+    expect(saves.saveNow()).toBe('active');
+    expect(storage!.data.get(SAVE_STORAGE_KEY)).toBe(text(world!));
+  });
+
   it('suspendAutosave avant activation : rien n’est écrit, les écritures suivantes sont coupées', () => {
     saves.suspendAutosave();
     expect(autosaves).toBe(0);

@@ -16,7 +16,7 @@ function setup(launch = true) {
   const session = TestBed.inject(ClassroomScenarioSession);
   let world: World | null = null;
   const host: ScenarioHost = {
-    saves: { suspendAutosave: () => undefined },
+    saves: { suspendAutosave: () => undefined, resumeAutosave: () => undefined },
     importSave: (text) => {
       const result = parseWorld(text);
       world = result.ok ? result.world : null;
@@ -75,6 +75,24 @@ describe('ClassroomScenarioPanel (#1117)', () => {
     fixture.detectChanges();
     expect(q('.scenario__title')?.textContent).toContain('Scenario: The nitrogen cycle');
     expect(q('[data-scenario-step="add-fish"]')?.textContent).toContain('Add three fish');
+  });
+
+  it('détail replié par défaut (téléphone, #1126), déplié puis replié par son bouton', () => {
+    const { q, fixture } = setup();
+    const fold = q('[data-scenario-fold]')!;
+    expect(q('[data-classroom-scenario]')?.classList).toContain('scenario--folded');
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    expect(fold.textContent?.trim()).toBe('Afficher le détail');
+
+    fold.click();
+    fixture.detectChanges();
+    expect(q('[data-classroom-scenario]')?.classList).not.toContain('scenario--folded');
+    expect(fold.getAttribute('aria-expanded')).toBe('true');
+    expect(fold.textContent?.trim()).toBe('Masquer le détail');
+
+    fold.click();
+    fixture.detectChanges();
+    expect(q('[data-classroom-scenario]')?.classList).toContain('scenario--folded');
   });
 });
 

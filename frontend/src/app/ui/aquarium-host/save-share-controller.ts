@@ -195,6 +195,14 @@ export class SaveShareController {
     this.suspended = true;
   }
 
+  /**
+   * Rétablit la sauvegarde automatique coupée par `suspendAutosave`, quand le bac du scénario a été
+   * refusé à l'import (#1126) : le bac affiché est resté celui de l'utilisateur.
+   */
+  resumeAutosave(): void {
+    this.suspended = false;
+  }
+
   /** Expose l'état de la sauvegarde (`data-aqfish-save` et signal `status`). */
   publishStatus(status: SaveStatus | null): void {
     this.status.set(status);

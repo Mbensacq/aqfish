@@ -173,9 +173,22 @@ test.describe('petit écran (390 × 844)', () => {
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
     expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+    // Détail replié (#1126) : le panneau couvre au plus un tiers de la hauteur de l'écran.
+    expect(box!.height).toBeLessThanOrEqual(844 / 3);
+    await expect(page.locator('[data-scenario-step="add-fish"] .scenario__action')).toBeHidden();
     const captureDir = process.env['CAPTURE_DIR'];
     if (captureDir) {
       await page.screenshot({ path: `${captureDir}/scenario-classe-telephone.png` });
+    }
+
+    // Déplié : action et pourquoi visibles, panneau toujours entier dans l'écran.
+    await page.locator('[data-scenario-fold]').click();
+    await expect(page.locator('[data-scenario-step="add-fish"] .scenario__action')).toBeVisible();
+    const open = await page.locator('[data-classroom-scenario]').boundingBox();
+    expect(open!.y).toBeGreaterThanOrEqual(0);
+    expect(open!.y + open!.height).toBeLessThanOrEqual(844);
+    if (captureDir) {
+      await page.screenshot({ path: `${captureDir}/scenario-classe-telephone-deplie.png` });
     }
   });
 });

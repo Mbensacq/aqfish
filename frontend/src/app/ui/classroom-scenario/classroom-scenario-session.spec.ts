@@ -14,9 +14,13 @@ import { ClassroomScenarioSession, type ScenarioHost } from './classroom-scenari
 class FakeHost implements ScenarioHost {
   world: World | null = null;
   suspended = 0;
+  resumed = 0;
   accept = true;
   readonly tick = signal(0);
-  readonly saves = { suspendAutosave: () => (this.suspended += 1) };
+  readonly saves = {
+    suspendAutosave: () => (this.suspended += 1),
+    resumeAutosave: () => (this.resumed += 1),
+  };
   importSave(text: string): boolean {
     const result = parseWorld(text);
     if (!this.accept || !result.ok) {
@@ -88,6 +92,25 @@ describe('ClassroomScenarioSession (#1117)', () => {
     expect(session.launch('cycle-azote')).toBe(false);
     expect(session.view()).toBeNull();
     expect(session.launched()).toBe(0);
+  });
+
+  it('import refusé au lancement : la sauvegarde automatique reprend (#1126)', () => {
+    const { host, session } = setup();
+    host.accept = false;
+    expect(session.launch('cycle-azote')).toBe(false);
+    expect(host.suspended).toBe(1);
+    expect(host.resumed).toBe(1);
+  });
+
+  it('import refusé pendant un scénario : la sauvegarde reste coupée, le scénario continue', () => {
+    const { host, session } = setup();
+    expect(session.launch('cycle-azote')).toBe(true);
+    const shown = host.world;
+    host.accept = false;
+    expect(session.launch('cycle-azote')).toBe(false);
+    expect(host.resumed).toBe(0);
+    expect(host.world).toBe(shown);
+    expect(session.view()?.scenario).toBe(NITROGEN_CYCLE_SCENARIO);
   });
 
   it('suit les relevés du bac jusqu’à la dernière consigne, mesure comprise', () => {
