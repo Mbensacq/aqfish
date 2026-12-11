@@ -19,6 +19,12 @@ import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenario
 import { isFilterCycling } from './filter-maturation';
 import { initialMaintenance, maintenanceDone } from './maintenance';
 import { MAX_CONCENTRATIONS } from './water-units';
+import {
+  MAX_HEATER_TEMPERATURE,
+  MAX_WATER_TEMPERATURE,
+  MIN_HEATER_TEMPERATURE,
+  MIN_WATER_TEMPERATURE,
+} from './water';
 import { applySpeciesCountsInPlace } from './species-counts';
 import { NORMAL_CARE, runScenario } from './testing/ecosystem-scenario';
 import { cloneWorld, createDefaultWorld } from './world';
@@ -251,5 +257,40 @@ describe('validation d’un scénario (#1117)', () => {
     });
     expect(empty.ok).toBe(false);
     expect(twice.ok).toBe(false);
+  });
+
+  it('bac de départ : refuse une température ou une consigne hors bornes, accepte les bornes (#1128)', () => {
+    function startWith(start: { heater?: number; temperature?: number }): ClassroomScenario {
+      return { ...NITROGEN_CYCLE_SCENARIO, start: { ...NITROGEN_CYCLE_SCENARIO.start, ...start } };
+    }
+    for (const start of [
+      { temperature: MIN_WATER_TEMPERATURE - 0.1 },
+      { temperature: MAX_WATER_TEMPERATURE + 0.1 },
+      { temperature: Number.NaN },
+      { heater: MIN_HEATER_TEMPERATURE - 0.1 },
+      { heater: MAX_HEATER_TEMPERATURE + 0.1 },
+      { heater: Number.POSITIVE_INFINITY },
+      { heater: 24, temperature: MAX_WATER_TEMPERATURE + 1 },
+    ]) {
+      const result = validateScenario(startWith(start));
+      expect(result.ok, JSON.stringify(start)).toBe(false);
+      expect(!result.ok && result.error, JSON.stringify(start)).toContain('bac de départ invalide');
+    }
+    for (const start of [
+      { temperature: MIN_WATER_TEMPERATURE },
+      { temperature: MAX_WATER_TEMPERATURE },
+      { heater: MIN_HEATER_TEMPERATURE },
+      { heater: MAX_HEATER_TEMPERATURE },
+    ]) {
+      expect(validateScenario(startWith(start)), JSON.stringify(start)).toEqual({ ok: true });
+    }
+  });
+
+  it('points blancs visibles : comptés sans changer le bac', () => {
+    const world = withFish();
+    expect(scenarioFacts(world).ichVisible).toBe(0);
+    const before = JSON.stringify(world);
+    scenarioFacts(world);
+    expect(JSON.stringify(world)).toBe(before);
   });
 });

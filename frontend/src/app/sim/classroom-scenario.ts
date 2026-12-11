@@ -225,8 +225,19 @@ export function scenarioFacts(world: World): ScenarioFacts {
     log: world.maintenance?.log ?? [],
     temperature: world.water.temperature,
     heater: targetTemperature(world.water, world.environment),
-    ichVisible: world.entities.filter((entity) => isIchContagious(entity.ich)).length,
+    ichVisible: countIchVisible(world),
   };
+}
+
+/** Animaux aux points blancs visibles, sans tableau intermédiaire (appelé à chaque relevé). */
+function countIchVisible(world: World): number {
+  let count = 0;
+  for (const entity of world.entities) {
+    if (isIchContagious(entity.ich)) {
+      count++;
+    }
+  }
+  return count;
 }
 
 /**
@@ -384,8 +395,26 @@ function unreachable(condition: ScenarioCondition): string | null {
   }
 }
 
+/** Raison pour laquelle le bac de départ `start` est hors des bornes de la simulation, `null` sinon. */
+function invalidStart(start: ScenarioStartTank): string | null {
+  const heater =
+    start.heater === undefined
+      ? null
+      : outOf(
+          start.heater,
+          MIN_HEATER_TEMPERATURE,
+          MAX_HEATER_TEMPERATURE,
+          'consigne du chauffage (°C)',
+        );
+  if (heater !== null || start.temperature === undefined) {
+    return heater;
+  }
+  return outOf(start.temperature, MIN_WATER_TEMPERATURE, MAX_WATER_TEMPERATURE, 'température (°C)');
+}
+
 /**
- * Valide `scenario` : au moins une consigne, identifiants uniques, chaque condition atteignable
+ * Valide `scenario` : au moins une consigne, identifiants uniques, bac de départ dans les bornes
+ * (consigne du chauffage, température de l'eau), chaque condition atteignable
  * (bornes de la simulation) et **fausse** sur le bac de départ (sinon la consigne se cocherait
  * seule). Ne lève jamais.
  */
@@ -396,6 +425,10 @@ export function validateScenario(scenario: ClassroomScenario): ScenarioValidatio
   const ids = scenario.steps.map((step) => step.id);
   if (new Set(ids).size !== ids.length) {
     return { ok: false, error: `${scenario.id} : identifiants de consignes en double` };
+  }
+  const start = invalidStart(scenario.start);
+  if (start !== null) {
+    return { ok: false, error: `${scenario.id} : bac de départ invalide, ${start}` };
   }
   const facts = scenarioFacts(scenarioStartWorld(scenario));
   const progress = startScenario(scenario, facts);

@@ -104,6 +104,11 @@
   cursor: pointer;
 }
 
+// Bouton « Afficher le détail » : téléphone seulement (#1126).
+.scenario__fold {
+  display: none;
+}
+
 // Téléphone : même place que la languette du parcours (`first-tank-path.scss`), au-dessus du
 // rappel d'entretien et du bandeau santé et alertes ; hauteur bornée, défilement interne.
 @media (max-width: 480px) {
@@ -114,6 +119,20 @@
 
   .scenario {
     max-width: calc(100vw - 16px);
-    max-height: calc(100vh - 260px);
+    max-height: min(calc(100vh - 260px), 50vh);
+  }
+
+  // Détail replié (#1126) : titre, consigne en cours, mesure et boutons ; le bac reste visible.
+  .scenario__fold {
+    display: block;
+  }
+
+  .scenario--folded {
+    .scenario__step:not(.scenario__step--current),
+    .scenario__action,
+    .scenario__why,
+    .scenario__note {
+      display: none;
+    }
   }
 }

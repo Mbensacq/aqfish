@@ -29,11 +29,11 @@ export interface ScenarioMeasure {
 }
 
 /**
- * Ce dont la session a besoin de l'hôte du bac (`AquariumHost` le fournit tel quel) : couper la
- * sauvegarde automatique, installer le bac de départ, lire le bac affiché et ses relevés.
+ * Ce dont la session a besoin de l'hôte du bac (`AquariumHost` le fournit tel quel) : couper (ou
+ * rétablir, si le bac de départ est refusé) la sauvegarde automatique, installer le bac de départ, lire le bac affiché et ses relevés.
  */
 export interface ScenarioHost {
-  readonly saves: { suspendAutosave(): void };
+  readonly saves: { suspendAutosave(): void; resumeAutosave(): void };
   importSave(text: string): boolean;
   readonly world: World | null;
   /** Relevés suivis : chacun change quand le bac avance ou qu'un geste est fait. */
@@ -119,7 +119,9 @@ export class ClassroomScenarioSession {
 
   /**
    * Lance le scénario `id` sur son bac de départ. Renvoie `false`, sans rien changer, si le
-   * scénario est inconnu ou si l'hôte refuse le bac (capture, avant le démarrage).
+   * scénario est inconnu ou si l'hôte refuse le bac (capture, avant le démarrage) : la sauvegarde
+   * automatique, coupée avant l'import, est alors rétablie (#1126), sauf si un scénario est déjà en
+   * cours (son bac ne doit jamais être enregistré).
    */
   launch(id: string): boolean {
     const scenario = classroomScenarioById(id);
@@ -128,8 +130,15 @@ export class ClassroomScenarioSession {
       return false;
     }
     const text = serializeWorld(scenarioStartWorld(scenario), SCENARIO_SETTINGS);
+    const running = this.scenario() !== null;
     host.saves.suspendAutosave();
-    if (!host.importSave(text) || !host.world) {
+    if (!host.importSave(text)) {
+      if (!running) {
+        host.saves.resumeAutosave();
+      }
+      return false;
+    }
+    if (!host.world) {
       return false;
     }
     this.scenario.set(scenario);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import type { Locale } from '../../core/i18n/i18n';
 import { I18n } from '../i18n/i18n';
@@ -24,13 +24,16 @@ interface StepLine {
  * quand sa condition devient vraie, la consigne en cours détaillée (action, pourquoi, mesure du
  * composé suivi), puis le texte de fin. En bordure gauche, sans voile ni focus imposé, à la
  * place du parcours « Mon premier aquarium » le temps du scénario. Ouvert par un lien dont le
- * scénario n'existe pas (#1119), il affiche seulement le message qui le dit.
+ * scénario n'existe pas (#1119), il affiche seulement le message qui le dit. Sur téléphone (#1126),
+ * le détail (action, pourquoi, autres consignes, note) est replié par défaut pour laisser voir le
+ * bac ; un bouton le déplie. Sur grand écran, le bouton est masqué et tout est affiché.
  */
 @Component({
   selector: 'app-classroom-scenario',
   template: `@if (session.view(); as view) {
       <aside
         class="scenario"
+        [class.scenario--folded]="folded()"
         data-classroom-scenario
         [attr.data-scenario]="view.scenario.id"
         [attr.data-step]="view.current?.id ?? 'fin'"
@@ -71,6 +74,15 @@ interface StepLine {
           </p>
         }
         <p class="scenario__note">{{ t('scenario.savedTank') }}</p>
+        <button
+          type="button"
+          class="scenario__quit scenario__fold"
+          data-scenario-fold
+          [attr.aria-expanded]="!folded()"
+          (click)="folded.set(!folded())"
+        >
+          {{ t(folded() ? 'scenario.showDetails' : 'scenario.hideDetails') }}
+        </button>
         <button type="button" class="scenario__quit" data-scenario-quit (click)="session.quit()">
           {{ t('scenario.quit') }}
         </button>
@@ -95,6 +107,9 @@ export class ClassroomScenarioPanel {
   private readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   protected readonly session = inject(ClassroomScenarioSession);
+
+  /** Détail replié (téléphone seulement : la feuille de style l'ignore sur grand écran). */
+  protected readonly folded = signal(true);
 
   /** Clés des textes du scénario en cours. */
   protected readonly keys = computed(() => SCENARIO_KEYS[this.session.view()?.scenario.id ?? '']);

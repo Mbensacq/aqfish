@@ -9,6 +9,8 @@ export const CLASSROOM_FR = {
   'scenario.label': 'Scénario :',
   'scenario.steps': 'Consignes',
   'scenario.why': 'Pourquoi ?',
+  'scenario.showDetails': 'Afficher le détail',
+  'scenario.hideDetails': 'Masquer le détail',
   'scenario.measure': 'Mesure : {value} mg/L (objectif : {target} mg/L)',
   'scenario.done': 'Scénario terminé',
   'scenario.savedTank': 'Votre bac enregistré n’est pas modifié : « Quitter » le retrouve.',
