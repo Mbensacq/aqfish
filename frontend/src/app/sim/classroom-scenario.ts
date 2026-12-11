@@ -1,4 +1,5 @@
 import { MAX_TOTAL_FISH } from './constants';
+import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { isIchContagious } from './disease';
 import { startFilterCyclingInPlace } from './filter-maturation';
 import type { MaintenanceLogEntry, MaintenanceTask } from './maintenance';
@@ -57,7 +58,15 @@ export type ScenarioCondition =
   /** Température visée par le chauffage (consigne, sinon celle du milieu) à `celsius` °C au moins. */
   | { readonly kind: 'heater-at-least'; readonly celsius: number }
   /** Au moins `count` animaux aux points blancs visibles (`sim/disease.ts`, contagieux). */
-  | { readonly kind: 'ich-visible-at-least'; readonly count: number };
+  | { readonly kind: 'ich-visible-at-least'; readonly count: number }
+  /** Au moins `count` plantes dans le décor du bac (#1131). */
+  | { readonly kind: 'plants-at-least'; readonly count: number }
+  /** Concentration de `compound` au plus égale à `mgPerLiter` (#1131 : baisse des nitrates). */
+  | {
+      readonly kind: 'compound-at-most';
+      readonly compound: ScenarioCompound;
+      readonly mgPerLiter: number;
+    };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -81,6 +90,10 @@ export interface ScenarioStartTank {
   readonly heater?: number;
   /** Température de l'eau au départ, en °C ; absente : celle du bac par défaut. */
   readonly temperature?: number;
+  /** Vrai : les plantes du décor par défaut sont retirées (#1131) ; absent : décor complet. */
+  readonly withoutPlants?: boolean;
+  /** Nitrates au départ, en mg/L ; absents : ceux du bac par défaut (#1131). */
+  readonly nitrate?: number;
 }
 
 /** Scénario guidé. */
@@ -187,6 +200,8 @@ export interface ScenarioFacts {
   readonly heater: number;
   /** Animaux aux points blancs visibles (stade visible ou aggravé). */
   readonly ichVisible: number;
+  /** Plantes du décor (#1131). */
+  readonly plants: number;
 }
 
 /** Avancement d'un scénario. */
@@ -226,7 +241,19 @@ export function scenarioFacts(world: World): ScenarioFacts {
     temperature: world.water.temperature,
     heater: targetTemperature(world.water, world.environment),
     ichVisible: countIchVisible(world),
+    plants: countPlants(world),
   };
+}
+
+/** Plantes du décor de `world`, sans tableau intermédiaire (appelé à chaque relevé). */
+function countPlants(world: World): number {
+  let count = 0;
+  for (const item of world.decor) {
+    if (item.kind === 'plant') {
+      count++;
+    }
+  }
+  return count;
 }
 
 /** Animaux aux points blancs visibles, sans tableau intermédiaire (appelé à chaque relevé). */
@@ -242,24 +269,38 @@ function countIchVisible(world: World): number {
 
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
- * de départ, filtre neuf, consigne du chauffage et température de l'eau si demandés, graine
- * `SCENARIO_SEED`. Un monde neuf, distinct de tout bac
- * enregistré.
+ * de départ, filtre neuf, consigne du chauffage, température de l'eau, nitrates et décor sans
+ * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
 export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
-  const world = cloneWorld(createDefaultWorld(SCENARIO_SEED, scenario.start.environment));
+  const { start } = scenario;
+  const world = cloneWorld(createDefaultWorld(SCENARIO_SEED, start.environment));
   world.entities = [];
-  applySpeciesCountsInPlace(world, scenario.start.population ?? []);
-  if (scenario.start.newFilter) {
-    startFilterCyclingInPlace(world.water as MutableWaterState);
+  applySpeciesCountsInPlace(world, start.population ?? []);
+  if (start.withoutPlants === true) {
+    setDecorInPlace(
+      world,
+      world.decor.filter((item) => item.kind !== 'plant'),
+    );
   }
-  if (scenario.start.heater !== undefined) {
-    setHeaterInPlace(world.water as MutableWaterState, scenario.start.heater);
-  }
-  if (scenario.start.temperature !== undefined) {
-    (world.water as MutableWaterState).temperature = scenario.start.temperature;
-  }
+  applyStartWaterInPlace(world.water as MutableWaterState, start);
   return world;
+}
+
+/** Filtre neuf, chauffage, température et nitrates de départ de `start`, appliqués à `water`. */
+function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
+  if (start.newFilter) {
+    startFilterCyclingInPlace(water);
+  }
+  if (start.heater !== undefined) {
+    setHeaterInPlace(water, start.heater);
+  }
+  if (start.temperature !== undefined) {
+    water.temperature = start.temperature;
+  }
+  if (start.nitrate !== undefined) {
+    water.nitrate = start.nitrate;
+  }
 }
 
 /** Avancement neuf de `scenario`, qui commence à l'instantané `facts`. */
@@ -294,6 +335,10 @@ export function conditionMet(
       return facts.heater >= condition.celsius;
     case 'ich-visible-at-least':
       return facts.ichVisible >= condition.count;
+    case 'plants-at-least':
+      return facts.plants >= condition.count;
+    case 'compound-at-most':
+      return facts.compounds[condition.compound] <= condition.mgPerLiter;
   }
 }
 
@@ -353,18 +398,42 @@ function outOf(value: number, min: number, max: number, what: string): string | 
     : `${what} dans [${min}, ${max}] attendu (reçu : ${value})`;
 }
 
+/** `null` si `value` est un entier dans [`min`, `max`], la raison sinon (`what` : la grandeur). */
+function countOutOf(value: number, min: number, max: number, what: string): string | null {
+  return isCountIn(value, min, max)
+    ? null
+    : `${what} dans [${min}, ${max}] attendu (reçu : ${value})`;
+}
+
+/**
+ * `null` si `mgPerLiter` est une concentration de `compound` qu'une condition peut viser, la raison
+ * sinon : dans ]0, max] pour « au moins » (0 serait toujours vrai), dans [0, max[ pour « au plus »
+ * (le maximum serait toujours vrai).
+ */
+function compoundOutOf(
+  compound: ScenarioCompound,
+  mgPerLiter: number,
+  atMost: boolean,
+): string | null {
+  const max = MAX_CONCENTRATIONS[compound];
+  const inside = atMost ? mgPerLiter >= 0 && mgPerLiter < max : mgPerLiter > 0 && mgPerLiter <= max;
+  if (Number.isFinite(mgPerLiter) && inside) {
+    return null;
+  }
+  const bounds = atMost ? `[0, ${max}[` : `]0, ${max}]`;
+  return `${compound} dans ${bounds} mg/L attendu (reçu : ${mgPerLiter})`;
+}
+
 /** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
 function unreachable(condition: ScenarioCondition): string | null {
   switch (condition.kind) {
     case 'animals-at-least':
     case 'ich-visible-at-least':
-      return isCountIn(condition.count, 1, MAX_TOTAL_FISH)
-        ? null
-        : `effectif dans [1, ${MAX_TOTAL_FISH}] attendu (reçu : ${condition.count})`;
+      return countOutOf(condition.count, 1, MAX_TOTAL_FISH, 'effectif');
     case 'animals-at-most':
-      return isCountIn(condition.count, 0, MAX_TOTAL_FISH)
-        ? null
-        : `effectif dans [0, ${MAX_TOTAL_FISH}] attendu (reçu : ${condition.count})`;
+      return countOutOf(condition.count, 0, MAX_TOTAL_FISH, 'effectif');
+    case 'plants-at-least':
+      return countOutOf(condition.count, 1, MAX_DECOR_ITEMS, 'nombre de plantes');
     case 'temperature-at-most':
     case 'temperature-at-least':
       return outOf(
@@ -380,16 +449,11 @@ function unreachable(condition: ScenarioCondition): string | null {
         MAX_HEATER_TEMPERATURE,
         'consigne du chauffage (°C)',
       );
+    case 'compound-at-least':
+      return compoundOutOf(condition.compound, condition.mgPerLiter, false);
+    case 'compound-at-most':
+      return compoundOutOf(condition.compound, condition.mgPerLiter, true);
     case 'fed':
-      return null;
-    case 'compound-at-least': {
-      const max = MAX_CONCENTRATIONS[condition.compound];
-      return Number.isFinite(condition.mgPerLiter) &&
-        condition.mgPerLiter > 0 &&
-        condition.mgPerLiter <= max
-        ? null
-        : `${condition.compound} dans ]0, ${max}] mg/L attendu (reçu : ${condition.mgPerLiter})`;
-    }
     case 'maintenance-done':
       return null;
   }
@@ -397,24 +461,23 @@ function unreachable(condition: ScenarioCondition): string | null {
 
 /** Raison pour laquelle le bac de départ `start` est hors des bornes de la simulation, `null` sinon. */
 function invalidStart(start: ScenarioStartTank): string | null {
-  const heater =
-    start.heater === undefined
-      ? null
-      : outOf(
-          start.heater,
-          MIN_HEATER_TEMPERATURE,
-          MAX_HEATER_TEMPERATURE,
-          'consigne du chauffage (°C)',
-        );
-  if (heater !== null || start.temperature === undefined) {
-    return heater;
+  const checks: readonly (readonly [number | undefined, number, number, string])[] = [
+    [start.heater, MIN_HEATER_TEMPERATURE, MAX_HEATER_TEMPERATURE, 'consigne du chauffage (°C)'],
+    [start.temperature, MIN_WATER_TEMPERATURE, MAX_WATER_TEMPERATURE, 'température (°C)'],
+    [start.nitrate, 0, MAX_CONCENTRATIONS.nitrate, 'nitrates (mg/L)'],
+  ];
+  for (const [value, min, max, what] of checks) {
+    const reason = value === undefined ? null : outOf(value, min, max, what);
+    if (reason !== null) {
+      return reason;
+    }
   }
-  return outOf(start.temperature, MIN_WATER_TEMPERATURE, MAX_WATER_TEMPERATURE, 'température (°C)');
+  return null;
 }
 
 /**
  * Valide `scenario` : au moins une consigne, identifiants uniques, bac de départ dans les bornes
- * (consigne du chauffage, température de l'eau), chaque condition atteignable
+ * (consigne du chauffage, température de l'eau, nitrates), chaque condition atteignable
  * (bornes de la simulation) et **fausse** sur le bac de départ (sinon la consigne se cocherait
  * seule). Ne lève jamais.
  */

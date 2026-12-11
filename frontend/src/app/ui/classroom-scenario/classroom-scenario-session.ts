@@ -86,7 +86,10 @@ export class ClassroomScenarioSession {
   readonly measure = computed<ScenarioMeasure | null>(() => {
     const condition = this.view()?.current?.condition;
     const compounds = this.compounds();
-    if (condition?.kind !== 'compound-at-least' || !compounds) {
+    if (
+      (condition?.kind !== 'compound-at-least' && condition?.kind !== 'compound-at-most') ||
+      !compounds
+    ) {
       return null;
     }
     return {

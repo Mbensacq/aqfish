@@ -107,4 +107,26 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'Follow the temperature: the water slowly rises to at least 23 °C.',
   'scenario.panneChauffage.warm.why':
     'In warm water the parasite completes its cycle faster: repeated treatment gets rid of it sooner (aquariumscience.org, secondary source). Heat alone does not cure it.',
+  'scenario.plantesNitrates.title': 'Plants and nitrates',
+  'scenario.plantesNitrates.conclusion':
+    'Plants take out of the water part of the nitrogen the fish produce. They do not replace water changes, but a well-planted tank gets polluted more slowly.',
+  'scenario.plantesNitrates.testWater.title': 'Measure the water',
+  'scenario.plantesNitrates.testWater.action':
+    'Write down the nitrates (NO3- gauge), then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.plantesNitrates.testWater.why':
+    'This tank without plants has been running for a long time: nitrates, the last link of the nitrogen cycle, build up in it (30 mg/L). The filter does not remove them; a water change does (UF/IFAS).',
+  'scenario.plantesNitrates.plant.title': 'Plant',
+  'scenario.plantesNitrates.plant.action':
+    'Settings, Decor: “Edit decor”, then place at least 10 plants. Floating salvinia absorbs the most.',
+  'scenario.plantesNitrates.plant.why':
+    'Plants take up dissolved nitrogen to grow: ammonium first, then nitrates. Floating plants take up more than stem plants (Reddy and De Busk 1985).',
+  'scenario.plantesNitrates.feed.title': 'Feed',
+  'scenario.plantesNitrates.feed.action': '“Feed” button or the G key, once per game day.',
+  'scenario.plantesNitrates.feed.why':
+    'The fish keep producing nitrogen: for nitrates to fall, the plants must take up more than the fish release.',
+  'scenario.plantesNitrates.nitrate.title': 'Let them grow and follow the nitrates',
+  'scenario.plantesNitrates.nitrate.action':
+    'Let the tank run (speed x4), feeding every day; follow the NO3- curve down to 27 mg/L.',
+  'scenario.plantesNitrates.nitrate.why':
+    'Without water changes, it is the plants that bring nitrates down, all the more as they grow. Observation threshold: game approximation.',
 };

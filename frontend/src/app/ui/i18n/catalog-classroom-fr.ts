@@ -109,4 +109,27 @@ export const CLASSROOM_FR = {
     'Suivez la température : l’eau remonte doucement jusqu’à 23 °C au moins.',
   'scenario.panneChauffage.warm.why':
     'Au chaud, le parasite boucle son cycle plus vite : un traitement répété en vient à bout plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.',
+  'scenario.plantesNitrates.title': 'Les plantes et les nitrates',
+  'scenario.plantesNitrates.conclusion':
+    'Les plantes retirent de l’eau une partie de l’azote que produisent les poissons. Elles ne remplacent pas les changements d’eau, mais un bac bien planté se pollue moins vite.',
+  'scenario.plantesNitrates.testWater.title': 'Mesurer l’eau',
+  'scenario.plantesNitrates.testWater.action':
+    'Notez les nitrates (jauge NO₃⁻), puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.plantesNitrates.testWater.why':
+    'Ce bac sans plantes tourne depuis longtemps : les nitrates, dernier maillon du cycle de l’azote, s’y accumulent (30 mg/L). Le filtre ne les retire pas ; un changement d’eau, si (UF/IFAS).',
+  'scenario.plantesNitrates.plant.title': 'Planter',
+  'scenario.plantesNitrates.plant.action':
+    'Réglages, Décor : « Éditer le décor », puis posez au moins 10 plantes. La salvinia flottante absorbe le plus.',
+  'scenario.plantesNitrates.plant.why':
+    'Les plantes prennent l’azote dissous pour pousser : l’ammonium d’abord, puis les nitrates. Les plantes flottantes en prennent plus que les plantes à tige (Reddy et De Busk 1985).',
+  'scenario.plantesNitrates.feed.title': 'Nourrir',
+  'scenario.plantesNitrates.feed.action':
+    'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
+  'scenario.plantesNitrates.feed.why':
+    'Les poissons continuent de produire de l’azote : pour que les nitrates baissent, les plantes doivent en prendre plus que les poissons n’en rejettent.',
+  'scenario.plantesNitrates.nitrate.title': 'Laisser pousser et suivre les nitrates',
+  'scenario.plantesNitrates.nitrate.action':
+    'Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NO₃⁻ jusqu’à 27 mg/L.',
+  'scenario.plantesNitrates.nitrate.why':
+    'Sans changement d’eau, ce sont les plantes qui font baisser les nitrates, et d’autant plus qu’elles poussent. Seuil d’observation : approximation de jeu.',
 } as const;

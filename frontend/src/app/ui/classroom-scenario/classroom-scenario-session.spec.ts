@@ -3,6 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { NITROGEN_CYCLE_SCENARIO, NITROGEN_OBSERVATION } from '../../sim/classroom-scenario';
+import {
+  PLANTS_NITRATE_SCENARIO,
+  PLANTS_START_NITRATE,
+  PLANTS_TARGET_NITRATE,
+  PLANTS_TO_ADD,
+} from '../../sim/classroom-scenarios';
+import { setDecorInPlace } from '../../sim/decor-edit';
 import { parseWorld, serializeWorld } from '../../sim/save';
 import { applySpeciesCountsInPlace } from '../../sim/species-counts';
 import { cloneWorld, createDefaultWorld } from '../../sim/world';
@@ -146,6 +153,44 @@ describe('ClassroomScenarioSession (#1117)', () => {
     settle();
     expect(session.view()?.current).toBeNull();
     expect(session.view()?.done).toBe(NITROGEN_CYCLE_SCENARIO.steps.length);
+    expect(session.measure()).toBeNull();
+  });
+
+  it('« Les plantes et les nitrates » (#1131) : mesure des nitrates contre un objectif « au plus »', () => {
+    const { host, session, settle } = setup();
+    session.launch('plantes-nitrates');
+    const plant = createDefaultWorld(1, 'tropical').decor.find((item) => item.kind === 'plant')!;
+
+    host.update((world) => {
+      world.time += 60;
+      world.nextFoodId += 1;
+      world.maintenance = {
+        lastDone: { waterChange: 0, filter: 0, waterTest: 0, prune: 0 },
+        log: [{ task: 'waterTest', time: world.time }],
+      };
+      setDecorInPlace(world, [
+        ...world.decor,
+        ...Array.from({ length: PLANTS_TO_ADD }, (_, i) => ({
+          ...plant,
+          x: -0.45 + i * 0.1,
+          seed: 900 + i,
+        })),
+      ]);
+    });
+    settle();
+    expect(session.view()?.current?.id).toBe('nitrate');
+    expect(session.measure()).toEqual({
+      compound: 'nitrate',
+      value: PLANTS_START_NITRATE,
+      target: PLANTS_TARGET_NITRATE,
+    });
+
+    host.update((world) => {
+      (world.water as MutableWaterState).nitrate = PLANTS_TARGET_NITRATE;
+      world.time += 60;
+    });
+    settle();
+    expect(session.view()?.done).toBe(PLANTS_NITRATE_SCENARIO.steps.length);
     expect(session.measure()).toBeNull();
   });
 
