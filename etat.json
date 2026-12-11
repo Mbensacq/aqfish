@@ -15500,6 +15500,12 @@
           "debut": "2026-12-11T05:24:51.078Z",
           "fin": "2026-12-11T05:25:12.212Z",
           "note": "Issue #1132 : scénario « Le pH qui dérive » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T05:25:53.917Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
