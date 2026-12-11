@@ -15502,10 +15502,10 @@
           "note": "Issue #1132 : scénario « Le pH qui dérive » (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T05:25:53.917Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T06:04:41.869Z",
+          "note": "PR #1139 : scénario « Le pH qui dérive » (#1132), CI verte 12/12 ; unitaires 8097 verts, e2e ciblés 6/6 local (e2e complet laissé à la CI) ; capture du scénario regardée"
         }
       },
       "metriques": {}
