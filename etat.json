@@ -15572,6 +15572,12 @@
           "debut": "2026-12-11T08:43:19.892Z",
           "fin": "2026-12-11T08:43:43.580Z",
           "note": "Issue #1134 : bilan de scénario imprimable (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T08:44:18.400Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
