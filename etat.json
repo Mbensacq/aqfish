@@ -15398,6 +15398,12 @@
           "debut": "2026-12-10T23:42:51.738Z",
           "fin": "2026-12-11T00:49:38.457Z",
           "note": "PR #1130 : dette scénarios (bac de départ validé, comptage sans allocation, sauvegarde rétablie si import refusé, détail repliable sur téléphone), CI verte 12/12 ; 5 angles identiques à c424 ; e2e local partiel (suite complète en CI) ; pied d'attribution réinséré par l'environnement dans le corps de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T00:50:18.743Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
