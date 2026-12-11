@@ -15658,10 +15658,10 @@
           "note": "Verdict OK, 0 bug, unitaires 444 fichiers/8158 verts, 5 angles identiques à c431, série de captures partielle (215/226, limite de temps), e2e complets non finis en local (CI 12/12)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "echec",
           "debut": "2026-12-11T14:39:41.086Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T15:38:15.664Z",
+          "note": "PR #1144 revue OK, v1.50.5 préparée, fusion reportée : e2e 7/7 annulé (délai 45 min, runner perdu, sans journal) sur le commit de version, CI à relancer ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
