@@ -15457,7 +15457,7 @@
       "type": "fonctionnalite",
       "issue": 1131,
       "pr": 1138,
-      "version": null,
+      "version": "v1.50.0",
       "phases": {
         "planif": {
           "statut": "termine",
