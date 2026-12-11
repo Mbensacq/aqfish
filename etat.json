@@ -15578,6 +15578,12 @@
           "debut": "2026-12-11T08:44:18.400Z",
           "fin": "2026-12-11T09:54:00.014Z",
           "note": "PR #1141 : bilan de scénario imprimable (#1134), CI verte 12/12 ; unitaires 443 fichiers verts, e2e scénarios 14/14 local ; corrige le lancement par lien qui cochait « Ajouter trois poissons » ; captures c430 regardées"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T09:54:42.035Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
