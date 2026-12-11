@@ -15544,10 +15544,10 @@
           "note": "PR #1140 : scénario « Le poisson malade » (#1133), CI verte 12/12 ; unitaires 8114 verts, e2e ciblés 5/5 local ; capture du scénario regardée"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T07:48:15.281Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T08:08:26.207Z",
+          "note": "Verdict OK, 0 bug, CI 12/12, format/lint/unitaires ciblés/e2e ciblés verts ; 5 angles identiques à c428, captures c429 publiées"
         }
       },
       "metriques": {}
