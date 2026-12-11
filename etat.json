@@ -15586,10 +15586,10 @@
           "note": "Verdict OK, 0 bug bloquant, CI 12/12, e2e scénarios 11/11, 5 angles identiques à c429, captures c430 publiées, e2e petit écran ajouté"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T10:17:34.078Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T10:52:34.275Z",
+          "note": "PR #1141 fusionnée → v1.50.3 (release + Pages OK), CI main verte ; #1134 fermée ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
