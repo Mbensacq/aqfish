@@ -1,9 +1,8 @@
-# Captures c425
+# Captures c426
 
-- Branche : cycle/c425-dette-scenarios
-- PR : #1130
-- Commit : dfe51265
+- Branche : cycle/c426-anglais-bacs-inadaptes
+- PR : #1137
+- Commit : f0bb0bc8
 - Graine : 42 (contrat de capture)
-- Résultat : les 5 angles principaux (front, side, top, bottom, three-quarter) sont identiques au pixel près à la série c424 (218 fichiers comparés avec cmp, 4 écarts).
-- Écarts : paludarium-three-quarter-oeufs.png (déjà signalé en c424, sans rapport) ; telephone-guide, three-quarter-guide, three-quarter-minuit-guide (guide plus haut depuis c424, absent de la série locale c424, sans rapport avec la PR).
-- Ajouts : scenario-classe-telephone (replié, bac visible), scenario-classe-telephone-deplie, scenario-classe-fr, scenario-classe-en ; salvinia (3 nouvelles captures, absentes de la série précédente).
+- Résultat : 224 fichiers produits ; sur les 223 communs avec c425, 218 identiques au pixel près. Écarts : three-quarter-salvinia (11 pixels en bordure de panneau, bruit), 4 captures de scénario (position des poissons animés seulement, vérifié à l'image). Aucun écart sur les 5 angles principaux.
+- Séries : les 4 scenario-classe-* viennent de e2e/scenario-classe.spec.ts avec CAPTURE_DIR.
