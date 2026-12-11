@@ -15584,6 +15584,12 @@
           "debut": "2026-12-11T09:54:42.035Z",
           "fin": "2026-12-11T10:16:57.810Z",
           "note": "Verdict OK, 0 bug bloquant, CI 12/12, e2e scénarios 11/11, 5 angles identiques à c429, captures c430 publiées, e2e petit écran ajouté"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T10:17:34.078Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
