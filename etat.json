@@ -15646,10 +15646,10 @@
           "note": "Issue #1143 : complexité de velvet, disease et feeding (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T12:39:42.203Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T13:48:33.352Z",
+          "note": "PR #1144 : complexité de velvet, disease et feeding (#1143), CI verte 12/12 ; 3 exceptions complexity retirées ; caractérisation vérifiée sur main ; 222/224 captures identiques à c431 (2 écarts d'interface invisibles)"
         }
       },
       "metriques": {}
