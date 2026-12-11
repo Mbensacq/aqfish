@@ -15406,10 +15406,10 @@
           "note": "Verdict OK, 0 bug, CI 12/12, unitaires 8069 verts, e2e scénario 3/3 locaux, 5 angles identiques à c424, captures c425 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T01:19:25.138Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T01:54:12.376Z",
+          "note": "PR #1130 fusionnée → v1.49.5 (release + Pages OK), CI main verte ; #1128 et #1126 fermées ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; pied d'attribution du corps de PR réinséré par l'environnement (absent du commit de fusion) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
