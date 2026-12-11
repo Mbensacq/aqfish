@@ -15616,10 +15616,10 @@
           "note": "PR #1142 : retenir les scénarios réussis (#1135), CI verte 12/12 ; unitaires 444 fichiers verts, e2e scenario-reussis local ; capture c431 regardée"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T11:35:09.745Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T12:03:16.892Z",
+          "note": "Verdict OK, 0 bug, CI 12/12, unitaires 444 fichiers verts, e2e scenario-reussis OK, 5 angles identiques à c430, captures c431 publiées"
         }
       },
       "metriques": {}
