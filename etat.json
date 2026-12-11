@@ -15424,10 +15424,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T01:54:48.436Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T01:56:35.159Z",
+          "note": "Issue #1136 : Rétro sprint 61, plan du sprint 62 (#1131 à #1135), dette #1123 pour Dev (S)"
         }
       },
       "metriques": {}
