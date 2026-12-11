@@ -1,8 +1,9 @@
-# Captures c424
+# Captures c425
 
-- Branche : cycle/c424-scenario-par-lien
-- PR : #1129
-- Commit : 5bae2766
+- Branche : cycle/c425-dette-scenarios
+- PR : #1130
+- Commit : dfe51265
 - Graine : 42 (contrat de capture)
-- Résultat : 5 angles principaux (front, side, top, bottom, three-quarter) identiques au pixel près à la série c423. Écart isolé : paludarium-three-quarter-oeufs.png (11 pixels, zone 921-925 x 13-79), sans rapport avec la PR, à surveiller. Les captures du guide ne sont pas dans cette série locale (en CI : captures vertes).
-- Ajouts de Dev : dev-lien-inconnu, dev-guide-copier-lien, dev-guide-copier-lien-telephone
+- Résultat : les 5 angles principaux (front, side, top, bottom, three-quarter) sont identiques au pixel près à la série c424 (218 fichiers comparés avec cmp, 4 écarts).
+- Écarts : paludarium-three-quarter-oeufs.png (déjà signalé en c424, sans rapport) ; telephone-guide, three-quarter-guide, three-quarter-minuit-guide (guide plus haut depuis c424, absent de la série locale c424, sans rapport avec la PR).
+- Ajouts : scenario-classe-telephone (replié, bac visible), scenario-classe-telephone-deplie, scenario-classe-fr, scenario-classe-en ; salvinia (3 nouvelles captures, absentes de la série précédente).
