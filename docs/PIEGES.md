@@ -2588,3 +2588,10 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   `world`, signaux de relevés) et être branchée par le composant racine (`app.ts`, `follow`).
   Avec la sauvegarde automatique coupée (`suspendAutosave`), même l'enregistrement qui suit un
   import n'écrit plus rien : couper **avant** d'importer le bac de scénario. (2026-12-10)
+- **Effet qui importe un bac : relire `host.world` après l'import** (cycle 430, #1134) : dans
+  l'effet de `ClassroomScenarioSession.follow`, le monde lu en tête d'effet est celui d'avant le
+  lancement par lien ; l'avancer après `launch` cochait « Ajouter trois poissons » sur le bac
+  par défaut. Relire `host.world` après tout geste qui remplace le bac. Impression d'une feuille
+  (bilan) depuis la page plein écran : `html` et `body` ont `overflow: hidden` et le panneau est
+  fixe ; au média `print`, masquer ce qui ne contient pas la feuille (`:has()`) et remettre ses
+  ancêtres dans le flux, sinon l'impression est tronquée à une page. (2026-12-11)

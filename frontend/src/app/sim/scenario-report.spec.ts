@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  NITROGEN_CYCLE_SCENARIO,
+  scenarioFacts,
+  scenarioStartWorld,
+  scenarioView,
+  startScenario,
+  type ScenarioFacts,
+} from './classroom-scenario';
+import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
+import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
+import { scenarioReport, startPeaks, updatePeaks, type ScenarioPeaks } from './scenario-report';
+
+/** Instantané du bac de départ du cycle de l'azote, modifié par `changes`. */
+function facts(changes: Partial<ScenarioFacts> = {}): ScenarioFacts {
+  return { ...scenarioFacts(scenarioStartWorld(NITROGEN_CYCLE_SCENARIO)), ...changes };
+}
+
+function compounds(ammonia: number, nitrite: number, nitrate: number): ScenarioFacts['compounds'] {
+  return { ammonia, nitrite, nitrate };
+}
+
+describe('pics mesurés pendant un scénario (#1134)', () => {
+  it('partent du relevé de départ', () => {
+    const peaks = startPeaks(
+      facts({ compounds: compounds(0.1, 0.02, 5), temperature: 24, ph: 7.1 }),
+    );
+    expect(peaks).toEqual({
+      compounds: { ammonia: 0.1, nitrite: 0.02, nitrate: 5 },
+      temperature: { min: 24, max: 24 },
+      ph: { min: 7.1, max: 7.1 },
+    });
+  });
+
+  it('gardent le plus fort de chaque composé et les extrêmes de température et de pH', () => {
+    let peaks = startPeaks(facts({ compounds: compounds(0, 0, 0), temperature: 24, ph: 7 }));
+    peaks = updatePeaks(
+      peaks,
+      facts({ compounds: compounds(0.12, 0, 1), temperature: 20, ph: 6.4 }),
+    );
+    peaks = updatePeaks(
+      peaks,
+      facts({ compounds: compounds(0.03, 0.025, 2), temperature: 26, ph: 6.8 }),
+    );
+    peaks = updatePeaks(peaks, facts({ compounds: compounds(0, 0, 1.5), temperature: 25, ph: 7 }));
+    expect(peaks).toEqual({
+      compounds: { ammonia: 0.12, nitrite: 0.025, nitrate: 2 },
+      temperature: { min: 20, max: 26 },
+      ph: { min: 6.4, max: 7 },
+    });
+  });
+
+  it('renvoient le même objet quand le relevé ne change aucun extrême', () => {
+    const peaks = startPeaks(facts({ compounds: compounds(0.2, 0.1, 10), temperature: 24, ph: 7 }));
+    const same = updatePeaks(
+      peaks,
+      facts({ compounds: compounds(0.1, 0.05, 3), temperature: 24, ph: 7 }),
+    );
+    expect(same).toBe(peaks);
+  });
+
+  it('ne garde pas le même sous-objet de composés quand un composé monte', () => {
+    const peaks = startPeaks(facts({ compounds: compounds(0, 0, 0), temperature: 24, ph: 7 }));
+    const next = updatePeaks(
+      peaks,
+      facts({ compounds: compounds(0, 0, 0.5), temperature: 24, ph: 7 }),
+    );
+    expect(next).not.toBe(peaks);
+    expect(next.temperature).toBe(peaks.temperature);
+    expect(next.compounds.nitrate).toBe(0.5);
+  });
+
+  it('ignorent une mesure non finie (zéro au départ)', () => {
+    const start = startPeaks(
+      facts({ compounds: compounds(Number.NaN, 0, 0), temperature: Number.NaN, ph: Infinity }),
+    );
+    expect(start.compounds.ammonia).toBe(0);
+    expect(start.temperature).toEqual({ min: 0, max: 0 });
+    const peaks: ScenarioPeaks = startPeaks(
+      facts({ compounds: compounds(0.1, 0, 0), temperature: 24, ph: 7 }),
+    );
+    const next = updatePeaks(
+      peaks,
+      facts({ compounds: compounds(Number.NaN, 0, 0), temperature: -Infinity, ph: Number.NaN }),
+    );
+    expect(next).toBe(peaks);
+  });
+});
+
+describe('bilan imprimable d’un scénario (#1134)', () => {
+  const scenario = NITROGEN_CYCLE_SCENARIO;
+  const start = facts({ time: 1000 });
+  const progress = startScenario(scenario, start);
+  const peaks = startPeaks(start);
+
+  it('n’existe pas tant qu’une consigne reste à faire', () => {
+    for (let done = 0; done < scenario.steps.length; done++) {
+      const view = scenarioView(scenario, { ...progress, done });
+      expect(scenarioReport({ view, progress, peaks, time: 5000 })).toBeNull();
+    }
+  });
+
+  it('liste les consignes réussies dans l’ordre, la durée en heures de jeu et les pics', () => {
+    const finished = { ...progress, done: scenario.steps.length };
+    const view = scenarioView(scenario, finished);
+    const report = scenarioReport({
+      view,
+      progress: finished,
+      peaks,
+      time: 1000 + DEFAULT_DAY_LENGTH_SECONDS * 1.5,
+    });
+    expect(report).toEqual({
+      scenario: 'cycle-azote',
+      steps: ['add-fish', 'feed', 'ammonia', 'nitrite', 'test-water', 'change-water'],
+      gameHours: 36,
+      peaks,
+    });
+  });
+
+  it('ne contient que le scénario, les consignes, la durée et les pics : aucune donnée personnelle', () => {
+    for (const each of CLASSROOM_SCENARIOS) {
+      const first = scenarioFacts(scenarioStartWorld(each));
+      const begun = startScenario(each, first);
+      const finished = { ...begun, done: each.steps.length };
+      const report = scenarioReport({
+        view: scenarioView(each, finished),
+        progress: finished,
+        peaks: startPeaks(first),
+        time: first.time,
+      });
+      expect(Object.keys(report ?? {}).sort()).toEqual(['gameHours', 'peaks', 'scenario', 'steps']);
+      expect(report?.steps).toEqual(each.steps.map((step) => step.id));
+    }
+  });
+
+  it('compte une durée nulle si le temps relevé est antérieur au départ ou non fini', () => {
+    const finished = { ...progress, done: scenario.steps.length };
+    const view = scenarioView(scenario, finished);
+    expect(scenarioReport({ view, progress: finished, peaks, time: 10 })?.gameHours).toBe(0);
+    expect(scenarioReport({ view, progress: finished, peaks, time: Number.NaN })?.gameHours).toBe(
+      0,
+    );
+  });
+});

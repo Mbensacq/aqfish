@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import type { Locale } from '../../core/i18n/i18n';
 import { I18n } from '../i18n/i18n';
 import { ClassroomScenarioSession } from './classroom-scenario-session';
+import { ScenarioReportSheet } from './scenario-report-sheet';
 import { SCENARIO_KEYS, type ScenarioStepKeys } from './scenario-texts';
 
 /** Concentration en mg/L à deux décimales, avec la virgule en français. */
@@ -26,7 +27,8 @@ interface StepLine {
  * place du parcours « Mon premier aquarium » le temps du scénario. Ouvert par un lien dont le
  * scénario n'existe pas (#1119), il affiche seulement le message qui le dit. Sur téléphone (#1126),
  * le détail (action, pourquoi, autres consignes, note) est replié par défaut pour laisser voir le
- * bac ; un bouton le déplie. Sur grand écran, le bouton est masqué et tout est affiché.
+ * bac ; un bouton le déplie. Sur grand écran, le bouton est masqué et tout est affiché. Une fois
+ * le scénario terminé (#1134), « Imprimer le bilan » ouvre le bilan imprimable.
  */
 @Component({
   selector: 'app-classroom-scenario',
@@ -73,6 +75,16 @@ interface StepLine {
             <b>{{ t('scenario.done') }}</b> {{ t(keys().conclusion) }}
           </p>
         }
+        @if (session.report()) {
+          <button
+            type="button"
+            class="scenario__quit scenario__print"
+            data-scenario-print
+            (click)="reportOpen.set(true)"
+          >
+            {{ t('scenario.printReport') }}
+          </button>
+        }
         <p class="scenario__note">{{ t('scenario.savedTank') }}</p>
         <button
           type="button"
@@ -87,6 +99,9 @@ interface StepLine {
           {{ t('scenario.quit') }}
         </button>
       </aside>
+      @if (reportOpen() && session.report(); as report) {
+        <app-scenario-report-sheet [report]="report" (closed)="reportOpen.set(false)" />
+      }
     } @else if (session.unknownLinkId(); as id) {
       <aside class="scenario" data-scenario-unknown role="status">
         <p>{{ t('scenario.unknownLink', { id }) }}</p>
@@ -100,6 +115,8 @@ interface StepLine {
         </button>
       </aside>
     }`,
+  imports: [ScenarioReportSheet],
+  host: { '[class.scenario-host--report]': 'reportOpen()' },
   styleUrl: './classroom-scenario.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -110,6 +127,9 @@ export class ClassroomScenarioPanel {
 
   /** Détail replié (téléphone seulement : la feuille de style l'ignore sur grand écran). */
   protected readonly folded = signal(true);
+
+  /** Bilan imprimable ouvert (#1134) : seulement une fois le scénario terminé. */
+  protected readonly reportOpen = signal(false);
 
   /** Clés des textes du scénario en cours. */
   protected readonly keys = computed(() => SCENARIO_KEYS[this.session.view()?.scenario.id ?? '']);

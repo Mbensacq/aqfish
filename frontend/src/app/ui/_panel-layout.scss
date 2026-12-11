@@ -98,6 +98,17 @@ $opacity-band: 45%;
 /// Assombrissement de la page derrière une fenêtre (seule ombre de la charte).
 $scrim: rgb(10 10 12 / 55%);
 
+/// Feuille claire d'un document à imprimer (bilan de scénario, #1134) : papier, encre, encre
+/// secondaire et filets, à l'écran. Hors de la charte sombre : la feuille imite la page imprimée.
+$sheet-paper: #fbfaf6;
+$sheet-ink: #16191d;
+$sheet-ink-muted: #4a5058;
+$sheet-rule: #d6d3cb;
+
+/// Page imprimée : fond blanc, encre noire.
+$print-paper: #fff;
+$print-ink: #000;
+
 /// Polices servies par le site (`src/styles.scss`) : texte, et valeurs mesurées.
 $font-text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
 $font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;

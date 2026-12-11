@@ -39,3 +39,34 @@ html.aqfish-integre body {
   height: auto;
   overflow: auto;
 }
+
+// Bilan de scénario (#1134) : à l'impression, seule la feuille du bilan reste. Tout ce qui ne la
+// contient pas est masqué ; ses ancêtres (panneau fixe, racine plein écran) reprennent le flux
+// normal pour que la page s'allonge sur plusieurs feuilles si besoin. Sans bilan ouvert,
+// l'impression n'est pas touchée.
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  html:has([data-scenario-report]),
+  html:has([data-scenario-report]) body {
+    height: auto;
+    overflow: visible;
+    background: layout.$print-paper;
+    color: layout.$print-ink;
+  }
+
+  body:has([data-scenario-report])
+    *:not(:has([data-scenario-report])):not([data-scenario-report]):not([data-scenario-report] *) {
+    display: none !important;
+  }
+
+  body :has([data-scenario-report]) {
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    transform: none !important;
+  }
+}

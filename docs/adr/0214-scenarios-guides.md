@@ -173,3 +173,22 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   déterministe.
 - **Isolement hors périmètre** : la quarantaine en deux bacs n'est pas demandée ici ; le scénario
   traite le bac entier, comme le fait le geste de soin.
+
+## Lot 8 : bilan imprimable (#1134, Dev, cycle 430)
+
+- **Modèle pur** (`sim/scenario-report.ts`) : `scenarioReport` renvoie `null` tant qu'une consigne
+  reste à faire, sinon l'identifiant du scénario, les consignes réussies dans l'ordre, la durée en
+  heures de jeu (longueur de journée par défaut, `DEFAULT_DAY_LENGTH_SECONDS`) et les pics. Rien
+  d'autre : ni nom de bac, ni date, ni identité de l'élève (testé sur la liste des champs).
+- **Pics suivis par la session, pas lus dans l'historique** : l'historique de l'eau (ADR 0118) ne
+  couvre que 24 h de jeu, un scénario en dure souvent plusieurs jours. La session garde, depuis
+  le lancement, le plus fort de chaque composé azoté et le plus bas et le plus haut de la
+  température et du pH (`startPeaks`, `updatePeaks`, même objet si rien ne change ; mesure non
+  finie ignorée). Les pics ne vont pas dans la sauvegarde, comme l'avancement.
+- **Impression par le navigateur** : « Imprimer le bilan » (panneau, scénario terminé) ouvre une
+  feuille claire par-dessus le bac ; son bouton « Imprimer » appelle `window.print()`. Aucun PDF
+  produit par le code (hors périmètre), aucune requête. La feuille d'impression globale
+  (`styles.scss`, `@media print`) ne s'applique que si le bilan est ouvert (`:has()`) : elle masque
+  tout ce qui ne le contient pas, remet ses ancêtres dans le flux (le panneau est fixe, la page
+  plein écran sans défilement) et fixe les marges de la page (18 mm et 16 mm). Lignes de tableau,
+  consignes et paragraphes ne se coupent pas entre deux pages.

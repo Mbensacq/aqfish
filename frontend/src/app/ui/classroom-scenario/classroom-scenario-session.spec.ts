@@ -156,6 +156,43 @@ describe('ClassroomScenarioSession (#1117)', () => {
     expect(session.measure()).toBeNull();
   });
 
+  it('bilan (#1134) : absent pendant le scénario, puis consignes, durée et pics relevés', () => {
+    const { host, session, settle } = setup();
+    expect(session.report()).toBeNull();
+    session.launch('cycle-azote');
+    expect(session.report()).toBeNull();
+    const startedAt = host.world!.time;
+
+    host.update((world) => {
+      applySpeciesCountsInPlace(world, [{ species: 'guppy', count: 3 }]);
+      world.nextFoodId += 1;
+      (world.water as MutableWaterState).ammonia = 0.3;
+      world.time += 60;
+    });
+    settle();
+    expect(session.report()).toBeNull();
+
+    host.update((world) => {
+      const water = world.water as MutableWaterState;
+      water.ammonia = 0.05;
+      water.nitrite = 0.04;
+      world.time += 1140;
+      world.maintenance = {
+        lastDone: { waterChange: 0, filter: 0, waterTest: 0, prune: 0 },
+        log: [
+          { task: 'waterTest', time: world.time },
+          { task: 'waterChange', time: world.time },
+        ],
+      };
+    });
+    settle();
+    const report = session.report();
+    expect(report?.steps).toEqual(NITROGEN_CYCLE_SCENARIO.steps.map((step) => step.id));
+    expect(report?.gameHours).toBeCloseTo(((host.world!.time - startedAt) * 24) / 1200, 9);
+    expect(report?.peaks.compounds.ammonia).toBe(0.3);
+    expect(report?.peaks.compounds.nitrite).toBe(0.04);
+  });
+
   it('« Les plantes et les nitrates » (#1131) : mesure des nitrates contre un objectif « au plus »', () => {
     const { host, session, settle } = setup();
     session.launch('plantes-nitrates');
@@ -221,6 +258,10 @@ describe('ClassroomScenarioSession, lien de la page (#1119)', () => {
     expect(host.suspended).toBe(1);
     expect(session.launched()).toBe(1);
     expect(session.unknownLinkId()).toBeNull();
+    // Le relevé qui a lancé le scénario portait sur le bac d'avant (avec ses poissons) : il ne
+    // doit pas cocher « Ajouter trois poissons » sur le bac de départ, vide (#1134).
+    expect(createDefaultWorld(5).entities.length).toBeGreaterThanOrEqual(3);
+    expect(session.view()?.done).toBe(0);
 
     // Les relevés suivants ne relancent pas le scénario.
     host.tick.update((n) => n + 1);
