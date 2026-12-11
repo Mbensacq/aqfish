@@ -15593,6 +15593,24 @@
         }
       },
       "metriques": {}
+    },
+    "431": {
+      "numero": 431,
+      "date": "2026-12-11",
+      "debut": "2026-12-11T10:53:15.744Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T10:53:15.744Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
