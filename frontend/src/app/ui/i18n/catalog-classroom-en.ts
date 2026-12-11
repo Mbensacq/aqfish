@@ -40,6 +40,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'guide.scenarioCopy': 'Copy link',
   'guide.scenarioCopyLabel': 'Copy the link that opens “{title}”',
   'guide.scenarioCopied': 'Link copied',
+  'guide.scenarioDone': 'done',
+  'guide.scenariosClear': 'Clear my progress',
   'guide.scenarioCopyFailed': 'Copy refused. Link to copy: {url}',
   'scenario.unknownLink':
     "There is no scenario “{id}”: your usual tank is shown. Scenarios are in the beginner's guide.",

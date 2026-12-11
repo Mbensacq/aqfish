@@ -40,6 +40,8 @@ export const CLASSROOM_FR = {
   'guide.scenarioCopy': 'Copier le lien',
   'guide.scenarioCopyLabel': 'Copier le lien qui ouvre « {title} »',
   'guide.scenarioCopied': 'Lien copié',
+  'guide.scenarioDone': 'fait',
+  'guide.scenariosClear': 'Effacer ma progression',
   'guide.scenarioCopyFailed': 'Copie refusée. Lien à copier : {url}',
   'scenario.unknownLink':
     'Le scénario « {id} » n’existe pas : votre bac habituel est affiché. Les scénarios sont dans le guide du débutant.',

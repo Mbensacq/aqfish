@@ -254,7 +254,7 @@ export const EN: Catalog = {
   'about.confidentialite.p1':
     'aqfish collects no data: no account, no audience measurement, no advertising.',
   'about.confidentialite.p2':
-    'The tank is saved in this browser only (local storage). It only leaves it if you export it to a file or share its link; the tank then travels inside the link itself, without going through a project server.',
+    'The tank and the list of completed scenarios are saved in this browser only (local storage). The tank only leaves it if you export it to a file or share its link; the tank then travels inside the link itself, without going through a project server.',
   'about.confidentialite.p3':
     'The pages are served by GitHub Pages, which, like any host, may keep a technical record of visits.',
   'about.accessibilite.title': 'Accessibility',

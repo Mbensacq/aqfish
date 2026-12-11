@@ -8,6 +8,11 @@ import {
   FirstTankPathPrefs,
 } from '../first-tank-path/first-tank-path-prefs';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
+import {
+  SCENARIO_COMPLETIONS_STORAGE_KEY,
+  SCENARIO_COMPLETIONS_STORE,
+  ScenarioCompletions,
+} from '../classroom-scenario/scenario-completions';
 import { BEGINNER_GUIDE_TITLE_ID, BeginnerGuide, whyTextId } from './beginner-guide';
 import {
   BEGINNER_GUIDE_SEEN,
@@ -54,13 +59,25 @@ describe('Guide du débutant (#240)', () => {
   const dialog = (): HTMLElement | null => root().querySelector('[role="dialog"]');
   const opener = (): HTMLButtonElement => root().querySelector('#ouvrir') as HTMLButtonElement;
 
-  async function create(stored: string | null = null): Promise<void> {
+  let completionsStore: MemoryStore;
+
+  async function create(
+    stored: string | null = null,
+    completed: string | null = null,
+  ): Promise<void> {
     store = new MemoryStore();
     if (stored !== null) {
       store.values.set(BEGINNER_GUIDE_STORAGE_KEY, stored);
     }
+    completionsStore = new MemoryStore();
+    if (completed !== null) {
+      completionsStore.values.set(SCENARIO_COMPLETIONS_STORAGE_KEY, completed);
+    }
     TestBed.configureTestingModule({
-      providers: [{ provide: BEGINNER_GUIDE_STORE, useValue: store }],
+      providers: [
+        { provide: BEGINNER_GUIDE_STORE, useValue: store },
+        { provide: SCENARIO_COMPLETIONS_STORE, useValue: completionsStore },
+      ],
     });
     state = TestBed.inject(BeginnerGuideState);
     fixture = TestBed.createComponent(Host);
@@ -280,6 +297,44 @@ describe('Guide du débutant (#240)', () => {
     await fixture.whenStable();
     expect(launch).toHaveBeenCalledWith('cycle-azote');
     expect(dialog()).toBeNull();
+  });
+
+  it('scénarios réussis (#1135) : « fait » à côté de chacun, rien sur les autres', async () => {
+    await create(BEGINNER_GUIDE_SEEN, '["cycle-azote"]');
+    state.show();
+    await fixture.whenStable();
+    const marks = root().querySelectorAll('[data-guide-scenario-done]');
+    expect(marks.length).toBe(1);
+    expect(marks[0].getAttribute('data-guide-scenario-done')).toBe('cycle-azote');
+    expect(marks[0].textContent?.trim()).toBe('fait');
+
+    // Réussi pendant que le guide est ouvert : la marque apparaît.
+    TestBed.inject(ScenarioCompletions).markDone('plantes-nitrates');
+    await fixture.whenStable();
+    expect(root().querySelector('[data-guide-scenario-done="plantes-nitrates"]')).not.toBeNull();
+  });
+
+  it('« Effacer ma progression » (#1135) : plus aucune marque, liste vide enregistrée', async () => {
+    await create(BEGINNER_GUIDE_SEEN, '["cycle-azote","plantes-nitrates"]');
+    state.show();
+    await fixture.whenStable();
+    const clear = root().querySelector<HTMLButtonElement>('[data-guide-scenarios-clear]');
+    expect(clear?.textContent?.trim()).toBe('Effacer ma progression');
+
+    clear?.click();
+    await fixture.whenStable();
+    expect(root().querySelectorAll('[data-guide-scenario-done]').length).toBe(0);
+    expect(completionsStore.values.get(SCENARIO_COMPLETIONS_STORAGE_KEY)).toBe('[]');
+    // Rien à effacer : le bouton disparaît.
+    expect(root().querySelector('[data-guide-scenarios-clear]')).toBeNull();
+  });
+
+  it('aucun scénario réussi : ni marque ni bouton d’effacement', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    state.show();
+    await fixture.whenStable();
+    expect(root().querySelectorAll('[data-guide-scenario-done]').length).toBe(0);
+    expect(root().querySelector('[data-guide-scenarios-clear]')).toBeNull();
   });
 
   it('« Copier le lien » (#1119) : copie l’adresse avec `?scenario=`, puis le dit', async () => {

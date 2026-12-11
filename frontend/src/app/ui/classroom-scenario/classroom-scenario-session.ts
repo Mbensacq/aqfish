@@ -24,6 +24,7 @@ import {
 import { parseScenarioLink, type ScenarioLink } from '../../sim/scenario-link';
 import { DEFAULT_SAVE_SETTINGS, type SaveSettings } from '../../sim/save-settings';
 import type { World } from '../../sim/world-types';
+import { ScenarioCompletions } from './scenario-completions';
 
 /** Vitesse de départ d'un scénario : le cycle de l'azote dure des jours de jeu. */
 const SCENARIO_SETTINGS: SaveSettings = { ...DEFAULT_SAVE_SETTINGS, speed: 4 };
@@ -60,6 +61,7 @@ export interface ScenarioHost {
 @Injectable({ providedIn: 'root' })
 export class ClassroomScenarioSession {
   private readonly document = inject(DOCUMENT);
+  private readonly completions = inject(ScenarioCompletions);
   private host: () => ScenarioHost | undefined = () => undefined;
   private readonly scenario = signal<ClassroomScenario | null>(null);
   private readonly progress = signal<ScenarioProgress | null>(null);
@@ -176,6 +178,7 @@ export class ClassroomScenarioSession {
     this.peaks.set(startPeaks(facts));
     this.lastTime.set(facts.time);
     this.launches.update((count) => count + 1);
+    this.noteCompletion();
     return true;
   }
 
@@ -224,6 +227,18 @@ export class ClassroomScenarioSession {
     const next = advanceScenario(scenario, progress, facts);
     if (next !== progress) {
       this.progress.set(next);
+      this.noteCompletion();
+    }
+  }
+
+  /**
+   * Scénario terminé (toutes les consignes faites, même critère que le bilan, #1134) : le note
+   * comme réussi sur ce navigateur (#1135).
+   */
+  private noteCompletion(): void {
+    const scenario = this.scenario();
+    if (scenario && this.report() !== null) {
+      this.completions.markDone(scenario.id);
     }
   }
 
