@@ -15413,6 +15413,24 @@
         }
       },
       "metriques": {}
+    },
+    "426": {
+      "numero": 426,
+      "date": "2026-12-11",
+      "debut": "2026-12-11T01:54:48.436Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T01:54:48.436Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
