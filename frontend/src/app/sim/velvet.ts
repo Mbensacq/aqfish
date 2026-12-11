@@ -1,6 +1,6 @@
 import { deriveSeed } from '../core/random/prng';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
-import { catchesIch } from './disease';
+import { catchesIch, infectionRate, type InfectionRates } from './disease';
 import type { EnvironmentId } from './environment';
 import type { SpeciesId } from './species';
 import { assertTimeStep } from './time-step';
@@ -64,6 +64,12 @@ export const VELVET_CONTAGION_RATE = 1 / 5400;
 /** Poids dans la santé (`sim/wellbeing.ts`) : voile visible, puis stade avancé. */
 export const VELVET_VISIBLE_HEALTH_STRESS = 0.5;
 export const VELVET_ADVANCED_HEALTH_STRESS = 1;
+
+/** Taux d'infection du velours (`infectionRate`). */
+const VELVET_RATES: InfectionRates = {
+  stress: VELVET_STRESS_RATE,
+  contagion: VELVET_CONTAGION_RATE,
+};
 
 /** Sel des tirages d'infection (distinct des points blancs et de la pourriture). */
 const VELVET_SALT = 0x0d1a7e55;
@@ -166,8 +172,7 @@ export function stepVelvetInPlace(
       contagious += 1;
     }
   }
-  const causes = stress > 0 && Number.isFinite(stress) ? stress : 0;
-  const rate = treated ? 0 : causes * VELVET_STRESS_RATE + contagious * VELVET_CONTAGION_RATE;
+  const rate = infectionRate(stress, contagious, VELVET_RATES, treated);
   if (infected === 0 && rate === 0) {
     // Bac sain et sans stress, ou traité sans malade : rien à faire, aucun tirage.
     return 0;
@@ -175,19 +180,8 @@ export function stepVelvetInPlace(
   const chance = 1 - Math.exp(-rate * dt);
   let healed = 0;
   for (const animal of animals) {
-    const progress = animal.velvet;
-    if (progress !== undefined) {
-      if (!treated) {
-        animal.velvet = Math.min(progress + dt, VELVET_MAX);
-        continue;
-      }
-      const next = progress - dt * VELVET_HEAL_SPEED;
-      if (next <= 0) {
-        delete animal.velvet;
-        healed += 1;
-      } else {
-        animal.velvet = next;
-      }
+    if (animal.velvet !== undefined) {
+      healed += advanceVelvetInPlace(animal, animal.velvet, dt, treated);
     } else if (
       chance > 0 &&
       catchesVelvet(animal.species, environment) &&
@@ -197,6 +191,30 @@ export function stepVelvetInPlace(
     }
   }
   return healed;
+}
+
+/**
+ * Un pas de la maladie d'un animal infecté (`progress`), **en place** : sans traitement, elle
+ * progresse jusqu'à `VELVET_MAX` ; sous traitement, elle recule (`VELVET_HEAL_SPEED`) et
+ * l'animal guérit à 0 (champ effacé). Renvoie 1 si l'animal vient de guérir, sinon 0.
+ */
+function advanceVelvetInPlace(
+  animal: VelvetSubject,
+  progress: number,
+  dt: number,
+  treated: boolean,
+): number {
+  if (!treated) {
+    animal.velvet = Math.min(progress + dt, VELVET_MAX);
+    return 0;
+  }
+  const next = progress - dt * VELVET_HEAL_SPEED;
+  if (next <= 0) {
+    delete animal.velvet;
+    return 1;
+  }
+  animal.velvet = next;
+  return 0;
 }
 
 /**

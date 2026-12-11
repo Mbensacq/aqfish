@@ -13,6 +13,7 @@ import {
   ichStress,
   isIchAge,
   infectAllInPlace,
+  infectionRate,
   isIchContagious,
   stepIchInPlace,
   type IchSubject,
@@ -226,6 +227,29 @@ describe('stepIchInPlace : apparition', () => {
       expect(() => stepIchInPlace(list, dt, 1, 'tropical', 42, 1)).toThrow(RangeError);
     }
     expect(list[0].ich).toBe(10);
+  });
+});
+
+describe('infectionRate', () => {
+  const rates = { stress: 0.25, contagion: 0.5 };
+
+  it('stress × taux de stress + contagieux × taux de contagion', () => {
+    expect(infectionRate(0, 0, rates, false)).toBe(0);
+    expect(infectionRate(2, 0, rates, false)).toBe(0.5);
+    expect(infectionRate(0, 3, rates, false)).toBe(1.5);
+    expect(infectionRate(2, 3, rates, false)).toBe(2);
+  });
+
+  it('stress non fini ou négatif : compté nul, la contagion demeure', () => {
+    for (const stress of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -3]) {
+      expect(infectionRate(stress, 0, rates, false)).toBe(0);
+      expect(infectionRate(stress, 2, rates, false)).toBe(1);
+    }
+  });
+
+  it('sous traitement : 0, quels que soient le stress et les contagieux', () => {
+    expect(infectionRate(4, 12, rates, true)).toBe(0);
+    expect(infectionRate(Number.NaN, 0, rates, true)).toBe(0);
   });
 });
 
