@@ -3,13 +3,6 @@
 // blanc, encre noire, marges de la page, aucune ligne coupée entre deux pages.
 @use '../panel-layout' as layout;
 
-// Papier et encre : la feuille imite la page imprimée, d'où un fond clair hors de la charte
-// sombre des panneaux.
-$paper: #fbfaf6;
-$ink: #16191d;
-$ink-muted: #4a5058;
-$rule: #d6d3cb;
-
 :host {
   position: fixed;
   inset: 0;
@@ -28,8 +21,8 @@ $rule: #d6d3cb;
   max-width: 640px;
   padding: layout.$space-5;
   border-radius: layout.$radius-window;
-  background: $paper;
-  color: $ink;
+  background: layout.$sheet-paper;
+  color: layout.$sheet-ink;
   font: 400 15px / 1.5 layout.$font-text;
 }
 
@@ -43,7 +36,7 @@ $rule: #d6d3cb;
 .report__meta,
 .report__privacy {
   margin: 0;
-  color: $ink-muted;
+  color: layout.$sheet-ink-muted;
   font-size: 13px;
 }
 
@@ -74,13 +67,13 @@ $rule: #d6d3cb;
   th,
   td {
     padding: 4px 8px 4px 0;
-    border-bottom: 1px solid $rule;
+    border-bottom: 1px solid layout.$sheet-rule;
     text-align: left;
     vertical-align: baseline;
   }
 
   thead th {
-    color: $ink-muted;
+    color: layout.$sheet-ink-muted;
     font-weight: 600;
   }
 
@@ -102,17 +95,17 @@ $rule: #d6d3cb;
 
   button {
     padding: 5px 12px;
-    border: 1px solid $ink-muted;
+    border: 1px solid layout.$sheet-ink-muted;
     border-radius: layout.$radius-control;
     background: none;
-    color: $ink;
+    color: layout.$sheet-ink;
     font: inherit;
     cursor: pointer;
 
     &:first-child {
-      border-color: $ink;
-      background: $ink;
-      color: $paper;
+      border-color: layout.$sheet-ink;
+      background: layout.$sheet-ink;
+      color: layout.$sheet-paper;
     }
   }
 }
@@ -135,15 +128,15 @@ p {
     display: block;
     overflow: visible;
     padding: 0;
-    background: #fff;
+    background: layout.$print-paper;
   }
 
   .report {
     max-width: none;
     padding: 0;
     border-radius: 0;
-    background: #fff;
-    color: #000;
+    background: layout.$print-paper;
+    color: layout.$print-ink;
     font-size: 11pt;
   }
 

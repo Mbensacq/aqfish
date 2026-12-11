@@ -1,6 +1,12 @@
 import aquariumHost from './aquarium-host/aquarium-host.scss' with { loader: 'text' };
 import beginnerGuide from './beginner-guide/beginner-guide.scss' with { loader: 'text' };
 import careSession from './care-session/care-session.scss' with { loader: 'text' };
+import classroomScenario from './classroom-scenario/classroom-scenario.scss' with {
+  loader: 'text',
+};
+import scenarioReportSheet from './classroom-scenario/scenario-report-sheet.scss' with {
+  loader: 'text',
+};
 import commandsHelp from './commands-help/commands-help.scss' with { loader: 'text' };
 import panelControls from './control-panel/_panel-controls.scss' with { loader: 'text' };
 import accessibilitySection from './control-panel/accessibility-section.scss' with {
@@ -56,6 +62,8 @@ const SHEETS: Readonly<Record<string, string>> = {
   'aquarium-host/aquarium-host.scss': aquariumHost,
   'beginner-guide/beginner-guide.scss': beginnerGuide,
   'care-session/care-session.scss': careSession,
+  'classroom-scenario/classroom-scenario.scss': classroomScenario,
+  'classroom-scenario/scenario-report-sheet.scss': scenarioReportSheet,
   'commands-help/commands-help.scss': commandsHelp,
   'control-panel/_panel-controls.scss': panelControls,
   'control-panel/accessibility-section.scss': accessibilitySection,

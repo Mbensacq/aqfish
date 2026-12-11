@@ -53,8 +53,8 @@ html.aqfish-integre body {
   html:has([data-scenario-report]) body {
     height: auto;
     overflow: visible;
-    background: #fff;
-    color: #000;
+    background: layout.$print-paper;
+    color: layout.$print-ink;
   }
 
   body:has([data-scenario-report])
