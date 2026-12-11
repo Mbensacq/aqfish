@@ -22,6 +22,7 @@ import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
 import { scenarioLinkUrl } from '../../sim/scenario-link';
 import { fullTankUrl } from '../embed/embed-mode';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
+import { ScenarioCompletions } from '../classroom-scenario/scenario-completions';
 import { SCENARIO_KEYS } from '../classroom-scenario/scenario-texts';
 import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
@@ -161,6 +162,11 @@ interface ScenarioLinkCopy {
                 : t('guide.scenarioCopy')
             }}
           </button>
+          @if (scenario.done) {
+            <span class="guide__done" [attr.data-guide-scenario-done]="scenario.id">{{
+              t('guide.scenarioDone')
+            }}</span>
+          }
         </div>
         @if (linkCopy(); as copy) {
           @if (copy.id === scenario.id && !copy.ok) {
@@ -169,6 +175,16 @@ interface ScenarioLinkCopy {
             </p>
           }
         }
+      }
+      @if (completions.done().length > 0) {
+        <button
+          type="button"
+          class="guide__button guide__clear"
+          data-guide-scenarios-clear
+          (click)="completions.clear()"
+        >
+          {{ t('guide.scenariosClear') }}
+        </button>
       }
       <p class="guide__disclaimer">{{ t('guide.disclaimer') }}</p>
     </div>
@@ -201,21 +217,26 @@ export class BeginnerGuide {
   );
 
   private readonly scenarioSession = inject(ClassroomScenarioSession);
+  /** Scénarios déjà réussis sur ce navigateur (#1135). */
+  protected readonly completions = inject(ScenarioCompletions);
   private readonly document = inject(DOCUMENT);
   /**
    * Scénarios guidés pour la classe (#1117), avec le libellé de leur bouton de lancement et
-   * celui, lu par les lecteurs d'écran, de leur bouton « Copier le lien » (#1119).
+   * celui, lu par les lecteurs d'écran, de leur bouton « Copier le lien » (#1119), et la marque
+   * « fait » s'ils ont déjà été réussis (#1135).
    */
-  protected readonly scenarios = computed(() =>
-    CLASSROOM_SCENARIOS.map((scenario) => {
+  protected readonly scenarios = computed(() => {
+    const done = this.completions.done();
+    return CLASSROOM_SCENARIOS.map((scenario) => {
       const title = this.t(SCENARIO_KEYS[scenario.id].title);
       return {
         id: scenario.id,
         label: this.t('guide.scenarioLaunch', { title }),
         copyLabel: this.t('guide.scenarioCopyLabel', { title }),
+        done: done.includes(scenario.id),
       };
-    }),
-  );
+    });
+  });
   /** Dernière copie du lien d'un scénario (#1119) : scénario, réussite, lien ; `null` : aucune. */
   protected readonly linkCopy = signal<ScenarioLinkCopy | null>(null);
 

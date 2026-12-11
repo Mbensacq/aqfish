@@ -15,7 +15,9 @@ import { applySpeciesCountsInPlace } from '../../sim/species-counts';
 import { cloneWorld, createDefaultWorld } from '../../sim/world';
 import type { MutableWorld, World } from '../../sim/world-types';
 import type { MutableWaterState } from '../../sim/water';
+import { createFallbackStore, type KeyValueStore } from '../commands-help/commands-help-store';
 import { ClassroomScenarioSession, type ScenarioHost } from './classroom-scenario-session';
+import { SCENARIO_COMPLETIONS_STORE, ScenarioCompletions } from './scenario-completions';
 
 /** Hôte factice : garde le monde importé, compte les coupures de la sauvegarde. */
 class FakeHost implements ScenarioHost {
@@ -64,12 +66,15 @@ class Root {
   }
 }
 
-function setup() {
-  TestBed.configureTestingModule({});
+function setup(store: KeyValueStore = createFallbackStore(null)) {
+  TestBed.configureTestingModule({
+    providers: [{ provide: SCENARIO_COMPLETIONS_STORE, useValue: store }],
+  });
   const fixture = TestBed.createComponent(Root);
   const { host, session } = fixture.componentInstance;
   const settle = () => TestBed.tick();
-  return { host, session, settle };
+  const completions = TestBed.inject(ScenarioCompletions);
+  return { host, session, settle, completions };
 }
 
 describe('ClassroomScenarioSession (#1117)', () => {
@@ -229,6 +234,41 @@ describe('ClassroomScenarioSession (#1117)', () => {
     settle();
     expect(session.view()?.done).toBe(PLANTS_NITRATE_SCENARIO.steps.length);
     expect(session.measure()).toBeNull();
+  });
+
+  it('scénario réussi (#1135) : noté une fois toutes les consignes faites, pas avant', () => {
+    const store = createFallbackStore(null);
+    const { host, session, settle, completions } = setup(store);
+    session.launch('plantes-nitrates');
+    const plant = createDefaultWorld(1, 'tropical').decor.find((item) => item.kind === 'plant')!;
+    host.update((world) => {
+      world.time += 60;
+      world.nextFoodId += 1;
+      world.maintenance = {
+        lastDone: { waterChange: 0, filter: 0, waterTest: 0, prune: 0 },
+        log: [{ task: 'waterTest', time: world.time }],
+      };
+      setDecorInPlace(world, [
+        ...world.decor,
+        ...Array.from({ length: PLANTS_TO_ADD }, (_, i) => ({ ...plant, seed: 900 + i })),
+      ]);
+    });
+    settle();
+    // Une consigne reste à faire : rien n'est noté.
+    expect(completions.done()).toEqual([]);
+
+    host.update((world) => {
+      (world.water as MutableWaterState).nitrate = PLANTS_TARGET_NITRATE;
+      world.time += 60;
+    });
+    settle();
+    expect(completions.done()).toEqual(['plantes-nitrates']);
+    expect(store.read('aqfish.scenarios-reussis.v1')).toBe('["plantes-nitrates"]');
+
+    // Relevés suivants : la liste ne change pas, sans doublon.
+    host.update((world) => (world.time += 60));
+    settle();
+    expect(completions.done()).toEqual(['plantes-nitrates']);
   });
 
   it('sans scénario, les relevés du bac ne démarrent rien', () => {

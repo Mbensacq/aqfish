@@ -259,7 +259,7 @@ export const FR = {
   'about.confidentialite.p1':
     'aqfish ne collecte aucune donnée : pas de compte, pas de mesure d’audience, pas de publicité.',
   'about.confidentialite.p2':
-    'Le bac est enregistré dans ce navigateur seulement (stockage local). Il n’en sort que si vous l’exportez dans un fichier ou partagez son lien ; le bac voyage alors dans le lien lui-même, sans passer par un serveur du projet.',
+    'Le bac et la liste des scénarios réussis sont enregistrés dans ce navigateur seulement (stockage local). Le bac n’en sort que si vous l’exportez dans un fichier ou partagez son lien ; le bac voyage alors dans le lien lui-même, sans passer par un serveur du projet.',
   'about.confidentialite.p3':
     'Les pages sont servies par GitHub Pages, qui, comme tout hébergeur, peut garder une trace technique des visites.',
   'about.accessibilite.title': 'Accessibilité',

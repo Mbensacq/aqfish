@@ -140,6 +140,17 @@
   margin-top: 4px;
 }
 
+// Scénario déjà réussi sur ce navigateur (#1135).
+.guide__done {
+  align-self: center;
+  color: layout.$state-good;
+  font-weight: 600;
+}
+
+.guide__clear {
+  margin-top: layout.$space-2;
+}
+
 .guide__link {
   margin: 4px 0 0;
   font-size: 12px;
