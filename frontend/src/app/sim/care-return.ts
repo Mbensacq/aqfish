@@ -3,8 +3,15 @@ import { compatibility } from './compatibility';
 import { ENVIRONMENT_IDS, environmentById, livesIn, type EnvironmentId } from './environment';
 import { isSpeciesId, populationCounts, setPopulationInPlace } from './population';
 import { SPECIES_LABELS } from './species-catalog';
-import { speciesSheet, type ValueRange } from './species-sheet';
-import { addWarnings, addWarningText, type AddWarning } from './add-warnings';
+import { speciesSheet } from './species-sheet';
+import { addWarnings, addWarningText } from './add-warnings';
+import {
+  composeUnsuitableReason,
+  UNSUITABLE_TEXTS,
+  type UnsuitableKey,
+  type UnsuitableReason,
+} from './care-return-text';
+import { frenchOf } from './described-text';
 import { SPECIES, type SpeciesId } from './species';
 import type { MutableWorld } from './world-types';
 
@@ -17,15 +24,7 @@ import type { MutableWorld } from './world-types';
  * rien n'est recopié.
  */
 
-/** Raison pour laquelle une espèce présente ne convient pas au bac en mode soins. */
-export type UnsuitableReason =
-  | { readonly kind: 'milieu'; readonly homes: readonly EnvironmentId[] }
-  | {
-      readonly kind: 'temperature';
-      readonly temperature: number;
-      readonly tolerated: ValueRange;
-    }
-  | AddWarning;
+export type { UnsuitableReason } from './care-return-text';
 
 /** Espèce présente inadaptée au bac : effectif et première raison. */
 export interface UnsuitableAnimal {
@@ -110,38 +109,30 @@ function firstReason(
   return null;
 }
 
-/** Texte d'une raison, en une ligne (libellés du catalogue). */
+const FRENCH_PHRASES = frenchOf<UnsuitableKey>(UNSUITABLE_TEXTS);
+
+/** Texte d'une raison, en une ligne (libellés du catalogue, `UNSUITABLE_TEXTS`). */
 export function unsuitableReasonText(animal: UnsuitableAnimal): string {
-  const { reason } = animal;
-  const { plural } = SPECIES_LABELS[animal.species];
-  switch (reason.kind) {
-    case 'milieu':
-      return reason.homes.length === 0
-        ? 'Autre milieu'
-        : `Autre milieu : vit dans ${reason.homes
-            .map((id) => `« ${environmentById(id).name} »`)
-            .join(' ou ')}`;
-    case 'temperature':
-      return `Eau à ${frenchDegrees(reason.temperature)} °C : les ${plural} tolèrent ${
-        reason.tolerated.min
-      } à ${reason.tolerated.max} °C`;
-    default:
-      return addWarningText(reason);
-  }
+  return composeUnsuitableReason(animal.species, animal.reason, {
+    phrase: FRENCH_PHRASES,
+    environment: (id) => environmentById(id).name,
+    plural: (id) => SPECIES_LABELS[id].plural,
+    decimal: (value) => String(value).replace('.', ','),
+    addWarning: addWarningText,
+  });
 }
 
 /** Titre d'un animal inadapté : nom de l'espèce et effectif (« Néon (8) »). */
 export function unsuitableTitle(animal: Pick<UnsuitableAnimal, 'species' | 'count'>): string {
-  return `${SPECIES[animal.species].name} (${animal.count})`;
+  return FRENCH_PHRASES('title', { name: SPECIES[animal.species].name, count: animal.count });
 }
 
 /** Ligne affichée d'un animal inadapté : nom de l'espèce, effectif et raison. */
 export function unsuitableLine(animal: UnsuitableAnimal): string {
-  return `${unsuitableTitle(animal)} : ${unsuitableReasonText(animal)}`;
-}
-
-function frenchDegrees(value: number): string {
-  return String(Math.round(value * 10) / 10).replace('.', ',');
+  return FRENCH_PHRASES('line', {
+    title: unsuitableTitle(animal),
+    reason: unsuitableReasonText(animal),
+  });
 }
 
 /**

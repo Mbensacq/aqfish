@@ -54,7 +54,7 @@ export const HOST_EN: Readonly<Record<keyof typeof HOST_FR, string>> = {
     'The pond is in the garden: set up the quarantine from a tank in the room',
   'tankRoom.quarantineNoSpace': 'No free floor space for the quarantine',
   'tankRoom.quarantineInstalled':
-    '"{name}" tank set up: let its filter mature before adding an animal',
+    '“{name}” tank set up: let its filter mature before adding an animal',
 
   // Automatic feeder (#583).
   'feeder.label': 'Feeder:',

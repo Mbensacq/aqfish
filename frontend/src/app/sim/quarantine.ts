@@ -29,7 +29,7 @@ import { cloneWorld, doseWorldBacteriaStarterInPlace, treatWorldInPlace } from '
  */
 
 /** Nom par défaut du bac de quarantaine. */
-export const QUARANTINE_TANK_NAME = 'Quarantaine';
+export const QUARANTINE_TANK_NAME: string = QUARANTINE_TEXTS.tankName;
 
 /** Taille du catalogue d'un bac de quarantaine : le petit bac (60 cm). */
 export const QUARANTINE_TANK_SIZE: TankSizeId = 'petit';

@@ -6,6 +6,7 @@ import {
   type AddWarningKey,
 } from '../../sim/add-warnings';
 import { setCareModeInPlace } from '../../sim/care-mode';
+import { UNSUITABLE_TEXTS } from '../../sim/care-return-text';
 import {
   doseTankStarter,
   QUARANTINE_ACCLIMATION_REMINDER,
@@ -104,6 +105,9 @@ describe('avertissements d’ajout et quarantaine dans la langue de l’interfac
       ),
       ...Object.fromEntries(
         Object.entries(QUARANTINE_TEXTS).map(([key, text]) => [`quarantineText.${key}`, text]),
+      ),
+      ...Object.fromEntries(
+        Object.entries(UNSUITABLE_TEXTS).map(([key, text]) => [`unsuitableText.${key}`, text]),
       ),
     };
     expect(ARRIVAL_FR).toEqual(expected);

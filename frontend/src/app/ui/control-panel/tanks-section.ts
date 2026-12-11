@@ -12,12 +12,7 @@ import {
 } from '@angular/core';
 
 import { CARE_MODE_LABELS, type CareMode } from '../../sim/care-mode';
-import {
-  unsuitableAnimals,
-  unsuitableReasonText,
-  unsuitableTitle,
-  type UnsuitableAnimal,
-} from '../../sim/care-return';
+import { unsuitableAnimals, type UnsuitableAnimal } from '../../sim/care-return';
 import type { AlertSeverity } from '../../sim/dashboard-alerts';
 import { severityLabel } from '../dashboard-texts/dashboard-texts';
 import { DEFAULT_ENVIRONMENT_ID, environmentById, type EnvironmentId } from '../../sim/environment';
@@ -32,7 +27,12 @@ import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-qualit
 import type { TankNotice } from '../aquarium-host/tank-room-controller';
 import { environmentName, isQuarantineShown, panelCatalog } from './panel-views';
 import { I18n } from '../i18n/i18n';
-import { quarantineTextIn } from '../arrival-texts/arrival-texts';
+import {
+  quarantineTextIn,
+  tankNameIn,
+  unsuitableReasonTextIn,
+  unsuitableTitleIn,
+} from '../arrival-texts/arrival-texts';
 import { quarantineText } from '../../sim/quarantine-text';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { SettingMark } from '../settings-window/settings-search-filter';
@@ -179,7 +179,7 @@ import { QuarantineSection } from './quarantine-section';
           >
             @for (tank of transferTargets(); track tank.id) {
               <option [value]="tank.id" [selected]="tank.id === transferTargetChoice()">
-                {{ tank.name }}
+                {{ tankName(tank.name) }}
               </option>
             }
           </select>
@@ -247,7 +247,7 @@ import { QuarantineSection } from './quarantine-section';
           >
             @for (tank of tankList(); track tank.id) {
               <option [value]="tank.id" [selected]="tank.id === renameTargetChoice()">
-                {{ tank.name }}
+                {{ tankName(tank.name) }}
               </option>
             }
           </select>
@@ -331,8 +331,18 @@ export class TanksSection {
 
   /** Libellé de la gravité d'un bac (#1051). */
   protected readonly severity = (level: AlertSeverity): string => severityLabel(this.t, level);
-  protected readonly unsuitableTitle = unsuitableTitle;
-  protected readonly unsuitableReasonText = unsuitableReasonText;
+  protected unsuitableTitle(animal: UnsuitableAnimal): string {
+    return unsuitableTitleIn(this.t, animal);
+  }
+
+  protected unsuitableReasonText(animal: UnsuitableAnimal): string {
+    return unsuitableReasonTextIn(this.t, animal);
+  }
+
+  /** Nom affiché d'un bac : un nom par défaut suit la langue (#1123). */
+  protected tankName(name: string): string {
+    return tankNameIn(this.t, name);
+  }
   /** Longueur maximale d'un nom de bac (#316), aussi bornée par l'hôte. */
   protected readonly maxTankName = MAX_TANK_NAME_LENGTH;
   protected readonly quarantineDuration = computed(() =>
@@ -393,9 +403,10 @@ export class TanksSection {
   /** Confirmation du changement de mode en cours (#278) : mode demandé, ou `null`. */
   protected readonly confirmMode = signal<CareMode | null>(null);
   /** Nom du bac affiché, pour le texte de la confirmation. */
-  protected readonly shownTankName = computed(
-    () => this.tankList().find((tank) => tank.selected)?.name ?? this.t('tanks.confirm.thisTank'),
-  );
+  protected readonly shownTankName = computed(() => {
+    const shown = this.tankList().find((tank) => tank.selected);
+    return shown === undefined ? this.t('tanks.confirm.thisTank') : this.tankName(shown.name);
+  });
   /**
    * Animaux du bac affiché inadaptés au mode soins (#278, lot 2) : milieu, température,
    * volume, groupe, compatibilité (`unsuitableAnimals`). Volume inconnu : pas de contrôle de
@@ -451,7 +462,7 @@ export class TanksSection {
   protected tankTitle(tank: TankListEntry): string {
     return tank.environmentName === tank.name
       ? environmentName(this.t, tank.environment)
-      : tank.name;
+      : this.tankName(tank.name);
   }
 
   /** Sous-titre d'une ligne : environnement (s'il diffère du nom), contenu, bac posé. */

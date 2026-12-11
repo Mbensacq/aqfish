@@ -4,12 +4,13 @@ import { frenchGestureText, type TreatmentGestureText } from './treatment-gestur
 /**
  * Messages de la quarantaine (#1113, ADR 0212) : soin et amorce d'un bac posé (`treatTank`,
  * `doseTankStarter` de `sim/quarantine.ts`), rappel d'acclimatation au retour d'un animal et
- * durée conseillée. Chaque message est décrit par une clé de `QUARANTINE_TEXTS` et ses valeurs ;
+ * durée conseillée, et nom par défaut du bac de quarantaine (#1123). Chaque message est décrit par une clé de `QUARANTINE_TEXTS` et ses valeurs ;
  * la simulation en compose son français, l'interface le même message dans sa langue (clé
  * `quarantineText.<clé>` de son catalogue). Le nom d'un bac, choisi par le joueur, est inséré
  * tel quel ; le message d'un geste (`{message}`) est composé à part, depuis ses `texts`.
  */
 export const QUARANTINE_TEXTS = {
+  tankName: 'Quarantaine',
   unknownTank: 'Bac introuvable',
   unknownTreatment: 'Traitement inconnu',
   decor: '« {name} » est en mode décor : pas de soins',

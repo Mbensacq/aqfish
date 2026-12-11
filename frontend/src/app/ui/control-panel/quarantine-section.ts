@@ -14,7 +14,7 @@ import { EMPTY_QUARANTINE, type QuarantineEntry, type QuarantineView } from '../
 import type { SpeciesId } from '../../sim/species';
 import { TREATMENT_KINDS, type TreatmentKind } from '../../sim/treatment';
 import { I18n } from '../i18n/i18n';
-import { quarantineTextIn } from '../arrival-texts/arrival-texts';
+import { quarantineTextIn, tankNameIn } from '../arrival-texts/arrival-texts';
 import { quarantineText } from '../../sim/quarantine-text';
 import { treatmentAriaKey, treatmentButtonKey } from '../treatment-texts/treatment-texts';
 import { panelCatalog, treatmentTitle } from './panel-views';
@@ -71,7 +71,7 @@ import { panelCatalog, treatmentTitle } from './panel-views';
             type="button"
             class="control-panel__button control-panel__button--compact"
             data-quarantine-starter
-            [attr.aria-label]="t('quarantine.starter.label', { name: chosen.name })"
+            [attr.aria-label]="t('quarantine.starter.label', { name: tankName(chosen.name) })"
             [attr.title]="t('quarantine.starter.title')"
             (click)="quarantineStarter.emit(chosen.id)"
           >
@@ -159,11 +159,17 @@ export class QuarantineSection {
 
   /** Option d'un bac de quarantaine : son nom, puis ses malades (« Bac B (2 malades) »). */
   protected tankOption(tank: QuarantineEntry): string {
+    const name = this.tankName(tank.name);
     if (tank.sick <= 0) {
-      return tank.name;
+      return name;
     }
     const key = tank.sick > 1 ? 'quarantine.tank.sick.many' : 'quarantine.tank.sick.one';
-    return this.t(key, { name: tank.name, count: tank.sick });
+    return this.t(key, { name, count: tank.sick });
+  }
+
+  /** Nom affiché d'un bac : un nom par défaut suit la langue (#1123). */
+  protected tankName(name: string): string {
+    return tankNameIn(this.t, name);
   }
 
   /** Nom d'espèce du catalogue de l'environnement affiché. */
