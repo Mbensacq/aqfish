@@ -15496,10 +15496,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T05:24:51.078Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T05:25:12.212Z",
+          "note": "Issue #1132 : scénario « Le pH qui dérive » (S)"
         }
       },
       "metriques": {}
