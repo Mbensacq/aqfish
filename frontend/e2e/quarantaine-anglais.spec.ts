@@ -2,11 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Quarantaine en anglais (#1113) : installation, transfert, soin à part et retour ne laissent
- * aucun mot français dans les messages de la liste des bacs. Simulation à l'arrêt, un seul test
+ * aucun mot français dans les messages de la liste des bacs ; le nom par défaut du bac
+ * (« Quarantaine ») suit la langue (#1123). Simulation à l'arrêt, un seul test
  * (docs/PIEGES.md, parts de la CI).
  */
 const FRENCH =
-  /Néon|ramené|transféré|installé|Acclimatation|introuvable|mode décor|soins|malade|trop petit|conseillé|déconseillé/;
+  /Quarantaine|Néon|ramené|transféré|installé|Acclimatation|introuvable|mode décor|soins|malade|trop petit|conseillé|déconseillé/;
 
 const list = (page: Page) => page.locator('[data-section="bacs"]');
 const notice = (page: Page) => list(page).locator('[data-transfer-notice]');
@@ -38,13 +39,16 @@ test.describe('Quarantaine en anglais (#1113)', () => {
     await expect(page.locator('section.control-panel')).toBeVisible();
 
     await press(page, '[data-quarantine-install]');
-    await expect(notice(page)).toContainText('set up');
+    await expect(notice(page)).toContainText('“Quarantine” tank set up');
     await expect(notice(page)).not.toContainText(FRENCH);
+    await expect(list(page).locator('[data-tank="1"]')).toContainText('Quarantine');
+    await expect(list(page).locator('[data-tank="1"]')).not.toContainText('Quarantaine');
 
     await choose(page, '[data-transfer-species]', 'neon');
     await choose(page, '[data-transfer-target]', '1');
     await press(page, '[data-transfer]');
     await expect(notice(page)).toContainText(/transferred|moved/i);
+    await expect(notice(page)).toContainText('“Quarantine”');
     await expect(notice(page)).not.toContainText(FRENCH);
 
     await press(page, '[data-quarantine-treatment="medicament"]');

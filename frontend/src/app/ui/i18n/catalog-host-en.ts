@@ -43,18 +43,18 @@ export const HOST_EN: Readonly<Record<keyof typeof HOST_FR, string>> = {
 
   // Tanks of the room: name, selection, transfer, quarantine (#306, #316, #547).
   'tankRoom.nameRefused': 'Name refused: 1 to {max} characters',
-  'tankRoom.placed': '"{name}" stands in the room: not selectable yet',
+  'tankRoom.placed': '“{name}” stands in the room: not selectable yet',
   'tankRoom.noAnimal': 'No animal of this species here',
-  'tankRoom.moved': '{species} moved to "{tank}"',
-  'tankRoom.moved.feminine': '{species} moved to "{tank}"',
-  'tankRoom.back': '{species} brought back to "{tank}"',
-  'tankRoom.back.feminine': '{species} brought back to "{tank}"',
+  'tankRoom.moved': '{species} moved to “{tank}”',
+  'tankRoom.moved.feminine': '{species} moved to “{tank}”',
+  'tankRoom.back': '{species} brought back to “{tank}”',
+  'tankRoom.back.feminine': '{species} brought back to “{tank}”',
   'tankRoom.thisTank': 'this tank',
   'tankRoom.quarantineGarden':
     'The pond is in the garden: set up the quarantine from a tank in the room',
   'tankRoom.quarantineNoSpace': 'No free floor space for the quarantine',
   'tankRoom.quarantineInstalled':
-    '"{name}" tank set up: let its filter mature before adding an animal',
+    '“{name}” tank set up: let its filter mature before adding an animal',
 
   // Automatic feeder (#583).
   'feeder.label': 'Feeder:',

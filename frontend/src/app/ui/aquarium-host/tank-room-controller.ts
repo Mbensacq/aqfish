@@ -45,6 +45,7 @@ import {
   quarantineTextIn,
   tankCareRefusalIn,
   tankMessageIn,
+  tankNameIn,
 } from '../arrival-texts/arrival-texts';
 import { quarantineText } from '../../sim/quarantine-text';
 import type { TankRecordsController } from './tank-records-controller';
@@ -331,7 +332,7 @@ export class TankRoomController {
     if (tank.placement !== null) {
       this.notice.set({
         kind: 'erreur',
-        text: this.t('tankRoom.placed', { name: tank.name }),
+        text: this.t('tankRoom.placed', { name: tankNameIn(this.t, tank.name) }),
       });
       return;
     }
@@ -392,7 +393,7 @@ export class TankRoomController {
       ),
     };
     this.sync(world);
-    const moved = movedText(this.t, species, MOVED_KEYS, arrival.name);
+    const moved = movedText(this.t, species, MOVED_KEYS, tankNameIn(this.t, arrival.name));
     const warnings = result.warnings.map((warning) => addWarningTextIn(this.t, warning));
     // Amphibien transféré dans une eau déjà traitée (#374) : le produit lui est toxique.
     const treated = treatedWaterText(this.t, species, waterProducts(arrival.world.water));
@@ -453,7 +454,7 @@ export class TankRoomController {
     }
     this.notice.set({
       kind: 'info',
-      text: this.t('tankRoom.quarantineInstalled', { name: QUARANTINE_TANK_NAME }),
+      text: this.t('tankRoom.quarantineInstalled', { name: this.t('quarantineText.tankName') }),
     });
     this.ports.layout.commit(result.room);
     this.sync(world);
@@ -562,7 +563,8 @@ export class TankRoomController {
       ),
     };
     this.sync(world);
-    const name = findTank(this.room, this.selected)?.name ?? this.t('tankRoom.thisTank');
+    const shown = findTank(this.room, this.selected);
+    const name = shown ? tankNameIn(this.t, shown.name) : this.t('tankRoom.thisTank');
     const moved = movedText(this.t, species, BACK_KEYS, name);
     this.notice.set({
       kind: 'info',

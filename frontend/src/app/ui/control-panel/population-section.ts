@@ -12,7 +12,7 @@ import {
 
 import { NO_AGES, type AgeReadout } from '../../sim/aging-text';
 import type { CareMode } from '../../sim/care-mode';
-import { unsuitableAnimals, unsuitableLine } from '../../sim/care-return';
+import { unsuitableAnimals } from '../../sim/care-return';
 import { mixWarnings } from '../../sim/compatibility';
 import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environment';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
@@ -21,7 +21,7 @@ import type { SpeciesId } from '../../sim/species';
 import type { SpeciesLabels } from '../../sim/species-catalog';
 import { mixWarningTextIn, speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import { addWarnings } from '../../sim/add-warnings';
-import { addWarningTextIn } from '../arrival-texts/arrival-texts';
+import { addWarningTextIn, unsuitableLineIn } from '../arrival-texts/arrival-texts';
 import { NO_CAPACITY, type CapacityShown } from '../../sim/capacity-shown';
 import type { CapacityText } from '../../sim/capacity-text';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
@@ -479,7 +479,7 @@ export class PopulationSection {
           temperature: this.water().temperature,
         })
           .filter((animal) => animal.reason.kind === 'milieu')
-          .map(unsuitableLine),
+          .map((animal) => unsuitableLineIn(this.t, animal)),
   );
 
   protected countLabel(id: SpeciesId): string {

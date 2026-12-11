@@ -12,11 +12,11 @@ export const CONTROL_EN: Readonly<Record<keyof typeof CONTROL_FR, string>> = {
   'tanks.confirm.toDecor': 'Switch to decor mode?',
   'tanks.confirm.toCare': 'Back to care mode?',
   'tanks.confirm.decorText':
-    '"{name}" becomes a purely visual aquarium: water, hunger and health are paused, not erased, and resume when you go back to care mode. Any species can be added, without alerts.',
+    '“{name}” becomes a purely visual aquarium: water, hunger and health are paused, not erased, and resume when you go back to care mode. Any species can be added, without alerts.',
   'tanks.confirm.careText':
-    '"{name}" becomes a simulation again: water, hunger and health resume where they left off.',
+    '“{name}” becomes a simulation again: water, hunger and health resume where they left off.',
   'tanks.confirm.unsuitableText':
-    '"{name}" becomes a simulation again: water, hunger and health resume where they left off. These animals do not suit this tank: remove them, or keep them with the usual warnings.',
+    '“{name}” becomes a simulation again: water, hunger and health resume where they left off. These animals do not suit this tank: remove them, or keep them with the usual warnings.',
   'tanks.confirm.unsuitableLabel': 'Animals unsuited to this tank',
   'tanks.confirm.removeAll': 'Remove all',
   'tanks.confirm.yesDecor': 'Switch to decor mode',

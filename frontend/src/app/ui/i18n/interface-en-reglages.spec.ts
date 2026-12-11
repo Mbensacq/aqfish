@@ -164,7 +164,7 @@ describe('Interface en anglais : sections « Bacs » et « Produits » (#1032)',
       'Switch to decor mode?',
     );
     expect(root.querySelector('#care-mode-text')?.textContent?.trim()).toMatch(
-      /^"Bac A" becomes a purely visual aquarium: /,
+      /^“Bac A” becomes a purely visual aquarium: /,
     );
     expect(root.querySelector('[data-care-mode-confirm-yes]')?.textContent?.trim()).toBe(
       'Switch to decor mode',
@@ -188,7 +188,7 @@ describe('Interface en anglais : sections « Bacs » et « Produits » (#1032)',
   it('« Bacs » : sans bac sélectionné, la confirmation parle de « this tank »', () => {
     const fixture = render(TanksSection);
     const root = click(fixture, '[data-care-mode-toggle]');
-    expect(root.querySelector('#care-mode-text')?.textContent?.trim()).toMatch(/^"this tank" /);
+    expect(root.querySelector('#care-mode-text')?.textContent?.trim()).toMatch(/^“this tank” /);
   });
 
   it('« Bacs » : quarantaine proposée dès un malade', () => {
