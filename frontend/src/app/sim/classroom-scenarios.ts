@@ -1,10 +1,11 @@
 import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-scenario';
 import { WATER_TEMPERATURES } from './water';
 import { SPECIES_PH } from './water-ph';
+import { heatCeiling } from './treatment';
 
 /**
- * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, ADR 0214), en données : bac de départ,
- * consignes et texte de fin. Chaque affirmation cite sa source (`docs/ECOSYSTEME.md`,
+ * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, ADR 0214), en
+ * données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source (`docs/ECOSYSTEME.md`,
  * `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
@@ -292,6 +293,75 @@ export const PH_DRIFT_SCENARIO: ClassroomScenario = {
     'Le pH d’un bac peuplé baisse doucement avec le temps. Des changements d’eau réguliers le gardent dans la plage des espèces ; un régulateur ne corrige qu’à petits pas, et ne remplace pas un test.',
 };
 
+/** Animaux de départ de « Le poisson malade » : guppys et néons, qui attrapent les points blancs. */
+export const SICK_FISH_POPULATION = [
+  { species: 'guppy', count: 6 },
+  { species: 'neon', count: 6 },
+] as const;
+
+/** Poissons porteurs des points blancs au départ, encore sans signe (incubation). */
+export const SICK_FISH_CARRIERS = 1;
+
+/**
+ * Consigne du chauffage à atteindre, en °C : le haut de la plage tolérée la plus étroite du bac,
+ * celle des néons (fiche de l'espèce : 20 à 26 °C, FishBase), plafond du geste « Chaleur »
+ * (`heatCeiling`).
+ */
+export const SICK_FISH_HEAT = heatCeiling(SICK_FISH_POPULATION.map((group) => group.species));
+
+/**
+ * « Le poisson malade » (`sim/disease.ts`, `sim/treatment.ts`, `sim/pharmacy.ts` ;
+ * `docs/SOINS.md` §§ 1.4 et 5.1). Un guppy porte le parasite sans signe : ses points
+ * apparaissent en quelques minutes de jeu, puis la contagion gagne d'autres poissons. Au-dessus
+ * de 24 °C, le cycle dure une journée de jeu : cinq cycles, cinq jours de traitement, un
+ * médicament redosé tous les deux jours (testé à gros pas).
+ */
+export const SICK_FISH_SCENARIO: ClassroomScenario = {
+  id: 'poisson-malade',
+  title: 'Le poisson malade',
+  start: {
+    environment: 'tropical',
+    newFilter: false,
+    population: SICK_FISH_POPULATION,
+    ichInfected: SICK_FISH_CARRIERS,
+  },
+  steps: [
+    {
+      id: 'spots',
+      title: 'Repérer les points blancs',
+      action:
+        'Laissez tourner le bac (vitesse ×4) et regardez les poissons de près : des points blancs apparaissent sur la peau et les nageoires.',
+      why: 'Ce sont des parasites (Ichthyophthirius). Sans traitement, ils peuvent tuer beaucoup de poissons d’un coup (Merck), et ils passent d’un poisson à l’autre dans le bac.',
+      condition: { kind: 'ich-visible-at-least', count: 1 },
+    },
+    {
+      id: 'heat',
+      title: 'Remonter la température',
+      action: `Réglages, Soins et produits : « Chaleur », un degré à la fois, jusqu’à ${SICK_FISH_HEAT} °C.`,
+      why: `La fiche des néons donne leur plage tolérée : 20 à ${SICK_FISH_HEAT} °C (FishBase) ; on ne la dépasse pas. Au chaud, le parasite boucle son cycle plus vite : le traitement agit plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.`,
+      condition: { kind: 'heater-at-least', celsius: SICK_FISH_HEAT },
+    },
+    {
+      id: 'treat',
+      title: 'Traiter',
+      action:
+        'Réglages, Soins et produits : « Médicament », une dose ; puis une autre tous les deux jours de jeu.',
+      why: 'Le médicament ne tue que les parasites qui nagent librement, pas ceux déjà sous la peau : il faut traiter plusieurs jours de suite (Texas A&M). Notice du produit : une dose les jours 1 et 3 (Sera).',
+      condition: { kind: 'ich-treatment-active' },
+    },
+    {
+      id: 'cured',
+      title: 'Constater la guérison',
+      action:
+        'Laissez tourner le bac (vitesse ×4), en redosant le médicament : les points reculent, puis disparaissent.',
+      why: 'Au-dessus de 24 °C, il faut traiter au moins cinq cycles du parasite, un par jour (aquariumscience.org, source secondaire ; Texas A&M). Arrêter trop tôt, et la maladie reprend.',
+      condition: { kind: 'ich-infected-at-most', count: 0 },
+    },
+  ],
+  conclusion:
+    'Les points blancs sont des parasites contagieux. On les repère tôt, on remonte la température sans dépasser la plage des espèces, puis on traite plusieurs jours de suite, jusqu’au bout.',
+};
+
 /** Scénarios proposés, dans l'ordre d'affichage. */
 export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   NITROGEN_CYCLE_SCENARIO,
@@ -299,6 +369,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   HEATER_FAILURE_SCENARIO,
   PLANTS_NITRATE_SCENARIO,
   PH_DRIFT_SCENARIO,
+  SICK_FISH_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

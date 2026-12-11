@@ -154,4 +154,27 @@ export const CLASSROOM_FR = {
     'Changez encore l’eau, ou Réglages, Soins et produits : « pH + », une dose à la fois, jusqu’à 6,8 au moins.',
   'scenario.phDerive.ideal.why':
     'Un pH qui change brusquement fait du tort aux animaux : on le corrige pas à pas. Le régulateur est limité à trois doses par jour de jeu (approximation de jeu). À 6,8, la jauge passe au vert.',
+  'scenario.poissonMalade.title': 'Le poisson malade',
+  'scenario.poissonMalade.conclusion':
+    'Les points blancs sont des parasites contagieux. On les repère tôt, on remonte la température sans dépasser la plage des espèces, puis on traite plusieurs jours de suite, jusqu’au bout.',
+  'scenario.poissonMalade.spots.title': 'Repérer les points blancs',
+  'scenario.poissonMalade.spots.action':
+    'Laissez tourner le bac (vitesse ×4) et regardez les poissons de près : des points blancs apparaissent sur la peau et les nageoires.',
+  'scenario.poissonMalade.spots.why':
+    'Ce sont des parasites (Ichthyophthirius). Sans traitement, ils peuvent tuer beaucoup de poissons d’un coup (Merck), et ils passent d’un poisson à l’autre dans le bac.',
+  'scenario.poissonMalade.heat.title': 'Remonter la température',
+  'scenario.poissonMalade.heat.action':
+    'Réglages, Soins et produits : « Chaleur », un degré à la fois, jusqu’à 26 °C.',
+  'scenario.poissonMalade.heat.why':
+    'La fiche des néons donne leur plage tolérée : 20 à 26 °C (FishBase) ; on ne la dépasse pas. Au chaud, le parasite boucle son cycle plus vite : le traitement agit plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.',
+  'scenario.poissonMalade.treat.title': 'Traiter',
+  'scenario.poissonMalade.treat.action':
+    'Réglages, Soins et produits : « Médicament », une dose ; puis une autre tous les deux jours de jeu.',
+  'scenario.poissonMalade.treat.why':
+    'Le médicament ne tue que les parasites qui nagent librement, pas ceux déjà sous la peau : il faut traiter plusieurs jours de suite (Texas A&M). Notice du produit : une dose les jours 1 et 3 (Sera).',
+  'scenario.poissonMalade.cured.title': 'Constater la guérison',
+  'scenario.poissonMalade.cured.action':
+    'Laissez tourner le bac (vitesse ×4), en redosant le médicament : les points reculent, puis disparaissent.',
+  'scenario.poissonMalade.cured.why':
+    'Au-dessus de 24 °C, il faut traiter au moins cinq cycles du parasite, un par jour (aquariumscience.org, source secondaire ; Texas A&M). Arrêter trop tôt, et la maladie reprend.',
 } as const;

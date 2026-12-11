@@ -150,4 +150,27 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'Change the water again, or Settings, Care and products: “pH +”, one dose at a time, up to at least 6.8.',
   'scenario.phDerive.ideal.why':
     'A sudden pH change harms animals: it is corrected step by step. The regulator is limited to three doses per game day (game approximation). At 6.8, the gauge turns green.',
+  'scenario.poissonMalade.title': 'The sick fish',
+  'scenario.poissonMalade.conclusion':
+    'White spots are contagious parasites. Spot them early, raise the temperature without going beyond the range of the species, then treat for several days in a row, to the end.',
+  'scenario.poissonMalade.spots.title': 'Spot the white spots',
+  'scenario.poissonMalade.spots.action':
+    'Let the tank run (speed x4) and look closely at the fish: white spots appear on the skin and fins.',
+  'scenario.poissonMalade.spots.why':
+    'They are parasites (Ichthyophthirius). Without treatment, they can kill many fish at once (Merck), and they spread from one fish to another in the tank.',
+  'scenario.poissonMalade.heat.title': 'Raise the temperature',
+  'scenario.poissonMalade.heat.action':
+    'Settings, Care and products: “Heat”, one degree at a time, up to 26 °C.',
+  'scenario.poissonMalade.heat.why':
+    'The neon tetra sheet gives their tolerated range: 20 to 26 °C (FishBase); do not go beyond it. In warm water, the parasite completes its cycle faster: the treatment works sooner (aquariumscience.org, secondary source). Heat alone does not cure.',
+  'scenario.poissonMalade.treat.title': 'Treat',
+  'scenario.poissonMalade.treat.action':
+    'Settings, Care and products: “Medication”, one dose; then another every two game days.',
+  'scenario.poissonMalade.treat.why':
+    'The medication only kills the free-swimming parasites, not those already under the skin: treatment must go on for several days in a row (Texas A&M). Product leaflet: one dose on days 1 and 3 (Sera).',
+  'scenario.poissonMalade.cured.title': 'See the fish recover',
+  'scenario.poissonMalade.cured.action':
+    'Let the tank run (speed x4), dosing the medication again: the spots shrink, then disappear.',
+  'scenario.poissonMalade.cured.why':
+    'Above 24 °C, at least five parasite cycles must be treated, one per day (aquariumscience.org, secondary source; Texas A&M). Stop too early, and the disease comes back.',
 };
