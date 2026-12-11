@@ -15485,6 +15485,24 @@
         }
       },
       "metriques": {}
+    },
+    "428": {
+      "numero": 428,
+      "date": "2026-12-11",
+      "debut": "2026-12-11T05:24:51.078Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T05:24:51.078Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
