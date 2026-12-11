@@ -15665,6 +15665,24 @@
         }
       },
       "metriques": {}
+    },
+    "433": {
+      "numero": 433,
+      "date": "2026-12-12",
+      "debut": "2026-12-11T23:41:38.248Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T23:41:38.248Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
