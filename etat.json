@@ -15508,10 +15508,10 @@
           "note": "PR #1139 : scénario « Le pH qui dérive » (#1132), CI verte 12/12 ; unitaires 8097 verts, e2e ciblés 6/6 local (e2e complet laissé à la CI) ; capture du scénario regardée"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T06:05:23.244Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T06:26:32.666Z",
+          "note": "Verdict OK, 0 bug, CI 12/12, format/lint/unitaires ciblés/e2e ciblés verts ; 5 angles identiques à c427, captures c428 publiées"
         }
       },
       "metriques": {}
