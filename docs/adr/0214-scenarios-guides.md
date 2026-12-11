@@ -150,3 +150,26 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   jauge verte). Testé à gros pas, déterministe.
 - **Pas de mesure affichée** dans le panneau pour le pH : la jauge pH du tableau de bord change
   de couleur aux deux seuils du scénario, ce qui suffit à suivre la consigne.
+
+## Lot 7 : « Le poisson malade » (#1133, Dev, cycle 429)
+
+- **Conditions ajoutées** : traitement en cours (`ich-treatment-active`, vraie tant que la cure
+  des points blancs avance, `WaterState.ichCure` présente) et malades au plus
+  (`ich-infected-at-most`, effectif entier dans [0, `MAX_TOTAL_FISH`], incubation comprise ;
+  à 0, c'est la guérison). `scenarioFacts` relève en plus `ichInfected` et `ichTreatment`. Sur un
+  bac sans maladie, « malades au plus 0 » serait vraie au départ : `validateScenario` refuse un
+  tel scénario.
+- **Bac de départ** : option facultative `ichInfected`, nombre entier de poissons porteurs, pris
+  dans l'ordre parmi ceux qui attrapent les points blancs (`catchesIch`), en incubation (âge 0,
+  aucun signe) : la première consigne (points visibles) reste fausse au départ, et les points
+  apparaissent en `ICH_VISIBLE_AT` secondes de jeu (5 minutes). Aucun tirage.
+- **Scénario** : bac tropical mûr de six guppys et six néons, un guppy porteur. Consignes :
+  repérer les points, remonter le chauffage jusqu'au plafond du geste « Chaleur » (`heatCeiling`,
+  26 °C : haut de la plage tolérée des néons, fiche de l'espèce), verser le médicament, constater
+  la guérison. La chaleur seule ne lance pas la cure. Au-dessus de 24 °C, le cycle dure une
+  journée de jeu : avec une dose tous les deux jours (notice Sera, jours 1 et 3), les poissons
+  guérissent au cinquième jour ; une seule dose ne suffit pas (la protection retombe, la cure
+  s'efface). Testé à gros pas (écosystème au pas de 5 s, puis maladies et traitement au même pas),
+  déterministe.
+- **Isolement hors périmètre** : la quarantaine en deux bacs n'est pas demandée ici ; le scénario
+  traite le bac entier, comme le fait le geste de soin.

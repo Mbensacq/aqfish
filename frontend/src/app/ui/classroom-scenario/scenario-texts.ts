@@ -16,7 +16,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -169,6 +169,32 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.phDerive.ideal.title',
         action: 'scenario.phDerive.ideal.action',
         why: 'scenario.phDerive.ideal.why',
+      },
+    },
+  },
+  'poisson-malade': {
+    title: 'scenario.poissonMalade.title',
+    conclusion: 'scenario.poissonMalade.conclusion',
+    steps: {
+      spots: {
+        title: 'scenario.poissonMalade.spots.title',
+        action: 'scenario.poissonMalade.spots.action',
+        why: 'scenario.poissonMalade.spots.why',
+      },
+      heat: {
+        title: 'scenario.poissonMalade.heat.title',
+        action: 'scenario.poissonMalade.heat.action',
+        why: 'scenario.poissonMalade.heat.why',
+      },
+      treat: {
+        title: 'scenario.poissonMalade.treat.title',
+        action: 'scenario.poissonMalade.treat.action',
+        why: 'scenario.poissonMalade.treat.why',
+      },
+      cured: {
+        title: 'scenario.poissonMalade.cured.title',
+        action: 'scenario.poissonMalade.cured.action',
+        why: 'scenario.poissonMalade.cured.why',
       },
     },
   },

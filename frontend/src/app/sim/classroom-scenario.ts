@@ -1,6 +1,6 @@
 import { MAX_TOTAL_FISH } from './constants';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
-import { isIchContagious } from './disease';
+import { catchesIch, isIchAge, isIchContagious } from './disease';
 import { startFilterCyclingInPlace } from './filter-maturation';
 import type { MaintenanceLogEntry, MaintenanceTask } from './maintenance';
 import { cloneWorld, createDefaultWorld } from './world';
@@ -15,7 +15,7 @@ import {
 } from './water';
 import { MAX_PH, MIN_PH } from './water-ph';
 import { MAX_CONCENTRATIONS } from './water-units';
-import type { MutableWorld, World } from './world-types';
+import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
 
@@ -71,7 +71,11 @@ export type ScenarioCondition =
   /** pH de l'eau au moins égal à `ph` (#1132 : remonter un pH qui a dérivé). */
   | { readonly kind: 'ph-at-least'; readonly ph: number }
   /** pH de l'eau au plus égal à `ph` (#1132). */
-  | { readonly kind: 'ph-at-most'; readonly ph: number };
+  | { readonly kind: 'ph-at-most'; readonly ph: number }
+  /** Traitement des points blancs en cours : la cure avance (`WaterState.ichCure`, #1133). */
+  | { readonly kind: 'ich-treatment-active' }
+  /** Au plus `count` animaux atteints de points blancs, incubation comprise (#1133 : guérison). */
+  | { readonly kind: 'ich-infected-at-most'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -101,6 +105,11 @@ export interface ScenarioStartTank {
   readonly nitrate?: number;
   /** pH de l'eau au départ ; absent : celui de l'eau neuve de l'environnement (#1132). */
   readonly ph?: number;
+  /**
+   * Poissons porteurs des points blancs au départ, en incubation (aucun signe encore), pris dans
+   * l'ordre parmi ceux qui peuvent les attraper (`catchesIch`) ; absent : aucun (#1133).
+   */
+  readonly ichInfected?: number;
 }
 
 /** Scénario guidé. */
@@ -211,6 +220,10 @@ export interface ScenarioFacts {
   readonly plants: number;
   /** pH de l'eau (#1132). */
   readonly ph: number;
+  /** Animaux atteints de points blancs, incubation comprise (#1133). */
+  readonly ichInfected: number;
+  /** Cure des points blancs en cours (`WaterState.ichCure` présente, #1133). */
+  readonly ichTreatment: boolean;
 }
 
 /** Avancement d'un scénario. */
@@ -252,6 +265,8 @@ export function scenarioFacts(world: World): ScenarioFacts {
     ichVisible: countIchVisible(world),
     plants: countPlants(world),
     ph: world.water.ph,
+    ichInfected: countIchInfected(world),
+    ichTreatment: world.water.ichCure !== undefined,
   };
 }
 
@@ -277,16 +292,42 @@ function countIchVisible(world: World): number {
   return count;
 }
 
+/** Animaux atteints de points blancs, incubation comprise (appelé à chaque relevé). */
+function countIchInfected(world: World): number {
+  let count = 0;
+  for (const entity of world.entities) {
+    if (isIchAge(entity.ich)) {
+      count++;
+    }
+  }
+  return count;
+}
+
+/**
+ * Les `count` premiers poissons de `world` qui peuvent attraper les points blancs les portent,
+ * en incubation (#1133). Aucun tirage.
+ */
+function infectAtStartInPlace(world: MutableWorld, count: number): void {
+  let left = count;
+  for (const animal of world.entities as Mutable<Entity>[]) {
+    if (left > 0 && catchesIch(animal.species, world.environment)) {
+      animal.ich = 0;
+      left--;
+    }
+  }
+}
+
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
- * de départ, filtre neuf, consigne du chauffage, température de l'eau, nitrates, pH et décor
- * sans plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
+ * de départ (dont les porteurs des points blancs), filtre neuf, consigne du chauffage,
+ * température de l'eau, nitrates, pH et décor sans plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
 export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   const { start } = scenario;
   const world = cloneWorld(createDefaultWorld(SCENARIO_SEED, start.environment));
   world.entities = [];
   applySpeciesCountsInPlace(world, start.population ?? []);
+  infectAtStartInPlace(world, start.ichInfected ?? 0);
   if (start.withoutPlants === true) {
     setDecorInPlace(
       world,
@@ -321,41 +362,83 @@ export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts)
   return { scenario: scenario.id, startedAt: facts.time, foodAtStart: facts.foodDropped, done: 0 };
 }
 
-/** Vrai si `condition` est remplie par `facts`, pour un scénario commencé en `progress`. */
-export function conditionMet(
-  condition: ScenarioCondition,
-  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart'>,
-  facts: ScenarioFacts,
-): boolean {
+/** Condition portée sur l'eau : composés, température, chauffage, pH. */
+type WaterCondition = Extract<
+  ScenarioCondition,
+  {
+    readonly kind:
+      | 'compound-at-least'
+      | 'compound-at-most'
+      | 'temperature-at-most'
+      | 'temperature-at-least'
+      | 'heater-at-least'
+      | 'ph-at-least'
+      | 'ph-at-most';
+  }
+>;
+
+const WATER_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<WaterCondition['kind']>([
+  'compound-at-least',
+  'compound-at-most',
+  'temperature-at-most',
+  'temperature-at-least',
+  'heater-at-least',
+  'ph-at-least',
+  'ph-at-most',
+]);
+
+function isWaterCondition(condition: ScenarioCondition): condition is WaterCondition {
+  return WATER_KINDS.has(condition.kind);
+}
+
+/** Vrai si la condition sur l'eau `condition` est remplie par `facts`. */
+function waterConditionMet(condition: WaterCondition, facts: ScenarioFacts): boolean {
   switch (condition.kind) {
-    case 'animals-at-least':
-      return facts.animals >= condition.count;
-    case 'fed':
-      return facts.animals > 0 && facts.foodDropped > progress.foodAtStart;
     case 'compound-at-least':
       return facts.compounds[condition.compound] >= condition.mgPerLiter;
-    case 'maintenance-done':
-      return facts.log.some(
-        (entry) => entry.task === condition.task && entry.time >= progress.startedAt,
-      );
-    case 'animals-at-most':
-      return facts.animals <= condition.count;
+    case 'compound-at-most':
+      return facts.compounds[condition.compound] <= condition.mgPerLiter;
     case 'temperature-at-most':
       return facts.temperature <= condition.celsius;
     case 'temperature-at-least':
       return facts.temperature >= condition.celsius;
     case 'heater-at-least':
       return facts.heater >= condition.celsius;
-    case 'ich-visible-at-least':
-      return facts.ichVisible >= condition.count;
-    case 'plants-at-least':
-      return facts.plants >= condition.count;
-    case 'compound-at-most':
-      return facts.compounds[condition.compound] <= condition.mgPerLiter;
     case 'ph-at-least':
       return facts.ph >= condition.ph;
     case 'ph-at-most':
       return facts.ph <= condition.ph;
+  }
+}
+
+/** Vrai si `condition` est remplie par `facts`, pour un scénario commencé en `progress`. */
+export function conditionMet(
+  condition: ScenarioCondition,
+  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart'>,
+  facts: ScenarioFacts,
+): boolean {
+  if (isWaterCondition(condition)) {
+    return waterConditionMet(condition, facts);
+  }
+  switch (condition.kind) {
+    case 'animals-at-least':
+      return facts.animals >= condition.count;
+    case 'fed':
+      return facts.animals > 0 && facts.foodDropped > progress.foodAtStart;
+    case 'maintenance-done':
+      return facts.log.some(
+        (entry) => entry.task === condition.task && entry.time >= progress.startedAt,
+      );
+    case 'animals-at-most':
+      return facts.animals <= condition.count;
+    case 'ich-visible-at-least':
+      return facts.ichVisible >= condition.count;
+    case 'plants-at-least':
+      return facts.plants >= condition.count;
+    case 'ich-treatment-active':
+      return facts.ichTreatment;
+    case 'ich-infected-at-most':
+      return facts.ichInfected <= condition.count;
   }
 }
 
@@ -454,16 +537,9 @@ function phOutOf(ph: number, atMost: boolean): string | null {
   return `pH dans ${bounds} attendu (reçu : ${ph})`;
 }
 
-/** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
-function unreachable(condition: ScenarioCondition): string | null {
+/** Raison pour laquelle la condition sur l'eau `condition` ne peut jamais devenir vraie, ou `null`. */
+function waterUnreachable(condition: WaterCondition): string | null {
   switch (condition.kind) {
-    case 'animals-at-least':
-    case 'ich-visible-at-least':
-      return countOutOf(condition.count, 1, MAX_TOTAL_FISH, 'effectif');
-    case 'animals-at-most':
-      return countOutOf(condition.count, 0, MAX_TOTAL_FISH, 'effectif');
-    case 'plants-at-least':
-      return countOutOf(condition.count, 1, MAX_DECOR_ITEMS, 'nombre de plantes');
     case 'temperature-at-most':
     case 'temperature-at-least':
       return outOf(
@@ -487,8 +563,26 @@ function unreachable(condition: ScenarioCondition): string | null {
       return phOutOf(condition.ph, false);
     case 'ph-at-most':
       return phOutOf(condition.ph, true);
+  }
+}
+
+/** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
+function unreachable(condition: ScenarioCondition): string | null {
+  if (isWaterCondition(condition)) {
+    return waterUnreachable(condition);
+  }
+  switch (condition.kind) {
+    case 'animals-at-least':
+    case 'ich-visible-at-least':
+      return countOutOf(condition.count, 1, MAX_TOTAL_FISH, 'effectif');
+    case 'animals-at-most':
+    case 'ich-infected-at-most':
+      return countOutOf(condition.count, 0, MAX_TOTAL_FISH, 'effectif');
+    case 'plants-at-least':
+      return countOutOf(condition.count, 1, MAX_DECOR_ITEMS, 'nombre de plantes');
     case 'fed':
     case 'maintenance-done':
+    case 'ich-treatment-active':
       return null;
   }
 }
@@ -507,14 +601,16 @@ function invalidStart(start: ScenarioStartTank): string | null {
       return reason;
     }
   }
-  return null;
+  return start.ichInfected === undefined
+    ? null
+    : countOutOf(start.ichInfected, 0, MAX_TOTAL_FISH, 'porteurs des points blancs');
 }
 
 /**
  * Valide `scenario` : au moins une consigne, identifiants uniques, bac de départ dans les bornes
- * (consigne du chauffage, température de l'eau, nitrates, pH), chaque condition atteignable
- * (bornes de la simulation) et **fausse** sur le bac de départ (sinon la consigne se cocherait
- * seule). Ne lève jamais.
+ * (consigne du chauffage, température de l'eau, nitrates, pH, porteurs des points blancs),
+ * chaque condition atteignable (bornes de la simulation) et **fausse** sur le bac de départ
+ * (sinon la consigne se cocherait seule). Ne lève jamais.
  */
 export function validateScenario(scenario: ClassroomScenario): ScenarioValidation {
   if (scenario.steps.length === 0) {
