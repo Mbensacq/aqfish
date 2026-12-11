@@ -15629,6 +15629,24 @@
         }
       },
       "metriques": {}
+    },
+    "432": {
+      "numero": 432,
+      "date": "2026-12-11",
+      "debut": "2026-12-11T12:38:17.737Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T12:38:17.737Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
