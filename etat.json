@@ -15538,10 +15538,10 @@
           "note": "Issue #1133 : scénario « Le poisson malade » (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T07:06:31.578Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T07:47:37.801Z",
+          "note": "PR #1140 : scénario « Le poisson malade » (#1133), CI verte 12/12 ; unitaires 8114 verts, e2e ciblés 5/5 local ; capture du scénario regardée"
         }
       },
       "metriques": {}
