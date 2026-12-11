@@ -15548,6 +15548,12 @@
           "debut": "2026-12-11T07:48:15.281Z",
           "fin": "2026-12-11T08:08:26.207Z",
           "note": "Verdict OK, 0 bug, CI 12/12, format/lint/unitaires ciblés/e2e ciblés verts ; 5 angles identiques à c428, captures c429 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T08:09:03.288Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
