@@ -15622,10 +15622,10 @@
           "note": "Verdict OK, 0 bug, CI 12/12, unitaires 444 fichiers verts, e2e scenario-reussis OK, 5 angles identiques à c430, captures c431 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T12:03:53.006Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T12:37:33.624Z",
+          "note": "PR #1142 fusionnée → v1.50.4 (release + Pages OK), CI main verte ; #1135 fermée ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
