@@ -1,8 +1,8 @@
-# Captures c426
+# Captures c427
 
-- Branche : cycle/c426-anglais-bacs-inadaptes
-- PR : #1137
-- Commit : f0bb0bc8
+- Branche : cycle/c427-plantes-nitrates
+- PR : #1138
+- Commit : 4b05570c
 - Graine : 42 (contrat de capture)
-- Résultat : 224 fichiers produits ; sur les 223 communs avec c425, 218 identiques au pixel près. Écarts : three-quarter-salvinia (11 pixels en bordure de panneau, bruit), 4 captures de scénario (position des poissons animés seulement, vérifié à l'image). Aucun écart sur les 5 angles principaux.
+- Résultat : 229 fichiers. Les 5 angles principaux sont identiques à c426 au pixel près. Écarts : 3 captures du guide du débutant (la liste des scénarios gagne un bouton, le défilement change) et les 4 scenario-classe-* (poissons animés). Nouvelle capture : dev-scenario-plantes-nitrates-three-quarter.
 - Séries : les 4 scenario-classe-* viennent de e2e/scenario-classe.spec.ts avec CAPTURE_DIR.
