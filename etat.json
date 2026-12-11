@@ -15478,10 +15478,10 @@
           "note": "Verdict OK, 0 bug, CI 12/12, unitaires/lint/format verts, e2e ciblés verts ; 5 angles identiques à c426, captures c427 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T04:51:56.633Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T05:24:12.221Z",
+          "note": "PR #1138 fusionnée → v1.50.0 (release + Pages OK), CI main verte ; #1131 fermée ; aucune dette nouvelle ; suppression de branche refusée par l'environnement ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
