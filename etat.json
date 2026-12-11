@@ -15604,10 +15604,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T10:53:15.744Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T10:53:53.213Z",
+          "note": "Issue #1135 : retenir les scénarios réussis (S)"
         }
       },
       "metriques": {}
