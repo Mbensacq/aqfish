@@ -15652,10 +15652,10 @@
           "note": "PR #1144 : complexité de velvet, disease et feeding (#1143), CI verte 12/12 ; 3 exceptions complexity retirées ; caractérisation vérifiée sur main ; 222/224 captures identiques à c431 (2 écarts d'interface invisibles)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T13:49:16.826Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T14:39:06.889Z",
+          "note": "Verdict OK, 0 bug, unitaires 444 fichiers/8158 verts, 5 angles identiques à c431, série de captures partielle (215/226, limite de temps), e2e complets non finis en local (CI 12/12)"
         }
       },
       "metriques": {}
