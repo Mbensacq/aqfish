@@ -15640,10 +15640,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T12:38:17.737Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T12:39:01.310Z",
+          "note": "Issue #1143 : complexité de velvet, disease et feeding (M)"
         }
       },
       "metriques": {}
