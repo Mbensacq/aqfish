@@ -15460,10 +15460,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-11T03:54:08.105Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-11T03:54:28.702Z",
+          "note": "Issue #1131 : scénario « Les plantes et les nitrates » (S)"
         }
       },
       "metriques": {}
