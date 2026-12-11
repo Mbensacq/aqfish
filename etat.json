@@ -15656,6 +15656,12 @@
           "debut": "2026-12-11T13:49:16.826Z",
           "fin": "2026-12-11T14:39:06.889Z",
           "note": "Verdict OK, 0 bug, unitaires 444 fichiers/8158 verts, 5 angles identiques à c431, série de captures partielle (215/226, limite de temps), e2e complets non finis en local (CI 12/12)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-11T14:39:41.086Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
