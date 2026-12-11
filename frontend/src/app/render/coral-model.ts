@@ -20,31 +20,34 @@ export const CORAL_COLORS: Readonly<
 /** Part des dessus d'un dôme laissés en couleur de flanc (polypes), par hachage du voxel. */
 export const CORAL_TOP_SPECKLE = 0.25;
 
+/** Colonie dont on colore les faces : forme, teinte, modèle et graine des polypes. */
+export interface CoralColony {
+  readonly form: CoralForm;
+  readonly hue: CoralHue;
+  readonly model: CoralModel;
+  readonly seed: number;
+}
+
 /**
- * Couleur (`#rrggbb`) d'une face d'un voxel de corail de la forme `form` (modèle `model`) :
+ * Couleur (`#rrggbb`) d'une face d'un voxel `cell` de la colonie `colony` (dessus si `up`) :
  * flancs foncés, dessus clairs ; bouts des branches clairs ; dessus d'un dôme semé de polypes
  * foncés ; rebord d'une table foncé, qui cerne de dessus son plateau clair et uni.
  */
-export function coralFaceColor(
-  form: CoralForm,
-  hue: CoralHue,
-  model: CoralModel,
-  seed: number,
-  cell: CoralCell,
-  up: boolean,
-): string {
-  const colors = CORAL_COLORS[hue];
+export function coralFaceColor(colony: CoralColony, cell: CoralCell, up: boolean): string {
+  const colors = CORAL_COLORS[colony.hue];
   if (cell.tip) {
     return colors.top;
   }
   if (!up) {
     return colors.side;
   }
-  if (form === 'table') {
-    return cell.j === model.maxJ - 1 ? colors.side : colors.top;
+  if (colony.form === 'table') {
+    return cell.j === colony.model.maxJ - 1 ? colors.side : colors.top;
   }
-  if (form === 'dome') {
-    return cellHash(seed, cell.i, cell.j, cell.k) < CORAL_TOP_SPECKLE ? colors.side : colors.top;
+  if (colony.form === 'dome') {
+    return cellHash(colony.seed, cell.i, cell.j, cell.k) < CORAL_TOP_SPECKLE
+      ? colors.side
+      : colors.top;
   }
   return colors.top;
 }
@@ -59,7 +62,8 @@ export function buildCoralMesh(
   hue: CoralHue,
   seed: number,
 ): VoxelMeshData {
+  const colony: CoralColony = { form, hue, model, seed };
   return buildVoxelMesh(model.cells, model.voxelSize, (cell, up) =>
-    coralFaceColor(form, hue, model, seed, cell, up),
+    coralFaceColor(colony, cell, up),
   );
 }
