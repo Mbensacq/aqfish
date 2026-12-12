@@ -222,4 +222,27 @@ export const CLASSROOM_FR = {
     'Continuez à racler jusqu’à ce que l’alerte sur les algues disparaisse : vitres couvertes à 20 % au plus.',
   'scenario.tropDeLumiere.coverage.why':
     'Sous 25 % de vitres couvertes, l’alerte disparaît. Avec 10 h d’éclairage et peu de nitrates, les algues ne repoussent plus (approximation de jeu).',
+  'scenario.filtreEncrasse.title': 'Le filtre encrassé',
+  'scenario.filtreEncrasse.conclusion':
+    'Un filtre se nettoie régulièrement, mais en douceur : rincée dans l’eau du bac, l’éponge est propre et garde ses bactéries, qui font disparaître l’ammoniaque puis les nitrites.',
+  'scenario.filtreEncrasse.test.title': 'Constater et tester l’eau',
+  'scenario.filtreEncrasse.test.action':
+    'Lisez les jauges NH₃/NH₄⁺ et NO₂⁻, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.filtreEncrasse.test.why':
+    'On suppose que le filtre n’a pas été nettoyé depuis longtemps : l’eau est chargée, ammoniaque et nitrites dépassent le seuil « à surveiller ». Les bactéries du filtre ont besoin d’oxygène (UF/IFAS) : une éponge bouchée en laisse passer moins (approximation de jeu).',
+  'scenario.filtreEncrasse.rinse.title': 'Rincer l’éponge dans l’eau du bac',
+  'scenario.filtreEncrasse.rinse.action':
+    '« Entretien » en bas, puis « Entretenir le bac » : à l’étape « Le filtre », rincez l’éponge « Dans l’eau du bac ».',
+  'scenario.filtreEncrasse.rinse.why':
+    'Le chlore du robinet tue aussi les bactéries du filtre : on rince l’éponge dans de l’eau retirée du bac. Dans le jeu, un rinçage au robinet en tue la moitié (approximation de jeu).',
+  'scenario.filtreEncrasse.ammonia.title': 'Voir l’ammoniaque redescendre',
+  'scenario.filtreEncrasse.ammonia.action':
+    'Laissez tourner le bac (vitesse ×4) ; suivez la courbe NH₃/NH₄⁺ jusqu’à 0,5 mg/L au plus.',
+  'scenario.filtreEncrasse.ammonia.why':
+    'Les bactéries du filtre transforment l’ammoniaque en nitrites. Le jeu ne simule pas une éponge bouchée : c’est le filtre gardé vivant qui fait baisser l’ammoniaque (approximation de jeu).',
+  'scenario.filtreEncrasse.nitrite.title': 'Voir les nitrites redescendre',
+  'scenario.filtreEncrasse.nitrite.action':
+    'Continuez ; suivez la courbe NO₂⁻ jusqu’à 0,1 mg/L au plus.',
+  'scenario.filtreEncrasse.nitrite.why':
+    'D’autres bactéries du filtre transforment ensuite les nitrites en nitrates ; un changement d’eau fait baisser les nitrates (UF/IFAS).',
 } as const;
