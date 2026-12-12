@@ -15800,6 +15800,12 @@
           "debut": "2026-12-12T08:05:04.038Z",
           "fin": "2026-12-12T08:25:01.271Z",
           "note": "Verdict OK, 0 bug, captures publiées (225, 1 écart salvinia non expliqué), verify complet non terminé en local (e2e ciblés et captures verts)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T08:25:34.429Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
