@@ -15820,10 +15820,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T09:00:37.925Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T09:01:05.004Z",
+          "note": "Issue #1146 : Fiche imprimable de l'enseignant pour chaque scénario (S)"
         }
       },
       "metriques": {}
