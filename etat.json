@@ -15788,6 +15788,12 @@
           "debut": "2026-12-12T07:09:27.678Z",
           "fin": "2026-12-12T07:09:45.908Z",
           "note": "Issue #1147 : Niveau, durée et filtre dans la liste des scénarios (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T07:10:28.926Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
