@@ -15766,10 +15766,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (225, 1 écart interface), verify complet non terminé en local (lint, scénarios, e2e ciblés verts)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T06:34:56.243Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T07:08:44.825Z",
+          "note": "PR #1154 fusionnée → v1.51.1 ; release et CI main vertes ; dette #1155 (encrassement de l'éponge non simulé) ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
