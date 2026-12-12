@@ -15730,10 +15730,10 @@
           "note": "Verdict OK, 0 bug, 222/224 captures identiques (2 écarts d'interface de 11 px), unitaires 8174 et e2e 658 verts, CI 12/12 ; scenarios-reussis-front repris de c433"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T04:22:38.686Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T04:58:43.652Z",
+          "note": "PR #1152 fusionnée → v1.51.0 ; release et CI main vertes ; dette #1153 (nitrates en dur) ; suppression de branche refusée (connu) ; pied d'attribution réajouté par l'environnement au corps de PR, absent du commit de fusion ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
