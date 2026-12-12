@@ -15866,6 +15866,12 @@
           "debut": "2026-12-12T10:54:11.514Z",
           "fin": "2026-12-12T11:38:40.717Z",
           "note": "PR #1158 : courbe de l'eau dans le bilan imprimable (#1148), CI verte ; verify local : format+lint+8227 unitaires+build OK, e2e ~200 premiers OK puis interrompu (CI fait foi) ; pied d'attribution ajouté au corps de PR par l'environnement (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T11:39:18.616Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
