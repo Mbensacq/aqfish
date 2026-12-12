@@ -218,3 +218,28 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   test de l'eau, comme « Mesurer l'eau » des autres scénarios.
 - **Pas de mesure affichée** dans le panneau pour les algues : l'alerte du tableau de bord
   (« Algues envahissantes », puis « Algues en prolifération », puis plus rien) suit la consigne.
+
+## Lot 10 : « Le filtre encrassé » (#1149, Dev, cycle 435)
+
+- **Hypothèse de l'issue infirmée** : l'encrassement du filtre n'est pas lisible depuis l'état
+  du bac. L'éponge n'a pas d'état de saleté ; le filtre n'a qu'une efficacité bactérienne
+  (`WaterState.filter`, #538) que seul un rinçage au robinet fait baisser (#606). Le calendrier
+  d'entretien ne peut pas montrer « Nettoyage du filtre » en retard au départ : les temps de
+  sauvegarde sont positifs et un bac de scénario commence à `time = 0` (décaler l'horloge du
+  monde vieillirait les animaux). Simuler l'encrassement (débit, oxygène) serait une nouvelle
+  simulation du filtre, hors périmètre de l'issue.
+- **Conséquence** : aucune condition nouvelle ; deux options de bac de départ, `ammonia` et
+  `nitrite` (mg/L, dans [0, `MAX_CONCENTRATIONS`]), vérifiées par `validateScenario` et
+  appliquées avec les nitrates (`applyStartCompoundsInPlace`). Les consignes réutilisent
+  `maintenance-done` (test de l'eau, nettoyage du filtre) et `compound-at-most`.
+- **Scénario** : bac tropical mûr de huit néons, ammoniaque à 1,5 mg/L et nitrites à 0,5 mg/L
+  (alertes « à surveiller »). Consignes : tester l'eau, rincer l'éponge dans l'eau du bac
+  (séance « Entretenir le bac », étape « Le filtre »), ammoniaque à 0,5 mg/L au plus, nitrites
+  à 0,1 mg/L au plus. Le filtre mûr fait redescendre les composés en un à quatre jours de jeu
+  (testé à gros pas) ; un rinçage au robinet le divise par deux et ralentit la descente.
+- **Honnêteté des textes** : le départ est présenté comme une supposition (« On suppose que le
+  filtre n'a pas été nettoyé depuis longtemps »), et la consigne de l'ammoniaque dit que le jeu
+  ne simule pas une éponge bouchée : c'est le filtre gardé vivant qui fait baisser l'ammoniaque.
+  Les composés baissent aussi sans rinçage ; l'ordre des consignes impose seulement le geste.
+- **Suite possible** (décision de Planif) : un état d'encrassement de l'éponge qui réduit
+  l'efficacité du filtre et que le rinçage rétablit, avec son format de sauvegarde.

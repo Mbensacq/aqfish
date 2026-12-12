@@ -5,9 +5,9 @@ import { SPECIES_PH } from './water-ph';
 import { heatCeiling } from './treatment';
 
 /**
- * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, ADR 0214), en
- * données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source (`docs/ECOSYSTEME.md`,
- * `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
+ * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, ADR
+ * 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
+ * (`docs/ECOSYSTEME.md`, `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
  */
@@ -443,6 +443,87 @@ export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
     'Trop de lumière nourrit les algues. On règle d’abord la durée d’éclairage, puis on nettoie les vitres : nettoyer sans changer la lumière ne fait que repousser le problème.',
 };
 
+/** Animaux de départ de « Le filtre encrassé » : un banc de néons. */
+export const DIRTY_FILTER_POPULATION = [{ species: 'neon', count: 8 }] as const;
+
+/**
+ * Ammoniaque au départ, en mg/L : au-dessus du seuil « à surveiller » de la jauge (1 mg/L,
+ * `COMPOUND_THRESHOLDS`), sous « mauvaise » (2,5). Approximation de jeu : le jeu ne simule pas
+ * l'éponge bouchée, l'eau chargée est posée au départ.
+ */
+export const DIRTY_FILTER_START_AMMONIA = 1.5;
+
+/** Nitrites au départ, en mg/L : au-dessus du seuil « à surveiller » (0,25), sous « mauvaise » (0,625). */
+export const DIRTY_FILTER_START_NITRITE = 0.5;
+
+/** Ammoniaque à atteindre, en mg/L : la moitié du seuil « à surveiller ». */
+export const DIRTY_FILTER_TARGET_AMMONIA = 0.5;
+
+/** Nitrites à atteindre, en mg/L : moins de la moitié du seuil « à surveiller ». */
+export const DIRTY_FILTER_TARGET_NITRITE = 0.1;
+
+/**
+ * « Le filtre encrassé » (`sim/filter-rinse.ts` ; `docs/SOINS.md` § 2, « Cyclage » et « Éponge
+ * du filtre »). Bac tropical mûr dont l'eau est chargée en ammoniaque et en nitrites. On teste
+ * l'eau, on rince l'éponge dans l'eau du bac (au robinet, le chlore tue la moitié des bactéries,
+ * approximation de jeu), puis le filtre fait redescendre l'ammoniaque et les nitrites (testé à
+ * gros pas). Le jeu ne simule ni le débit ni l'encrassement de l'éponge : ADR 0214, lot 10.
+ */
+export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
+  id: 'filtre-encrasse',
+  title: 'Le filtre encrassé',
+  start: {
+    environment: 'tropical',
+    newFilter: false,
+    population: DIRTY_FILTER_POPULATION,
+    ammonia: DIRTY_FILTER_START_AMMONIA,
+    nitrite: DIRTY_FILTER_START_NITRITE,
+  },
+  steps: [
+    {
+      id: 'test',
+      title: 'Constater et tester l’eau',
+      action:
+        'Lisez les jauges NH₃/NH₄⁺ et NO₂⁻, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+      why: 'On suppose que le filtre n’a pas été nettoyé depuis longtemps : l’eau est chargée, ammoniaque et nitrites dépassent le seuil « à surveiller ». Les bactéries du filtre ont besoin d’oxygène (UF/IFAS) : une éponge bouchée en laisse passer moins (approximation de jeu).',
+      condition: { kind: 'maintenance-done', task: 'waterTest' },
+    },
+    {
+      id: 'rinse',
+      title: 'Rincer l’éponge dans l’eau du bac',
+      action:
+        '« Entretien » en bas, puis « Entretenir le bac » : à l’étape « Le filtre », rincez l’éponge « Dans l’eau du bac ».',
+      why: 'Le chlore du robinet tue aussi les bactéries du filtre : on rince l’éponge dans de l’eau retirée du bac. Dans le jeu, un rinçage au robinet en tue la moitié (approximation de jeu).',
+      condition: { kind: 'maintenance-done', task: 'filter' },
+    },
+    {
+      id: 'ammonia',
+      title: 'Voir l’ammoniaque redescendre',
+      action:
+        'Laissez tourner le bac (vitesse ×4) ; suivez la courbe NH₃/NH₄⁺ jusqu’à 0,5 mg/L au plus.',
+      why: 'Les bactéries du filtre transforment l’ammoniaque en nitrites. Le jeu ne simule pas une éponge bouchée : c’est le filtre gardé vivant qui fait baisser l’ammoniaque (approximation de jeu).',
+      condition: {
+        kind: 'compound-at-most',
+        compound: 'ammonia',
+        mgPerLiter: DIRTY_FILTER_TARGET_AMMONIA,
+      },
+    },
+    {
+      id: 'nitrite',
+      title: 'Voir les nitrites redescendre',
+      action: 'Continuez ; suivez la courbe NO₂⁻ jusqu’à 0,1 mg/L au plus.',
+      why: 'D’autres bactéries du filtre transforment ensuite les nitrites en nitrates ; un changement d’eau fait baisser les nitrates (UF/IFAS).',
+      condition: {
+        kind: 'compound-at-most',
+        compound: 'nitrite',
+        mgPerLiter: DIRTY_FILTER_TARGET_NITRITE,
+      },
+    },
+  ],
+  conclusion:
+    'Un filtre se nettoie régulièrement, mais en douceur : rincée dans l’eau du bac, l’éponge est propre et garde ses bactéries, qui font disparaître l’ammoniaque puis les nitrites.',
+};
+
 /** Scénarios proposés, dans l'ordre d'affichage. */
 export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   NITROGEN_CYCLE_SCENARIO,
@@ -452,6 +533,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   PH_DRIFT_SCENARIO,
   SICK_FISH_SCENARIO,
   ALGAE_LIGHT_SCENARIO,
+  DIRTY_FILTER_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

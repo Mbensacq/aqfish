@@ -47,6 +47,9 @@ import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-c
 /** Composé azoté mesuré par une condition. */
 export type ScenarioCompound = keyof typeof MAX_CONCENTRATIONS;
 
+/** Composés azotés, dans l'ordre du cycle de l'azote. */
+const SCENARIO_COMPOUNDS: readonly ScenarioCompound[] = ['ammonia', 'nitrite', 'nitrate'];
+
 /** Condition de réussite d'une consigne, en données. */
 export type ScenarioCondition =
   /** Au moins `count` animaux dans le bac. */
@@ -120,6 +123,10 @@ export interface ScenarioStartTank {
   readonly withoutPlants?: boolean;
   /** Nitrates au départ, en mg/L ; absents : ceux du bac par défaut (#1131). */
   readonly nitrate?: number;
+  /** Ammoniaque au départ, en mg/L ; absente : celle du bac par défaut (#1149, eau chargée). */
+  readonly ammonia?: number;
+  /** Nitrites au départ, en mg/L ; absents : ceux du bac par défaut (#1149). */
+  readonly nitrite?: number;
   /** pH de l'eau au départ ; absent : celui de l'eau neuve de l'environnement (#1132). */
   readonly ph?: number;
   /**
@@ -364,7 +371,7 @@ function infectAtStartInPlace(world: MutableWorld, count: number): void {
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
  * de départ (dont les porteurs des points blancs), filtre neuf, consigne du chauffage,
- * température de l'eau, nitrates, pH, éclairage, algues et décor sans plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
+ * température de l'eau, composés azotés, pH, éclairage, algues et décor sans plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
 export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   const { start } = scenario;
@@ -382,7 +389,7 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   return world;
 }
 
-/** Filtre neuf, chauffage, température, nitrates, pH, éclairage et algues de départ de `start`, appliqués à `water`. */
+/** Filtre neuf, chauffage, température, composés azotés, pH, éclairage et algues de départ de `start`, appliqués à `water`. */
 function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
   if (start.newFilter) {
     startFilterCyclingInPlace(water);
@@ -393,9 +400,7 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
   if (start.temperature !== undefined) {
     water.temperature = start.temperature;
   }
-  if (start.nitrate !== undefined) {
-    water.nitrate = start.nitrate;
-  }
+  applyStartCompoundsInPlace(water, start);
   if (start.ph !== undefined) {
     water.ph = start.ph;
   }
@@ -405,6 +410,16 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
   const algae = start.algae === undefined ? undefined : sampleAlgae(start.algae);
   if (algae !== undefined) {
     water.algae = algae;
+  }
+}
+
+/** Composés azotés de départ de `start` (ammoniaque, nitrites, nitrates), appliqués à `water`. */
+function applyStartCompoundsInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
+  for (const compound of SCENARIO_COMPOUNDS) {
+    const value = start[compound];
+    if (value !== undefined) {
+      water[compound] = value;
+    }
   }
 }
 
@@ -671,6 +686,8 @@ function invalidStart(start: ScenarioStartTank): string | null {
   const checks: readonly (readonly [number | undefined, number, number, string])[] = [
     [start.heater, MIN_HEATER_TEMPERATURE, MAX_HEATER_TEMPERATURE, 'consigne du chauffage (°C)'],
     [start.temperature, MIN_WATER_TEMPERATURE, MAX_WATER_TEMPERATURE, 'température (°C)'],
+    [start.ammonia, 0, MAX_CONCENTRATIONS.ammonia, 'ammoniaque (mg/L)'],
+    [start.nitrite, 0, MAX_CONCENTRATIONS.nitrite, 'nitrites (mg/L)'],
     [start.nitrate, 0, MAX_CONCENTRATIONS.nitrate, 'nitrates (mg/L)'],
     [start.ph, MIN_PH, MAX_PH, 'pH'],
     [start.lighting, MIN_LIGHTING_HOURS, MAX_LIGHTING_HOURS, 'éclairage (h)'],
@@ -692,8 +709,8 @@ function invalidStart(start: ScenarioStartTank): string | null {
 
 /**
  * Valide `scenario` : au moins une consigne, identifiants uniques, bac de départ dans les bornes
- * (consigne du chauffage, température de l'eau, nitrates, pH, éclairage, algues, porteurs des
- * points blancs),
+ * (consigne du chauffage, température de l'eau, ammoniaque, nitrites, nitrates, pH, éclairage,
+ * algues, porteurs des points blancs),
  * chaque condition atteignable (bornes de la simulation) et **fausse** sur le bac de départ
  * (sinon la consigne se cocherait seule). Ne lève jamais.
  */

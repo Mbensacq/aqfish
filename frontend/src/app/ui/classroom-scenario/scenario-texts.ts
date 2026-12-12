@@ -16,7 +16,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -221,6 +221,32 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.tropDeLumiere.coverage.title',
         action: 'scenario.tropDeLumiere.coverage.action',
         why: 'scenario.tropDeLumiere.coverage.why',
+      },
+    },
+  },
+  'filtre-encrasse': {
+    title: 'scenario.filtreEncrasse.title',
+    conclusion: 'scenario.filtreEncrasse.conclusion',
+    steps: {
+      test: {
+        title: 'scenario.filtreEncrasse.test.title',
+        action: 'scenario.filtreEncrasse.test.action',
+        why: 'scenario.filtreEncrasse.test.why',
+      },
+      rinse: {
+        title: 'scenario.filtreEncrasse.rinse.title',
+        action: 'scenario.filtreEncrasse.rinse.action',
+        why: 'scenario.filtreEncrasse.rinse.why',
+      },
+      ammonia: {
+        title: 'scenario.filtreEncrasse.ammonia.title',
+        action: 'scenario.filtreEncrasse.ammonia.action',
+        why: 'scenario.filtreEncrasse.ammonia.why',
+      },
+      nitrite: {
+        title: 'scenario.filtreEncrasse.nitrite.title',
+        action: 'scenario.filtreEncrasse.nitrite.action',
+        why: 'scenario.filtreEncrasse.nitrite.why',
       },
     },
   },

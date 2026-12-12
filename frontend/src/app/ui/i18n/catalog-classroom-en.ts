@@ -218,4 +218,27 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'Keep scraping until the algae alert disappears: glass covered at 20% at most.',
   'scenario.tropDeLumiere.coverage.why':
     'Below 25% of the glass covered, the alert disappears. With 10 h of lighting and few nitrates, algae no longer grow back (game approximation).',
+  'scenario.filtreEncrasse.title': 'The clogged filter',
+  'scenario.filtreEncrasse.conclusion':
+    'A filter needs regular but gentle cleaning: rinsed in tank water, the sponge is clean and keeps its bacteria, which clear the ammonia and then the nitrites.',
+  'scenario.filtreEncrasse.test.title': 'Notice the problem and test the water',
+  'scenario.filtreEncrasse.test.action':
+    'Read the NH₃/NH₄⁺ and NO₂⁻ gauges, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.filtreEncrasse.test.why':
+    'Suppose the filter has not been cleaned for a long time: the water is loaded, ammonia and nitrites are above the “watch” threshold. Filter bacteria need oxygen (UF/IFAS): a clogged sponge lets less of it through (game approximation).',
+  'scenario.filtreEncrasse.rinse.title': 'Rinse the sponge in tank water',
+  'scenario.filtreEncrasse.rinse.action':
+    '“Maintenance” at the bottom, then “Look after the tank”: at the “The filter” step, rinse the sponge in the tank water.',
+  'scenario.filtreEncrasse.rinse.why':
+    'Tap water chlorine also kills the filter bacteria: rinse the sponge in water taken from the tank. In the game, a tap rinse kills half of them (game approximation).',
+  'scenario.filtreEncrasse.ammonia.title': 'Watch the ammonia go down',
+  'scenario.filtreEncrasse.ammonia.action':
+    'Let the tank run (speed ×4); follow the NH₃/NH₄⁺ curve down to 0.5 mg/L at most.',
+  'scenario.filtreEncrasse.ammonia.why':
+    'The filter bacteria turn ammonia into nitrites. The game does not simulate a clogged sponge: the filter kept alive is what brings the ammonia down (game approximation).',
+  'scenario.filtreEncrasse.nitrite.title': 'Watch the nitrites go down',
+  'scenario.filtreEncrasse.nitrite.action':
+    'Keep going; follow the NO₂⁻ curve down to 0.1 mg/L at most.',
+  'scenario.filtreEncrasse.nitrite.why':
+    'Other filter bacteria then turn nitrites into nitrates; a water change brings the nitrates down (UF/IFAS).',
 };
