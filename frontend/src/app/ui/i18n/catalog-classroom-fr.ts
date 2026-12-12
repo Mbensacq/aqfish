@@ -43,6 +43,11 @@ export const CLASSROOM_FR = {
   'guide.scenarioDone': 'fait',
   'guide.scenariosClear': 'Effacer ma progression',
   'guide.scenarioCopyFailed': 'Copie refusée. Lien à copier : {url}',
+  'guide.scenarioFilter': 'Niveau',
+  'guide.scenarioFilterAll': 'Tous',
+  'guide.level.decouverte': 'Découverte',
+  'guide.level.intermediaire': 'Intermédiaire',
+  'guide.scenarioMeta': '{level}, environ {minutes} min',
   'scenario.unknownLink':
     'Le scénario « {id} » n’existe pas : votre bac habituel est affiché. Les scénarios sont dans le guide du débutant.',
   'scenario.unknownLinkClose': 'Fermer',

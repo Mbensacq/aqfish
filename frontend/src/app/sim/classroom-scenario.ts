@@ -29,6 +29,7 @@ import { MAX_CONCENTRATIONS } from './water-units';
 import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
+import { invalidLevelOrDuration, type ScenarioLevel } from './scenario-level';
 
 /**
  * Scénarios guidés pour la classe (issue #1117, ADR 0214, `docs/EDITION-GRAND-PUBLIC.md` § 2) :
@@ -147,6 +148,10 @@ export interface ScenarioStartTank {
 export interface ClassroomScenario {
   readonly id: string;
   readonly title: string;
+  /** Niveau affiché et filtré dans la liste du guide (#1147). */
+  readonly level: ScenarioLevel;
+  /** Durée estimée d'une séance en classe, en minutes entières (#1147). */
+  readonly durationMinutes: number;
   readonly start: ScenarioStartTank;
   readonly steps: readonly ScenarioStep[];
   /** Texte affiché une fois toutes les consignes faites. */
@@ -171,6 +176,8 @@ export const NITROGEN_FISH = 3;
 export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
   id: 'cycle-azote',
   title: 'Le cycle de l’azote',
+  level: 'decouverte',
+  durationMinutes: 20,
   start: { environment: 'tropical', newFilter: true },
   steps: [
     {
@@ -708,13 +715,18 @@ function invalidStart(start: ScenarioStartTank): string | null {
 }
 
 /**
- * Valide `scenario` : au moins une consigne, identifiants uniques, bac de départ dans les bornes
+ * Valide `scenario` : niveau connu et durée estimée dans les bornes (#1147), au moins une consigne,
+ * identifiants uniques, bac de départ dans les bornes
  * (consigne du chauffage, température de l'eau, ammoniaque, nitrites, nitrates, pH, éclairage,
  * algues, porteurs des points blancs),
  * chaque condition atteignable (bornes de la simulation) et **fausse** sur le bac de départ
  * (sinon la consigne se cocherait seule). Ne lève jamais.
  */
 export function validateScenario(scenario: ClassroomScenario): ScenarioValidation {
+  const meta = invalidLevelOrDuration(scenario.level, scenario.durationMinutes);
+  if (meta !== null) {
+    return { ok: false, error: `${scenario.id} : ${meta}` };
+  }
   if (scenario.steps.length === 0) {
     return { ok: false, error: `${scenario.id} : aucune consigne` };
   }

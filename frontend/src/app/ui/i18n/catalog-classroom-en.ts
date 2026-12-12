@@ -43,6 +43,11 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'guide.scenarioDone': 'done',
   'guide.scenariosClear': 'Clear my progress',
   'guide.scenarioCopyFailed': 'Copy refused. Link to copy: {url}',
+  'guide.scenarioFilter': 'Level',
+  'guide.scenarioFilterAll': 'All',
+  'guide.level.decouverte': 'Discovery',
+  'guide.level.intermediaire': 'Intermediate',
+  'guide.scenarioMeta': '{level}, about {minutes} min',
   'scenario.unknownLink':
     "There is no scenario “{id}”: your usual tank is shown. Scenarios are in the beginner's guide.",
   'scenario.unknownLinkClose': 'Close',

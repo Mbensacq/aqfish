@@ -36,6 +36,8 @@ export const OVERSTOCK_AMMONIA = 0.4;
 export const OVERSTOCK_SCENARIO: ClassroomScenario = {
   id: 'trop-de-poissons',
   title: 'Trop de poissons',
+  level: 'decouverte',
+  durationMinutes: 15,
   start: { environment: 'tropical', newFilter: false, population: OVERSTOCK_POPULATION },
   steps: [
     {
@@ -108,6 +110,8 @@ export const WARM_AGAIN = HEATER_REPAIRED - 1;
 export const HEATER_FAILURE_SCENARIO: ClassroomScenario = {
   id: 'panne-chauffage',
   title: 'La panne de chauffage',
+  level: 'intermediaire',
+  durationMinutes: 20,
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -181,6 +185,8 @@ export const PLANTS_TARGET_NITRATE = 27;
 export const PLANTS_NITRATE_SCENARIO: ClassroomScenario = {
   id: 'plantes-nitrates',
   title: 'Les plantes et les nitrates',
+  level: 'decouverte',
+  durationMinutes: 15,
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -253,6 +259,8 @@ export const PH_DRIFT_IDEAL = SPECIES_PH.guppy.ideal.min;
 export const PH_DRIFT_SCENARIO: ClassroomScenario = {
   id: 'ph-derive',
   title: 'Le pH qui dérive',
+  level: 'intermediaire',
+  durationMinutes: 20,
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -320,6 +328,8 @@ export const SICK_FISH_HEAT = heatCeiling(SICK_FISH_POPULATION.map((group) => gr
 export const SICK_FISH_SCENARIO: ClassroomScenario = {
   id: 'poisson-malade',
   title: 'Le poisson malade',
+  level: 'intermediaire',
+  durationMinutes: 25,
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -400,6 +410,8 @@ export const ALGAE_LIGHT_TARGET_COVER = 0.2;
 export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
   id: 'trop-de-lumiere',
   title: 'Trop de lumière, trop d’algues',
+  level: 'decouverte',
+  durationMinutes: 15,
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -472,6 +484,8 @@ export const DIRTY_FILTER_TARGET_NITRITE = 0.1;
 export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
   id: 'filtre-encrasse',
   title: 'Le filtre encrassé',
+  level: 'intermediaire',
+  durationMinutes: 20,
   start: {
     environment: 'tropical',
     newFilter: false,

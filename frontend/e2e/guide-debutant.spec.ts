@@ -112,8 +112,9 @@ test.describe('guide ouvert à la demande (#240)', () => {
     // Un tour complet de Tab, puis Maj+Tab : le focus ne sort jamais du dialogue.
     const inDialog = () =>
       page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null);
-    // Boutons et liens des sources (#922) : tout ce que Tab parcourt.
-    const count = await guide(page).locator('button, a[href]').count();
+    // Boutons, liens des sources (#922) et filtre des scénarios (#1147) : tout ce que Tab
+    // parcourt. Un groupe de boutons radio n'est qu'un arrêt de Tab, sur le bouton coché.
+    const count = await guide(page).locator('button, a[href], input[type="radio"]:checked').count();
     for (let i = 0; i <= count; i++) {
       await page.keyboard.press('Tab');
     }
