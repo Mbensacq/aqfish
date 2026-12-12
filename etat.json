@@ -15898,10 +15898,10 @@
           "note": "Issue #1159 : dette, texte du scénario lumière (#1153) et max-params des rayons de lumière (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T12:26:24.977Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T13:21:22.808Z",
+          "note": "PR #1160 : valeurs des scénarios tirées des constantes (#1153) + max-params rayons et decor-physics supprimés, CI verte ; captures front/3-4 identiques au pixel ; délai 15 s ajouté à un test lent de scenario-curve (dépassement CI) ; pied d'attribution ajouté au corps de PR par l'environnement (piège connu)"
         }
       },
       "metriques": {}
