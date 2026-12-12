@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+
+import { formatMessage } from '../../core/i18n/i18n';
+import type { ScenarioCondition } from '../../sim/classroom-scenario';
+import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
+import { EN } from '../i18n/catalog-en';
+import { FR, type MessageKey } from '../i18n/catalog-fr';
+import type { Translate } from '../i18n/i18n';
+import { expectedValueText, formatExpectedNumber } from './scenario-condition-text';
+
+/** Traduction de référence d'un catalogue, sans service. */
+function translator(catalog: Readonly<Record<MessageKey, string>>): Translate {
+  return (key, params) => formatMessage(catalog[key], params);
+}
+
+const fr = translator(FR);
+const en = translator(EN);
+
+/** Lettres accentuées du français : absentes d'un texte anglais (`e2e/outils-francais.ts`). */
+const FRENCH_LETTERS = /[éèêàùç]/iu;
+
+describe('valeur attendue d’une consigne (#1146)', () => {
+  it('chaque consigne de chaque scénario a sa valeur attendue, en français et en anglais', () => {
+    for (const scenario of CLASSROOM_SCENARIOS) {
+      for (const step of scenario.steps) {
+        const where = `${scenario.id}, ${step.id}`;
+        const french = expectedValueText(fr, step.condition, 'fr');
+        const english = expectedValueText(en, step.condition, 'en');
+        expect(french.length, where).toBeGreaterThan(0);
+        expect(english.length, where).toBeGreaterThan(0);
+        expect(french, where).not.toMatch(/[{}]/);
+        expect(english, where).not.toMatch(/[{}]/);
+        expect(english, where).not.toMatch(FRENCH_LETTERS);
+        expect(english, where).not.toBe(french);
+      }
+    }
+  });
+
+  it('les seuils viennent de la condition, écrits selon la langue', () => {
+    const cases: readonly [ScenarioCondition, string, string][] = [
+      [
+        { kind: 'compound-at-least', compound: 'ammonia', mgPerLiter: 0.05 },
+        'Ammoniaque : au moins 0,05 mg/L',
+        'Ammonia: at least 0.05 mg/L',
+      ],
+      [
+        { kind: 'compound-at-most', compound: 'nitrate', mgPerLiter: 20 },
+        'Nitrates : au plus 20 mg/L',
+        'Nitrate: at most 20 mg/L',
+      ],
+      [
+        { kind: 'maintenance-done', task: 'waterTest' },
+        '« Test de l’eau » noté au journal d’entretien',
+        '“Water test” recorded in the care log',
+      ],
+      [
+        { kind: 'temperature-at-most', celsius: 22.5 },
+        'Eau à 22,5 °C au plus',
+        'Water at 22.5 °C at most',
+      ],
+      [{ kind: 'ph-at-least', ph: 6.8 }, 'pH : au moins 6,8', 'pH: at least 6.8'],
+      [
+        { kind: 'algae-coverage-at-most', coverage: 0.15 },
+        'Vitres couvertes d’algues : au plus 15 %',
+        'Glass covered in algae: at most 15%',
+      ],
+      [
+        { kind: 'lighting-at-most', hours: 8 },
+        'Éclairage : au plus 8 h par jour',
+        'Lighting: at most 8 h a day',
+      ],
+      [
+        { kind: 'animals-at-least', count: 3 },
+        'Animaux dans le bac : au moins 3',
+        'Animals in the tank: at least 3',
+      ],
+      [
+        { kind: 'ich-infected-at-most', count: 0 },
+        'Poissons atteints de points blancs, incubation comprise : au plus 0',
+        'Fish with white spot, incubation included: at most 0',
+      ],
+    ];
+    for (const [condition, french, english] of cases) {
+      expect(expectedValueText(fr, condition, 'fr')).toBe(french);
+      expect(expectedValueText(en, condition, 'en')).toBe(english);
+    }
+  });
+});
+
+describe('formatExpectedNumber', () => {
+  it('sans zéro inutile, au plus le nombre de chiffres demandé', () => {
+    expect(formatExpectedNumber(27, 1, 'fr')).toBe('27');
+    expect(formatExpectedNumber(0.05, 2, 'fr')).toBe('0,05');
+    expect(formatExpectedNumber(0.05 * 100, 1, 'en')).toBe('5');
+    expect(formatExpectedNumber(6.5, 2, 'en')).toBe('6.5');
+    expect(formatExpectedNumber(1 / 3, 2, 'fr')).toBe('0,33');
+  });
+
+  it('non fini ou négatif nul : 0', () => {
+    expect(formatExpectedNumber(Number.NaN, 2, 'fr')).toBe('0');
+    expect(formatExpectedNumber(Number.POSITIVE_INFINITY, 1, 'en')).toBe('0');
+    expect(formatExpectedNumber(-0, 1, 'fr')).toBe('0');
+  });
+});

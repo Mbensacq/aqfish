@@ -35,6 +35,36 @@ export const CLASSROOM_FR = {
     'Ce bilan ne contient ni nom ni donnée personnelle, et rien n’est envoyé : il s’imprime depuis le navigateur.',
   'scenario.report.print': 'Imprimer',
   'scenario.report.close': 'Fermer',
+  'scenario.teacher.open': 'Fiche de l’enseignant',
+  'scenario.teacher.openLabel': 'Fiche de l’enseignant de « {title} »',
+  'scenario.teacher.title': 'Fiche de l’enseignant : {title}',
+  'scenario.teacher.goal': 'But',
+  'scenario.teacher.steps': 'Objectifs, dans l’ordre',
+  'scenario.teacher.action': 'À faire :',
+  'scenario.teacher.why': 'Pourquoi ?',
+  'scenario.teacher.expected': 'Valeur attendue :',
+  'scenario.teacher.answer': 'Réponse attendue',
+  'scenario.teacher.privacy':
+    'Cette fiche ne contient que les données du scénario, et rien n’est envoyé : elle s’imprime depuis votre navigateur.',
+  'scenario.condition.animalsAtLeast': 'Animaux dans le bac : au moins {count}',
+  'scenario.condition.animalsAtMost': 'Animaux dans le bac : au plus {count}',
+  'scenario.condition.fed': 'Granulés déposés, avec au moins un animal dans le bac',
+  'scenario.condition.compoundAtLeast': '{compound} : au moins {value} mg/L',
+  'scenario.condition.compoundAtMost': '{compound} : au plus {value} mg/L',
+  'scenario.condition.maintenance': '« {task} » noté au journal d’entretien',
+  'scenario.condition.temperatureAtMost': 'Eau à {value} °C au plus',
+  'scenario.condition.temperatureAtLeast': 'Eau à {value} °C au moins',
+  'scenario.condition.heaterAtLeast': 'Chauffage réglé à {value} °C au moins',
+  'scenario.condition.ichVisibleAtLeast': 'Poissons aux points blancs visibles : au moins {count}',
+  'scenario.condition.ichTreatment': 'Traitement contre les points blancs en cours',
+  'scenario.condition.ichInfectedAtMost':
+    'Poissons atteints de points blancs, incubation comprise : au plus {count}',
+  'scenario.condition.plantsAtLeast': 'Plantes dans le décor : au moins {count}',
+  'scenario.condition.phAtLeast': 'pH : au moins {value}',
+  'scenario.condition.phAtMost': 'pH : au plus {value}',
+  'scenario.condition.lightingAtMost': 'Éclairage : au plus {value} h par jour',
+  'scenario.condition.algaeVisibleAtMost': 'Plaques d’algues visibles : au plus {count}',
+  'scenario.condition.algaeCoverageAtMost': 'Vitres couvertes d’algues : au plus {value} %',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',
@@ -52,6 +82,8 @@ export const CLASSROOM_FR = {
     'Le scénario « {id} » n’existe pas : votre bac habituel est affiché. Les scénarios sont dans le guide du débutant.',
   'scenario.unknownLinkClose': 'Fermer',
   'scenario.cycleAzote.title': 'Le cycle de l’azote',
+  'scenario.cycleAzote.goal':
+    'Comprendre comment un filtre neuf apprend à éliminer les déchets des poissons : l’ammoniaque monte, puis les nitrites, puis les nitrates.',
   'scenario.cycleAzote.conclusion':
     'Vous avez suivi le cycle de l’azote : ammoniaque, puis nitrites, puis nitrates. Dans un vrai bac, il dure 6 à 8 semaines ; ici, quelques heures de jeu.',
   'scenario.cycleAzote.addFish.title': 'Ajouter trois poissons',
@@ -82,6 +114,8 @@ export const CLASSROOM_FR = {
   'scenario.cycleAzote.changeWater.why':
     'Changer 25 à 50 % de l’eau dilue l’ammoniaque et les nitrites pendant que le filtre mûrit (UF/IFAS).',
   'scenario.tropDePoissons.title': 'Trop de poissons',
+  'scenario.tropDePoissons.goal':
+    'Voir qu’un bac trop peuplé se pollue plus vite que son filtre ne le nettoie, et comment y remédier.',
   'scenario.tropDePoissons.conclusion':
     'Un bac surpeuplé se pollue plus vite que son filtre ne le nettoie. Des poissons moins nombreux, nourris raisonnablement, et des changements d’eau réguliers gardent l’eau saine.',
   'scenario.tropDePoissons.feed.title': 'Nourrir',
@@ -109,6 +143,8 @@ export const CLASSROOM_FR = {
   'scenario.tropDePoissons.changeWater.why':
     'Moins de poissons produisent moins de déchets ; changer une partie de l’eau retire tout de suite une partie de l’ammoniaque déjà là (UF/IFAS).',
   'scenario.panneChauffage.title': 'La panne de chauffage',
+  'scenario.panneChauffage.goal':
+    'Relier la température de l’eau à la santé des poissons tropicaux : une panne de chauffage les affaiblit et favorise les points blancs.',
   'scenario.panneChauffage.conclusion':
     'Une panne de chauffage refroidit l’eau en quelques heures et affaiblit les poissons tropicaux. Contre les points blancs : remonter la température, puis traiter plusieurs jours de suite (Réglages, Soins et produits).',
   'scenario.panneChauffage.cooling.title': 'Observer la baisse de température',
@@ -137,6 +173,8 @@ export const CLASSROOM_FR = {
   'scenario.panneChauffage.warm.why':
     'Au chaud, le parasite boucle son cycle plus vite : un traitement répété en vient à bout plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.',
   'scenario.plantesNitrates.title': 'Les plantes et les nitrates',
+  'scenario.plantesNitrates.goal':
+    'Montrer que les plantes retirent de l’eau une partie de l’azote produit par les poissons.',
   'scenario.plantesNitrates.conclusion':
     'Les plantes retirent de l’eau une partie de l’azote que produisent les poissons. Elles ne remplacent pas les changements d’eau, mais un bac bien planté se pollue moins vite.',
   'scenario.plantesNitrates.testWater.title': 'Mesurer l’eau',
@@ -160,6 +198,8 @@ export const CLASSROOM_FR = {
   'scenario.plantesNitrates.nitrate.why':
     'Sans changement d’eau, ce sont les plantes qui font baisser les nitrates, et d’autant plus qu’elles poussent. Seuil d’observation : approximation de jeu.',
   'scenario.phDerive.title': 'Le pH qui dérive',
+  'scenario.phDerive.goal':
+    'Observer qu’un pH qui dérive se corrige par des changements d’eau, mesure après mesure.',
   'scenario.phDerive.conclusion':
     'Le pH d’un bac peuplé baisse doucement avec le temps. Des changements d’eau réguliers le gardent dans la plage des espèces ; un régulateur ne corrige qu’à petits pas, et ne remplace pas un test.',
   'scenario.phDerive.testWater.title': 'Mesurer le pH',
@@ -182,6 +222,8 @@ export const CLASSROOM_FR = {
   'scenario.phDerive.ideal.why':
     'Un pH qui change brusquement fait du tort aux animaux : on le corrige pas à pas. Le régulateur est limité à trois doses par jour de jeu (approximation de jeu). À 6,8, la jauge passe au vert.',
   'scenario.poissonMalade.title': 'Le poisson malade',
+  'scenario.poissonMalade.goal':
+    'Apprendre à repérer une maladie contagieuse et à la soigner jusqu’au bout.',
   'scenario.poissonMalade.conclusion':
     'Les points blancs sont des parasites contagieux. On les repère tôt, on remonte la température sans dépasser la plage des espèces, puis on traite plusieurs jours de suite, jusqu’au bout.',
   'scenario.poissonMalade.spots.title': 'Repérer les points blancs',
@@ -205,6 +247,8 @@ export const CLASSROOM_FR = {
   'scenario.poissonMalade.cured.why':
     'Au-dessus de 24 °C, il faut traiter au moins cinq cycles du parasite, un par jour (aquariumscience.org, source secondaire ; Texas A&M). Arrêter trop tôt, et la maladie reprend.',
   'scenario.tropDeLumiere.title': 'Trop de lumière, trop d’algues',
+  'scenario.tropDeLumiere.goal':
+    'Relier la durée d’éclairage à la pousse des algues, et traiter la cause avant le symptôme.',
   'scenario.tropDeLumiere.conclusion':
     'Trop de lumière nourrit les algues. On règle d’abord la durée d’éclairage, puis on nettoie les vitres : nettoyer sans changer la lumière ne fait que repousser le problème.',
   'scenario.tropDeLumiere.light.title': 'Réduire la durée d’éclairage',
@@ -228,6 +272,8 @@ export const CLASSROOM_FR = {
   'scenario.tropDeLumiere.coverage.why':
     'Sous 25 % de vitres couvertes, l’alerte disparaît. Avec 10 h d’éclairage et peu de nitrates, les algues ne repoussent plus (approximation de jeu).',
   'scenario.filtreEncrasse.title': 'Le filtre encrassé',
+  'scenario.filtreEncrasse.goal':
+    'Comprendre pourquoi un filtre se nettoie en douceur : ses bactéries font disparaître l’ammoniaque puis les nitrites.',
   'scenario.filtreEncrasse.conclusion':
     'Un filtre se nettoie régulièrement, mais en douceur : rincée dans l’eau du bac, l’éponge est propre et garde ses bactéries, qui font disparaître l’ammoniaque puis les nitrites.',
   'scenario.filtreEncrasse.test.title': 'Constater et tester l’eau',

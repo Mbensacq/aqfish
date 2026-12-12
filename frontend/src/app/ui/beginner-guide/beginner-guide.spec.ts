@@ -459,6 +459,65 @@ describe('Guide du débutant (#240)', () => {
     }
   });
 
+  it('« Fiche de l’enseignant » (#1146) : par-dessus le guide, Échap la ferme seule et rend le focus', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    state.show();
+    await fixture.whenStable();
+    const buttons = root().querySelectorAll<HTMLButtonElement>('[data-guide-scenario-sheet]');
+    expect(buttons.length).toBe(CLASSROOM_SCENARIOS.length);
+    const button = root().querySelector<HTMLButtonElement>(
+      '[data-guide-scenario-sheet="ph-derive"]',
+    )!;
+    expect(button.textContent?.trim()).toBe('Fiche de l’enseignant');
+    expect(button.getAttribute('aria-label')).toBe('Fiche de l’enseignant de « Le pH qui dérive »');
+
+    button.click();
+    await fixture.whenStable();
+    const sheet = root().querySelector<HTMLElement>('[data-teacher-sheet]');
+    expect(sheet?.getAttribute('data-teacher-sheet')).toBe('ph-derive');
+    expect(sheet?.hasAttribute('data-scenario-report')).toBe(true);
+    expect(root().querySelector('[data-beginner-guide]')?.classList).toContain('guide--behind');
+    await vi.waitFor(() =>
+      expect(document.activeElement?.hasAttribute('data-teacher-sheet-print')).toBe(true),
+    );
+
+    const escape = key(sheet!, 'Escape');
+    await fixture.whenStable();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(root().querySelector('[data-teacher-sheet]')).toBeNull();
+    expect(state.open()).toBe(true);
+    expect(root().querySelector('[data-beginner-guide]')?.classList).not.toContain('guide--behind');
+    await vi.waitFor(() => expect(document.activeElement).toBe(button));
+  });
+
+  it('fiche de l’enseignant ouverte, focus hors de la fiche : Échap ne ferme que la fiche', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    state.show();
+    await fixture.whenStable();
+    root().querySelector<HTMLButtonElement>('[data-guide-scenario-sheet="cycle-azote"]')!.click();
+    await fixture.whenStable();
+    (document.activeElement as HTMLElement | null)?.blur();
+    key(document.body, 'Escape');
+    await fixture.whenStable();
+    expect(root().querySelector('[data-teacher-sheet]')).toBeNull();
+    expect(state.open()).toBe(true);
+  });
+
+  it('fiche de l’enseignant ouverte : refermer puis rouvrir le guide ne la montre plus', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    state.show();
+    await fixture.whenStable();
+    root().querySelector<HTMLButtonElement>('[data-guide-scenario-sheet="cycle-azote"]')!.click();
+    await fixture.whenStable();
+    expect(root().querySelector('[data-teacher-sheet]')).not.toBeNull();
+    state.hide();
+    await fixture.whenStable();
+    state.show();
+    await fixture.whenStable();
+    expect(root().querySelector('[data-teacher-sheet]')).toBeNull();
+    expect(dialog()).not.toBeNull();
+  });
+
   it('magasin par défaut adossé à localStorage', () => {
     const defaultStore = TestBed.inject(BEGINNER_GUIDE_STORE);
     try {
