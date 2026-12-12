@@ -15692,6 +15692,12 @@
           "debut": "2026-12-12T00:30:40.570Z",
           "fin": "2026-12-12T01:11:16.432Z",
           "note": "Verdict OK, 0 bug, 5 angles identiques à c432, 222/224 captures identiques (2 écarts d'interface), série complète 219 tests (12,9 min), unitaires 8147 verts, CI 12/12 ; scenarios-reussis-front repris de c431 (non produit par la commande) ; e2e locaux non lancés"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T01:11:52.842Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
