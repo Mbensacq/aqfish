@@ -15908,6 +15908,12 @@
           "debut": "2026-12-12T13:22:01.556Z",
           "fin": "2026-12-12T13:36:04.688Z",
           "note": "Verdict RÉSERVES, 0 bug, front-avant-acheter 48 px (1-2/255) différents au pixel près, reproduit ; captures publiées ; verify et mutation non rejoués"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T13:36:39.859Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
