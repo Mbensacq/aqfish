@@ -182,11 +182,10 @@ export function nearestPellet(
     let best = -1;
     let bestSq = radiusSq;
     for (let i = 0; i < food.length; i++) {
-      const p = food[i];
-      if (p.y < band.minY || p.y > band.maxY || (taken !== null && taken[i] === 1)) {
+      if (isExcluded(food[i], i, band, taken)) {
         continue;
       }
-      const sq = pelletDistanceSq(fish, p, hard);
+      const sq = pelletDistanceSq(fish, food[i], hard);
       // Plus proche que le meilleur courant (égalité : le premier dans l'ordre l'emporte),
       // et pas encore examiné.
       if (sq < bestSq && (sq > afterSq || (sq === afterSq && i > afterIndex))) {
@@ -197,24 +196,45 @@ export function nearestPellet(
     if (best < 0 || obstacles.length === 0) {
       return best;
     }
-    const p = food[best];
-    if (
-      hasLineOfSight(
-        fish.x,
-        fish.y,
-        fish.z,
-        clamp(p.x, hard.minX, hard.maxX),
-        clamp(p.y, hard.minY, hard.maxY),
-        clamp(p.z, hard.minZ, hard.maxZ),
-        obstacles,
-        clearance,
-      )
-    ) {
+    if (seesPellet(fish, food[best], hard, obstacles, clearance)) {
       return best;
     }
     afterSq = bestSq;
     afterIndex = best;
   }
+}
+
+/**
+ * Vrai si le granulé `p` (indice `i`) est écarté : hors de la tranche `band` ou marqué dans
+ * `taken`. Une altitude non finie n'est pas écartée par la tranche (comparaisons fausses).
+ */
+function isExcluded(
+  p: FoodPellet,
+  i: number,
+  band: FeedingBand,
+  taken: Uint8Array | null,
+): boolean {
+  return p.y < band.minY || p.y > band.maxY || (taken !== null && taken[i] === 1);
+}
+
+/** Vrai si `fish` voit le granulé `p` ramené dans `hard` (`hasLineOfSight` à `clearance`). */
+function seesPellet(
+  fish: Feeder,
+  p: FoodPellet,
+  hard: Box3,
+  obstacles: readonly Obstacle[],
+  clearance: number,
+): boolean {
+  return hasLineOfSight(
+    fish.x,
+    fish.y,
+    fish.z,
+    clamp(p.x, hard.minX, hard.maxX),
+    clamp(p.y, hard.minY, hard.maxY),
+    clamp(p.z, hard.minZ, hard.maxZ),
+    obstacles,
+    clearance,
+  );
 }
 
 /**

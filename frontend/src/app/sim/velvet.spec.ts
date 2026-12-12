@@ -243,6 +243,35 @@ describe('stepVelvetInPlace : traitement et guérison', () => {
   });
 });
 
+describe('stepVelvetInPlace : caractérisation (#1143)', () => {
+  it('un pas sous médicament : recul exact, guéris comptés et champ effacé', () => {
+    const list = neons(4);
+    const step = SIM_DT * VELVET_HEAL_SPEED;
+    list[0].velvet = VELVET_MAX;
+    list[1].velvet = step / 2;
+    list[2].velvet = step;
+    const healed = stepVelvetInPlace(list, SIM_DT, 4, 'tropical', 42, 1, true);
+    expect(healed).toBe(2);
+    expect(progress(list)).toEqual([VELVET_MAX - step, null, null, null]);
+    expect('velvet' in list[1]).toBe(false);
+    expect('velvet' in list[2]).toBe(false);
+  });
+
+  it('un pas sans traitement : progression de dt exactement, aucun guéri', () => {
+    const list = neons(2);
+    list[0].velvet = 0;
+    list[1].velvet = VELVET_MAX - SIM_DT / 2;
+    expect(stepVelvetInPlace(list, SIM_DT, 0, 'tropical', 42, 1)).toBe(0);
+    expect(progress(list)).toEqual([SIM_DT, VELVET_MAX]);
+  });
+
+  it('bac sain stressé puis traité : aucun guéri renvoyé, aucun cas', () => {
+    const list = neons(12);
+    expect(run(list, 6_000, 4, { treated: true })).toBe(0);
+    expect(progress(list).every((p) => p === null)).toBe(true);
+  });
+});
+
 describe('santé', () => {
   it('baisse au voile, deux fois plus vite au stade avancé, pas en incubation', () => {
     const list = [0, VELVET_VISIBLE_AT, VELVET_MAX].map((velvet, id) => ({

@@ -176,6 +176,33 @@ export function ichDraw(seed: number, tick: number, id: number): number {
   return deriveSeed((step ^ ICH_SALT) >>> 0, id) / 4294967296;
 }
 
+/** Taux d'infection d'une maladie, en s⁻¹ : par cause de stress et par animal contagieux. */
+export interface InfectionRates {
+  readonly stress: number;
+  readonly contagion: number;
+}
+
+/** Taux d'infection des points blancs. */
+const ICH_RATES: InfectionRates = { stress: ICH_STRESS_RATE, contagion: ICH_CONTAGION_RATE };
+
+/**
+ * Taux d'infection λ d'un animal sain, en s⁻¹ : `stress × rates.stress + contagious ×
+ * rates.contagion`. `stress` : causes de stress du bac (`ichStress`) ; une valeur non finie ou
+ * négative compte pour 0. Sous traitement (`treated`), aucune infection : 0.
+ */
+export function infectionRate(
+  stress: number,
+  contagious: number,
+  rates: InfectionRates,
+  treated: boolean,
+): number {
+  if (treated) {
+    return 0;
+  }
+  const causes = stress > 0 && Number.isFinite(stress) ? stress : 0;
+  return causes * rates.stress + contagious * rates.contagion;
+}
+
 /** Animal vu par la maladie. */
 export interface IchSubject {
   readonly id: number;
@@ -222,8 +249,7 @@ export function stepIchInPlace(
       contagious += 1;
     }
   }
-  const causes = stress > 0 && Number.isFinite(stress) ? stress : 0;
-  const rate = treated ? 0 : causes * ICH_STRESS_RATE + contagious * ICH_CONTAGION_RATE;
+  const rate = infectionRate(stress, contagious, ICH_RATES, treated);
   if (infected === 0 && rate === 0) {
     // Bac sain et sans stress : rien à faire, aucun tirage.
     return;
