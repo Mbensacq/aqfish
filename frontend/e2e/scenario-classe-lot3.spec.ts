@@ -25,6 +25,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'plantes-nitrates': 'Lancer « Les plantes et les nitrates »',
   'ph-derive': 'Lancer « Le pH qui dérive »',
   'poisson-malade': 'Lancer « Le poisson malade »',
+  'trop-de-lumiere': 'Lancer « Trop de lumière, trop d’algues »',
 };
 
 /**

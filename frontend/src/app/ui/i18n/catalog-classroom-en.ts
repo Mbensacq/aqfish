@@ -195,4 +195,27 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'Let the tank run (speed x4), dosing the medication again: the spots shrink, then disappear.',
   'scenario.poissonMalade.cured.why':
     'Above 24 °C, at least five parasite cycles must be treated, one per day (aquariumscience.org, secondary source; Texas A&M). Stop too early, and the disease comes back.',
+  'scenario.tropDeLumiere.title': 'Too much light, too many algae',
+  'scenario.tropDeLumiere.conclusion':
+    'Too much light feeds algae. First set the lighting time, then clean the glass: cleaning without changing the light only puts the problem off.',
+  'scenario.tropDeLumiere.light.title': 'Shorten the lighting time',
+  'scenario.tropDeLumiere.light.action':
+    'Settings, Water and equipment: “Lighting”, 10 h per day at most.',
+  'scenario.tropDeLumiere.light.why':
+    'The lamp stays on 14 h per day. 8 to 10 h is often advised: beyond 10 h, algae take advantage of the extra light (game approximation).',
+  'scenario.tropDeLumiere.note.title': 'Record the visible algae',
+  'scenario.tropDeLumiere.note.action':
+    'Count the algae patches on the glass, write down the nitrates, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.tropDeLumiere.note.why':
+    'Algae grow when the light lasts too long or when nitrates are high. Here, nitrates are low (10 mg/L): the light is the cause (game approximation).',
+  'scenario.tropDeLumiere.scrape.title': 'Clean with the scraper',
+  'scenario.tropDeLumiere.scrape.action':
+    'Bottom bar: “Scraper”, then click the algae patches; at most 4 may remain.',
+  'scenario.tropDeLumiere.scrape.why':
+    'The scraper removes algae from the glass, but not their cause: without less light, they grow back.',
+  'scenario.tropDeLumiere.coverage.title': 'Watch the algae level go down',
+  'scenario.tropDeLumiere.coverage.action':
+    'Keep scraping until the algae alert disappears: glass covered at 20% at most.',
+  'scenario.tropDeLumiere.coverage.why':
+    'Below 25% of the glass covered, the alert disappears. With 10 h of lighting and few nitrates, algae no longer grow back (game approximation).',
 };

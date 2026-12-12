@@ -1,10 +1,11 @@
+import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_PATCH_COUNT, ALGAE_WATCH_COVERAGE } from './algae';
 import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-scenario';
 import { WATER_TEMPERATURES } from './water';
 import { SPECIES_PH } from './water-ph';
 import { heatCeiling } from './treatment';
 
 /**
- * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, ADR 0214), en
+ * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, ADR 0214), en
  * données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source (`docs/ECOSYSTEME.md`,
  * `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
@@ -362,6 +363,86 @@ export const SICK_FISH_SCENARIO: ClassroomScenario = {
     'Les points blancs sont des parasites contagieux. On les repère tôt, on remonte la température sans dépasser la plage des espèces, puis on traite plusieurs jours de suite, jusqu’au bout.',
 };
 
+/** Animaux de départ de « Trop de lumière, trop d'algues » : un banc de néons. */
+export const ALGAE_LIGHT_POPULATION = [{ species: 'neon', count: 8 }] as const;
+
+/** Durée d'éclairage au départ, en heures par jour : la plus longue proposée par la lampe. */
+export const ALGAE_LIGHT_START_HOURS = 14;
+
+/**
+ * Couverture des vitres au départ : chaque plaque à 60 %, prolifération grave (alerte
+ * « critique », `ALGAE_BAD_COVERAGE`) ; plusieurs jours de jeu à 14 h d'éclairage, résumés au
+ * départ.
+ */
+export const ALGAE_LIGHT_START_COVER = 0.6;
+
+/**
+ * Nitrates au départ, en mg/L : sous le seuil de pousse des algues (`ALGAE_NITRATE_LIMIT`,
+ * 20 mg/L), pour que la lumière soit la seule cause.
+ */
+export const ALGAE_LIGHT_START_NITRATE = 10;
+
+/** Plaques encore visibles après le premier passage de la raclette : la moitié au plus. */
+export const ALGAE_LIGHT_SCRAPED_MAX = ALGAE_PATCH_COUNT / 2;
+
+/**
+ * Couverture à atteindre : 20 %, sous le seuil de l'alerte « prolifération »
+ * (`ALGAE_WATCH_COVERAGE`, 25 %) ; deux plaques à 60 % au plus.
+ */
+export const ALGAE_LIGHT_TARGET_COVER = 0.2;
+
+/**
+ * « Trop de lumière, trop d'algues » (`sim/algae.ts`, `sim/lamp.ts` ; `docs/SOINS.md` § 12).
+ * Au-delà de 10 h d'éclairage par jour (`ALGAE_LIGHT_LIMIT_HOURS`), les algues poussent ;
+ * nitrates bas : la lumière est seule en cause. Éclairage ramené à 10 h, elles ne repoussent plus,
+ * et seule la raclette les retire (testé à gros pas).
+ */
+export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
+  id: 'trop-de-lumiere',
+  title: 'Trop de lumière, trop d’algues',
+  start: {
+    environment: 'tropical',
+    newFilter: false,
+    population: ALGAE_LIGHT_POPULATION,
+    lighting: ALGAE_LIGHT_START_HOURS,
+    algae: ALGAE_LIGHT_START_COVER,
+    nitrate: ALGAE_LIGHT_START_NITRATE,
+  },
+  steps: [
+    {
+      id: 'light',
+      title: 'Réduire la durée d’éclairage',
+      action: `Réglages, Eau et matériel : « Éclairage », ${ALGAE_LIGHT_LIMIT_HOURS} h par jour au plus.`,
+      why: `La lampe reste allumée ${ALGAE_LIGHT_START_HOURS} h par jour. On conseille souvent 8 à 10 h : au-delà de ${ALGAE_LIGHT_LIMIT_HOURS} h, les algues profitent du surplus de lumière (approximation de jeu).`,
+      condition: { kind: 'lighting-at-most', hours: ALGAE_LIGHT_LIMIT_HOURS },
+    },
+    {
+      id: 'note',
+      title: 'Relever les algues visibles',
+      action:
+        'Comptez les taches d’algues sur les vitres, notez les nitrates, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+      why: 'Les algues poussent quand la lumière dure trop ou quand les nitrates sont élevés. Ici, les nitrates sont bas (10 mg/L) : la lumière est la cause (approximation de jeu).',
+      condition: { kind: 'maintenance-done', task: 'waterTest' },
+    },
+    {
+      id: 'scrape',
+      title: 'Nettoyer à la raclette',
+      action: `Barre du bas : « Raclette », puis cliquez sur les taches d’algues ; ${ALGAE_LIGHT_SCRAPED_MAX} au plus doivent rester.`,
+      why: 'La raclette retire les algues des vitres, mais pas leur cause : sans moins de lumière, elles repoussent.',
+      condition: { kind: 'algae-visible-at-most', count: ALGAE_LIGHT_SCRAPED_MAX },
+    },
+    {
+      id: 'coverage',
+      title: 'Voir le taux d’algues redescendre',
+      action: `Continuez à racler jusqu’à ce que l’alerte sur les algues disparaisse : vitres couvertes à ${Math.round(ALGAE_LIGHT_TARGET_COVER * 100)} % au plus.`,
+      why: `Sous ${Math.round(ALGAE_WATCH_COVERAGE * 100)} % de vitres couvertes, l’alerte disparaît. Avec ${ALGAE_LIGHT_LIMIT_HOURS} h d’éclairage et peu de nitrates, les algues ne repoussent plus (approximation de jeu).`,
+      condition: { kind: 'algae-coverage-at-most', coverage: ALGAE_LIGHT_TARGET_COVER },
+    },
+  ],
+  conclusion:
+    'Trop de lumière nourrit les algues. On règle d’abord la durée d’éclairage, puis on nettoie les vitres : nettoyer sans changer la lumière ne fait que repousser le problème.',
+};
+
 /** Scénarios proposés, dans l'ordre d'affichage. */
 export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   NITROGEN_CYCLE_SCENARIO,
@@ -370,6 +451,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   PLANTS_NITRATE_SCENARIO,
   PH_DRIFT_SCENARIO,
   SICK_FISH_SCENARIO,
+  ALGAE_LIGHT_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

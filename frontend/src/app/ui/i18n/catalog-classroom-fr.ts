@@ -199,4 +199,27 @@ export const CLASSROOM_FR = {
     'Laissez tourner le bac (vitesse ×4), en redosant le médicament : les points reculent, puis disparaissent.',
   'scenario.poissonMalade.cured.why':
     'Au-dessus de 24 °C, il faut traiter au moins cinq cycles du parasite, un par jour (aquariumscience.org, source secondaire ; Texas A&M). Arrêter trop tôt, et la maladie reprend.',
+  'scenario.tropDeLumiere.title': 'Trop de lumière, trop d’algues',
+  'scenario.tropDeLumiere.conclusion':
+    'Trop de lumière nourrit les algues. On règle d’abord la durée d’éclairage, puis on nettoie les vitres : nettoyer sans changer la lumière ne fait que repousser le problème.',
+  'scenario.tropDeLumiere.light.title': 'Réduire la durée d’éclairage',
+  'scenario.tropDeLumiere.light.action':
+    'Réglages, Eau et matériel : « Éclairage », 10 h par jour au plus.',
+  'scenario.tropDeLumiere.light.why':
+    'La lampe reste allumée 14 h par jour. On conseille souvent 8 à 10 h : au-delà de 10 h, les algues profitent du surplus de lumière (approximation de jeu).',
+  'scenario.tropDeLumiere.note.title': 'Relever les algues visibles',
+  'scenario.tropDeLumiere.note.action':
+    'Comptez les taches d’algues sur les vitres, notez les nitrates, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.tropDeLumiere.note.why':
+    'Les algues poussent quand la lumière dure trop ou quand les nitrates sont élevés. Ici, les nitrates sont bas (10 mg/L) : la lumière est la cause (approximation de jeu).',
+  'scenario.tropDeLumiere.scrape.title': 'Nettoyer à la raclette',
+  'scenario.tropDeLumiere.scrape.action':
+    'Barre du bas : « Raclette », puis cliquez sur les taches d’algues ; 4 au plus doivent rester.',
+  'scenario.tropDeLumiere.scrape.why':
+    'La raclette retire les algues des vitres, mais pas leur cause : sans moins de lumière, elles repoussent.',
+  'scenario.tropDeLumiere.coverage.title': 'Voir le taux d’algues redescendre',
+  'scenario.tropDeLumiere.coverage.action':
+    'Continuez à racler jusqu’à ce que l’alerte sur les algues disparaisse : vitres couvertes à 20 % au plus.',
+  'scenario.tropDeLumiere.coverage.why':
+    'Sous 25 % de vitres couvertes, l’alerte disparaît. Avec 10 h d’éclairage et peu de nitrates, les algues ne repoussent plus (approximation de jeu).',
 } as const;
