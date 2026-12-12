@@ -15953,6 +15953,24 @@
         }
       },
       "metriques": {}
+    },
+    "441": {
+      "numero": 441,
+      "date": "2026-12-13",
+      "debut": "2026-12-12T23:41:36.005Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T23:41:36.005Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
