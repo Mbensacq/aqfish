@@ -15824,6 +15824,12 @@
           "debut": "2026-12-12T09:00:37.925Z",
           "fin": "2026-12-12T09:01:05.004Z",
           "note": "Issue #1146 : Fiche imprimable de l'enseignant pour chaque scénario (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T09:01:43.336Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
