@@ -1,8 +1,17 @@
+import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_WATCH_COVERAGE } from '../../sim/algae';
+import {
+  ALGAE_LIGHT_SCRAPED_MAX,
+  ALGAE_LIGHT_START_HOURS,
+  ALGAE_LIGHT_START_NITRATE,
+  ALGAE_LIGHT_TARGET_COVER,
+} from '../../sim/classroom-scenarios';
+
 /**
  * Catalogue français des scénarios guidés pour la classe (#1117, ADR 0214) : panneau
  * « Scénario », boutons de lancement et de lien du guide (#1119), message de lien inconnu, et
  * textes du scénario « Le cycle de l'azote », mot pour mot ceux de `sim/classroom-scenario.ts`
- * (vérifié par `scenario-texts.spec.ts`).
+ * (vérifié par `scenario-texts.spec.ts`). Les valeurs du scénario « Trop de lumière » viennent
+ * de ses constantes (`sim/classroom-scenarios.ts`, #1153) : changer une constante change le texte.
  */
 export const CLASSROOM_FR = {
   'scenario.region': 'Scénario guidé',
@@ -263,25 +272,19 @@ export const CLASSROOM_FR = {
   'scenario.tropDeLumiere.conclusion':
     'Trop de lumière nourrit les algues. On règle d’abord la durée d’éclairage, puis on nettoie les vitres : nettoyer sans changer la lumière ne fait que repousser le problème.',
   'scenario.tropDeLumiere.light.title': 'Réduire la durée d’éclairage',
-  'scenario.tropDeLumiere.light.action':
-    'Réglages, Eau et matériel : « Éclairage », 10 h par jour au plus.',
-  'scenario.tropDeLumiere.light.why':
-    'La lampe reste allumée 14 h par jour. On conseille souvent 8 à 10 h : au-delà de 10 h, les algues profitent du surplus de lumière (approximation de jeu).',
+  'scenario.tropDeLumiere.light.action': `Réglages, Eau et matériel : « Éclairage », ${ALGAE_LIGHT_LIMIT_HOURS} h par jour au plus.`,
+  'scenario.tropDeLumiere.light.why': `La lampe reste allumée ${ALGAE_LIGHT_START_HOURS} h par jour. On conseille souvent 8 à 10 h : au-delà de ${ALGAE_LIGHT_LIMIT_HOURS} h, les algues profitent du surplus de lumière (approximation de jeu).`,
   'scenario.tropDeLumiere.note.title': 'Relever les algues visibles',
   'scenario.tropDeLumiere.note.action':
     'Comptez les taches d’algues sur les vitres, notez les nitrates, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
-  'scenario.tropDeLumiere.note.why':
-    'Les algues poussent quand la lumière dure trop ou quand les nitrates sont élevés. Ici, les nitrates sont bas (10 mg/L) : la lumière est la cause (approximation de jeu).',
+  'scenario.tropDeLumiere.note.why': `Les algues poussent quand la lumière dure trop ou quand les nitrates sont élevés. Ici, les nitrates sont bas (${ALGAE_LIGHT_START_NITRATE} mg/L) : la lumière est la cause (approximation de jeu).`,
   'scenario.tropDeLumiere.scrape.title': 'Nettoyer à la raclette',
-  'scenario.tropDeLumiere.scrape.action':
-    'Barre du bas : « Raclette », puis cliquez sur les taches d’algues ; 4 au plus doivent rester.',
+  'scenario.tropDeLumiere.scrape.action': `Barre du bas : « Raclette », puis cliquez sur les taches d’algues ; ${ALGAE_LIGHT_SCRAPED_MAX} au plus doivent rester.`,
   'scenario.tropDeLumiere.scrape.why':
     'La raclette retire les algues des vitres, mais pas leur cause : sans moins de lumière, elles repoussent.',
   'scenario.tropDeLumiere.coverage.title': 'Voir le taux d’algues redescendre',
-  'scenario.tropDeLumiere.coverage.action':
-    'Continuez à racler jusqu’à ce que l’alerte sur les algues disparaisse : vitres couvertes à 20 % au plus.',
-  'scenario.tropDeLumiere.coverage.why':
-    'Sous 25 % de vitres couvertes, l’alerte disparaît. Avec 10 h d’éclairage et peu de nitrates, les algues ne repoussent plus (approximation de jeu).',
+  'scenario.tropDeLumiere.coverage.action': `Continuez à racler jusqu’à ce que l’alerte sur les algues disparaisse : vitres couvertes à ${Math.round(ALGAE_LIGHT_TARGET_COVER * 100)} % au plus.`,
+  'scenario.tropDeLumiere.coverage.why': `Sous ${Math.round(ALGAE_WATCH_COVERAGE * 100)} % de vitres couvertes, l’alerte disparaît. Avec ${ALGAE_LIGHT_LIMIT_HOURS} h d’éclairage et peu de nitrates, les algues ne repoussent plus (approximation de jeu).`,
   'scenario.filtreEncrasse.title': 'Le filtre encrassé',
   'scenario.filtreEncrasse.goal':
     'Comprendre pourquoi un filtre se nettoie en douceur : ses bactéries font disparaître l’ammoniaque puis les nitrites.',
