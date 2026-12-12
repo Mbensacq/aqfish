@@ -152,6 +152,8 @@ export interface ClassroomScenario {
   readonly level: ScenarioLevel;
   /** Durée estimée d'une séance en classe, en minutes entières (#1147). */
   readonly durationMinutes: number;
+  /** But de la séance, une phrase pour l'enseignant (fiche de l'enseignant, #1146). */
+  readonly goal: string;
   readonly start: ScenarioStartTank;
   readonly steps: readonly ScenarioStep[];
   /** Texte affiché une fois toutes les consignes faites. */
@@ -178,6 +180,7 @@ export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
   title: 'Le cycle de l’azote',
   level: 'decouverte',
   durationMinutes: 20,
+  goal: 'Comprendre comment un filtre neuf apprend à éliminer les déchets des poissons : l’ammoniaque monte, puis les nitrites, puis les nitrates.',
   start: { environment: 'tropical', newFilter: true },
   steps: [
     {
@@ -726,6 +729,9 @@ export function validateScenario(scenario: ClassroomScenario): ScenarioValidatio
   const meta = invalidLevelOrDuration(scenario.level, scenario.durationMinutes);
   if (meta !== null) {
     return { ok: false, error: `${scenario.id} : ${meta}` };
+  }
+  if (scenario.goal.trim() === '') {
+    return { ok: false, error: `${scenario.id} : but de la fiche de l’enseignant manquant` };
   }
   if (scenario.steps.length === 0) {
     return { ok: false, error: `${scenario.id} : aucune consigne` };

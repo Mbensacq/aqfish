@@ -133,6 +133,11 @@
 }
 
 // Scénario pour la classe (#1119) : « Lancer » et « Copier le lien » côte à côte.
+// Fiche de l'enseignant ouverte (#1146) : le guide s'efface derrière elle, sans se fermer.
+.guide--behind {
+  display: none;
+}
+
 .guide__scenario {
   display: flex;
   flex-wrap: wrap;

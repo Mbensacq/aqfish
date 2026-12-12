@@ -18,19 +18,15 @@ import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID } from '../dashboard-frame/level-i
 import { guideStepView, whyTopicView } from '../help-texts/help-texts';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
 import { copyText } from '../../core/clipboard/copy-text';
+import type { ClassroomScenario } from '../../sim/classroom-scenario';
 import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
-import {
-  atLevel,
-  SCENARIO_LEVELS,
-  type ScenarioLevel,
-  type ScenarioLevelFilter,
-} from '../../sim/scenario-level';
+import { atLevel, SCENARIO_LEVELS, type ScenarioLevelFilter } from '../../sim/scenario-level';
 import { scenarioLinkUrl } from '../../sim/scenario-link';
 import { fullTankUrl } from '../embed/embed-mode';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
 import { ScenarioCompletions } from '../classroom-scenario/scenario-completions';
-import { SCENARIO_KEYS } from '../classroom-scenario/scenario-texts';
-import type { MessageKey } from '../i18n/catalog-fr';
+import { ScenarioTeacherSheet } from '../classroom-scenario/scenario-teacher-sheet';
+import { SCENARIO_KEYS, SCENARIO_LEVEL_KEYS } from '../classroom-scenario/scenario-texts';
 import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { SourceText } from '../source-text/source-text';
@@ -46,12 +42,6 @@ export function whyTextId(id: WhyTopicId): string {
 
 /** Éléments qui peuvent recevoir le focus au clavier. */
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex="0"]';
-
-/** Libellé de chaque niveau de scénario (#1147). */
-const LEVEL_KEYS: Readonly<Record<ScenarioLevel, MessageKey>> = {
-  decouverte: 'guide.level.decouverte',
-  intermediaire: 'guide.level.intermediaire',
-};
 
 /** Choix du filtre par niveau, dans l'ordre d'affichage (#1147). */
 const LEVEL_FILTERS: readonly ScenarioLevelFilter[] = ['tous', ...SCENARIO_LEVELS];
@@ -82,6 +72,7 @@ interface ScenarioLinkCopy {
     <div class="guide__backdrop" data-guide-backdrop aria-hidden="true"></div>
     <div
       class="guide"
+      [class.guide--behind]="teacherSheet() !== null"
       role="dialog"
       aria-modal="true"
       [attr.aria-labelledby]="titleId"
@@ -194,6 +185,15 @@ interface ScenarioLinkCopy {
                 : t('guide.scenarioCopy')
             }}
           </button>
+          <button
+            type="button"
+            class="guide__button"
+            [attr.data-guide-scenario-sheet]="scenario.id"
+            [attr.aria-label]="scenario.sheetLabel"
+            (click)="openTeacherSheet(scenario.id)"
+          >
+            {{ t('scenario.teacher.open') }}
+          </button>
           @if (scenario.done) {
             <span class="guide__done" [attr.data-guide-scenario-done]="scenario.id">{{
               t('guide.scenarioDone')
@@ -223,8 +223,11 @@ interface ScenarioLinkCopy {
       }
       <p class="guide__disclaimer">{{ t('guide.disclaimer') }}</p>
     </div>
+    @if (teacherSheet(); as scenario) {
+      <app-scenario-teacher-sheet [scenario]="scenario" (closed)="closeTeacherSheet(scenario.id)" />
+    }
   }`,
-  imports: [PixelIcon, SourceText],
+  imports: [PixelIcon, SourceText, ScenarioTeacherSheet],
   styleUrl: './beginner-guide.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -261,7 +264,7 @@ export class BeginnerGuide {
   protected readonly levelOptions = computed(() =>
     LEVEL_FILTERS.map((value) => ({
       value,
-      label: this.t(value === 'tous' ? 'guide.scenarioFilterAll' : LEVEL_KEYS[value]),
+      label: this.t(value === 'tous' ? 'guide.scenarioFilterAll' : SCENARIO_LEVEL_KEYS[value]),
     })),
   );
   /**
@@ -278,14 +281,17 @@ export class BeginnerGuide {
         id: scenario.id,
         label: this.t('guide.scenarioLaunch', { title }),
         copyLabel: this.t('guide.scenarioCopyLabel', { title }),
+        sheetLabel: this.t('scenario.teacher.openLabel', { title }),
         meta: this.t('guide.scenarioMeta', {
-          level: this.t(LEVEL_KEYS[scenario.level]),
+          level: this.t(SCENARIO_LEVEL_KEYS[scenario.level]),
           minutes: scenario.durationMinutes,
         }),
         done: done.includes(scenario.id),
       };
     });
   });
+  /** Fiche de l'enseignant ouverte (#1146), par-dessus le guide ; `null` : aucune. */
+  protected readonly teacherSheet = signal<ClassroomScenario | null>(null);
   /** Dernière copie du lien d'un scénario (#1119) : scénario, réussite, lien ; `null` : aucune. */
   protected readonly linkCopy = signal<ScenarioLinkCopy | null>(null);
 
@@ -295,6 +301,7 @@ export class BeginnerGuide {
   constructor() {
     effect(() => {
       if (this.state.open()) {
+        untracked(() => this.teacherSheet.set(null));
         const topic = untracked(() => this.state.topic());
         this.focusOnOpen(topic);
       }
@@ -306,6 +313,23 @@ export class BeginnerGuide {
     if (this.scenarioSession.launch(id)) {
       this.state.hide();
     }
+  }
+
+  /** « Fiche de l'enseignant » (#1146) : ouvre la fiche du scénario `id` par-dessus le guide. */
+  protected openTeacherSheet(id: string): void {
+    this.teacherSheet.set(CLASSROOM_SCENARIOS.find((scenario) => scenario.id === id) ?? null);
+  }
+
+  /** Ferme la fiche et rend le focus au bouton qui l'avait ouverte. */
+  protected closeTeacherSheet(id: string): void {
+    this.teacherSheet.set(null);
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector<HTMLElement>(`[data-guide-scenario-sheet="${id}"]`)
+          ?.focus(),
+      { injector: this.injector },
+    );
   }
 
   /**
@@ -346,10 +370,19 @@ export class BeginnerGuide {
     }
   }
 
-  /** Échap alors que le focus a quitté le dialogue (rare : il y est gardé) : ferme aussi. */
+  /**
+   * Échap alors que le focus a quitté le dialogue (rare : il y est gardé) : ferme aussi, ou ne
+   * ferme que la fiche de l'enseignant si elle est ouverte (#1146).
+   */
   protected onDocumentEscape(event: Event): void {
-    if (this.state.open() && !event.defaultPrevented) {
-      event.preventDefault();
+    if (!this.state.open() || event.defaultPrevented) {
+      return;
+    }
+    event.preventDefault();
+    const sheet = this.teacherSheet();
+    if (sheet) {
+      this.closeTeacherSheet(sheet.id);
+    } else {
       this.state.hide();
     }
   }

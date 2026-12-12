@@ -258,3 +258,21 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
 - **Filtre** : boutons radio natifs dans un `fieldset` (« Tous », puis chaque niveau), donc
   flèches du clavier sans code ; non mémorisé, « Tous » à chaque chargement. Le niveau et la
   durée s'affichent sous les boutons de chaque scénario.
+
+## Lot 11 : fiche de l'enseignant (#1146, Dev, cycle 437)
+
+- **Tout vient des données du scénario** : un champ `goal` (but de la séance, une phrase) est
+  ajouté à `ClassroomScenario` et exigé par `validateScenario` (vide ou fait de blancs : refusé).
+  Niveau, durée, consignes (action, pourquoi), conclusion (« Réponse attendue ») existaient déjà.
+  Le but passe au catalogue comme les autres textes (`SCENARIO_KEYS[id].goal`, français vérifié
+  mot pour mot par `scenario-texts.spec.ts`).
+- **Valeur attendue écrite depuis la condition** (`ui/classroom-scenario/scenario-condition-text.ts`) :
+  une écriture par genre de condition, dans une table typée sur `ScenarioCondition['kind']` (un
+  genre nouveau sans écriture ne compile pas). Seuils lus dans la condition, nombres sans zéro
+  inutile, selon la langue ; noms des composés et des tâches repris des clés existantes
+  (`review.*.name`, `maintenance.task.*`).
+- **Même feuille que le bilan** : `ScenarioTeacherSheet` reprend `scenario-report-sheet.scss` et
+  porte `data-scenario-report`, si bien que la règle d'impression globale (`styles.scss`) la
+  traite sans changement. Ouverte depuis la liste des scénarios du guide (« Fiche de
+  l'enseignant »), elle recouvre le guide, qui s'efface sans se fermer (`guide--behind`) ; Échap,
+  même hors de la fiche, ne ferme qu'elle et rend le focus au bouton qui l'a ouverte.

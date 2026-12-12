@@ -1,6 +1,7 @@
-// Bilan imprimable d'un scénario (#1134) : feuille claire par-dessus le bac, voile de la charte
-// derrière. À l'impression (`styles.scss`, « Bilan de scénario »), seule la feuille reste : fond
-// blanc, encre noire, marges de la page, aucune ligne coupée entre deux pages.
+// Bilan imprimable d'un scénario (#1134) et fiche de l'enseignant (#1146) : feuille claire
+// par-dessus le bac, voile de la charte derrière. À l'impression (`styles.scss`, « Bilan de
+// scénario »), seule la feuille reste : fond blanc, encre noire, marges de la page, aucune ligne
+// coupée entre deux pages.
 @use '../panel-layout' as layout;
 
 :host {
@@ -57,6 +58,19 @@
 
 .report__conclusion {
   margin: 0;
+}
+
+// Fiche de l'enseignant (#1146) : chaque objectif, titre puis action, pourquoi, valeur attendue.
+.report__objective {
+  margin-bottom: layout.$space-2;
+
+  p {
+    margin: 0;
+  }
+}
+
+.report__objective-title {
+  font-weight: 600;
 }
 
 .report__peaks {

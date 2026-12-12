@@ -1,4 +1,11 @@
+import type { ScenarioLevel } from '../../sim/scenario-level';
 import type { MessageKey } from '../i18n/catalog-fr';
+
+/** Libellé de chaque niveau de scénario (#1147) : liste du guide et fiche de l'enseignant. */
+export const SCENARIO_LEVEL_KEYS: Readonly<Record<ScenarioLevel, MessageKey>> = {
+  decouverte: 'guide.level.decouverte',
+  intermediaire: 'guide.level.intermediaire',
+};
 
 /** Clés des textes d'une consigne. */
 export interface ScenarioStepKeys {
@@ -11,6 +18,8 @@ export interface ScenarioStepKeys {
 export interface ScenarioKeys {
   readonly title: MessageKey;
   readonly conclusion: MessageKey;
+  /** But de la séance (fiche de l'enseignant, #1146). */
+  readonly goal: MessageKey;
   /** Par identifiant de consigne. */
   readonly steps: Readonly<Record<string, ScenarioStepKeys>>;
 }
@@ -25,6 +34,7 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
   'cycle-azote': {
     title: 'scenario.cycleAzote.title',
     conclusion: 'scenario.cycleAzote.conclusion',
+    goal: 'scenario.cycleAzote.goal',
     steps: {
       'add-fish': {
         title: 'scenario.cycleAzote.addFish.title',
@@ -61,6 +71,7 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
   'trop-de-poissons': {
     title: 'scenario.tropDePoissons.title',
     conclusion: 'scenario.tropDePoissons.conclusion',
+    goal: 'scenario.tropDePoissons.goal',
     steps: {
       feed: {
         title: 'scenario.tropDePoissons.feed.title',
@@ -92,6 +103,7 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
   'panne-chauffage': {
     title: 'scenario.panneChauffage.title',
     conclusion: 'scenario.panneChauffage.conclusion',
+    goal: 'scenario.panneChauffage.goal',
     steps: {
       cooling: {
         title: 'scenario.panneChauffage.cooling.title',
@@ -123,6 +135,7 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
   'plantes-nitrates': {
     title: 'scenario.plantesNitrates.title',
     conclusion: 'scenario.plantesNitrates.conclusion',
+    goal: 'scenario.plantesNitrates.goal',
     steps: {
       'test-water': {
         title: 'scenario.plantesNitrates.testWater.title',
@@ -149,6 +162,7 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
   'ph-derive': {
     title: 'scenario.phDerive.title',
     conclusion: 'scenario.phDerive.conclusion',
+    goal: 'scenario.phDerive.goal',
     steps: {
       'test-water': {
         title: 'scenario.phDerive.testWater.title',
@@ -175,6 +189,7 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
   'poisson-malade': {
     title: 'scenario.poissonMalade.title',
     conclusion: 'scenario.poissonMalade.conclusion',
+    goal: 'scenario.poissonMalade.goal',
     steps: {
       spots: {
         title: 'scenario.poissonMalade.spots.title',
@@ -201,6 +216,7 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
   'trop-de-lumiere': {
     title: 'scenario.tropDeLumiere.title',
     conclusion: 'scenario.tropDeLumiere.conclusion',
+    goal: 'scenario.tropDeLumiere.goal',
     steps: {
       light: {
         title: 'scenario.tropDeLumiere.light.title',
@@ -227,6 +243,7 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
   'filtre-encrasse': {
     title: 'scenario.filtreEncrasse.title',
     conclusion: 'scenario.filtreEncrasse.conclusion',
+    goal: 'scenario.filtreEncrasse.goal',
     steps: {
       test: {
         title: 'scenario.filtreEncrasse.test.title',

@@ -1,0 +1,113 @@
+import type { Locale } from '../../core/i18n/i18n';
+import type { ScenarioCompound, ScenarioCondition } from '../../sim/classroom-scenario';
+import { maintenanceTaskLabel } from '../dashboard-texts/dashboard-texts';
+import type { Translate } from '../i18n/i18n';
+import { formatReportNumber } from './scenario-report-sheet';
+
+/** Chiffres après la virgule au plus : concentrations et pH au centième, le reste au dixième. */
+const MG_DIGITS = 2;
+const PH_DIGITS = 2;
+const CELSIUS_DIGITS = 1;
+const HOURS_DIGITS = 1;
+const PERCENT_DIGITS = 1;
+
+/** Tolérance de l'arrondi : 0,05 × 100 vaut 5,000000000000001 en virgule flottante. */
+const ROUNDING_TOLERANCE = 1e-9;
+
+/**
+ * `value` écrit avec au plus `maxDigits` chiffres après la virgule, sans zéro inutile
+ * (« 0,05 », « 27 », « 6,5 »), selon la langue ; non fini : 0.
+ */
+export function formatExpectedNumber(value: number, maxDigits: number, locale: Locale): string {
+  const finite = Number.isFinite(value) ? value : 0;
+  let digits = 0;
+  while (digits < maxDigits) {
+    const scaled = finite * 10 ** digits;
+    if (Math.abs(Math.round(scaled) - scaled) < ROUNDING_TOLERANCE) {
+      break;
+    }
+    digits += 1;
+  }
+  return formatReportNumber(finite, digits, locale);
+}
+
+/** Outils d'écriture d'une valeur attendue : traduction et nombres dans la langue choisie. */
+interface ExpectedWriter {
+  readonly t: Translate;
+  number(value: number, maxDigits: number): string;
+  compound(compound: ScenarioCompound): string;
+}
+
+/** Condition d'un genre donné. */
+type ConditionOf<K extends ScenarioCondition['kind']> = Extract<ScenarioCondition, { kind: K }>;
+
+/** Écriture de la valeur attendue d'un genre de condition. */
+type ConditionWriter<K extends ScenarioCondition['kind']> = (
+  condition: ConditionOf<K>,
+  writer: ExpectedWriter,
+) => string;
+
+/**
+ * Valeur attendue de chaque genre de condition (#1146) : un genre ajouté à `ScenarioCondition`
+ * sans son écriture ici ne compile pas. Les seuils viennent de la condition elle-même.
+ */
+const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionWriter<K> } = {
+  'animals-at-least': (c, w) => w.t('scenario.condition.animalsAtLeast', { count: c.count }),
+  'animals-at-most': (c, w) => w.t('scenario.condition.animalsAtMost', { count: c.count }),
+  fed: (_c, w) => w.t('scenario.condition.fed'),
+  'compound-at-least': (c, w) =>
+    w.t('scenario.condition.compoundAtLeast', {
+      compound: w.compound(c.compound),
+      value: w.number(c.mgPerLiter, MG_DIGITS),
+    }),
+  'compound-at-most': (c, w) =>
+    w.t('scenario.condition.compoundAtMost', {
+      compound: w.compound(c.compound),
+      value: w.number(c.mgPerLiter, MG_DIGITS),
+    }),
+  'maintenance-done': (c, w) =>
+    w.t('scenario.condition.maintenance', { task: maintenanceTaskLabel(w.t, c.task) }),
+  'temperature-at-most': (c, w) =>
+    w.t('scenario.condition.temperatureAtMost', { value: w.number(c.celsius, CELSIUS_DIGITS) }),
+  'temperature-at-least': (c, w) =>
+    w.t('scenario.condition.temperatureAtLeast', { value: w.number(c.celsius, CELSIUS_DIGITS) }),
+  'heater-at-least': (c, w) =>
+    w.t('scenario.condition.heaterAtLeast', { value: w.number(c.celsius, CELSIUS_DIGITS) }),
+  'ich-visible-at-least': (c, w) => w.t('scenario.condition.ichVisibleAtLeast', { count: c.count }),
+  'ich-treatment-active': (_c, w) => w.t('scenario.condition.ichTreatment'),
+  'ich-infected-at-most': (c, w) => w.t('scenario.condition.ichInfectedAtMost', { count: c.count }),
+  'plants-at-least': (c, w) => w.t('scenario.condition.plantsAtLeast', { count: c.count }),
+  'ph-at-least': (c, w) =>
+    w.t('scenario.condition.phAtLeast', { value: w.number(c.ph, PH_DIGITS) }),
+  'ph-at-most': (c, w) => w.t('scenario.condition.phAtMost', { value: w.number(c.ph, PH_DIGITS) }),
+  'lighting-at-most': (c, w) =>
+    w.t('scenario.condition.lightingAtMost', { value: w.number(c.hours, HOURS_DIGITS) }),
+  'algae-visible-at-most': (c, w) =>
+    w.t('scenario.condition.algaeVisibleAtMost', { count: c.count }),
+  'algae-coverage-at-most': (c, w) =>
+    w.t('scenario.condition.algaeCoverageAtMost', {
+      value: w.number(c.coverage * 100, PERCENT_DIGITS),
+    }),
+};
+
+/**
+ * Valeur attendue d'une consigne, pour la fiche de l'enseignant (#1146) : la condition de
+ * réussite écrite dans la langue choisie (« Ammoniaque : au moins 0,05 mg/L »). Aucune valeur
+ * n'est recopiée : tout vient de la condition du scénario.
+ */
+export function expectedValueText(
+  t: Translate,
+  condition: ScenarioCondition,
+  locale: Locale,
+): string {
+  const writer: ExpectedWriter = {
+    t,
+    number: (value, maxDigits) => formatExpectedNumber(value, maxDigits, locale),
+    compound: (compound) => t(`review.${compound}.name`),
+  };
+  const write = CONDITION_WRITERS[condition.kind] as (
+    condition: ScenarioCondition,
+    writer: ExpectedWriter,
+  ) => string;
+  return write(condition, writer);
+}

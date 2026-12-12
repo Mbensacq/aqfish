@@ -90,3 +90,20 @@ describe('niveau et durée des scénarios (#1147)', () => {
     expect(atLevel([], 'decouverte')).toEqual([]);
   });
 });
+
+describe('but de la fiche de l’enseignant (#1146)', () => {
+  it('chaque scénario proposé a un but écrit', () => {
+    for (const scenario of CLASSROOM_SCENARIOS) {
+      expect(scenario.goal.trim().length, scenario.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('validateScenario refuse un but vide ou fait de blancs', () => {
+    for (const goal of ['', '   ', '\n']) {
+      expect(validateScenario({ ...NITROGEN_CYCLE_SCENARIO, goal })).toEqual({
+        ok: false,
+        error: 'cycle-azote : but de la fiche de l’enseignant manquant',
+      });
+    }
+  });
+});

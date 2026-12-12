@@ -14,6 +14,9 @@ describe('textes des scénarios guidés passés au catalogue', () => {
       const keys = SCENARIO_KEYS[scenario.id];
       expect(FR[keys.title]).toBe(scenario.title);
       expect(FR[keys.conclusion]).toBe(scenario.conclusion);
+      // Fiche de l'enseignant (#1146) : un scénario sans but traduit fait échouer ce test.
+      expect(keys.goal, scenario.id).toBeDefined();
+      expect(FR[keys.goal], scenario.id).toBe(scenario.goal);
       expect(Object.keys(keys.steps)).toEqual(scenario.steps.map((step) => step.id));
       for (const step of scenario.steps) {
         expect(FR[keys.steps[step.id].title]).toBe(step.title);

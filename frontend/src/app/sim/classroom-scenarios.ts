@@ -38,6 +38,7 @@ export const OVERSTOCK_SCENARIO: ClassroomScenario = {
   title: 'Trop de poissons',
   level: 'decouverte',
   durationMinutes: 15,
+  goal: 'Voir qu’un bac trop peuplé se pollue plus vite que son filtre ne le nettoie, et comment y remédier.',
   start: { environment: 'tropical', newFilter: false, population: OVERSTOCK_POPULATION },
   steps: [
     {
@@ -112,6 +113,7 @@ export const HEATER_FAILURE_SCENARIO: ClassroomScenario = {
   title: 'La panne de chauffage',
   level: 'intermediaire',
   durationMinutes: 20,
+  goal: 'Relier la température de l’eau à la santé des poissons tropicaux : une panne de chauffage les affaiblit et favorise les points blancs.',
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -187,6 +189,7 @@ export const PLANTS_NITRATE_SCENARIO: ClassroomScenario = {
   title: 'Les plantes et les nitrates',
   level: 'decouverte',
   durationMinutes: 15,
+  goal: 'Montrer que les plantes retirent de l’eau une partie de l’azote produit par les poissons.',
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -261,6 +264,7 @@ export const PH_DRIFT_SCENARIO: ClassroomScenario = {
   title: 'Le pH qui dérive',
   level: 'intermediaire',
   durationMinutes: 20,
+  goal: 'Observer qu’un pH qui dérive se corrige par des changements d’eau, mesure après mesure.',
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -330,6 +334,7 @@ export const SICK_FISH_SCENARIO: ClassroomScenario = {
   title: 'Le poisson malade',
   level: 'intermediaire',
   durationMinutes: 25,
+  goal: 'Apprendre à repérer une maladie contagieuse et à la soigner jusqu’au bout.',
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -412,6 +417,7 @@ export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
   title: 'Trop de lumière, trop d’algues',
   level: 'decouverte',
   durationMinutes: 15,
+  goal: 'Relier la durée d’éclairage à la pousse des algues, et traiter la cause avant le symptôme.',
   start: {
     environment: 'tropical',
     newFilter: false,
@@ -486,6 +492,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
   title: 'Le filtre encrassé',
   level: 'intermediaire',
   durationMinutes: 20,
+  goal: 'Comprendre pourquoi un filtre se nettoie en douceur : ses bactéries font disparaître l’ammoniaque puis les nitrites.',
   start: {
     environment: 'tropical',
     newFilter: false,

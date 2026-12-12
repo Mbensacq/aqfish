@@ -35,6 +35,36 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'This report holds no name or personal data, and nothing is sent: it prints from your browser.',
   'scenario.report.print': 'Print',
   'scenario.report.close': 'Close',
+  'scenario.teacher.open': "Teacher's sheet",
+  'scenario.teacher.openLabel': "Teacher's sheet for “{title}”",
+  'scenario.teacher.title': "Teacher's sheet: {title}",
+  'scenario.teacher.goal': 'Aim',
+  'scenario.teacher.steps': 'Objectives, in order',
+  'scenario.teacher.action': 'To do:',
+  'scenario.teacher.why': 'Why?',
+  'scenario.teacher.expected': 'Expected value:',
+  'scenario.teacher.answer': 'Expected answer',
+  'scenario.teacher.privacy':
+    'This sheet holds only the scenario data, and nothing is sent: it prints from your browser.',
+  'scenario.condition.animalsAtLeast': 'Animals in the tank: at least {count}',
+  'scenario.condition.animalsAtMost': 'Animals in the tank: at most {count}',
+  'scenario.condition.fed': 'Food dropped, with at least one animal in the tank',
+  'scenario.condition.compoundAtLeast': '{compound}: at least {value} mg/L',
+  'scenario.condition.compoundAtMost': '{compound}: at most {value} mg/L',
+  'scenario.condition.maintenance': '“{task}” recorded in the care log',
+  'scenario.condition.temperatureAtMost': 'Water at {value} °C at most',
+  'scenario.condition.temperatureAtLeast': 'Water at {value} °C at least',
+  'scenario.condition.heaterAtLeast': 'Heater set to {value} °C at least',
+  'scenario.condition.ichVisibleAtLeast': 'Fish with visible white spots: at least {count}',
+  'scenario.condition.ichTreatment': 'White spot treatment under way',
+  'scenario.condition.ichInfectedAtMost':
+    'Fish with white spot, incubation included: at most {count}',
+  'scenario.condition.plantsAtLeast': 'Plants in the decor: at least {count}',
+  'scenario.condition.phAtLeast': 'pH: at least {value}',
+  'scenario.condition.phAtMost': 'pH: at most {value}',
+  'scenario.condition.lightingAtMost': 'Lighting: at most {value} h a day',
+  'scenario.condition.algaeVisibleAtMost': 'Visible algae patches: at most {count}',
+  'scenario.condition.algaeCoverageAtMost': 'Glass covered in algae: at most {value}%',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
   'guide.scenarioCopy': 'Copy link',
@@ -52,6 +82,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     "There is no scenario “{id}”: your usual tank is shown. Scenarios are in the beginner's guide.",
   'scenario.unknownLinkClose': 'Close',
   'scenario.cycleAzote.title': 'The nitrogen cycle',
+  'scenario.cycleAzote.goal':
+    'Understand how a new filter learns to remove fish waste: ammonia rises, then nitrite, then nitrate.',
   'scenario.cycleAzote.conclusion':
     'You have followed the nitrogen cycle: ammonia, then nitrite, then nitrate. In a real tank it takes 6 to 8 weeks; here, a few hours of play.',
   'scenario.cycleAzote.addFish.title': 'Add three fish',
@@ -80,6 +112,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.cycleAzote.changeWater.why':
     'Changing 25 to 50% of the water dilutes ammonia and nitrite while the filter matures (UF/IFAS).',
   'scenario.tropDePoissons.title': 'Too many fish',
+  'scenario.tropDePoissons.goal':
+    'See that an overstocked tank gets polluted faster than its filter can clean it, and how to fix it.',
   'scenario.tropDePoissons.conclusion':
     'An overstocked tank gets dirty faster than its filter can clean it. Fewer fish, sensibly fed, and regular water changes keep the water healthy.',
   'scenario.tropDePoissons.feed.title': 'Feed',
@@ -107,6 +141,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.tropDePoissons.changeWater.why':
     'Fewer fish make less waste; changing part of the water removes some of the ammonia already there straight away (UF/IFAS).',
   'scenario.panneChauffage.title': 'The heater breakdown',
+  'scenario.panneChauffage.goal':
+    'Link water temperature to the health of tropical fish: a heater failure weakens them and lets white spot take hold.',
   'scenario.panneChauffage.conclusion':
     'A heater breakdown cools the water within hours and weakens tropical fish. Against white spot: raise the temperature, then treat several days in a row (Settings, Care and products).',
   'scenario.panneChauffage.cooling.title': 'Watch the temperature drop',
@@ -135,6 +171,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.panneChauffage.warm.why':
     'In warm water the parasite completes its cycle faster: repeated treatment gets rid of it sooner (aquariumscience.org, secondary source). Heat alone does not cure it.',
   'scenario.plantesNitrates.title': 'Plants and nitrates',
+  'scenario.plantesNitrates.goal':
+    'Show that plants take part of the nitrogen produced by fish out of the water.',
   'scenario.plantesNitrates.conclusion':
     'Plants take out of the water part of the nitrogen the fish produce. They do not replace water changes, but a well-planted tank gets polluted more slowly.',
   'scenario.plantesNitrates.testWater.title': 'Measure the water',
@@ -157,6 +195,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.plantesNitrates.nitrate.why':
     'Without water changes, it is the plants that bring nitrates down, all the more as they grow. Observation threshold: game approximation.',
   'scenario.phDerive.title': 'The drifting pH',
+  'scenario.phDerive.goal':
+    'Observe that a drifting pH is brought back by water changes, one measurement after another.',
   'scenario.phDerive.conclusion':
     'The pH of a stocked tank slowly falls over time. Regular water changes keep it within the range of the species; a regulator only corrects in small steps, and does not replace a test.',
   'scenario.phDerive.testWater.title': 'Measure the pH',
@@ -178,6 +218,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.phDerive.ideal.why':
     'A sudden pH change harms animals: it is corrected step by step. The regulator is limited to three doses per game day (game approximation). At 6.8, the gauge turns green.',
   'scenario.poissonMalade.title': 'The sick fish',
+  'scenario.poissonMalade.goal': 'Learn to spot a contagious disease and to treat it to the end.',
   'scenario.poissonMalade.conclusion':
     'White spots are contagious parasites. Spot them early, raise the temperature without going beyond the range of the species, then treat for several days in a row, to the end.',
   'scenario.poissonMalade.spots.title': 'Spot the white spots',
@@ -201,6 +242,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.poissonMalade.cured.why':
     'Above 24 °C, at least five parasite cycles must be treated, one per day (aquariumscience.org, secondary source; Texas A&M). Stop too early, and the disease comes back.',
   'scenario.tropDeLumiere.title': 'Too much light, too many algae',
+  'scenario.tropDeLumiere.goal':
+    'Link lighting time to algae growth, and treat the cause before the symptom.',
   'scenario.tropDeLumiere.conclusion':
     'Too much light feeds algae. First set the lighting time, then clean the glass: cleaning without changing the light only puts the problem off.',
   'scenario.tropDeLumiere.light.title': 'Shorten the lighting time',
@@ -224,6 +267,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.tropDeLumiere.coverage.why':
     'Below 25% of the glass covered, the alert disappears. With 10 h of lighting and few nitrates, algae no longer grow back (game approximation).',
   'scenario.filtreEncrasse.title': 'The clogged filter',
+  'scenario.filtreEncrasse.goal':
+    'Understand why a filter is cleaned gently: its bacteria remove ammonia, then nitrite.',
   'scenario.filtreEncrasse.conclusion':
     'A filter needs regular but gentle cleaning: rinsed in tank water, the sponge is clean and keeps its bacteria, which clear the ammonia and then the nitrites.',
   'scenario.filtreEncrasse.test.title': 'Notice the problem and test the water',

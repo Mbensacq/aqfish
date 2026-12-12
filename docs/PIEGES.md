@@ -2601,3 +2601,9 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   (bilan) depuis la page plein écran : `html` et `body` ont `overflow: hidden` et le panneau est
   fixe ; au média `print`, masquer ce qui ne contient pas la feuille (`:has()`) et remettre ses
   ancêtres dans le flux, sinon l'impression est tronquée à une page. (2026-12-11)
+- **Média `print` émulé : le bouton focalisé, masqué, perd le focus** (cycle 437, #1146) : après
+  `page.emulateMedia({ media: 'print' })`, le bouton « Imprimer » (masqué à l'impression) n'a plus
+  le focus au retour à `screen` ; Échap part alors du `body`, pas de la feuille. Un écouteur
+  `document:keydown.escape` (guide du débutant) doit donc savoir qu'une feuille est posée sur lui
+  et ne fermer qu'elle. Une feuille plus haute que l'écran qui donne le focus à son bouton du bas
+  s'ouvre défilée jusqu'en bas : `focus({ preventScroll: true })`. (2026-12-12)
