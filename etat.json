@@ -15934,10 +15934,10 @@
           "note": "Issue #1166 : Rétro sprint 63, plan v1.52 (#1162 à #1165 créées, #1161), dette #1161 pour Dev (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T14:14:40.856Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T15:12:28.362Z",
+          "note": "PR #1167 : cause de #1161 (série c438 isolée, coins arrondis selon la charge, 3/9 sous charge) dans PIEGES + ROADMAP v1.51/v1.52 (sprint 64 renuméroté 441-447), CI verte ; verify local : e2e arrêté à 167 tests sans échec ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
         }
       },
       "metriques": {}
