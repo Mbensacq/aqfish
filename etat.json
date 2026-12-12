@@ -15673,7 +15673,7 @@
       "type": "retro",
       "issue": 1150,
       "pr": 1151,
-      "version": null,
+      "version": "v1.50.6",
       "phases": {
         "planif": {
           "statut": "termine",
