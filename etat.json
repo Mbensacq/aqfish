@@ -15838,10 +15838,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (201 + fiche, 1 écart d'oeufs instable non reproduit), unitaires 8205 OK, verify e2e complet non rejoué (CI fait foi)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T10:18:15.851Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T10:52:34.117Z",
+          "note": "PR #1157 fusionnée → v1.51.3 ; release et CI main vertes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
