@@ -5,20 +5,11 @@
   "render/aquarium-view.ts": {
     "max-lines": 631
   },
-  "render/coral-model.ts": {
-    "max-params": 6
-  },
   "render/fish-model.ts": {
     "max-params": 8
   },
-  "render/free-camera-touch.ts": {
-    "max-params": 6
-  },
   "render/light-rays-layer.ts": {
     "max-params": 8
-  },
-  "render/rain-layer.ts": {
-    "max-params": 6
   },
   "render/terrain-mesh.ts": {
     "max-lines-per-function": 88,

@@ -290,14 +290,11 @@ export class FreeCameraGestures {
     if (this.pinch !== null || first.id === event.pointerId) {
       return false;
     }
-    this.pinch = beginPinch(
-      first.id,
-      first.x,
-      first.y,
-      event.pointerId,
-      event.clientX,
-      event.clientY,
-    );
+    this.pinch = beginPinch(first, {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    });
     // Deux doigts : plus d'orientation, ni de clic du premier doigt.
     this.look = null;
     this.host.cancelClick();

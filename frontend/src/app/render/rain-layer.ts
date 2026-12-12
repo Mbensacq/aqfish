@@ -304,7 +304,8 @@ export class RainLayer {
         if (radius <= 0) {
           break;
         }
-        this.writeRing(rings++, x, surfaceY, z, radius, color);
+        this.writeRing(rings, x, surfaceY, z, radius);
+        this.paintRing(rings++, color);
       }
     }
     this.ripples = rain.rippleCount;
@@ -353,17 +354,9 @@ export class RainLayer {
     }
   }
 
-  /** Écrit le cercle n° `index` (centre, rayon, couleur) dans les tampons des ronds. */
-  private writeRing(
-    index: number,
-    x: number,
-    y: number,
-    z: number,
-    radius: number,
-    color: Color,
-  ): void {
+  /** Écrit le cercle n° `index` (centre, rayon) dans le tampon des positions des ronds. */
+  private writeRing(index: number, x: number, y: number, z: number, radius: number): void {
     const positions = this.ripplePositions.array as Float32Array;
-    const colors = this.rippleColors.array as Float32Array;
     let v = index * RING_VERTICES * 3;
     // Segment s : du sommet s au sommet s + 1 du cercle.
     for (let k = 0; k < RING_VERTICES; k++) {
@@ -371,6 +364,15 @@ export class RainLayer {
       positions[v] = x + radius * point[0];
       positions[v + 1] = y;
       positions[v + 2] = z + radius * point[1];
+      v += 3;
+    }
+  }
+
+  /** Donne la couleur `color` à tous les sommets du cercle n° `index` des ronds. */
+  private paintRing(index: number, color: Color): void {
+    const colors = this.rippleColors.array as Float32Array;
+    let v = index * RING_VERTICES * 3;
+    for (let k = 0; k < RING_VERTICES; k++) {
       colors[v] = color.r;
       colors[v + 1] = color.g;
       colors[v + 2] = color.b;

@@ -110,22 +110,22 @@ export function moveLook(gesture: LookGesture, x: number, y: number, out: LookDe
   return out.dx !== 0 || out.dy !== 0;
 }
 
-/** Début d'un pincement entre les pointeurs `a` (en `ax`, `ay`) et `b` (en `bx`, `by`). */
-export function beginPinch(
-  a: number,
-  ax: number,
-  ay: number,
-  b: number,
-  bx: number,
-  by: number,
-): PinchGesture {
+/** Pointeur posé : identifiant et position (px). */
+export interface TouchPoint {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Début d'un pincement entre les pointeurs `a` et `b`. Coordonnées non finies : 0. */
+export function beginPinch(a: TouchPoint, b: TouchPoint): PinchGesture {
   const gesture: PinchGesture = {
-    a,
-    b,
-    ax: finite(ax),
-    ay: finite(ay),
-    bx: finite(bx),
-    by: finite(by),
+    a: a.id,
+    b: b.id,
+    ax: finite(a.x),
+    ay: finite(a.y),
+    bx: finite(b.x),
+    by: finite(b.y),
     reference: 0,
     engaged: false,
   };

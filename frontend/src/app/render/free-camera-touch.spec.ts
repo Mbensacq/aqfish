@@ -70,14 +70,14 @@ describe('free-camera-touch : glisser d’orientation', () => {
 
 describe('free-camera-touch : pincement', () => {
   it('écart de départ et identifiants', () => {
-    const g = beginPinch(1, 0, 0, 2, 30, 40);
+    const g = beginPinch({ id: 1, x: 0, y: 0 }, { id: 2, x: 30, y: 40 });
     expect(pinchDistance(g)).toBe(50);
     expect(g.reference).toBe(50);
     expect(g.engaged).toBe(false);
   });
 
   it('variation sous le seuil ignorée, puis comptée dès le seuil franchi', () => {
-    const g = beginPinch(1, 0, 0, 2, 100, 0);
+    const g = beginPinch({ id: 1, x: 0, y: 0 }, { id: 2, x: 100, y: 0 });
     expect(movePinch(g, 2, 100 + PINCH_THRESHOLD_PX, 0)).toBe(0);
     expect(movePinch(g, 2, 130, 0)).toBe(30);
     expect(g.engaged).toBe(true);
@@ -87,12 +87,12 @@ describe('free-camera-touch : pincement', () => {
   });
 
   it('rapprocher les doigts : variation négative', () => {
-    const g = beginPinch(7, 0, 0, 8, 200, 0);
+    const g = beginPinch({ id: 7, x: 0, y: 0 }, { id: 8, x: 200, y: 0 });
     expect(movePinch(g, 7, 50, 0)).toBe(-50);
   });
 
   it('autre pointeur ou coordonnées non finies : 0, état inchangé', () => {
-    const g = beginPinch(1, 0, 0, 2, 100, 0);
+    const g = beginPinch({ id: 1, x: 0, y: 0 }, { id: 2, x: 100, y: 0 });
     expect(movePinch(g, 3, 500, 0)).toBe(0);
     expect(movePinch(g, 1, Number.NaN, 0)).toBe(0);
     expect(g.ax).toBe(0);
@@ -100,7 +100,7 @@ describe('free-camera-touch : pincement', () => {
   });
 
   it('doigts confondus au départ : écart nul, pas de NaN', () => {
-    const g = beginPinch(1, 10, 10, 2, 10, 10);
+    const g = beginPinch({ id: 1, x: 10, y: 10 }, { id: 2, x: 10, y: 10 });
     expect(g.reference).toBe(0);
     expect(movePinch(g, 2, 40, 10)).toBe(30);
   });

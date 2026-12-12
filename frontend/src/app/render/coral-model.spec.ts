@@ -36,13 +36,33 @@ describe('couleurs des coraux (#149)', () => {
     const cell = (j: number, tip = false): CoralCell => ({ i: 0, j, k: 0, tip });
     const table = coralModel('table', 3, 1);
     const { side, top } = CORAL_COLORS.rose;
-    expect(coralFaceColor('branchu', 'rose', table, 1, cell(2), false)).toBe(side);
-    expect(coralFaceColor('branchu', 'rose', table, 1, cell(2), true)).toBe(top);
-    expect(coralFaceColor('branchu', 'rose', table, 1, cell(2, true), false)).toBe(top);
-    expect(coralFaceColor('table', 'rose', table, 1, cell(table.maxJ - 1), true)).toBe(side);
-    expect(coralFaceColor('table', 'rose', table, 1, cell(table.maxJ - 2), true)).toBe(top);
+    expect(
+      coralFaceColor({ form: 'branchu', hue: 'rose', model: table, seed: 1 }, cell(2), false),
+    ).toBe(side);
+    expect(
+      coralFaceColor({ form: 'branchu', hue: 'rose', model: table, seed: 1 }, cell(2), true),
+    ).toBe(top);
+    expect(
+      coralFaceColor({ form: 'branchu', hue: 'rose', model: table, seed: 1 }, cell(2, true), false),
+    ).toBe(top);
+    expect(
+      coralFaceColor(
+        { form: 'table', hue: 'rose', model: table, seed: 1 },
+        cell(table.maxJ - 1),
+        true,
+      ),
+    ).toBe(side);
+    expect(
+      coralFaceColor(
+        { form: 'table', hue: 'rose', model: table, seed: 1 },
+        cell(table.maxJ - 2),
+        true,
+      ),
+    ).toBe(top);
     const dome = coralModel('dome', 3, 1);
-    const tops = dome.cells.map((c) => coralFaceColor('dome', 'jaune', dome, 3, c, true));
+    const tops = dome.cells.map((c) =>
+      coralFaceColor({ form: 'dome', hue: 'jaune', model: dome, seed: 3 }, c, true),
+    );
     const speckled = tops.filter((hex) => hex === CORAL_COLORS.jaune.side).length;
     expect(speckled).toBeGreaterThan(0);
     expect(speckled).toBeLessThan(tops.length / 2);
