@@ -30,6 +30,17 @@ export const CLASSROOM_FR = {
   'scenario.report.mgPerLiter': '{value} mg/L',
   'scenario.report.celsius': '{value} °C',
   'scenario.report.range': '{min} à {max}',
+  'scenario.report.curve': 'Courbe de l’eau',
+  'scenario.report.curve.ammonia': 'Ammoniaque, en mg/L',
+  'scenario.report.curve.nitrite': 'Nitrites, en mg/L',
+  'scenario.report.curve.nitrate': 'Nitrates, en mg/L',
+  'scenario.report.curve.temperature': 'Température de l’eau, en °C',
+  'scenario.report.curve.ph': 'pH de l’eau',
+  'scenario.report.curve.hours': '{hours} h',
+  'scenario.report.curve.axis': 'Heures de jeu depuis le début du scénario',
+  'scenario.report.curve.summary':
+    'Courbe : {measure}, sur {hours} h de jeu, de {min} au plus bas à {max} au plus haut.',
+  'scenario.report.curve.empty': 'Aucune mesure relevée pendant le scénario.',
   'scenario.report.conclusion': 'Conclusion',
   'scenario.report.privacy':
     'Ce bilan ne contient ni nom ni donnée personnelle, et rien n’est envoyé : il s’imprime depuis le navigateur.',

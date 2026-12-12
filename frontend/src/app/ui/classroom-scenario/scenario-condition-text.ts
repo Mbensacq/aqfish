@@ -2,7 +2,7 @@ import type { Locale } from '../../core/i18n/i18n';
 import type { ScenarioCompound, ScenarioCondition } from '../../sim/classroom-scenario';
 import { maintenanceTaskLabel } from '../dashboard-texts/dashboard-texts';
 import type { Translate } from '../i18n/i18n';
-import { formatReportNumber } from './scenario-report-sheet';
+import { formatReportNumber } from './scenario-report-format';
 
 /** Chiffres après la virgule au plus : concentrations et pH au centième, le reste au dixième. */
 const MG_DIGITS = 2;

@@ -14,6 +14,7 @@ import {
 } from '../../sim/classroom-scenario';
 import { classroomScenarioById } from '../../sim/classroom-scenarios';
 import { serializeWorld } from '../../sim/save';
+import { startCurve, updateCurve, type ScenarioCurve } from '../../sim/scenario-curve';
 import {
   scenarioReport,
   startPeaks,
@@ -69,6 +70,8 @@ export class ClassroomScenarioSession {
   private readonly compounds = signal<ScenarioFacts['compounds'] | null>(null);
   /** Pics relevés depuis le lancement, et temps simulé du dernier relevé (#1134). */
   private readonly peaks = signal<ScenarioPeaks | null>(null);
+  /** Courbe de la grandeur suivie par le scénario, depuis le lancement (#1148). */
+  private readonly curve = signal<ScenarioCurve | null>(null);
   private readonly lastTime = signal(0);
   private readonly launches = signal(0);
   /** Scénario demandé par le lien de la page (#1119), lancé dès que le bac est prêt. */
@@ -112,17 +115,18 @@ export class ClassroomScenarioSession {
   });
 
   /**
-   * Bilan imprimable du scénario (#1134) : consignes réussies, durée et pics ; `null` sans
-   * scénario ou tant qu'une consigne reste à faire.
+   * Bilan imprimable du scénario (#1134) : consignes réussies, durée, pics et courbe (#1148) ;
+   * `null` sans scénario ou tant qu'une consigne reste à faire.
    */
   readonly report = computed<ScenarioReport | null>(() => {
     const view = this.view();
     const progress = this.progress();
     const peaks = this.peaks();
-    if (!view || !progress || !peaks) {
+    const curve = this.curve();
+    if (!view || !progress || !peaks || !curve) {
       return null;
     }
-    return scenarioReport({ view, progress, peaks, time: this.lastTime() });
+    return scenarioReport({ view, progress, peaks, curve, time: this.lastTime() });
   });
 
   /**
@@ -176,6 +180,7 @@ export class ClassroomScenarioSession {
     this.progress.set(startScenario(scenario, facts));
     this.compounds.set(facts.compounds);
     this.peaks.set(startPeaks(facts));
+    this.curve.set(startCurve(scenario, facts));
     this.lastTime.set(facts.time);
     this.launches.update((count) => count + 1);
     this.noteCompletion();
@@ -223,6 +228,9 @@ export class ClassroomScenarioSession {
     const facts = scenarioFacts(world);
     this.compounds.set(facts.compounds);
     this.peaks.update((peaks) => (peaks ? updatePeaks(peaks, facts) : startPeaks(facts)));
+    this.curve.update((curve) =>
+      curve ? updateCurve(curve, facts, progress.startedAt) : startCurve(scenario, facts),
+    );
     this.lastTime.set(facts.time);
     const next = advanceScenario(scenario, progress, facts);
     if (next !== progress) {
