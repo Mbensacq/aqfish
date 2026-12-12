@@ -15946,10 +15946,10 @@
           "note": "Verdict OK, 0 bug, PR docs seule, 221 captures identiques à c439 (front-avant-acheter compris), publiées ; verify non rejoué"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T15:26:52.983Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T16:00:40.691Z",
+          "note": "PR #1167 fusionnée → v1.51.6 ; release, Pages et CI main vertes ; #1166 et #1161 closes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
