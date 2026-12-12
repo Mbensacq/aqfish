@@ -15748,10 +15748,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T04:59:18.281Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T04:59:43.287Z",
+          "note": "Issue #1149 : Scénario « Le filtre encrassé » (S)"
         }
       },
       "metriques": {}
