@@ -149,7 +149,8 @@ describe('relevés de la courbe (#1148)', () => {
     for (let rank = 1; rank < curve.points.length; rank++) {
       expect(curve.points[rank]!.hours).toBeGreaterThan(curve.points[rank - 1]!.hours);
     }
-  });
+    // 1 920 relevés : 5,7 s en CI (PR #1160), au-delà du délai par défaut de 5 s.
+  }, 15_000);
 
   it('pleine, double l’écart et garde le point qui vient d’arriver', () => {
     let curve: ScenarioCurve = start;

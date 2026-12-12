@@ -139,19 +139,25 @@ export function viewFade(viewUp: number): number {
 }
 
 /**
+ * Instant d'un faisceau pour les fonctions de référence du shader : sa phase, le temps (en
+ * secondes, ramené à `RAY_TIME_PERIOD`), la force des rayons et la verticale de la vue
+ * (`viewFade`, 0 par défaut : vu de côté).
+ */
+export interface RayMoment {
+  readonly phase: number;
+  readonly time: number;
+  readonly strength: number;
+  readonly viewUp?: number;
+}
+
+/**
  * Longueur du trait de la colonne qui contient `across` (référence du shader), en part de la
  * hauteur d'eau : `RAY_MAX_LENGTH · force · (1 − |a|) · (0,55 + 0,45 · graine) · respiration
  * · effacement`, 0 pour une colonne sans trait (graine < `RAY_GAP`) ; `a` est la position en
  * travers (−1 à 1) du centre de la colonne.
  */
-export function rayLength(
-  across: number,
-  halfWidth: number,
-  phase: number,
-  time: number,
-  strength: number,
-  viewUp = 0,
-): number {
+export function rayLength(across: number, halfWidth: number, moment: RayMoment): number {
+  const { phase, time, strength, viewUp = 0 } = moment;
   const column = Math.floor(across / RAY_CELL);
   const seed = columnSeed(column, phase);
   if (seed < RAY_GAP) {
@@ -167,19 +173,16 @@ export function rayLength(
 /**
  * Vrai si la case de rayon qui contient (`across`, `depth`) est allumée (référence du
  * shader) : sous le trait de sa colonne, ou dans son bout effiloché si le seuil de Bayer de
- * la case dépasse l'avancée dans le bout.
+ * la case dépasse l'avancée dans le bout. `span` : hauteur d'eau couverte, en mètres.
  */
 export function rayCellLit(
   across: number,
   depth: number,
   halfWidth: number,
   span: number,
-  phase: number,
-  time: number,
-  strength: number,
-  viewUp = 0,
+  moment: RayMoment,
 ): boolean {
-  const length = rayLength(across, halfWidth, phase, time, strength, viewUp);
+  const length = rayLength(across, halfWidth, moment);
   if (!(length > 0)) {
     return false;
   }

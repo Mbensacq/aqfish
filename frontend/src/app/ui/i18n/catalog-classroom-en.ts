@@ -1,8 +1,17 @@
+import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_WATCH_COVERAGE } from '../../sim/algae';
+import {
+  ALGAE_LIGHT_SCRAPED_MAX,
+  ALGAE_LIGHT_START_HOURS,
+  ALGAE_LIGHT_START_NITRATE,
+  ALGAE_LIGHT_TARGET_COVER,
+} from '../../sim/classroom-scenarios';
 import type { CLASSROOM_FR } from './catalog-classroom-fr';
 
 /**
  * Catalogue anglais des scénarios guidés pour la classe (#1117, ADR 0214) : mêmes clés que
- * `catalog-classroom-fr.ts` (imposées par le type), fusionné dans `catalog-en.ts`.
+ * `catalog-classroom-fr.ts` (imposées par le type), fusionné dans `catalog-en.ts`. Comme en
+ * français, les valeurs de « Trop de lumière » viennent des constantes du scénario (#1153) ;
+ * ailleurs, `scenario-texts.spec.ts` vérifie que chaque texte cite les mêmes nombres qu'en français.
  */
 export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> = {
   'scenario.region': 'Guided scenario',
@@ -107,11 +116,11 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.cycleAzote.feed.why': 'Fish waste and leftover food produce ammonia.',
   'scenario.cycleAzote.ammonia.title': 'Watch ammonia rise',
   'scenario.cycleAzote.ammonia.action':
-    'Let the tank run (speed x4), feeding every day; follow the NH3/NH4+ curve.',
+    'Let the tank run (speed ×4), feeding every day; follow the NH₃/NH₄⁺ curve.',
   'scenario.cycleAzote.ammonia.why':
     'A new filter needs 6 to 8 weeks to remove ammonia (UF/IFAS): it builds up first. Observation threshold: game approximation.',
   'scenario.cycleAzote.nitrite.title': 'Watch nitrite rise',
-  'scenario.cycleAzote.nitrite.action': 'Keep feeding every day; follow the NO2- curve.',
+  'scenario.cycleAzote.nitrite.action': 'Keep feeding every day; follow the NO₂⁻ curve.',
   'scenario.cycleAzote.nitrite.why':
     'Bacteria turn ammonia into nitrite, which other bacteria then turn into nitrate: the nitrite peak follows the ammonia peak. Observation threshold: game approximation.',
   'scenario.cycleAzote.testWater.title': 'Measure the water',
@@ -133,7 +142,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'Pollution follows what you feed: more fish, more food, so more ammonia (Global Seafood Alliance).',
   'scenario.tropDePoissons.ammonia.title': 'Watch ammonia rise',
   'scenario.tropDePoissons.ammonia.action':
-    'Let the tank run (speed x4), feeding every day; follow the NH3/NH4+ curve.',
+    'Let the tank run (speed ×4), feeding every day; follow the NH₃/NH₄⁺ curve.',
   'scenario.tropDePoissons.ammonia.why':
     "Fifty animals exceed this tank's capacity: its filter, mature as it is, no longer removes all the ammonia. With 24 animals, it stays below this threshold. Observation threshold: game approximation.",
   'scenario.tropDePoissons.testWater.title': 'Measure the water',
@@ -158,7 +167,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'A heater breakdown cools the water within hours and weakens tropical fish. Against white spot: raise the temperature, then treat several days in a row (Settings, Care and products).',
   'scenario.panneChauffage.cooling.title': 'Watch the temperature drop',
   'scenario.panneChauffage.cooling.action':
-    'Let the tank run (speed x4); follow the water temperature down to 18 °C.',
+    'Let the tank run (speed ×4); follow the water temperature down to 18 °C.',
   'scenario.panneChauffage.cooling.why':
     'The heater broke down during the night: the water, already at 20 °C, is falling towards room temperature (16 °C, game approximation), far from the 24 °C neons and guppies live in.',
   'scenario.panneChauffage.testWater.title': 'Measure the water',
@@ -188,7 +197,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'Plants take out of the water part of the nitrogen the fish produce. They do not replace water changes, but a well-planted tank gets polluted more slowly.',
   'scenario.plantesNitrates.testWater.title': 'Measure the water',
   'scenario.plantesNitrates.testWater.action':
-    'Write down the nitrates (NO3- gauge), then “Maintenance” at the bottom: “Done” on “Water test”.',
+    'Write down the nitrates (NO₃⁻ gauge), then “Maintenance” at the bottom: “Done” on “Water test”.',
   'scenario.plantesNitrates.testWater.why':
     'This tank without plants has been running for a long time: nitrates, the last link of the nitrogen cycle, build up in it (30 mg/L). The filter does not remove them; a water change does (UF/IFAS).',
   'scenario.plantesNitrates.plant.title': 'Plant',
@@ -202,7 +211,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'The fish keep producing nitrogen: for nitrates to fall, the plants must take up more than the fish release.',
   'scenario.plantesNitrates.nitrate.title': 'Let them grow and follow the nitrates',
   'scenario.plantesNitrates.nitrate.action':
-    'Let the tank run (speed x4), feeding every day; follow the NO3- curve down to 27 mg/L.',
+    'Let the tank run (speed ×4), feeding every day; follow the NO₃⁻ curve down to 27 mg/L.',
   'scenario.plantesNitrates.nitrate.why':
     'Without water changes, it is the plants that bring nitrates down, all the more as they grow. Observation threshold: game approximation.',
   'scenario.phDerive.title': 'The drifting pH',
@@ -234,7 +243,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'White spots are contagious parasites. Spot them early, raise the temperature without going beyond the range of the species, then treat for several days in a row, to the end.',
   'scenario.poissonMalade.spots.title': 'Spot the white spots',
   'scenario.poissonMalade.spots.action':
-    'Let the tank run (speed x4) and look closely at the fish: white spots appear on the skin and fins.',
+    'Let the tank run (speed ×4) and look closely at the fish: white spots appear on the skin and fins.',
   'scenario.poissonMalade.spots.why':
     'They are parasites (Ichthyophthirius). Without treatment, they can kill many fish at once (Merck), and they spread from one fish to another in the tank.',
   'scenario.poissonMalade.heat.title': 'Raise the temperature',
@@ -249,7 +258,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'The medication only kills the free-swimming parasites, not those already under the skin: treatment must go on for several days in a row (Texas A&M). Product leaflet: one dose on days 1 and 3 (Sera).',
   'scenario.poissonMalade.cured.title': 'See the fish recover',
   'scenario.poissonMalade.cured.action':
-    'Let the tank run (speed x4), dosing the medication again: the spots shrink, then disappear.',
+    'Let the tank run (speed ×4), dosing the medication again: the spots shrink, then disappear.',
   'scenario.poissonMalade.cured.why':
     'Above 24 °C, at least five parasite cycles must be treated, one per day (aquariumscience.org, secondary source; Texas A&M). Stop too early, and the disease comes back.',
   'scenario.tropDeLumiere.title': 'Too much light, too many algae',
@@ -258,25 +267,19 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.tropDeLumiere.conclusion':
     'Too much light feeds algae. First set the lighting time, then clean the glass: cleaning without changing the light only puts the problem off.',
   'scenario.tropDeLumiere.light.title': 'Shorten the lighting time',
-  'scenario.tropDeLumiere.light.action':
-    'Settings, Water and equipment: “Lighting”, 10 h per day at most.',
-  'scenario.tropDeLumiere.light.why':
-    'The lamp stays on 14 h per day. 8 to 10 h is often advised: beyond 10 h, algae take advantage of the extra light (game approximation).',
+  'scenario.tropDeLumiere.light.action': `Settings, Water and equipment: “Lighting”, ${ALGAE_LIGHT_LIMIT_HOURS} h per day at most.`,
+  'scenario.tropDeLumiere.light.why': `The lamp stays on ${ALGAE_LIGHT_START_HOURS} h per day. 8 to 10 h is often advised: beyond ${ALGAE_LIGHT_LIMIT_HOURS} h, algae take advantage of the extra light (game approximation).`,
   'scenario.tropDeLumiere.note.title': 'Record the visible algae',
   'scenario.tropDeLumiere.note.action':
     'Count the algae patches on the glass, write down the nitrates, then “Maintenance” at the bottom: “Done” on “Water test”.',
-  'scenario.tropDeLumiere.note.why':
-    'Algae grow when the light lasts too long or when nitrates are high. Here, nitrates are low (10 mg/L): the light is the cause (game approximation).',
+  'scenario.tropDeLumiere.note.why': `Algae grow when the light lasts too long or when nitrates are high. Here, nitrates are low (${ALGAE_LIGHT_START_NITRATE} mg/L): the light is the cause (game approximation).`,
   'scenario.tropDeLumiere.scrape.title': 'Clean with the scraper',
-  'scenario.tropDeLumiere.scrape.action':
-    'Bottom bar: “Scraper”, then click the algae patches; at most 4 may remain.',
+  'scenario.tropDeLumiere.scrape.action': `Bottom bar: “Scraper”, then click the algae patches; at most ${ALGAE_LIGHT_SCRAPED_MAX} may remain.`,
   'scenario.tropDeLumiere.scrape.why':
     'The scraper removes algae from the glass, but not their cause: without less light, they grow back.',
   'scenario.tropDeLumiere.coverage.title': 'Watch the algae level go down',
-  'scenario.tropDeLumiere.coverage.action':
-    'Keep scraping until the algae alert disappears: glass covered at 20% at most.',
-  'scenario.tropDeLumiere.coverage.why':
-    'Below 25% of the glass covered, the alert disappears. With 10 h of lighting and few nitrates, algae no longer grow back (game approximation).',
+  'scenario.tropDeLumiere.coverage.action': `Keep scraping until the algae alert disappears: glass covered at ${Math.round(ALGAE_LIGHT_TARGET_COVER * 100)}% at most.`,
+  'scenario.tropDeLumiere.coverage.why': `Below ${Math.round(ALGAE_WATCH_COVERAGE * 100)}% of the glass covered, the alert disappears. With ${ALGAE_LIGHT_LIMIT_HOURS} h of lighting and few nitrates, algae no longer grow back (game approximation).`,
   'scenario.filtreEncrasse.title': 'The clogged filter',
   'scenario.filtreEncrasse.goal':
     'Understand why a filter is cleaned gently: its bacteria remove ammonia, then nitrite.',

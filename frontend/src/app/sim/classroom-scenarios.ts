@@ -2,6 +2,7 @@ import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_PATCH_COUNT, ALGAE_WATCH_COVERAGE } from
 import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-scenario';
 import { WATER_TEMPERATURES } from './water';
 import { SPECIES_PH } from './water-ph';
+import { frenchNumber, speciesSheet } from './species-sheet';
 import { heatCeiling } from './treatment';
 
 /**
@@ -53,7 +54,7 @@ export const OVERSTOCK_SCENARIO: ClassroomScenario = {
       title: 'Observer la montée de l’ammoniaque',
       action:
         'Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NH₃/NH₄⁺.',
-      why: 'Cinquante animaux dépassent la capacité de ce bac : son filtre, pourtant mûr, n’élimine plus toute l’ammoniaque. Avec 24 animaux, elle reste sous ce seuil. Seuil d’observation : approximation de jeu.',
+      why: `Cinquante animaux dépassent la capacité de ce bac : son filtre, pourtant mûr, n’élimine plus toute l’ammoniaque. Avec ${OVERSTOCK_MAX_ANIMALS} animaux, elle reste sous ce seuil. Seuil d’observation : approximation de jeu.`,
       condition: { kind: 'compound-at-least', compound: 'ammonia', mgPerLiter: OVERSTOCK_AMMONIA },
     },
     {
@@ -276,7 +277,7 @@ export const PH_DRIFT_SCENARIO: ClassroomScenario = {
       id: 'test-water',
       title: 'Mesurer le pH',
       action: 'Notez le pH (jauge pH), puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
-      why: 'Dans un bac peuplé, la transformation des déchets en nitrates acidifie l’eau : sans changement d’eau, le pH baisse peu à peu (UF/IFAS, Merck). Ici, il est à 6,4, sous la plage des guppys (6,5 à 8,5, approximation de jeu) : la jauge est au rouge.',
+      why: `Dans un bac peuplé, la transformation des déchets en nitrates acidifie l’eau : sans changement d’eau, le pH baisse peu à peu (UF/IFAS, Merck). Ici, il est à ${frenchNumber(PH_DRIFT_START)}, sous la plage des guppys (${frenchNumber(PH_DRIFT_TOLERATED)} à ${frenchNumber(SPECIES_PH.guppy.tolerated.max)}, approximation de jeu) : la jauge est au rouge.`,
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -289,16 +290,15 @@ export const PH_DRIFT_SCENARIO: ClassroomScenario = {
     {
       id: 'tolerated',
       title: 'Revenir dans la plage des guppys',
-      action: 'Regardez la jauge pH : elle passe à l’orange au-dessus de 6,5.',
+      action: `Regardez la jauge pH : elle passe à l’orange au-dessus de ${frenchNumber(PH_DRIFT_TOLERATED)}.`,
       why: 'Dans leur plage tolérée, la santé des guppys cesse de baisser. La plupart des poissons d’eau douce supportent des changements lents de pH entre 5,5 et 8,5 (VIN/WSAVA).',
       condition: { kind: 'ph-at-least', ph: PH_DRIFT_TOLERATED },
     },
     {
       id: 'ideal',
       title: 'Atteindre le pH idéal',
-      action:
-        'Changez encore l’eau, ou Réglages, Soins et produits : « pH + », une dose à la fois, jusqu’à 6,8 au moins.',
-      why: 'Un pH qui change brusquement fait du tort aux animaux : on le corrige pas à pas. Le régulateur est limité à trois doses par jour de jeu (approximation de jeu). À 6,8, la jauge passe au vert.',
+      action: `Changez encore l’eau, ou Réglages, Soins et produits : « pH + », une dose à la fois, jusqu’à ${frenchNumber(PH_DRIFT_IDEAL)} au moins.`,
+      why: `Un pH qui change brusquement fait du tort aux animaux : on le corrige pas à pas. Le régulateur est limité à trois doses par jour de jeu (approximation de jeu). À ${frenchNumber(PH_DRIFT_IDEAL)}, la jauge passe au vert.`,
       condition: { kind: 'ph-at-least', ph: PH_DRIFT_IDEAL },
     },
   ],
@@ -354,7 +354,7 @@ export const SICK_FISH_SCENARIO: ClassroomScenario = {
       id: 'heat',
       title: 'Remonter la température',
       action: `Réglages, Soins et produits : « Chaleur », un degré à la fois, jusqu’à ${SICK_FISH_HEAT} °C.`,
-      why: `La fiche des néons donne leur plage tolérée : 20 à ${SICK_FISH_HEAT} °C (FishBase) ; on ne la dépasse pas. Au chaud, le parasite boucle son cycle plus vite : le traitement agit plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.`,
+      why: `La fiche des néons donne leur plage tolérée : ${speciesSheet('neon').temperatureTolerated.value.min} à ${SICK_FISH_HEAT} °C (FishBase) ; on ne la dépasse pas. Au chaud, le parasite boucle son cycle plus vite : le traitement agit plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.`,
       condition: { kind: 'heater-at-least', celsius: SICK_FISH_HEAT },
     },
     {
@@ -439,7 +439,7 @@ export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
       title: 'Relever les algues visibles',
       action:
         'Comptez les taches d’algues sur les vitres, notez les nitrates, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
-      why: 'Les algues poussent quand la lumière dure trop ou quand les nitrates sont élevés. Ici, les nitrates sont bas (10 mg/L) : la lumière est la cause (approximation de jeu).',
+      why: `Les algues poussent quand la lumière dure trop ou quand les nitrates sont élevés. Ici, les nitrates sont bas (${ALGAE_LIGHT_START_NITRATE} mg/L) : la lumière est la cause (approximation de jeu).`,
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -520,8 +520,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
     {
       id: 'ammonia',
       title: 'Voir l’ammoniaque redescendre',
-      action:
-        'Laissez tourner le bac (vitesse ×4) ; suivez la courbe NH₃/NH₄⁺ jusqu’à 0,5 mg/L au plus.',
+      action: `Laissez tourner le bac (vitesse ×4) ; suivez la courbe NH₃/NH₄⁺ jusqu’à ${frenchNumber(DIRTY_FILTER_TARGET_AMMONIA)} mg/L au plus.`,
       why: 'Les bactéries du filtre transforment l’ammoniaque en nitrites. Le jeu ne simule pas une éponge bouchée : c’est le filtre gardé vivant qui fait baisser l’ammoniaque (approximation de jeu).',
       condition: {
         kind: 'compound-at-most',
@@ -532,7 +531,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
     {
       id: 'nitrite',
       title: 'Voir les nitrites redescendre',
-      action: 'Continuez ; suivez la courbe NO₂⁻ jusqu’à 0,1 mg/L au plus.',
+      action: `Continuez ; suivez la courbe NO₂⁻ jusqu’à ${frenchNumber(DIRTY_FILTER_TARGET_NITRITE)} mg/L au plus.`,
       why: 'D’autres bactéries du filtre transforment ensuite les nitrites en nitrates ; un changement d’eau fait baisser les nitrates (UF/IFAS).',
       condition: {
         kind: 'compound-at-most',
