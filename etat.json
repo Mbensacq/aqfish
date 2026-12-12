@@ -15790,10 +15790,10 @@
           "note": "Issue #1147 : Niveau, durée et filtre dans la liste des scénarios (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T07:10:28.926Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T08:04:28.889Z",
+          "note": "PR #1156 : niveau, durée et filtre des scénarios (#1147), CI verte au 2e essai (test e2e du tour de Tab du guide adapté au filtre, commit séparé) ; durées estimées à vérifier en classe"
         }
       },
       "metriques": {}
