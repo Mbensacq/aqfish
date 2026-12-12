@@ -15826,10 +15826,10 @@
           "note": "Issue #1146 : Fiche imprimable de l'enseignant pour chaque scénario (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T09:01:43.336Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T09:52:11.374Z",
+          "note": "PR #1157 : fiche de l'enseignant imprimable (#1146), CI verte ; verify local : lint+unitaires OK, e2e ciblés OK (e2e complet interrompu, CI fait foi) ; pied de page d'attribution revenu dans le corps de PR après PATCH (piège connu) ; buts des scénarios à relire"
         }
       },
       "metriques": {}
