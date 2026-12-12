@@ -15722,6 +15722,12 @@
           "debut": "2026-12-12T01:58:39.300Z",
           "fin": "2026-12-12T02:39:36.324Z",
           "note": "PR #1152 : scénario « Trop de lumière, trop d'algues » (#1145), 3 conditions eau (lampe, algues visibles, couverture), CI verte ; e2e locaux limités aux scénarios (5/5)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T02:40:17.221Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
