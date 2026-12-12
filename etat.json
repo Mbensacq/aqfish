@@ -15892,10 +15892,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T12:25:01.281Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T12:25:44.958Z",
+          "note": "Issue #1159 : dette, texte du scénario lumière (#1153) et max-params des rayons de lumière (S)"
         }
       },
       "metriques": {}
