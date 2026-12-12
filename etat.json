@@ -15809,6 +15809,24 @@
         }
       },
       "metriques": {}
+    },
+    "437": {
+      "numero": 437,
+      "date": "2026-12-12",
+      "debut": "2026-12-12T09:00:37.925Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T09:00:37.925Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
