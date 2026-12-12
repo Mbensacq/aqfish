@@ -15968,6 +15968,12 @@
           "debut": "2026-12-12T23:41:36.005Z",
           "fin": "2026-12-12T23:41:53.183Z",
           "note": "Issue #1162 : Éponge du filtre, état d'encrassement et sauvegarde (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T23:42:27.607Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
