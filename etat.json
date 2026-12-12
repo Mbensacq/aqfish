@@ -15784,10 +15784,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T07:09:27.678Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T07:09:45.908Z",
+          "note": "Issue #1147 : Niveau, durée et filtre dans la liste des scénarios (S)"
         }
       },
       "metriques": {}
