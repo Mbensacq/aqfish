@@ -15724,10 +15724,10 @@
           "note": "PR #1152 : scénario « Trop de lumière, trop d'algues » (#1145), 3 conditions eau (lampe, algues visibles, couverture), CI verte ; e2e locaux limités aux scénarios (5/5)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T02:40:17.221Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T04:22:01.099Z",
+          "note": "Verdict OK, 0 bug, 222/224 captures identiques (2 écarts d'interface de 11 px), unitaires 8174 et e2e 658 verts, CI 12/12 ; scenarios-reussis-front repris de c433"
         }
       },
       "metriques": {}
