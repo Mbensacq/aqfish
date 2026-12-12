@@ -15868,10 +15868,10 @@
           "note": "PR #1158 : courbe de l'eau dans le bilan imprimable (#1148), CI verte ; verify local : format+lint+8227 unitaires+build OK, e2e ~200 premiers OK puis interrompu (CI fait foi) ; pied d'attribution ajouté au corps de PR par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T11:39:18.616Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T11:49:06.795Z",
+          "note": "Verdict OK, 0 bug, captures publiées (210 + bilan écran/impression, 5 angles identiques), e2e bilan OK, verify complet non rejoué (CI fait foi)"
         }
       },
       "metriques": {}
