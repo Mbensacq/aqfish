@@ -1,5 +1,5 @@
-# Captures c439
-- Branche : cycle/c439-dette-texte-lumiere-rayons (PR #1160), commit b1286a59
+# Captures c440
+- Branche : cycle/c440-retro-sprint-63 (PR #1167), commit 6b0d5c7a ; aucun fichier de frontend/ modifié (docs seulement), donc rendu de main.
 - Graine : celles de e2e/captures.spec.ts ; temps : TIME_SECONDS du spec
-- Série complète produite en un passage (deux images divergentes par scintillement sous charge, rejouées seules : paludarium-three-quarter-oeufs identique à la série précédente) ; six images manquantes (passage interrompu par le délai) rejouées seules.
-- Seul écart persistant : front-avant-acheter.png, 48 pixels (x 626-628) à 1-2/255 d'écart, reproduit deux fois ; main reproduit la série précédente.
+- Passage complet interrompu par le délai de 10 min ; images manquantes (alerte-animaux, scenario-bilan-front, scenario-bilan-impression, top-salvinia) rejouées seules.
+- 221 images sur 221 identiques à la série c439 à l'octet, y compris front-avant-acheter.png (empreinte de c439 retrouvée). top-salvinia.png est nouvelle (absente de c439).
