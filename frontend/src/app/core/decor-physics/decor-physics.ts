@@ -28,6 +28,9 @@ export interface DecorDropper {
   drop(scene: DropScene): DropResult;
 }
 
+/** Triplet (x, y, z), en mètres. */
+type Triple = readonly [number, number, number];
+
 /** Gravité, en m/s². */
 const GRAVITY = -9.81;
 /** Frottement du corps et du décor : assez pour tenir sur un rocher peu pentu. */
@@ -56,17 +59,18 @@ export function simulateDrop(scene: DropScene): DropResult {
   try {
     world.timestep = DROP_TIME_STEP;
     const ground = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
-    const box = (hx: number, hy: number, hz: number, x: number, y: number, z: number) =>
+    // Boîte fixe : demi-dimensions et centre, en mètres (x, y, z).
+    const box = ([hx, hy, hz]: Triple, [x, y, z]: Triple) =>
       world.createCollider(
         RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setFriction(FRICTION),
         ground,
       );
     const { halfWidth: w, halfDepth: d, floorY } = scene;
-    box(w + WALL, WALL, d + WALL, 0, floorY - WALL, 0);
-    box(WALL, 1, d + WALL, -w - WALL, floorY + 1, 0);
-    box(WALL, 1, d + WALL, w + WALL, floorY + 1, 0);
-    box(w + WALL, 1, WALL, 0, floorY + 1, -d - WALL);
-    box(w + WALL, 1, WALL, 0, floorY + 1, d + WALL);
+    box([w + WALL, WALL, d + WALL], [0, floorY - WALL, 0]);
+    box([WALL, 1, d + WALL], [-w - WALL, floorY + 1, 0]);
+    box([WALL, 1, d + WALL], [w + WALL, floorY + 1, 0]);
+    box([w + WALL, 1, WALL], [0, floorY + 1, -d - WALL]);
+    box([w + WALL, 1, WALL], [0, floorY + 1, d + WALL]);
     for (const s of scene.fixed) {
       world.createCollider(
         RAPIER.ColliderDesc.ball(s.radius).setTranslation(s.x, s.y, s.z).setFriction(FRICTION),

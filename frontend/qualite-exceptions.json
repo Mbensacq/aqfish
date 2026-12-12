@@ -1,14 +1,8 @@
 {
-  "core/decor-physics/decor-physics.ts": {
-    "max-params": 6
-  },
   "render/aquarium-view.ts": {
     "max-lines": 631
   },
   "render/fish-model.ts": {
-    "max-params": 8
-  },
-  "render/light-rays-layer.ts": {
     "max-params": 8
   },
   "render/terrain-mesh.ts": {

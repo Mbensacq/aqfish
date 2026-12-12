@@ -32,7 +32,14 @@ function litRatio(hw: number, d0: number, d1: number, strength: number, time = 0
   for (let a = -hw; a < hw; a += RAY_CELL) {
     for (let d = d0; d < d1; d += RAY_CELL) {
       total++;
-      if (rayCellLit(a + RAY_CELL / 2, d + RAY_CELL / 2, hw, SPAN, 0, time, strength, viewUp)) {
+      if (
+        rayCellLit(a + RAY_CELL / 2, d + RAY_CELL / 2, hw, SPAN, {
+          phase: 0,
+          time,
+          strength,
+          viewUp,
+        })
+      ) {
         lit++;
       }
     }
@@ -69,21 +76,24 @@ describe('rayons de lumière : motif (#567)', () => {
       const d = i * 0.0023;
       const ca = (Math.floor(a / RAY_CELL) + 0.5) * RAY_CELL;
       const cd = (Math.floor(d / RAY_CELL) + 0.5) * RAY_CELL;
-      expect(rayCellLit(a, d, hw, SPAN, 1, 5, 1)).toBe(rayCellLit(ca, cd, hw, SPAN, 1, 5, 1));
+      const moment = { phase: 1, time: 5, strength: 1 };
+      expect(rayCellLit(a, d, hw, SPAN, moment)).toBe(rayCellLit(ca, cd, hw, SPAN, moment));
     }
   });
 
   it('longueur bornée, nulle sans force, plus longue au cœur que sur les bords', () => {
-    expect(rayLength(0, 0.05, 0, 0, 0)).toBe(0);
+    expect(rayLength(0, 0.05, { phase: 0, time: 0, strength: 0 })).toBe(0);
     for (let a = -0.05; a < 0.05; a += 0.003) {
-      const len = rayLength(a, 0.05, 0, 3, 1);
+      const len = rayLength(a, 0.05, { phase: 0, time: 3, strength: 1 });
       expect(len).toBeGreaterThanOrEqual(0);
       expect(len).toBeLessThanOrEqual(RAY_MAX_LENGTH);
     }
     // Moyenne des colonnes du cœur contre celle des bords.
     const mean = (cols: number[]) =>
-      cols.reduce((sum, c) => sum + rayLength((c + 0.5) * RAY_CELL, 0.05, 0, 0, 1), 0) /
-      cols.length;
+      cols.reduce(
+        (sum, c) => sum + rayLength((c + 0.5) * RAY_CELL, 0.05, { phase: 0, time: 0, strength: 1 }),
+        0,
+      ) / cols.length;
     expect(mean([-1, 0])).toBeGreaterThan(mean([-5, 4]));
   });
 
@@ -95,7 +105,7 @@ describe('rayons de lumière : motif (#567)', () => {
       expect(seed).toBeLessThan(1);
       if (seed < RAY_GAP) {
         empty++;
-        expect(rayLength((c + 0.5) * RAY_CELL, 10, 1.3, 0, 1)).toBe(0);
+        expect(rayLength((c + 0.5) * RAY_CELL, 10, { phase: 1.3, time: 0, strength: 1 })).toBe(0);
       }
     }
     expect(empty).toBeGreaterThan(20);
@@ -106,9 +116,9 @@ describe('rayons de lumière : motif (#567)', () => {
     const hw = 0.05;
     for (let c = -5; c < 5; c++) {
       const across = (c + 0.5) * RAY_CELL;
-      const len = rayLength(across, hw, 0, 0, 1) * SPAN;
+      const len = rayLength(across, hw, { phase: 0, time: 0, strength: 1 }) * SPAN;
       for (let d = RAY_CELL / 2; d < SPAN; d += RAY_CELL) {
-        const lit = rayCellLit(across, d, hw, SPAN, 0, 0, 1);
+        const lit = rayCellLit(across, d, hw, SPAN, { phase: 0, time: 0, strength: 1 });
         if (d < len) {
           expect(lit).toBe(true);
         } else if (d >= len * (1 + RAY_TAIL)) {
@@ -148,7 +158,13 @@ describe('rayons de lumière : motif (#567)', () => {
       const cells: boolean[] = [];
       for (let d = 0; d < SPAN; d += RAY_CELL) {
         for (let a = -0.05; a < 0.05; a += RAY_CELL) {
-          cells.push(rayCellLit(a + RAY_CELL / 2, d + RAY_CELL / 2, 0.05, SPAN, 0, t, 1));
+          cells.push(
+            rayCellLit(a + RAY_CELL / 2, d + RAY_CELL / 2, 0.05, SPAN, {
+              phase: 0,
+              time: t,
+              strength: 1,
+            }),
+          );
         }
       }
       return cells;
@@ -204,7 +220,7 @@ describe('LightRaysLayer (#567)', () => {
     const hw = near.halfWidth * DEFAULT_TANK.width;
     const lit: number[] = [];
     for (let c = Math.floor(-hw / RAY_CELL); c * RAY_CELL < hw; c++) {
-      if (rayLength((c + 0.5) * RAY_CELL, hw, near.phase, 0, 1) > 0) {
+      if (rayLength((c + 0.5) * RAY_CELL, hw, { phase: near.phase, time: 0, strength: 1 }) > 0) {
         lit.push(c);
       }
     }
