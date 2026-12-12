@@ -15802,10 +15802,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (225, 1 écart salvinia non expliqué), verify complet non terminé en local (e2e ciblés et captures verts)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T08:25:34.429Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T08:59:57.920Z",
+          "note": "PR #1156 fusionnée → v1.51.2 ; release et CI main vertes ; pied de page d'attribution du corps de PR revenu après PATCH (piège connu) ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
