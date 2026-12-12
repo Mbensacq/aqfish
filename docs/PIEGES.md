@@ -93,6 +93,22 @@ haut de sa section.
   un écart ≤ 1 limité aux coins arrondis d'un cadre, absent des séries voisines, est du
   bruit ; le mesurer (pixels, écart maximal, boîte) et le citer, puis relancer la capture
   seule avant de conclure. (2026-11-27)
+- **`front-avant-acheter.png` : deux rendus des coins des champs du formulaire, selon la charge**
+  (cycle 440, #1161) : la QA de #1160 a vu 48 pixels d'écart (≤ 2) sur cette capture et
+  l'a attribué à la branche. Mesure : la série isolée est **c438**, pas c439 ; c436, c437,
+  c439 et `main` après #1160 ont la même empreinte (`a6d23cd8…`), comme le commit qui précède
+  #1160 (`78b50829`, deux passages). Les 48 pixels sont 4 pixels aux deux coins arrondis
+  droits (x 626–627) de chacun des 6 champs de la colonne du formulaire. Au repos, quatre
+  passages sur `main` sont identiques à l'octet ; avec les deux cœurs occupés
+  (`node -e 'for(;;){}'` par cœur), 3 passages sur 9 sortent exactement l'empreinte de c438
+  (`886a20ce…`). Contexte mesuré : le panneau est centré par `translate(-50%, -50%)` sur une
+  hauteur de 621,78 px (haut à y 49,11), la colonne du formulaire est un conteneur qui défile
+  (1 155 px dans 520) et le bord droit des champs tombe à x 628,0. Hypothèse non prouvée :
+  le compositeur pixellise ces coins à une position fractionnaire par l'un ou l'autre chemin
+  selon la charge. Attendre deux images (`requestAnimationFrame`) avant la photo ne suffit pas
+  (1 sur 12 sous charge) et n'a pas été gardé. Règle de l'entrée précédente : relancer la
+  capture seule avant de conclure ; supprimer la cause demanderait de ramener le panneau à des
+  coordonnées entières, ce qui déplace toute la capture. (2026-12-12)
 - **Effet ajouté à chaque pas fin : le test de 3 jours de `plant-growth.spec.ts` passe 5 s en CI**
   (cycle 304, #733) : « taille d'une plante du monde » fait 216 000 pas fins (2,5 s en CI sur
   `main`) ; avec l'effet du décor sur l'eau (deux boucles sur le décor et un appel de fonction
