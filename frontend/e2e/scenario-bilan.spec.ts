@@ -78,6 +78,12 @@ test('bilan du scénario : bouton à la fin, feuille imprimable seule au média 
   );
   await expect(report.locator('[data-scenario-report-peak="ammonia"] td')).toHaveText('0,20 mg/L');
   await expect(report).toContainText(NITROGEN_CYCLE_SCENARIO.conclusion);
+  // Courbe de l'eau (#1148) : la grandeur suivie, du départ à la fin, valeurs aux deux axes.
+  const curve = report.locator('[data-scenario-report-curve]');
+  await expect(curve).toHaveAttribute('data-series', 'ammonia');
+  await expect(curve.locator('[data-scenario-report-curve-mark]')).toHaveCount(2);
+  await expect(curve.locator('[data-scenario-report-curve-x]')).toHaveText(['0 h', '72 h']);
+  await expect(curve.locator('[data-scenario-report-curve-y]').last()).toHaveText('0,20');
   await expect(page.locator('[data-scenario-report-print]')).toBeFocused();
 
   const captureDir = process.env['CAPTURE_DIR'];
@@ -107,6 +113,7 @@ test('bilan du scénario : bouton à la fin, feuille imprimable seule au média 
   await expect(panel).toBeHidden();
   await expect(page.locator('canvas').first()).toBeHidden();
   await expect(page.locator('[data-scenario-report-print]')).toBeHidden();
+  await expect(curve.locator('svg')).toBeVisible();
   const styles = await report.evaluate((element) => {
     const row = element.querySelector('tbody tr')!;
     const item = element.querySelector('li')!;

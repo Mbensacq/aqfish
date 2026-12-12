@@ -30,6 +30,17 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.report.mgPerLiter': '{value} mg/L',
   'scenario.report.celsius': '{value} °C',
   'scenario.report.range': '{min} to {max}',
+  'scenario.report.curve': 'Water curve',
+  'scenario.report.curve.ammonia': 'Ammonia, in mg/L',
+  'scenario.report.curve.nitrite': 'Nitrite, in mg/L',
+  'scenario.report.curve.nitrate': 'Nitrate, in mg/L',
+  'scenario.report.curve.temperature': 'Water temperature, in °C',
+  'scenario.report.curve.ph': 'Water pH',
+  'scenario.report.curve.hours': '{hours} h',
+  'scenario.report.curve.axis': 'Game hours since the scenario started',
+  'scenario.report.curve.summary':
+    'Curve: {measure}, over {hours} game hours, from {min} at the lowest to {max} at the highest.',
+  'scenario.report.curve.empty': 'No measurement recorded during the scenario.',
   'scenario.report.conclusion': 'Conclusion',
   'scenario.report.privacy':
     'This report holds no name or personal data, and nothing is sent: it prints from your browser.',

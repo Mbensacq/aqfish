@@ -11,7 +11,8 @@ import { createFallbackStore } from '../commands-help/commands-help-store';
 import { I18n, LOCALE_STORE } from '../i18n/i18n';
 import { ClassroomScenarioPanel } from './classroom-scenario';
 import { ClassroomScenarioSession, type ScenarioHost } from './classroom-scenario-session';
-import { formatReportNumber } from './scenario-report-sheet';
+import { ScenarioReportChart } from './scenario-report-chart';
+import { formatReportNumber } from './scenario-report-format';
 
 /** Panneau du cycle de l'azote lancé ; `finish` mène le bac au bout des consignes. */
 function setup() {
@@ -100,6 +101,31 @@ describe('bilan imprimable du scénario (#1134)', () => {
     expect(fixture.nativeElement.classList).toContain('scenario-host--report');
   });
 
+  it('contient la courbe de la grandeur suivie, du départ à la fin, valeurs aux axes (#1148)', () => {
+    const { q, root, finish, fixture } = setup();
+    finish();
+    q('[data-scenario-print]')!.click();
+    fixture.detectChanges();
+    const curve = q('[data-scenario-report-curve]');
+    expect(curve?.getAttribute('data-series')).toBe('ammonia');
+    expect(curve?.querySelector('figcaption')?.textContent?.trim()).toBe('Ammoniaque, en mg/L');
+    expect(root.querySelectorAll('[data-scenario-report-curve-mark]')).toHaveLength(2);
+    expect(curve?.querySelector('path')?.getAttribute('d')).toMatch(
+      /^M[\d.]+ [\d.]+ L[\d.]+ [\d.]+$/,
+    );
+    const yLabels = [...root.querySelectorAll('[data-scenario-report-curve-y]')].map((text) =>
+      text.textContent?.trim(),
+    );
+    expect(yLabels).toEqual(['0,00', '0,06', '0,13']);
+    const xLabels = [...root.querySelectorAll('[data-scenario-report-curve-x]')].map((text) =>
+      text.textContent?.trim(),
+    );
+    expect(xLabels).toEqual(['0 h', '24 h']);
+    expect(curve?.querySelector('svg')?.getAttribute('aria-label')).toBe(
+      'Courbe : Ammoniaque, en mg/L, sur 24 h de jeu, de 0,00 au plus bas à 0,13 au plus haut.',
+    );
+  });
+
   it('« Imprimer » ouvre l’impression du navigateur, sans aucune requête réseau', () => {
     const { q, finish, fixture } = setup();
     finish();
@@ -152,6 +178,45 @@ describe('bilan imprimable du scénario (#1134)', () => {
     );
     expect(q('[data-scenario-report-peak="ammonia"] td')?.textContent).toBe('0.13 mg/L');
     expect(q('[data-scenario-report-close]')?.textContent?.trim()).toBe('Close');
+  });
+});
+
+describe('courbe du bilan (#1148)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  function render(points: readonly { hours: number; value: number }[], series = 'ph' as const) {
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCALE_STORE, useValue: createFallbackStore(null) }],
+    });
+    const fixture = TestBed.createComponent(ScenarioReportChart);
+    fixture.componentRef.setInput('curve', { series, intervalHours: 0.25, points });
+    fixture.componentRef.setInput('endHours', 3);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('historique vide : un message, aucun graphique', () => {
+    const root = render([]);
+    expect(root.querySelector('svg')).toBeNull();
+    expect(root.querySelector('[data-scenario-report-curve-empty]')?.textContent?.trim()).toBe(
+      'Aucune mesure relevée pendant le scénario.',
+    );
+  });
+
+  it('un seul relevé : une marque, aucun trait, valeurs aux deux axes', () => {
+    const root = render([{ hours: 0, value: 6.5 }]);
+    expect(root.querySelectorAll('[data-scenario-report-curve-mark]')).toHaveLength(1);
+    expect(root.querySelector('path')).toBeNull();
+    expect(
+      [...root.querySelectorAll('[data-scenario-report-curve-y]')].map((t) =>
+        t.textContent?.trim(),
+      ),
+    ).toEqual(['6,25', '6,50', '6,75']);
+    expect(
+      [...root.querySelectorAll('[data-scenario-report-curve-x]')].map((t) =>
+        t.textContent?.trim(),
+      ),
+    ).toEqual(['0 h', '3 h']);
   });
 });
 

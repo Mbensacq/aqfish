@@ -5,11 +5,13 @@ import type {
   ScenarioView,
 } from './classroom-scenario';
 import { DEFAULT_DAY_LENGTH_SECONDS, HOURS_PER_DAY } from './daylight';
+import type { ScenarioCurve } from './scenario-curve';
 
 /**
  * Bilan imprimable d'un scénario guidé (#1134, ADR 0214, lot 8) : ce qu'un élève rend une fois le
  * scénario terminé. Fonctions pures : les pics se suivent relevé après relevé, et le bilan ne
- * contient que le scénario, ses consignes réussies, la durée de jeu et ces pics. Ni nom de bac,
+ * contient que le scénario, ses consignes réussies, la durée de jeu, ces pics et la courbe de la
+ * grandeur suivie (`sim/scenario-curve.ts`, #1148). Ni nom de bac,
  * ni date, ni rien qui désigne l'élève : rien n'est envoyé, la page s'imprime telle quelle.
  *
  * Les pics viennent de la session et non de l'historique de l'eau (`sim/water-history.ts`) :
@@ -43,6 +45,8 @@ export interface ScenarioReport {
    */
   readonly gameHours: number;
   readonly peaks: ScenarioPeaks;
+  /** Courbe de la grandeur suivie par le scénario (#1148). */
+  readonly curve: ScenarioCurve;
 }
 
 /** Valeur prise en compte : une mesure non finie est ignorée. */
@@ -102,6 +106,7 @@ export interface ScenarioReportInput {
   readonly view: ScenarioView;
   readonly progress: ScenarioProgress;
   readonly peaks: ScenarioPeaks;
+  readonly curve: ScenarioCurve;
   /** Temps simulé du dernier relevé, en secondes. */
   readonly time: number;
 }
@@ -111,7 +116,7 @@ export interface ScenarioReportInput {
  * bouton d'impression n'existe qu'une fois toutes les consignes réussies.
  */
 export function scenarioReport(input: ScenarioReportInput): ScenarioReport | null {
-  const { view, progress, peaks, time } = input;
+  const { view, progress, peaks, curve, time } = input;
   if (view.current !== null) {
     return null;
   }
@@ -124,5 +129,6 @@ export function scenarioReport(input: ScenarioReportInput): ScenarioReport | nul
         ? (elapsed * HOURS_PER_DAY) / DEFAULT_DAY_LENGTH_SECONDS
         : 0,
     peaks,
+    curve,
   };
 }

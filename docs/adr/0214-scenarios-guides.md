@@ -276,3 +276,24 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   traite sans changement. Ouverte depuis la liste des scénarios du guide (« Fiche de
   l'enseignant »), elle recouvre le guide, qui s'efface sans se fermer (`guide--behind`) ; Échap,
   même hors de la fiche, ne ferme qu'elle et rend le focus au bouton qui l'a ouverte.
+
+## Lot 12 : courbe de l'eau dans le bilan (#1148, Dev, cycle 438)
+
+- **Une seule grandeur, donnée du scénario** (`sim/scenario-curve.ts`, `scenarioCurveSeries`) :
+  celle de la première consigne qui porte sur l'eau (composé azoté ; température, chauffage
+  compris ; pH). Sans consigne de ce genre (« Trop de lumière »), les nitrates. Pas de champ
+  ajouté à `ClassroomScenario` : la grandeur se déduit des conditions et suit leurs changements.
+- **Suivie par la session, comme les pics** : l'historique de l'eau (ADR 0118) ne couvre que
+  24 h de jeu. La session relève la grandeur au rythme des relevés de l'interface, rien au pas
+  de simulation ni dans la sauvegarde. Au plus 48 points : un point par quart d'heure de jeu,
+  puis, la courbe pleine, un point sur deux est retiré et l'écart double (départ et dernier
+  relevé gardés). Sur un scénario de 20 jours, l'écart final est de 16 h ; le dernier point peut
+  donc précéder la fin d'au plus un écart (approximation acceptée).
+- **Tracé SVG par le code** (`ui/classroom-scenario/scenario-report-chart-geometry.ts`, fonctions
+  pures ; composant `ScenarioReportChart`) : trait plein, carrés ouverts aux relevés, trois
+  valeurs à l'axe vertical, départ et fin à l'axe des heures, filets en pointillés ; encre seule,
+  donc lisible en noir et blanc. Échelle depuis zéro pour les composés, centrée pour la
+  température et le pH, avec un écart minimal (une eau stable ne dessine pas de faux relief).
+  Largeur bornée à celle du `viewBox` (560) pour garder la taille du texte à l'impression.
+- `formatReportNumber` passe dans `scenario-report-format.ts` : le graphique et le bilan s'en
+  servent tous deux sans cycle d'import.

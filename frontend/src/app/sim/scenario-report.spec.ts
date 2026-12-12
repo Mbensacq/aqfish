@@ -10,6 +10,7 @@ import {
 } from './classroom-scenario';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
+import { startCurve } from './scenario-curve';
 import { scenarioReport, startPeaks, updatePeaks, type ScenarioPeaks } from './scenario-report';
 
 /** Instantané du bac de départ du cycle de l'azote, modifié par `changes`. */
@@ -93,11 +94,12 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
   const start = facts({ time: 1000 });
   const progress = startScenario(scenario, start);
   const peaks = startPeaks(start);
+  const curve = startCurve(scenario, start);
 
   it('n’existe pas tant qu’une consigne reste à faire', () => {
     for (let done = 0; done < scenario.steps.length; done++) {
       const view = scenarioView(scenario, { ...progress, done });
-      expect(scenarioReport({ view, progress, peaks, time: 5000 })).toBeNull();
+      expect(scenarioReport({ view, progress, peaks, curve, time: 5000 })).toBeNull();
     }
   });
 
@@ -108,6 +110,7 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
       view,
       progress: finished,
       peaks,
+      curve,
       time: 1000 + DEFAULT_DAY_LENGTH_SECONDS * 1.5,
     });
     expect(report).toEqual({
@@ -115,10 +118,11 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
       steps: ['add-fish', 'feed', 'ammonia', 'nitrite', 'test-water', 'change-water'],
       gameHours: 36,
       peaks,
+      curve,
     });
   });
 
-  it('ne contient que le scénario, les consignes, la durée et les pics : aucune donnée personnelle', () => {
+  it('ne contient que le scénario, les consignes, la durée, les pics et la courbe : aucune donnée personnelle', () => {
     for (const each of CLASSROOM_SCENARIOS) {
       const first = scenarioFacts(scenarioStartWorld(each));
       const begun = startScenario(each, first);
@@ -127,9 +131,21 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
         view: scenarioView(each, finished),
         progress: finished,
         peaks: startPeaks(first),
+        curve: startCurve(each, first),
         time: first.time,
       });
-      expect(Object.keys(report ?? {}).sort()).toEqual(['gameHours', 'peaks', 'scenario', 'steps']);
+      expect(Object.keys(report ?? {}).sort()).toEqual([
+        'curve',
+        'gameHours',
+        'peaks',
+        'scenario',
+        'steps',
+      ]);
+      expect(Object.keys(report?.curve ?? {}).sort()).toEqual([
+        'intervalHours',
+        'points',
+        'series',
+      ]);
       expect(report?.steps).toEqual(each.steps.map((step) => step.id));
     }
   });
@@ -137,9 +153,9 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
   it('compte une durée nulle si le temps relevé est antérieur au départ ou non fini', () => {
     const finished = { ...progress, done: scenario.steps.length };
     const view = scenarioView(scenario, finished);
-    expect(scenarioReport({ view, progress: finished, peaks, time: 10 })?.gameHours).toBe(0);
-    expect(scenarioReport({ view, progress: finished, peaks, time: Number.NaN })?.gameHours).toBe(
-      0,
-    );
+    expect(scenarioReport({ view, progress: finished, peaks, curve, time: 10 })?.gameHours).toBe(0);
+    expect(
+      scenarioReport({ view, progress: finished, peaks, curve, time: Number.NaN })?.gameHours,
+    ).toBe(0);
   });
 });

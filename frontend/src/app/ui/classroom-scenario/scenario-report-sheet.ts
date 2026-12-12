@@ -11,21 +11,12 @@ import {
   viewChild,
 } from '@angular/core';
 
-import type { Locale } from '../../core/i18n/i18n';
 import type { ScenarioRange, ScenarioReport } from '../../sim/scenario-report';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
+import { ScenarioReportChart } from './scenario-report-chart';
+import { formatReportNumber } from './scenario-report-format';
 import { SCENARIO_KEYS } from './scenario-texts';
-
-/** Nombre écrit avec `digits` chiffres après la virgule, selon la langue (non fini : 0). */
-export function formatReportNumber(value: number, digits: number, locale: Locale): string {
-  const finite = Number.isFinite(value) ? value : 0;
-  return new Intl.NumberFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-    useGrouping: false,
-  }).format(finite + 0);
-}
 
 /** Ligne du tableau des pics : libellé et valeur écrite. */
 interface PeakRow {
@@ -41,7 +32,7 @@ const PH_DIGITS = 2;
 
 /**
  * Bilan imprimable d'un scénario terminé (#1134, ADR 0214, lot 8) : titre, durée en heures de
- * jeu, consignes réussies, pics mesurés et texte de fin, puis « Imprimer » et « Fermer ». À
+ * jeu, consignes réussies, pics mesurés, courbe de la grandeur suivie (#1148) et texte de fin, puis « Imprimer » et « Fermer ». À
  * l'écran, une feuille claire par-dessus le bac ; à l'impression, la feuille globale
  * (`styles.scss`, « Bilan de scénario ») ne garde qu'elle. Rien n'est envoyé : l'impression
  * passe par le navigateur (`window.print`).
@@ -84,6 +75,8 @@ const PH_DIGITS = 2;
         }
       </tbody>
     </table>
+    <h2 class="report__section">{{ t('scenario.report.curve') }}</h2>
+    <app-scenario-report-chart [curve]="report().curve" [endHours]="report().gameHours" />
     <h2 class="report__section">{{ t('scenario.report.conclusion') }}</h2>
     <p class="report__conclusion">{{ t(keys().conclusion) }}</p>
     <p class="report__privacy">{{ t('scenario.report.privacy') }}</p>
@@ -96,6 +89,7 @@ const PH_DIGITS = 2;
       </button>
     </div>
   </section>`,
+  imports: [ScenarioReportChart],
   styleUrl: './scenario-report-sheet.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
