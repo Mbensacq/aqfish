@@ -15944,6 +15944,12 @@
           "debut": "2026-12-12T15:13:01.804Z",
           "fin": "2026-12-12T15:26:13.979Z",
           "note": "Verdict OK, 0 bug, PR docs seule, 221 captures identiques à c439 (front-avant-acheter compris), publiées ; verify non rejoué"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T15:26:52.983Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
