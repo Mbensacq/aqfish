@@ -15874,10 +15874,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (210 + bilan écran/impression, 5 angles identiques), e2e bilan OK, verify complet non rejoué (CI fait foi)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T11:49:46.133Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T12:24:21.166Z",
+          "note": "PR #1158 fusionnée → v1.51.4 ; release, Pages et CI main vertes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
