@@ -15872,6 +15872,12 @@
           "debut": "2026-12-12T11:39:18.616Z",
           "fin": "2026-12-12T11:49:06.795Z",
           "note": "Verdict OK, 0 bug, captures publiées (210 + bilan écran/impression, 5 angles identiques), e2e bilan OK, verify complet non rejoué (CI fait foi)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T11:49:46.133Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
