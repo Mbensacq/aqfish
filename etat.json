@@ -15694,10 +15694,10 @@
           "note": "Verdict OK, 0 bug, 5 angles identiques à c432, 222/224 captures identiques (2 écarts d'interface), série complète 219 tests (12,9 min), unitaires 8147 verts, CI 12/12 ; scenarios-reussis-front repris de c431 (non produit par la commande) ; e2e locaux non lancés"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T01:11:52.842Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T01:57:02.138Z",
+          "note": "PR #1151 fusionnée → v1.50.6 ; PR #1144 (c432) fusionnée → v1.50.5 après relance unique du job e2e 7/7 annulé ; releases et CI main vertes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
