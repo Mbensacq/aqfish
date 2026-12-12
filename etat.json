@@ -15832,10 +15832,10 @@
           "note": "PR #1157 : fiche de l'enseignant imprimable (#1146), CI verte ; verify local : lint+unitaires OK, e2e ciblés OK (e2e complet interrompu, CI fait foi) ; pied de page d'attribution revenu dans le corps de PR après PATCH (piège connu) ; buts des scénarios à relire"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T09:52:51.333Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T10:17:40.653Z",
+          "note": "Verdict OK, 0 bug, captures publiées (201 + fiche, 1 écart d'oeufs instable non reproduit), unitaires 8205 OK, verify e2e complet non rejoué (CI fait foi)"
         }
       },
       "metriques": {}
