@@ -15830,6 +15830,12 @@
           "debut": "2026-12-12T09:01:43.336Z",
           "fin": "2026-12-12T09:52:11.374Z",
           "note": "PR #1157 : fiche de l'enseignant imprimable (#1146), CI verte ; verify local : lint+unitaires OK, e2e ciblés OK (e2e complet interrompu, CI fait foi) ; pied de page d'attribution revenu dans le corps de PR après PATCH (piège connu) ; buts des scénarios à relire"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T09:52:51.333Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
