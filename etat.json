@@ -15910,10 +15910,10 @@
           "note": "Verdict RÉSERVES, 0 bug, front-avant-acheter 48 px (1-2/255) différents au pixel près, reproduit ; captures publiées ; verify et mutation non rejoués"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T13:36:39.859Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T14:11:43.325Z",
+          "note": "PR #1160 fusionnée → v1.51.5 ; release, Pages et CI main vertes ; écart QA 2/255 sur front-avant-acheter suivi en #1161 ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
