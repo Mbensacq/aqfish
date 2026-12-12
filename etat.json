@@ -15760,10 +15760,10 @@
           "note": "PR #1154 : scénario « Le filtre encrassé » (#1149), CI verte après relance d'e2e 5/7 (apt 403 du dépôt Microsoft sur le runner) ; Partiel : encrassement non lisible dans l'état, options de départ ammonia/nitrite, ADR 0214 lot 10"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T05:43:18.674Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T06:34:20.883Z",
+          "note": "Verdict OK, 0 bug, captures publiées (225, 1 écart interface), verify complet non terminé en local (lint, scénarios, e2e ciblés verts)"
         }
       },
       "metriques": {}
