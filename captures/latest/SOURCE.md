@@ -1,6 +1,6 @@
-Cycle 432, QA.
-Branche : cycle/c432-complexite-soins-alimentation, PR #1144.
-Commit : 485640ec.
-Graine : celle par défaut des captures. Durée : environ 9 min (série interrompue par la limite de temps : 215 fichiers sur 226).
-5 angles principaux identiques octet pour octet à c431. Seul écart parmi les 215 fichiers : paludarium-three-quarter-oeufs.png (11 pixels de crénelage dans l'interface, reproductible, scène identique).
-Absents de cette série, restés ceux de c431 dans latest : alerte-animaux, front-tableau-de-bord-chlore, scenarios-reussis-front, tablette et telephone-tableau-de-bord-alerte, three-quarter-salvinia, top-salvinia, top-salvinia-minuit, trajectoires-nourriture-top, trajectoires-top.
+Cycle 433, QA.
+Branche : cycle/c433-max-params-rendu, PR #1151.
+Commit : b1588ff9.
+Graine : celle par défaut des captures. Commande : CAPTURE_DIR=.../captures/c433 npm run captures (219 tests passés, 12,9 min, série complète).
+5 angles principaux identiques octet pour octet à c432. Écarts parmi les autres fichiers : front-avant-acheter.png (48 pixels, interface) et three-quarter-salvinia.png (11 pixels, interface, référence de c431) ; scène identique.
+Non régénéré par cette commande, repris de la série précédente : scenarios-reussis-front.png.
