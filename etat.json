@@ -15701,6 +15701,24 @@
         }
       },
       "metriques": {}
+    },
+    "434": {
+      "numero": 434,
+      "date": "2026-12-12",
+      "debut": "2026-12-12T01:57:37.372Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T01:57:37.372Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
