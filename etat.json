@@ -15688,10 +15688,10 @@
           "note": "PR #1151 : max-params de rain-layer, coral-model et free-camera-touch (#1150) + ROADMAP v1.50/v1.51, CI verte 12/12 ; 3 exceptions retirées ; captures 222/224 identiques à c432/c431 (2 écarts d'interface invisibles) ; e2e locaux non finis, laissés à la CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T00:30:40.570Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T01:11:16.432Z",
+          "note": "Verdict OK, 0 bug, 5 angles identiques à c432, 222/224 captures identiques (2 écarts d'interface), série complète 219 tests (12,9 min), unitaires 8147 verts, CI 12/12 ; scenarios-reussis-front repris de c431 (non produit par la commande) ; e2e locaux non lancés"
         }
       },
       "metriques": {}
