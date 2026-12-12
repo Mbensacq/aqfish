@@ -1591,6 +1591,12 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Extraire une condition : ne pas inverser ses comparaisons** (cycle 432, #1143) : en
+  sortant le filtre de `nearestPellet` dans une fonction, réécrire
+  `y < min || y > max` en `y >= min && y <= max` (« éligible » au lieu d'« écarté ») change le
+  sort d'une valeur `NaN`, pour laquelle toute comparaison est fausse. Dans une refactorisation
+  sans régression, garder l'expression d'origine telle quelle (nommer la fonction selon son
+  sens, `isExcluded`) et figer le cas `NaN` par un test de caractérisation. (2026-12-11)
 - **Texte décrit composé dans une boucle chaude : regroupement 12 fois plus lent** (cycle 396,
   #1063) : `journalDays` composait l'en-tête de chaque jour par
   `frenchJournalText(describedJournalDayHeading(…))` (trois textes décrits imbriqués) ; le test

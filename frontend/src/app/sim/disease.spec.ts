@@ -13,6 +13,7 @@ import {
   ichStress,
   isIchAge,
   infectAllInPlace,
+  infectionRate,
   isIchContagious,
   stepIchInPlace,
   type IchSubject,
@@ -226,6 +227,60 @@ describe('stepIchInPlace : apparition', () => {
       expect(() => stepIchInPlace(list, dt, 1, 'tropical', 42, 1)).toThrow(RangeError);
     }
     expect(list[0].ich).toBe(10);
+  });
+});
+
+describe('infectionRate', () => {
+  const rates = { stress: 0.25, contagion: 0.5 };
+
+  it('stress × taux de stress + contagieux × taux de contagion', () => {
+    expect(infectionRate(0, 0, rates, false)).toBe(0);
+    expect(infectionRate(2, 0, rates, false)).toBe(0.5);
+    expect(infectionRate(0, 3, rates, false)).toBe(1.5);
+    expect(infectionRate(2, 3, rates, false)).toBe(2);
+  });
+
+  it('stress non fini ou négatif : compté nul, la contagion demeure', () => {
+    for (const stress of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -3]) {
+      expect(infectionRate(stress, 0, rates, false)).toBe(0);
+      expect(infectionRate(stress, 2, rates, false)).toBe(1);
+    }
+  });
+
+  it('sous traitement : 0, quels que soient le stress et les contagieux', () => {
+    expect(infectionRate(4, 12, rates, true)).toBe(0);
+    expect(infectionRate(Number.NaN, 0, rates, true)).toBe(0);
+  });
+});
+
+describe('stepIchInPlace : caractérisation (#1143)', () => {
+  it('stress infini : compté nul, comme un stress non fini', () => {
+    const list = animals(TWELVE_NEONS);
+    run(list, 6_000, Number.POSITIVE_INFINITY);
+    expect(ages(list).every((a) => a === null)).toBe(true);
+  });
+
+  it('traité : aucune nouvelle infection (stress et contagieux), les infections vieillissent', () => {
+    const list = animals(TWELVE_NEONS);
+    list[0].ich = ICH_VISIBLE_AT;
+    list[1].ich = 0;
+    const steps = Math.round((ICH_AGGRAVATED_AT + 1) / SIM_DT);
+    for (let tick = 1; tick <= steps; tick++) {
+      stepIchInPlace(list, SIM_DT, 4, 'tropical', 42, tick, true);
+    }
+    expect(ages(list)).toEqual([
+      ICH_AGGRAVATED_AT,
+      ICH_AGGRAVATED_AT,
+      ...Array<null>(10).fill(null),
+    ]);
+  });
+
+  it('un pas : l’âge gagne exactement dt, borné à l’aggravation', () => {
+    const list = animals(['neon', 'neon']);
+    list[0].ich = 10;
+    list[1].ich = ICH_AGGRAVATED_AT - SIM_DT / 2;
+    stepIchInPlace(list, SIM_DT, 0, 'tropical', 42, 1);
+    expect(ages(list)).toEqual([10 + SIM_DT, ICH_AGGRAVATED_AT]);
   });
 });
 

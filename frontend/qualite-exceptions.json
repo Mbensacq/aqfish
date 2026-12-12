@@ -50,7 +50,6 @@
     "max-params": 6
   },
   "sim/disease.ts": {
-    "complexity": 17,
     "max-params": 7
   },
   "sim/dropsy.ts": {
@@ -60,7 +59,6 @@
     "max-params": 7
   },
   "sim/feeding.ts": {
-    "complexity": 17,
     "max-params": 8
   },
   "sim/fin-rot.ts": {
@@ -112,7 +110,6 @@
     "max-params": 11
   },
   "sim/velvet.ts": {
-    "complexity": 19,
     "max-params": 7
   },
   "sim/water-current.ts": {

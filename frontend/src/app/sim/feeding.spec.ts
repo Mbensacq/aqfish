@@ -161,6 +161,22 @@ describe('sim/feeding : granulé le plus proche, point visé', () => {
     expect(nearestPellet(f, [], OPEN_BAND, OPEN_BOX, 1)).toBe(-1);
   });
 
+  it('caractérisation (#1143) : bornes de tranche incluses, seule la marque 1 écarte', () => {
+    const f = feeder(0.06, 0.3, 0);
+    expect(nearestPellet(f, food, { minY: 0.3, maxY: 0.3 }, OPEN_BOX, 1)).toBe(1);
+    expect(nearestPellet(f, food, { minY: 0.30001, maxY: 1 }, OPEN_BOX, 1)).toBe(-1);
+    expect(nearestPellet(f, food, { minY: 0, maxY: 0.29999 }, OPEN_BOX, 1)).toBe(-1);
+    expect(nearestPellet(f, food, OPEN_BAND, OPEN_BOX, 1, new Uint8Array([0, 2, 0]))).toBe(1);
+    expect(nearestPellet(f, food, OPEN_BAND, OPEN_BOX, 1, new Uint8Array([1, 1, 1]))).toBe(-1);
+  });
+
+  it('caractérisation (#1143) : granulé d’altitude non finie jamais retenu', () => {
+    const f = feeder(0, 0.3, 0);
+    const odd = [pellet(0, 0, Number.NaN, 0), pellet(1, 0.05, 0.3, 0)];
+    expect(nearestPellet(f, odd, OPEN_BAND, OPEN_BOX, 1)).toBe(1);
+    expect(nearestPellet(f, [odd[0]], OPEN_BAND, OPEN_BOX, 1)).toBe(-1);
+  });
+
   it('distance mesurée au granulé ramené dans les bornes de nage', () => {
     const bounds = swimBounds(NEON, WATER);
     const floating = [pellet(0, 0, WATER.maxY - 0.002, 0)];
