@@ -15716,6 +15716,12 @@
           "debut": "2026-12-12T01:57:37.372Z",
           "fin": "2026-12-12T01:57:59.395Z",
           "note": "Issue #1145 : Scénario « Trop de lumière, trop d'algues » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T01:58:39.300Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
