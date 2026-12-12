@@ -15881,6 +15881,24 @@
         }
       },
       "metriques": {}
+    },
+    "439": {
+      "numero": 439,
+      "date": "2026-12-12",
+      "debut": "2026-12-12T12:25:01.281Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T12:25:01.281Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
