@@ -15764,6 +15764,12 @@
           "debut": "2026-12-12T05:43:18.674Z",
           "fin": "2026-12-12T06:34:20.883Z",
           "note": "Verdict OK, 0 bug, captures publiées (225, 1 écart interface), verify complet non terminé en local (lint, scénarios, e2e ciblés verts)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T06:34:56.243Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
