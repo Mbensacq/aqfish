@@ -15917,6 +15917,24 @@
         }
       },
       "metriques": {}
+    },
+    "440": {
+      "numero": 440,
+      "date": "2026-12-12",
+      "debut": "2026-12-12T14:12:32.990Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T14:12:32.990Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
