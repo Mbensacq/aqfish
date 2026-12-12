@@ -15856,10 +15856,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T10:53:13.063Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T10:53:36.517Z",
+          "note": "Issue #1148 : Courbe de l'eau dans le bilan de scénario imprimable (S)"
         }
       },
       "metriques": {}
