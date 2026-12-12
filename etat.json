@@ -15712,10 +15712,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T01:57:37.372Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T01:57:59.395Z",
+          "note": "Issue #1145 : Scénario « Trop de lumière, trop d'algues » (S)"
         }
       },
       "metriques": {}
