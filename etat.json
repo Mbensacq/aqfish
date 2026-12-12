@@ -15773,6 +15773,24 @@
         }
       },
       "metriques": {}
+    },
+    "436": {
+      "numero": 436,
+      "date": "2026-12-12",
+      "debut": "2026-12-12T07:09:27.678Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T07:09:27.678Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
