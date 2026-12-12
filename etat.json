@@ -15940,10 +15940,10 @@
           "note": "PR #1167 : cause de #1161 (série c438 isolée, coins arrondis selon la charge, 3/9 sous charge) dans PIEGES + ROADMAP v1.51/v1.52 (sprint 64 renuméroté 441-447), CI verte ; verify local : e2e arrêté à 167 tests sans échec ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-12T15:13:01.804Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-12T15:26:13.979Z",
+          "note": "Verdict OK, 0 bug, PR docs seule, 221 captures identiques à c439 (front-avant-acheter compris), publiées ; verify non rejoué"
         }
       },
       "metriques": {}
