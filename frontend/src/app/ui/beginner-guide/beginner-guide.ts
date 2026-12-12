@@ -19,11 +19,18 @@ import { guideStepView, whyTopicView } from '../help-texts/help-texts';
 import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
 import { copyText } from '../../core/clipboard/copy-text';
 import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
+import {
+  atLevel,
+  SCENARIO_LEVELS,
+  type ScenarioLevel,
+  type ScenarioLevelFilter,
+} from '../../sim/scenario-level';
 import { scenarioLinkUrl } from '../../sim/scenario-link';
 import { fullTankUrl } from '../embed/embed-mode';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
 import { ScenarioCompletions } from '../classroom-scenario/scenario-completions';
 import { SCENARIO_KEYS } from '../classroom-scenario/scenario-texts';
+import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { SourceText } from '../source-text/source-text';
@@ -39,6 +46,15 @@ export function whyTextId(id: WhyTopicId): string {
 
 /** Éléments qui peuvent recevoir le focus au clavier. */
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex="0"]';
+
+/** Libellé de chaque niveau de scénario (#1147). */
+const LEVEL_KEYS: Readonly<Record<ScenarioLevel, MessageKey>> = {
+  decouverte: 'guide.level.decouverte',
+  intermediaire: 'guide.level.intermediaire',
+};
+
+/** Choix du filtre par niveau, dans l'ordre d'affichage (#1147). */
+const LEVEL_FILTERS: readonly ScenarioLevelFilter[] = ['tous', ...SCENARIO_LEVELS];
 
 /** Issue de la copie du lien d'un scénario (#1119). */
 interface ScenarioLinkCopy {
@@ -138,6 +154,22 @@ interface ScenarioLinkCopy {
         </button>
       }
       <h3 class="guide__group">{{ t('guide.scenarios') }}</h3>
+      <fieldset class="guide__filter" data-guide-scenario-filter>
+        <legend class="guide__filter-legend">{{ t('guide.scenarioFilter') }}</legend>
+        @for (option of levelOptions(); track option.value) {
+          <label class="guide__filter-option">
+            <input
+              type="radio"
+              name="guide-scenario-level"
+              [value]="option.value"
+              [checked]="levelFilter() === option.value"
+              [attr.data-guide-scenario-level]="option.value"
+              (change)="levelFilter.set(option.value)"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </fieldset>
       @for (scenario of scenarios(); track scenario.id) {
         <div class="guide__scenario">
           <button
@@ -167,6 +199,9 @@ interface ScenarioLinkCopy {
               t('guide.scenarioDone')
             }}</span>
           }
+          <span class="guide__meta" [attr.data-guide-scenario-meta]="scenario.id">{{
+            scenario.meta
+          }}</span>
         </div>
         @if (linkCopy(); as copy) {
           @if (copy.id === scenario.id && !copy.ok) {
@@ -220,19 +255,33 @@ export class BeginnerGuide {
   /** Scénarios déjà réussis sur ce navigateur (#1135). */
   protected readonly completions = inject(ScenarioCompletions);
   private readonly document = inject(DOCUMENT);
+  /** Niveau des scénarios affichés (#1147) : tous à l'ouverture. */
+  protected readonly levelFilter = signal<ScenarioLevelFilter>('tous');
+  /** Choix du filtre par niveau, avec leur libellé (#1147). */
+  protected readonly levelOptions = computed(() =>
+    LEVEL_FILTERS.map((value) => ({
+      value,
+      label: this.t(value === 'tous' ? 'guide.scenarioFilterAll' : LEVEL_KEYS[value]),
+    })),
+  );
   /**
-   * Scénarios guidés pour la classe (#1117), avec le libellé de leur bouton de lancement et
-   * celui, lu par les lecteurs d'écran, de leur bouton « Copier le lien » (#1119), et la marque
-   * « fait » s'ils ont déjà été réussis (#1135).
+   * Scénarios guidés pour la classe (#1117) au niveau choisi (#1147), avec le libellé de leur
+   * bouton de lancement et celui, lu par les lecteurs d'écran, de leur bouton « Copier le lien »
+   * (#1119), leur niveau et leur durée estimée (#1147), et la marque « fait » s'ils ont déjà été
+   * réussis (#1135).
    */
   protected readonly scenarios = computed(() => {
     const done = this.completions.done();
-    return CLASSROOM_SCENARIOS.map((scenario) => {
+    return atLevel(CLASSROOM_SCENARIOS, this.levelFilter()).map((scenario) => {
       const title = this.t(SCENARIO_KEYS[scenario.id].title);
       return {
         id: scenario.id,
         label: this.t('guide.scenarioLaunch', { title }),
         copyLabel: this.t('guide.scenarioCopyLabel', { title }),
+        meta: this.t('guide.scenarioMeta', {
+          level: this.t(LEVEL_KEYS[scenario.level]),
+          minutes: scenario.durationMinutes,
+        }),
         done: done.includes(scenario.id),
       };
     });

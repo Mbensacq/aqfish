@@ -8,6 +8,8 @@ import {
   FirstTankPathPrefs,
 } from '../first-tank-path/first-tank-path-prefs';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
+import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
+import { I18n } from '../i18n/i18n';
 import {
   SCENARIO_COMPLETIONS_STORAGE_KEY,
   SCENARIO_COMPLETIONS_STORE,
@@ -327,6 +329,56 @@ describe('Guide du débutant (#240)', () => {
     expect(completionsStore.values.get(SCENARIO_COMPLETIONS_STORAGE_KEY)).toBe('[]');
     // Rien à effacer : le bouton disparaît.
     expect(root().querySelector('[data-guide-scenarios-clear]')).toBeNull();
+  });
+
+  it('niveau et durée (#1147) : affichés pour chaque scénario, en français puis en anglais', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    state.show();
+    await fixture.whenStable();
+    const metas = root().querySelectorAll('[data-guide-scenario-meta]');
+    expect(metas.length).toBe(CLASSROOM_SCENARIOS.length);
+    expect(
+      root().querySelector('[data-guide-scenario-meta="cycle-azote"]')?.textContent?.trim(),
+    ).toBe('Découverte, environ 20 min');
+    expect(
+      root().querySelector('[data-guide-scenario-meta="poisson-malade"]')?.textContent?.trim(),
+    ).toBe('Intermédiaire, environ 25 min');
+
+    TestBed.inject(I18n).setLocale('en');
+    await fixture.whenStable();
+    expect(
+      root().querySelector('[data-guide-scenario-meta="cycle-azote"]')?.textContent?.trim(),
+    ).toBe('Discovery, about 20 min');
+    expect(root().querySelector('[data-guide-scenario-filter] legend')?.textContent?.trim()).toBe(
+      'Level',
+    );
+    TestBed.inject(I18n).setLocale('fr');
+  });
+
+  it('filtre par niveau (#1147) : « Tous » coché à l’ouverture, chaque niveau garde les siens', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    state.show();
+    await fixture.whenStable();
+    const radio = (value: string): HTMLInputElement =>
+      root().querySelector(`[data-guide-scenario-level="${value}"]`) as HTMLInputElement;
+    const shown = (): string[] =>
+      Array.from(root().querySelectorAll('[data-guide-scenario]')).map(
+        (button) => button.getAttribute('data-guide-scenario') ?? '',
+      );
+    expect(radio('tous').checked).toBe(true);
+    expect(shown()).toEqual(CLASSROOM_SCENARIOS.map((scenario) => scenario.id));
+
+    for (const level of ['decouverte', 'intermediaire'] as const) {
+      radio(level).click();
+      await fixture.whenStable();
+      const expected = CLASSROOM_SCENARIOS.filter((scenario) => scenario.level === level);
+      expect(shown(), level).toEqual(expected.map((scenario) => scenario.id));
+      expect(radio(level).checked).toBe(true);
+    }
+
+    radio('tous').click();
+    await fixture.whenStable();
+    expect(shown().length).toBe(CLASSROOM_SCENARIOS.length);
   });
 
   it('aucun scénario réussi : ni marque ni bouton d’effacement', async () => {

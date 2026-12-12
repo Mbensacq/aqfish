@@ -243,3 +243,18 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   Les composés baissent aussi sans rinçage ; l'ordre des consignes impose seulement le geste.
 - **Suite possible** (décision de Planif) : un état d'encrassement de l'éponge qui réduit
   l'efficacité du filtre et que le rinçage rétablit, avec son format de sauvegarde.
+
+## Lot 11 : niveau, durée et filtre de la liste (#1147, Dev, cycle 436)
+
+- **Données** : chaque scénario porte `level` (`decouverte` ou `intermediaire`,
+  `SCENARIO_LEVELS` dans `sim/scenario-level.ts`) et `durationMinutes` (entier dans [5, 60],
+  une heure de cours au plus). `validateScenario` refuse un niveau inconnu (donnée mal typée
+  comprise) et une durée hors bornes, non entière ou non finie, avant tout autre contrôle.
+- **Répartition** : « découverte » pour les scénarios à un seul phénomène et gestes simples
+  (cycle de l'azote, trop de poissons, plantes et nitrates, trop de lumière), « intermédiaire »
+  pour ceux qui croisent deux réglages ou un traitement (panne de chauffage, pH qui dérive,
+  poisson malade, filtre encrassé). **Durées estimées** (15 à 25 min) : approximation de Dev,
+  non mesurée en classe, à corriger sur retour d'enseignant.
+- **Filtre** : boutons radio natifs dans un `fieldset` (« Tous », puis chaque niveau), donc
+  flèches du clavier sans code ; non mémorisé, « Tous » à chaque chargement. Le niveau et la
+  durée s'affichent sous les boutons de chaque scénario.
