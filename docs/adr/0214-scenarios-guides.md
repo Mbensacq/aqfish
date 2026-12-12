@@ -192,3 +192,29 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   tout ce qui ne le contient pas, remet ses ancêtres dans le flux (le panneau est fixe, la page
   plein écran sans défilement) et fixe les marges de la page (18 mm et 16 mm). Lignes de tableau,
   consignes et paragraphes ne se coupent pas entre deux pages.
+
+## Lot 9 : « Trop de lumière, trop d'algues » (#1145, Dev, cycle 434)
+
+- **Conditions ajoutées**, toutes portées sur l'eau et lues sans toucher au format de sauvegarde
+  (`WaterState.lighting` et `WaterState.algae` existent depuis #476) : éclairage au plus
+  (`lighting-at-most`, seuil dans [0, 24[ : à 24 h, la condition serait toujours vraie), plaques
+  d'algues visibles au plus (`algae-visible-at-most`, entier dans [0, 7] : huit plaques, toujours
+  vrai) et couverture moyenne des vitres au plus (`algae-coverage-at-most`, dans [0, 1[).
+  `scenarioFacts` relève en plus la durée d'éclairage (`lightingOf`), les plaques visibles (au
+  moins `ALGAE_VISIBLE_COVERAGE`, sans tableau intermédiaire) et la couverture (`algaeCoverage`).
+- **Bac de départ** : options facultatives `lighting` (heures par jour, arrondies comme le réglage
+  de la lampe) et `algae` (toutes les plaques à cette couverture, `sampleAlgae`), bornées et
+  vérifiées par `validateScenario` ; des algues dans un bac où elles ne poussent pas (bassin,
+  récif) sont refusées.
+- **Scénario** : bac tropical mûr de huit néons (non brouteurs), lampe à 14 h, vitres couvertes à
+  60 % (alerte « Algues envahissantes »), nitrates à 10 mg/L, sous le seuil de pousse (20) : la
+  lumière est seule en cause. Consignes : lampe à 10 h au plus, relever les algues et l'eau (test
+  de l'eau), racler jusqu'à quatre plaques visibles au plus, puis jusqu'à 20 % de couverture au
+  plus (deux plaques restantes), sous le seuil de l'alerte (25 %). À 10 h et nitrates bas, les
+  algues ne repoussent plus : seule la raclette les fait baisser (testé à gros pas sur un jour de
+  jeu, déterministe).
+- **« Relever » validé par le test de l'eau** : compter des taches n'est pas un geste que la
+  simulation voit ; la consigne demande de noter les algues et les nitrates, puis de marquer le
+  test de l'eau, comme « Mesurer l'eau » des autres scénarios.
+- **Pas de mesure affichée** dans le panneau pour les algues : l'alerte du tableau de bord
+  (« Algues envahissantes », puis « Algues en prolifération », puis plus rien) suit la consigne.

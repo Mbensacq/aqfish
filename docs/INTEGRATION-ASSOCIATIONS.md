@@ -81,6 +81,7 @@ l'identifiant du scénario.
 | Les plantes et les nitrates | <https://mbensacq.github.io/aqfish/?scenario=plantes-nitrates> |
 | Le pH qui dérive | <https://mbensacq.github.io/aqfish/?scenario=ph-derive> |
 | Le poisson malade | <https://mbensacq.github.io/aqfish/?scenario=poisson-malade> |
+| Trop de lumière, trop d'algues | <https://mbensacq.github.io/aqfish/?scenario=trop-de-lumiere> |
 
 Le bouton « Copier le lien », à côté de chaque scénario dans le guide du débutant, donne la même
 adresse. À l'ouverture, le scénario démarre sur son propre bac ; le bac que l'élève avait

@@ -16,7 +16,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -195,6 +195,32 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.poissonMalade.cured.title',
         action: 'scenario.poissonMalade.cured.action',
         why: 'scenario.poissonMalade.cured.why',
+      },
+    },
+  },
+  'trop-de-lumiere': {
+    title: 'scenario.tropDeLumiere.title',
+    conclusion: 'scenario.tropDeLumiere.conclusion',
+    steps: {
+      light: {
+        title: 'scenario.tropDeLumiere.light.title',
+        action: 'scenario.tropDeLumiere.light.action',
+        why: 'scenario.tropDeLumiere.light.why',
+      },
+      note: {
+        title: 'scenario.tropDeLumiere.note.title',
+        action: 'scenario.tropDeLumiere.note.action',
+        why: 'scenario.tropDeLumiere.note.why',
+      },
+      scrape: {
+        title: 'scenario.tropDeLumiere.scrape.title',
+        action: 'scenario.tropDeLumiere.scrape.action',
+        why: 'scenario.tropDeLumiere.scrape.why',
+      },
+      coverage: {
+        title: 'scenario.tropDeLumiere.coverage.title',
+        action: 'scenario.tropDeLumiere.coverage.action',
+        why: 'scenario.tropDeLumiere.coverage.why',
       },
     },
   },

@@ -1,3 +1,14 @@
+import {
+  ALGAE_PATCH_COUNT,
+  ALGAE_VISIBLE_COVERAGE,
+  MAX_LIGHTING_HOURS,
+  MIN_LIGHTING_HOURS,
+  algaeCoverage,
+  hasAlgae,
+  lightingOf,
+  sampleAlgae,
+  setLightingInPlace,
+} from './algae';
 import { MAX_TOTAL_FISH } from './constants';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { catchesIch, isIchAge, isIchContagious } from './disease';
@@ -75,7 +86,13 @@ export type ScenarioCondition =
   /** Traitement des points blancs en cours : la cure avance (`WaterState.ichCure`, #1133). */
   | { readonly kind: 'ich-treatment-active' }
   /** Au plus `count` animaux atteints de points blancs, incubation comprise (#1133 : guérison). */
-  | { readonly kind: 'ich-infected-at-most'; readonly count: number };
+  | { readonly kind: 'ich-infected-at-most'; readonly count: number }
+  /** Durée d'éclairage réglée à `hours` heures par jour au plus (`WaterState.lighting`, #1145). */
+  | { readonly kind: 'lighting-at-most'; readonly hours: number }
+  /** Au plus `count` plaques d'algues visibles (`sim/algae.ts`, #1145 : raclette). */
+  | { readonly kind: 'algae-visible-at-most'; readonly count: number }
+  /** Couverture moyenne des vitres par les algues, dans [0, 1], au plus `coverage` (#1145). */
+  | { readonly kind: 'algae-coverage-at-most'; readonly coverage: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -110,6 +127,13 @@ export interface ScenarioStartTank {
    * l'ordre parmi ceux qui peuvent les attraper (`catchesIch`) ; absent : aucun (#1133).
    */
   readonly ichInfected?: number;
+  /** Durée d'éclairage au départ, en heures par jour ; absente : celle par défaut (#1145). */
+  readonly lighting?: number;
+  /**
+   * Algues au départ : toutes les plaques à cette couverture, dans [0, 1] (`sampleAlgae`) ;
+   * absentes : aucune. Seulement dans un bac où les algues poussent (`hasAlgae`, #1145).
+   */
+  readonly algae?: number;
 }
 
 /** Scénario guidé. */
@@ -224,6 +248,12 @@ export interface ScenarioFacts {
   readonly ichInfected: number;
   /** Cure des points blancs en cours (`WaterState.ichCure` présente, #1133). */
   readonly ichTreatment: boolean;
+  /** Durée d'éclairage, en heures par jour (`lightingOf`, #1145). */
+  readonly lighting: number;
+  /** Plaques d'algues visibles (couverture d'au moins `ALGAE_VISIBLE_COVERAGE`, #1145). */
+  readonly algaeVisible: number;
+  /** Couverture moyenne des vitres par les algues, dans [0, 1] (`algaeCoverage`, #1145). */
+  readonly algaeCoverage: number;
 }
 
 /** Avancement d'un scénario. */
@@ -267,6 +297,9 @@ export function scenarioFacts(world: World): ScenarioFacts {
     ph: world.water.ph,
     ichInfected: countIchInfected(world),
     ichTreatment: world.water.ichCure !== undefined,
+    lighting: lightingOf(world.water),
+    algaeVisible: countAlgaeVisible(world.water.algae),
+    algaeCoverage: algaeCoverage(world.water.algae),
   };
 }
 
@@ -275,6 +308,17 @@ function countPlants(world: World): number {
   let count = 0;
   for (const item of world.decor) {
     if (item.kind === 'plant') {
+      count++;
+    }
+  }
+  return count;
+}
+
+/** Plaques d'algues visibles, sans tableau intermédiaire (appelé à chaque relevé). */
+function countAlgaeVisible(algae: readonly number[] | undefined): number {
+  let count = 0;
+  for (const cover of algae ?? []) {
+    if (cover >= ALGAE_VISIBLE_COVERAGE) {
       count++;
     }
   }
@@ -320,7 +364,7 @@ function infectAtStartInPlace(world: MutableWorld, count: number): void {
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
  * de départ (dont les porteurs des points blancs), filtre neuf, consigne du chauffage,
- * température de l'eau, nitrates, pH et décor sans plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
+ * température de l'eau, nitrates, pH, éclairage, algues et décor sans plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
 export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   const { start } = scenario;
@@ -338,7 +382,7 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   return world;
 }
 
-/** Filtre neuf, chauffage, température, nitrates et pH de départ de `start`, appliqués à `water`. */
+/** Filtre neuf, chauffage, température, nitrates, pH, éclairage et algues de départ de `start`, appliqués à `water`. */
 function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
   if (start.newFilter) {
     startFilterCyclingInPlace(water);
@@ -355,6 +399,13 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
   if (start.ph !== undefined) {
     water.ph = start.ph;
   }
+  if (start.lighting !== undefined) {
+    setLightingInPlace(water, start.lighting);
+  }
+  const algae = start.algae === undefined ? undefined : sampleAlgae(start.algae);
+  if (algae !== undefined) {
+    water.algae = algae;
+  }
 }
 
 /** Avancement neuf de `scenario`, qui commence à l'instantané `facts`. */
@@ -362,7 +413,7 @@ export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts)
   return { scenario: scenario.id, startedAt: facts.time, foodAtStart: facts.foodDropped, done: 0 };
 }
 
-/** Condition portée sur l'eau : composés, température, chauffage, pH. */
+/** Condition portée sur l'eau : composés, température, chauffage, pH, éclairage, algues. */
 type WaterCondition = Extract<
   ScenarioCondition,
   {
@@ -373,7 +424,10 @@ type WaterCondition = Extract<
       | 'temperature-at-least'
       | 'heater-at-least'
       | 'ph-at-least'
-      | 'ph-at-most';
+      | 'ph-at-most'
+      | 'lighting-at-most'
+      | 'algae-visible-at-most'
+      | 'algae-coverage-at-most';
   }
 >;
 
@@ -385,6 +439,9 @@ const WATER_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<WaterConditi
   'heater-at-least',
   'ph-at-least',
   'ph-at-most',
+  'lighting-at-most',
+  'algae-visible-at-most',
+  'algae-coverage-at-most',
 ]);
 
 function isWaterCondition(condition: ScenarioCondition): condition is WaterCondition {
@@ -408,6 +465,12 @@ function waterConditionMet(condition: WaterCondition, facts: ScenarioFacts): boo
       return facts.ph >= condition.ph;
     case 'ph-at-most':
       return facts.ph <= condition.ph;
+    case 'lighting-at-most':
+      return facts.lighting <= condition.hours;
+    case 'algae-visible-at-most':
+      return facts.algaeVisible <= condition.count;
+    case 'algae-coverage-at-most':
+      return facts.algaeCoverage <= condition.coverage;
   }
 }
 
@@ -563,7 +626,23 @@ function waterUnreachable(condition: WaterCondition): string | null {
       return phOutOf(condition.ph, false);
     case 'ph-at-most':
       return phOutOf(condition.ph, true);
+    case 'lighting-at-most':
+      return atMostOutOf(condition.hours, MIN_LIGHTING_HOURS, MAX_LIGHTING_HOURS, 'éclairage (h)');
+    case 'algae-visible-at-most':
+      return countOutOf(condition.count, 0, ALGAE_PATCH_COUNT - 1, 'plaques d’algues visibles');
+    case 'algae-coverage-at-most':
+      return atMostOutOf(condition.coverage, 0, 1, 'couverture des algues');
   }
+}
+
+/**
+ * `null` si `value` est un seuil « au plus » dans [`min`, `max`[ (au maximum, la condition serait
+ * toujours vraie), la raison sinon (`what` : la grandeur).
+ */
+function atMostOutOf(value: number, min: number, max: number, what: string): string | null {
+  return Number.isFinite(value) && value >= min && value < max
+    ? null
+    : `${what} dans [${min}, ${max}[ attendu (reçu : ${value})`;
 }
 
 /** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
@@ -594,12 +673,17 @@ function invalidStart(start: ScenarioStartTank): string | null {
     [start.temperature, MIN_WATER_TEMPERATURE, MAX_WATER_TEMPERATURE, 'température (°C)'],
     [start.nitrate, 0, MAX_CONCENTRATIONS.nitrate, 'nitrates (mg/L)'],
     [start.ph, MIN_PH, MAX_PH, 'pH'],
+    [start.lighting, MIN_LIGHTING_HOURS, MAX_LIGHTING_HOURS, 'éclairage (h)'],
+    [start.algae, 0, 1, 'couverture des algues'],
   ];
   for (const [value, min, max, what] of checks) {
     const reason = value === undefined ? null : outOf(value, min, max, what);
     if (reason !== null) {
       return reason;
     }
+  }
+  if (start.algae !== undefined && start.algae > 0 && !hasAlgae(start.environment)) {
+    return `algues dans un bac où elles ne poussent pas (${start.environment})`;
   }
   return start.ichInfected === undefined
     ? null
@@ -608,7 +692,8 @@ function invalidStart(start: ScenarioStartTank): string | null {
 
 /**
  * Valide `scenario` : au moins une consigne, identifiants uniques, bac de départ dans les bornes
- * (consigne du chauffage, température de l'eau, nitrates, pH, porteurs des points blancs),
+ * (consigne du chauffage, température de l'eau, nitrates, pH, éclairage, algues, porteurs des
+ * points blancs),
  * chaque condition atteignable (bornes de la simulation) et **fausse** sur le bac de départ
  * (sinon la consigne se cocherait seule). Ne lève jamais.
  */
