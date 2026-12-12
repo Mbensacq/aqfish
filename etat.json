@@ -15686,6 +15686,12 @@
           "debut": "2026-12-11T23:43:45.181Z",
           "fin": "2026-12-12T00:29:44.189Z",
           "note": "PR #1151 : max-params de rain-layer, coral-model et free-camera-touch (#1150) + ROADMAP v1.50/v1.51, CI verte 12/12 ; 3 exceptions retirées ; captures 222/224 identiques à c432/c431 (2 écarts d'interface invisibles) ; e2e locaux non finis, laissés à la CI"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-12T00:30:40.570Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
