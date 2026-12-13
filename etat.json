@@ -16046,6 +16046,12 @@
           "debut": "2026-12-13T03:22:27.686Z",
           "fin": "2026-12-13T04:14:28.490Z",
           "note": "PR #1170 : filtre encrassé signalé (alerte, calendrier, séance avant/après, textes FR/EN), CI verte ; verify local sans e2e complet (e2e touchés OK) ; captures 223/224 identiques à latest (avant-acheter = changement c442) ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T04:15:01.797Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
