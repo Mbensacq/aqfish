@@ -16120,10 +16120,10 @@
           "note": "PR #1173 : scénario « Un coup de pouce aux bactéries » (conditions filter-maturity-at-least et bacteria-starter-active, test à gros pas avec et sans amorce, empreinte du bac de départ), CI verte (e2e complet) ; verify local sans e2e complet ; bornes extraites dans sim/scenario-bounds.ts (limite de taille) ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T07:45:04.527Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T08:14:58.510Z",
+          "note": "Verdict OK, 0 bug, 184 captures identiques + capture du scénario regardée, unitaires (8313), lint, build et CI verts ; e2e du scénario rejoué, verify e2e complet non rejoué localement"
         }
       },
       "metriques": {}
