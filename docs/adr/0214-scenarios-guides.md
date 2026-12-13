@@ -399,3 +399,33 @@ Troisième lot de l'épopée v1.52 : le joueur voit l'éponge encrassée et sait
   (`careText.filter.*`, `careText.rinse.*`) : l'étape est traduite en anglais.
 - **Empreintes et captures** : aucun changement de comportement de la simulation ; l'alerte
   n'apparaît dans aucun bac de départ (encrassement nul ou faible au moment des captures).
+
+## Lot 16 : « Le filtre encrassé » dépend du rinçage (#1165, Dev, cycle 444)
+
+Dernier lot de l'épopée v1.52, clôt la suite de #1155 : le scénario porte enfin sur sa cause.
+
+- **Option de départ** `spongeDirt` (`ScenarioStartTank`), encrassement de l'éponge dans
+  [0, 1], vérifiée par `validateScenario` avec les autres bornes du bac de départ (« encrassement
+  de l'éponge dans [0, 1] attendu »). Absente ou nulle : le champ n'est pas posé, éponge propre
+  comme dans tout bac par défaut ; les autres scénarios et les empreintes ne changent pas.
+- **Condition** `sponge-dirt-at-most` (`dirt` dans [0, 1[ : à 1, elle serait toujours vraie),
+  lue sur `ScenarioFacts.spongeDirt` (`spongeDirt(water)`), rangée parmi les conditions sur
+  l'eau. Fiche de l'enseignant : « Éponge du filtre encrassée : au plus 10 % ». La courbe du
+  bilan ne la suit pas (pas une mesure de l'eau) : elle reste celle de l'ammoniaque.
+- **Scénario** : éponge encrassée à 0,9 au départ (`DIRTY_FILTER_START_SPONGE`, au-dessus de
+  l'alerte « Filtre encrassé », filtre à `cloggingFactor(0,9)` ≈ 0,33 de son efficacité). La
+  consigne « Rincer l'éponge » passe de `maintenance-done` (filtre) à `sponge-dirt-at-most` 0,1
+  (`DIRTY_FILTER_CLEAN_SPONGE`) : « Fait » au calendrier sans rincer ne la valide plus ; un
+  rinçage au robinet la valide, mais le filtre affaibli fait redescendre l'ammoniaque plus
+  lentement (inchangé).
+- **Temps imparti** : la durée de la séance (20 min) à la vitesse ×4 des consignes, soit quatre
+  jours de jeu. Testé à gros pas : avec rinçage dans l'eau du bac, toutes les consignes sont
+  faites avant ; sans rinçage, aucune au-delà du test de l'eau, et même hors de l'ordre des
+  consignes les nitrites restent à plus de trois fois leur seuil (l'ammoniaque, elle, finit par
+  descendre lentement : le plancher du filtre bouché garde un quart de son efficacité).
+- **Textes** : la mention « le jeu ne simule pas une éponge bouchée » disparaît (FR et EN) ; le
+  test de l'eau cite l'encrassement de départ, le rinçage et l'ammoniaque disent l'effet du
+  geste, but et conclusion parlent de l'éponge bouchée. L'alerte `sponge` apparaît au départ du
+  scénario (capture `scenario-filtre-encrasse-three-quarter` modifiée, voulu).
+- **Format** : sauvegarde des scénarios réussis inchangée (clé `aqfish.scenarios-reussis.v1`,
+  identifiant `filtre-encrasse`).

@@ -65,6 +65,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Glass covered in algae: at most 15%',
       ],
       [
+        { kind: 'sponge-dirt-at-most', dirt: 0.1 },
+        'Éponge du filtre encrassée : au plus 10 %',
+        'Filter sponge clogged: at most 10%',
+      ],
+      [
         { kind: 'lighting-at-most', hours: 8 },
         'Éclairage : au plus 8 h par jour',
         'Lighting: at most 8 h a day',

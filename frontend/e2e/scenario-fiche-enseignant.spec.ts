@@ -117,6 +117,10 @@ test.describe('en anglais', () => {
     await expect(sheet.locator('[data-teacher-sheet-step="ammonia"]')).toContainText(
       'Expected value: Ammonia: at most',
     );
+    await expect(sheet.locator('[data-teacher-sheet-step="rinse"]')).toContainText(
+      'Expected value: Filter sponge clogged: at most 10%',
+    );
+    await expect(sheet).not.toContainText('does not simulate');
     expect(await frenchOnScreen(page, 'fiche de l’enseignant')).toEqual([]);
   });
 });

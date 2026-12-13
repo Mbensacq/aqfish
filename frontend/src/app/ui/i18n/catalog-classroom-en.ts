@@ -4,6 +4,7 @@ import {
   ALGAE_LIGHT_START_HOURS,
   ALGAE_LIGHT_START_NITRATE,
   ALGAE_LIGHT_TARGET_COVER,
+  DIRTY_FILTER_START_SPONGE,
 } from '../../sim/classroom-scenarios';
 import type { CLASSROOM_FR } from './catalog-classroom-fr';
 
@@ -85,6 +86,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.lightingAtMost': 'Lighting: at most {value} h a day',
   'scenario.condition.algaeVisibleAtMost': 'Visible algae patches: at most {count}',
   'scenario.condition.algaeCoverageAtMost': 'Glass covered in algae: at most {value}%',
+  'scenario.condition.spongeDirtAtMost': 'Filter sponge clogged: at most {value}%',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
   'guide.scenarioCopy': 'Copy link',
@@ -282,24 +284,23 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.tropDeLumiere.coverage.why': `Below ${Math.round(ALGAE_WATCH_COVERAGE * 100)}% of the glass covered, the alert disappears. With ${ALGAE_LIGHT_LIMIT_HOURS} h of lighting and few nitrates, algae no longer grow back (game approximation).`,
   'scenario.filtreEncrasse.title': 'The clogged filter',
   'scenario.filtreEncrasse.goal':
-    'Understand why a filter is cleaned gently: its bacteria remove ammonia, then nitrite.',
+    'Understand why a clogged sponge filters poorly, and why it is rinsed gently: its bacteria remove ammonia, then nitrite.',
   'scenario.filtreEncrasse.conclusion':
-    'A filter needs regular but gentle cleaning: rinsed in tank water, the sponge is clean and keeps its bacteria, which clear the ammonia and then the nitrites.',
+    'A clogged sponge lets less water reach its bacteria: the filter cleans the water less well. Rinse it regularly but gently: in tank water, it becomes clean again and keeps its bacteria, which clear the ammonia and then the nitrites.',
   'scenario.filtreEncrasse.test.title': 'Notice the problem and test the water',
   'scenario.filtreEncrasse.test.action':
     'Read the NH₃/NH₄⁺ and NO₂⁻ gauges, then “Maintenance” at the bottom: “Done” on “Water test”.',
-  'scenario.filtreEncrasse.test.why':
-    'Suppose the filter has not been cleaned for a long time: the water is loaded, ammonia and nitrites are above the “watch” threshold. Filter bacteria need oxygen (UF/IFAS): a clogged sponge lets less of it through (game approximation).',
+  'scenario.filtreEncrasse.test.why': `The filter has not been cleaned for a long time: its sponge is ${Math.round(DIRTY_FILTER_START_SPONGE * 100)}% clogged (“Clogged filter” alert) and the water is loaded, ammonia and nitrites are above the “watch” threshold. Filter bacteria need oxygen (UF/IFAS): a clogged sponge lets less of it through, and the filter cleans the water less well (game approximation).`,
   'scenario.filtreEncrasse.rinse.title': 'Rinse the sponge in tank water',
   'scenario.filtreEncrasse.rinse.action':
     '“Maintenance” at the bottom, then “Look after the tank”: at the “The filter” step, rinse the sponge in the tank water.',
   'scenario.filtreEncrasse.rinse.why':
-    'Tap water chlorine also kills the filter bacteria: rinse the sponge in water taken from the tank. In the game, a tap rinse kills half of them (game approximation).',
+    'Once rinsed, the sponge is clean again and water flows through the whole filter. Tap water chlorine also kills its bacteria: rinse it in water taken from the tank. In the game, a tap rinse kills half of them (game approximation).',
   'scenario.filtreEncrasse.ammonia.title': 'Watch the ammonia go down',
   'scenario.filtreEncrasse.ammonia.action':
     'Let the tank run (speed ×4); follow the NH₃/NH₄⁺ curve down to 0.5 mg/L at most.',
   'scenario.filtreEncrasse.ammonia.why':
-    'The filter bacteria turn ammonia into nitrites. The game does not simulate a clogged sponge: the filter kept alive is what brings the ammonia down (game approximation).',
+    'The filter bacteria turn ammonia into nitrites. With the sponge rinsed, water reaches them again: the ammonia drops in about one game day; with a clogged sponge, it would take several (game approximation).',
   'scenario.filtreEncrasse.nitrite.title': 'Watch the nitrites go down',
   'scenario.filtreEncrasse.nitrite.action':
     'Keep going; follow the NO₂⁻ curve down to 0.1 mg/L at most.',

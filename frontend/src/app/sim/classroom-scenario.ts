@@ -13,6 +13,7 @@ import { MAX_TOTAL_FISH } from './constants';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { catchesIch, isIchAge, isIchContagious } from './disease';
 import { startFilterCyclingInPlace } from './filter-maturation';
+import { spongeDirt } from './filter-rinse';
 import type { MaintenanceLogEntry, MaintenanceTask } from './maintenance';
 import { cloneWorld, createDefaultWorld } from './world';
 import {
@@ -96,7 +97,9 @@ export type ScenarioCondition =
   /** Au plus `count` plaques d'algues visibles (`sim/algae.ts`, #1145 : raclette). */
   | { readonly kind: 'algae-visible-at-most'; readonly count: number }
   /** Couverture moyenne des vitres par les algues, dans [0, 1], au plus `coverage` (#1145). */
-  | { readonly kind: 'algae-coverage-at-most'; readonly coverage: number };
+  | { readonly kind: 'algae-coverage-at-most'; readonly coverage: number }
+  /** Éponge du filtre encrassée à `dirt`, dans [0, 1], au plus (`WaterState.spongeDirt`, #1165). */
+  | { readonly kind: 'sponge-dirt-at-most'; readonly dirt: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -142,6 +145,11 @@ export interface ScenarioStartTank {
    * absentes : aucune. Seulement dans un bac où les algues poussent (`hasAlgae`, #1145).
    */
   readonly algae?: number;
+  /**
+   * Encrassement de l'éponge du filtre au départ, dans [0, 1] (`WaterState.spongeDirt`) ;
+   * absent ou nul : éponge propre, champ absent comme dans tout bac par défaut (#1165).
+   */
+  readonly spongeDirt?: number;
 }
 
 /** Scénario guidé. */
@@ -271,6 +279,8 @@ export interface ScenarioFacts {
   readonly algaeVisible: number;
   /** Couverture moyenne des vitres par les algues, dans [0, 1] (`algaeCoverage`, #1145). */
   readonly algaeCoverage: number;
+  /** Encrassement de l'éponge du filtre, dans [0, 1] (`spongeDirt`, #1165). */
+  readonly spongeDirt: number;
 }
 
 /** Avancement d'un scénario. */
@@ -317,6 +327,7 @@ export function scenarioFacts(world: World): ScenarioFacts {
     lighting: lightingOf(world.water),
     algaeVisible: countAlgaeVisible(world.water.algae),
     algaeCoverage: algaeCoverage(world.water.algae),
+    spongeDirt: spongeDirt(world.water),
   };
 }
 
@@ -381,7 +392,8 @@ function infectAtStartInPlace(world: MutableWorld, count: number): void {
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
  * de départ (dont les porteurs des points blancs), filtre neuf, consigne du chauffage,
- * température de l'eau, composés azotés, pH, éclairage, algues et décor sans plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
+ * température de l'eau, composés azotés, pH, éclairage, algues, éponge encrassée et décor sans
+ * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
 export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   const { start } = scenario;
@@ -399,7 +411,10 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   return world;
 }
 
-/** Filtre neuf, chauffage, température, composés azotés, pH, éclairage et algues de départ de `start`, appliqués à `water`. */
+/**
+ * Filtre neuf, chauffage, température, composés azotés, pH, éclairage, algues et encrassement de
+ * l'éponge de départ de `start`, appliqués à `water`.
+ */
 function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
   if (start.newFilter) {
     startFilterCyclingInPlace(water);
@@ -420,6 +435,9 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
   const algae = start.algae === undefined ? undefined : sampleAlgae(start.algae);
   if (algae !== undefined) {
     water.algae = algae;
+  }
+  if (start.spongeDirt !== undefined && start.spongeDirt > 0) {
+    water.spongeDirt = start.spongeDirt;
   }
 }
 
@@ -452,7 +470,8 @@ type WaterCondition = Extract<
       | 'ph-at-most'
       | 'lighting-at-most'
       | 'algae-visible-at-most'
-      | 'algae-coverage-at-most';
+      | 'algae-coverage-at-most'
+      | 'sponge-dirt-at-most';
   }
 >;
 
@@ -467,6 +486,7 @@ const WATER_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<WaterConditi
   'lighting-at-most',
   'algae-visible-at-most',
   'algae-coverage-at-most',
+  'sponge-dirt-at-most',
 ]);
 
 function isWaterCondition(condition: ScenarioCondition): condition is WaterCondition {
@@ -496,6 +516,8 @@ function waterConditionMet(condition: WaterCondition, facts: ScenarioFacts): boo
       return facts.algaeVisible <= condition.count;
     case 'algae-coverage-at-most':
       return facts.algaeCoverage <= condition.coverage;
+    case 'sponge-dirt-at-most':
+      return facts.spongeDirt <= condition.dirt;
   }
 }
 
@@ -657,6 +679,8 @@ function waterUnreachable(condition: WaterCondition): string | null {
       return countOutOf(condition.count, 0, ALGAE_PATCH_COUNT - 1, 'plaques d’algues visibles');
     case 'algae-coverage-at-most':
       return atMostOutOf(condition.coverage, 0, 1, 'couverture des algues');
+    case 'sponge-dirt-at-most':
+      return atMostOutOf(condition.dirt, 0, 1, 'encrassement de l’éponge');
   }
 }
 
@@ -702,6 +726,7 @@ function invalidStart(start: ScenarioStartTank): string | null {
     [start.ph, MIN_PH, MAX_PH, 'pH'],
     [start.lighting, MIN_LIGHTING_HOURS, MAX_LIGHTING_HOURS, 'éclairage (h)'],
     [start.algae, 0, 1, 'couverture des algues'],
+    [start.spongeDirt, 0, 1, 'encrassement de l’éponge'],
   ];
   for (const [value, min, max, what] of checks) {
     const reason = value === undefined ? null : outOf(value, min, max, what);
@@ -721,7 +746,7 @@ function invalidStart(start: ScenarioStartTank): string | null {
  * Valide `scenario` : niveau connu et durée estimée dans les bornes (#1147), au moins une consigne,
  * identifiants uniques, bac de départ dans les bornes
  * (consigne du chauffage, température de l'eau, ammoniaque, nitrites, nitrates, pH, éclairage,
- * algues, porteurs des points blancs),
+ * algues, porteurs des points blancs, encrassement de l'éponge),
  * chaque condition atteignable (bornes de la simulation) et **fausse** sur le bac de départ
  * (sinon la consigne se cocherait seule). Ne lève jamais.
  */

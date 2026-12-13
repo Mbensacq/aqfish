@@ -4,6 +4,7 @@ import {
   ALGAE_LIGHT_START_HOURS,
   ALGAE_LIGHT_START_NITRATE,
   ALGAE_LIGHT_TARGET_COVER,
+  DIRTY_FILTER_START_SPONGE,
 } from '../../sim/classroom-scenarios';
 
 /**
@@ -85,6 +86,7 @@ export const CLASSROOM_FR = {
   'scenario.condition.lightingAtMost': 'Éclairage : au plus {value} h par jour',
   'scenario.condition.algaeVisibleAtMost': 'Plaques d’algues visibles : au plus {count}',
   'scenario.condition.algaeCoverageAtMost': 'Vitres couvertes d’algues : au plus {value} %',
+  'scenario.condition.spongeDirtAtMost': 'Éponge du filtre encrassée : au plus {value} %',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',
@@ -287,24 +289,23 @@ export const CLASSROOM_FR = {
   'scenario.tropDeLumiere.coverage.why': `Sous ${Math.round(ALGAE_WATCH_COVERAGE * 100)} % de vitres couvertes, l’alerte disparaît. Avec ${ALGAE_LIGHT_LIMIT_HOURS} h d’éclairage et peu de nitrates, les algues ne repoussent plus (approximation de jeu).`,
   'scenario.filtreEncrasse.title': 'Le filtre encrassé',
   'scenario.filtreEncrasse.goal':
-    'Comprendre pourquoi un filtre se nettoie en douceur : ses bactéries font disparaître l’ammoniaque puis les nitrites.',
+    'Comprendre pourquoi une éponge bouchée épure mal, et pourquoi on la rince en douceur : ses bactéries font disparaître l’ammoniaque puis les nitrites.',
   'scenario.filtreEncrasse.conclusion':
-    'Un filtre se nettoie régulièrement, mais en douceur : rincée dans l’eau du bac, l’éponge est propre et garde ses bactéries, qui font disparaître l’ammoniaque puis les nitrites.',
+    'Une éponge encrassée laisse passer moins d’eau vers ses bactéries : le filtre épure moins bien. On la rince régulièrement, mais en douceur : dans l’eau du bac, elle redevient propre et garde ses bactéries, qui font disparaître l’ammoniaque puis les nitrites.',
   'scenario.filtreEncrasse.test.title': 'Constater et tester l’eau',
   'scenario.filtreEncrasse.test.action':
     'Lisez les jauges NH₃/NH₄⁺ et NO₂⁻, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
-  'scenario.filtreEncrasse.test.why':
-    'On suppose que le filtre n’a pas été nettoyé depuis longtemps : l’eau est chargée, ammoniaque et nitrites dépassent le seuil « à surveiller ». Les bactéries du filtre ont besoin d’oxygène (UF/IFAS) : une éponge bouchée en laisse passer moins (approximation de jeu).',
+  'scenario.filtreEncrasse.test.why': `Le filtre n’a pas été nettoyé depuis longtemps : son éponge est encrassée à ${Math.round(DIRTY_FILTER_START_SPONGE * 100)} % (alerte « Filtre encrassé ») et l’eau est chargée, ammoniaque et nitrites dépassent le seuil « à surveiller ». Les bactéries du filtre ont besoin d’oxygène (UF/IFAS) : une éponge bouchée en laisse passer moins, et le filtre épure moins bien (approximation de jeu).`,
   'scenario.filtreEncrasse.rinse.title': 'Rincer l’éponge dans l’eau du bac',
   'scenario.filtreEncrasse.rinse.action':
     '« Entretien » en bas, puis « Entretenir le bac » : à l’étape « Le filtre », rincez l’éponge « Dans l’eau du bac ».',
   'scenario.filtreEncrasse.rinse.why':
-    'Le chlore du robinet tue aussi les bactéries du filtre : on rince l’éponge dans de l’eau retirée du bac. Dans le jeu, un rinçage au robinet en tue la moitié (approximation de jeu).',
+    'Rincée, l’éponge redevient propre et l’eau traverse de nouveau tout le filtre. Le chlore du robinet tue aussi ses bactéries : on la rince dans de l’eau retirée du bac. Dans le jeu, un rinçage au robinet en tue la moitié (approximation de jeu).',
   'scenario.filtreEncrasse.ammonia.title': 'Voir l’ammoniaque redescendre',
   'scenario.filtreEncrasse.ammonia.action':
     'Laissez tourner le bac (vitesse ×4) ; suivez la courbe NH₃/NH₄⁺ jusqu’à 0,5 mg/L au plus.',
   'scenario.filtreEncrasse.ammonia.why':
-    'Les bactéries du filtre transforment l’ammoniaque en nitrites. Le jeu ne simule pas une éponge bouchée : c’est le filtre gardé vivant qui fait baisser l’ammoniaque (approximation de jeu).',
+    'Les bactéries du filtre transforment l’ammoniaque en nitrites. Éponge rincée, l’eau les traverse de nouveau : l’ammoniaque baisse en un jour de jeu environ ; éponge bouchée, il en faudrait plusieurs (approximation de jeu).',
   'scenario.filtreEncrasse.nitrite.title': 'Voir les nitrites redescendre',
   'scenario.filtreEncrasse.nitrite.action':
     'Continuez ; suivez la courbe NO₂⁻ jusqu’à 0,1 mg/L au plus.',

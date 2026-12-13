@@ -465,9 +465,23 @@ export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
 export const DIRTY_FILTER_POPULATION = [{ species: 'neon', count: 8 }] as const;
 
 /**
+ * Encrassement de l'éponge au départ, dans [0, 1] : presque bouchée, au-dessus du seuil de
+ * l'alerte « Filtre encrassé » (`SPONGE_CLOGGED_ALERT`). Le filtre n'épure plus qu'à
+ * `cloggingFactor(0,9)` ≈ 0,33 de son efficacité (`sim/sponge-clogging.ts`). Approximation de jeu.
+ */
+export const DIRTY_FILTER_START_SPONGE = 0.9;
+
+/**
+ * Encrassement à atteindre, condition « filtre propre » : 10 % au plus. Seul un rinçage y ramène
+ * l'éponge (`rinseFilterInPlace`) ; ensuite, elle ne se réencrasse que d'un centième par jour
+ * environ (approximation de jeu).
+ */
+export const DIRTY_FILTER_CLEAN_SPONGE = 0.1;
+
+/**
  * Ammoniaque au départ, en mg/L : au-dessus du seuil « à surveiller » de la jauge (1 mg/L,
- * `COMPOUND_THRESHOLDS`), sous « mauvaise » (2,5). Approximation de jeu : le jeu ne simule pas
- * l'éponge bouchée, l'eau chargée est posée au départ.
+ * `COMPOUND_THRESHOLDS`), sous « mauvaise » (2,5). Approximation de jeu : l'eau chargée par des
+ * jours d'éponge bouchée est posée au départ.
  */
 export const DIRTY_FILTER_START_AMMONIA = 1.5;
 
@@ -481,24 +495,27 @@ export const DIRTY_FILTER_TARGET_AMMONIA = 0.5;
 export const DIRTY_FILTER_TARGET_NITRITE = 0.1;
 
 /**
- * « Le filtre encrassé » (`sim/filter-rinse.ts` ; `docs/SOINS.md` § 2, « Cyclage » et « Éponge
- * du filtre »). Bac tropical mûr dont l'eau est chargée en ammoniaque et en nitrites. On teste
- * l'eau, on rince l'éponge dans l'eau du bac (au robinet, le chlore tue la moitié des bactéries,
- * approximation de jeu), puis le filtre fait redescendre l'ammoniaque et les nitrites (testé à
- * gros pas). Le jeu ne simule ni le débit ni l'encrassement de l'éponge : ADR 0214, lot 10.
+ * « Le filtre encrassé » (`sim/filter-rinse.ts`, `sim/sponge-clogging.ts` ; `docs/SOINS.md` § 2,
+ * « Cyclage » et « Éponge du filtre »). Bac tropical mûr à l'éponge presque bouchée, dont l'eau
+ * est chargée en ammoniaque et en nitrites. On teste l'eau, on rince l'éponge dans l'eau du bac
+ * (au robinet, le chlore tue la moitié des bactéries, approximation de jeu), puis le filtre, de
+ * nouveau traversé, fait redescendre l'ammoniaque et les nitrites. Sans rinçage, la consigne
+ * « filtre propre » ne se valide jamais et les nitrites restent au-dessus de leur seuil pendant
+ * toute la séance (testé à gros pas, ADR 0214, lot 16).
  */
 export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
   id: 'filtre-encrasse',
   title: 'Le filtre encrassé',
   level: 'intermediaire',
   durationMinutes: 20,
-  goal: 'Comprendre pourquoi un filtre se nettoie en douceur : ses bactéries font disparaître l’ammoniaque puis les nitrites.',
+  goal: 'Comprendre pourquoi une éponge bouchée épure mal, et pourquoi on la rince en douceur : ses bactéries font disparaître l’ammoniaque puis les nitrites.',
   start: {
     environment: 'tropical',
     newFilter: false,
     population: DIRTY_FILTER_POPULATION,
     ammonia: DIRTY_FILTER_START_AMMONIA,
     nitrite: DIRTY_FILTER_START_NITRITE,
+    spongeDirt: DIRTY_FILTER_START_SPONGE,
   },
   steps: [
     {
@@ -506,7 +523,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
       title: 'Constater et tester l’eau',
       action:
         'Lisez les jauges NH₃/NH₄⁺ et NO₂⁻, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
-      why: 'On suppose que le filtre n’a pas été nettoyé depuis longtemps : l’eau est chargée, ammoniaque et nitrites dépassent le seuil « à surveiller ». Les bactéries du filtre ont besoin d’oxygène (UF/IFAS) : une éponge bouchée en laisse passer moins (approximation de jeu).',
+      why: `Le filtre n’a pas été nettoyé depuis longtemps : son éponge est encrassée à ${Math.round(DIRTY_FILTER_START_SPONGE * 100)} % (alerte « Filtre encrassé ») et l’eau est chargée, ammoniaque et nitrites dépassent le seuil « à surveiller ». Les bactéries du filtre ont besoin d’oxygène (UF/IFAS) : une éponge bouchée en laisse passer moins, et le filtre épure moins bien (approximation de jeu).`,
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -514,14 +531,14 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
       title: 'Rincer l’éponge dans l’eau du bac',
       action:
         '« Entretien » en bas, puis « Entretenir le bac » : à l’étape « Le filtre », rincez l’éponge « Dans l’eau du bac ».',
-      why: 'Le chlore du robinet tue aussi les bactéries du filtre : on rince l’éponge dans de l’eau retirée du bac. Dans le jeu, un rinçage au robinet en tue la moitié (approximation de jeu).',
-      condition: { kind: 'maintenance-done', task: 'filter' },
+      why: 'Rincée, l’éponge redevient propre et l’eau traverse de nouveau tout le filtre. Le chlore du robinet tue aussi ses bactéries : on la rince dans de l’eau retirée du bac. Dans le jeu, un rinçage au robinet en tue la moitié (approximation de jeu).',
+      condition: { kind: 'sponge-dirt-at-most', dirt: DIRTY_FILTER_CLEAN_SPONGE },
     },
     {
       id: 'ammonia',
       title: 'Voir l’ammoniaque redescendre',
       action: `Laissez tourner le bac (vitesse ×4) ; suivez la courbe NH₃/NH₄⁺ jusqu’à ${frenchNumber(DIRTY_FILTER_TARGET_AMMONIA)} mg/L au plus.`,
-      why: 'Les bactéries du filtre transforment l’ammoniaque en nitrites. Le jeu ne simule pas une éponge bouchée : c’est le filtre gardé vivant qui fait baisser l’ammoniaque (approximation de jeu).',
+      why: 'Les bactéries du filtre transforment l’ammoniaque en nitrites. Éponge rincée, l’eau les traverse de nouveau : l’ammoniaque baisse en un jour de jeu environ ; éponge bouchée, il en faudrait plusieurs (approximation de jeu).',
       condition: {
         kind: 'compound-at-most',
         compound: 'ammonia',
@@ -541,7 +558,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
     },
   ],
   conclusion:
-    'Un filtre se nettoie régulièrement, mais en douceur : rincée dans l’eau du bac, l’éponge est propre et garde ses bactéries, qui font disparaître l’ammoniaque puis les nitrites.',
+    'Une éponge encrassée laisse passer moins d’eau vers ses bactéries : le filtre épure moins bien. On la rince régulièrement, mais en douceur : dans l’eau du bac, elle redevient propre et garde ses bactéries, qui font disparaître l’ammoniaque puis les nitrites.',
 };
 
 /** Scénarios proposés, dans l'ordre d'affichage. */
