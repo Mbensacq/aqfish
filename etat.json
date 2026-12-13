@@ -16078,10 +16078,10 @@
           "note": "Issue #1165 : Scénario « Le filtre encrassé » dépendant du rinçage (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T05:05:31.539Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T05:58:27.697Z",
+          "note": "PR #1171 : « Le filtre encrassé » part d'une éponge encrassée (0,9) et dépend du rinçage (condition sponge-dirt-at-most), CI verte ; verify local sans e2e complet (7 e2e touchés OK) ; test sponge-dirt du lot 1 corrigé en commit séparé ; 1 capture modifiée voulue (alerte au départ) ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
         }
       },
       "metriques": {}
