@@ -16232,6 +16232,12 @@
           "debut": "2026-12-13T13:22:13.640Z",
           "fin": "2026-12-13T13:45:19.660Z",
           "note": "Verdict OK, 0 bug, captures 213/214 identiques (1 écart connu, PIEGES), scénario regardé, e2e scénario vert, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T13:46:02.901Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
