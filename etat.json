@@ -16112,6 +16112,12 @@
           "debut": "2026-12-13T06:56:38.201Z",
           "fin": "2026-12-13T06:57:49.716Z",
           "note": "Issue #1172 : Scénario « Un coup de pouce aux bactéries » (amorce bactérienne, M) ; #1155 close"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T06:58:34.021Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
