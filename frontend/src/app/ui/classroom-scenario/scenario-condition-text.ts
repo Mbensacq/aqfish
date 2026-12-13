@@ -97,6 +97,9 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
       value: w.number(c.maturity * 100, PERCENT_DIGITS),
     }),
   'bacteria-starter-active': (_c, w) => w.t('scenario.condition.bacteriaStarter'),
+  'feeder-installed-and-filled': (_c, w) => w.t('scenario.condition.feederFilled'),
+  'days-elapsed-at-least': (c, w) =>
+    w.t('scenario.condition.daysElapsedAtLeast', { count: c.days }),
 };
 
 /**

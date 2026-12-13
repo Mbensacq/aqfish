@@ -25,7 +25,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -291,6 +291,33 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.amorceBacteries.maturity.title',
         action: 'scenario.amorceBacteries.maturity.action',
         why: 'scenario.amorceBacteries.maturity.why',
+      },
+    },
+  },
+  'partir-en-vacances': {
+    title: 'scenario.partirEnVacances.title',
+    conclusion: 'scenario.partirEnVacances.conclusion',
+    goal: 'scenario.partirEnVacances.goal',
+    steps: {
+      change: {
+        title: 'scenario.partirEnVacances.change.title',
+        action: 'scenario.partirEnVacances.change.action',
+        why: 'scenario.partirEnVacances.change.why',
+      },
+      feeder: {
+        title: 'scenario.partirEnVacances.feeder.title',
+        action: 'scenario.partirEnVacances.feeder.action',
+        why: 'scenario.partirEnVacances.feeder.why',
+      },
+      away: {
+        title: 'scenario.partirEnVacances.away.title',
+        action: 'scenario.partirEnVacances.away.action',
+        why: 'scenario.partirEnVacances.away.why',
+      },
+      test: {
+        title: 'scenario.partirEnVacances.test.title',
+        action: 'scenario.partirEnVacances.test.action',
+        why: 'scenario.partirEnVacances.test.why',
       },
     },
   },

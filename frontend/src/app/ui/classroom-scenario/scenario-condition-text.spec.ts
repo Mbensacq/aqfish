@@ -80,6 +80,16 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Bacteria starter added and active',
       ],
       [
+        { kind: 'feeder-installed-and-filled' },
+        'Distributeur automatique posé et rempli',
+        'Automatic feeder installed and filled',
+      ],
+      [
+        { kind: 'days-elapsed-at-least', days: 7 },
+        'Jours de jeu écoulés : au moins 7',
+        'Game days elapsed: at least 7',
+      ],
+      [
         { kind: 'lighting-at-most', hours: 8 },
         'Éclairage : au plus 8 h par jour',
         'Lighting: at most 8 h a day',

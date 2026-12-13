@@ -10,6 +10,7 @@ import {
   setLightingInPlace,
 } from './algae';
 import { MAX_TOTAL_FISH } from './constants';
+import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { catchesIch, isIchAge, isIchContagious } from './disease';
 import { filterMaturityPercent, startFilterCyclingInPlace } from './filter-maturation';
@@ -107,7 +108,20 @@ export type ScenarioCondition =
    */
   | { readonly kind: 'filter-maturity-at-least'; readonly maturity: number }
   /** Amorce de bactéries versée et encore active (`WaterState.bacteriaStarter`, #1172). */
-  | { readonly kind: 'bacteria-starter-active' };
+  | { readonly kind: 'bacteria-starter-active' }
+  /**
+   * Distributeur automatique posé et non vide (`World.feeder`, réserve > 0, #1176) : vraie
+   * seulement après le geste, le temps ne la valide jamais.
+   */
+  | { readonly kind: 'feeder-installed-and-filled' }
+  /**
+   * Au moins `days` jours de jeu écoulés depuis le début du scénario, entier dans
+   * [1, `MAX_SCENARIO_DAYS`], à la durée de journée par défaut (`DEFAULT_DAY_LENGTH_SECONDS`, #1176).
+   */
+  | { readonly kind: 'days-elapsed-at-least'; readonly days: number };
+
+/** Jours de jeu qu'une condition « jours écoulés » peut viser, au plus (#1176). */
+export const MAX_SCENARIO_DAYS = 30;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -296,6 +310,8 @@ export interface ScenarioFacts {
   readonly filterMaturity: number;
   /** Amorce de bactéries active : réserve présente (`WaterState.bacteriaStarter`, #1172). */
   readonly bacteriaStarter: boolean;
+  /** Distributeur automatique posé, réserve non vide (`World.feeder`, #1176). */
+  readonly feederFilled: boolean;
 }
 
 /** Avancement d'un scénario. */
@@ -345,6 +361,7 @@ export function scenarioFacts(world: World): ScenarioFacts {
     spongeDirt: spongeDirt(world.water),
     filterMaturity: filterMaturityPercent(world.water) / 100,
     bacteriaStarter: world.water.bacteriaStarter !== undefined,
+    feederFilled: world.feeder !== undefined && world.feeder.stock > 0,
   };
 }
 
@@ -575,6 +592,10 @@ export function conditionMet(
       return facts.ichInfected <= condition.count;
     case 'bacteria-starter-active':
       return facts.bacteriaStarter;
+    case 'feeder-installed-and-filled':
+      return facts.feederFilled;
+    case 'days-elapsed-at-least':
+      return facts.time - progress.startedAt >= condition.days * DEFAULT_DAY_LENGTH_SECONDS;
   }
 }
 
@@ -707,10 +728,13 @@ function unreachable(condition: ScenarioCondition): string | null {
       return countOutOf(condition.count, 0, MAX_TOTAL_FISH, 'effectif');
     case 'plants-at-least':
       return countOutOf(condition.count, 1, MAX_DECOR_ITEMS, 'nombre de plantes');
+    case 'days-elapsed-at-least':
+      return countOutOf(condition.days, 1, MAX_SCENARIO_DAYS, 'jours de jeu');
     case 'fed':
     case 'maintenance-done':
     case 'ich-treatment-active':
     case 'bacteria-starter-active':
+    case 'feeder-installed-and-filled':
       return null;
   }
 }

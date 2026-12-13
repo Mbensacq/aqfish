@@ -13,6 +13,14 @@ import {
   STARTER_TARGET_MATURITY,
 } from '../../sim/classroom-scenario-starter';
 import { FILTER_MATURATION_DAYS, NEW_TANK_FILTER } from '../../sim/filter-maturation';
+import {
+  VACATION_DAYS,
+  VACATION_FEEDER_HOUR,
+  VACATION_HUNGER_PERCENT,
+} from '../../sim/classroom-scenario-vacation';
+import { FEEDER_CAPACITY } from '../../sim/auto-feeder';
+import { formatHour } from '../../sim/daylight';
+import { COMPOUND_THRESHOLDS } from '../../sim/water-quality';
 import { frenchNumber } from '../../sim/species-sheet';
 
 /**
@@ -97,6 +105,8 @@ export const CLASSROOM_FR = {
   'scenario.condition.spongeDirtAtMost': 'Éponge du filtre encrassée : au plus {value} %',
   'scenario.condition.filterMaturityAtLeast': 'Bactéries du filtre : au moins {value} %',
   'scenario.condition.bacteriaStarter': 'Amorce de bactéries versée et active',
+  'scenario.condition.feederFilled': 'Distributeur automatique posé et rempli',
+  'scenario.condition.daysElapsedAtLeast': 'Jours de jeu écoulés : au moins {count}',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',
@@ -341,4 +351,23 @@ export const CLASSROOM_FR = {
   'scenario.amorceBacteries.maturity.title': 'Suivre les bactéries du filtre',
   'scenario.amorceBacteries.maturity.action': `Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour : la consigne se coche quand le filtre a ${Math.round(STARTER_TARGET_MATURITY * 100)} % de ses bactéries.`,
   'scenario.amorceBacteries.maturity.why': `Avec l’amorce, le filtre gagne environ ${STARTER_POINTS_PER_DAY} points par jour de jeu. Sans elle, il n’atteindrait qu’environ 8 % à la fin de la séance, et le dernier jour l’ammoniaque dépasserait ${frenchNumber(STARTER_AMMONIA_OBSERVATION)} mg/L (approximation de jeu).`,
+  'scenario.partirEnVacances.title': 'Partir en vacances',
+  'scenario.partirEnVacances.goal':
+    'Préparer le bac à une semaine d’absence : un distributeur automatique, une petite ration par jour, et l’eau reste saine sans surnourrir.',
+  'scenario.partirEnVacances.conclusion':
+    'Le distributeur a nourri les poissons pendant votre absence, une petite ration par jour. Au retour, on teste l’eau, on remplit le distributeur et on reprend l’entretien habituel.',
+  'scenario.partirEnVacances.change.title': 'Changer l’eau avant de partir',
+  'scenario.partirEnVacances.change.action': 'Réglages, Eau et matériel : « Changer l’eau ».',
+  'scenario.partirEnVacances.change.why':
+    'Partir avec une eau propre laisse de la marge pendant l’absence : les déchets de la semaine s’ajoutent à une eau peu chargée (approximation de jeu).',
+  'scenario.partirEnVacances.feeder.title': 'Poser le distributeur',
+  'scenario.partirEnVacances.feeder.action': `« Entretien » en bas, puis « Poser un distributeur » : il est posé plein, réglé sur une ration par jour à ${formatHour(VACATION_FEEDER_HOUR)}.`,
+  'scenario.partirEnVacances.feeder.why': `Un poisson tropical adulte en bonne santé supporte quelques jours sans manger (Aquarium Co-Op, Petco) ; pour une semaine, le distributeur lui évite de jeûner. Le distributeur contient ${FEEDER_CAPACITY} rations, deux semaines à une ration par jour (approximation de jeu).`,
+  'scenario.partirEnVacances.away.title': 'Partir une semaine',
+  'scenario.partirEnVacances.away.action': `Laissez tourner le bac (vitesse ×4) sans nourrir à la main : la consigne se coche après ${VACATION_DAYS} jours de jeu.`,
+  'scenario.partirEnVacances.away.why': `Une seule ration par jour suffit : mieux vaut un peu moins de nourriture que trop (Aquarium Co-Op, Petco), les restes polluent l’eau. Sans distributeur, la faim moyenne des poissons dépasserait ${VACATION_HUNGER_PERCENT} % le dernier jour (approximation de jeu).`,
+  'scenario.partirEnVacances.test.title': 'Tester l’eau au retour',
+  'scenario.partirEnVacances.test.action':
+    'Lisez la jauge NH₃/NH₄⁺, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.partirEnVacances.test.why': `Avec une ration par jour, l’ammoniaque reste sous ${frenchNumber(COMPOUND_THRESHOLDS.ammonia.watch)} mg/L, le seuil « à surveiller » de la jauge, et les poissons n’ont pas jeûné (approximation de jeu).`,
 } as const;

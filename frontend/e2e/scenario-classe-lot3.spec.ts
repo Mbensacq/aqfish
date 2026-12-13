@@ -28,6 +28,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'trop-de-lumiere': 'Lancer « Trop de lumière, trop d’algues »',
   'filtre-encrasse': 'Lancer « Le filtre encrassé »',
   'amorce-bacteries': 'Lancer « Un coup de pouce aux bactéries »',
+  'partir-en-vacances': 'Lancer « Partir en vacances »',
 };
 
 /**
