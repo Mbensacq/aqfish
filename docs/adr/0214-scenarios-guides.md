@@ -429,3 +429,43 @@ Dernier lot de l'épopée v1.52, clôt la suite de #1155 : le scénario porte en
   scénario (capture `scenario-filtre-encrasse-three-quarter` modifiée, voulu).
 - **Format** : sauvegarde des scénarios réussis inchangée (clé `aqfish.scenarios-reussis.v1`,
   identifiant `filtre-encrasse`).
+
+## Lot 17 : « Un coup de pouce aux bactéries » (#1172, Dev, cycle 445)
+
+Premier scénario de l'épopée v1.52 à faire manipuler l'amorce bactérienne (#529), le geste que le
+grand public rencontre en magasin au lancement d'un bac neuf.
+
+- **Données à part** : `sim/classroom-scenario-starter.ts` (`BACTERIA_STARTER_SCENARIO`), repris
+  en dernier dans `CLASSROOM_SCENARIOS` ; `sim/classroom-scenarios.ts` approche de la limite de
+  600 lignes. De même, les fonctions de bornes de `validateScenario` passent dans
+  `sim/scenario-bounds.ts` (déplacement sans changement de comportement) pour garder
+  `sim/classroom-scenario.ts` sous sa limite.
+- **Condition** `filter-maturity-at-least` (`maturity` dans ]0, 1[ : à 0 toujours vraie, à 1 il
+  faudrait un filtre entièrement mûr, des semaines de jeu), lue sur `ScenarioFacts.filterMaturity`
+  = `filterMaturityPercent / 100` : la consigne se coche quand le pourcentage affiché atteint le
+  seuil (filtre à 0,2999 : 29 %). Rangée parmi les conditions sur l'eau. La courbe du bilan la
+  rattache à l'ammoniaque, que le filtre élimine. Fiche de l'enseignant : « Bactéries du filtre :
+  au moins 30 % ».
+- **Condition** `bacteria-starter-active` : réserve d'amorce présente dans l'eau
+  (`WaterState.bacteriaStarter`), donc vraie seulement après le geste ; le temps ne la valide
+  jamais. Fausse sur tout bac de départ (aucun n'est amorcé). Une fois cochée, elle le reste
+  (consignes dans l'ordre), même quand la réserve est consommée ou diluée par un changement d'eau.
+- **Scénario** : bac tropical neuf (`newFilter: true`, filtre à 5 %), six néons ; consignes
+  « Tester l'eau », « Verser l'amorce » (Réglages, Soins et produits : « Bactéries »), « Nourrir »,
+  « Suivre les bactéries du filtre » jusqu'à 30 % (`STARTER_TARGET_MATURITY`). Le bac de départ
+  accepte la dose (filtre pas mûr, aucune réserve).
+- **Temps imparti** : la durée de la séance (20 min) à la vitesse ×4 des consignes, soit quatre
+  jours de jeu. Testé à gros pas : amorce versée au départ ou à la fin du premier jour, toutes les
+  consignes sont faites avant ; sans amorce, la maturité reste vers 8 % et, le dernier jour, le pic
+  d'ammoniaque après le repas dépasse le seuil d'observation `STARTER_AMMONIA_OBSERVATION`
+  (0,2 mg/L, approximation de jeu) ; avec l'amorce, il reste en dessous (0,17 à 0,19 mg/L). Sur
+  toute la séance, les pics des deux premiers jours sont voisins (l'amorce n'agit que peu à peu) :
+  le seuil porte donc sur le dernier jour.
+- **Textes** : FR et EN au catalogue, valeurs tirées des constantes (`NEW_TANK_FILTER`,
+  `FILTER_MATURATION_DAYS`, `STARTER_DAYS`, `STARTER_POINTS_PER_DAY`). La consigne « Nourrir »
+  précise que le jeu ne fait pas dépendre la croissance des bactéries de l'ammoniaque ; la
+  conclusion reprend la réserve de `docs/SOINS.md` § 1.1 (efficacité non vérifiée de façon
+  indépendante).
+- **Empreintes** : celles des environnements ne changent pas (aucun changement de la
+  simulation) ; `non-regression.spec.ts` ajoute celles du bac de départ du scénario, amorce
+  versée, nourri (`SCENARIO_EXPECTED`).

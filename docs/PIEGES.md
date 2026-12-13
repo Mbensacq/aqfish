@@ -973,6 +973,16 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Scénario guidé en e2e : le panneau disparaît quand un autre panneau s'ouvre** (cycle 445,
+  #1172) : ouvrir le calendrier (`[data-maintenance]`) ou « Réglages » retire
+  `[data-classroom-scenario]` du DOM (panneaux exclusifs) ; un `toHaveAttribute('data-step', …)`
+  lancé avant de les refermer attend 60 s puis échoue sur « element(s) not found ». Refermer
+  (second clic sur la puce, `fermerReglages`) avant de relire l'avancement. (2026-12-13)
+- **Consigne « Nourrir » d'un scénario testée à gros pas** (cycle 445, #1172) :
+  `feedAnimalsInPlace` fait manger d'un coup sans déposer de granulé, donc sans faire avancer
+  `World.nextFoodId`, que lit la condition `fed` : elle reste fausse. Faire avancer le compteur
+  à chaque repas simulé (`world.nextFoodId += 1`), comme le dépôt du bouton. (2026-12-13)
+
 - **Les e2e ne sont pas vérifiées par le compilateur** (cycle 410, #1092) : `npm run lint` et
   `ng test` ne compilent pas `e2e/`, et Playwright efface les types sans les contrôler. Un champ
   retiré d'un type de `src/` (`KeyCommand.description`) laisse `e2e/aide-commandes.spec.ts` et

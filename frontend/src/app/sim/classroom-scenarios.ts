@@ -1,13 +1,14 @@
 import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_PATCH_COUNT, ALGAE_WATCH_COVERAGE } from './algae';
 import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-scenario';
+import { BACTERIA_STARTER_SCENARIO } from './classroom-scenario-starter';
 import { WATER_TEMPERATURES } from './water';
 import { SPECIES_PH } from './water-ph';
 import { frenchNumber, speciesSheet } from './species-sheet';
 import { heatCeiling } from './treatment';
 
 /**
- * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, ADR
- * 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
+ * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172,
+ * ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
  * (`docs/ECOSYSTEME.md`, `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
@@ -571,6 +572,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   SICK_FISH_SCENARIO,
   ALGAE_LIGHT_SCENARIO,
   DIRTY_FILTER_SCENARIO,
+  BACTERIA_STARTER_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

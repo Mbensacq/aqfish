@@ -6,6 +6,13 @@ import {
   ALGAE_LIGHT_TARGET_COVER,
   DIRTY_FILTER_START_SPONGE,
 } from '../../sim/classroom-scenarios';
+import {
+  STARTER_AMMONIA_OBSERVATION,
+  STARTER_DAYS,
+  STARTER_POINTS_PER_DAY,
+  STARTER_TARGET_MATURITY,
+} from '../../sim/classroom-scenario-starter';
+import { FILTER_MATURATION_DAYS, NEW_TANK_FILTER } from '../../sim/filter-maturation';
 import type { CLASSROOM_FR } from './catalog-classroom-fr';
 
 /**
@@ -87,6 +94,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.algaeVisibleAtMost': 'Visible algae patches: at most {count}',
   'scenario.condition.algaeCoverageAtMost': 'Glass covered in algae: at most {value}%',
   'scenario.condition.spongeDirtAtMost': 'Filter sponge clogged: at most {value}%',
+  'scenario.condition.filterMaturityAtLeast': 'Filter bacteria: at least {value}%',
+  'scenario.condition.bacteriaStarter': 'Bacteria starter added and active',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
   'guide.scenarioCopy': 'Copy link',
@@ -306,4 +315,23 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'Keep going; follow the NO₂⁻ curve down to 0.1 mg/L at most.',
   'scenario.filtreEncrasse.nitrite.why':
     'Other filter bacteria then turn nitrites into nitrates; a water change brings the nitrates down (UF/IFAS).',
+  'scenario.amorceBacteries.title': 'A boost for the bacteria',
+  'scenario.amorceBacteries.goal':
+    'Understand what a bacteria starter does in a new tank: it helps the filter mature faster, without cleaning the water right away.',
+  'scenario.amorceBacteries.conclusion':
+    'A bacteria starter does not clean the water: it helps the filter mature faster. How well it really works varies between products (not independently verified): keep testing the water and add fish a few at a time.',
+  'scenario.amorceBacteries.test.title': 'Test the water of the new tank',
+  'scenario.amorceBacteries.test.action':
+    'Read the NH₃/NH₄⁺ gauge, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.amorceBacteries.test.why': `The tank and its filter are new: the filter has only ${Math.round(NEW_TANK_FILTER * 100)}% of the bacteria of a mature filter (game approximation). On its own, it needs 6 to 8 weeks to remove the ammonia from the fish (UF/IFAS); in the game, ${FILTER_MATURATION_DAYS / 7} game weeks.`,
+  'scenario.amorceBacteries.dose.title': 'Add the starter',
+  'scenario.amorceBacteries.dose.action': 'Settings, Care and products: “Bacteria”, one dose.',
+  'scenario.amorceBacteries.dose.why': `A starter brings live nitrifying bacteria. It has no immediate effect on the water: it helps the filter mature for ${STARTER_DAYS} game days (Stability label, secondary source). A second dose is refused while the first one is working: adding more does not speed anything up (game approximation).`,
+  'scenario.amorceBacteries.feed.title': 'Feed',
+  'scenario.amorceBacteries.feed.action': '“Feed” button or the G key, once per game day.',
+  'scenario.amorceBacteries.feed.why':
+    'Fed fish produce the ammonia that the filter bacteria transform. In a real tank, the bacteria need it to multiply; the game does not simulate this (game approximation).',
+  'scenario.amorceBacteries.maturity.title': 'Follow the filter bacteria',
+  'scenario.amorceBacteries.maturity.action': `Let the tank run (speed ×4), feeding every day: the step is ticked when the filter has ${Math.round(STARTER_TARGET_MATURITY * 100)}% of its bacteria.`,
+  'scenario.amorceBacteries.maturity.why': `With the starter, the filter gains about ${STARTER_POINTS_PER_DAY} points per game day. Without it, it would only reach about 8% by the end of the session, and on the last day the ammonia would rise above ${STARTER_AMMONIA_OBSERVATION} mg/L (game approximation).`,
 };

@@ -52,6 +52,20 @@ describe('grandeur tracée par le bilan (#1148)', () => {
     expect(scenarioCurveSeries(scenario('filtre-encrasse'))).toBe('ammonia');
   });
 
+  it('suit l’ammoniaque pour la maturité du filtre : c’est elle que le filtre élimine (#1172)', () => {
+    expect(scenarioCurveSeries(scenario('amorce-bacteries'))).toBe('ammonia');
+    const maturityOnly: ClassroomScenario = {
+      ...NITROGEN_CYCLE_SCENARIO,
+      steps: [
+        {
+          ...NITROGEN_CYCLE_SCENARIO.steps[0],
+          condition: { kind: 'filter-maturity-at-least', maturity: 0.3 },
+        },
+      ],
+    };
+    expect(scenarioCurveSeries(maturityOnly)).toBe('ammonia');
+  });
+
   it('vaut les nitrates pour un scénario sans consigne sur l’eau', () => {
     expect(scenarioCurveSeries(scenario('trop-de-lumiere'))).toBe('nitrate');
     const none: ClassroomScenario = { ...NITROGEN_CYCLE_SCENARIO, steps: [] };

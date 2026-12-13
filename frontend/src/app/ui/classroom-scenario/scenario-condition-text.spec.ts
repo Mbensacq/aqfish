@@ -70,6 +70,16 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Filter sponge clogged: at most 10%',
       ],
       [
+        { kind: 'filter-maturity-at-least', maturity: 0.3 },
+        'Bactéries du filtre : au moins 30 %',
+        'Filter bacteria: at least 30%',
+      ],
+      [
+        { kind: 'bacteria-starter-active' },
+        'Amorce de bactéries versée et active',
+        'Bacteria starter added and active',
+      ],
+      [
         { kind: 'lighting-at-most', hours: 8 },
         'Éclairage : au plus 8 h par jour',
         'Lighting: at most 8 h a day',
