@@ -16061,6 +16061,24 @@
         }
       },
       "metriques": {}
+    },
+    "444": {
+      "numero": 444,
+      "date": "2026-12-13",
+      "debut": "2026-12-13T05:04:24.260Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T05:04:24.260Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
