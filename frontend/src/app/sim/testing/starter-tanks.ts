@@ -18,8 +18,14 @@ export const SCENARIO_TIMEOUT_MS = 30_000;
 /** Durée de la preuve de stabilité, en jours de jeu. */
 export const STABLE_DAYS = 90;
 
-/** Entretien sans changement d'eau : les mêmes repas que l'entretien normal. */
-export const NO_WATER_CHANGE: ScenarioCare = { feedEverySeconds: NORMAL_CARE.feedEverySeconds };
+/**
+ * Entretien sans changement d'eau : les mêmes repas et les mêmes rinçages de l'éponge (#1163)
+ * que l'entretien normal.
+ */
+export const NO_WATER_CHANGE: ScenarioCare = {
+  feedEverySeconds: NORMAL_CARE.feedEverySeconds,
+  filterRinseEveryDays: NORMAL_CARE.filterRinseEveryDays,
+};
 
 /** Part du seuil « à surveiller » des nitrates sous laquelle un bac a de la marge (#963). */
 export const NITRATE_MARGIN = 0.9;

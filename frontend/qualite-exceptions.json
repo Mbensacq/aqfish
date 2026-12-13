@@ -104,7 +104,7 @@
     "max-params": 6
   },
   "sim/world.ts": {
-    "max-lines": 1315,
+    "max-lines": 1311,
     "max-params": 6
   },
   "ui/aquarium-host/aquarium-host.ts": {

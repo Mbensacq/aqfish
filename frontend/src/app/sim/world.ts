@@ -88,11 +88,9 @@ import {
 } from './environment';
 import { worldLilyPads } from './world-lily-pads';
 import {
-  stepAlgaeStageInPlace,
   stepDiseasesInPlace,
   stepHealthStageInPlace,
-  stepPlantsStageInPlace,
-  stepWaterStageInPlace,
+  stepWaterLifeInPlace,
 } from './world-step-life';
 import { eatMassInPlace, feedingBand, foodTarget, type FeedingBand } from './feeding';
 import { DEFAULT_FOOD_KIND, tagLastPelletsInPlace, type FoodKind } from './food-kind';
@@ -1026,7 +1024,7 @@ function stepFoodStage(pass: SwimPass, dt: number): number {
 
 /**
  * Vie du bac, hors mode décor, dans cet ordre : alevins (croissance, puis prédation hors des
- * plantes), eau, algues, plantes, maladies, santé (`sim/world-step-life.ts`), puis population
+ * plantes), eau, algues, plantes, éponge du filtre (#1163), maladies, santé (`sim/world-step-life.ts`), puis population
  * (`stepPopulationInPlace`).
  */
 function stepLifeInPlace(world: MutableWorld, dt: number, pass: SwimPass): void {
@@ -1035,9 +1033,7 @@ function stepLifeInPlace(world: MutableWorld, dt: number, pass: SwimPass): void 
     growFryInPlace(fishes, dt);
     eatFryInPlace(fishes, pass.plants, world);
   }
-  stepWaterStageInPlace(world, dt, pass.decayed, pass.eaten);
-  stepAlgaeStageInPlace(world, dt);
-  stepPlantsStageInPlace(world, dt);
+  stepWaterLifeInPlace(world, dt, pass.decayed, pass.eaten);
   stepDiseasesInPlace(world, dt);
   stepHealthStageInPlace(world, dt);
   stepPopulationInPlace(world, dt);

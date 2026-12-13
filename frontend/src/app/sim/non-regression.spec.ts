@@ -37,20 +37,21 @@ const FEEDINGS = [
  * `<environnement>+nourri`, une valeur par instant de `CHECKPOINTS`.
  */
 const EXPECTED: Record<string, readonly string[]> = {
-  tropical: ['10b0948eda020d', '12fd575a4debab', '08a86ac9af4b3b'],
-  'tropical+nourri': ['0de973159a39b2', '1d0e06cc970bfd', '0063dbe3ed0318'],
+  // Tous : éponge du filtre qui s'encrasse à chaque pas et convertit moins l'azote (#1163).
+  tropical: ['02be72bc2a6153', '1bfe06877942bf', '19f21c4a9bbcb9'],
+  'tropical+nourri': ['1151300e0bd829', '09ddbbb48e4bcf', '019d848f545d1b'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs
   // recalée sur leur besoin de capacité (#974, ADR 0201).
-  bassin: ['1c8614193ed8c8', '1b821d9fa5278b', '103cac2acef57f'],
-  'bassin+nourri': ['0539876eee2bc4', '08f4580234f0c4', '17b8c67207546a'],
+  bassin: ['18e80f1f4175b2', '1505caa3789bd6', '1c1ba09d80b8fa'],
+  'bassin+nourri': ['12d8bd57f9d5c2', '1f2c89b1dd5487', '0944912ef53f8b'],
   // Paludarium et eau froide : charge des sonneurs et des axolotls recalée sur leur besoin de
   // capacité (#972, ADR 0202).
-  paludarium: ['0b779e2d7543a8', '0522b6945ba30d', '1efbc8e57945d1'],
-  'paludarium+nourri': ['1257e76e83e390', '1be16328e764d5', '0d9b9489be9381'],
-  recif: ['10f51c1f9eef91', '0a640f1e5539ff', '1cf58d462ebd3f'],
-  'recif+nourri': ['066071af639a11', '068eef07f7f708', '12a46aa1567bf6'],
-  eaufroide: ['0ba17914a789e3', '0afe07392f00f3', '1bc2fe800a4ca7'],
-  'eaufroide+nourri': ['199a6536bcd998', '1b4418cce7adef', '19a74c84363da2'],
+  paludarium: ['137cbd560c4111', '07af0ac8eab12b', '0773f7779c76e1'],
+  'paludarium+nourri': ['11a466610bde6b', '1d357818855c27', '1d37323d5c4215'],
+  recif: ['17d3b7d25e3188', '1f791bbbc9727b', '0c8fdb56e8c471'],
+  'recif+nourri': ['0547eed9fae69a', '027c71b62093d0', '169a66ae9b7889'],
+  eaufroide: ['1fb61467c605ca', '1e8ca74ade8216', '056c5951aeb27e'],
+  'eaufroide+nourri': ['12f1f69091774d', '0d1ffe8b5b3017', '1c04fb81dd1537'],
 };
 
 /**
