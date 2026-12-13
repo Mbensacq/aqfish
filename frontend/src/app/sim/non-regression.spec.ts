@@ -1,5 +1,7 @@
 import { scenarioStartWorld } from './classroom-scenario';
+import { FEEDER_CAPACITY } from './auto-feeder';
 import { BACTERIA_STARTER_SCENARIO } from './classroom-scenario-starter';
+import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -7,6 +9,7 @@ import {
   advanceToWithFeedings,
   createDefaultWorld,
   doseWorldBacteriaStarterInPlace,
+  setWorldFeederInPlace,
 } from './world';
 import type { World } from './world-types';
 
@@ -64,11 +67,19 @@ const EXPECTED: Record<string, readonly string[]> = {
 /**
  * Empreintes des bacs de départ de scénarios guidés (ADR 0214), nourris comme
  * `<environnement>+nourri`. « Un coup de pouce aux bactéries » (#1172) : bac neuf, amorce versée
- * au départ ; couvre la maturation du filtre aidée par l'amorce.
+ * au départ ; couvre la maturation du filtre aidée par l'amorce. « Partir en vacances » (#1176) :
+ * distributeur posé, sans nourrissage à la main ; couvre la chute de ses rations.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
+  'partir-en-vacances': ['1e5f67fda1bfd6', '17617f32c85d37', '039ba290e33986'],
 };
+
+/**
+ * Heures du distributeur posé dans « Partir en vacances » (#1176) : deux rations dans la fenêtre
+ * relevée (horloge partie de midi, 5 min simulées = 6 h de jeu), pour couvrir leur chute.
+ */
+const VACATION_PRINT_HOURS = [13, 17];
 
 /**
  * Hachage cyrb53 (53 bits) en hexadécimal : rapide, sans dépendance, assez dispersé pour
@@ -152,6 +163,25 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « amorce-bacteries » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['amorce-bacteries']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Partir en vacances », distributeur posé, sans nourrissage à la main (#1176)',
+    () => {
+      const start = scenarioStartWorld(VACATION_SCENARIO);
+      expect(setWorldFeederInPlace(start, VACATION_PRINT_HOURS)).toBe(true);
+      const actual = runFrom(start, false);
+      const last = CHECKPOINTS[CHECKPOINTS.length - 1];
+      expect(advance(start, last, DEFAULT_DAY_CLOCK).feeder?.stock).toBe(
+        FEEDER_CAPACITY - VACATION_PRINT_HOURS.length,
+      );
+      expect(
+        actual,
+        `Empreintes du scénario « partir-en-vacances » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['partir-en-vacances']);
     },
     TIMEOUT_MS,
   );

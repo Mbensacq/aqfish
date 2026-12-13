@@ -39,7 +39,8 @@ export const SCENARIO_CURVE_START_INTERVAL_HOURS = 0.25;
 /**
  * Grandeur suivie par une condition ; `null` si elle ne porte sur aucune mesure de l'eau (le
  * chauffage compte pour la température : c'est elle qu'il fait monter ; la maturité du filtre pour
- * l'ammoniaque : c'est elle qu'il élimine, #1172).
+ * l'ammoniaque : c'est elle qu'il élimine, #1172 ; le distributeur aussi : ses rations la font
+ * monter, #1176).
  */
 function seriesOfCondition(condition: ScenarioCondition): ScenarioCurveSeries | null {
   switch (condition.kind) {
@@ -54,6 +55,7 @@ function seriesOfCondition(condition: ScenarioCondition): ScenarioCurveSeries | 
     case 'ph-at-most':
       return 'ph';
     case 'filter-maturity-at-least':
+    case 'feeder-installed-and-filled':
       return 'ammonia';
     default:
       return null;

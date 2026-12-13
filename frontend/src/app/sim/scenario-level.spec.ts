@@ -5,6 +5,7 @@ import {
   NITROGEN_CYCLE_SCENARIO,
   type ClassroomScenario,
 } from './classroom-scenario';
+import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import {
   MAX_SCENARIO_MINUTES,
@@ -34,6 +35,16 @@ describe('niveau et durée des scénarios (#1147)', () => {
         scenario.id,
       ).toBeNull();
     }
+  });
+
+  it('« Partir en vacances » : découverte, 40 minutes, dans les bornes (#1176)', () => {
+    expect(VACATION_SCENARIO.level).toBe('decouverte');
+    expect(VACATION_SCENARIO.durationMinutes).toBe(40);
+    expect(
+      invalidLevelOrDuration(VACATION_SCENARIO.level, VACATION_SCENARIO.durationMinutes),
+    ).toBeNull();
+    expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).toContain(VACATION_SCENARIO);
+    expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).not.toContain(VACATION_SCENARIO);
   });
 
   it('les deux niveaux sont représentés dans la liste', () => {

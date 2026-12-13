@@ -13,6 +13,14 @@ import {
   STARTER_TARGET_MATURITY,
 } from '../../sim/classroom-scenario-starter';
 import { FILTER_MATURATION_DAYS, NEW_TANK_FILTER } from '../../sim/filter-maturation';
+import {
+  VACATION_DAYS,
+  VACATION_FEEDER_HOUR,
+  VACATION_HUNGER_PERCENT,
+} from '../../sim/classroom-scenario-vacation';
+import { FEEDER_CAPACITY } from '../../sim/auto-feeder';
+import { formatHour } from '../../sim/daylight';
+import { COMPOUND_THRESHOLDS } from '../../sim/water-quality';
 import type { CLASSROOM_FR } from './catalog-classroom-fr';
 
 /**
@@ -96,6 +104,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.spongeDirtAtMost': 'Filter sponge clogged: at most {value}%',
   'scenario.condition.filterMaturityAtLeast': 'Filter bacteria: at least {value}%',
   'scenario.condition.bacteriaStarter': 'Bacteria starter added and active',
+  'scenario.condition.feederFilled': 'Automatic feeder installed and filled',
+  'scenario.condition.daysElapsedAtLeast': 'Game days elapsed: at least {count}',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
   'guide.scenarioCopy': 'Copy link',
@@ -334,4 +344,23 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.amorceBacteries.maturity.title': 'Follow the filter bacteria',
   'scenario.amorceBacteries.maturity.action': `Let the tank run (speed ×4), feeding every day: the step is ticked when the filter has ${Math.round(STARTER_TARGET_MATURITY * 100)}% of its bacteria.`,
   'scenario.amorceBacteries.maturity.why': `With the starter, the filter gains about ${STARTER_POINTS_PER_DAY} points per game day. Without it, it would only reach about 8% by the end of the session, and on the last day the ammonia would rise above ${STARTER_AMMONIA_OBSERVATION} mg/L (game approximation).`,
+  'scenario.partirEnVacances.title': 'Going on holiday',
+  'scenario.partirEnVacances.goal':
+    'Get the tank ready for a week away: an automatic feeder, a small ration per day, and the water stays healthy without overfeeding.',
+  'scenario.partirEnVacances.conclusion':
+    'The feeder fed the fish while you were away, a small ration per day. When you come back, test the water, refill the feeder and go back to the usual care.',
+  'scenario.partirEnVacances.change.title': 'Change the water before leaving',
+  'scenario.partirEnVacances.change.action': 'Settings, Water and equipment: “Change the water”.',
+  'scenario.partirEnVacances.change.why':
+    'Leaving with clean water gives some margin while you are away: the waste of the week adds up in water that is not loaded yet (game approximation).',
+  'scenario.partirEnVacances.feeder.title': 'Install the feeder',
+  'scenario.partirEnVacances.feeder.action': `“Maintenance” at the bottom, then “Install a feeder”: it is installed full, set to one ration per day at ${formatHour(VACATION_FEEDER_HOUR)}.`,
+  'scenario.partirEnVacances.feeder.why': `A healthy adult tropical fish can go a few days without food (Aquarium Co-Op, Petco); for a week, the feeder keeps it from going hungry. The feeder holds ${FEEDER_CAPACITY} rations, two weeks at one ration per day (game approximation).`,
+  'scenario.partirEnVacances.away.title': 'Go away for a week',
+  'scenario.partirEnVacances.away.action': `Let the tank run (speed ×4) without feeding by hand: the step is ticked after ${VACATION_DAYS} game days.`,
+  'scenario.partirEnVacances.away.why': `One ration per day is enough: a little less food is better than too much (Aquarium Co-Op, Petco), leftovers pollute the water. Without a feeder, the fish's average hunger would rise above ${VACATION_HUNGER_PERCENT}% on the last day (game approximation).`,
+  'scenario.partirEnVacances.test.title': 'Test the water when you come back',
+  'scenario.partirEnVacances.test.action':
+    'Read the NH₃/NH₄⁺ gauge, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.partirEnVacances.test.why': `With one ration per day, the ammonia stays below ${COMPOUND_THRESHOLDS.ammonia.watch} mg/L, the gauge's “watch” threshold, and the fish did not go hungry (game approximation).`,
 };

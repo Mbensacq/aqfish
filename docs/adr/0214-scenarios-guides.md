@@ -469,3 +469,39 @@ grand public rencontre en magasin au lancement d'un bac neuf.
 - **Empreintes** : celles des environnements ne changent pas (aucun changement de la
   simulation) ; `non-regression.spec.ts` ajoute celles du bac de départ du scénario, amorce
   versée, nourri (`SCENARIO_EXPECTED`).
+
+## Lot 18 : « Partir en vacances » (#1176, Dev, cycle 448)
+
+Premier scénario de l'épopée v1.53 « Classe : vacances et arrivants » : le distributeur
+automatique (#583, ADR 0136), le geste de tout propriétaire qui part quelques jours.
+
+- **Données à part** : `sim/classroom-scenario-vacation.ts` (`VACATION_SCENARIO`), repris en
+  dernier dans `CLASSROOM_SCENARIOS`, comme le lot 17.
+- **Condition** `feeder-installed-and-filled` : distributeur posé, réserve non vide
+  (`ScenarioFacts.feederFilled`, lu sur `World.feeder`). Vraie seulement après le geste : une
+  semaine sans distributeur la laisse fausse (testé). Un distributeur vidé la rend fausse, le
+  remplissage la rend vraie ; une fois cochée, elle le reste (consignes dans l'ordre).
+- **Condition** `days-elapsed-at-least` (`days` entier dans [1, `MAX_SCENARIO_DAYS`] = 30) :
+  temps simulé depuis le début du scénario, en jours de la durée **par défaut**
+  (`DEFAULT_DAY_LENGTH_SECONDS`). Les conditions ne voient pas l'horloge réglée par le joueur :
+  avec une journée plus longue, la consigne se coche avant la fin de la septième journée affichée
+  (limite connue, comme la durée du bilan, `scenarioReport.gameHours`).
+- **Scénario** : bac tropical mûr, huit néons et quatre guppys ; consignes « Changer l'eau avant
+  de partir », « Poser le distributeur » (calendrier d'entretien, posé plein, une ration par jour
+  à 9 h), « Partir une semaine » (sept jours de jeu sans nourrir à la main), « Tester l'eau au
+  retour ». Le réglage de la ration passe par le texte de la consigne : la pose propose déjà une
+  ration par jour, et la validation des scénarios demande quatre à six consignes.
+- **Temps imparti** : 40 minutes, soit huit jours de jeu à la vitesse ×4. Testé à gros pas
+  (rations dues de `rationsDue` sur l'horloge par défaut, chacune mangée d'un coup par
+  `feedAnimalsInPlace`, approximation du clic) : avec le distributeur, la faim moyenne du
+  dernier jour culmine vers 0,64, l'ammoniaque reste sous 1 mg/L (seuil « à surveiller ») et
+  sept rations sur quatorze sont parties ; sans distributeur, la faim moyenne atteint 1. Seuil
+  d'observation `VACATION_HUNGER_OBSERVATION` = 0,8 (approximation de jeu).
+- **Courbe du bilan** : l'ammoniaque, que les rations du distributeur font monter
+  (`scenarioCurveSeries`).
+- **Textes** : FR et EN au catalogue, valeurs tirées des constantes (`FEEDER_CAPACITY`,
+  `VACATION_FEEDER_HOUR`, `VACATION_DAYS`, `VACATION_HUNGER_PERCENT`, seuil de la jauge
+  d'ammoniaque). Sources : Aquarium Co-Op et Petco sur le jeûne et la surnutrition (ADR 0203).
+- **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
+  celles du bac de départ du scénario, distributeur posé à 13 h et 17 h (deux rations dans la
+  fenêtre relevée), sans nourrissage à la main (`SCENARIO_EXPECTED`).

@@ -8,6 +8,7 @@ import {
   startScenario,
   type ScenarioFacts,
 } from './classroom-scenario';
+import { VACATION_DAYS, VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { startCurve } from './scenario-curve';
@@ -148,6 +149,23 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
       ]);
       expect(report?.steps).toEqual(each.steps.map((step) => step.id));
     }
+  });
+
+  it('« Partir en vacances » : quatre consignes, une semaine de jeu, courbe de l’ammoniaque (#1176)', () => {
+    const first = scenarioFacts(scenarioStartWorld(VACATION_SCENARIO));
+    const begun = startScenario(VACATION_SCENARIO, first);
+    const finished = { ...begun, done: VACATION_SCENARIO.steps.length };
+    const report = scenarioReport({
+      view: scenarioView(VACATION_SCENARIO, finished),
+      progress: finished,
+      peaks: startPeaks(first),
+      curve: startCurve(VACATION_SCENARIO, first),
+      time: first.time + VACATION_DAYS * DEFAULT_DAY_LENGTH_SECONDS,
+    });
+    expect(report?.scenario).toBe('partir-en-vacances');
+    expect(report?.steps).toEqual(['change', 'feeder', 'away', 'test']);
+    expect(report?.gameHours).toBe(VACATION_DAYS * 24);
+    expect(report?.curve.series).toBe('ammonia');
   });
 
   it('compte une durée nulle si le temps relevé est antérieur au départ ou non fini', () => {

@@ -973,6 +973,9 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Un scénario guidé compte de 4 à 6 consignes** (cycle 448, #1176) : `classroom-scenarios.spec.ts`
+  (« de 4 à 6 consignes chacun ») refuse un scénario de trois consignes, alors que
+  `validateScenario` l'accepte. Prévoir quatre consignes dès l'issue. (2026-12-13)
 - **Scénario guidé en e2e : le panneau disparaît quand un autre panneau s'ouvre** (cycle 445,
   #1172) : ouvrir le calendrier (`[data-maintenance]`) ou « Réglages » retire
   `[data-classroom-scenario]` du DOM (panneaux exclusifs) ; un `toHaveAttribute('data-step', …)`
