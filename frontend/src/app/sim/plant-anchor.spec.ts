@@ -107,10 +107,12 @@ describe('fixation des plantes (#940)', () => {
   });
 
   it('pose l’espèce de l’outil sur la plante ajoutée, et aucune pour une plante générique', () => {
-    expect(addDecorItem([], 'java-fern', 0, 0, 1, 'tropical')?.[0]).toMatchObject({
+    expect(addDecorItem([], 'java-fern', { x: 0, z: 0 }, 1, 'tropical')?.[0]).toMatchObject({
       form: 'tuft',
       species: 'fougere-java',
     });
-    expect(addDecorItem([], 'tuft', 0, 0, 1, 'tropical')?.[0]).not.toHaveProperty('species');
+    expect(addDecorItem([], 'tuft', { x: 0, z: 0 }, 1, 'tropical')?.[0]).not.toHaveProperty(
+      'species',
+    );
   });
 });

@@ -43,11 +43,11 @@ const HALF_D = DEFAULT_TANK.depth / 2;
 describe('addDecorItem', () => {
   it('ajoute un rocher puis une plante, dans l’ordre, sans modifier le décor donné', () => {
     const start = [...DEFAULT_DECOR];
-    const withRock = addDecorItem(start, 'rock', 0.1, 0.05, 42, 'tropical');
+    const withRock = addDecorItem(start, 'rock', { x: 0.1, z: 0.05 }, 42, 'tropical');
     expect(withRock).not.toBeNull();
     expect(start.length).toBe(DEFAULT_DECOR.length);
     expect(withRock!.length).toBe(DEFAULT_DECOR.length + 1);
-    const withPlant = addDecorItem(withRock!, 'tuft', -0.2, -0.1, 42, 'tropical');
+    const withPlant = addDecorItem(withRock!, 'tuft', { x: -0.2, z: -0.1 }, 42, 'tropical');
     expect(withPlant!.length).toBe(DEFAULT_DECOR.length + 2);
     const rock = withPlant!.at(-2)!;
     const plant = withPlant!.at(-1)!;
@@ -62,28 +62,28 @@ describe('addDecorItem', () => {
 
   it('chaque forme du catalogue donne un élément valide', () => {
     for (const choice of ['rock', 'tall', 'tuft'] as const) {
-      const decor = addDecorItem([], choice, 0, 0, 7, 'tropical');
+      const decor = addDecorItem([], choice, { x: 0, z: 0 }, 7, 'tropical');
       expect(decor).not.toBeNull();
       expect(validateDecorItem(decor![0])).toEqual([]);
     }
-    expect(addDecorItem([], 'tall', 0, 0, 7, 'tropical')![0].form).toBe('tall');
+    expect(addDecorItem([], 'tall', { x: 0, z: 0 }, 7, 'tropical')![0].form).toBe('tall');
   });
 
   it('la roche calcaire (#733) pose un rocher calcaire, gardé par la sauvegarde', () => {
-    const decor = addDecorItem([], 'limestone', 0, 0, 7, 'tropical')!;
+    const decor = addDecorItem([], 'limestone', { x: 0, z: 0 }, 7, 'tropical')!;
     expect(decor[0]).toMatchObject({ kind: 'rock', material: 'limestone' });
     expect(validateDecorItem(decor[0])).toEqual([]);
-    expect('material' in addDecorItem([], 'rock', 0, 0, 7, 'tropical')![0]).toBe(false);
+    expect('material' in addDecorItem([], 'rock', { x: 0, z: 0 }, 7, 'tropical')![0]).toBe(false);
     const world = createWorld(7, [], [], decor, 'tropical');
     const result = parseWorld(serializeWorld(world));
     expect(result.ok && result.world.decor[0].material).toBe('limestone');
   });
 
   it('est déterministe : même graine, même décor, même élément', () => {
-    const a = addDecorItem(DEFAULT_DECOR, 'rock', 0, 0, 42, 'tropical');
-    const b = addDecorItem(DEFAULT_DECOR, 'rock', 0, 0, 42, 'tropical');
+    const a = addDecorItem(DEFAULT_DECOR, 'rock', { x: 0, z: 0 }, 42, 'tropical');
+    const b = addDecorItem(DEFAULT_DECOR, 'rock', { x: 0, z: 0 }, 42, 'tropical');
     expect(a).toEqual(b);
-    const other = addDecorItem(DEFAULT_DECOR, 'rock', 0, 0, 43, 'tropical');
+    const other = addDecorItem(DEFAULT_DECOR, 'rock', { x: 0, z: 0 }, 43, 'tropical');
     expect(other!.at(-1)!.seed).not.toBe(a!.at(-1)!.seed);
   });
 
@@ -91,7 +91,7 @@ describe('addDecorItem', () => {
     const rotations = new Set<number>();
     let decor: DecorItem[] = [];
     for (let n = 0; n < 5; n++) {
-      decor = addDecorItem(decor, 'rock', -0.3 + n * 0.15, 0, 42, 'tropical')!;
+      decor = addDecorItem(decor, 'rock', { x: -0.3 + n * 0.15, z: 0 }, 42, 'tropical')!;
       const r = decor.at(-1)!.rotation;
       expect(r).toBeGreaterThanOrEqual(0);
       expect(r).toBeLessThan(2 * Math.PI);
@@ -105,7 +105,7 @@ describe('addDecorItem', () => {
     // tel quel (même emprise), les voisins inchangés ; `isDecorPoseAllowed` et la chute de
     // l'hôte décident ensuite (`AquariumHost.editAt`, #167).
     const rock = DEFAULT_DECOR.find((item) => item.kind === 'rock')!;
-    const decor = addDecorItem(DEFAULT_DECOR, 'rock', rock.x, rock.z, 42, 'tropical');
+    const decor = addDecorItem(DEFAULT_DECOR, 'rock', { x: rock.x, z: rock.z }, 42, 'tropical');
     expect(decor).not.toBeNull();
     expect(decor!.slice(0, DEFAULT_DECOR.length)).toEqual(DEFAULT_DECOR);
     expect(decor!.at(-1)).toMatchObject({ x: rock.x, z: rock.z });
@@ -114,17 +114,19 @@ describe('addDecorItem', () => {
 
   it('n’ajoute rien hors des bornes du bac, marge comprise', () => {
     const edge = HALF_W - DECOR_EDGE_MARGIN;
-    expect(addDecorItem([], 'rock', edge, 0, 1, 'tropical')).not.toBeNull();
+    expect(addDecorItem([], 'rock', { x: edge, z: 0 }, 1, 'tropical')).not.toBeNull();
     expect(
-      addDecorItem([], 'rock', -edge, HALF_D - DECOR_EDGE_MARGIN, 1, 'tropical'),
+      addDecorItem([], 'rock', { x: -edge, z: HALF_D - DECOR_EDGE_MARGIN }, 1, 'tropical'),
     ).not.toBeNull();
-    expect(addDecorItem([], 'rock', edge + 1e-6, 0, 1, 'tropical')).toBeNull();
+    expect(addDecorItem([], 'rock', { x: edge + 1e-6, z: 0 }, 1, 'tropical')).toBeNull();
     expect(
-      addDecorItem([], 'rock', 0, -(HALF_D - DECOR_EDGE_MARGIN) - 1e-6, 1, 'tropical'),
+      addDecorItem([], 'rock', { x: 0, z: -(HALF_D - DECOR_EDGE_MARGIN) - 1e-6 }, 1, 'tropical'),
     ).toBeNull();
-    expect(addDecorItem([], 'rock', HALF_W + 1, 0, 1, 'tropical')).toBeNull();
-    expect(addDecorItem([], 'rock', Number.NaN, 0, 1, 'tropical')).toBeNull();
-    expect(addDecorItem([], 'rock', 0, Number.POSITIVE_INFINITY, 1, 'tropical')).toBeNull();
+    expect(addDecorItem([], 'rock', { x: HALF_W + 1, z: 0 }, 1, 'tropical')).toBeNull();
+    expect(addDecorItem([], 'rock', { x: Number.NaN, z: 0 }, 1, 'tropical')).toBeNull();
+    expect(
+      addDecorItem([], 'rock', { x: 0, z: Number.POSITIVE_INFINITY }, 1, 'tropical'),
+    ).toBeNull();
   });
 
   it('ramène un élément posé contre une vitre : aucun voxel ne dépasse du verre (#59)', () => {
@@ -142,7 +144,7 @@ describe('addDecorItem', () => {
     for (const choice of ['rock', 'tall', 'tuft', 'wood'] as const) {
       for (let seed = 0; seed < 12; seed++) {
         for (const [x, z] of corners) {
-          const item = addDecorItem([], choice, x, z, seed, 'tropical')!.at(-1)!;
+          const item = addDecorItem([], choice, { x, z }, seed, 'tropical')!.at(-1)!;
           const reach = voxelReach(item);
           expect(reach.x, `${choice} ${seed} (${x}, ${z})`).toBeLessThanOrEqual(HALF_W + 1e-9);
           expect(reach.z, `${choice} ${seed} (${x}, ${z})`).toBeLessThanOrEqual(HALF_D + 1e-9);
@@ -160,7 +162,7 @@ describe('addDecorItem', () => {
   });
 
   it('garde exactement le point cliqué quand l’élément y tient', () => {
-    const decor = addDecorItem([], 'rock', 0.1, -0.05, 42, 'tropical')!;
+    const decor = addDecorItem([], 'rock', { x: 0.1, z: -0.05 }, 42, 'tropical')!;
     expect(decor[0].x).toBe(0.1);
     expect(decor[0].z).toBe(-0.05);
   });
@@ -174,34 +176,33 @@ describe('addDecorItem', () => {
   });
 
   it('refuse un type inconnu, un environnement non éditable et un décor plein', () => {
-    expect(addDecorItem([], 'coral' as never, 0, 0, 1, 'tropical')).toBeNull();
-    expect(addDecorItem([], 'rock', 0, 0, 1, 'bassin')).toBeNull();
-    expect(addDecorItem([], 'rock', 0, 0, 1, 'recif')).toBeNull();
+    expect(addDecorItem([], 'coral' as never, { x: 0, z: 0 }, 1, 'tropical')).toBeNull();
+    expect(addDecorItem([], 'rock', { x: 0, z: 0 }, 1, 'bassin')).toBeNull();
+    expect(addDecorItem([], 'rock', { x: 0, z: 0 }, 1, 'recif')).toBeNull();
     let decor: DecorItem[] = [];
     for (let n = 0; n < MAX_DECOR_ITEMS; n++) {
       decor = addDecorItem(
         decor,
         'tuft',
-        ((n % 8) - 4) * 0.1,
-        (Math.floor(n / 8) - 4) * 0.02,
+        { x: ((n % 8) - 4) * 0.1, z: (Math.floor(n / 8) - 4) * 0.02 },
         3,
         'tropical',
       )!;
     }
     expect(decor.length).toBe(MAX_DECOR_ITEMS);
-    expect(addDecorItem(decor, 'rock', 0, 0, 3, 'tropical')).toBeNull();
+    expect(addDecorItem(decor, 'rock', { x: 0, z: 0 }, 3, 'tropical')).toBeNull();
   });
 
   it('accepte la graine 0 et la plus grande graine', () => {
-    expect(addDecorItem([], 'rock', 0, 0, 0, 'tropical')).not.toBeNull();
-    expect(addDecorItem([], 'rock', 0, 0, 0xffffffff, 'tropical')).not.toBeNull();
+    expect(addDecorItem([], 'rock', { x: 0, z: 0 }, 0, 'tropical')).not.toBeNull();
+    expect(addDecorItem([], 'rock', { x: 0, z: 0 }, 0xffffffff, 'tropical')).not.toBeNull();
   });
 });
 
 describe('nextDecorSeed', () => {
   it('ne réutilise jamais une graine déjà prise, même après une suppression', () => {
-    let decor = addDecorItem([], 'rock', 0, 0, 9, 'tropical')!;
-    decor = addDecorItem(decor, 'rock', 0.2, 0, 9, 'tropical')!;
+    let decor = addDecorItem([], 'rock', { x: 0, z: 0 }, 9, 'tropical')!;
+    decor = addDecorItem(decor, 'rock', { x: 0.2, z: 0 }, 9, 'tropical')!;
     decor = removeDecorItem(decor, 0)!;
     const seed = nextDecorSeed(9, decor);
     expect(decor.map((i) => i.seed)).not.toContain(seed);
@@ -248,7 +249,13 @@ describe('canPlaceDecorAt et isDecorEditable', () => {
 describe('setDecorInPlace et withDecor', () => {
   it('recalcule les obstacles comme à la création, sans toucher aux poissons ni au temps', () => {
     const world = advance(createDefaultWorld(42), 30) as MutableWorld;
-    const decor = addDecorItem(world.decor, 'rock', 0, 0.1, world.seed, world.environment)!;
+    const decor = addDecorItem(
+      world.decor,
+      'rock',
+      { x: 0, z: 0.1 },
+      world.seed,
+      world.environment,
+    )!;
     const entities = world.entities;
     const tick = world.tick;
     setDecorInPlace(world, decor);
@@ -283,8 +290,14 @@ describe('setDecorInPlace et withDecor', () => {
       const world = advance(createDefaultWorld(seed), 60) as MutableWorld;
       // Rocher posé sur le premier poisson, plus un second au centre du bac.
       const fish = world.entities[0];
-      let decor = addDecorItem(world.decor, 'rock', fish.x, fish.z, seed, world.environment)!;
-      decor = addDecorItem(decor, 'rock', 0, 0, seed, world.environment)!;
+      let decor = addDecorItem(
+        world.decor,
+        'rock',
+        { x: fish.x, z: fish.z },
+        seed,
+        world.environment,
+      )!;
+      decor = addDecorItem(decor, 'rock', { x: 0, z: 0 }, seed, world.environment)!;
       setDecorInPlace(world, decor);
       const added = world.obstacles.slice(DEFAULT_DECOR.length, DEFAULT_DECOR.length + 2);
       const normal = { x: 0, y: 0, z: 0 };
@@ -301,8 +314,8 @@ describe('setDecorInPlace et withDecor', () => {
 
   it('le décor édité est conservé par l’export et l’import JSON', () => {
     const world = createDefaultWorld(42) as MutableWorld;
-    let decor = addDecorItem(world.decor, 'rock', 0.05, 0.12, 42, 'tropical')!;
-    decor = addDecorItem(decor, 'tall', -0.25, -0.05, 42, 'tropical')!;
+    let decor = addDecorItem(world.decor, 'rock', { x: 0.05, z: 0.12 }, 42, 'tropical')!;
+    decor = addDecorItem(decor, 'tall', { x: -0.25, z: -0.05 }, 42, 'tropical')!;
     decor = removeDecorItem(decor, 0)!;
     setDecorInPlace(world, decor);
     const result = parseWorld(serializeWorld(world));
@@ -563,7 +576,7 @@ function voxelReach(item: DecorItem): { x: number; z: number } {
       [0, 1],
       [1, 1],
     ]) {
-      decorToTank(item, 0, (i + di) * v, 0, (k + dk) * v, p);
+      decorToTank({ item, baseY: 0 }, (i + di) * v, 0, (k + dk) * v, p);
       x = Math.max(x, Math.abs(p.x) + model.amplitude);
       z = Math.max(z, Math.abs(p.z) + model.amplitude);
     }

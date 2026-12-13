@@ -203,8 +203,8 @@ describe('serializeWorld / parseWorld : aller-retour', () => {
   });
 
   it('restitue un décor édité (#167) : éléments ajoutés et retirés, obstacles recalculés', () => {
-    let decor = addDecorItem(DEFAULT_DECOR, 'rock', 0.05, 0.12, 42, 'tropical')!;
-    decor = addDecorItem(decor, 'tuft', -0.25, -0.05, 42, 'tropical')!;
+    let decor = addDecorItem(DEFAULT_DECOR, 'rock', { x: 0.05, z: 0.12 }, 42, 'tropical')!;
+    decor = addDecorItem(decor, 'tuft', { x: -0.25, z: -0.05 }, 42, 'tropical')!;
     decor = removeDecorItem(decor, 3)!;
     const world = withDecor(advance(createDefaultWorld(42), 20), decor);
     const result = parseWorld(serializeWorld(world));

@@ -82,7 +82,7 @@ describe('modèle voxel du radeau (#824)', () => {
 
 describe('pose et retrait par l’éditeur du décor (#824)', () => {
   it('se pose à la surface du bac tropical, feuilles à fleur d’eau', () => {
-    const decor = addDecorItem([], 'floating', 0.1, 0.05, WORLD_SEED, 'tropical');
+    const decor = addDecorItem([], 'floating', { x: 0.1, z: 0.05 }, WORLD_SEED, 'tropical');
     expect(decor).not.toBeNull();
     const item = decor![0];
     expect(isFloatingPlant(item)).toBe(true);
@@ -93,7 +93,7 @@ describe('pose et retrait par l’éditeur du décor (#824)', () => {
   });
 
   it('se retire : le décor revient à l’identique', () => {
-    const added = addDecorItem(DEFAULT_DECOR, 'floating', 0, 0, WORLD_SEED, 'tropical')!;
+    const added = addDecorItem(DEFAULT_DECOR, 'floating', { x: 0, z: 0 }, WORLD_SEED, 'tropical')!;
     expect(added).toHaveLength(DEFAULT_DECOR.length + 1);
     expect(removeDecorItem(added, added.length - 1)).toEqual(DEFAULT_DECOR);
   });

@@ -40,7 +40,7 @@ const fall: DecorFall = (decor, index) => {
 /** Lâche un rocher (graine `seed`, échelle `scale`) au-dessus de l'élément `target`. */
 function stack(decor: readonly DecorItem[], target: number, seed: number, scale = 0.6) {
   const support = decor[target];
-  const added = addDecorItem(decor, 'rock', support.x, support.z, seed, 'tropical');
+  const added = addDecorItem(decor, 'rock', { x: support.x, z: support.z }, seed, 'tropical');
   if (!added) throw new Error('ajout attendu');
   const index = added.length - 1;
   const sized = added.map((item, n) => (n === index ? { ...item, scale } : item));

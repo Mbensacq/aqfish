@@ -23,7 +23,7 @@ function drop(decor: readonly DecorItem[], index: number) {
 
 describe('simulateDrop (Rapier)', () => {
   it('un rocher lâché au-dessus du sable libre se pose sur le sable, à la même place', () => {
-    const decor = addDecorItem(DEFAULT_DECOR, 'rock', 0, 0.15, 7, 'tropical');
+    const decor = addDecorItem(DEFAULT_DECOR, 'rock', { x: 0, z: 0.15 }, 7, 'tropical');
     if (!decor) throw new Error('ajout attendu');
     const index = decor.length - 1;
     const { result, settled } = drop(decor, index);
@@ -39,7 +39,13 @@ describe('simulateDrop (Rapier)', () => {
   it('lâché sur un autre rocher : posé dessus ou à côté, sans le pénétrer', () => {
     const target = DEFAULT_DECOR[0];
     for (const dx of [0, 0.01, 0.03, 0.06]) {
-      const decor = addDecorItem(DEFAULT_DECOR, 'rock', target.x + dx, target.z, 7, 'tropical');
+      const decor = addDecorItem(
+        DEFAULT_DECOR,
+        'rock',
+        { x: target.x + dx, z: target.z },
+        7,
+        'tropical',
+      );
       if (!decor) throw new Error('ajout attendu');
       const index = decor.length - 1;
       const { settled } = drop(decor, index);
@@ -54,7 +60,7 @@ describe('simulateDrop (Rapier)', () => {
 
   it('au moins un lâcher centré reste posé sur le rocher (élévation enregistrée)', () => {
     const target = DEFAULT_DECOR[0];
-    const decor = addDecorItem(DEFAULT_DECOR, 'rock', target.x, target.z, 7, 'tropical');
+    const decor = addDecorItem(DEFAULT_DECOR, 'rock', { x: target.x, z: target.z }, 7, 'tropical');
     if (!decor) throw new Error('ajout attendu');
     const index = decor.length - 1;
     const { settled } = drop(decor, index);
@@ -62,7 +68,7 @@ describe('simulateDrop (Rapier)', () => {
   });
 
   it('déterministe : même décor, même lâcher, même pose et même trajectoire', () => {
-    const decor = addDecorItem(DEFAULT_DECOR, 'wood', -0.3, -0.05, 42, 'tropical');
+    const decor = addDecorItem(DEFAULT_DECOR, 'wood', { x: -0.3, z: -0.05 }, 42, 'tropical');
     if (!decor) throw new Error('ajout attendu');
     const index = decor.length - 1;
     const a = drop(decor, index);
