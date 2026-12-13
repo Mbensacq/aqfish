@@ -434,7 +434,12 @@ export class TankRoomController {
     const { area, obstacles } = this.ports.layout.floor(world);
     const placement =
       capped === null
-        ? findTankSpot(room, environment, QUARANTINE_TANK_SIZE, null, area, obstacles)
+        ? findTankSpot(
+            room,
+            { environment, size: QUARANTINE_TANK_SIZE, supportId: null },
+            area,
+            obstacles,
+          )
         : null;
     const result =
       placement === null

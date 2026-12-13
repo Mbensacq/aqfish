@@ -8,6 +8,7 @@ import {
   type Room,
   type RoomBlock,
 } from './room';
+import type { Vec3 } from './flocking';
 import type { Box3, TankDimensions } from './tank';
 
 /**
@@ -69,17 +70,17 @@ export function snapToVoxel(value: number): number {
   return Math.round(value / ROOM_VOXEL) * ROOM_VOXEL;
 }
 
+/** Intervalle `[min, max]` sur un axe (mètres). */
+export type VoxelSpan = readonly [min: number, max: number];
+
 /**
- * Boîte dont chaque cote est arrondie au voxel (`snapToVoxel`) ; partagée avec les détails de
+ * Boîte d'étendues `x`, `y`, `z` dont chaque cote est arrondie au voxel (`snapToVoxel`) ; partagée avec les détails de
  * la pièce (`room-details.ts`, #686 lot 6).
  */
 export function voxelBox(
-  minX: number,
-  maxX: number,
-  minY: number,
-  maxY: number,
-  minZ: number,
-  maxZ: number,
+  [minX, maxX]: VoxelSpan,
+  [minY, maxY]: VoxelSpan,
+  [minZ, maxZ]: VoxelSpan,
 ): Box3 {
   return {
     minX: snapToVoxel(minX),
@@ -168,30 +169,27 @@ export function roomWindowBlocks(dims: TankDimensions, room: Room): RoomBlock[] 
     blocks.push({ box: b, part: 'fenetre', shade, shell: 'fond' });
   };
   blocks.push({
-    box: voxelBox(w.minX, w.maxX, w.minY, w.maxY, z0, glassZ),
+    box: voxelBox([w.minX, w.maxX], [w.minY, w.maxY], [z0, glassZ]),
     part: 'vitre',
     shade: 0,
     shell: 'fond',
   });
   const { xs, ys } = panes(w);
   // Cadre : traverses haute et basse sur toute la largeur, montants entre elles.
-  wood(voxelBox(w.minX, w.maxX, w.maxY - WINDOW_FRAME, w.maxY, glassZ, frameZ));
-  wood(voxelBox(w.minX, w.maxX, w.minY, w.minY + WINDOW_FRAME, glassZ, frameZ));
-  wood(voxelBox(w.minX, xs[0][0], ys[0][0], ys[1][1], glassZ, frameZ));
-  wood(voxelBox(xs[1][1], w.maxX, ys[0][0], ys[1][1], glassZ, frameZ));
+  wood(voxelBox([w.minX, w.maxX], [w.maxY - WINDOW_FRAME, w.maxY], [glassZ, frameZ]));
+  wood(voxelBox([w.minX, w.maxX], [w.minY, w.minY + WINDOW_FRAME], [glassZ, frameZ]));
+  wood(voxelBox([w.minX, xs[0][0]], [ys[0][0], ys[1][1]], [glassZ, frameZ]));
+  wood(voxelBox([xs[1][1], w.maxX], [ys[0][0], ys[1][1]], [glassZ, frameZ]));
   // Meneau (vertical) sur toute la hauteur des carreaux, croisillon de part et d'autre.
-  wood(voxelBox(xs[0][1], xs[1][0], ys[0][0], ys[1][1], glassZ, frameZ));
-  wood(voxelBox(xs[0][0], xs[0][1], ys[0][1], ys[1][0], glassZ, frameZ));
-  wood(voxelBox(xs[1][0], xs[1][1], ys[0][1], ys[1][0], glassZ, frameZ));
+  wood(voxelBox([xs[0][1], xs[1][0]], [ys[0][0], ys[1][1]], [glassZ, frameZ]));
+  wood(voxelBox([xs[0][0], xs[0][1]], [ys[0][1], ys[1][0]], [glassZ, frameZ]));
+  wood(voxelBox([xs[1][0], xs[1][1]], [ys[0][1], ys[1][0]], [glassZ, frameZ]));
   // Appui, plus foncé, en saillie sous la fenêtre.
   wood(
     voxelBox(
-      w.minX - SILL_OVERHANG,
-      w.maxX + SILL_OVERHANG,
-      w.minY - SILL_HEIGHT,
-      w.minY,
-      z0,
-      z0 + WINDOW_SILL_DEPTH,
+      [w.minX - SILL_OVERHANG, w.maxX + SILL_OVERHANG],
+      [w.minY - SILL_HEIGHT, w.minY],
+      [z0, z0 + WINDOW_SILL_DEPTH],
     ),
     1,
   );
@@ -215,7 +213,7 @@ export function roomWindowBlocks(dims: TankDimensions, room: Room): RoomBlock[] 
         const oz = overlap(p.minZ, p.maxZ, zLo, zHi);
         if (ox && oz) {
           blocks.push({
-            box: voxelBox(ox[0], ox[1], p.minY, p.maxY, oz[0], oz[1]),
+            box: voxelBox([ox[0], ox[1]], [p.minY, p.maxY], [oz[0], oz[1]]),
             part: 'lumiere',
             shade: plank.shade,
           });
@@ -302,24 +300,35 @@ function slab(p: number, q: number, lo: number, hi: number, out: [number, number
 const range: [number, number] = [0, 1];
 
 /**
- * Vrai si le segment de (`px`, `py`, `pz`) à (`qx`, `qy`, `qz`) traverse le volume d'un bac
- * `dims` (|x| ≤ longueur / 2, 0 ≤ y ≤ hauteur, |z| ≤ profondeur / 2, bords compris). Sans
- * allocation ; sert aussi à la porte de la pièce (`isDoorClear`, #363).
+ * Tampons de `isWindowClear` (caméra et point visé), réécrits à chaque appel comme `range` :
+ * aucun état gardé d'un appel à l'autre.
+ */
+const eye: Vec3 = { x: 0, y: 0, z: 0 };
+const target: Vec3 = { x: 0, y: 0, z: 0 };
+
+/** Écrit (`x`, `y`, `z`) dans `out` ; partagée avec `isDoorClear` (`room-details.ts`). */
+export function setPoint(out: Vec3, x: number, y: number, z: number): Vec3 {
+  out.x = x;
+  out.y = y;
+  out.z = z;
+  return out;
+}
+
+/**
+ * Vrai si le segment de `from` à `to` traverse le volume d'un bac `dims` (|x| ≤ longueur / 2,
+ * 0 ≤ y ≤ hauteur, |z| ≤ profondeur / 2, bords compris). Sans allocation ; sert aussi à la
+ * porte de la pièce (`isDoorClear`, #363).
  */
 export function segmentHitsTank(
   dims: TankDimensions,
-  px: number,
-  py: number,
-  pz: number,
-  qx: number,
-  qy: number,
-  qz: number,
+  from: Readonly<Vec3>,
+  to: Readonly<Vec3>,
 ): boolean {
   range[0] = 0;
   range[1] = 1;
-  slab(px, qx, -dims.width / 2, dims.width / 2, range);
-  slab(py, qy, 0, dims.height, range);
-  slab(pz, qz, -dims.depth / 2, dims.depth / 2, range);
+  slab(from.x, to.x, -dims.width / 2, dims.width / 2, range);
+  slab(from.y, to.y, 0, dims.height, range);
+  slab(from.z, to.z, -dims.depth / 2, dims.depth / 2, range);
   return range[0] <= range[1];
 }
 
@@ -338,11 +347,13 @@ export function isWindowClear(
   y: number,
   z: number,
 ): boolean {
-  const wz = w.wallZ + WINDOW_GLASS_DEPTH;
+  setPoint(eye, x, y, z);
+  target.z = w.wallZ + WINDOW_GLASS_DEPTH;
   for (const u of SAMPLES) {
-    const sx = mix(w.minX, w.maxX, u);
+    target.x = mix(w.minX, w.maxX, u);
     for (const v of SAMPLES) {
-      if (segmentHitsTank(dims, x, y, z, sx, mix(w.minY, w.maxY, v), wz)) {
+      target.y = mix(w.minY, w.maxY, v);
+      if (segmentHitsTank(dims, eye, target)) {
         return false;
       }
     }

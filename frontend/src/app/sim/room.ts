@@ -328,7 +328,11 @@ function snap(value: number): number {
   return Math.round(value / ROOM_VOXEL) * ROOM_VOXEL;
 }
 
-function box(minX: number, maxX: number, minY: number, maxY: number, minZ: number, maxZ: number) {
+/** Intervalle `[min, max]` sur un axe (mètres). */
+type Span = readonly [min: number, max: number];
+
+/** Boîte d'étendues `x`, `y`, `z`, chaque cote arrondie au voxel. */
+function box([minX, maxX]: Span, [minY, maxY]: Span, [minZ, maxZ]: Span): Box3 {
   return {
     minX: snap(minX),
     maxX: snap(maxX),
@@ -386,13 +390,16 @@ type AddBlock = (b: Box3, part: RoomPart, shade?: 0 | 1, shell?: RoomShell) => v
 function cabinetBlocks(halfW: number, halfD: number, floorY: number, add: AddBlock): void {
   const cx = halfW + CABINET_OVERHANG;
   const cz = halfD + CABINET_OVERHANG;
-  add(box(-cx, cx, -CABINET_TOP_THICKNESS, 0, -cz, cz), 'plateau');
+  add(box([-cx, cx], [-CABINET_TOP_THICKNESS, 0], [-cz, cz]), 'plateau');
   const bodyX = cx - DOOR_DEPTH;
   const bodyFront = cz - 2 * DOOR_DEPTH;
   const bodyBottom = floorY + CABINET_PLINTH_HEIGHT;
-  add(box(-bodyX, bodyX, bodyBottom, -CABINET_TOP_THICKNESS, -bodyFront, bodyFront), 'caisson');
   add(
-    box(-bodyX + 0.03, bodyX - 0.03, floorY, bodyBottom, -bodyFront + 0.03, bodyFront - 0.03),
+    box([-bodyX, bodyX], [bodyBottom, -CABINET_TOP_THICKNESS], [-bodyFront, bodyFront]),
+    'caisson',
+  );
+  add(
+    box([-bodyX + 0.03, bodyX - 0.03], [floorY, bodyBottom], [-bodyFront + 0.03, bodyFront - 0.03]),
     'socle',
   );
   const doors = 2 * Math.max(1, Math.round((2 * bodyX) / (2 * DOOR_WIDTH)));
@@ -402,18 +409,15 @@ function cabinetBlocks(halfW: number, halfD: number, floorY: number, add: AddBlo
   for (let i = 0; i < doors; i++) {
     const left = -bodyX + i * doorStep + DOOR_GAP / 2;
     const right = -bodyX + (i + 1) * doorStep - DOOR_GAP / 2;
-    add(box(left, right, doorBottom, doorTop, bodyFront, bodyFront + DOOR_DEPTH), 'porte');
+    add(box([left, right], [doorBottom, doorTop], [bodyFront, bodyFront + DOOR_DEPTH]), 'porte');
     // Poignée côté intérieur de chaque paire de portes, au tiers haut.
     const handleX = snap(i % 2 === 0 ? right - 0.04 : left + 0.02);
     const handleY = snap(doorTop - (doorTop - doorBottom) / 3);
     add(
       box(
-        handleX,
-        handleX + 0.02,
-        handleY - 0.04,
-        handleY + 0.04,
-        bodyFront + DOOR_DEPTH,
-        bodyFront + 2 * DOOR_DEPTH,
+        [handleX, handleX + 0.02],
+        [handleY - 0.04, handleY + 0.04],
+        [bodyFront + DOOR_DEPTH, bodyFront + 2 * DOOR_DEPTH],
       ),
       'poignee',
     );
@@ -441,7 +445,7 @@ function floorBlocks(area: FloorArea, add: AddBlock): void {
     while (x0 < area.maxX) {
       const end = Math.min(area.maxX, x1);
       add(
-        box(x0, end, area.y - FLOOR_THICKNESS, area.y, z0, z1),
+        box([x0, end], [area.y - FLOOR_THICKNESS, area.y], [z0, z1]),
         'parquet',
         plankShade(row, plank),
       );
@@ -472,12 +476,12 @@ function shellBlocks(
   const railTop = railY + RAIL_HEIGHT;
   // Murs latéraux en teinte 1 (plus sombre, « à l'ombre ») : le coin avec le mur du fond se
   // lit sans repère clair qui, vu de côté, passerait derrière l'eau du bac.
-  add(box(minX - t, minX, floorBottom, ceilingY, minZ - t, maxZ + t), 'mur', 1, 'gauche');
-  add(box(maxX, maxX + t, floorBottom, ceilingY, minZ - t, maxZ + t), 'mur', 1, 'droite');
-  add(box(minX, maxX, floorBottom, ceilingY, maxZ, maxZ + t), 'mur', 0, 'avant');
-  add(box(minX, maxX, railY, railTop, maxZ - d, maxZ), 'cimaise', 0, 'avant');
+  add(box([minX - t, minX], [floorBottom, ceilingY], [minZ - t, maxZ + t]), 'mur', 1, 'gauche');
+  add(box([maxX, maxX + t], [floorBottom, ceilingY], [minZ - t, maxZ + t]), 'mur', 1, 'droite');
+  add(box([minX, maxX], [floorBottom, ceilingY], [maxZ, maxZ + t]), 'mur', 0, 'avant');
+  add(box([minX, maxX], [railY, railTop], [maxZ - d, maxZ]), 'cimaise', 0, 'avant');
   add(
-    box(minX - t, maxX + t, ceilingY, ceilingY + CEILING_THICKNESS, minZ - t, maxZ + t),
+    box([minX - t, maxX + t], [ceilingY, ceilingY + CEILING_THICKNESS], [minZ - t, maxZ + t]),
     'plafond',
     0,
     'plafond',
@@ -492,12 +496,9 @@ function shellBlocks(
     const centerCm = startCm + i * pitchCm;
     add(
       box(
-        (centerCm - halfBeamCm) / 100,
-        (centerCm + halfBeamCm) / 100,
-        beamY,
-        ceilingY,
-        minZ,
-        maxZ,
+        [(centerCm - halfBeamCm) / 100, (centerCm + halfBeamCm) / 100],
+        [beamY, ceilingY],
+        [minZ, maxZ],
       ),
       'poutre',
       (i % 2) as 0 | 1,
@@ -546,20 +547,24 @@ export function roomBlocks(dims: TankDimensions, room: Room): RoomBlock[] {
   // Mur du fond, cimaise au-dessus du bac, plinthe à son pied.
   const wallTop = dims.height + WALL_RISE;
   add(
-    box(minX, maxX, floorY - FLOOR_THICKNESS, wallTop, wallFront - WALL_THICKNESS, wallFront),
+    box([minX, maxX], [floorY - FLOOR_THICKNESS, wallTop], [wallFront - WALL_THICKNESS, wallFront]),
     'mur',
     0,
     'fond',
   );
   const railY = dims.height + RAIL_RISE;
   add(
-    box(minX, maxX, railY, railY + RAIL_HEIGHT, wallFront, wallFront + BASEBOARD_DEPTH),
+    box([minX, maxX], [railY, railY + RAIL_HEIGHT], [wallFront, wallFront + BASEBOARD_DEPTH]),
     'cimaise',
     0,
     'fond',
   );
   add(
-    box(minX, maxX, floorY, floorY + BASEBOARD_HEIGHT, wallFront, wallFront + BASEBOARD_DEPTH),
+    box(
+      [minX, maxX],
+      [floorY, floorY + BASEBOARD_HEIGHT],
+      [wallFront, wallFront + BASEBOARD_DEPTH],
+    ),
     'plinthe',
   );
 

@@ -18,7 +18,8 @@ import {
   type RoomPart,
   type RoomShell,
 } from './room';
-import { segmentHitsTank, snapToVoxel as snap, voxelBox as box } from './room-window';
+import type { Vec3 } from './flocking';
+import { segmentHitsTank, setPoint, snapToVoxel as snap, voxelBox as box } from './room-window';
 import type { Box3, TankDimensions } from './tank';
 
 /**
@@ -180,14 +181,22 @@ export function roomTrimBlocks(dims: TankDimensions, room: Room): RoomBlock[] {
   };
   // Mur de gauche : vu de côté, sa plinthe passe derrière le bas de l'eau ; plus sombre
   // (`plinthe-ombre`), elle ne vire pas l'eau au gris (`docs/PIEGES.md`).
-  add(box(minX, minX + d, floorY, top, minZ + d, maxZ - d), 'plinthe-ombre', 'gauche');
-  add(box(maxX - d, maxX, floorY, top, minZ + d, door.minZ - DOOR_CASING), 'plinthe', 'droite');
-  add(box(maxX - d, maxX, floorY, top, door.maxZ + DOOR_CASING, maxZ - d), 'plinthe', 'droite');
-  add(box(minX, maxX, floorY, top, maxZ - d, maxZ), 'plinthe', 'avant');
-  add(box(minX, maxX, low, ceilingY, minZ, minZ + m), 'moulure', 'fond');
-  add(box(minX, maxX, low, ceilingY, maxZ - m, maxZ), 'moulure', 'avant');
-  add(box(minX, minX + m, low, ceilingY, minZ + m, maxZ - m), 'moulure', 'gauche');
-  add(box(maxX - m, maxX, low, ceilingY, minZ + m, maxZ - m), 'moulure', 'droite');
+  add(box([minX, minX + d], [floorY, top], [minZ + d, maxZ - d]), 'plinthe-ombre', 'gauche');
+  add(
+    box([maxX - d, maxX], [floorY, top], [minZ + d, door.minZ - DOOR_CASING]),
+    'plinthe',
+    'droite',
+  );
+  add(
+    box([maxX - d, maxX], [floorY, top], [door.maxZ + DOOR_CASING, maxZ - d]),
+    'plinthe',
+    'droite',
+  );
+  add(box([minX, maxX], [floorY, top], [maxZ - d, maxZ]), 'plinthe', 'avant');
+  add(box([minX, maxX], [low, ceilingY], [minZ, minZ + m]), 'moulure', 'fond');
+  add(box([minX, maxX], [low, ceilingY], [maxZ - m, maxZ]), 'moulure', 'avant');
+  add(box([minX, minX + m], [low, ceilingY], [minZ + m, maxZ - m]), 'moulure', 'gauche');
+  add(box([maxX - m, maxX], [low, ceilingY], [minZ + m, maxZ - m]), 'moulure', 'droite');
   return blocks;
 }
 
@@ -209,16 +218,20 @@ export function roomDoorBlocks(dims: TankDimensions, room: Room): RoomBlock[] {
     blocks.push({ box: b, part, shade, shell: 'droite' });
   };
   const casing = x - DOOR_CASING_DEPTH;
-  add(box(casing, x, minY, maxY + c, minZ - c, minZ), 'chambranle', 0);
-  add(box(casing, x, minY, maxY + c, maxZ, maxZ + c), 'chambranle', 0);
-  add(box(casing, x, maxY, maxY + c, minZ, maxZ), 'chambranle', 0);
-  add(box(x - 0.01, x, minY, maxY, minZ, maxZ), 'porte', 1);
+  add(box([casing, x], [minY, maxY + c], [minZ - c, minZ]), 'chambranle', 0);
+  add(box([casing, x], [minY, maxY + c], [maxZ, maxZ + c]), 'chambranle', 0);
+  add(box([casing, x], [maxY, maxY + c], [minZ, maxZ]), 'chambranle', 0);
+  add(box([x - 0.01, x], [minY, maxY], [minZ, maxZ]), 'porte', 1);
   // Panneaux en relief, un voxel devant le vantail : bas et haut, séparés par la traverse.
   const mid = snap(minY + DOOR_HANDLE_HEIGHT - 0.1);
-  add(box(x - 0.02, x - 0.01, minY + 0.15, mid - 0.05, minZ + 0.12, maxZ - 0.12), 'porte', 0);
-  add(box(x - 0.02, x - 0.01, mid + 0.05, maxY - 0.12, minZ + 0.12, maxZ - 0.12), 'porte', 0);
+  add(box([x - 0.02, x - 0.01], [minY + 0.15, mid - 0.05], [minZ + 0.12, maxZ - 0.12]), 'porte', 0);
+  add(box([x - 0.02, x - 0.01], [mid + 0.05, maxY - 0.12], [minZ + 0.12, maxZ - 0.12]), 'porte', 0);
   const handleY = minY + DOOR_HANDLE_HEIGHT;
-  add(box(x - 0.07, x - 0.01, handleY, handleY + 0.03, maxZ - 0.17, maxZ - 0.06), 'poignee', 0);
+  add(
+    box([x - 0.07, x - 0.01], [handleY, handleY + 0.03], [maxZ - 0.17, maxZ - 0.06]),
+    'poignee',
+    0,
+  );
   return blocks;
 }
 
@@ -242,15 +255,15 @@ export function roomLampBlocks(dims: TankDimensions, room: Room): RoomBlock[] {
   // Halo en marches (pixel art) : deux croix emboîtées, la plus claire devant, autour de
   // l'abat-jour ; contenu dans le carré de `HALO_HALF` de côté (`RoomLamp.halo`).
   const glow = (depth: number, dy0: number, dy1: number, dz: number, shade: 0 | 1) =>
-    add(box(x - depth, x, y + dy0, y + dy1, z - dz, z + dz), 'halo', shade);
+    add(box([x - depth, x], [y + dy0, y + dy1], [z - dz, z + dz]), 'halo', shade);
   return [
     glow(0.01, -HALO_HALF, HALO_HALF, 0.16, 1),
     glow(0.01, -0.18, 0.22, 0.26, 1),
     glow(0.02, -0.1, 0.24, 0.1, 0),
     glow(0.02, -0.04, 0.18, 0.16, 0),
-    add(box(x - 0.03, x - 0.01, y - 0.07, y + 0.07, z - 0.05, z + 0.05), 'applique'),
-    add(box(x - 0.08, x - 0.03, y - 0.02, y, z - 0.01, z + 0.01), 'applique'),
-    add(box(x - 0.18, x - 0.06, y, y + 0.13, z - 0.07, z + 0.07), 'abat-jour'),
+    add(box([x - 0.03, x - 0.01], [y - 0.07, y + 0.07], [z - 0.05, z + 0.05]), 'applique'),
+    add(box([x - 0.08, x - 0.03], [y - 0.02, y], [z - 0.01, z + 0.01]), 'applique'),
+    add(box([x - 0.18, x - 0.06], [y, y + 0.13], [z - 0.07, z + 0.07]), 'abat-jour'),
   ];
 }
 
@@ -300,6 +313,10 @@ export function lampColorsInto(lamp: number, shade: MutableRgb, halo: MutableRgb
 /** Points de la porte testés par `isDoorClear` : coins, milieux des bords et centre. */
 const SAMPLES = [0, 0.5, 1] as const;
 
+/** Tampons de `isDoorClear` (caméra et point visé), réécrits à chaque appel. */
+const doorEye: Vec3 = { x: 0, y: 0, z: 0 };
+const doorTarget: Vec3 = { x: 0, y: 0, z: 0 };
+
 /**
  * Vrai si la porte `door` d'un bac `dims` se voit sans passer à travers le bac depuis une
  * caméra en (`x`, `y`, `z`) : aucun des neuf points de l'ouverture n'est caché par le volume
@@ -313,10 +330,13 @@ export function isDoorClear(
   y: number,
   z: number,
 ): boolean {
+  setPoint(doorEye, x, y, z);
+  doorTarget.x = door.wallX;
   for (const u of SAMPLES) {
-    const sz = mix(door.minZ, door.maxZ, u);
+    doorTarget.z = mix(door.minZ, door.maxZ, u);
     for (const v of SAMPLES) {
-      if (segmentHitsTank(dims, x, y, z, door.wallX, mix(door.minY, door.maxY, v), sz)) {
+      doorTarget.y = mix(door.minY, door.maxY, v);
+      if (segmentHitsTank(dims, doorEye, doorTarget)) {
         return false;
       }
     }
