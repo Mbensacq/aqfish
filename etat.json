@@ -16186,10 +16186,10 @@
           "note": "Issue #1181 : Rétro sprint 64, plan v1.53 (#1176 à #1180), dette max-params pièce (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T11:01:48.292Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T11:45:00.204Z",
+          "note": "PR #1182 : max-params de la pièce (3 exceptions retirées) et ROADMAP v1.52/v1.53, CI verte ; 212/212 captures comparables identiques, 8313 tests verts ; e2e seulement en CI ; plan de l'issue décalé d'un cycle (dette c453, rétro c454) corrigé dans ROADMAP"
         }
       },
       "metriques": {}
