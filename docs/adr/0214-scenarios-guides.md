@@ -329,3 +329,46 @@ un état de saleté, sans encore changer l'efficacité du filtre.
   effet sur le filtre. Si la croissance s'écrit à chaque pas, préférer alors un champ toujours
   présent à l'ajout et au retrait du champ (forme de l'objet stable, `docs/PIEGES.md`) et
   décider si 0 s'écrit dans la sauvegarde.
+
+## Lot 14 : l'éponge s'encrasse et le filtre épure moins bien (#1163, Dev, cycle 442)
+
+Deuxième lot de l'épopée v1.52 : l'état du lot 13 croît, et il agit sur le filtre.
+
+- **Croissance** (`sim/sponge-clogging.ts`) : la part propre de l'éponge décroît en
+  exponentielle, `d ← 1 − (1 − d) e^(−x)`, avec `x` = taux × durée pour le temps et la charge
+  (`SPONGE_DIRT_BASE_PER_DAY` + `SPONGE_DIRT_PER_LOAD_LITER_DAY` × charge par litre, par jour de
+  jeu), et `x` = `SPONGE_DIRT_PER_FOOD_MG_LITER` × mg de nourriture par litre pour les repas
+  (nourriture pourrie comptée `DECAYED_FOOD_DIRT_FACTOR` = 2 fois). L'encrassement reste dans
+  [0, 1] à tout pas, même énorme, et un pas long vaut les pas courts qui le composent. Sans
+  filtre (efficacité nulle), pas d'éponge : rien ne s'écrit.
+- **Effet** : `effectiveFilter` = `filter` × (1 − (1 − `CLOGGED_FILTER_FLOOR`) × d), avec un
+  plancher de 0,25 (éponge bouchée : l'eau contourne le média, mais des bactéries restent
+  ailleurs). Seules les conversions de `stepWaterInPlace` le lisent ; `filter` (les bactéries)
+  n'est pas touché, et le brassage des roches (`sim/decor-water.ts`) non plus (débit hors
+  périmètre). À encrassement 0, le facteur vaut exactement 1 : résultat identique au bit près.
+- **Constantes** : hypothèses de jeu, aucune source ne chiffrant la vitesse de colmatage. Calées
+  pour que le bac tropical de départ, nourri une fois par jour, atteigne environ la moitié de
+  l'encrassement en un mois de jeu (conseil courant : rincer toutes les deux à quatre semaines ;
+  calendrier d'entretien : 30 jours). Relevés dans `docs/ECOSYSTEME.md` § 4.
+- **Place dans le pas** : `stepSpongeStageInPlace` (`sim/world-step-life.ts`), après l'eau, les
+  algues et les plantes, au pas fin (`stepWaterLifeInPlace`, avec la nourriture du pas) comme à
+  gros pas (`sim/ecosystem-step.ts` ; les repas de `feedAnimalsInPlace` encrassent tout de
+  suite). La conversion d'un pas lit donc l'encrassement de la fin du pas précédent.
+- **Champ ajouté par le pas, pas toujours présent** : le lot 13 suggérait un champ toujours
+  présent si la croissance s'écrivait à chaque pas. Écarté : il changerait le texte de toutes les
+  sauvegardes neuves et le contrat du lot 13 (bac neuf sans champ). Le champ apparaît au premier
+  pas et ne disparaît qu'au rinçage, action ponctuelle de l'utilisateur : la forme de l'objet
+  change au plus une fois par rinçage, jamais à chaque pas.
+- **Ordre du texte des sauvegardes** : un monde relu doit avancer au bit près et au texte près
+  comme le monde jamais sauvegardé, ordre des clés compris (`save.spec.ts`). `readWater` écrit
+  désormais `spongeDirt` **en dernier** (après `ambient`), parce que le pas l'ajoute après toutes
+  les autres étapes de l'eau ; les refus et leurs messages ne changent pas (`docs/PIEGES.md`).
+- **Entretien des scénarios** : le harnais gagne `filterRinseEveryDays` ; l'entretien normal
+  rince l'éponge à la période du calendrier (`MAINTENANCE_PERIOD_DAYS.filter`), et S12 est
+  étendu d'un bac « bien entretenu » (rinçage par quinzaine, `FORTNIGHT_RINSE_DAYS`) et d'un
+  bac tropical jamais rincé. Les scénarios sans changement d'eau gardent le rinçage de
+  l'entretien normal.
+- **Empreintes** : les dix scénarios de `non-regression.spec.ts` (tous hors mode décor), neuf
+  branches de `step-caracterisation.spec.ts` (toutes sauf le
+  mode décor), 92 résultats acceptés de `save-caracterisation.spec.ts` (aucun refus) et les
+  composés du bac affiché de `room-state.spec.ts` changent : seul l'encrassement en est la cause.
