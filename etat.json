@@ -15982,10 +15982,10 @@
           "note": "Verdict OK, 0 bug, 222 captures identiques à c440, CI verte, publiées ; verify complet non rejoué"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T00:37:28.718Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T01:12:53.478Z",
+          "note": "PR #1168 fusionnée → v1.52.0 ; release, Pages et CI main vertes ; #1162 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
