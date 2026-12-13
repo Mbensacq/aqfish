@@ -1,9 +1,7 @@
-# Captures du cycle 446
+# Captures du cycle 447
 
-- Branche : cycle/c446-dette-max-params-decor-maladies
-- PR : #1175
-- Commit : ae805e2c172470a60d38c735e68f5d5d322483a0
+- Branche : cycle/c447-max-params-piece
+- PR : #1182
+- Commit : 97d7e3a905fb2bafd5310afc1953a9d67d30d308
 - Graine : celle des captures (par défaut)
-- Série : npm run captures local interrompue à 9 min (184 tests joués sur 185 environ). 186 images produites, 185 identiques au pixel près à la série du cycle 445 ; la 1re différence est paludarium-three-quarter-oeufs.png, identique entre la PR et main (écart antérieur à la PR).
-- Images reprises telle quelles du cycle 445 (non rejouées localement, la CI les a produites) : les captures des parcours e2e hors projet captures (…-en, telephone-*, panneaux, guide, parcours, partage, wiki, tableau de bord, scenario-amorce-bacteries-three-quarter).
-- Date : 2026-12-13
+- Série : npm run captures complet (219 tests, 8,8 min), 224 images. 211 identiques au pixel près à la série du cycle 446 ; 12 images absentes de la série précédente (parcours e2e rejoués par le projet captures) ; 1 écart, paludarium-three-quarter-oeufs.png, déjà signalé au cycle 446 comme antérieur à la PR.
