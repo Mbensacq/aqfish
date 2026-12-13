@@ -16018,10 +16018,10 @@
           "note": "Verdict OK, 0 bug, 187 captures identiques à c441, unitaires verts, CI verte ; verify e2e complet non rejoué"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T02:46:04.976Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T03:20:47.866Z",
+          "note": "PR #1169 fusionnée → v1.52.1 ; release, Pages et CI main vertes ; #1163 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
