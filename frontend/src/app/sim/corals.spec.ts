@@ -286,7 +286,13 @@ describe('coralBox : obstacle d’une colonie', () => {
             [1, 0, 0],
             [0, 1, 1],
           ]) {
-            decorToTank(item, coralBaseY(v), (c.i + di) * v, (c.j + dj) * v, (c.k + dk) * v, p);
+            decorToTank(
+              { item, baseY: coralBaseY(v) },
+              (c.i + di) * v,
+              (c.j + dj) * v,
+              (c.k + dk) * v,
+              p,
+            );
             maxDistance = Math.max(maxDistance, obstacleDistance(box, p.x, p.y, p.z, n));
             const eps = 1e-9;
             if (Math.abs(p.x - (box.x - box.halfX)) < eps) touched.add('-x');

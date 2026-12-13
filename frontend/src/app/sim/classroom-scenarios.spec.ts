@@ -271,7 +271,7 @@ describe('scénario « Les plantes et les nitrates » (#1131)', () => {
     ];
     let decor = copy.decor;
     for (const [choice, x, z] of choices) {
-      const next = addDecorItem(decor, choice, x, z, copy.seed, copy.environment);
+      const next = addDecorItem(decor, choice, { x, z }, copy.seed, copy.environment);
       if (next === null) {
         throw new Error(`pose refusée : ${choice} en (${x}, ${z})`);
       }

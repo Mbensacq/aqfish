@@ -313,7 +313,7 @@ export class DecorEditingController {
    * sélectionné ; une épiphyte qui finit sur le sable n'est pas posée (#940).
    */
   private addAt(world: MutableWorld, choice: DecorChoiceId, x: number, z: number): void {
-    const decor = addDecorItem(world.decor, choice, x, z, world.seed, world);
+    const decor = addDecorItem(world.decor, choice, { x, z }, world.seed, world);
     if (!decor) {
       return this.select(null);
     }

@@ -354,18 +354,27 @@ export function rockBaseY(voxelSize: number): number {
 }
 
 /**
- * Passe un point du repère local d'un élément (en mètres, Y = 0 à la base) au repère du
- * bac : rotation `rotation` autour de Y (même convention que `Object3D.rotation.y` de
- * Three.js), puis translation. Écrit le résultat dans `out`.
+ * Repère local d'un élément de décor : sa position et sa rotation (`item`) et l'altitude de
+ * sa base dans le bac (`baseY`).
+ */
+export interface DecorFrame {
+  readonly item: Pick<DecorItem, 'x' | 'z' | 'rotation'>;
+  readonly baseY: number;
+}
+
+/**
+ * Passe le point (`lx`, `ly`, `lz`) du repère local `frame` d'un élément (en mètres, Y = 0 à
+ * la base) au repère du bac : rotation `item.rotation` autour de Y (même convention que
+ * `Object3D.rotation.y` de Three.js), puis translation. Écrit le résultat dans `out`.
  */
 export function decorToTank(
-  item: DecorItem,
-  baseY: number,
+  frame: DecorFrame,
   lx: number,
   ly: number,
   lz: number,
   out: { x: number; y: number; z: number },
 ): void {
+  const { item, baseY } = frame;
   const c = Math.cos(item.rotation);
   const s = Math.sin(item.rotation);
   out.x = item.x + c * lx + s * lz;
@@ -470,9 +479,10 @@ export function plantSpheres(item: DecorItem): Sphere[] {
   const v = model.voxelSize;
   const baseY = plantBaseY(v) + decorElevation(item);
   const lift = liftedSphereY(item);
+  const frame: DecorFrame = { item, baseY };
   const p = { x: 0, y: 0, z: 0 };
   return plantCollision(model).map((b) => {
-    decorToTank(item, baseY, b.x * v, lift(b.y * v, b.r * v), b.z * v, p);
+    decorToTank(frame, b.x * v, lift(b.y * v, b.r * v), b.z * v, p);
     return { x: p.x, y: p.y, z: p.z, radius: b.r * v };
   });
 }
@@ -483,9 +493,10 @@ export function rockSpheres(item: DecorItem): Sphere[] {
   const v = model.voxelSize;
   const baseY = rockBaseY(v) + decorElevation(item);
   const lift = liftedSphereY(item);
+  const frame: DecorFrame = { item, baseY };
   const p = { x: 0, y: 0, z: 0 };
   return model.blobs.map((b) => {
-    decorToTank(item, baseY, b.x * v, lift(b.y * v, b.r * v), b.z * v, p);
+    decorToTank(frame, b.x * v, lift(b.y * v, b.r * v), b.z * v, p);
     return { x: p.x, y: p.y, z: p.z, radius: b.r * v };
   });
 }
@@ -499,9 +510,10 @@ export function woodSpheres(item: DecorItem): Sphere[] {
   const v = model.voxelSize;
   const baseY = woodBaseY(v) + decorElevation(item);
   const lift = liftedSphereY(item);
+  const frame: DecorFrame = { item, baseY };
   const p = { x: 0, y: 0, z: 0 };
   return model.spheres.map((b) => {
-    decorToTank(item, baseY, b.x * v, lift(b.y * v, b.r * v), b.z * v, p);
+    decorToTank(frame, b.x * v, lift(b.y * v, b.r * v), b.z * v, p);
     return { x: p.x, y: p.y, z: p.z, radius: b.r * v };
   });
 }

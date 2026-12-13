@@ -155,8 +155,7 @@ describe('forme de collision des rochers (union de sphères)', () => {
       for (const c of model.cells) {
         for (let corner = 0; corner < 8; corner++) {
           decorToTank(
-            item,
-            rockBaseY(v),
+            { item, baseY: rockBaseY(v) },
             (c.i + (corner & 1)) * v,
             (c.j + ((corner >> 1) & 1)) * v,
             (c.k + ((corner >> 2) & 1)) * v,
@@ -194,7 +193,7 @@ describe('forme de collision des rochers (union de sphères)', () => {
 
   it('decorToTank : rotation autour de Y dans le sens de Three.js (rotation.y)', () => {
     const p = vec();
-    decorToTank({ ...ROCK, x: 0, z: 0, rotation: Math.PI / 2 }, 0, 1, 0, 0, p);
+    decorToTank({ item: { ...ROCK, x: 0, z: 0, rotation: Math.PI / 2 }, baseY: 0 }, 1, 0, 0, p);
     // Rotation de +90° autour de Y : +X devient −Z.
     expect(p.x).toBeCloseTo(0, 12);
     expect(p.z).toBeCloseTo(-1, 12);

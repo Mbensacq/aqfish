@@ -150,7 +150,7 @@ describe('espèce des plantes du décor (#940)', () => {
   });
 
   it('restitue l’espèce d’une plante ajoutée à l’éditeur après sauvegarde', () => {
-    const decor = addDecorItem(DEFAULT_DECOR, 'anubias', -0.25, -0.05, 42, 'tropical')!;
+    const decor = addDecorItem(DEFAULT_DECOR, 'anubias', { x: -0.25, z: -0.05 }, 42, 'tropical')!;
     const world = withDecor(createDefaultWorld(42), decor);
     const result = parseWorld(serializeWorld(world));
     expect(result.ok && result.world.decor.at(-1)?.species).toBe('anubias-nana');

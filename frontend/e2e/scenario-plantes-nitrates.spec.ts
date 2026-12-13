@@ -23,7 +23,13 @@ function plantedTank(): string {
   let decor = world.decor;
   for (let i = 0; i < PLANTS_TO_ADD; i++) {
     const x = -0.45 + (i % 5) * 0.22;
-    const next = addDecorItem(decor, 'floating', x, i < 5 ? -0.1 : 0.1, world.seed, 'tropical');
+    const next = addDecorItem(
+      decor,
+      'floating',
+      { x, z: i < 5 ? -0.1 : 0.1 },
+      world.seed,
+      'tropical',
+    );
     if (next === null) {
       throw new Error(`pose refusée en ${x}`);
     }

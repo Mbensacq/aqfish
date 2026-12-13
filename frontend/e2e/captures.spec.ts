@@ -1401,7 +1401,7 @@ test.describe('Captures', () => {
         [0.12, -0.04],
         [0.4, 0.12],
       ]) {
-        decor = addDecorItem(decor, 'floating', x, z, SEED, world) ?? decor;
+        decor = addDecorItem(decor, 'floating', { x, z }, SEED, world) ?? decor;
       }
       setDecorInPlace(world, decor);
       await ouvrirReglages(page, 'Sauvegarde et partage');

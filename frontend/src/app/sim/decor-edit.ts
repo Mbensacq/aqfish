@@ -166,8 +166,8 @@ export function canPlaceDecorAt(x: number, z: number, environment: Place): boole
 }
 
 /**
- * Décor `decor` augmenté d'un élément `choice` posé en (x, z), à l'échelle 1 et tourné d'un
- * angle tiré de sa graine (`nextDecorSeed`). Le point est ensuite ramené là où l'emprise de
+ * Décor `decor` augmenté d'un élément `choice` posé au point `at` (x, z), à l'échelle 1,
+ * tourné d'un angle tiré de sa graine (`nextDecorSeed`). Le point est ensuite ramené là où l'emprise de
  * l'élément tient dans le bac (`clampDecorPosition`, issue #59) : un rocher posé contre une
  * vitre n'en dépasse pas. Le chevauchement avec un voisin n'est pas contrôlé ici (#194) :
  * l'hôte pose l'élément par gravité et ne garde la chute que si elle est permise
@@ -179,11 +179,11 @@ export function canPlaceDecorAt(x: number, z: number, environment: Place): boole
 export function addDecorItem(
   decor: readonly DecorItem[],
   choice: DecorChoiceId,
-  x: number,
-  z: number,
+  at: { readonly x: number; readonly z: number },
   worldSeed: number,
   environment: Place,
 ): DecorItem[] | null {
+  const { x, z } = at;
   if (
     !isDecorEditable(placeEnvironment(environment)) ||
     !isDecorChoiceId(choice) ||

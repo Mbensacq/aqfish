@@ -203,8 +203,7 @@ describe('forme de collision des plantes', () => {
         for (let corner = 0; corner < 8; corner++) {
           const ly = (c.j + ((corner >> 1) & 1)) * v;
           decorToTank(
-            item,
-            baseY,
+            { item, baseY },
             (c.i + (corner & 1)) * v,
             ly,
             (c.k + ((corner >> 2) & 1)) * v,
@@ -234,7 +233,13 @@ describe('forme de collision des plantes', () => {
       if (c.part !== 'leaf' || !c.tip) {
         return false;
       }
-      decorToTank(TALL, plantBaseY(v), (c.i + 0.5) * v, (c.j + 0.5) * v, (c.k + 0.5) * v, p);
+      decorToTank(
+        { item: TALL, baseY: plantBaseY(v) },
+        (c.i + 0.5) * v,
+        (c.j + 0.5) * v,
+        (c.k + 0.5) * v,
+        p,
+      );
       return obstacleDistance(obstacle, p.x, p.y, p.z, n) > 0;
     });
     expect(outside.length).toBeGreaterThan(0);

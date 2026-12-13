@@ -28,26 +28,14 @@
   "sim/coral-shapes.ts": {
     "max-params": 7
   },
-  "sim/decor-edit.ts": {
-    "max-params": 6
-  },
-  "sim/decor.ts": {
-    "max-params": 6
-  },
   "sim/disease.ts": {
     "max-params": 7
-  },
-  "sim/dropsy.ts": {
-    "max-params": 6
   },
   "sim/eggs.ts": {
     "max-params": 7
   },
   "sim/feeding.ts": {
     "max-params": 8
-  },
-  "sim/fin-rot.ts": {
-    "max-params": 6
   },
   "sim/floating-leaves.ts": {
     "max-params": 7

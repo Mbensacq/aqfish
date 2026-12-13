@@ -77,8 +77,8 @@ describe('applyPlantSway', () => {
     const expected = { x: 0, z: 0 };
     for (let n = 0; n < mesh.heights.length; n += 7) {
       const p = 3 * n;
-      decorToTank(ITEM, 0, mesh.rest[p], mesh.rest[p + 1], mesh.rest[p + 2], rest);
-      decorToTank(ITEM, 0, out[p], out[p + 1], out[p + 2], moved);
+      decorToTank({ item: ITEM, baseY: 0 }, mesh.rest[p], mesh.rest[p + 1], mesh.rest[p + 2], rest);
+      decorToTank({ item: ITEM, baseY: 0 }, out[p], out[p + 1], out[p + 2], moved);
       plantSway(mesh.heights[n], time, mesh.phases[n], model.amplitude, expected);
       expect(moved.x - rest.x).toBeCloseTo(expected.x, 6);
       expect(moved.z - rest.z).toBeCloseTo(expected.z, 6);

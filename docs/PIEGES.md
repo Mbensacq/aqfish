@@ -989,6 +989,11 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   `e2e/pluie.spec.ts` lire `undefined` : l'échec n'apparaît qu'en CI
   (`expected value must be a string`). Avant de retirer ou renommer un champ exporté, chercher
   ses lectures dans `e2e/` (`grep -rn "core/commands" e2e`), pas seulement dans `src/`.
+  Même chose pour une **signature** de fonction (cycle 446, #1174) : `addDecorItem` passé de
+  `(…, x, z, …)` à `(…, { x, z }, …)` restait appelée à l'ancienne dans quatre fichiers de
+  `e2e/` ; elle renvoyait `null` et quatre e2e échouaient en CI seulement, une capture
+  (`three-quarter-salvinia`) perdait ses plantes sans échouer. Chercher les appels avec
+  `grep -rn "maFonction(" src e2e`.
 
 - **Service workers bloqués dans Playwright** (cycle 375, #921, ADR 0213) : le worker du
   hors-ligne (`public/sw.js`) s'enregistre sur toute page ; il intercepterait les requêtes avant

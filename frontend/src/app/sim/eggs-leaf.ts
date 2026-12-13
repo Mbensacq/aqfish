@@ -1,4 +1,11 @@
-import { decorElevation, decorToTank, isFloatingPlant, plantBaseY, type DecorItem } from './decor';
+import {
+  decorElevation,
+  decorToTank,
+  isFloatingPlant,
+  plantBaseY,
+  type DecorFrame,
+  type DecorItem,
+} from './decor';
 import { EGG_GLASS_INSET, spawnDraw, type Egg, type MutableEgg } from './eggs';
 import { plantModel, type PlantForm } from './plant';
 import type { SpeciesId } from './species';
@@ -37,12 +44,13 @@ export function leafSpots(plant: DecorItem, water: Box3): LeafSpot[] {
   const v = model.voxelSize;
   const baseY = plantBaseY(v) + decorElevation(plant);
   const spots: LeafSpot[] = [];
+  const frame: DecorFrame = { item: plant, baseY };
   const p = { x: 0, y: 0, z: 0 };
   for (const cell of model.cells) {
     if (cell.part !== 'leaf') {
       continue;
     }
-    decorToTank(plant, baseY, (cell.i + 0.5) * v, (cell.j + 0.5) * v, (cell.k + 0.5) * v, p);
+    decorToTank(frame, (cell.i + 0.5) * v, (cell.j + 0.5) * v, (cell.k + 0.5) * v, p);
     if (isInWater(p, water)) {
       spots.push({ x: p.x, y: p.y, z: p.z });
     }
