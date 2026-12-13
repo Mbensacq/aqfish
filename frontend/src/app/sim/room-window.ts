@@ -74,8 +74,8 @@ export function snapToVoxel(value: number): number {
 export type VoxelSpan = readonly [min: number, max: number];
 
 /**
- * Boîte d'étendues `x`, `y`, `z` dont chaque cote est arrondie au voxel (`snapToVoxel`) ; partagée avec les détails de
- * la pièce (`room-details.ts`, #686 lot 6).
+ * Boîte d'étendues `x`, `y`, `z` dont chaque cote est arrondie au voxel (`snapToVoxel`) ;
+ * partagée avec les détails de la pièce (`room-details.ts`, #686 lot 6).
  */
 export function voxelBox(
   [minX, maxX]: VoxelSpan,
