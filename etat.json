@@ -16126,10 +16126,10 @@
           "note": "Verdict OK, 0 bug, 184 captures identiques + capture du scénario regardée, unitaires (8313), lint, build et CI verts ; e2e du scénario rejoué, verify e2e complet non rejoué localement"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T08:15:34.982Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T08:49:53.302Z",
+          "note": "PR #1173 fusionnée → v1.52.4 ; release, Pages et CI main vertes ; #1172 close ; capture du scénario regardée ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
