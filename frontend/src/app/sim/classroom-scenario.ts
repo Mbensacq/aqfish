@@ -12,7 +12,7 @@ import {
 import { MAX_TOTAL_FISH } from './constants';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { catchesIch, isIchAge, isIchContagious } from './disease';
-import { startFilterCyclingInPlace } from './filter-maturation';
+import { filterMaturityPercent, startFilterCyclingInPlace } from './filter-maturation';
 import { spongeDirt } from './filter-rinse';
 import type { MaintenanceLogEntry, MaintenanceTask } from './maintenance';
 import { cloneWorld, createDefaultWorld } from './world';
@@ -31,6 +31,7 @@ import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
 import { invalidLevelOrDuration, type ScenarioLevel } from './scenario-level';
+import { atMostOutOf, countOutOf, outOf, strictlyInsideOutOf } from './scenario-bounds';
 
 /**
  * Scénarios guidés pour la classe (issue #1117, ADR 0214, `docs/EDITION-GRAND-PUBLIC.md` § 2) :
@@ -99,7 +100,14 @@ export type ScenarioCondition =
   /** Couverture moyenne des vitres par les algues, dans [0, 1], au plus `coverage` (#1145). */
   | { readonly kind: 'algae-coverage-at-most'; readonly coverage: number }
   /** Éponge du filtre encrassée à `dirt`, dans [0, 1], au plus (`WaterState.spongeDirt`, #1165). */
-  | { readonly kind: 'sponge-dirt-at-most'; readonly dirt: number };
+  | { readonly kind: 'sponge-dirt-at-most'; readonly dirt: number }
+  /**
+   * Maturité du filtre au moins égale à `maturity`, dans ]0, 1[ (`filterMaturityPercent` / 100,
+   * #1172 : amorce bactérienne).
+   */
+  | { readonly kind: 'filter-maturity-at-least'; readonly maturity: number }
+  /** Amorce de bactéries versée et encore active (`WaterState.bacteriaStarter`, #1172). */
+  | { readonly kind: 'bacteria-starter-active' };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -281,6 +289,13 @@ export interface ScenarioFacts {
   readonly algaeCoverage: number;
   /** Encrassement de l'éponge du filtre, dans [0, 1] (`spongeDirt`, #1165). */
   readonly spongeDirt: number;
+  /**
+   * Maturité du filtre, dans [0, 1], au pour cent affiché près (`filterMaturityPercent` / 100,
+   * #1172) : la consigne se coche quand le pourcentage affiché atteint le seuil.
+   */
+  readonly filterMaturity: number;
+  /** Amorce de bactéries active : réserve présente (`WaterState.bacteriaStarter`, #1172). */
+  readonly bacteriaStarter: boolean;
 }
 
 /** Avancement d'un scénario. */
@@ -328,6 +343,8 @@ export function scenarioFacts(world: World): ScenarioFacts {
     algaeVisible: countAlgaeVisible(world.water.algae),
     algaeCoverage: algaeCoverage(world.water.algae),
     spongeDirt: spongeDirt(world.water),
+    filterMaturity: filterMaturityPercent(world.water) / 100,
+    bacteriaStarter: world.water.bacteriaStarter !== undefined,
   };
 }
 
@@ -456,7 +473,10 @@ export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts)
   return { scenario: scenario.id, startedAt: facts.time, foodAtStart: facts.foodDropped, done: 0 };
 }
 
-/** Condition portée sur l'eau : composés, température, chauffage, pH, éclairage, algues. */
+/**
+ * Condition portée sur l'eau : composés, température, chauffage, pH, éclairage, algues, éponge et
+ * maturité du filtre.
+ */
 type WaterCondition = Extract<
   ScenarioCondition,
   {
@@ -471,7 +491,8 @@ type WaterCondition = Extract<
       | 'lighting-at-most'
       | 'algae-visible-at-most'
       | 'algae-coverage-at-most'
-      | 'sponge-dirt-at-most';
+      | 'sponge-dirt-at-most'
+      | 'filter-maturity-at-least';
   }
 >;
 
@@ -487,6 +508,7 @@ const WATER_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<WaterConditi
   'algae-visible-at-most',
   'algae-coverage-at-most',
   'sponge-dirt-at-most',
+  'filter-maturity-at-least',
 ]);
 
 function isWaterCondition(condition: ScenarioCondition): condition is WaterCondition {
@@ -518,6 +540,8 @@ function waterConditionMet(condition: WaterCondition, facts: ScenarioFacts): boo
       return facts.algaeCoverage <= condition.coverage;
     case 'sponge-dirt-at-most':
       return facts.spongeDirt <= condition.dirt;
+    case 'filter-maturity-at-least':
+      return facts.filterMaturity >= condition.maturity;
   }
 }
 
@@ -549,6 +573,8 @@ export function conditionMet(
       return facts.ichTreatment;
     case 'ich-infected-at-most':
       return facts.ichInfected <= condition.count;
+    case 'bacteria-starter-active':
+      return facts.bacteriaStarter;
   }
 }
 
@@ -594,25 +620,6 @@ export function scenarioView(
 ): ScenarioView {
   const done = Math.min(progress.done, scenario.steps.length);
   return { scenario, done, current: scenario.steps[done] ?? null };
-}
-
-/** Vrai si `value` est un entier dans [`min`, `max`]. */
-function isCountIn(value: number, min: number, max: number): boolean {
-  return Number.isInteger(value) && value >= min && value <= max;
-}
-
-/** `null` si `value` est un réel dans [`min`, `max`], la raison sinon (`what` : la grandeur). */
-function outOf(value: number, min: number, max: number, what: string): string | null {
-  return Number.isFinite(value) && value >= min && value <= max
-    ? null
-    : `${what} dans [${min}, ${max}] attendu (reçu : ${value})`;
-}
-
-/** `null` si `value` est un entier dans [`min`, `max`], la raison sinon (`what` : la grandeur). */
-function countOutOf(value: number, min: number, max: number, what: string): string | null {
-  return isCountIn(value, min, max)
-    ? null
-    : `${what} dans [${min}, ${max}] attendu (reçu : ${value})`;
 }
 
 /**
@@ -681,17 +688,9 @@ function waterUnreachable(condition: WaterCondition): string | null {
       return atMostOutOf(condition.coverage, 0, 1, 'couverture des algues');
     case 'sponge-dirt-at-most':
       return atMostOutOf(condition.dirt, 0, 1, 'encrassement de l’éponge');
+    case 'filter-maturity-at-least':
+      return strictlyInsideOutOf(condition.maturity, 0, 1, 'maturité du filtre');
   }
-}
-
-/**
- * `null` si `value` est un seuil « au plus » dans [`min`, `max`[ (au maximum, la condition serait
- * toujours vraie), la raison sinon (`what` : la grandeur).
- */
-function atMostOutOf(value: number, min: number, max: number, what: string): string | null {
-  return Number.isFinite(value) && value >= min && value < max
-    ? null
-    : `${what} dans [${min}, ${max}[ attendu (reçu : ${value})`;
 }
 
 /** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
@@ -711,6 +710,7 @@ function unreachable(condition: ScenarioCondition): string | null {
     case 'fed':
     case 'maintenance-done':
     case 'ich-treatment-active':
+    case 'bacteria-starter-active':
       return null;
   }
 }

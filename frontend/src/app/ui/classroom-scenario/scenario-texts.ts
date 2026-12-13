@@ -25,7 +25,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -264,6 +264,33 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.filtreEncrasse.nitrite.title',
         action: 'scenario.filtreEncrasse.nitrite.action',
         why: 'scenario.filtreEncrasse.nitrite.why',
+      },
+    },
+  },
+  'amorce-bacteries': {
+    title: 'scenario.amorceBacteries.title',
+    conclusion: 'scenario.amorceBacteries.conclusion',
+    goal: 'scenario.amorceBacteries.goal',
+    steps: {
+      test: {
+        title: 'scenario.amorceBacteries.test.title',
+        action: 'scenario.amorceBacteries.test.action',
+        why: 'scenario.amorceBacteries.test.why',
+      },
+      dose: {
+        title: 'scenario.amorceBacteries.dose.title',
+        action: 'scenario.amorceBacteries.dose.action',
+        why: 'scenario.amorceBacteries.dose.why',
+      },
+      feed: {
+        title: 'scenario.amorceBacteries.feed.title',
+        action: 'scenario.amorceBacteries.feed.action',
+        why: 'scenario.amorceBacteries.feed.why',
+      },
+      maturity: {
+        title: 'scenario.amorceBacteries.maturity.title',
+        action: 'scenario.amorceBacteries.maturity.action',
+        why: 'scenario.amorceBacteries.maturity.why',
       },
     },
   },

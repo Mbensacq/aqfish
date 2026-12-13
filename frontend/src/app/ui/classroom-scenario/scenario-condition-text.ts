@@ -92,6 +92,11 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
     w.t('scenario.condition.spongeDirtAtMost', {
       value: w.number(c.dirt * 100, PERCENT_DIGITS),
     }),
+  'filter-maturity-at-least': (c, w) =>
+    w.t('scenario.condition.filterMaturityAtLeast', {
+      value: w.number(c.maturity * 100, PERCENT_DIGITS),
+    }),
+  'bacteria-starter-active': (_c, w) => w.t('scenario.condition.bacteriaStarter'),
 };
 
 /**

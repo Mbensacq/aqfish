@@ -83,6 +83,7 @@ l'identifiant du scénario.
 | Le poisson malade | <https://mbensacq.github.io/aqfish/?scenario=poisson-malade> |
 | Trop de lumière, trop d'algues | <https://mbensacq.github.io/aqfish/?scenario=trop-de-lumiere> |
 | Le filtre encrassé | <https://mbensacq.github.io/aqfish/?scenario=filtre-encrasse> |
+| Un coup de pouce aux bactéries | <https://mbensacq.github.io/aqfish/?scenario=amorce-bacteries> |
 
 Le bouton « Copier le lien », à côté de chaque scénario dans le guide du débutant, donne la même
 adresse. À l'ouverture, le scénario démarre sur son propre bac ; le bac que l'élève avait

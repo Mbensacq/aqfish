@@ -6,6 +6,14 @@ import {
   ALGAE_LIGHT_TARGET_COVER,
   DIRTY_FILTER_START_SPONGE,
 } from '../../sim/classroom-scenarios';
+import {
+  STARTER_AMMONIA_OBSERVATION,
+  STARTER_DAYS,
+  STARTER_POINTS_PER_DAY,
+  STARTER_TARGET_MATURITY,
+} from '../../sim/classroom-scenario-starter';
+import { FILTER_MATURATION_DAYS, NEW_TANK_FILTER } from '../../sim/filter-maturation';
+import { frenchNumber } from '../../sim/species-sheet';
 
 /**
  * Catalogue français des scénarios guidés pour la classe (#1117, ADR 0214) : panneau
@@ -87,6 +95,8 @@ export const CLASSROOM_FR = {
   'scenario.condition.algaeVisibleAtMost': 'Plaques d’algues visibles : au plus {count}',
   'scenario.condition.algaeCoverageAtMost': 'Vitres couvertes d’algues : au plus {value} %',
   'scenario.condition.spongeDirtAtMost': 'Éponge du filtre encrassée : au plus {value} %',
+  'scenario.condition.filterMaturityAtLeast': 'Bactéries du filtre : au moins {value} %',
+  'scenario.condition.bacteriaStarter': 'Amorce de bactéries versée et active',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',
@@ -311,4 +321,24 @@ export const CLASSROOM_FR = {
     'Continuez ; suivez la courbe NO₂⁻ jusqu’à 0,1 mg/L au plus.',
   'scenario.filtreEncrasse.nitrite.why':
     'D’autres bactéries du filtre transforment ensuite les nitrites en nitrates ; un changement d’eau fait baisser les nitrates (UF/IFAS).',
+  'scenario.amorceBacteries.title': 'Un coup de pouce aux bactéries',
+  'scenario.amorceBacteries.goal':
+    'Comprendre à quoi sert une amorce de bactéries dans un bac neuf : elle fait mûrir le filtre plus vite, sans nettoyer l’eau tout de suite.',
+  'scenario.amorceBacteries.conclusion':
+    'Une amorce de bactéries ne nettoie pas l’eau : elle aide le filtre à mûrir plus vite. Son efficacité réelle varie selon les produits (non vérifiée de façon indépendante) : on continue à tester l’eau et on ajoute les poissons peu à peu.',
+  'scenario.amorceBacteries.test.title': 'Tester l’eau du bac neuf',
+  'scenario.amorceBacteries.test.action':
+    'Lisez la jauge NH₃/NH₄⁺, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.amorceBacteries.test.why': `Le bac et son filtre sont neufs : le filtre n’a que ${Math.round(NEW_TANK_FILTER * 100)} % des bactéries d’un filtre mûr (approximation de jeu). Seul, il lui faut 6 à 8 semaines pour éliminer l’ammoniaque des poissons (UF/IFAS) ; dans le jeu, ${FILTER_MATURATION_DAYS / 7} semaines de jeu.`,
+  'scenario.amorceBacteries.dose.title': 'Verser l’amorce',
+  'scenario.amorceBacteries.dose.action': 'Réglages, Soins et produits : « Bactéries », une dose.',
+  'scenario.amorceBacteries.dose.why': `Une amorce apporte des bactéries nitrifiantes vivantes. Elle n’a aucun effet immédiat sur l’eau : elle fait mûrir le filtre pendant ${STARTER_DAYS} jours de jeu (étiquette Stability, source secondaire). Une deuxième dose est refusée tant que la première agit : en verser plus n’accélère rien (approximation de jeu).`,
+  'scenario.amorceBacteries.feed.title': 'Nourrir',
+  'scenario.amorceBacteries.feed.action':
+    'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
+  'scenario.amorceBacteries.feed.why':
+    'Les poissons nourris produisent l’ammoniaque que les bactéries du filtre transforment. Dans un vrai bac, elles en ont besoin pour se multiplier ; le jeu ne le simule pas (approximation de jeu).',
+  'scenario.amorceBacteries.maturity.title': 'Suivre les bactéries du filtre',
+  'scenario.amorceBacteries.maturity.action': `Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour : la consigne se coche quand le filtre a ${Math.round(STARTER_TARGET_MATURITY * 100)} % de ses bactéries.`,
+  'scenario.amorceBacteries.maturity.why': `Avec l’amorce, le filtre gagne environ ${STARTER_POINTS_PER_DAY} points par jour de jeu. Sans elle, il n’atteindrait qu’environ 8 % à la fin de la séance, et le dernier jour l’ammoniaque dépasserait ${frenchNumber(STARTER_AMMONIA_OBSERVATION)} mg/L (approximation de jeu).`,
 } as const;

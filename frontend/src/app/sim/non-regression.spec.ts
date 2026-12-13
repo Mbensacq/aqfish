@@ -1,6 +1,13 @@
+import { scenarioStartWorld } from './classroom-scenario';
+import { BACTERIA_STARTER_SCENARIO } from './classroom-scenario-starter';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
-import { advance, advanceToWithFeedings, createDefaultWorld } from './world';
+import {
+  advance,
+  advanceToWithFeedings,
+  createDefaultWorld,
+  doseWorldBacteriaStarterInPlace,
+} from './world';
 import type { World } from './world-types';
 
 /**
@@ -55,6 +62,15 @@ const EXPECTED: Record<string, readonly string[]> = {
 };
 
 /**
+ * Empreintes des bacs de départ de scénarios guidés (ADR 0214), nourris comme
+ * `<environnement>+nourri`. « Un coup de pouce aux bactéries » (#1172) : bac neuf, amorce versée
+ * au départ ; couvre la maturation du filtre aidée par l'amorce.
+ */
+const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
+  'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
+};
+
+/**
  * Hachage cyrb53 (53 bits) en hexadécimal : rapide, sans dépendance, assez dispersé pour
  * détecter le moindre bit changé dans plusieurs centaines de kilo-octets de JSON.
  */
@@ -77,7 +93,11 @@ function fingerprint(world: World): string {
 }
 
 function run(environment: EnvironmentId, fed: boolean): string[] {
-  const start = createDefaultWorld(SEED, environment);
+  return runFrom(createDefaultWorld(SEED, environment), fed);
+}
+
+/** Empreintes de `start` avancé jusqu'à chaque instant de `CHECKPOINTS`, nourri ou non. */
+function runFrom(start: World, fed: boolean): string[] {
   const prints: string[] = [];
   let world = start;
   for (const tick of CHECKPOINTS) {
@@ -120,6 +140,21 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
       TIMEOUT_MS,
     );
   }
+
+  it(
+    'bac de départ de « Un coup de pouce aux bactéries », amorce versée (#1172)',
+    () => {
+      const start = scenarioStartWorld(BACTERIA_STARTER_SCENARIO);
+      expect(doseWorldBacteriaStarterInPlace(start).ok).toBe(true);
+      const actual = runFrom(start, true);
+      expect(
+        actual,
+        `Empreintes du scénario « amorce-bacteries » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['amorce-bacteries']);
+    },
+    TIMEOUT_MS,
+  );
 
   it('couvre chaque environnement, avec et sans nourrissage', () => {
     expect(Object.keys(EXPECTED).sort()).toEqual(
