@@ -16192,10 +16192,10 @@
           "note": "PR #1182 : max-params de la pièce (3 exceptions retirées) et ROADMAP v1.52/v1.53, CI verte ; 212/212 captures comparables identiques, 8313 tests verts ; e2e seulement en CI ; plan de l'issue décalé d'un cycle (dette c453, rétro c454) corrigé dans ROADMAP"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T11:45:41.758Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T11:56:54.231Z",
+          "note": "Verdict OK, 0 bug, captures 211/211 comparables identiques (1 écart déjà sur main), lint/bilan/CI verts, captures publiées"
         }
       },
       "metriques": {}
