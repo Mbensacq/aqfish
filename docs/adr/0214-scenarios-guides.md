@@ -297,3 +297,35 @@ affichée dans le panneau. Sources des textes : `docs/SOINS.md` § 2 (« Cyclage
   Largeur bornée à celle du `viewBox` (560) pour garder la taille du texte à l'impression.
 - `formatReportNumber` passe dans `scenario-report-format.ts` : le graphique et le bilan s'en
   servent tous deux sans cycle d'import.
+
+## Lot 13 : encrassement de l'éponge du filtre (#1162, Dev, cycle 441)
+
+Premier lot de l'épopée v1.52 « Le filtre qui s'encrasse », suite du lot 10 : l'éponge reçoit
+un état de saleté, sans encore changer l'efficacité du filtre.
+
+- **État** : champ facultatif `spongeDirt` de l'eau du bac (`WaterState`), nombre dans
+  [0, 1], 0 = éponge propre, 1 = éponge bouchée. Il vit dans l'eau, à côté de `filter`,
+  `cycling` et `carbon`, parce que l'eau porte déjà tout l'état du filtre et qu'elle est copiée,
+  sauvegardée et relue d'un seul tenant (`copyWater`, `readWater`). Lecture par
+  `spongeDirt(water)` (`sim/filter-rinse.ts`) : 0 si le champ est absent ou non fini, valeur
+  ramenée dans [0, 1] sinon.
+- **Départ** : aucun bac ne porte le champ (bac par défaut, bac neuf ajouté à la pièce, bac de
+  départ des scénarios) : éponge propre.
+- **Rinçage** : dans l'eau du bac comme au robinet, `rinseFilterInPlace` retire le champ
+  (`delete`, action ponctuelle, jamais dans la boucle de pas ; voir `docs/PIEGES.md`, `delete`
+  sur l'état d'eau). Au robinet, la perte de bactéries de #606 est inchangée, y compris avec un
+  filtre à efficacité nulle (l'éponge est rincée, rien à tuer). Le changement d'eau n'y touche
+  pas : l'éponge reste dans le filtre.
+- **Format de sauvegarde** : dans l'objet `water` du corps d'un monde, après `phRegulatorWait`
+  (ordre d'écriture `OPTIONAL_ORDER`), par exemple `"spongeDirt": 0.25`. Absent : éponge
+  propre, ce qui garde lisibles, et au texte identique, toutes les sauvegardes antérieures. Une
+  valeur présente qui n'est pas un nombre fini dans [0, 1] (bornes comprises) refuse la
+  sauvegarde avec « eau : spongeDirt doit être un nombre dans [0, 1] ». Pas de changement de
+  schéma (schéma 1) : un champ facultatif nouveau suffit, comme `carbon` ou `ambient`. Le champ
+  est sans unité, hors de la conversion des composés azotés (`sim/save-units.ts`).
+- **Empreintes** : aucun monde existant ne porte le champ ; les empreintes de
+  `sim/non-regression.spec.ts` et les captures ne changent pas.
+- **Suite** (lots suivants) : croissance de l'encrassement avec le temps et la charge, puis
+  effet sur le filtre. Si la croissance s'écrit à chaque pas, préférer alors un champ toujours
+  présent à l'ajout et au retrait du champ (forme de l'objet stable, `docs/PIEGES.md`) et
+  décider si 0 s'écrit dans la sauvegarde.

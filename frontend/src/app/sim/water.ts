@@ -162,6 +162,12 @@ export interface WaterState {
   /** Secondes d'attente avant la prochaine dose de régulateur de pH (issue #531) ; absent : aucune. */
   readonly phRegulatorWait?: number;
   /**
+   * Encrassement de l'éponge du filtre, dans [0, 1] (issue #1162, `sim/filter-rinse.ts`) :
+   * 0 propre, 1 bouchée. Absent : éponge propre. Seul le rinçage le remet à zéro ; le
+   * changement d'eau n'y touche pas (l'éponge reste dans le filtre).
+   */
+  readonly spongeDirt?: number;
+  /**
    * Température ambiante saisonnière, en °C, dans [`MIN_WATER_TEMPERATURE`,
    * `MAX_WATER_TEMPERATURE`] (issue #858, ADR 0186) : celle du bassin extérieur au jour de jeu,
    * posée à chaque pas par `stepPondSeasonInPlace` (`sim/pond-season.ts`). Absente : celle de
@@ -572,6 +578,7 @@ const OPTIONAL_AMOUNTS = [
   ['chlorine', 0, MAX_CHLORINE],
   ['ammoniaBinder', 0, AMMONIA_BINDER_SECONDS],
   ['phRegulatorWait', 0, PH_REGULATOR_WAIT_SECONDS],
+  ['spongeDirt', 0, 1],
 ] as const;
 
 /** Drapeaux facultatifs : `true` ou absents, contrôlés dans cet ordre. */
