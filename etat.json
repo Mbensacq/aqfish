@@ -16052,6 +16052,12 @@
           "debut": "2026-12-13T04:15:01.797Z",
           "fin": "2026-12-13T04:32:18.296Z",
           "note": "Verdict OK, 0 bug, 223/224 captures identiques (avant-acheter = c442 voulu), unitaires et e2e feature verts, CI verte ; verify e2e complet non rejoué"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T04:33:02.002Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
