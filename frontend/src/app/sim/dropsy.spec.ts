@@ -73,7 +73,7 @@ function run(
   const { environment = 'tropical', seed = 42, dt = SIM_DT } = options;
   let healed = 0;
   for (let tick = 1; tick <= steps; tick++) {
-    healed += stepDropsyInPlace(list, dt, causes, environment, seed, tick);
+    healed += stepDropsyInPlace(list, dt, causes, { environment, seed, tick });
   }
   return healed;
 }
@@ -223,7 +223,9 @@ describe('stepDropsyInPlace : apparition', () => {
   it('pas invalide : lève sans rien changer', () => {
     const list = neons(2, { dropsy: 10 });
     for (const dt of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(() => stepDropsyInPlace(list, dt, 1, 'tropical', 42, 1)).toThrow(RangeError);
+      expect(() =>
+        stepDropsyInPlace(list, dt, 1, { environment: 'tropical', seed: 42, tick: 1 }),
+      ).toThrow(RangeError);
     }
     expect(progress(list)).toEqual([10, 10]);
   });

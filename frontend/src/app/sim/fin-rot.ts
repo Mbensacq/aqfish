@@ -1,5 +1,6 @@
 import { deriveSeed } from '../core/random/prng';
 import { catchesIch } from './disease';
+import type { DiseaseDrawContext } from './disease-draw';
 import type { EnvironmentId } from './environment';
 import type { SpeciesId } from './species';
 import { assertTimeStep } from './time-step';
@@ -145,7 +146,8 @@ export interface FinRotSubject {
 /**
  * Pourriture des nageoires d'un pas de `dt` secondes pour tous les animaux d'un bac, **en
  * place** (aucune allocation). `causes` : causes de l'eau (`finRotCauses`) ; une valeur non
- * finie ou négative compte pour 0.
+ * finie ou négative compte pour 0. `draw` : environnement, graine et pas des tirages (un
+ * monde convient).
  * - Eau chargée (causes > 0) : les malades progressent (jusqu'à `FIN_ROT_MAX`), chaque
  *   poisson sain qui peut l'attraper tombe malade avec la probabilité `1 − e^(−λ·dt)`,
  *   λ = causes × `FIN_ROT_RATE`.
@@ -159,11 +161,10 @@ export function stepFinRotInPlace(
   animals: readonly FinRotSubject[],
   dt: number,
   causes: number,
-  environment: EnvironmentId,
-  seed: number,
-  tick: number,
+  draw: DiseaseDrawContext,
 ): void {
   assertTimeStep(dt);
+  const { environment, seed, tick } = draw;
   const count = causes > 0 && Number.isFinite(causes) ? causes : 0;
   const chance = count > 0 ? 1 - Math.exp(-count * FIN_ROT_RATE * dt) : 0;
   for (const animal of animals) {

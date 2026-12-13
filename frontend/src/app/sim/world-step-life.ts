@@ -265,8 +265,8 @@ export function stepDiseasesInPlace(world: MutableWorld, dt: number): void {
     finRotCauses(world.water) === 0,
   );
   stepTreatmentInPlace(world.water as MutableWaterState, fishes, dt);
-  stepFinRotInPlace(fishes, dt, finRotCauses(world.water), environment, seed, tick);
-  stepDropsyInPlace(fishes, dt, finRotCauses(world.water), environment, seed, tick);
+  stepFinRotInPlace(fishes, dt, finRotCauses(world.water), world);
+  stepDropsyInPlace(fishes, dt, finRotCauses(world.water), world);
 }
 
 /**

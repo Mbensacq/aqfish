@@ -1,6 +1,7 @@
 import { deriveSeed } from '../core/random/prng';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { catchesIch } from './disease';
+import type { DiseaseDrawContext } from './disease-draw';
 import type { EnvironmentId } from './environment';
 import type { SpeciesId } from './species';
 import { assertTimeStep } from './time-step';
@@ -163,7 +164,8 @@ export function isDropsyWeak(health: number): boolean {
 /**
  * Hydropisie d'un pas de `dt` secondes pour tous les animaux d'un bac, **en place** (aucune
  * allocation). `causes` : causes d'eau dégradée (`finRotCauses`, 0 à 2 ; une valeur non finie
- * ou négative compte pour 0).
+ * ou négative compte pour 0). `draw` : environnement, graine et pas des
+ * tirages (un monde convient).
  * - Malade en eau dégradée : progresse (jusqu'à `DROPSY_MAX`) ; en eau propre : recule
  *   (`DROPSY_HEAL_SPEED`) et guérit à 0 (champ effacé) avant le stade avancé, inchangé ensuite.
  * - Sain : affaibli en eau dégradée, atteint avec la probabilité `1 − e^(−λ·dt)`,
@@ -176,11 +178,10 @@ export function stepDropsyInPlace(
   animals: readonly DropsySubject[],
   dt: number,
   causes: number,
-  environment: EnvironmentId,
-  seed: number,
-  tick: number,
+  draw: DiseaseDrawContext,
 ): number {
   assertTimeStep(dt);
+  const { environment, seed, tick } = draw;
   const count = causes > 0 && Number.isFinite(causes) ? causes : 0;
   const chance = count > 0 ? 1 - Math.exp(-count * DROPSY_RATE * dt) : 0;
   let healed = 0;

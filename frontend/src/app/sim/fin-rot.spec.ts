@@ -57,7 +57,7 @@ function run(
   firstTick = 1,
 ): void {
   for (let tick = firstTick; tick < firstTick + steps; tick++) {
-    stepFinRotInPlace(list, SIM_DT, causes, environment, seed, tick);
+    stepFinRotInPlace(list, SIM_DT, causes, { environment, seed, tick });
   }
 }
 
@@ -183,10 +183,16 @@ describe('stepFinRotInPlace : apparition', () => {
   });
 
   it('bac vide : sans effet ; pas invalide : lève sans rien changer', () => {
-    expect(() => stepFinRotInPlace([], SIM_DT, 2, 'tropical', 42, 1)).not.toThrow();
+    expect(() =>
+      stepFinRotInPlace([], SIM_DT, 2, { environment: 'tropical', seed: 42, tick: 1 }),
+    ).not.toThrow();
     const list: FinRotSubject[] = [{ id: 0, species: 'neon', finRot: 100 }];
-    expect(() => stepFinRotInPlace(list, 0, 1, 'tropical', 42, 1)).toThrow(RangeError);
-    expect(() => stepFinRotInPlace(list, Number.NaN, 1, 'tropical', 42, 1)).toThrow(RangeError);
+    expect(() =>
+      stepFinRotInPlace(list, 0, 1, { environment: 'tropical', seed: 42, tick: 1 }),
+    ).toThrow(RangeError);
+    expect(() =>
+      stepFinRotInPlace(list, Number.NaN, 1, { environment: 'tropical', seed: 42, tick: 1 }),
+    ).toThrow(RangeError);
     expect(list[0].finRot).toBe(100);
   });
 
@@ -232,7 +238,7 @@ describe('stepFinRotInPlace : évolution et guérison', () => {
       { id: 1, species: 'neon', finRot: -5 },
       { id: 2, species: 'axolotl', finRot: 100 },
     ];
-    stepFinRotInPlace(list, SIM_DT, 0, 'paludarium', 42, 1);
+    stepFinRotInPlace(list, SIM_DT, 0, { environment: 'paludarium', seed: 42, tick: 1 });
     expect(list.every((a) => !('finRot' in a))).toBe(true);
   });
 });
