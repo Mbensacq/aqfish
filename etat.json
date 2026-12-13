@@ -16198,10 +16198,10 @@
           "note": "Verdict OK, 0 bug, captures 211/211 comparables identiques (1 écart déjà sur main), lint/bilan/CI verts, captures publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T11:57:30.912Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T12:33:24.189Z",
+          "note": "PR #1182 fusionnée → v1.52.6 ; release, Pages et CI main vertes ; #1181 close ; capture piece-deux-bacs regardée ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
