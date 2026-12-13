@@ -16216,10 +16216,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T12:34:07.043Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T12:34:28.457Z",
+          "note": "Issue #1176 : Scénario « Partir en vacances », nourrisseur automatique (S)"
         }
       },
       "metriques": {}
