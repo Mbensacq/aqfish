@@ -16160,6 +16160,12 @@
           "debut": "2026-12-13T09:46:32.268Z",
           "fin": "2026-12-13T10:23:32.902Z",
           "note": "Verdict OK, 0 bug, 185/186 captures identiques (1 écart déjà sur main), lint/bilan/CI verts ; unitaires complets et captures non terminés localement (lenteur)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T10:24:23.093Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
