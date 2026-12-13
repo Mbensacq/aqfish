@@ -1,4 +1,5 @@
-# Captures c441
-- Branche : cycle/c441-encrassement-eponge (PR #1168), commit 7620fb25 ; changement de sim sans effet visuel (champ `spongeDirt` facultatif, aucun comportement modifié).
-- Graine : celles de e2e/captures.spec.ts ; temps : TIME_SECONDS du spec ; passage complet en 9,6 min (219 tests).
-- 222 images sur 222 comparables identiques à la série c440 à l'octet, les 5 angles de base compris. trajectoires-top.png et trajectoires-nourriture-top.png sont nouvelles dans `latest` (absentes de c440).
+# Captures c442
+- Branche : cycle/c442-eponge-encrassement (PR #1169), commit de698b02 ; seules les images tirées avant la limite de temps de la session (187 sur 224) sont publiées.
+- Graine et temps : ceux de e2e/captures.spec.ts.
+- 187 images sur 187 comparables identiques à la série c441 à l'octet, les 5 angles de base compris (une image, paludarium-three-quarter-oeufs, différait de 11 pixels au premier passage ; rejouée seule, elle est identique : aléa de capture). avant-acheter (changé volontairement selon Dev) n'est pas dans cette série partielle.
+- Les images de la série précédente non rejouées restent dans latest.
