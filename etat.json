@@ -16006,10 +16006,10 @@
           "note": "Issue #1163 : L'éponge s'encrasse et le filtre épure moins bien jusqu'au rinçage (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T01:14:23.800Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T02:22:44.942Z",
+          "note": "PR #1169 : éponge qui s'encrasse, filtre effectif avec plancher, S12 étendu, CI verte ; verify local sans e2e complet ; 223/224 captures identiques à c441 (avant-acheter changé, voulu) ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
         }
       },
       "metriques": {}
