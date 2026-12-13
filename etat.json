@@ -16036,10 +16036,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T03:21:26.040Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T03:21:50.496Z",
+          "note": "Issue #1164 : Signaler le filtre encrassé : tableau de bord, calendrier et séance d'entretien (S)"
         }
       },
       "metriques": {}
