@@ -29,7 +29,7 @@ import {
 async function stackedDecor(): Promise<DecorItem[]> {
   const dropper = await initDecorPhysics();
   const support = TROPICAL_DECOR[2];
-  const added = addDecorItem(TROPICAL_DECOR, 'rock', support.x, support.z, 7, 'tropical');
+  const added = addDecorItem(TROPICAL_DECOR, 'rock', support, 7, 'tropical');
   if (!added) throw new Error('ajout attendu');
   const index = added.length - 1;
   const small = added.map((item, n) => (n === index ? { ...item, scale: 0.6 } : item));

@@ -135,7 +135,7 @@ export function expectedAddedItem(
   z: number,
   worldSeed: number,
 ): DecorItem {
-  const decor = addDecorItem(before, choice, x, z, worldSeed, 'tropical');
+  const decor = addDecorItem(before, choice, { x, z }, worldSeed, 'tropical');
   expect(decor).not.toBeNull();
   return decor!.at(-1)!;
 }
