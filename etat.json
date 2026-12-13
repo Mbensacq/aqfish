@@ -16139,7 +16139,7 @@
       "date": "2026-12-13",
       "debut": "2026-12-13T08:50:35.446Z",
       "type": "dette",
-      "issue": null,
+      "issue": 1174,
       "pr": null,
       "version": null,
       "phases": {
