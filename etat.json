@@ -16042,10 +16042,10 @@
           "note": "Issue #1164 : Signaler le filtre encrassé : tableau de bord, calendrier et séance d'entretien (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T03:22:27.686Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T04:14:28.490Z",
+          "note": "PR #1170 : filtre encrassé signalé (alerte, calendrier, séance avant/après, textes FR/EN), CI verte ; verify local sans e2e complet (e2e touchés OK) ; captures 223/224 identiques à latest (avant-acheter = changement c442) ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
         }
       },
       "metriques": {}
