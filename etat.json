@@ -16048,10 +16048,10 @@
           "note": "PR #1170 : filtre encrassé signalé (alerte, calendrier, séance avant/après, textes FR/EN), CI verte ; verify local sans e2e complet (e2e touchés OK) ; captures 223/224 identiques à latest (avant-acheter = changement c442) ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T04:15:01.797Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T04:32:18.296Z",
+          "note": "Verdict OK, 0 bug, 223/224 captures identiques (avant-acheter = c442 voulu), unitaires et e2e feature verts, CI verte ; verify e2e complet non rejoué"
         }
       },
       "metriques": {}
