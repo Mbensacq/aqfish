@@ -16148,6 +16148,12 @@
           "debut": "2026-12-13T08:50:35.446Z",
           "fin": "2026-12-13T08:51:25.241Z",
           "note": "Issue #1174 : dette max-params décor et maladies (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T08:52:01.440Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
