@@ -16226,6 +16226,12 @@
           "debut": "2026-12-13T12:35:10.339Z",
           "fin": "2026-12-13T13:21:31.512Z",
           "note": "PR #1183 : scénario « Partir en vacances » (distributeur, 4 consignes), CI verte ; 8327 tests verts, e2e du scénario vert en local, suite e2e en CI ; capture front regardée"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T13:22:13.640Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
