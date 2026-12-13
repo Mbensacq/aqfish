@@ -16256,6 +16256,12 @@
           "debut": "2026-12-13T23:41:46.966Z",
           "fin": "2026-12-13T23:42:07.835Z",
           "note": "Issue #1177 : Scénario « Un nouvel arrivant », quarantaine (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T23:42:47.232Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
