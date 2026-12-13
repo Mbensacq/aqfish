@@ -16108,10 +16108,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T06:56:38.201Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T06:57:49.716Z",
+          "note": "Issue #1172 : Scénario « Un coup de pouce aux bactéries » (amorce bactérienne, M) ; #1155 close"
         }
       },
       "metriques": {}
