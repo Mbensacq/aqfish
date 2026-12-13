@@ -48,6 +48,16 @@ export const CARE_TEXTS = {
   'fresh.none': 'Aucune eau retirée : rien à remplacer, passez cette étape.',
   'fresh.full': 'Le bac est plein : l’eau retirée est remplacée.',
   'fresh.pour': 'Versez l’eau neuve au seau : {poured} % sur {siphoned} %.',
+  'filter.hint': 'Bactéries du filtre : {percent} %. Où rincer l’éponge\u00a0?',
+  'filter.sponge.clean': 'Avant : éponge propre.',
+  'filter.sponge.dirty': 'Avant : éponge encrassée à {percent} %.',
+  'filter.sponge.after': 'Après le rinçage : éponge propre (0 %).',
+  'rinse.bac.label': 'Dans l’eau du bac',
+  'rinse.bac.why':
+    'L’eau du bac n’a pas de chlore : l’éponge est propre et garde ses bonnes bactéries.',
+  'rinse.robinet.label': 'À l’eau du robinet',
+  'rinse.robinet.why':
+    'Le chlore du robinet tue une partie des bonnes bactéries : le filtre devra se repeupler, et l’ammoniaque montera les jours suivants.',
 } as const;
 
 /** Clé d'un texte de la séance. */

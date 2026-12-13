@@ -11,6 +11,7 @@ import {
   MAX_SHOWN_ALERTS,
   mixAlert,
   shownAlerts,
+  spongeAlert,
   type AlertInput,
   type DashboardAlert,
 } from './dashboard-alerts';
@@ -31,6 +32,7 @@ import { waterSample, type WaterSample } from './water-dashboard';
 import { phBands, SPECIES_PH } from './water-ph';
 import { COMPOUND_THRESHOLDS, TEMPERATURE_THRESHOLDS } from './water-quality';
 import { HEALTH_FLOOR } from './health-scale';
+import { SPONGE_CLOGGED_ALERT } from './sponge-clogging';
 
 /**
  * Champs affichés d'une alerte, sans ses textes décrits (`texts`, #1051) : ceux-ci sont
@@ -639,5 +641,52 @@ describe('alerte du velours (#532)', () => {
       { species: 'neon', health: 1, hunger: 0.2, velvet: VELVET_VISIBLE_AT },
     ]);
     expect(ids(dashboardAlerts(input({}, health)))).toEqual(['ich', 'velvet']);
+  });
+});
+
+describe('alerte du filtre encrassé (#1164)', () => {
+  it('éponge absente, propre ou sous le seuil : aucune alerte', () => {
+    expect(spongeAlert(undefined)).toBeNull();
+    expect(spongeAlert(0)).toBeNull();
+    expect(spongeAlert(SPONGE_CLOGGED_ALERT - 1e-9)).toBeNull();
+    expect(dashboardAlerts(input({ spongeDirt: SPONGE_CLOGGED_ALERT - 0.01 }))).toEqual([]);
+  });
+
+  it('au seuil (compris) : attention, encrassement en %, geste et page « Entretien »', () => {
+    const alerts = dashboardAlerts(input({ spongeDirt: SPONGE_CLOGGED_ALERT }));
+    expect(alerts.map(affiche)).toEqual([
+      {
+        id: 'sponge',
+        severity: 'attention',
+        message: 'Filtre encrassé',
+        cause: 'éponge encrassée à 50 % : moins d’eau passe vers les bonnes bactéries',
+        action:
+          'Rincer l’éponge dans l’eau du bac : Entretien, « Entretenir le bac », étape « Le filtre »',
+        wiki: 'entretien',
+      },
+    ]);
+  });
+
+  it('éponge bouchée : toujours « attention », 100 % ; non finie : critique, mesure invalide', () => {
+    expect(spongeAlert(1)).toMatchObject({ severity: 'attention' });
+    expect(spongeAlert(1)?.cause).toContain('100 %');
+    expect(spongeAlert(Number.NaN)).toMatchObject({ severity: 'critique' });
+    expect(spongeAlert(Number.NaN)?.cause).toMatch(/invalide/);
+  });
+
+  it('rangée après le distributeur, avant les nitrates', () => {
+    expect(ALERT_ORDER.indexOf('sponge')).toBe(ALERT_ORDER.indexOf('feeder') + 1);
+    const alerts = dashboardAlerts(
+      input({ spongeDirt: 0.8, nitrate: COMPOUND_THRESHOLDS.nitrate.watch }),
+    );
+    expect(ids(alerts)).toEqual(['sponge', 'nitrate']);
+  });
+
+  it('relevé de l’eau : encrassement seulement si l’éponge en porte un, borné dans [0, 1]', () => {
+    expect(waterSample(freshWater('tropical'), 'tropical', 0).spongeDirt).toBeUndefined();
+    const dirty = { ...freshWater('tropical'), spongeDirt: 0.62 };
+    expect(waterSample(dirty, 'tropical', 0).spongeDirt).toBe(0.62);
+    const broken = { ...freshWater('tropical'), spongeDirt: 3 };
+    expect(waterSample(broken, 'tropical', 0).spongeDirt).toBe(1);
   });
 });

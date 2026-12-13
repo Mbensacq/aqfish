@@ -117,6 +117,11 @@ export const ALERTS_FR = {
   'alerts.feeder.message': 'Distributeur vide',
   'alerts.feeder.cause': 'les 14 rations ont été distribuées ; plus aucune ne tombe',
   'alerts.feeder.action': 'Remplir le distributeur (Entretien) ou nourrir à la main',
+  'alerts.sponge.message': 'Filtre encrassé',
+  'alerts.sponge.cause':
+    'éponge encrassée à {percent} % : moins d’eau passe vers les bonnes bactéries',
+  'alerts.sponge.action':
+    'Rincer l’éponge dans l’eau du bac : Entretien, « Entretenir le bac », étape « Le filtre »',
   'alerts.algae.invasive': 'Algues envahissantes',
   'alerts.algae.growing': 'Algues en prolifération',
   'alerts.algae.cause': 'éclairage trop long ou nitrates élevés ; vitres couvertes à {percent} %',
@@ -139,4 +144,5 @@ export const ALERTS_FR = {
   'maintenance.late': 'En retard de {days} j',
   'maintenance.upToDate': 'à jour',
   'maintenance.dueMany': '{count} tâches à faire',
+  'maintenance.spongeClogged': 'Éponge encrassée à {percent} % : la rincer dans l’eau du bac.',
 };

@@ -103,6 +103,10 @@ function samples(): WaterSample[] {
     list.push({ ...base, algae });
   }
   list.push({ ...base, carbonAgainstMedication: true });
+  // Éponge du filtre (#1164) : sous le seuil, au seuil, bouchée, non finie.
+  for (const spongeDirt of [0.3, 0.5, 1, Number.NaN]) {
+    list.push({ ...base, spongeDirt });
+  }
   return list;
 }
 

@@ -3,6 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import type { DayPhase } from '../../sim/daylight';
+import { SPONGE_CLOGGED_ALERT } from '../../sim/sponge-clogging';
 import type { EnvironmentId } from '../../sim/environment';
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { EMPTY_HEALTH_SUMMARY, healthSummary, type HealthSummary } from '../../sim/health-summary';
@@ -175,6 +176,26 @@ describe('rappel d’entretien (#513)', () => {
     expect(root.querySelector('[data-maintenance-done="waterChange"]')).toBeNull();
     root.querySelector<HTMLElement>('[data-maintenance-done="filter"]')!.click();
     expect(host.done).toEqual(['filter']);
+  });
+
+  it('éponge encrassée (#1164) : alerte et geste sous l’échéance du filtre, au seuil seulement', () => {
+    const { host, root, flush } = mount();
+    host.maintenance.set(maintenanceReadout(initialMaintenance(0), DAY));
+    host.sample.set({ ...DEFAULT_WATER_SAMPLE, spongeDirt: SPONGE_CLOGGED_ALERT - 0.01 });
+    flush();
+    root.querySelector<HTMLElement>('[data-maintenance]')!.click();
+    flush();
+    expect(root.querySelector('[data-maintenance-sponge]')).toBeNull();
+    expect(root.querySelector('[data-alert="sponge"]')).toBeNull();
+
+    host.sample.set({ ...DEFAULT_WATER_SAMPLE, spongeDirt: 0.62 });
+    flush();
+    const line = root.querySelector('[data-maintenance-task="filter"] [data-maintenance-sponge]');
+    expect(line?.textContent?.trim()).toBe(
+      'Éponge encrassée à 62 % : la rincer dans l’eau du bac.',
+    );
+    expect(root.querySelectorAll('[data-maintenance-sponge]')).toHaveLength(1);
+    expect(root.querySelector('[data-alert="sponge"]')?.textContent).toContain('Filtre encrassé');
   });
 
   it('lampe (#584) : durée, plage et conseil dans le calendrier déplié', () => {

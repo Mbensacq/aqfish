@@ -17,9 +17,11 @@ import {
   type CareSessionSummaryLine,
 } from '../../sim/care-session';
 import {
-  FILTER_RINSE_TEXT,
+  DESCRIBED_RINSE_TEXT,
   FILTER_RINSE_WATERS,
-  filterStepHint,
+  SPONGE_AFTER_RINSE,
+  describedFilterStepHint,
+  describedSpongeBefore,
   type FilterRinseWater,
 } from '../../sim/filter-rinse';
 import {
@@ -93,6 +95,8 @@ const BUCKET_GAPS = [
           </p>
         } @else if (current.step === 'filtre') {
           <p class="care-session__hint" data-care-hint>{{ filterHint() }}</p>
+          <!-- État de l'éponge avant et après le rinçage (#1164). -->
+          <p class="care-session__hint" data-care-sponge-before>{{ spongeBefore() }}</p>
           <div class="care-session__choices" role="group" [attr.aria-label]="t('care.rinseGroup')">
             @for (rinse of rinseWaters; track rinse) {
               <button
@@ -102,7 +106,7 @@ const BUCKET_GAPS = [
                 [attr.aria-pressed]="current.rinse === rinse"
                 (click)="rinseChosen.emit(rinse)"
               >
-                {{ rinseText[rinse].label }}
+                {{ rinseLabel(rinse) }}
               </button>
             }
           </div>
@@ -113,8 +117,9 @@ const BUCKET_GAPS = [
               aria-live="polite"
               [attr.data-warning]="rinse === 'robinet' || null"
             >
-              {{ rinseText[rinse].why }}
+              {{ rinseWhy(rinse) }}
             </p>
+            <p class="care-session__hint" data-care-sponge-after>{{ spongeAfter() }}</p>
           }
         } @else if (current.step === 'eau') {
           <div
@@ -276,6 +281,8 @@ export class CareSessionPanel {
   readonly bucketGap = input(0);
   /** Efficacité du filtre du bac, 0 à 1 (consigne du filtre, #606). */
   readonly filterEfficiency = input(1);
+  /** Encrassement de l'éponge du filtre, 0 à 1 (état avant / après du filtre, #1164). */
+  readonly spongeDirt = input(0);
   /** Le bac a une plante à tailler (#623) : sinon, pas de ligne « taille » au bilan. */
   readonly prunable = input(true);
   /** Une plante a une pousse à couper (#644) : sinon, consigne « rien à tailler ». */
@@ -333,10 +340,21 @@ export class CareSessionPanel {
   );
   protected readonly bucketGaps = BUCKET_GAPS;
   protected readonly rinseWaters = FILTER_RINSE_WATERS;
-  protected readonly rinseText = FILTER_RINSE_TEXT;
+  /** Libellé d'une eau de rinçage dans la langue de l'interface (#1164). */
+  protected rinseLabel(rinse: FilterRinseWater): string {
+    return careTextIn(this.t, DESCRIBED_RINSE_TEXT[rinse].label);
+  }
+  /** Phrase « pourquoi » d'une eau de rinçage dans la langue de l'interface (#1164). */
+  protected rinseWhy(rinse: FilterRinseWater): string {
+    return careTextIn(this.t, DESCRIBED_RINSE_TEXT[rinse].why);
+  }
   protected readonly filterHint = computed(() =>
-    filterStepHint({ filter: this.filterEfficiency() }),
+    careTextIn(this.t, describedFilterStepHint({ filter: this.filterEfficiency() })),
   );
+  protected readonly spongeBefore = computed(() =>
+    careTextIn(this.t, describedSpongeBefore({ spongeDirt: this.spongeDirt() })),
+  );
+  protected readonly spongeAfter = computed(() => careTextIn(this.t, SPONGE_AFTER_RINSE));
   protected readonly siphoned = computed(() => this.session()?.siphoned ?? 0);
   protected readonly poured = computed(() => this.session()?.poured ?? 0);
   protected readonly siphonPercent = computed(() => sharePercent(this.siphoned()));

@@ -34,6 +34,8 @@ import type { LampAdvice, LampReadout } from '../../sim/lamp';
 import type { FeederReadout } from '../../sim/auto-feeder';
 import type { TreatmentReadout } from '../../sim/treatment-text';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
+import { spongeDirtPercent } from '../../sim/filter-rinse';
+import { isSpongeClogged } from '../../sim/sponge-clogging';
 import { DASHBOARD_COLORS } from './dashboard-frame';
 import { FeederPanel } from './feeder-panel';
 import { JournalPanel } from './journal-panel';
@@ -265,6 +267,12 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
                 >
                   {{ t('status.done') }}
                 </button>
+              }
+              @if (item.task === 'filter' && spongeClogged(); as percent) {
+                <!-- Éponge encrassée (#1164) : le geste à faire, sous l'échéance du filtre. -->
+                <span class="status__sponge" data-level="orange" data-maintenance-sponge>{{
+                  t('maintenance.spongeClogged', { percent })
+                }}</span>
               }
             </li>
           }
@@ -546,6 +554,14 @@ export class DashboardStatus {
     return this.reviewOpen() && source !== null
       ? source().map((p) => ({ id: p.id, severity: p.severity, ...reviewPointView(this.t, p) }))
       : null;
+  });
+  /**
+   * Encrassement de l'éponge en pour cent quand il atteint le seuil d'alerte (#1164,
+   * `SPONGE_CLOGGED_ALERT`), lu dans le relevé de l'eau ; `null` : éponge propre ou absente.
+   */
+  protected readonly spongeClogged = computed(() => {
+    const dirt = this.sample().spongeDirt;
+    return dirt !== undefined && isSpongeClogged(dirt) ? spongeDirtPercent(dirt) : null;
   });
   /** Calendrier affiché s'il est déplié et disponible. */
   protected readonly maintenanceDetail = computed(() =>

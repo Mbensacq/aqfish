@@ -374,3 +374,28 @@ Deuxième lot de l'épopée v1.52 : l'état du lot 13 croît, et il agit sur le 
   branches de `step-caracterisation.spec.ts` (toutes sauf le
   mode décor), 92 résultats acceptés de `save-caracterisation.spec.ts` (aucun refus) et les
   composés du bac affiché de `room-state.spec.ts` changent : seul l'encrassement en est la cause.
+
+## Lot 15 : signaler le filtre encrassé (#1164, Dev, cycle 443)
+
+Troisième lot de l'épopée v1.52 : le joueur voit l'éponge encrassée et sait quoi faire.
+
+- **Seuil nommé** : `SPONGE_CLOGGED_ALERT` = 0,5 (`sim/sponge-clogging.ts`, à côté des
+  constantes de l'encrassement plutôt que dans `sim/constants.ts`, qui ne porte que les
+  constantes du pas). Hypothèse de jeu : le filtre y a perdu plus d'un tiers de son efficacité
+  (`cloggingFactor(0,5)` ≈ 0,63) et le bac de départ y arrive vers l'échéance du calendrier.
+  `isSpongeClogged` est vrai au seuil compris ; une valeur non finie n'est jamais rassurante.
+- **Relevé de l'eau** : `WaterSample.spongeDirt`, présent seulement si l'éponge porte le champ
+  (bac neuf ou rincé : absent), borné dans [0, 1]. L'alerte, le calendrier et la séance le lisent ;
+  aucune nouvelle entrée de l'hôte (le fichier de l'hôte est à son plafond de lignes).
+- **Alerte** `sponge` (« Filtre encrassé », attention) : rangée après le distributeur vide et
+  avant les nitrates (une cause des composés, comme le distributeur), page « Entretien » du
+  wiki, explication « azote ». Hors du journal du bac : l'encrassement monte lentement, le
+  rinçage y est déjà noté par le calendrier.
+- **Calendrier** : une ligne sous l'échéance du filtre, avec le geste ; le résumé du bouton
+  « Entretien » ne change pas (un rappel n'est pas une alerte, `sim/maintenance.ts`).
+- **Séance** : l'étape « Le filtre » affiche « Avant » (encrassement actuel) puis, l'eau choisie,
+  « Après » (éponge propre dans les deux eaux, `rinseFilterInPlace`). Sa consigne et les deux
+  choix de rinçage, jusque-là composés en français par `sim/`, passent par des textes décrits
+  (`careText.filter.*`, `careText.rinse.*`) : l'étape est traduite en anglais.
+- **Empreintes et captures** : aucun changement de comportement de la simulation ; l'alerte
+  n'apparaît dans aucun bac de départ (encrassement nul ou faible au moment des captures).

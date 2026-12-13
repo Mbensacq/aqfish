@@ -123,6 +123,10 @@ export const ALERT_TEXTS = {
   'feeder.message': 'Distributeur vide',
   'feeder.cause': 'les 14 rations ont été distribuées ; plus aucune ne tombe',
   'feeder.action': 'Remplir le distributeur (Entretien) ou nourrir à la main',
+  'sponge.message': 'Filtre encrassé',
+  'sponge.cause': 'éponge encrassée à {percent} % : moins d’eau passe vers les bonnes bactéries',
+  'sponge.action':
+    'Rincer l’éponge dans l’eau du bac : Entretien, « Entretenir le bac », étape « Le filtre »',
   'algae.invasive': 'Algues envahissantes',
   'algae.growing': 'Algues en prolifération',
   'algae.cause': 'éclairage trop long ou nitrates élevés ; vitres couvertes à {percent} %',

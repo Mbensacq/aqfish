@@ -85,6 +85,7 @@ const OUT_OF_RANGE: readonly (readonly [string, AlertInput, AlertId])[] = [
   ],
   ['algues en prolifération', input({ algae: 0.5 }), 'algae'],
   ['distributeur vide', { ...input(), feederEmpty: true }, 'feeder'],
+  ['filtre encrassé', input({ spongeDirt: 0.6 }), 'sponge'],
   ['mesure invalide', input({ nitrite: Number.NaN }), 'nitrite'],
 ];
 

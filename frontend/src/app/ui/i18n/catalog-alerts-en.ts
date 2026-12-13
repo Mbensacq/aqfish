@@ -111,6 +111,10 @@ export const ALERTS_EN: Readonly<Record<keyof typeof ALERTS_FR, string>> = {
   'alerts.feeder.message': 'Feeder empty',
   'alerts.feeder.cause': 'all 14 portions have been dispensed; none fall any more',
   'alerts.feeder.action': 'Refill the feeder (Maintenance) or feed by hand',
+  'alerts.sponge.message': 'Clogged filter',
+  'alerts.sponge.cause': 'sponge {percent}% clogged: less water reaches the good bacteria',
+  'alerts.sponge.action':
+    'Rinse the sponge in tank water: Maintenance, “Look after the tank”, step “The filter”',
   'alerts.algae.invasive': 'Invasive algae',
   'alerts.algae.growing': 'Algae spreading',
   'alerts.algae.cause': 'lighting too long or high nitrate; glass {percent}% covered',
@@ -133,4 +137,5 @@ export const ALERTS_EN: Readonly<Record<keyof typeof ALERTS_FR, string>> = {
   'maintenance.late': '{days} d overdue',
   'maintenance.upToDate': 'up to date',
   'maintenance.dueMany': '{count} tasks to do',
+  'maintenance.spongeClogged': 'Sponge {percent}% clogged: rinse it in tank water.',
 };

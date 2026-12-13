@@ -13,6 +13,8 @@ import type { GuidePage } from './care-guide';
 import type { MixWarning } from './compatibility';
 import { HUNGRY_AVERAGE, type HealthSummary } from './health-summary';
 import { MIX_REASON_TEXT, SPECIES_LABELS } from './species-catalog';
+import { spongeDirtPercent } from './filter-rinse';
+import { isSpongeClogged } from './sponge-clogging';
 import { tenthText } from './treatment';
 import type { TreatmentReadout } from './treatment-text';
 import { MAX_HEATER_TEMPERATURE, MIN_HEATER_TEMPERATURE, WATER_CHANGE_SHARE } from './water';
@@ -64,7 +66,9 @@ import type { WaterCompound } from './water-quality';
  * - **traitement en cours** (issue #361, ADR 0091) : une alerte « attention » tant que la cure
  *   avance, avec les jours restants et, pour le médicament, le délai avant de redoser ;
  * - **distributeur vide** (issue #583) : une alerte « attention » tant que la réserve du
- *   distributeur automatique est vide.
+ *   distributeur automatique est vide ;
+ * - **filtre encrassé** (issue #1164) : une alerte « attention » dès que l'éponge atteint
+ *   `SPONGE_CLOGGED_ALERT`, avec le geste (rincer l'éponge dans l'eau du bac).
  *
  * Les causes et actions sont des **textes de jeu** : elles décrivent le modèle de la
  * simulation (`sim/water.ts`, `sim/wellbeing.ts`), simplifié, pas une règle d'aquariophilie.
@@ -96,7 +100,8 @@ export type AlertId =
   | 'health'
   | 'mix'
   | 'algae'
-  | 'feeder';
+  | 'feeder'
+  | 'sponge';
 
 /** Ordre des alertes de même gravité. */
 export const ALERT_ORDER: readonly AlertId[] = [
@@ -114,6 +119,7 @@ export const ALERT_ORDER: readonly AlertId[] = [
   'carbon',
   'hunger',
   'feeder',
+  'sponge',
   'nitrate',
   'algae',
   'mix',
@@ -591,6 +597,31 @@ export function feederAlert(empty: boolean): DashboardAlert | null {
 }
 
 /**
+ * Filtre encrassé (issue #1164) : aucune alerte sous `SPONGE_CLOGGED_ALERT` (éponge absente ou
+ * propre comprise), « attention » au-delà, avec l'encrassement en pour cent et le geste (rincer
+ * l'éponge dans l'eau du bac, séance d'entretien). Une valeur non finie est critique. Renvoie à
+ * la page « Entretien » du wiki.
+ */
+export function spongeAlert(dirt: number | undefined): DashboardAlert | null {
+  if (dirt === undefined || !isSpongeClogged(dirt)) {
+    return null;
+  }
+  const finite = Number.isFinite(dirt);
+  return alertOf(
+    'sponge',
+    finite ? 'attention' : 'critique',
+    {
+      message: alertText('sponge.message'),
+      cause: finite
+        ? alertText('sponge.cause', { percent: spongeDirtPercent(dirt) })
+        : INVALID_CAUSE,
+      action: alertText('sponge.action'),
+    },
+    'entretien',
+  );
+}
+
+/**
  * Prolifération d'algues (issue #476) : « attention » dès que la couverture moyenne atteint
  * `ALGAE_WATCH_COVERAGE`, « critique » à `ALGAE_BAD_COVERAGE` ; une couverture non finie est
  * critique. Renvoie à la page « Entretien » du wiki. Les algues ne font pas souffrir les
@@ -671,6 +702,7 @@ export function dashboardAlerts(input: AlertInput): readonly DashboardAlert[] {
   push(carbonAlert(sample.carbonAgainstMedication));
   push(hungerAlert(health));
   push(feederAlert(feederEmpty));
+  push(spongeAlert(sample.spongeDirt));
   push(compoundAlert('nitrate', sample.nitrate));
   push(algaeAlert(sample.algae));
   push(mixAlert(mixes));

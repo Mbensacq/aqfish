@@ -13,14 +13,19 @@ import {
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { FILTER_MATURE_AT, NEW_TANK_FILTER, startFilterCyclingInPlace } from './filter-maturation';
 import {
+  DESCRIBED_RINSE_TEXT,
   FILTER_RINSE_TEXT,
   FILTER_RINSE_WATERS,
+  SPONGE_AFTER_RINSE,
   TAP_RINSE_LOSS,
+  describedSpongeBefore,
   filterAfterRinse,
   filterStepHint,
   isFilterRinseWater,
   rinseFilterInPlace,
+  spongeDirtPercent,
 } from './filter-rinse';
+import { frenchCareText } from './care-session-text';
 import { initialMaintenance, maintenanceDone } from './maintenance';
 import { copyWater, freshWater, stepWaterInPlace, type MutableWaterState } from './water';
 import { createDefaultWorld, rinseWorldFilterInPlace } from './world';
@@ -194,5 +199,48 @@ describe('séance : étape « filtre » (#606)', () => {
     expect(withRinse(session, 'pluie' as never)).toBe(session);
     expect(readCareSession('{"step":"filtre","outcomes":{},"rinse":"pluie"}')).toBeNull();
     expect(readCareSession('{"step":"filtre","outcomes":{},"rinse":1}')).toBeNull();
+  });
+});
+
+describe('état de l’éponge dans l’étape « filtre » (#1164)', () => {
+  it('encrassement en pour cent entier, borné ; non fini : 100 (jamais rassurant)', () => {
+    expect(spongeDirtPercent(0)).toBe(0);
+    expect(spongeDirtPercent(0.004)).toBe(0);
+    expect(spongeDirtPercent(0.625)).toBe(63);
+    expect(spongeDirtPercent(1)).toBe(100);
+    expect(spongeDirtPercent(-1)).toBe(0);
+    expect(spongeDirtPercent(2)).toBe(100);
+    expect(spongeDirtPercent(Number.NaN)).toBe(100);
+  });
+
+  it('avant : propre sans champ ou sous 1 %, sinon encrassée à N %', () => {
+    expect(frenchCareText(describedSpongeBefore({}))).toBe('Avant : éponge propre.');
+    expect(frenchCareText(describedSpongeBefore({ spongeDirt: 0.004 }))).toBe(
+      'Avant : éponge propre.',
+    );
+    expect(frenchCareText(describedSpongeBefore({ spongeDirt: 0.62 }))).toBe(
+      'Avant : éponge encrassée à 62 %.',
+    );
+  });
+
+  it('après : éponge propre, comme le rinçage dans les deux eaux', () => {
+    expect(frenchCareText(SPONGE_AFTER_RINSE)).toBe('Après le rinçage : éponge propre (0 %).');
+    for (const rinse of FILTER_RINSE_WATERS) {
+      const water = copyWater({ ...freshWater('tropical'), spongeDirt: 0.9 });
+      rinseFilterInPlace(water, rinse);
+      expect(spongeDirtPercent(water.spongeDirt ?? 0)).toBe(0);
+    }
+  });
+
+  it('choix décrits : leur français est celui des libellés affichés', () => {
+    for (const rinse of FILTER_RINSE_WATERS) {
+      expect(frenchCareText(DESCRIBED_RINSE_TEXT[rinse].label)).toBe(
+        FILTER_RINSE_TEXT[rinse].label,
+      );
+      expect(frenchCareText(DESCRIBED_RINSE_TEXT[rinse].why)).toBe(FILTER_RINSE_TEXT[rinse].why);
+    }
+    expect(filterStepHint({ filter: 1 })).toBe(
+      'Bactéries du filtre : 100 %. Où rincer l’éponge\u00a0?',
+    );
   });
 });
