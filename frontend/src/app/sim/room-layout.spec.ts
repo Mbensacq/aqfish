@@ -92,7 +92,11 @@ describe('findTankSpot : place d’un bac ajouté', () => {
   it('sur une commode : centré sur le plateau, pose valide', () => {
     const room = withCommode();
     const support = room.furniture[0]!;
-    const placement = findTankSpot(room, 'tropical', 'moyen', support.id, AREA)!;
+    const placement = findTankSpot(
+      room,
+      { environment: 'tropical', size: 'moyen', supportId: support.id },
+      AREA,
+    )!;
     expect(placement).toEqual({ supportId: support.id, x: support.x, z: support.z, quarter: 0 });
     const added = ok(addTank(room, { environment: 'tropical', size: 'moyen', placement }));
     expect(roomLayoutProblems(added.room)).toEqual([]);
@@ -102,10 +106,18 @@ describe('findTankSpot : place d’un bac ajouté', () => {
     let room = withCommode();
     const id = room.furniture[0]!.id;
     // Le grand bac (150 cm) dépasse de la commode (120 cm) : refusé.
-    expect(findTankSpot(room, 'tropical', 'grand', id, AREA)).toBeNull();
-    const placement = findTankSpot(room, 'tropical', 'moyen', id, AREA)!;
+    expect(
+      findTankSpot(room, { environment: 'tropical', size: 'grand', supportId: id }, AREA),
+    ).toBeNull();
+    const placement = findTankSpot(
+      room,
+      { environment: 'tropical', size: 'moyen', supportId: id },
+      AREA,
+    )!;
     room = ok(addTank(room, { environment: 'tropical', size: 'moyen', placement })).room;
-    expect(findTankSpot(room, 'tropical', 'petit', id, AREA)).toBeNull();
+    expect(
+      findTankSpot(room, { environment: 'tropical', size: 'petit', supportId: id }, AREA),
+    ).toBeNull();
   });
 
   it('étagère basse : deux petits bacs côte à côte', () => {
@@ -113,20 +125,29 @@ describe('findTankSpot : place d’un bac ajouté', () => {
     const spot = findSupportSpot(base, 'etagere-bacs', AREA)!;
     let room = ok(addSupport(base, 'etagere-bacs', spot.x, spot.z)).room;
     for (let i = 0; i < 2; i++) {
-      const placement = findTankSpot(room, 'tropical', 'petit', 0, AREA)!;
+      const placement = findTankSpot(
+        room,
+        { environment: 'tropical', size: 'petit', supportId: 0 },
+        AREA,
+      )!;
       expect(placement).not.toBeNull();
       room = ok(addTank(room, { environment: 'tropical', size: 'petit', placement })).room;
     }
     expect(room.tanks).toHaveLength(3);
     expect(roomLayoutProblems(room)).toEqual([]);
-    expect(findTankSpot(room, 'tropical', 'petit', 0, AREA)).toBeNull();
+    expect(
+      findTankSpot(room, { environment: 'tropical', size: 'petit', supportId: 0 }, AREA),
+    ).toBeNull();
   });
 
   it('au sol, hors des obstacles ; environnement à dimensions fixes', () => {
     const room = createRoom(42);
-    const placement = findTankSpot(room, 'recif', 'petit', null, AREA, [
-      { minX: -10, maxX: -0.5, minZ: -10, maxZ: 10 },
-    ])!;
+    const placement = findTankSpot(
+      room,
+      { environment: 'recif', size: 'petit', supportId: null },
+      AREA,
+      [{ minX: -10, maxX: -0.5, minZ: -10, maxZ: 10 }],
+    )!;
     expect(placement.supportId).toBeNull();
     expect(placement.x).toBeGreaterThan(0);
     const added = ok(addTank(room, { environment: 'recif', size: 'petit', placement }));
@@ -137,8 +158,16 @@ describe('findTankSpot : place d’un bac ajouté', () => {
 
   it('meuble inconnu ou pièce sans bac : null', () => {
     const room = createRoom(42);
-    expect(findTankSpot(room, 'tropical', 'petit', 7, AREA)).toBeNull();
-    expect(findTankSpot({ ...room, tanks: [] }, 'tropical', 'petit', null, AREA)).toBeNull();
+    expect(
+      findTankSpot(room, { environment: 'tropical', size: 'petit', supportId: 7 }, AREA),
+    ).toBeNull();
+    expect(
+      findTankSpot(
+        { ...room, tanks: [] },
+        { environment: 'tropical', size: 'petit', supportId: null },
+        AREA,
+      ),
+    ).toBeNull();
   });
 });
 
@@ -152,7 +181,7 @@ describe('pièce à 3 bacs et 2 meubles : hôte du lot 2b', () => {
       [0, 'moyen'],
       [1, 'petit'],
     ] as const) {
-      const placement = findTankSpot(room, 'tropical', size, supportId, AREA)!;
+      const placement = findTankSpot(room, { environment: 'tropical', size, supportId }, AREA)!;
       room = ok(addTank(room, { environment: 'tropical', size, placement })).room;
     }
     return room;
@@ -249,9 +278,18 @@ describe('pièce graphique et pièce de N bacs : aucun chevauchement (#313, ADR 
     let room = withCommode();
     const shelf = findSupportSpot(room, 'etagere-bacs', AREA)!;
     room = ok(addSupport(room, 'etagere-bacs', shelf.x, shelf.z)).room;
-    const onCommode = findTankSpot(room, 'tropical', 'moyen', 0, AREA)!;
+    const onCommode = findTankSpot(
+      room,
+      { environment: 'tropical', size: 'moyen', supportId: 0 },
+      AREA,
+    )!;
     room = ok(addTank(room, { environment: 'tropical', size: 'moyen', placement: onCommode })).room;
-    const onFloor = findTankSpot(room, 'tropical', 'petit', null, AREA, layoutFootprints(room))!;
+    const onFloor = findTankSpot(
+      room,
+      { environment: 'tropical', size: 'petit', supportId: null },
+      AREA,
+      layoutFootprints(room),
+    )!;
     return ok(addTank(room, { environment: 'tropical', size: 'petit', placement: onFloor })).room;
   }
 

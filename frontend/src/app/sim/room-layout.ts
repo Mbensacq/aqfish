@@ -211,6 +211,14 @@ export function addedTankDimensions(environment: EnvironmentId, size: TankSizeId
   return isTankResizable(environment) ? TANK_SIZES[size].dimensions : placeDimensions(environment);
 }
 
+/** Bac à poser cherché par `findTankSpot` : environnement, taille et meuble visé. */
+export interface TankSpotRequest {
+  readonly environment: EnvironmentId;
+  readonly size: TankSizeId;
+  /** Meuble support, ou `null` pour le sol. */
+  readonly supportId: number | null;
+}
+
 /**
  * Premier emplacement libre d'un bac `environment` de taille `size`, sur le meuble
  * `supportId` (niveau par niveau, du plus bas au plus haut, en partant du centre de chaque
@@ -220,9 +228,7 @@ export function addedTankDimensions(environment: EnvironmentId, size: TankSizeId
  */
 export function findTankSpot(
   room: RoomState,
-  environment: EnvironmentId,
-  size: TankSizeId,
-  supportId: number | null,
+  { environment, size, supportId }: TankSpotRequest,
   area: FloorRect,
   obstacles: readonly FloorRect[] = [],
 ): TankPlacement | null {
@@ -287,12 +293,18 @@ interface LocalBlock {
   readonly shade?: 0 | 1;
 }
 
+/** Pose d'un meuble ou d'un bac : centre au sol (m), quart de tour et cote de sa base (m). */
+interface BlockPose {
+  readonly x: number;
+  readonly z: number;
+  readonly quarter: RoomQuarter;
+  readonly baseY: number;
+}
+
+/** Ajoute à `out` les blocs locaux `local` posés selon `pose` (cotes arrondies au cm). */
 function place(
   local: readonly LocalBlock[],
-  x: number,
-  z: number,
-  quarter: RoomQuarter,
-  baseY: number,
+  { x, z, quarter, baseY }: BlockPose,
   out: RoomBlock[],
 ): void {
   const snap = (v: number): number => Math.round(v * 100) / 100;
@@ -482,7 +494,8 @@ export function roomLayoutBlocks(room: RoomState, cabinetHeight: number): RoomBl
   const out: RoomBlock[] = [];
   const floorY = -cabinetHeight;
   for (const support of room.furniture) {
-    place(supportLocalBlocks(support.kind), support.x, support.z, support.quarter, floorY, out);
+    const { x, z, quarter } = support;
+    place(supportLocalBlocks(support.kind), { x, z, quarter, baseY: floorY }, out);
   }
   for (const tank of room.tanks) {
     const placement = tank.placement;
@@ -496,14 +509,8 @@ export function roomLayoutBlocks(room: RoomState, cabinetHeight: number): RoomBl
     const level =
       support === undefined ? undefined : supportLevel(support.kind, placementLevel(placement));
     const base = floorY + (level?.height ?? 0) / 100;
-    place(
-      tankLocalBlocks(tankDimensionsOf(tank)),
-      placement.x,
-      placement.z,
-      placement.quarter,
-      base,
-      out,
-    );
+    const { x, z, quarter } = placement;
+    place(tankLocalBlocks(tankDimensionsOf(tank)), { x, z, quarter, baseY: base }, out);
   }
   return out;
 }

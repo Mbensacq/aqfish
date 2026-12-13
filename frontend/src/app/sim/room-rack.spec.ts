@@ -278,19 +278,31 @@ describe('pose automatique et rendu', () => {
     let room = withRack();
     const levels: number[] = [];
     for (let i = 0; i < 3; i++) {
-      const spot = findTankSpot(room, 'tropical', 'moyen', 0, AREA);
+      const spot = findTankSpot(
+        room,
+        { environment: 'tropical', size: 'moyen', supportId: 0 },
+        AREA,
+      );
       if (spot === null) throw new Error('aucune place');
       levels.push(placementLevel(spot));
       room = ok(addTank(room, tank(spot))).room;
     }
     expect(levels).toEqual([0, 1, 2]);
-    expect(findTankSpot(room, 'tropical', 'moyen', 0, AREA)).toBeNull();
+    expect(
+      findTankSpot(room, { environment: 'tropical', size: 'moyen', supportId: 0 }, AREA),
+    ).toBeNull();
     // Grand bac (150 cm) : aucun niveau assez large.
-    expect(findTankSpot(withRack(), 'tropical', 'grand', 0, AREA)).toBeNull();
+    expect(
+      findTankSpot(withRack(), { environment: 'tropical', size: 'grand', supportId: 0 }, AREA),
+    ).toBeNull();
   });
 
   it('findTankSpot omet le niveau 0 (position identique aux meubles à un plateau)', () => {
-    const spot = findTankSpot(withRack(), 'tropical', 'moyen', 0, AREA);
+    const spot = findTankSpot(
+      withRack(),
+      { environment: 'tropical', size: 'moyen', supportId: 0 },
+      AREA,
+    );
     expect(spot !== null && 'level' in spot).toBe(false);
   });
 

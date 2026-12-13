@@ -239,7 +239,12 @@ export class RoomLayoutController {
     }
     const { area, obstacles } = this.floor(world);
     const tankSize = size as TankSizeId;
-    const placement = findTankSpot(room, environment, tankSize, supportId, area, obstacles);
+    const placement = findTankSpot(
+      room,
+      { environment, size: tankSize, supportId },
+      area,
+      obstacles,
+    );
     if (placement === null) {
       return this.refuse(
         supportId !== null && !room.furniture.some((item) => item.id === supportId)
@@ -306,7 +311,12 @@ export class RoomLayoutController {
       if (!TANK_SIZE_IDS.includes(size) || supportId === undefined) {
         continue;
       }
-      const placement = findTankSpot(room, 'tropical', size, supportId, area, obstacles);
+      const placement = findTankSpot(
+        room,
+        { environment: 'tropical', size, supportId },
+        area,
+        obstacles,
+      );
       const result =
         placement === null ? null : addTank(room, { environment: 'tropical', size, placement });
       if (result?.ok) {
