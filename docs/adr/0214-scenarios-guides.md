@@ -367,7 +367,9 @@ Deuxième lot de l'épopée v1.52 : l'état du lot 13 croît, et il agit sur le 
   rince l'éponge à la période du calendrier (`MAINTENANCE_PERIOD_DAYS.filter`), et S12 est
   étendu d'un bac « bien entretenu » (rinçage par quinzaine, `FORTNIGHT_RINSE_DAYS`) et d'un
   bac tropical jamais rincé. Les scénarios sans changement d'eau gardent le rinçage de
-  l'entretien normal.
+  l'entretien normal. Les trois mois « avant d'acheter » (`sim/purchase-forecast.ts`), qui
+  annoncent le rinçage dans l'entretien, rincent eux aussi l'éponge à la période du calendrier
+  à partir de l'arrivée des animaux.
 - **Empreintes** : les dix scénarios de `non-regression.spec.ts` (tous hors mode décor), neuf
   branches de `step-caracterisation.spec.ts` (toutes sauf le
   mode décor), 92 résultats acceptés de `save-caracterisation.spec.ts` (aucun refus) et les
