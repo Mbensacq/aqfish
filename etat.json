@@ -16124,6 +16124,12 @@
           "debut": "2026-12-13T07:45:04.527Z",
           "fin": "2026-12-13T08:14:58.510Z",
           "note": "Verdict OK, 0 bug, 184 captures identiques + capture du scénario regardée, unitaires (8313), lint, build et CI verts ; e2e du scénario rejoué, verify e2e complet non rejoué localement"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T08:15:34.982Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
