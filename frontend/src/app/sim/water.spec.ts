@@ -3,6 +3,7 @@ import { ENVIRONMENT_IDS, environmentById, environmentWater } from './environmen
 import { stepPlantGrowthInPlace, type MutablePlantGrowth } from './plant-growth';
 import { setPopulation } from './population';
 import { SPECIES } from './species';
+import { stepSpongeDirtInPlace } from './sponge-clogging';
 import { populationNeedLiters, populationOf } from './tank-capacity';
 import {
   AMMONIA_PER_LOAD_LITER,
@@ -513,7 +514,13 @@ describe('eau du monde', () => {
     const base = createDefaultWorld(42);
     const decor = base.decor.filter((item) => item.kind !== 'plant');
     const world = createWorld(42, environmentById('tropical').population, [], decor, 'tropical');
-    const expected = run(world.water, 600, waterLoad(world.entities));
+    // Depuis #1163, l'éponge s'encrasse en fin de chaque pas : le modèle fait de même.
+    const load = waterLoad(world.entities);
+    const expected: MutableWaterState = { ...world.water };
+    for (let i = 0; i < 600; i++) {
+      stepWaterInPlace(expected, SIM_DT, load, TROPICAL_LITERS, WATER_TEMPERATURES.tropical);
+      stepSpongeDirtInPlace(expected, SIM_DT, load, TROPICAL_LITERS);
+    }
     expect(advance(world, 600).water).toEqual(expected);
   });
 
@@ -553,7 +560,13 @@ describe('eau du monde', () => {
   });
 
   it('bac vide : eau saine stable', () => {
-    expect(advance(createWorld(42), 600).water).toEqual(freshWater('tropical'));
+    // Seule l'éponge s'encrasse, au taux de fond (#1163) : le reste de l'eau ne bouge pas.
+    const sponge: MutableWaterState = { ...freshWater('tropical') };
+    for (let i = 0; i < 600; i++) {
+      stepSpongeDirtInPlace(sponge, SIM_DT, 0, TROPICAL_LITERS);
+    }
+    expect(sponge.spongeDirt).toBeGreaterThan(0);
+    expect(advance(createWorld(42), 600).water).toEqual(sponge);
   });
 
   it('plus de poissons, plus d’ammoniaque', () => {

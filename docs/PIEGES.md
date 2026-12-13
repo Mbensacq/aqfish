@@ -6,6 +6,18 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Champ ajouté à l'eau par le pas : ordre des clés de la sauvegarde** (cycle 442, #1163) :
+  `readWater` réécrit les champs facultatifs dans l'ordre fixe `OPTIONAL_ORDER`, alors que le
+  monde avancé les garde dans l'ordre où le pas les a ajoutés. Les tests d'aller-retour
+  (`save.spec.ts`, `room-save.spec.ts`, `share-link.spec.ts`, œufs, alevins…) comparent le
+  **texte** JSON du monde relu puis avancé à celui du monde jamais sauvegardé : `spongeDirt`
+  ajouté au début du pas passait avant `ambient` (bassin), `cycling` (bac neuf) ou
+  `plantGrowth`, et une vingtaine de tests échouaient sur une seule inversion de clés. Un champ
+  que le pas ajoute s'écrit à un endroit fixe du pas (ici en fin des étapes de l'eau,
+  `stepSpongeStageInPlace`), et `OPTIONAL_ORDER` le range à la même place relative (ici en
+  dernier). Les caractérisations de sauvegarde (`save-caracterisation.spec.ts`) changent alors
+  de texte : les relever de nouveau en vérifiant qu'aucun refus ne change. (2026-12-13)
+
 - **Tranche d'extraction de `sim/` : recompter les textes affichés avant de coder** (cycle 391,
   #1056) : `fileProblems` appliqué à `sim/` compte ≈ 1 590 chaînes, mais ce chiffre inclut les
   messages d'erreur, les clés et les données jamais affichées : il borne le travail sans le

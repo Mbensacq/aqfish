@@ -7,6 +7,7 @@ import {
   feedAnimalsInPlace,
 } from './ecosystem-step';
 import { startFilterCyclingInPlace } from './filter-maturation';
+import { rinseFilterInPlace } from './filter-rinse';
 import { isWaterCycled } from './first-tank-path';
 import { MAINTENANCE_PERIOD_DAYS } from './maintenance';
 import { plannedWorld, type PlannedTankInput } from './planned-tank';
@@ -21,7 +22,8 @@ import type { MutableWorld } from './world-types';
  * (`sim/filter-maturation.ts`), cycle **sans animal** jusqu'à ce que l'eau soit prête
  * (`isWaterCycled`, comme le parcours « Mon premier aquarium »), puis reçoit les animaux et
  * l'entretien normal (un repas par jour de jeu, 30 % d'eau changée chaque semaine,
- * `docs/EDITION-GRAND-PUBLIC.md` § 8) jusqu'au 90ᵉ jour. Le pas est celui des scénarios de
+ * `docs/EDITION-GRAND-PUBLIC.md` § 8 ; éponge du filtre rincée dans l'eau du bac à la période du
+ * calendrier, `MAINTENANCE_PERIOD_DAYS.filter`, #1163) jusqu'au 90ᵉ jour. Le pas est celui des scénarios de
  * l'écosystème (`advanceEcosystemInPlace`). Pur et déterministe : aucun hasard hors de la graine
  * fixe du bac, aucune horloge.
  */
@@ -139,6 +141,9 @@ export function purchaseForecast(plan: PlannedTankInput): PurchaseForecast {
   for (let day = cycled.day + 1; day <= FORECAST_DAYS; day++) {
     if (ready && (day - cycled.day) % MAINTENANCE_PERIOD_DAYS.waterChange === 0) {
       changeWaterInPlace(world.water as MutableWaterState, world.environment, WATER_CHANGE_SHARE);
+    }
+    if (ready && (day - cycled.day) % MAINTENANCE_PERIOD_DAYS.filter === 0) {
+      rinseFilterInPlace(world.water as MutableWaterState, 'bac');
     }
     advanceDay(world, liters, ready);
     if (filterMatureDay === null && world.water.cycling !== true) {

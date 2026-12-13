@@ -2,9 +2,10 @@ import { environmentWater } from './environment';
 import { growHunger, isHungry, satiate } from './feeding';
 import { FOOD_SIZE_FACTORS } from './food';
 import { growFryInPlace } from './fry';
-import { addEatenFoodInPlace } from './food-decay';
+import { addEatenFoodInPlace, PELLET_FOOD_MG } from './food-decay';
 import { isScavenger } from './scavenging';
 import { stepShrimpColonyInPlace } from './shrimp-colony';
+import { addFoodDirtInPlace } from './sponge-clogging';
 import { SPECIES } from './species';
 import { assertTimeStep } from './time-step';
 import { waterLiters, type MutableWaterState } from './water';
@@ -15,6 +16,7 @@ import {
   stepHealthStageInPlace,
   stepLivingWaterInPlace,
   stepPlantsStageInPlace,
+  stepSpongeStageInPlace,
 } from './world-step-life';
 import type { Entity, Mutable, MutableWorld } from './world-types';
 
@@ -26,7 +28,7 @@ import type { Entity, Mutable, MutableWorld } from './world-types';
  * en quelques secondes, pour les scénarios de référence (`docs/ECOSYSTEME.md` § 4).
  *
  * Chaque pas appelle les mêmes étapes que le pas fin du monde (`sim/world-step-life.ts`), dans le
- * même ordre : faim (comme la nage), eau, algues, plantes, santé ; puis croissance des jeunes et
+ * même ordre : faim (comme la nage), eau, algues, plantes, éponge du filtre (#1163), santé ; puis croissance des jeunes et
  * colonie de crevettes (#836), dont les éclosions et la prédation suivent le temps simulé. Toutes
  * sont intégrées sous une forme stable quel que soit le pas (exponentielles, logistique, bornes) :
  * à gros pas, le résultat reste proche de celui du pas fin (tolérance dans
@@ -118,6 +120,7 @@ function stepEcosystemInPlace(world: MutableWorld, dt: number, liters: number): 
   stepLivingWaterInPlace(world, dt, liters);
   stepAlgaeStageInPlace(world, dt, liters);
   stepPlantsStageInPlace(world, dt, liters);
+  stepSpongeStageInPlace(world, dt, 0, liters);
   stepHealthStageInPlace(world, dt);
   growFryInPlace(animals, dt);
   stepShrimpColonyInPlace(world, dt, birthYoungInPlace, liters);
@@ -128,7 +131,7 @@ function stepEcosystemInPlace(world: MutableWorld, dt: number, liters: number): 
  * (`hungerCounts` : granulés, ou pastilles des néritines, #833) ou charognard (restes tombés
  * au fond, #836) et a faim (`isHungry`) en mange jusqu'à ne plus avoir faim, de masse
  * `MEAN_PELLET_MASS` chacun ; l'ammoniaque des repas entre dans l'eau
- * (`addEatenFoodInPlace`, ADR 0168) dans `liters` litres (défaut : ceux du monde). Rien ne
+ * (`addEatenFoodInPlace`, ADR 0168) et encrasse l'éponge du filtre (#1163) dans `liters` litres (défaut : ceux du monde). Rien ne
  * tombe ni ne pourrit : c'est un nourrissage « juste ce qu'il faut ». Renvoie la masse mangée.
  * @throws RangeError si `liters` est donné et n'est pas un réel strictement positif.
  */
@@ -146,6 +149,7 @@ export function feedAnimalsInPlace(world: MutableWorld, liters?: number): number
   }
   if (mass > 0) {
     addEatenFoodInPlace(world.water as MutableWaterState, mass, volume);
+    addFoodDirtInPlace(world.water as MutableWaterState, PELLET_FOOD_MG * mass, volume);
   }
   return mass;
 }

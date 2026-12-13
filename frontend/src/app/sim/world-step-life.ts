@@ -6,7 +6,7 @@ import { ichStress, stepIchInPlace } from './disease';
 import { stepDropsyInPlace } from './dropsy';
 import { environmentWater } from './environment';
 import { finRotCauses, stepFinRotInPlace } from './fin-rot';
-import { addDecayedFoodInPlace, addEatenFoodInPlace } from './food-decay';
+import { addDecayedFoodInPlace, addEatenFoodInPlace, PELLET_FOOD_MG } from './food-decay';
 import { grazeAlgaeInPlace } from './grazing';
 import { stepFungusInPlace } from './fungus';
 import { deadLoad } from './mortality';
@@ -27,6 +27,11 @@ import {
 import { plantGrowthFactor } from './side-effects';
 import { stepPondSeasonInPlace } from './pond-season';
 import { SPECIES, type SpeciesDefinition, type SpeciesId } from './species';
+import {
+  addFoodDirtInPlace,
+  DECAYED_FOOD_DIRT_FACTOR,
+  stepSpongeDirtInPlace,
+} from './sponge-clogging';
 import { ichProtected, medicationProtects, stepTreatmentInPlace } from './treatment';
 import { stepVelvetInPlace } from './velvet';
 import {
@@ -76,6 +81,43 @@ export function stepWaterStageInPlace(
     addEatenFoodInPlace(water, eaten, liters);
   }
   stepLivingWaterInPlace(world, dt, liters);
+}
+
+/**
+ * Eau, algues et plantes du pas fin (`stepLifeInPlace`, `sim/world.ts`), puis éponge du filtre
+ * (`stepSpongeStageInPlace`), avec la nourriture du pas, pourrie (`decayed`) et mangée
+ * (`eaten`), en masses.
+ */
+export function stepWaterLifeInPlace(
+  world: MutableWorld,
+  dt: number,
+  decayed: number,
+  eaten: number,
+): void {
+  stepWaterStageInPlace(world, dt, decayed, eaten);
+  stepAlgaeStageInPlace(world, dt);
+  stepPlantsStageInPlace(world, dt);
+  stepSpongeStageInPlace(world, dt, PELLET_FOOD_MG * (eaten + DECAYED_FOOD_DIRT_FACTOR * decayed));
+}
+
+/**
+ * Éponge du filtre (#1163, `sim/sponge-clogging.ts`) : encrassée par `foodMg` mg de nourriture
+ * du pas, puis par la charge des habitants (vivants et corps) pendant `dt`, dans `liters` litres
+ * (défaut : ceux du bac). Appelée en fin des étapes de l'eau, au pas fin comme à gros pas : la
+ * conversion de l'azote du pas suivant lit l'encrassement de fin de pas, et le champ
+ * `spongeDirt`, ajouté au premier pas, vient après ceux que les étapes précédentes posent
+ * (ordre du texte des sauvegardes, `readWater`).
+ */
+export function stepSpongeStageInPlace(
+  world: MutableWorld,
+  dt: number,
+  foodMg: number,
+  liters?: number,
+): void {
+  const water = world.water as MutableWaterState;
+  const volume = liters ?? waterLiters(environmentWater(world));
+  addFoodDirtInPlace(water, foodMg, volume);
+  stepSpongeDirtInPlace(water, dt, waterLoad(world.entities) + deadLoad(world.dead), volume);
 }
 
 /**

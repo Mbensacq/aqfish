@@ -153,6 +153,16 @@ const AFTER_821 = {
   nitrate: 3.505024738322309e-8,
   ph: 6.999911818873768,
 } as const;
+/**
+ * Composés azotés et pH du même bac depuis #1163 (encrassement de l'éponge) : l'éponge, à peine
+ * encrassée, convertit un peu moins d'ammoniaque ; les valeurs de #821 restent des bornes.
+ */
+const AFTER_1163 = {
+  ammonia: 0.0014596511289783833,
+  nitrite: 0.000001897696170789291,
+  nitrate: 3.5044014761690795e-8,
+  ph: 6.9999118188737866,
+} as const;
 /** pH du même bac relevé sur `main` (v1.30.1) avant #805. */
 const BEFORE_805_PH = 6.999293968750003;
 
@@ -224,17 +234,26 @@ describe('stepRoom sauf le bac affiché (#316, lot 3b)', () => {
     // sont relevés à part (aucune nourriture dans ce bac). Depuis #805, l'azote et la dérive du
     // pH sont recalés sur le jour de jeu (`NITROGEN_DAY_SCALE`) : le pH relevé sur `main`
     // (v1.30.1) est remis lui aussi, et la nouvelle baisse vaut le huitième de l'ancienne.
-    const { plantGrowth, ...water } = alone.water;
+    const { plantGrowth, spongeDirt, ...water } = alone.water;
     expect(plantGrowth).toBeDefined();
+    // Depuis #1163, l'éponge du filtre s'encrasse (`water.spongeDirt`) : état ajouté, retiré de
+    // l'empreinte et vérifié à part, comme la pousse des plantes.
+    expect(spongeDirt).toBeGreaterThan(0);
+    expect(spongeDirt).toBeLessThan(0.001);
     expect(Object.values(plantGrowth!).every((g) => g > 0 && g < 1)).toBe(true);
     // Depuis #821, les plantes du décor absorbent l'azote et relèvent d'autant le pH : les
     // valeurs de #805 restent des bornes (les plantes ne font que retirer), les nouvelles sont
-    // relevées à part.
+    // relevées à part. Depuis #1163, l'éponge encrassée convertit un peu moins : plus
+    // d'ammoniaque, moins de nitrites et de nitrates que les valeurs de #821, qui restent des
+    // bornes.
     for (const compound of ['ammonia', 'nitrite', 'nitrate'] as const) {
-      expect(water[compound]).toBe(AFTER_821[compound]);
+      expect(water[compound]).toBe(AFTER_1163[compound]);
       expect(water[compound]).toBeLessThan(AFTER_805[compound]);
     }
-    expect(water.ph).toBe(AFTER_821.ph);
+    expect(water.ammonia).toBeGreaterThan(AFTER_821.ammonia);
+    expect(water.nitrite).toBeLessThan(AFTER_821.nitrite);
+    expect(water.nitrate).toBeLessThan(AFTER_821.nitrate);
+    expect(water.ph).toBe(AFTER_1163.ph);
     expect(FRESH_PH.tropical - water.ph).toBeLessThan(
       (FRESH_PH.tropical - BEFORE_805_PH) * NITROGEN_DAY_SCALE,
     );

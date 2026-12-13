@@ -5,6 +5,7 @@ import {
   ECOSYSTEM_STEP_SECONDS,
   feedAnimalsInPlace,
 } from '../ecosystem-step';
+import { rinseFilterInPlace } from '../filter-rinse';
 import { MAINTENANCE_PERIOD_DAYS } from '../maintenance';
 import { changeWaterInPlace, WATER_CHANGE_SHARE, type MutableWaterState } from '../water';
 import { WATER_QUALITIES, waterQuality, type WaterQuality } from '../water-quality';
@@ -38,18 +39,31 @@ export interface ScenarioCare {
   readonly waterChangeEveryDays?: number;
   /** Part d'eau changée, dans [0, 1] (défaut : `WATER_CHANGE_SHARE`). */
   readonly waterChangeShare?: number;
+  /**
+   * Période des rinçages de l'éponge du filtre dans l'eau du bac (#1163), en jours de jeu, dont
+   * la durée est un multiple de `ECOSYSTEM_STEP_SECONDS` ; absente : jamais rincée.
+   */
+  readonly filterRinseEveryDays?: number;
 }
+
+/**
+ * Rinçage de l'éponge d'un bac « bien entretenu » (#1163) : une fois par quinzaine de jeu, plus souvent
+ * que le calendrier d'entretien (`MAINTENANCE_PERIOD_DAYS.filter`, 30 jours).
+ */
+export const FORTNIGHT_RINSE_DAYS = 14;
 
 /**
  * Entretien normal (`docs/EDITION-GRAND-PUBLIC.md` § 8) : un repas par jour de jeu (faim recalée
  * sur le jour de jeu, issue #964, ADR 0203 ; un repas par minute simulée avant) et changement
  * d'eau à la période du calendrier d'entretien (`MAINTENANCE_PERIOD_DAYS.waterChange`), de la
- * part par défaut.
+ * part par défaut ; éponge rincée dans l'eau du bac à la période du calendrier
+ * (`MAINTENANCE_PERIOD_DAYS.filter`, #1163).
  */
 export const NORMAL_CARE: ScenarioCare = {
   feedEverySeconds: SCENARIO_DAY_SECONDS,
   waterChangeEveryDays: MAINTENANCE_PERIOD_DAYS.waterChange,
   waterChangeShare: WATER_CHANGE_SHARE,
+  filterRinseEveryDays: MAINTENANCE_PERIOD_DAYS.filter,
 };
 
 /** Scénario : bac de départ (jamais modifié), volume imposé, entretien, durée. */
@@ -104,6 +118,10 @@ export function runScenario(scenario: EcosystemScenario): ScenarioRecord {
     'waterChangeEveryDays',
     (care.waterChangeEveryDays ?? 0) * SCENARIO_DAY_SECONDS,
   );
+  const rinseEvery = periodInSteps(
+    'filterRinseEveryDays',
+    (care.filterRinseEveryDays ?? 0) * SCENARIO_DAY_SECONDS,
+  );
   const share = care.waterChangeShare ?? WATER_CHANGE_SHARE;
   const recorder = new Recorder();
   for (let i = 0; i < total; i++) {
@@ -112,6 +130,9 @@ export function runScenario(scenario: EcosystemScenario): ScenarioRecord {
     }
     if (changeEvery > 0 && i > 0 && i % changeEvery === 0) {
       changeWaterInPlace(world.water as MutableWaterState, world.environment, share);
+    }
+    if (rinseEvery > 0 && i > 0 && i % rinseEvery === 0) {
+      rinseFilterInPlace(world.water as MutableWaterState, 'bac');
     }
     advanceEcosystemInPlace(world, step, { liters });
     recorder.record(world, ((i + 1) * step) / SCENARIO_DAY_SECONDS);

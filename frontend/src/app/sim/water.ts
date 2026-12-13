@@ -4,6 +4,7 @@ import {
   stepBacteriaStarterInPlace,
 } from './bacteria-starter';
 import { stepFilterMaturationInPlace } from './filter-maturation';
+import { effectiveFilter } from './sponge-clogging';
 import { MAX_LIGHTING_HOURS, MIN_LIGHTING_HOURS, readAlgae } from './algae';
 import { isLampOnHour } from './lamp';
 import { readPlantGrowth, type PlantGrowth } from './plant-growth';
@@ -404,10 +405,12 @@ export function stepWaterInPlace(
     );
   }
   const filter = clamp(water.filter, 0, 1);
+  // Éponge encrassée (#1163) : efficacité effective, identique à `filter` si l'éponge est propre.
+  const converting = effectiveFilter(water);
   // Conversions calculées sur les concentrations du début du pas : l'ammoniaque produite
   // pendant le pas n'est convertie qu'au pas suivant.
-  const toNitrite = water.ammonia * (1 - Math.exp(-AMMONIA_CONVERSION * filter * dt));
-  const toNitrate = water.nitrite * (1 - Math.exp(-NITRITE_CONVERSION * filter * dt));
+  const toNitrite = water.ammonia * (1 - Math.exp(-AMMONIA_CONVERSION * converting * dt));
+  const toNitrate = water.nitrite * (1 - Math.exp(-NITRITE_CONVERSION * converting * dt));
   const produced = ((RESTING_AMMONIA_PER_LOAD_LITER * load) / liters) * dt;
   water.ammonia = clampConcentration(water.ammonia - toNitrite + produced, 'ammonia');
   water.nitrite = clampConcentration(
@@ -586,12 +589,14 @@ const FLAGS = ['untreatedTap', 'cycling', 'carbon'] as const;
 
 /**
  * Champs facultatifs de l'eau relue, dans l'ordre où ils sont écrits (il fixe le texte des
- * sauvegardes) : il diffère de l'ordre des contrôles.
+ * sauvegardes) : il diffère de l'ordre des contrôles. L'encrassement de l'éponge (#1162) vient
+ * en dernier : le pas l'ajoute à l'eau après toutes ses autres étapes (#1163,
+ * `stepSpongeStageInPlace`), et un monde relu doit garder l'ordre des clés du monde avancé.
  */
 const OPTIONAL_ORDER = [
   'heater',
   'catappa',
-  ...OPTIONAL_AMOUNTS.map(([key]) => key),
+  ...OPTIONAL_AMOUNTS.map(([key]) => key).filter((key) => key !== 'spongeDirt'),
   'untreatedTap',
   'carbon',
   'cycling',
@@ -602,6 +607,7 @@ const OPTIONAL_ORDER = [
   'gh',
   'kh',
   'ambient',
+  'spongeDirt',
 ] as const satisfies readonly (keyof WaterState)[];
 
 /** Lecture d'une propriété propre de la sauvegarde (`undefined` si absente ou héritée). */

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { startFilterCyclingInPlace } from './filter-maturation';
 import {
+  FORTNIGHT_RINSE_DAYS,
   NORMAL_CARE,
   runScenario,
   SCENARIO_DAY_SECONDS,
@@ -264,6 +265,47 @@ describe('scénarios de référence de l’écosystème (#799, #805, #807, #821,
       });
 
       expectStable(record);
+    },
+    SCENARIO_TIMEOUT_MS,
+  );
+
+  it.each(ENVIRONMENT_IDS)(
+    'S12 — bac par défaut « %s », bien entretenu (éponge rincée par quinzaine, #1163) : « bonne » sur 3 mois',
+    (environment) => {
+      const record = runScenario({
+        world: createDefaultWorld(1, environment),
+        care: { ...NORMAL_CARE, filterRinseEveryDays: FORTNIGHT_RINSE_DAYS },
+        days: STABLE_DAYS,
+      });
+
+      expectStable(record);
+      expect(record.worstQuality).toBe('bonne');
+    },
+    SCENARIO_TIMEOUT_MS,
+  );
+
+  it(
+    'S12 — bac tropical par défaut, éponge jamais rincée (#1163) : « à surveiller » en un à deux mois, pas avant',
+    () => {
+      const care: ScenarioCare = { ...NORMAL_CARE, filterRinseEveryDays: undefined };
+      const record = runScenario({
+        world: createDefaultWorld(1, 'tropical'),
+        care,
+        days: STABLE_DAYS,
+      });
+      const rinsed = runScenario({
+        world: createDefaultWorld(1, 'tropical'),
+        care: { ...NORMAL_CARE, filterRinseEveryDays: FORTNIGHT_RINSE_DAYS },
+        days: STABLE_DAYS,
+      });
+
+      expect(record.firstWatchDay).not.toBeNull();
+      expect(record.firstWatchDay!).toBeGreaterThanOrEqual(28);
+      expect(record.firstWatchDay!).toBeLessThanOrEqual(70);
+      expect(record.world.water.spongeDirt!).toBeGreaterThan(0.9);
+      // L'éponge bouchée convertit moins : plus d'ammoniaque et de nitrites que le bac rincé.
+      expect(record.ammonia.value).toBeGreaterThan(rinsed.ammonia.value);
+      expect(record.nitrite.value).toBeGreaterThan(rinsed.nitrite.value);
     },
     SCENARIO_TIMEOUT_MS,
   );

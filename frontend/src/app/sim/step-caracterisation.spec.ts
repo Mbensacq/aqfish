@@ -102,6 +102,8 @@ const SCENARIOS: Record<string, () => World> = {
 /**
  * Empreintes attendues, relevées avant le découpage de `stepInPlace` : une valeur par instant
  * de `CHECKPOINTS`, puis celle d'un pas libre (`step(world, 0.05)`) depuis le dernier instant.
+ * Depuis #1163, l'éponge du filtre s'encrasse à chaque pas : toutes les branches hors mode décor
+ * ont été relevées de nouveau.
  */
 const EXPECTED: Record<string, readonly string[]> = {
   'decor+distributeur': [
@@ -112,28 +114,28 @@ const EXPECTED: Record<string, readonly string[]> = {
   ],
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes).
-  distributeur: ['60664de1b7e1307f', '050430e6cb168fea', '54c475bc3657628a', 'f5a418908c65aea6'],
+  distributeur: ['69d3b630acd719c2', '13306b413fcd4d49', '72a24967677fe135', '2a5cb66cffa6d75e'],
   // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
   'courant+nourri': [
-    '59dd55603fa73f62',
-    'd93452a162b5187d',
-    '31cb075185e62375',
-    '68f05b3885895b2a',
+    'f4801b720c7527d4',
+    'c569bb64e141015c',
+    '45dbda57a8e75cbb',
+    '6a1a1528e0b13336',
   ],
   // Rivaux (quatre koïs) : charge des koïs recalée (#974, ADR 0201).
-  rivaux: ['ebdfbba38e26b079', '9d9d7c7ff32e8079', 'ea362808c1ce1bc8', '763846de35f28d44'],
+  rivaux: ['dac86d9eebf9d624', '5a9eb6bd1f040d67', '4595866aab500294', '75bdffd2eb8e87d6'],
   // Alevins : naissance `bornAt` posée à la mise bas (#857, ADR 0187).
-  alevins: ['47795430d625c9f0', '78ef960dddf0034b', '124dae65d3f411f5', 'd6ed553326e44a4f'],
-  oeufs: ['39b0677ceb7b2fc0', '84b1994edc036c2a', '8e6b02b6a7eb9592', '351e1e9c71b84334'],
-  'oeufs+recif': ['74ddca1f3d71f1d1', '0d89555c1985246c', '774b5f20f6841ae8', '1c299ee38bd59f5b'],
-  maladies: ['f68e3801475f2be3', '28065fa50e2c975f', '110967c362efb32b', '1d86e684c63806da'],
+  alevins: ['61b7d6ed62baf2f5', '4a00c8344bc30f24', 'eaa5d202addf83ca', '2c09911d25c1fe13'],
+  oeufs: ['88a2edbbac98fc23', '9dbf394a8b927b4c', 'd9ce9f916f55fea7', '9058306f048c2ced'],
+  'oeufs+recif': ['dfe417c8744531a0', '3d3024e1211bfd83', '17f51787557901bf', 'c211d087413533a3'],
+  maladies: ['ade6dfd2bc6a1c90', '0f8be135123bf321', '3717e8926d2916ea', 'c9b7d50d0610525f'],
   'mortalite+corps': [
-    'a963880dff6d10d1',
-    'e12acbdefcef7418',
-    '3db5f7da8527666e',
-    '4cdebbe9e02c0563',
+    'e5bb2043cbab9b79',
+    'f0f19d98e1981ab4',
+    'e99bf9a9b22ca54b',
+    '740a733bd68afdbf',
   ],
-  algues: ['96bacae0f8b25712', '47af919161da5be1', '13b5f52039361c48', 'c1f40267b730a8d7'],
+  algues: ['bff2c393a3a50ff9', 'c72cc50717bf4387', '375a9ef922cb3461', 'f0edc6e3196bdc8d'],
 };
 
 /** Monde de départ modifié par `setup`. */
