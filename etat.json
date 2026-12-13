@@ -16088,6 +16088,12 @@
           "debut": "2026-12-13T05:59:03.288Z",
           "fin": "2026-12-13T06:18:04.852Z",
           "note": "Verdict OK, 0 bug, 182 captures identiques, unitaires et e2e du périmètre verts, lint et CI verts ; verify complet non rejoué localement"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T06:18:41.708Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
