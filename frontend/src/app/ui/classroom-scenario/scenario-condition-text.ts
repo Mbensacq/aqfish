@@ -88,6 +88,10 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
     w.t('scenario.condition.algaeCoverageAtMost', {
       value: w.number(c.coverage * 100, PERCENT_DIGITS),
     }),
+  'sponge-dirt-at-most': (c, w) =>
+    w.t('scenario.condition.spongeDirtAtMost', {
+      value: w.number(c.dirt * 100, PERCENT_DIGITS),
+    }),
 };
 
 /**

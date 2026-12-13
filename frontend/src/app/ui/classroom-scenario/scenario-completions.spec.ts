@@ -55,6 +55,14 @@ describe('parseCompletions (#1135)', () => {
   it('écarte les identifiants inconnus et les valeurs qui ne sont pas des chaînes', () => {
     expect(parseCompletions('["maree-noire", 3, null, "cycle-azote"]')).toEqual(['cycle-azote']);
   });
+
+  it('format inchangé par le départ encrassé de « Le filtre encrassé » (#1165)', () => {
+    expect(SCENARIO_COMPLETIONS_STORAGE_KEY).toBe('aqfish.scenarios-reussis.v1');
+    expect(parseCompletions('["filtre-encrasse","cycle-azote"]')).toEqual([
+      'filtre-encrasse',
+      'cycle-azote',
+    ]);
+  });
 });
 
 describe('ScenarioCompletions (#1135)', () => {

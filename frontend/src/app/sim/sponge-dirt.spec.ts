@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { scenarioStartWorld } from './classroom-scenario';
-import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
+import { CLASSROOM_SCENARIOS, DIRTY_FILTER_START_SPONGE } from './classroom-scenarios';
 import { TAP_RINSE_LOSS, rinseFilterInPlace, spongeDirt } from './filter-rinse';
 import { addTank, createRoom } from './room-state';
 import { parseWorld, parseWorldBody, savedWorld, serializeWorld } from './save';
@@ -58,11 +58,12 @@ describe('encrassement de l’éponge : état de départ (#1162)', () => {
     expect('spongeDirt' in added!.world.water).toBe(false);
   });
 
-  it('vaut 0 dans le bac de départ de chaque scénario guidé', () => {
+  it('vaut 0 au départ de chaque scénario guidé, sauf « Le filtre encrassé » (#1165)', () => {
     expect(CLASSROOM_SCENARIOS.length).toBeGreaterThan(0);
     for (const scenario of CLASSROOM_SCENARIOS) {
       const start = scenarioStartWorld(scenario);
-      expect(spongeDirt(start.water), scenario.id).toBe(0);
+      const expected = scenario.id === 'filtre-encrasse' ? DIRTY_FILTER_START_SPONGE : 0;
+      expect(spongeDirt(start.water), scenario.id).toBe(expected);
     }
   });
 });
