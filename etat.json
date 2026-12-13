@@ -16072,10 +16072,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T05:04:24.260Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T05:04:53.643Z",
+          "note": "Issue #1165 : Scénario « Le filtre encrassé » dépendant du rinçage (S)"
         }
       },
       "metriques": {}
