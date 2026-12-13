@@ -16016,6 +16016,12 @@
           "debut": "2026-12-13T02:23:21.177Z",
           "fin": "2026-12-13T02:45:24.706Z",
           "note": "Verdict OK, 0 bug, 187 captures identiques à c441, unitaires verts, CI verte ; verify e2e complet non rejoué"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T02:46:04.976Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
