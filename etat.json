@@ -16118,6 +16118,12 @@
           "debut": "2026-12-13T06:58:34.021Z",
           "fin": "2026-12-13T07:44:25.226Z",
           "note": "PR #1173 : scénario « Un coup de pouce aux bactéries » (conditions filter-maturity-at-least et bacteria-starter-active, test à gros pas avec et sans amorce, empreinte du bac de départ), CI verte (e2e complet) ; verify local sans e2e complet ; bornes extraites dans sim/scenario-bounds.ts (limite de taille) ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T07:45:04.527Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
