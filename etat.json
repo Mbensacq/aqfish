@@ -15980,6 +15980,12 @@
           "debut": "2026-12-13T00:24:59.443Z",
           "fin": "2026-12-13T00:36:47.909Z",
           "note": "Verdict OK, 0 bug, 222 captures identiques à c440, CI verte, publiées ; verify complet non rejoué"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T00:37:28.718Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
