@@ -40,6 +40,16 @@ export const TANK_EN: Readonly<Record<keyof typeof TANK_FR, string>> = {
   'careText.fresh.none': 'No water removed: nothing to replace, skip this step.',
   'careText.fresh.full': 'The tank is full: the removed water has been replaced.',
   'careText.fresh.pour': 'Pour the fresh water by the bucket: {poured} % of {siphoned} %.',
+  'careText.filter.hint': 'Filter bacteria: {percent} %. Where to rinse the sponge?',
+  'careText.filter.sponge.clean': 'Before: clean sponge.',
+  'careText.filter.sponge.dirty': 'Before: sponge {percent} % clogged.',
+  'careText.filter.sponge.after': 'After rinsing: clean sponge (0 %).',
+  'careText.rinse.bac.label': 'In tank water',
+  'careText.rinse.bac.why':
+    'Tank water has no chlorine: the sponge comes out clean and keeps its good bacteria.',
+  'careText.rinse.robinet.label': 'Under the tap',
+  'careText.rinse.robinet.why':
+    'Tap-water chlorine kills part of the good bacteria: the filter will have to repopulate, and ammonia will rise over the next days.',
   'journalText.raw': '{text}',
   'journalText.filter.tout': 'All',
   'journalText.filter.sante': 'Health',

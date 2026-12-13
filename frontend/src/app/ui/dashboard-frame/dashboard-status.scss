@@ -171,9 +171,15 @@
 
 .status__tasks li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   min-height: 24px;
+}
+
+/* Éponge encrassée (#1164) : ligne entière sous l'échéance du filtre. */
+.status__sponge {
+  flex-basis: 100%;
 }
 
 .status__icon {

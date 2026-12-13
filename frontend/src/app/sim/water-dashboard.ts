@@ -1,5 +1,6 @@
 import { carbonAgainstMedication } from './water-carbon';
 import { algaeCoverage } from './algae';
+import { spongeDirt } from './filter-rinse';
 import type { EnvironmentId } from './environment';
 import {
   MAX_HEATER_TEMPERATURE,
@@ -172,6 +173,11 @@ export interface WaterSample {
    * `saison=`, issue #864) ; absent : `START_DAY_OF_YEAR`.
    */
   readonly seasonStartDay?: number;
+  /**
+   * Encrassement de l'éponge du filtre, dans [0, 1] (`WaterState.spongeDirt`, issue #1164) ;
+   * facultatif : absent, éponge propre.
+   */
+  readonly spongeDirt?: number;
 }
 
 /**
@@ -197,6 +203,7 @@ export function waterSample(
     ...(carbonAgainstMedication(water) ? { carbonAgainstMedication: true as const } : {}),
     ...(water.ambient === undefined ? {} : { ambient: water.ambient }),
     ...(water.ambient === undefined || seasonStartDay === undefined ? {} : { seasonStartDay }),
+    ...(water.spongeDirt === undefined ? {} : { spongeDirt: spongeDirt(water) }),
   };
 }
 

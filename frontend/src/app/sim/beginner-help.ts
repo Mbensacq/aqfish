@@ -197,6 +197,7 @@ export const ALERT_TOPICS: Readonly<Record<AlertId, WhyTopicId>> = {
   treatment: 'sante',
   hunger: 'nourriture',
   feeder: 'nourriture',
+  sponge: 'azote',
   health: 'sante',
   mix: 'cohabitation',
   algae: 'azote',

@@ -200,6 +200,24 @@ describe('CareSessionPanel (#604)', () => {
     expect(el.querySelector('[data-care-rinse-why]')?.hasAttribute('data-warning')).toBe(false);
   });
 
+  it('filtre : état de l’éponge avant, puis après une fois l’eau choisie (#1164)', () => {
+    const filter = skipCareStep(skipCareStep(startCareSession()));
+    const fixture = render(filter);
+    const el = fixture.nativeElement as HTMLElement;
+    const before = () => el.querySelector('[data-care-sponge-before]')?.textContent?.trim();
+    const after = () => el.querySelector('[data-care-sponge-after]')?.textContent?.trim();
+    expect(before()).toBe('Avant : éponge propre.');
+    fixture.componentRef.setInput('spongeDirt', 0.62);
+    fixture.detectChanges();
+    expect(before()).toBe('Avant : éponge encrassée à 62 %.');
+    expect(after()).toBeUndefined();
+
+    fixture.componentRef.setInput('session', withRinse(filter, 'bac'));
+    fixture.detectChanges();
+    expect(before()).toBe('Avant : éponge encrassée à 62 %.');
+    expect(after()).toBe('Après le rinçage : éponge propre (0 %).');
+  });
+
   it('bilan avec avant / après (#624) : images, curseur et « Enregistrer la photo »', () => {
     let session = completeCareStep(startCareSession());
     for (let i = 0; i < 4; i++) {

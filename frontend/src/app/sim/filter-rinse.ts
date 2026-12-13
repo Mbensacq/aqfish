@@ -1,4 +1,5 @@
 import { FILTER_MATURE_AT, filterMaturityPercent } from './filter-maturation';
+import { CARE_TEXTS, careText, frenchCareText, type CareText } from './care-session-text';
 import type { MutableWaterState, WaterState } from './water';
 
 /**
@@ -26,18 +27,23 @@ export const FILTER_RINSE_WATERS: readonly FilterRinseWater[] = ['bac', 'robinet
  */
 export const TAP_RINSE_LOSS = 0.5;
 
-/** Libellé du choix et phrase « pourquoi » affichée une fois choisi. */
+/**
+ * Libellé du choix et phrase « pourquoi » affichée une fois choisi, décrits (#1164) :
+ * l'interface les compose dans sa langue (`careText.rinse.<eau>.*`).
+ */
+export const DESCRIBED_RINSE_TEXT: Readonly<
+  Record<FilterRinseWater, { readonly label: CareText; readonly why: CareText }>
+> = {
+  bac: { label: careText('rinse.bac.label'), why: careText('rinse.bac.why') },
+  robinet: { label: careText('rinse.robinet.label'), why: careText('rinse.robinet.why') },
+};
+
+/** Libellé du choix et phrase « pourquoi » affichée une fois choisi, en français. */
 export const FILTER_RINSE_TEXT: Readonly<
   Record<FilterRinseWater, { readonly label: string; readonly why: string }>
 > = {
-  bac: {
-    label: 'Dans l’eau du bac',
-    why: 'L’eau du bac n’a pas de chlore : l’éponge est propre et garde ses bonnes bactéries.',
-  },
-  robinet: {
-    label: 'À l’eau du robinet',
-    why: 'Le chlore du robinet tue une partie des bonnes bactéries : le filtre devra se repeupler, et l’ammoniaque montera les jours suivants.',
-  },
+  bac: { label: CARE_TEXTS['rinse.bac.label'], why: CARE_TEXTS['rinse.bac.why'] },
+  robinet: { label: CARE_TEXTS['rinse.robinet.label'], why: CARE_TEXTS['rinse.robinet.why'] },
 };
 
 /** Vrai si `value` est une eau de rinçage connue. */
@@ -64,6 +70,14 @@ export function spongeDirt(water: Pick<WaterState, 'spongeDirt'>): number {
 }
 
 /**
+ * Encrassement `dirt` en pour cent entier, dans [0, 100] (issue #1164) ; non fini : 100 (jamais
+ * rassurant).
+ */
+export function spongeDirtPercent(dirt: number): number {
+  return Number.isFinite(dirt) ? Math.round(Math.min(1, Math.max(0, dirt)) * 100) : 100;
+}
+
+/**
  * Rince l'éponge du filtre de `water` à l'eau `rinse`, **en le modifiant**, et le renvoie.
  * Dans les deux eaux, l'éponge redevient propre : le champ `spongeDirt` disparaît (une éponge
  * propre n'en porte pas, comme un bac neuf). Bac : rien d'autre ne change. Robinet : efficacité
@@ -87,7 +101,29 @@ export function rinseFilterInPlace(
   return water;
 }
 
-/** Consigne de l'étape « filtre » : efficacité actuelle et choix à faire. */
-export function filterStepHint(water: Pick<WaterState, 'filter'>): string {
-  return `Bactéries du filtre : ${filterMaturityPercent(water)} %. Où rincer l’éponge\u00a0?`;
+/** Consigne de l'étape « filtre », décrite (#1164) : efficacité actuelle et choix à faire. */
+export function describedFilterStepHint(water: Pick<WaterState, 'filter'>): CareText {
+  return careText('filter.hint', { percent: filterMaturityPercent(water) });
 }
+
+/** Consigne de l'étape « filtre » en français : efficacité actuelle et choix à faire. */
+export function filterStepHint(water: Pick<WaterState, 'filter'>): string {
+  return frenchCareText(describedFilterStepHint(water));
+}
+
+/**
+ * État de l'éponge avant le rinçage, décrit (#1164) : « propre » sous 1 %, sinon son
+ * encrassement en pour cent (`spongeDirtPercent`).
+ */
+export function describedSpongeBefore(water: Pick<WaterState, 'spongeDirt'>): CareText {
+  const percent = spongeDirtPercent(spongeDirt(water));
+  return percent === 0
+    ? careText('filter.sponge.clean')
+    : careText('filter.sponge.dirty', { percent });
+}
+
+/**
+ * État de l'éponge après le rinçage, décrit (#1164) : propre dans les deux eaux
+ * (`rinseFilterInPlace`).
+ */
+export const SPONGE_AFTER_RINSE: CareText = careText('filter.sponge.after');

@@ -158,6 +158,12 @@ bactéries nitrifiantes. Pour le jeu, un rinçage au robinet tue 50 % des bacté
 (**approximation de jeu**, non sourcée) : le filtre repart en maturation et l'ammoniaque monte les
 jours suivants.
 
+Éponge encrassée signalée (issue #1164, ADR 0214 lot 15) : à partir de la moitié de
+l'encrassement (`SPONGE_CLOGGED_ALERT`, **approximation de jeu**), le tableau de bord affiche
+l'alerte « Filtre encrassé » (attention) avec le geste, rincer l'éponge dans l'eau du bac, et le
+calendrier d'entretien le rappelle sous l'échéance du filtre. La séance guidée, étape « Le
+filtre », donne l'état de l'éponge avant puis après le rinçage.
+
 ## 3. pH, KH, GH, conductivité
 
 **Plages cibles.** Eau douce 6,5–9,0, eau de mer 7,8–8,3 (Merck) ; récif 7,8–8,5, idéalement

@@ -55,6 +55,23 @@ export const DECAYED_FOOD_DIRT_FACTOR = 2;
 export const CLOGGED_FILTER_FLOOR = 0.25;
 
 /**
+ * Encrassement à partir duquel le joueur est prévenu (issue #1164) : alerte « Filtre encrassé »
+ * du tableau de bord, ligne du calendrier d'entretien et état de l'éponge dans la séance.
+ * Hypothèse de jeu : à la moitié, le filtre a perdu plus d'un tiers de son efficacité
+ * (`cloggingFactor(0.5)` ≈ 0,63) et le bac tropical de départ, nourri une fois par jour, y arrive
+ * vers l'échéance du calendrier (`MAINTENANCE_PERIOD_DAYS.filter`, 30 jours).
+ */
+export const SPONGE_CLOGGED_ALERT = 0.5;
+
+/**
+ * Vrai si l'éponge encrassée de `dirt` mérite d'être rincée : `dirt` ≥ `SPONGE_CLOGGED_ALERT`.
+ * Une valeur non finie n'est jamais rassurante : elle compte comme encrassée.
+ */
+export function isSpongeClogged(dirt: number): boolean {
+  return !Number.isFinite(dirt) || dirt >= SPONGE_CLOGGED_ALERT;
+}
+
+/**
  * Facteur d'efficacité d'une éponge encrassée de `dirt` (borné dans [0, 1], non fini : 0),
  * dans [`CLOGGED_FILTER_FLOOR`, 1] : 1 à encrassement nul, le plancher à encrassement 1.
  */

@@ -6,10 +6,12 @@ import { advanceEcosystemInPlace } from './ecosystem-step';
 import {
   CLOGGED_FILTER_FLOOR,
   DECAYED_FOOD_DIRT_FACTOR,
+  SPONGE_CLOGGED_ALERT,
   SPONGE_DIRT_BASE_PER_DAY,
   addFoodDirtInPlace,
   cloggingFactor,
   effectiveFilter,
+  isSpongeClogged,
   stepSpongeDirtInPlace,
 } from './sponge-clogging';
 import { SIM_DT } from './constants';
@@ -211,5 +213,25 @@ describe('encrassement de l’éponge : efficacité effective du filtre (#1163)'
     const water = loadedWater(1);
     stepWaterInPlace(water, DAY, 5, 100, water.temperature);
     expect(water.filter).toBe(1);
+  });
+});
+
+describe('seuil d’alerte de l’éponge encrassée (#1164)', () => {
+  it('prévient à partir du seuil compris, jamais en dessous', () => {
+    expect(isSpongeClogged(0)).toBe(false);
+    expect(isSpongeClogged(SPONGE_CLOGGED_ALERT - 1e-9)).toBe(false);
+    expect(isSpongeClogged(SPONGE_CLOGGED_ALERT)).toBe(true);
+    expect(isSpongeClogged(1)).toBe(true);
+  });
+
+  it('une valeur non finie n’est jamais rassurante', () => {
+    expect(isSpongeClogged(Number.NaN)).toBe(true);
+    expect(isSpongeClogged(Number.POSITIVE_INFINITY)).toBe(true);
+  });
+
+  it('au seuil, le filtre a perdu une part sensible de son efficacité, sans toucher le plancher', () => {
+    const factor = cloggingFactor(SPONGE_CLOGGED_ALERT);
+    expect(factor).toBeLessThan(0.7);
+    expect(factor).toBeGreaterThan(CLOGGED_FILTER_FLOOR);
   });
 });

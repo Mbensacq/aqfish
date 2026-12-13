@@ -43,6 +43,16 @@ export const TANK_FR = {
   'careText.fresh.none': 'Aucune eau retirée : rien à remplacer, passez cette étape.',
   'careText.fresh.full': 'Le bac est plein : l’eau retirée est remplacée.',
   'careText.fresh.pour': 'Versez l’eau neuve au seau : {poured} % sur {siphoned} %.',
+  'careText.filter.hint': 'Bactéries du filtre : {percent} %. Où rincer l’éponge\u00a0?',
+  'careText.filter.sponge.clean': 'Avant : éponge propre.',
+  'careText.filter.sponge.dirty': 'Avant : éponge encrassée à {percent} %.',
+  'careText.filter.sponge.after': 'Après le rinçage : éponge propre (0 %).',
+  'careText.rinse.bac.label': 'Dans l’eau du bac',
+  'careText.rinse.bac.why':
+    'L’eau du bac n’a pas de chlore : l’éponge est propre et garde ses bonnes bactéries.',
+  'careText.rinse.robinet.label': 'À l’eau du robinet',
+  'careText.rinse.robinet.why':
+    'Le chlore du robinet tue une partie des bonnes bactéries : le filtre devra se repeupler, et l’ammoniaque montera les jours suivants.',
   'journalText.raw': '{text}',
   'journalText.filter.tout': 'Tout',
   'journalText.filter.sante': 'Santé',
