@@ -16156,10 +16156,10 @@
           "note": "PR #1175 : max-params décor (DecorFrame, point de pose) et maladies (DiseaseDrawContext), 4 exceptions retirées, 134 captures identiques, CI verte au 2e passage (appels e2e de addDecorItem oubliés, piège complété) ; verify local sans e2e complet ; save.spec adapté à la signature sans toucher aux assertions"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T09:46:32.268Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T10:23:32.902Z",
+          "note": "Verdict OK, 0 bug, 185/186 captures identiques (1 écart déjà sur main), lint/bilan/CI verts ; unitaires complets et captures non terminés localement (lenteur)"
         }
       },
       "metriques": {}
