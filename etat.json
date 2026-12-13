@@ -16004,6 +16004,12 @@
           "debut": "2026-12-13T01:13:24.995Z",
           "fin": "2026-12-13T01:13:45.199Z",
           "note": "Issue #1163 : L'éponge s'encrasse et le filtre épure moins bien jusqu'au rinçage (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-13T01:14:23.800Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
