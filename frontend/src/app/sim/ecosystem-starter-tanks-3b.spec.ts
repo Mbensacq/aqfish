@@ -137,7 +137,10 @@ describe('contre-épreuves de l’eau froide de départ (#967, charge des axolot
 
       expect(record.firstWatchDay).not.toBeNull();
       expect(record.firstWatchDay).toBeLessThan(STABLE_DAYS);
-      expect(record.nitrate.value).toBeGreaterThanOrEqual(COMPOUND_THRESHOLDS.nitrate.watch);
+      // Depuis #1163, l'éponge rincée une fois par mois s'encrasse vite sous cette charge : ce
+      // sont les nitrites, mal convertis, qui passent le seuil les premiers (vers le 19e jour),
+      // avant les nitrates (≈ 19 mg/L au 90e jour, 20 avant #1163).
+      expect(record.nitrite.value).toBeGreaterThanOrEqual(COMPOUND_THRESHOLDS.nitrite.watch);
     },
     SCENARIO_TIMEOUT_MS,
   );
