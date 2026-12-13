@@ -16162,10 +16162,10 @@
           "note": "Verdict OK, 0 bug, 185/186 captures identiques (1 écart déjà sur main), lint/bilan/CI verts ; unitaires complets et captures non terminés localement (lenteur)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T10:24:23.093Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T10:58:51.306Z",
+          "note": "PR #1175 fusionnée → v1.52.5 ; release, Pages et CI main vertes ; #1174 close ; capture three-quarter regardée ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
