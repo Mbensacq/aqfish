@@ -15976,10 +15976,10 @@
           "note": "PR #1168 : état d'encrassement de l'éponge (spongeDirt) et sauvegarde, CI verte ; verify local sans e2e complet (sauvegarde.spec 16/16) ; 5 angles identiques à c440 ; pied d'attribution du corps de PR réinséré par l'environnement (connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-13T00:24:59.443Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-13T00:36:47.909Z",
+          "note": "Verdict OK, 0 bug, 222 captures identiques à c440, CI verte, publiées ; verify complet non rejoué"
         }
       },
       "metriques": {}
