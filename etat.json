@@ -16378,10 +16378,10 @@
           "note": "Verdict OK, 0 bug, captures 222/224 identiques (guide attendu, salvinia instable), e2e scénarios verts, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T08:16:54.678Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T08:52:59.805Z",
+          "note": "PR #1187 fusionnée → v1.53.4 ; release, Pages et CI main vertes ; #1180 close ; capture indice regardée ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
