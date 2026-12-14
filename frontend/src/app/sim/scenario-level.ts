@@ -49,3 +49,41 @@ export function atLevel<T extends { readonly level: ScenarioLevel }>(
 ): readonly T[] {
   return filter === 'tous' ? items : items.filter((item) => item.level === filter);
 }
+
+/** Ce dont dépend l'ordre conseillé d'un scénario : son niveau et sa durée estimée. */
+interface LeveledItem {
+  readonly level: ScenarioLevel;
+  readonly durationMinutes: number;
+}
+
+/**
+ * Parcours conseillé (#1179) : `items` par niveau croissant (ordre de `SCENARIO_LEVELS`), puis
+ * par durée estimée croissante ; à égalité, l'ordre de `items` est gardé (tri stable). Un nouveau
+ * tableau est rendu, `items` n'est pas modifié.
+ */
+export function recommendedOrder<T extends LeveledItem>(items: readonly T[]): readonly T[] {
+  return [...items].sort(
+    (a, b) =>
+      SCENARIO_LEVELS.indexOf(a.level) - SCENARIO_LEVELS.indexOf(b.level) ||
+      a.durationMinutes - b.durationMinutes,
+  );
+}
+
+/** Nombre d'éléments de `items` dont l'identifiant figure dans `done` (identifiants inconnus ignorés). */
+export function completedCount<T extends { readonly id: string }>(
+  items: readonly T[],
+  done: readonly string[],
+): number {
+  return items.filter((item) => done.includes(item.id)).length;
+}
+
+/**
+ * Prochain scénario conseillé (#1179) : le premier de `recommendedOrder(items)` qui n'est pas
+ * dans `done` ; `null` s'ils sont tous réussis (ou si `items` est vide).
+ */
+export function nextRecommended<T extends LeveledItem & { readonly id: string }>(
+  items: readonly T[],
+  done: readonly string[],
+): T | null {
+  return recommendedOrder(items).find((item) => !done.includes(item.id)) ?? null;
+}

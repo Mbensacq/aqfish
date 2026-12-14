@@ -126,6 +126,12 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'guide.scenarioCopied': 'Link copied',
   'guide.scenarioDone': 'done',
   'guide.scenariosClear': 'Clear my progress',
+  'guide.scenarioProgress.one': '{done} of {total} scenarios completed',
+  'guide.scenarioProgress.many': '{done} of {total} scenarios completed',
+  'guide.scenarioNextIntro': 'Suggested next: “{title}”',
+  'guide.scenarioNext': 'suggested',
+  'guide.scenariosAllDone':
+    'All scenarios completed, well done. You can play them again, or clear your progress to start the path over.',
   'guide.scenarioCopyFailed': 'Copy refused. Link to copy: {url}',
   'guide.scenarioFilter': 'Level',
   'guide.scenarioFilterAll': 'All',
