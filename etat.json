@@ -16288,10 +16288,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T01:45:24.169Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T01:45:43.699Z",
+          "note": "Issue #1178 : Scénario « Trop à manger », restes et siphon (S)"
         }
       },
       "metriques": {}
