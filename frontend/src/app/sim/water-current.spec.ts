@@ -166,15 +166,15 @@ describe('courant (issue #460)', () => {
   it('un nageur se tourne vers l’amont seulement s’il est de rivière', () => {
     const bounds = boundsFor('danio', 'tropical');
     const fish = { ...createFish(1, 0, 'danio', bounds), x: 0, z: 0, yaw: 0 };
-    applyCurrentInPlace(fish, 0.07, 0, 1 / 60, true, bounds, 0.01);
+    applyCurrentInPlace(fish, { x: 0.07, z: 0 }, 1 / 60, true, bounds);
     expect(fish.yaw).toBeGreaterThan(0);
     expect(fish.x).toBeLessThan(0);
     const other = { ...createFish(1, 0, 'neon', bounds), x: 0, z: 0, yaw: 0 };
-    applyCurrentInPlace(other, 0.07, 0, 1 / 60, false, bounds, 0.01);
+    applyCurrentInPlace(other, { x: 0.07, z: 0 }, 1 / 60, false, bounds);
     expect(other.yaw).toBe(0);
     expect(other.x).toBeGreaterThan(0);
     const still = { ...other };
-    applyCurrentInPlace(still, 0, 0, 1 / 60, false, bounds, 0.01);
+    applyCurrentInPlace(still, { x: 0, z: 0 }, 1 / 60, false, bounds);
     expect(still).toEqual(other);
   });
 
@@ -182,8 +182,8 @@ describe('courant (issue #460)', () => {
     const a = createBubbleBuffer();
     const b = createBubbleBuffer();
     const water = waterVolume();
-    const n = fillBubbles(42, 30, a, undefined, water);
-    expect(fillBubbles(42, 30, b, undefined, water, 0.03, 0)).toBe(n);
+    const n = fillBubbles(42, 30, a, { water });
+    expect(fillBubbles(42, 30, b, { water, current: { x: 0.03, z: 0 } })).toBe(n);
     let downstream = 0;
     for (let i = 0; i < n; i++) {
       expect(b.positions[3 * i]).toBeGreaterThanOrEqual(a.positions[3 * i]);
@@ -237,14 +237,14 @@ describe('courant (issue #460)', () => {
     const b = createFloatingLeafBuffer();
     const n = fillFloatingLeaves(42, 100, water, a);
     expect(n).toBeGreaterThan(0);
-    expect(fillFloatingLeaves(42, 100, water, b, 0.02, 0)).toBe(n);
+    expect(fillFloatingLeaves(42, 100, water, b, { x: 0.02, z: 0 })).toBe(n);
     let sum = 0;
     for (let i = 0; i < n; i++) {
       sum += b.leaves[6 * i] - a.leaves[6 * i];
     }
     expect(sum / n).toBeGreaterThan(0.01);
     const c = createFloatingLeafBuffer();
-    fillFloatingLeaves(42, 100, water, c, 0, 0);
+    fillFloatingLeaves(42, 100, water, c, { x: 0, z: 0 });
     expect(Array.from(c.leaves)).toEqual(Array.from(a.leaves));
   });
 

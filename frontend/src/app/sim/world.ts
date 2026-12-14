@@ -577,15 +577,11 @@ export function worldBubbles(world: World, out: BubbleBuffer): number {
   if (world.dimensions === undefined && v.x === 0 && v.z === 0) {
     return fillBubbles(world.seed, world.time, out);
   }
-  return fillBubbles(
-    world.seed,
-    world.time,
-    out,
-    world.dimensions === undefined ? undefined : bubbleSourceFor(world.dimensions),
-    environmentWater(world),
-    v.x,
-    v.z,
-  );
+  return fillBubbles(world.seed, world.time, out, {
+    source: world.dimensions === undefined ? undefined : bubbleSourceFor(world.dimensions),
+    water: environmentWater(world),
+    current: v,
+  });
 }
 
 /** Force du courant du bac de `world` : la sienne, sinon celle de son environnement. */

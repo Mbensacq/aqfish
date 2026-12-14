@@ -4,8 +4,10 @@ import {
   MAX_TANK,
   SAND_THICKNESS,
   waterVolume,
+  STILL_WATER,
   type Box3,
   type TankDimensions,
+  type WaterFlow,
 } from './tank';
 
 /**
@@ -175,12 +177,25 @@ const scratchTraits: BubbleTraits = {
 const scratchPoint: BubblePoint = { x: 0, y: 0, z: 0 };
 
 /**
+ * Cadre des bulles de `fillBubbles` ; chaque champ absent prend sa valeur par défaut :
+ * diffuseur `DEFAULT_BUBBLE_SOURCE`, eau du bac par défaut, eau immobile.
+ */
+export interface BubbleScene {
+  /** Position du diffuseur sur le sable. */
+  readonly source?: BubbleSource;
+  /** Boîte d'eau : la surface arrête les bulles, les vitres les bornent. */
+  readonly water?: Box3;
+  /** Vitesse de l'eau (m/s), qui emporte chaque bulle depuis sa naissance. */
+  readonly current?: WaterFlow;
+}
+
+/**
  * Écrit dans `out` les bulles vivantes au temps simulé `time` (secondes), de la plus
  * ancienne à la plus récente, et renvoie leur nombre. Une bulle est vivante de sa naissance
  * (comprise) jusqu'à ce qu'elle atteigne la surface `water.maxY` (exclue). Au-delà de la
  * capacité de `out`, les bulles les plus récentes sont ignorées (jamais le cas avec
  * `MAX_BUBBLES` dans le bac par défaut). Courant (issue #460, `sim/water-current.ts`) : la
- * bulle est emportée à la vitesse de l'eau (`currentX`, `currentZ`, m/s) depuis sa naissance,
+ * bulle est emportée à la vitesse de l'eau (`scene.current`, m/s) depuis sa naissance,
  * sans jamais sortir de `water` : arrêtée contre la vitre, elle la longe (issue #473).
  * @throws RangeError si la graine est invalide, si `time` n'est pas un réel positif ou nul,
  * ou si `time` dépasse le dernier numéro de bulle représentable.
@@ -189,11 +204,9 @@ export function fillBubbles(
   seed: number,
   time: number,
   out: BubbleBuffer,
-  source: BubbleSource = DEFAULT_BUBBLE_SOURCE,
-  water: Box3 = DEFAULT_WATER,
-  currentX = 0,
-  currentZ = 0,
+  scene: BubbleScene = {},
 ): number {
+  const { source = DEFAULT_BUBBLE_SOURCE, water = DEFAULT_WATER, current = STILL_WATER } = scene;
   assertSeed(seed);
   if (!Number.isFinite(time) || time < 0) {
     throw new RangeError(`time doit être un réel positif ou nul (reçu : ${time})`);
@@ -210,9 +223,9 @@ export function fillBubbles(
     const traits = bubbleTraits(seed, k, scratchTraits);
     const age = Math.max(0, time - k * BUBBLE_EMIT_PERIOD);
     const p = bubblePosition(traits, age, source, scratchPoint);
-    if (currentX !== 0 || currentZ !== 0) {
-      p.x += currentX * age;
-      p.z += currentZ * age;
+    if (current.x !== 0 || current.z !== 0) {
+      p.x += current.x * age;
+      p.z += current.z * age;
     }
     if (p.y >= water.maxY) {
       continue;

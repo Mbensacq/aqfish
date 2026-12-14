@@ -1,5 +1,5 @@
 import { assertSeed, deriveSeed, MAX_SEED, prngNextState, prngOutput } from '../core/random/prng';
-import type { Box3 } from './tank';
+import { STILL_WATER, type Box3, type WaterFlow } from './tank';
 
 /**
  * Feuilles mortes qui flottent sur le bassin (issue #107, ADR 0033) : quelques petites
@@ -138,6 +138,18 @@ const scratchWave: LeafWave = { intensity: 0, breeze: 0 };
 
 const scratch = new Float64Array(LEAF_STRIDE);
 
+/** Surface où dérivent les feuilles : bornes de l'eau et vitesse du courant (m/s). */
+interface LeafSurface {
+  water: Box3;
+  current: WaterFlow;
+}
+
+/** Surface du dernier appel de `fillFloatingLeaves`, réutilisée pour ne rien allouer. */
+const scratchSurface: LeafSurface = {
+  water: { minX: 0, maxX: 0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 },
+  current: STILL_WATER,
+};
+
 /**
  * Écrit dans `out` (`LEAF_STRIDE` valeurs) la feuille du créneau `slot` au temps `time`, et
  * renvoie vrai si elle existe et vit à cet instant (née, pas encore disparue). Une feuille
@@ -148,11 +160,10 @@ function leafAt(
   seed: number,
   slot: number,
   time: number,
-  water: Box3,
+  surface: LeafSurface,
   out: Float64Array,
-  currentX: number,
-  currentZ: number,
 ): boolean {
+  const { water, current } = surface;
   const wave = leafWave(seed, Math.floor(slot / LEAF_WAVE_SLOTS), scratchWave);
   rngState = deriveSeed(deriveSeed(seed, FLOATING_LEAF_STREAM), slot);
   if (next() >= LEAF_SPAWN_CHANCE * wave.intensity) {
@@ -181,10 +192,10 @@ function leafAt(
   let dx = Math.cos(heading);
   let dz = Math.sin(heading);
   let pace = speed;
-  if (currentX !== 0 || currentZ !== 0) {
+  if (current.x !== 0 || current.z !== 0) {
     // Courant (issue #460) : la vitesse de l'eau s'ajoute à celle de la brise.
-    const vx = dx * speed + currentX;
-    const vz = dz * speed + currentZ;
+    const vx = dx * speed + current.x;
+    const vz = dz * speed + current.z;
     pace = Math.sqrt(vx * vx + vz * vz);
     if (pace > 1e-12) {
       dx = vx / pace;
@@ -208,8 +219,8 @@ function leafAt(
  * Écrit dans `out` les feuilles vivantes au temps simulé `time` (secondes) sur la surface
  * `water` (bornes en X et Z), de la plus ancienne à la plus récente, et renvoie leur nombre.
  * Au-delà de la capacité de `out`, les plus récentes sont ignorées (jamais le cas avec la
- * capacité par défaut). Courant (issue #460) : la vitesse de l'eau (`currentX`, `currentZ`,
- * m/s) s'ajoute à la dérive de chaque feuille.
+ * capacité par défaut). Courant (issue #460) : la vitesse de l'eau (`current`, m/s) s'ajoute
+ * à la dérive de chaque feuille.
  * @throws RangeError si la graine est invalide, si `time` n'est pas un réel positif ou nul,
  * ou si `time` dépasse le dernier numéro de créneau représentable.
  */
@@ -218,8 +229,7 @@ export function fillFloatingLeaves(
   time: number,
   water: Box3,
   out: FloatingLeafBuffer,
-  currentX = 0,
-  currentZ = 0,
+  current: WaterFlow = STILL_WATER,
 ): number {
   assertSeed(seed);
   if (!Number.isFinite(time) || time < 0) {
@@ -231,9 +241,11 @@ export function fillFloatingLeaves(
   }
   const first = Math.max(0, Math.floor((time - LEAF_LIFETIME) / LEAF_SLOT_PERIOD) - 1);
   const capacity = Math.floor(out.leaves.length / LEAF_STRIDE);
+  scratchSurface.water = water;
+  scratchSurface.current = current;
   let count = 0;
   for (let slot = first; slot <= last && count < capacity; slot++) {
-    if (leafAt(seed, slot, time, water, scratch, currentX, currentZ)) {
+    if (leafAt(seed, slot, time, scratchSurface, scratch)) {
       out.leaves.set(scratch, count * LEAF_STRIDE);
       count++;
     }

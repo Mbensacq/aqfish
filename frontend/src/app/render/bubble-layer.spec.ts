@@ -103,7 +103,7 @@ describe('BubbleLayer', () => {
     layer.setSeed(7);
     layer.update(60);
     const expected = createBubbleBuffer();
-    expect(layer.count).toBe(fillBubbles(7, 60, expected, source, water));
+    expect(layer.count).toBe(fillBubbles(7, 60, expected, { source, water }));
     const ys = clouds(layer).flatMap((cloud) =>
       Array.from(
         { length: cloud.geometry.drawRange.count },

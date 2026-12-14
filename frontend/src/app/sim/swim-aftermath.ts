@@ -1,6 +1,5 @@
 import { fleeGlassTapInPlace } from './glass-tap';
 import { steerNoveltyInPlace } from './novelty';
-import { SPECIES } from './species';
 import { guardNestInPlace } from './world-bubble-nest';
 import type { SwimBounds } from './swimmer';
 import { applyCurrentInPlace, isRiverSpecies, type CurrentVelocity } from './water-current';
@@ -33,8 +32,6 @@ export function afterSwimInPlace(
     guardNestInPlace(fish, world.bubbleNest, dt);
   }
   if (current.flowing) {
-    const river = isRiverSpecies(fish.species);
-    const margin = SPECIES[fish.species].wallMargin;
-    applyCurrentInPlace(fish, current.flow.x, current.flow.z, dt, river, bounds, margin);
+    applyCurrentInPlace(fish, current.flow, dt, isRiverSpecies(fish.species), bounds);
   }
 }

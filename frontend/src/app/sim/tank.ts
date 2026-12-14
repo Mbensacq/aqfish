@@ -23,6 +23,15 @@ export interface Box3 {
   readonly maxZ: number;
 }
 
+/** Vitesse horizontale de l'eau (m/s) emportant bulles et feuilles (issue #460). */
+export interface WaterFlow {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** Eau immobile. */
+export const STILL_WATER: WaterFlow = { x: 0, z: 0 };
+
 /** Bac par défaut : 120 × 60 × 50 cm, un format courant de bac d'eau douce. */
 export const DEFAULT_TANK: TankDimensions = { width: 1.2, height: 0.6, depth: 0.5 };
 
