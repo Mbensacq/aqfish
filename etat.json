@@ -16468,10 +16468,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T12:54:32.612Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T12:54:49.393Z",
+          "note": "Issue #1190 : Scénario « Une roche qui change l'eau » (S)"
         }
       },
       "metriques": {}
