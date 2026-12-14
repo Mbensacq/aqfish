@@ -16529,6 +16529,24 @@
         }
       },
       "metriques": {}
+    },
+    "457": {
+      "numero": 457,
+      "date": "2026-12-15",
+      "debut": "2026-12-14T23:41:33.153Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T23:41:33.153Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
