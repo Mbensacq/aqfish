@@ -135,7 +135,7 @@ describe('AquariumHost : suivi du bac (caractérisation, #696)', () => {
   it('tâche marquée faite : écrite dans le monde, au journal du calendrier, publiée', async () => {
     await create('?seed=42&vitesse=0');
     frames.flush(0);
-    host().markMaintenanceDone('filter');
+    host().settingsCtl.markMaintenanceDone('filter');
     const world = host().world!;
     expect(world.maintenance?.lastDone.filter).toBe(world.time);
     expect(world.maintenance?.log).toHaveLength(1);
@@ -167,7 +167,7 @@ describe('AquariumHost : suivi du bac (caractérisation, #696)', () => {
   it('en capture : aucun calendrier, monde inchangé', async () => {
     await create('?capture=1&seed=42&time=1');
     frames.flush(0);
-    host().markMaintenanceDone('filter');
+    host().settingsCtl.markMaintenanceDone('filter');
     expect(host().maintenance()).toBeNull();
     expect(host().world!.maintenance).toBeUndefined();
   });

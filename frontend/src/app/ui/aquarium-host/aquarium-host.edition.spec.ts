@@ -85,7 +85,7 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
 
   async function editWithPhysics(): Promise<void> {
     await create();
-    host().setDecorEditing(true);
+    host().decorEdit.setEditing(true);
     await vi.waitFor(() => expect(host().decorPhysics()).toBe('pret'));
   }
 
@@ -119,7 +119,7 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
   it('moteur en erreur au lâcher : posé sur le sable, sans message de moteur absent', async () => {
     useLoader(() => Promise.resolve(BROKEN_DROPPER));
     await editWithPhysics();
-    host().editAt({ kind: 'sand', x: 0, z: 0.1 });
+    host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.1 });
     const item = host().world!.decor.at(-1)!;
     expect(item).toMatchObject({ kind: 'rock', x: 0, z: 0.1 });
     expect(item).not.toHaveProperty('elevation');
@@ -130,8 +130,8 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
   it('pose d’un élément : curiosité posée à son temps ; au chargement, aucune (#908)', async () => {
     await create();
     expect(host().world!.novelty).toBeUndefined();
-    host().setDecorEditing(true);
-    host().editAt({ kind: 'sand', x: 0, z: 0.1 });
+    host().decorEdit.setEditing(true);
+    host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.1 });
     const world = host().world!;
     expect(world.decor.at(-1)).toMatchObject({ kind: 'rock', x: 0, z: 0.1 });
     expect(world.novelty?.at).toBe(world.time);
@@ -140,9 +140,9 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
 
   it('moteur en chargement : posé sur le sable, sans message de moteur absent', async () => {
     await create();
-    host().setDecorEditing(true);
+    host().decorEdit.setEditing(true);
     expect(host().decorPhysics()).toBe('chargement');
-    host().editAt({ kind: 'sand', x: 0, z: 0.1 });
+    host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.1 });
     expect(host().world!.decor.at(-1)).not.toHaveProperty('elevation');
     expect(host().decorDropGrounded()).toBe(false);
   });
@@ -151,12 +151,12 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
     useLoader(() => initDecorPhysics());
     await editWithPhysics();
     const target = DEFAULT_DECOR[0];
-    host().editAt({ kind: 'sand', x: target.x, z: target.z });
+    host().decorEdit.editAt({ kind: 'sand', x: target.x, z: target.z });
     const stacked = host().world!.decor.at(-1)!;
     expect(stacked.elevation ?? 0).toBeGreaterThan(0.01);
     const count = host().world!.decor.length;
-    host().selectDecor(0);
-    expect(host().deleteSelectedDecor()).toBe(true);
+    host().decorEdit.select(0);
+    expect(host().decorEdit.deleteSelected()).toBe(true);
     const fallen = host().world!.decor.at(-1)!;
     expect(host().world!.decor).toHaveLength(count - 1);
     expect(fallen.elevation ?? 0).toBeLessThan(stacked.elevation!);
@@ -166,57 +166,57 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
 
   it('sans sélection ou hors édition : supprimer, tourner et redimensionner sont sans effet', async () => {
     await create();
-    expect(host().deleteSelectedDecor()).toBe(false);
-    expect(host().rotateSelectedDecor(1)).toBe(false);
-    expect(host().scaleSelectedDecor(1)).toBe(false);
-    host().setDecorEditing(true);
-    expect(host().deleteSelectedDecor()).toBe(false);
-    expect(host().rotateSelectedDecor(1)).toBe(false);
+    expect(host().decorEdit.deleteSelected()).toBe(false);
+    expect(host().decorEdit.rotateSelected(1)).toBe(false);
+    expect(host().decorEdit.scaleSelected(1)).toBe(false);
+    host().decorEdit.setEditing(true);
+    expect(host().decorEdit.deleteSelected()).toBe(false);
+    expect(host().decorEdit.rotateSelected(1)).toBe(false);
   });
 
   it('glisser abandonné : pose rendue, aucun refus ; tourner pendant le geste est refusé', async () => {
     await create();
-    host().setDecorEditing(true);
+    host().decorEdit.setEditing(true);
     const before = host().world!.decor;
     const preview = vi.spyOn(view(), 'previewDecorMove');
-    host().startDecorDrag(2);
+    host().decorEdit.startDrag(2);
     expect(host().decorSelection()).toBe(2);
-    host().moveDecorDrag(2, before[2].x + 0.05, before[2].z);
+    host().decorEdit.moveDrag(2, before[2].x + 0.05, before[2].z);
     expect(preview).toHaveBeenLastCalledWith(2, before[2].x + 0.05, before[2].z);
-    expect(host().rotateSelectedDecor(1)).toBe(false);
-    host().endDecorDrag(2, false);
+    expect(host().decorEdit.rotateSelected(1)).toBe(false);
+    host().decorEdit.endDrag(2, false);
     expect(host().world!.decor).toBe(before);
     expect(preview).toHaveBeenLastCalledWith(2, before[2].x, before[2].z);
     expect(host().decorRefused()).toBe(false);
     // Fin d'un geste déjà terminé, ou d'un autre élément : sans effet.
-    host().endDecorDrag(2, true);
+    host().decorEdit.endDrag(2, true);
     expect(host().world!.decor).toBe(before);
   });
 
   it('sortir de l’édition lève la sélection et le refus ; un indice non entier est ignoré', async () => {
     await create();
-    host().setDecorEditing(true);
-    host().selectDecor(1);
-    host().selectDecor(1.5);
+    host().decorEdit.setEditing(true);
+    host().decorEdit.select(1);
+    host().decorEdit.select(1.5);
     expect(host().decorSelection()).toBe(1);
-    host().setDecorEditing(false);
+    host().decorEdit.setEditing(false);
     expect(host().decorEditing()).toBe(false);
     expect(host().decorSelection()).toBeNull();
     expect(host().decorRefused()).toBe(false);
-    host().selectDecor(1);
+    host().decorEdit.select(1);
     expect(host().decorSelection()).toBeNull();
   });
 
   it('outil inconnu ignoré ; outil de la pièce refusé : sélection du décor levée, refus signalé', async () => {
     await create();
     host().setRoomShown(true);
-    host().setDecorEditing(true);
-    host().setDecorTool('licorne');
+    host().decorEdit.setEditing(true);
+    host().decorEdit.setTool('licorne');
     expect(host().decorTool()).toBe('rock');
-    host().selectDecor(1);
-    host().setDecorTool('etagere');
+    host().decorEdit.select(1);
+    host().decorEdit.setTool('etagere');
     // Parquet sous le meuble du bac : la pose est refusée.
-    host().editAt({ kind: 'floor', x: 0, z: 0.1 });
+    host().decorEdit.editAt({ kind: 'floor', x: 0, z: 0.1 });
     expect(host().decorSelection()).toBeNull();
     expect(host().decorRefused()).toBe(true);
     expect(host().roomCount()).toBe(0);
@@ -225,46 +225,46 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
   it('pièce : quart de tour nul sans effet ; glisser pendant le geste bloque la rotation', async () => {
     await create();
     host().setRoomShown(true);
-    host().setDecorEditing(true);
-    host().setDecorTool('etagere');
-    host().editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
+    host().decorEdit.setEditing(true);
+    host().decorEdit.setTool('etagere');
+    host().decorEdit.editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
     expect(host().roomSelection()).toBe(0);
-    expect(host().rotateSelectedDecor(0)).toBe(false);
-    host().startRoomDrag(0);
-    expect(host().rotateSelectedDecor(2)).toBe(false);
+    expect(host().decorEdit.rotateSelected(0)).toBe(false);
+    host().roomEdit.startDrag(0);
+    expect(host().decorEdit.rotateSelected(2)).toBe(false);
     // Pendant le geste, la rotation n'est pas tentée : aucun refus signalé.
     expect(host().decorRefused()).toBe(false);
-    host().endRoomDrag(0, false);
+    host().roomEdit.endDrag(0, false);
     expect(host().decorRefused()).toBe(false);
     expect(host().room().items).toEqual([SHELF]);
     // Geste fini : la rotation est de nouveau tentée (un quart de tour entre dans le mur).
-    expect(host().rotateSelectedDecor(2)).toBe(false);
+    expect(host().decorEdit.rotateSelected(2)).toBe(false);
     expect(host().decorRefused()).toBe(true);
   });
 
   it('pièce : hors édition, poser, sélectionner et glisser sont sans effet', async () => {
     await create();
     host().setRoomShown(true);
-    host().setDecorEditing(true);
-    host().setDecorTool('etagere');
-    host().editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
-    host().setDecorEditing(false);
+    host().decorEdit.setEditing(true);
+    host().decorEdit.setTool('etagere');
+    host().decorEdit.editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
+    host().decorEdit.setEditing(false);
     expect(host().roomSelection()).toBeNull();
-    host().selectRoomItem(0);
+    host().roomEdit.select(0);
     expect(host().roomSelection()).toBeNull();
-    host().startRoomDrag(0);
-    host().moveRoomDrag(0, -2.2, 0.6);
-    host().endRoomDrag(0, true);
+    host().roomEdit.startDrag(0);
+    host().roomEdit.moveDrag(0, -2.2, 0.6);
+    host().roomEdit.endDrag(0, true);
     expect(host().room().items).toEqual([SHELF]);
-    expect(host().deleteSelectedDecor()).toBe(false);
+    expect(host().decorEdit.deleteSelected()).toBe(false);
   });
 
   it('épiphyte lâchée sur le sable (#940) : refusée en cartel, rien n’est ajouté', async () => {
     useLoader(() => initDecorPhysics());
     await editWithPhysics();
-    host().setDecorTool('anubias');
+    host().decorEdit.setTool('anubias');
     const count = host().world!.decor.length;
-    host().editAt({ kind: 'sand', x: 0, z: 0.12 });
+    host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.12 });
     expect(host().world!.decor).toHaveLength(count);
     expect(host().decorRefused()).toEqual(expect.stringContaining('Anubias barteri var. nana'));
     expect(host().decorSelection()).toBeNull();
@@ -273,8 +273,8 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
   it('épiphyte et clic sur un rocher (#940) : posée sur le rocher, avec son espèce', async () => {
     useLoader(() => initDecorPhysics());
     await editWithPhysics();
-    host().setDecorTool('anubias');
-    host().editAt({ kind: 'item', index: 0 });
+    host().decorEdit.setTool('anubias');
+    host().decorEdit.editAt({ kind: 'item', index: 0 });
     const item = host().world!.decor.at(-1)!;
     expect(item).toMatchObject({ kind: 'plant', form: 'tuft', species: 'anubias-nana' });
     expect(item.elevation ?? 0).toBeGreaterThan(0.01);
@@ -284,10 +284,10 @@ describe('AquariumHost : édition du décor et de la pièce (caractérisation, #
 
   it('épiphyte sans moteur de chute (#940) : posée sur le sable, donc refusée', async () => {
     await create();
-    host().setDecorEditing(true);
-    host().setDecorTool('java-fern');
+    host().decorEdit.setEditing(true);
+    host().decorEdit.setTool('java-fern');
     const count = host().world!.decor.length;
-    host().editAt({ kind: 'item', index: 0 });
+    host().decorEdit.editAt({ kind: 'item', index: 0 });
     expect(host().world!.decor).toHaveLength(count);
     expect(host().decorRefused()).toEqual(expect.stringContaining('Microsorum pteropus'));
   });

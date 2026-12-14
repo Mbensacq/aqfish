@@ -116,30 +116,30 @@ describe('AquariumHost : séance d’entretien (caractérisation, #694)', () => 
     const strokeEnabled = vi.spyOn(AquariumView.prototype, 'setStrokeEnabled');
     await create();
     strokeEnabled.mockClear();
-    host().openCareSession();
+    host().care.open();
     expect(host().careSession()?.step).toBe('vitres');
     expect(host().scraping()).toBe(true);
     expect(host().pruning()).toBe(false);
     expect(attribute(SCRAPER_ATTRIBUTE)).toBe('true');
     expect(attribute(CARE_SESSION_ATTRIBUTE)).toBe('vitres');
     expect(strokeEnabled.mock.calls.at(-1)).toEqual([true]);
-    host().completeCareSessionStep();
+    host().care.completeStep();
     expect(host().world!.maintenance?.lastDone.glass).toBe(host().world!.time);
     expect(host().careSession()?.step).toBe('siphon');
     expect(host().scraping()).toBe(false);
     expect(strokeEnabled.mock.calls.at(-1)).toEqual([true]);
-    host().skipCareSessionStep();
+    host().care.skipStep();
     expect(strokeEnabled.mock.calls.at(-1)).toEqual([false]);
-    host().skipCareSessionStep();
-    host().skipCareSessionStep();
+    host().care.skipStep();
+    host().care.skipStep();
     expect(host().careSession()?.step).toBe('taille');
     expect(host().pruning()).toBe(true);
     expect(attribute(PRUNER_ATTRIBUTE)).toBe('true');
-    host().skipCareSessionStep();
+    host().care.skipStep();
     expect(host().careSession()?.step).toBe('bilan');
     expect(host().pruning()).toBe(false);
     expect(attribute(CARE_SESSION_ATTRIBUTE)).toBe('bilan');
-    host().closeCareSession();
+    host().care.close();
     expect(host().careSession()).toBeNull();
     expect(attribute(CARE_SESSION_ATTRIBUTE)).toBeNull();
     expect(strokeEnabled.mock.calls.at(-1)).toEqual([false]);
@@ -147,26 +147,26 @@ describe('AquariumHost : séance d’entretien (caractérisation, #694)', () => 
 
   it('reprise : séance interrompue enregistrée et reprise à son étape, oubliée au bilan', async () => {
     await create();
-    host().openCareSession();
-    host().skipCareSessionStep();
-    host().skipCareSessionStep();
-    host().closeCareSession();
+    host().care.open();
+    host().care.skipStep();
+    host().care.skipStep();
+    host().care.close();
     expect(host().careSession()).toBeNull();
     expect(storage.data.get(CARE_SESSION_STORAGE_KEY)).toBe(
       serializeCareSession({ step: 'filtre', outcomes: { vitres: 'saute', siphon: 'saute' } }),
     );
-    host().openCareSession();
+    host().care.open();
     expect(host().careSession()?.step).toBe('filtre');
     // Rouvrir une séance affichée ne change rien.
-    host().openCareSession();
+    host().care.open();
     expect(host().careSession()?.step).toBe('filtre');
     for (let i = 0; i < 3; i++) {
-      host().skipCareSessionStep();
+      host().care.skipStep();
     }
     expect(host().careSession()?.step).toBe('bilan');
     expect(storage.data.get(CARE_SESSION_STORAGE_KEY)).toBe('');
-    host().closeCareSession();
-    host().openCareSession();
+    host().care.close();
+    host().care.open();
     expect(host().careSession()).toEqual({ step: 'vitres', outcomes: {} });
   });
 
@@ -174,8 +174,8 @@ describe('AquariumHost : séance d’entretien (caractérisation, #694)', () => 
     await create();
     const play = vi.spyOn(TestBed.inject(AmbientSoundState), 'playCareSound');
     const pick = vi.spyOn(AquariumView.prototype, 'pickRay').mockReturnValue(DOWN_RAY);
-    host().openCareSession();
-    host().completeCareSessionStep();
+    host().care.open();
+    host().care.completeStep();
     play.mockClear();
     stroke(10);
     expect(host().careSession()?.siphoned).toBeCloseTo(10 * SIPHON_SHARE_PER_POINT, 10);
@@ -184,39 +184,39 @@ describe('AquariumHost : séance d’entretien (caractérisation, #694)', () => 
     stroke(5);
     expect(host().careSession()?.siphoned).toBeCloseTo(10 * SIPHON_SHARE_PER_POINT, 10);
     expect(play).toHaveBeenCalledTimes(1);
-    host().closeCareSession();
+    host().care.close();
   });
 
   it('vitres : passage sans plaque touchée, ni bruitage ni enregistrement', async () => {
     await create();
     const play = vi.spyOn(TestBed.inject(AmbientSoundState), 'playCareSound');
     vi.spyOn(AquariumView.prototype, 'pickRay').mockReturnValue(DOWN_RAY);
-    host().openCareSession();
+    host().care.open();
     const saved = storage.data.get('aqfish.sauvegarde');
     stroke(3);
     expect(play).not.toHaveBeenCalled();
     expect(storage.data.get('aqfish.sauvegarde')).toBe(saved);
     expect(host().careSession()?.step).toBe('vitres');
-    host().closeCareSession();
+    host().care.close();
   });
 
   it('filtre : rinçage choisi appliqué à « Étape terminée » seulement, filtre au calendrier', async () => {
     await create();
-    host().openCareSession();
-    host().chooseCareRinse('robinet');
+    host().care.open();
+    host().care.chooseRinse('robinet');
     expect(host().careSession()?.rinse).toBeUndefined();
-    host().skipCareSessionStep();
-    host().skipCareSessionStep();
+    host().care.skipStep();
+    host().care.skipStep();
     const filter = host().world!.water.filter;
-    host().chooseCareRinse('robinet');
+    host().care.chooseRinse('robinet');
     expect(host().careSession()?.rinse).toBe('robinet');
     expect(host().world!.water.filter).toBe(filter);
-    host().completeCareSessionStep();
+    host().care.completeStep();
     expect(host().careSession()?.step).toBe('eau');
     expect(host().world!.water.filter).toBeLessThan(filter);
     expect(host().careFilter()).toBe(host().world!.water.filter);
     expect(host().world!.maintenance?.lastDone.filter).toBe(host().world!.time);
-    host().closeCareSession();
+    host().care.close();
   });
 
   it('eau neuve : seaux jusqu’à l’eau retirée, seau choisi versé, calendrier et journal', async () => {
@@ -228,20 +228,20 @@ describe('AquariumHost : séance d’entretien (caractérisation, #694)', () => 
     storage.setItem(CARE_SESSION_STORAGE_KEY, serializeCareSession(stored));
     await create();
     const play = vi.spyOn(TestBed.inject(AmbientSoundState), 'playCareSound');
-    host().openCareSession();
+    host().care.open();
     expect(host().careSession()?.step).toBe('eau');
     expect(host().careConditioner()).toBe(true);
     expect(host().careBucketGap()).toBe(0);
-    host().pourCareBucket();
+    host().care.pourBucket();
     expect(host().careSession()?.poured).toBeCloseTo(0.1, 10);
-    host().pourCareBucket();
+    host().care.pourBucket();
     expect(host().careSession()?.poured).toBeCloseTo(0.15, 10);
-    host().pourCareBucket();
+    host().care.pourBucket();
     expect(play.mock.calls).toEqual([['seau'], ['seau']]);
     host().careConditioner.set(false);
     host().careBucketGap.set(4);
     const temperature = host().world!.water.temperature;
-    host().completeCareSessionStep();
+    host().care.completeStep();
     expect(host().careSession()?.step).toBe('taille');
     expect(host().world!.water.temperature).toBeGreaterThan(temperature);
     expect(host().world!.maintenance?.lastDone.waterChange).toBe(host().world!.time);
@@ -251,26 +251,26 @@ describe('AquariumHost : séance d’entretien (caractérisation, #694)', () => 
         .journal()
         .map((line) => line.kind),
     ).toEqual(['alerte', 'eauNeuve']);
-    host().closeCareSession();
+    host().care.close();
   });
 
   it('eau neuve sans seau versé : rien n’est changé ni noté', async () => {
     await create();
-    host().openCareSession();
+    host().care.open();
     for (let i = 0; i < 3; i++) {
-      host().skipCareSessionStep();
+      host().care.skipStep();
     }
     const water = host().world!.water;
-    host().completeCareSessionStep();
+    host().care.completeStep();
     expect(host().careSession()?.step).toBe('taille');
     expect(host().world!.water).toBe(water);
     expect(host().journal()).toEqual([]);
-    host().closeCareSession();
+    host().care.close();
   });
 
   it('capture : aucune séance', async () => {
     await create('?capture=1&seed=42');
-    host().openCareSession();
+    host().care.open();
     expect(host().careSession()).toBeNull();
     expect(attribute(CARE_SESSION_ATTRIBUTE)).toBeNull();
   });

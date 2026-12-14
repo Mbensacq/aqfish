@@ -222,7 +222,7 @@ export class App {
     this.panel()?.close();
     this.helpFoldedForSettings = false;
     if (this.exclusivePanels()) {
-      this.aquarium()?.setDecorEditing(false);
+      this.aquarium()?.decorEdit.setEditing(false);
     }
   }
 
@@ -235,7 +235,7 @@ export class App {
     this.album()?.close();
     this.wiki()?.close();
     this.pharmacy()?.close();
-    this.aquarium()?.setDecorEditing(false);
+    this.aquarium()?.decorEdit.setEditing(false);
     // Écran étroit : repli définitif, comme avant (#136) ; plus large, l'aide-mémoire revient
     // à la fermeture de la fenêtre, l'écran d'avant est retrouvé.
     const help = this.help();
@@ -271,7 +271,7 @@ export class App {
     if (this.exclusivePanels()) {
       this.help()?.fold();
     }
-    this.aquarium()?.setDecorEditing(true);
+    this.aquarium()?.decorEdit.setEditing(true);
   }
 
   /**
@@ -283,7 +283,7 @@ export class App {
     this.pharmacy()?.close();
     this.panel()?.close();
     this.help()?.fold();
-    this.aquarium()?.setDecorEditing(false);
+    this.aquarium()?.decorEdit.setEditing(false);
   }
 
   /**
@@ -308,7 +308,7 @@ export class App {
     this.wiki()?.close();
     this.panel()?.close();
     this.help()?.fold();
-    this.aquarium()?.setDecorEditing(false);
+    this.aquarium()?.decorEdit.setEditing(false);
   }
 
   /**
@@ -320,6 +320,6 @@ export class App {
     this.pharmacy()?.close();
     this.panel()?.close();
     this.help()?.fold();
-    this.aquarium()?.setDecorEditing(false);
+    this.aquarium()?.decorEdit.setEditing(false);
   }
 }

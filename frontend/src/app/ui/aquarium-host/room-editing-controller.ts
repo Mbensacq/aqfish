@@ -25,7 +25,7 @@ export interface DecorEditorPort {
   setRefused(refused: boolean): void;
   /** Lève la sélection du décor seule (vue et attribut), sans toucher à celle de la pièce. */
   hideDecorSelection(): void;
-  /** Lève toute sélection, du décor comme de la pièce (`selectDecor(null)`). */
+  /** Lève toute sélection, du décor comme de la pièce (`DecorEditingController.select(null)`). */
   deselectAll(): void;
 }
 
@@ -125,7 +125,7 @@ export class RoomEditingController {
     if (index !== null && !(this.ports.editor.editing() && index >= 0 && index < items.length)) {
       return;
     }
-    // Lève la sélection du décor sans passer par `selectDecor`, qui lèverait aussi celle de
+    // Lève la sélection du décor sans passer par `DecorEditingController.select`, qui lèverait aussi celle de
     // la pièce : la coque de contour serait détruite puis reconstruite (#202).
     this.ports.editor.setRefused(false);
     this.ports.editor.hideDecorSelection();

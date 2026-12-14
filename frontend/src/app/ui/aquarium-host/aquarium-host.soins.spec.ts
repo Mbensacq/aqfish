@@ -128,18 +128,18 @@ describe('AquariumHost : soins de l’eau (caractérisation, #696)', () => {
     frames.flush(0);
     expect(host().waterTest()).toBeNull();
     const before = JSON.stringify(host().world);
-    host().startWaterTest('ph');
+    host().waterCare.startWaterTest('ph');
     expect(host().waterTest()).toMatchObject({ kit: 'ph', done: false, results: [] });
     expect(JSON.stringify(host().world)).toBe(before);
     const startTick = host().waterTest()!.startTick;
-    host().startWaterTest('nitrates');
+    host().waterCare.startWaterTest('nitrates');
     expect(host().waterTest()).toMatchObject({ kit: 'ph', startTick });
     runTo(startTick + WATER_TEST_TICKS);
     // Relevé forcé : la boucle relève l'eau à cadence limitée.
     (host() as unknown as { refreshWater: () => void }).refreshWater();
     expect(host().waterTest()).toMatchObject({ kit: 'ph', done: true, remainingSeconds: 0 });
     expect(host().waterTest()!.results.length).toBeGreaterThan(0);
-    host().startWaterTest('nitrates');
+    host().waterCare.startWaterTest('nitrates');
     expect(host().waterTest()).toMatchObject({ kit: 'nitrates', done: false });
     expect(JSON.stringify(host().world)).not.toContain('waterTest');
   }, 30_000);
@@ -153,12 +153,12 @@ describe('AquariumHost : soins de l’eau (caractérisation, #696)', () => {
   it('charbon actif : posé puis retiré, message toujours accepté, enregistré', async () => {
     await create('?seed=42&vitesse=0');
     frames.flush(0);
-    host().toggleCarbon();
+    host().waterCare.toggleCarbon();
     expect(host().world!.water.carbon).toBe(true);
     expect(host().carbon()).toBe(true);
     expect(host().treatmentNotice()).toMatchObject({ ok: true, text: expect.any(String) });
     expect((savedWorld()['water'] as Record<string, unknown>)['carbon']).toBe(true);
-    host().toggleCarbon();
+    host().waterCare.toggleCarbon();
     expect(host().world!.water.carbon).not.toBe(true);
     expect(host().carbon()).toBe(false);
     expect(host().treatmentNotice()).toMatchObject({ ok: true });
@@ -169,7 +169,7 @@ describe('AquariumHost : soins de l’eau (caractérisation, #696)', () => {
     frames.flush(0);
     const notices: boolean[] = [];
     for (let n = 0; n < 12; n++) {
-      host().dosePhRegulator(-1);
+      host().waterCare.dosePhRegulator(-1);
       notices.push(host().treatmentNotice()!.ok);
     }
     expect(notices[0]).toBe(true);
@@ -183,12 +183,12 @@ describe('AquariumHost : soins de l’eau (caractérisation, #696)', () => {
     await create('?seed=42&vitesse=0');
     frames.flush(0);
     const before = JSON.stringify(host().world);
-    host().doseBacteriaStarter();
+    host().waterCare.doseBacteriaStarter();
     expect(host().treatmentNotice()).toMatchObject({ ok: false, warning: null });
     expect(host().treatmentNotice()!.text).toContain('Filtre déjà mûr');
     expect(JSON.stringify(host().world)).toBe(before);
     (host().world! as { water: object }).water = { ...host().world!.water, filter: 0.2 };
-    host().doseBacteriaStarter();
+    host().waterCare.doseBacteriaStarter();
     expect(host().treatmentNotice()).toMatchObject({ ok: true, warning: null });
     expect(host().world!.water.bacteriaStarter).toBeGreaterThan(0);
     const saved = savedWorld()['water'] as Record<string, unknown>;
@@ -198,18 +198,18 @@ describe('AquariumHost : soins de l’eau (caractérisation, #696)', () => {
   it('eau du robinet : non traitée puis traitée, enregistrée, sans message', async () => {
     await create('?seed=42&vitesse=0');
     frames.flush(0);
-    host().toggleUntreatedTap();
+    host().waterCare.toggleUntreatedTap();
     expect(host().untreatedTap()).toBe(true);
     expect((savedWorld()['water'] as Record<string, unknown>)['untreatedTap']).toBe(true);
     expect(host().treatmentNotice()).toBeNull();
-    host().toggleUntreatedTap();
+    host().waterCare.toggleUntreatedTap();
     expect(host().untreatedTap()).toBe(false);
   });
 
   it('message de soin effacé au changement de bac', async () => {
     await create('?seed=42&vitesse=0');
     frames.flush(0);
-    host().toggleCarbon();
+    host().waterCare.toggleCarbon();
     expect(host().treatmentNotice()).not.toBeNull();
     host().setEnvironment('bassin');
     expect(host().treatmentNotice()).toBeNull();
@@ -220,15 +220,15 @@ describe('AquariumHost : soins de l’eau (caractérisation, #696)', () => {
     frames.flush(0);
     host().setCareMode('decor');
     const before = JSON.stringify(host().world);
-    host().toggleCarbon();
-    host().dosePhRegulator(1);
-    host().doseBacteriaStarter();
-    host().doseConditioner('thiosulfate');
-    host().toggleUntreatedTap();
-    host().treat('medicament');
+    host().waterCare.toggleCarbon();
+    host().waterCare.dosePhRegulator(1);
+    host().waterCare.doseBacteriaStarter();
+    host().waterCare.doseConditioner('thiosulfate');
+    host().waterCare.toggleUntreatedTap();
+    host().waterCare.treat('medicament');
     expect(JSON.stringify(host().world)).toBe(before);
     expect(host().treatmentNotice()).toBeNull();
-    host().startWaterTest('ph');
+    host().waterCare.startWaterTest('ph');
     expect(host().waterTest()).toMatchObject({ kit: 'ph' });
   });
 
@@ -236,12 +236,12 @@ describe('AquariumHost : soins de l’eau (caractérisation, #696)', () => {
     await create('?capture=1&seed=42&time=1&test-eau=ph');
     frames.flush(0);
     const before = JSON.stringify(host().world);
-    host().startWaterTest('ph');
-    host().toggleCarbon();
-    host().dosePhRegulator(1);
-    host().doseBacteriaStarter();
-    host().doseConditioner('thiosulfate');
-    host().toggleUntreatedTap();
+    host().waterCare.startWaterTest('ph');
+    host().waterCare.toggleCarbon();
+    host().waterCare.dosePhRegulator(1);
+    host().waterCare.doseBacteriaStarter();
+    host().waterCare.doseConditioner('thiosulfate');
+    host().waterCare.toggleUntreatedTap();
     expect(JSON.stringify(host().world)).toBe(before);
     expect(host().waterTest()).toBeNull();
     expect(host().treatmentNotice()).toBeNull();

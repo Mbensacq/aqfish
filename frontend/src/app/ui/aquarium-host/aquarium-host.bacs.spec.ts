@@ -119,7 +119,7 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
   it('quarantine installée : bac posé vide, liste et vue de la quarantaine à jour', async () => {
     await create('?seed=42&vitesse=0&points-blancs=1');
     expect(host().quarantine()).toEqual({ tanks: [], sickHere: 24 });
-    host().installQuarantine();
+    host().tanks.installQuarantine();
     expect(notice()).toEqual({
       kind: 'info',
       text: 'Bac « Quarantaine » installé : laissez mûrir son filtre avant d’y mettre un animal',
@@ -136,7 +136,7 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
       tanks: [{ id: 1, name: 'Quarantaine', species: [], sick: 0, filter: 5, treating: false }],
       sickHere: 24,
     });
-    host().selectTank(1);
+    host().tanks.select(1);
     expect(notice()).toEqual({
       kind: 'erreur',
       text: '« Quarantaine » est posé dans la pièce : pas encore sélectionnable',
@@ -145,9 +145,9 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
 
   it('transfert, soin et amorce dans la quarantaine seule, puis retour avec le rappel', async () => {
     await create('?seed=42&vitesse=0&points-blancs=1');
-    host().installQuarantine();
+    host().tanks.installQuarantine();
     const before = count('neon');
-    host().transferAnimal('neon', 1);
+    host().tanks.transferAnimal('neon', 1);
     expect(notice()).toEqual({
       kind: 'info',
       text: 'Néon transféré dans « Quarantaine ». Groupe trop petit : 1 néon, 6 au moins conseillés',
@@ -162,21 +162,21 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
       treating: false,
     });
     const shownWater = JSON.stringify(host().world!.water);
-    host().treatPlacedTank(1, 'medicament');
+    host().tanks.treatPlacedTank(1, 'medicament');
     expect(notice()).toEqual({
       kind: 'info',
       text: "« Quarantaine » : Dose ajoutée (1,0 dans l'eau) : redoser tous les deux jours, jusqu'à la fin.",
     });
     // Cure des points blancs en cours dans la quarantaine (#1177) : lue par les scénarios.
     expect(host().quarantine().tanks[0].treating).toBe(true);
-    host().treatPlacedTank(1, 'medicament');
+    host().tanks.treatPlacedTank(1, 'medicament');
     expect(notice()?.kind).toBe('erreur');
     expect(notice()?.text).toMatch(/^Surdosage refusé/);
-    host().doseStarterInPlacedTank(1);
+    host().tanks.doseStarterInPlacedTank(1);
     expect(notice()?.kind).toBe('info');
     expect(notice()?.text).toMatch(/^« Quarantaine » : Amorce de bactéries versée/);
     expect(JSON.stringify(host().world!.water)).toBe(shownWater);
-    host().returnAnimal(1, 'neon');
+    host().tanks.returnAnimal(1, 'neon');
     expect(notice()).toEqual({
       kind: 'info',
       text: 'Néon ramené dans « Bac tropical ». Acclimatation : mélangez lentement les deux eaux plutôt que de le verser d’un coup',
@@ -193,18 +193,18 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
 
   it('refus : aucun animal, bac affiché visé, nom vide, bassin au jardin', async () => {
     await create('?seed=42&vitesse=0');
-    host().installQuarantine();
-    host().returnAnimal(1, 'neon');
+    host().tanks.installQuarantine();
+    host().tanks.returnAnimal(1, 'neon');
     expect(notice()).toEqual({ kind: 'erreur', text: 'Aucun animal de cette espèce ici' });
-    host().transferAnimal('koi', 1);
+    host().tanks.transferAnimal('koi', 1);
     expect(notice()).toEqual({ kind: 'erreur', text: 'Aucun animal de cette espèce ici' });
-    host().renameTank(1, '');
+    host().tanks.rename(1, '');
     expect(notice()).toEqual({ kind: 'erreur', text: 'Nom refusé : de 1 à 40 caractères' });
-    host().treatPlacedTank(0, 'medicament');
-    host().doseStarterInPlacedTank(0);
+    host().tanks.treatPlacedTank(0, 'medicament');
+    host().tanks.doseStarterInPlacedTank(0);
     expect(notice()).toEqual({ kind: 'erreur', text: 'Nom refusé : de 1 à 40 caractères' });
     host().setEnvironment('bassin');
-    host().installQuarantine();
+    host().tanks.installQuarantine();
     expect(notice()).toEqual({
       kind: 'erreur',
       text: 'Le bassin est au jardin : installez la quarantaine depuis un bac de la pièce',
@@ -213,7 +213,7 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
 
   it('en capture : aucune liste, aucune quarantaine', async () => {
     await create('?capture=1&seed=42&time=1');
-    host().installQuarantine();
+    host().tanks.installQuarantine();
     expect(host().tankList()).toEqual([]);
     expect(notice()).toBeNull();
   });

@@ -135,12 +135,12 @@ describe('AquariumHost : attributs publiés (caractérisation, #693)', () => {
     const host = fixture.componentInstance;
     host.setSpeed(2);
     host.setDecorVisible(false);
-    host.cycleCurrent();
+    host.settingsCtl.cycleCurrent();
     host.toggleFoodStyle();
     host.toggleScraper();
     host.togglePruner();
-    host.setDecorEditing(true);
-    host.selectDecor(0);
+    host.decorEdit.setEditing(true);
+    host.decorEdit.select(0);
     host.highlightAlertAnimals([1, 2]);
     host.setRain(true);
     host.setRoomShown(false);
@@ -254,12 +254,12 @@ describe('AquariumHost : attributs publiés (caractérisation, #693)', () => {
     await create('?seed=11');
     run(0, 10);
     const host = fixture.componentInstance;
-    host.treat('medicament');
-    host.openCareSession();
+    host.waterCare.treat('medicament');
+    host.care.open();
     host.setEnvironment('bassin');
     host.setRain(true);
     host.setRoomShown(true);
-    host.selectRoomItem(0);
+    host.roomEdit.select(0);
     run(1000, 40);
     const after = aqfishAttributes(fixture.nativeElement as HTMLElement);
     expect(after).toEqual({
