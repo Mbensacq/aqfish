@@ -16264,10 +16264,10 @@
           "note": "PR #1184 : scénario « Un nouvel arrivant » (quarantaine, 2 conditions, 4 consignes), CI verte ; 8342 tests verts, e2e ciblées vertes en local ; capture trois-quarts de la quarantaine regardée"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T00:30:37.588Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T01:10:17.481Z",
+          "note": "Verdict OK, 0 bug, captures 213/214 identiques (1 écart connu, PIEGES), scénario regardé, e2e scénario vert, CI verte"
         }
       },
       "metriques": {}
