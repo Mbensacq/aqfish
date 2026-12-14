@@ -16328,6 +16328,12 @@
           "debut": "2026-12-14T04:24:08.765Z",
           "fin": "2026-12-14T04:24:27.209Z",
           "note": "Issue #1179 : Parcours des scénarios, progression et prochain conseillé (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T04:25:10.409Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
