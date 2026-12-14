@@ -2057,6 +2057,14 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   ancien nom par `room-details.ts`). Pour atteindre toutes les issues d'une garde, balayer
   une grille et vérifier l'ensemble des raisons obtenues dans le test
   (`gardes-caracterisation.spec.ts`), puis la couverture des branches. (2026-11-18)
+- **`max-params` d'une fonction appelée à chaque image** (c454, `fillBubbles`,
+  `fillFloatingLeaves`, `applyCurrentInPlace`) : un littéral `{ … }` passé à chaque appel
+  alloue par image ou par poisson. Créer l'objet de contexte une fois (champ du calque de
+  rendu muté par `setCurrent`, objet de travail du module rempli au début de l'appel), ou
+  passer un objet que l'appelant tient déjà (`current.flow`). Un paramètre que l'appelant
+  dérive toujours du même champ (`SPECIES[fish.species].wallMargin`) peut être lu dans la
+  fonction. Dans un objet d'options déstructuré, `-0` reste `-0` : le garde `x !== 0` garde
+  sa sortie octet pour octet (test « zéro signé » des bulles). (2026-12-14)
 - **Règles de sauvegarde déclaratives : `firstProblemOf` quand une règle suppose les
   précédentes** (lot 5 de #686, `sim/save-schema.ts`) : `problemsOf` évalue **toutes** les
   règles ; une règle écrite pour un champ déjà vérifié (`(v as string).length` après « texte
