@@ -16342,10 +16342,10 @@
           "note": "Verdict OK, 0 bug, captures 222/225 identiques (3 guide, progression attendue), e2e ciblés verts, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T06:09:36.803Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T06:43:52.747Z",
+          "note": "PR #1186 fusionnée → v1.53.3 ; release, Pages et CI main vertes ; #1179 close ; capture parcours regardée ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
