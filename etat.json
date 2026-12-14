@@ -16334,6 +16334,12 @@
           "debut": "2026-12-14T04:25:10.409Z",
           "fin": "2026-12-14T05:46:47.113Z",
           "note": "PR #1186 : parcours des scénarios (ordre niveau/durée, n réussis sur N, prochain conseillé, message de fin), CI verte ; captures parcours regardées ; e2e complet local non lancé (trop long), CI e2e 7/7 verte"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T05:47:29.210Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
