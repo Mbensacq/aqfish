@@ -26,6 +26,8 @@ import {
   NEWCOMER_OBSERVATION_DAYS,
 } from '../../sim/classroom-scenario-newcomer';
 import { ICH_CURE_CYCLES } from '../../sim/treatment';
+import { WINTER_COLD, WINTER_DAYS, WINTER_START_WATER } from '../../sim/classroom-scenario-winter';
+import { COLD_DORMANT_TEMPERATURE } from '../../sim/pond-season';
 import { ROCK_KH, ROCK_PH, ROCK_START_KH } from '../../sim/classroom-scenario-rock';
 import {
   LIMESTONE_INACTIVE_PH,
@@ -128,6 +130,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.animalInQuarantine': 'In quarantine: {species}',
   'scenario.condition.quarantineTreatment': 'White spot treatment under way in quarantine',
   'scenario.condition.leftoverFoodAtMost': 'Uneaten pellets in the tank: at most {count}',
+  'scenario.condition.rationAtMost': 'Ration: at most {count} pellets per game day, on average',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
   'guide.scenarioCopy': 'Copy link',
@@ -453,4 +456,24 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.rocheCalcaire.ph.title': 'Watch the pH rise',
   'scenario.rocheCalcaire.ph.action': `Let the tank run and follow the pH gauge up to ${ROCK_PH}.`,
   'scenario.rocheCalcaire.ph.why': `Dissolved carbonates pull the pH towards ${LIMESTONE_PH_TARGET}, never beyond; above ${LIMESTONE_INACTIVE_PH}, the rock no longer dissolves (aquariumscience.org). Observation threshold: game approximation.`,
+  'scenario.hiverBassin.title': 'Winter at the pond',
+  'scenario.hiverBassin.goal':
+    'Understand that a cold-water fish lives at the pace of the temperature: in winter, the koi slows down and eats little, and it is fed less.',
+  'scenario.hiverBassin.conclusion':
+    'The koi lives at the pace of the water: when it cools, the koi slows down, stays near the bottom and eats little. In winter, it is fed less, and not at all in very cold water: the food it does not eat would rot and foul the water.',
+  'scenario.hiverBassin.test.title': 'Measure the water',
+  'scenario.hiverBassin.test.action':
+    'Note the season and the water temperature on the dashboard, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.hiverBassin.test.why': `It is the end of autumn: the air above the pond gets colder day after day. The water, at ${WINTER_START_WATER} °C after a mild spell, will follow the air (game approximation). A pond has no heater.`,
+  'scenario.hiverBassin.cold.title': 'Watch the water cool down',
+  'scenario.hiverBassin.cold.action': `Let the tank run (speed ×4); follow the water temperature down to ${WINTER_COLD} °C, and watch the koi swim more slowly, near the bottom.`,
+  'scenario.hiverBassin.cold.why': `A koi does not regulate its temperature: it takes that of the water. Below ${WINTER_COLD} °C, it slows down and stays at the bottom, where the water stays mildest; around ${COLD_DORMANT_TEMPERATURE} °C, it rests almost completely (common keepers' advice, game approximation).`,
+  'scenario.hiverBassin.ration.title': 'Reduce the ration',
+  'scenario.hiverBassin.ration.action':
+    '“Feed” button or G key, one click per game day at most: a small ration, not the summer handful.',
+  'scenario.hiverBassin.ration.why': `In cold water, the koi digests slowly and is hardly hungry: below ${WINTER_COLD} °C, it is fed little, with easily digested food, and not at all when the water nears ${COLD_DORMANT_TEMPERATURE} °C (common keepers' advice, game approximation). What it does not eat rots on the bottom and turns into ammonia.`,
+  'scenario.hiverBassin.winter.title': 'Get through the first cold days',
+  'scenario.hiverBassin.winter.action': `Let the tank run (speed ×4), one click on “Feed” per day at most, until game day ${WINTER_DAYS}; follow the NH₃/NH₄⁺ curve.`,
+  'scenario.hiverBassin.winter.why':
+    'With a small ration, eaten in full, the water stays healthy and the koi spend the winter slowed down, in good health. With the summer ration, uneaten food would make the ammonia rise (game approximation).',
 };

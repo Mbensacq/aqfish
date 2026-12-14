@@ -29,6 +29,8 @@ import {
 import { QUARANTINE_ACCLIMATION_REMINDER } from '../../sim/quarantine';
 import { OVERFED_DROPS, OVERFEEDING_AMMONIA } from '../../sim/classroom-scenario-overfeeding';
 import { ICH_CURE_CYCLES } from '../../sim/treatment';
+import { WINTER_COLD, WINTER_DAYS, WINTER_START_WATER } from '../../sim/classroom-scenario-winter';
+import { COLD_DORMANT_TEMPERATURE } from '../../sim/pond-season';
 import { ROCK_KH, ROCK_PH, ROCK_START_KH } from '../../sim/classroom-scenario-rock';
 import {
   LIMESTONE_INACTIVE_PH,
@@ -127,6 +129,8 @@ export const CLASSROOM_FR = {
   'scenario.condition.quarantineTreatment':
     'Traitement contre les points blancs en cours dans la quarantaine',
   'scenario.condition.leftoverFoodAtMost': 'Granulés non mangés dans le bac : au plus {count}',
+  'scenario.condition.rationAtMost':
+    'Ration : au plus {count} granulés par jour de jeu, en moyenne',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',
@@ -458,4 +462,24 @@ export const CLASSROOM_FR = {
   'scenario.rocheCalcaire.ph.title': 'Voir le pH monter',
   'scenario.rocheCalcaire.ph.action': `Laissez tourner le bac et suivez la jauge pH jusqu’à ${frenchNumber(ROCK_PH)}.`,
   'scenario.rocheCalcaire.ph.why': `Les carbonates dissous tirent le pH vers ${frenchNumber(LIMESTONE_PH_TARGET)}, jamais au-delà ; au-dessus de ${frenchNumber(LIMESTONE_INACTIVE_PH)}, la roche ne se dissout plus (aquariumscience.org). Seuil d’observation : approximation de jeu.`,
+  'scenario.hiverBassin.title': 'L’hiver au bassin',
+  'scenario.hiverBassin.goal':
+    'Comprendre qu’un poisson d’eau froide vit au rythme de la température : en hiver, la koï ralentit et mange peu, et on la nourrit moins.',
+  'scenario.hiverBassin.conclusion':
+    'La koï vit au rythme de l’eau : quand elle se refroidit, elle ralentit, se tient au fond et mange peu. En hiver, on la nourrit moins, et plus du tout dans l’eau très froide : la nourriture qu’elle ne mange pas pourrirait et salirait l’eau.',
+  'scenario.hiverBassin.test.title': 'Mesurer l’eau',
+  'scenario.hiverBassin.test.action':
+    'Notez la saison et la température de l’eau au tableau de bord, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.hiverBassin.test.why': `C’est la fin de l’automne : l’air du bassin se refroidit de jour en jour. L’eau, à ${WINTER_START_WATER} °C après un redoux, va suivre l’air (approximation de jeu). Un bassin n’a pas de chauffage.`,
+  'scenario.hiverBassin.cold.title': 'Voir l’eau se refroidir',
+  'scenario.hiverBassin.cold.action': `Laissez tourner le bac (vitesse ×4) ; suivez la température de l’eau jusqu’à ${WINTER_COLD} °C, et regardez les koïs nager plus lentement, près du fond.`,
+  'scenario.hiverBassin.cold.why': `La koï ne règle pas sa température : elle prend celle de l’eau. Sous ${WINTER_COLD} °C, elle ralentit et se tient au fond, où l’eau reste la plus douce ; vers ${COLD_DORMANT_TEMPERATURE} °C, elle se repose presque complètement (consigne courante des éleveurs, approximation de jeu).`,
+  'scenario.hiverBassin.ration.title': 'Réduire la ration',
+  'scenario.hiverBassin.ration.action':
+    'Bouton « Nourrir » ou touche G, un seul clic par jour de jeu au plus : une petite ration, pas la poignée de l’été.',
+  'scenario.hiverBassin.ration.why': `Dans l’eau froide, la koï digère lentement et a peu faim : sous ${WINTER_COLD} °C, on la nourrit peu, avec une nourriture facile à digérer, et plus du tout quand l’eau approche de ${COLD_DORMANT_TEMPERATURE} °C (consigne courante des éleveurs, approximation de jeu). Ce qu’elle ne mange pas pourrit au fond et devient de l’ammoniaque.`,
+  'scenario.hiverBassin.winter.title': 'Passer les premiers froids',
+  'scenario.hiverBassin.winter.action': `Laissez tourner le bac (vitesse ×4), un clic sur « Nourrir » par jour au plus, jusqu’au ${WINTER_DAYS}e jour de jeu ; suivez la courbe NH₃/NH₄⁺.`,
+  'scenario.hiverBassin.winter.why':
+    'Avec une petite ration, mangée en entier, l’eau reste saine et les koïs passent l’hiver au ralenti, en bonne santé. Avec la ration de l’été, la nourriture non mangée ferait monter l’ammoniaque (approximation de jeu).',
 } as const;

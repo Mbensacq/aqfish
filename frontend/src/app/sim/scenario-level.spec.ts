@@ -9,6 +9,7 @@ import { NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
 import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
 import { ROCK_SCENARIO } from './classroom-scenario-rock';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
+import { WINTER_SCENARIO } from './classroom-scenario-winter';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import {
   MAX_SCENARIO_MINUTES,
@@ -79,6 +80,16 @@ describe('niveau et durée des scénarios (#1147)', () => {
     expect(invalidLevelOrDuration(ROCK_SCENARIO.level, ROCK_SCENARIO.durationMinutes)).toBeNull();
     expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).toContain(ROCK_SCENARIO);
     expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).not.toContain(ROCK_SCENARIO);
+  });
+
+  it('« L’hiver au bassin » : intermédiaire, 25 minutes, dans les bornes (#1191)', () => {
+    expect(WINTER_SCENARIO.level).toBe('intermediaire');
+    expect(WINTER_SCENARIO.durationMinutes).toBe(25);
+    expect(
+      invalidLevelOrDuration(WINTER_SCENARIO.level, WINTER_SCENARIO.durationMinutes),
+    ).toBeNull();
+    expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).toContain(WINTER_SCENARIO);
+    expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).not.toContain(WINTER_SCENARIO);
   });
 
   it('les deux niveaux sont représentés dans la liste', () => {

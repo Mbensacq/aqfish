@@ -110,4 +110,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'The decor editor is in Settings, Decor section; the bigger the rock, the faster the water changes.',
   'scenario.rocheCalcaire.ph.hint':
     'The pH rises with the hardness, a little each day: speed up time.',
+  'scenario.hiverBassin.test.hint':
+    'The season and the temperature are at the top of the dashboard; then, in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.hiverBassin.cold.hint':
+    'Nothing to set: speed up time and watch the thermometer, then the koi.',
+  'scenario.hiverBassin.ration.hint':
+    'A single click on “Feed”, then wait for the next game day before doing it again.',
+  'scenario.hiverBassin.winter.hint':
+    'Speed up time and give only one click of food per day, or none at all.',
 };

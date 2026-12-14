@@ -973,6 +973,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Scénario parti à une autre saison : `seasonStartDay` n'est jamais enregistré** (cycle 456,
+  #1191) : `World.seasonStartDay` (paramètre de capture `saison=`) place bien le calendrier du
+  bassin, mais un bac exporté puis réimporté repartirait au 19 mai. Pour changer la saison d'un
+  bac sans toucher à la sauvegarde, avancer `tick` **et** `time` (`placeStartDayInPlace`), avant
+  de peupler le bac : peuplé d'abord, chaque animal vieillirait d'autant. `runFrom` de
+  `non-regression.spec.ts` compte ses instants depuis le pas 0 : pour un bac parti plus tard,
+  `runFromStart`. Côté textes : le test du catalogue anglais refuse toute lettre du français, y
+  compris l'apostrophe typographique `’` (écrire `'`). (2026-12-14)
 - **Roche calcaire dans un scénario : le filtre neuf ralentit sa dissolution, le décor limite sa
   taille** (cycle 455, #1190) : `limestoneRate` prend `WaterState.filter` pour le courant, or un
   bac de départ à `newFilter: true` le met à `NEW_TANK_FILTER` : la roche agit environ quatre

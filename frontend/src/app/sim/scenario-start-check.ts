@@ -3,6 +3,7 @@ import type { ScenarioStartTank } from './classroom-scenario';
 import { MAX_TOTAL_FISH } from './constants';
 import { MAX_FOOD } from './food';
 import { countOutOf, outOf } from './scenario-bounds';
+import { invalidStartDay } from './scenario-start-season';
 import {
   MAX_HEATER_TEMPERATURE,
   MAX_WATER_TEMPERATURE,
@@ -45,6 +46,10 @@ export function invalidStart(start: ScenarioStartTank): string | null {
       : countOutOf(start.leftoverFood, 0, MAX_FOOD, 'restes de nourriture');
   if (leftovers !== null) {
     return leftovers;
+  }
+  const day = invalidStartDay(start.dayOfYear, start.environment);
+  if (day !== null) {
+    return day;
   }
   return start.ichInfected === undefined
     ? null

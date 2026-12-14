@@ -6,6 +6,7 @@ import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
 import { ROCK_SCENARIO } from './classroom-scenario-rock';
 import { addDecorItem, scaleDecorItem, setDecorInPlace } from './decor-edit';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
+import { WINTER_SCENARIO } from './classroom-scenario-winter';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -78,6 +79,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * restes, eau chargée ; couvre la pourriture des restes de départ et la baisse de l'ammoniaque.
  * « Une roche qui change l'eau » (#1190) : bac sans poissons, roche calcaire posée et agrandie
  * trois fois comme dans la consigne ; couvre la dissolution du calcaire (KH, GH et pH).
+ * « L'hiver au bassin » (#1191) : bassin de trois koïs parti le 27 novembre, eau d'un redoux,
+ * nourri ; instants relevés comptés depuis son départ (`runFromStart`) ; couvre le refroidissement
+ * de l'eau vers l'air de fin d'automne et le repos dû au froid.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -85,6 +89,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
   'trop-a-manger': ['043a09cc649d0e', '010a6db7227ab7', '084962c1400e15'],
   'roche-calcaire': ['03119bdd9472f7', '15c70bdf7b9dba', '0ede6c317d8d1c'],
+  'hiver-bassin': ['09900a4d1253aa', '1b96fbac2444c6', '148d3485716af2'],
 };
 
 /**
@@ -128,6 +133,23 @@ function runFrom(start: World, fed: boolean): string[] {
       ? advanceToWithFeedings(world, tick / 60, FEEDINGS, DEFAULT_DAY_CLOCK)
       : advance(world, tick - world.tick, DEFAULT_DAY_CLOCK);
     expect(world.tick).toBe(tick);
+    prints.push(fingerprint(world));
+  }
+  return prints;
+}
+
+/**
+ * Comme `runFrom`, nourri, pour un bac qui ne part pas du temps 0 (#1191) : instants de
+ * `CHECKPOINTS` et repas de `FEEDINGS` comptés depuis le pas de départ de `start`.
+ */
+function runFromStart(start: World): string[] {
+  const prints: string[] = [];
+  const startTime = start.tick / 60;
+  const feedings = FEEDINGS.map((feeding) => ({ ...feeding, time: startTime + feeding.time }));
+  let world = start;
+  for (const tick of CHECKPOINTS) {
+    world = advanceToWithFeedings(world, (start.tick + tick) / 60, feedings, DEFAULT_DAY_CLOCK);
+    expect(world.tick).toBe(start.tick + tick);
     prints.push(fingerprint(world));
   }
   return prints;
@@ -242,6 +264,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « roche-calcaire » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['roche-calcaire']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « L’hiver au bassin », nourri : refroidissement et repos dû au froid (#1191)',
+    () => {
+      const actual = runFromStart(scenarioStartWorld(WINTER_SCENARIO));
+      expect(
+        actual,
+        `Empreintes du scénario « hiver-bassin » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['hiver-bassin']);
     },
     TIMEOUT_MS,
   );
