@@ -16421,6 +16421,24 @@
         }
       },
       "metriques": {}
+    },
+    "454": {
+      "numero": 454,
+      "date": "2026-12-14",
+      "debut": "2026-12-14T10:47:48.657Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T10:47:48.657Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
