@@ -16324,10 +16324,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T04:24:08.765Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T04:24:27.209Z",
+          "note": "Issue #1179 : Parcours des scénarios, progression et prochain conseillé (S)"
         }
       },
       "metriques": {}
