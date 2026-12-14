@@ -16330,10 +16330,10 @@
           "note": "Issue #1179 : Parcours des scénarios, progression et prochain conseillé (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T04:25:10.409Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T05:46:47.113Z",
+          "note": "PR #1186 : parcours des scénarios (ordre niveau/durée, n réussis sur N, prochain conseillé, message de fin), CI verte ; captures parcours regardées ; e2e complet local non lancé (trop long), CI e2e 7/7 verte"
         }
       },
       "metriques": {}
