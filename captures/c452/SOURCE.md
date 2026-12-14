@@ -1,0 +1,3 @@
+Branche cycle/c452-indices-scenario, PR #1187, commit bd3587f7fd1099acd5811079f0b01153672d7c65.
+Graine par défaut des captures (e2e/captures.spec.ts). Générées le 2026-12-14 par QA ; scenario-indice-three-quarter.png : indice affiché (e2e/scenario-indice.spec.ts avec CAPTURE_DIR).
+Écart avec la série précédente : three-quarter-minuit-guide (ligne de progression, déjà attendue du cycle 451) ; three-quarter-salvinia diffère de 4 px de large en haut de l'image dans la série complète mais est identique à la précédente à la relance seule (instabilité de capture, hors périmètre) ; 222 autres identiques.

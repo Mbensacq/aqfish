@@ -1,3 +1,3 @@
-Branche cycle/c451-parcours-scenarios, PR #1186, commit fb1c0eb3a063798e7ad5694d3c53a4350cf84a33.
-Graine par défaut des captures (e2e/captures.spec.ts). Générées le 2026-12-14 par QA ; sous-dossier dev/ : captures du parcours (Dev).
-Écart avec la série précédente : telephone-guide, three-quarter-guide, three-quarter-minuit-guide (ligne de progression ajoutée) ; 222 autres identiques.
+Branche cycle/c452-indices-scenario, PR #1187, commit bd3587f7fd1099acd5811079f0b01153672d7c65.
+Graine par défaut des captures (e2e/captures.spec.ts). Générées le 2026-12-14 par QA ; scenario-indice-three-quarter.png : indice affiché (e2e/scenario-indice.spec.ts avec CAPTURE_DIR).
+Écart avec la série précédente : three-quarter-minuit-guide (ligne de progression, déjà attendue du cycle 451) ; three-quarter-salvinia diffère de 4 px de large en haut de l'image dans la série complète mais est identique à la précédente à la relance seule (instabilité de capture, hors périmètre) ; 222 autres identiques.
