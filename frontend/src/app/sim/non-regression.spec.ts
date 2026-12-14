@@ -2,6 +2,7 @@ import { scenarioStartWorld } from './classroom-scenario';
 import { FEEDER_CAPACITY } from './auto-feeder';
 import { BACTERIA_STARTER_SCENARIO } from './classroom-scenario-starter';
 import { NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
+import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
@@ -71,12 +72,14 @@ const EXPECTED: Record<string, readonly string[]> = {
  * au départ ; couvre la maturation du filtre aidée par l'amorce. « Partir en vacances » (#1176) :
  * distributeur posé, sans nourrissage à la main ; couvre la chute de ses rations. « Un nouvel
  * arrivant » (#1177) : bac de départ tel quel, nourri ; couvre l'incubation des points blancs du
- * nouvel arrivant jusqu'à leurs premiers signes.
+ * nouvel arrivant jusqu'à leurs premiers signes. « Trop à manger » (#1178) : sol couvert de
+ * restes, eau chargée ; couvre la pourriture des restes de départ et la baisse de l'ammoniaque.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
   'partir-en-vacances': ['1e5f67fda1bfd6', '17617f32c85d37', '039ba290e33986'],
   'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
+  'trop-a-manger': ['043a09cc649d0e', '010a6db7227ab7', '084962c1400e15'],
 };
 
 /**
@@ -200,6 +203,20 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « nouvel-arrivant » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['nouvel-arrivant']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Trop à manger », nourri : pourriture des restes de départ (#1178)',
+    () => {
+      const start = scenarioStartWorld(OVERFEEDING_SCENARIO);
+      const actual = runFrom(start, true);
+      expect(
+        actual,
+        `Empreintes du scénario « trop-a-manger » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['trop-a-manger']);
     },
     TIMEOUT_MS,
   );

@@ -100,6 +100,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'White spot treatment under way in quarantine',
       ],
       [
+        { kind: 'leftover-food-at-most', count: 0 },
+        'Granulés non mangés dans le bac : au plus 0',
+        'Uneaten pellets in the tank: at most 0',
+      ],
+      [
         { kind: 'lighting-at-most', hours: 8 },
         'Éclairage : au plus 8 h par jour',
         'Lighting: at most 8 h a day',

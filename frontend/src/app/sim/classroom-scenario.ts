@@ -4,7 +4,6 @@ import {
   MAX_LIGHTING_HOURS,
   MIN_LIGHTING_HOURS,
   algaeCoverage,
-  hasAlgae,
   lightingOf,
   sampleAlgae,
   setLightingInPlace,
@@ -29,6 +28,8 @@ import {
 import { MAX_PH, MIN_PH } from './water-ph';
 import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
+import { scatterLeftoversInPlace } from './scenario-leftovers';
+import { invalidStart } from './scenario-start-check';
 import type { SpeciesId } from './species';
 import { MAX_CONCENTRATIONS } from './water-units';
 import type { Entity, Mutable, MutableWorld, World } from './world-types';
@@ -128,7 +129,12 @@ export type ScenarioCondition =
    */
   | { readonly kind: 'animal-in-quarantine'; readonly species: SpeciesId }
   /** Cure des points blancs en cours dans un bac de quarantaine (#1177). */
-  | { readonly kind: 'quarantine-treatment-active' };
+  | { readonly kind: 'quarantine-treatment-active' }
+  /**
+   * Au plus `count` granulés de nourriture encore dans le bac, non mangés (#1178) : le siphon ou
+   * les poissons les font disparaître (en pourrissant aussi, mais l'ammoniaque monte).
+   */
+  | { readonly kind: 'leftover-food-at-most'; readonly count: number };
 
 /** Jours de jeu qu'une condition « jours écoulés » peut viser, au plus (#1176). */
 export const MAX_SCENARIO_DAYS = 30;
@@ -182,6 +188,11 @@ export interface ScenarioStartTank {
    * absent ou nul : éponge propre, champ absent comme dans tout bac par défaut (#1165).
    */
   readonly spongeDirt?: number;
+  /**
+   * Restes de nourriture posés sur le sol au départ, en granulés, entier dans [0, `MAX_FOOD`]
+   * (`scatterLeftoversInPlace`) ; absents : aucun (#1178).
+   */
+  readonly leftoverFood?: number;
 }
 
 /** Scénario guidé. */
@@ -326,6 +337,8 @@ export interface ScenarioFacts {
   readonly quarantined: readonly SpeciesId[];
   /** Cure des points blancs en cours dans un bac de quarantaine (#1177). */
   readonly quarantineTreatment: boolean;
+  /** Granulés de nourriture encore dans le bac, non mangés (`World.food`, #1178). */
+  readonly leftoverFood: number;
 }
 
 /** Avancement d'un scénario. */
@@ -384,6 +397,7 @@ export function scenarioFacts(
     feederFilled: world.feeder !== undefined && world.feeder.stock > 0,
     quarantined: quarantine.quarantined,
     quarantineTreatment: quarantine.quarantineTreatment,
+    leftoverFood: world.food.length,
   };
 }
 
@@ -456,6 +470,7 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
     );
   }
   applyStartWaterInPlace(world.water as MutableWaterState, start);
+  scatterLeftoversInPlace(world, start.leftoverFood ?? 0);
   return world;
 }
 
@@ -750,38 +765,11 @@ function unreachable(condition: ScenarioCondition): string | null {
   }
 }
 
-/** Raison pour laquelle le bac de départ `start` est hors des bornes de la simulation, `null` sinon. */
-function invalidStart(start: ScenarioStartTank): string | null {
-  const checks: readonly (readonly [number | undefined, number, number, string])[] = [
-    [start.heater, MIN_HEATER_TEMPERATURE, MAX_HEATER_TEMPERATURE, 'consigne du chauffage (°C)'],
-    [start.temperature, MIN_WATER_TEMPERATURE, MAX_WATER_TEMPERATURE, 'température (°C)'],
-    [start.ammonia, 0, MAX_CONCENTRATIONS.ammonia, 'ammoniaque (mg/L)'],
-    [start.nitrite, 0, MAX_CONCENTRATIONS.nitrite, 'nitrites (mg/L)'],
-    [start.nitrate, 0, MAX_CONCENTRATIONS.nitrate, 'nitrates (mg/L)'],
-    [start.ph, MIN_PH, MAX_PH, 'pH'],
-    [start.lighting, MIN_LIGHTING_HOURS, MAX_LIGHTING_HOURS, 'éclairage (h)'],
-    [start.algae, 0, 1, 'couverture des algues'],
-    [start.spongeDirt, 0, 1, 'encrassement de l’éponge'],
-  ];
-  for (const [value, min, max, what] of checks) {
-    const reason = value === undefined ? null : outOf(value, min, max, what);
-    if (reason !== null) {
-      return reason;
-    }
-  }
-  if (start.algae !== undefined && start.algae > 0 && !hasAlgae(start.environment)) {
-    return `algues dans un bac où elles ne poussent pas (${start.environment})`;
-  }
-  return start.ichInfected === undefined
-    ? null
-    : countOutOf(start.ichInfected, 0, MAX_TOTAL_FISH, 'porteurs des points blancs');
-}
-
 /**
  * Valide `scenario` : niveau connu et durée estimée dans les bornes (#1147), au moins une consigne,
  * identifiants uniques, bac de départ dans les bornes
  * (consigne du chauffage, température de l'eau, ammoniaque, nitrites, nitrates, pH, éclairage,
- * algues, porteurs des points blancs, encrassement de l'éponge),
+ * algues, porteurs des points blancs, encrassement de l'éponge, restes de nourriture),
  * chaque condition atteignable (bornes de la simulation) et **fausse** sur le bac de départ
  * (sinon la consigne se cocherait seule). Ne lève jamais.
  */

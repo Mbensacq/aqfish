@@ -25,7 +25,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -345,6 +345,33 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.nouvelArrivant.healthy.title',
         action: 'scenario.nouvelArrivant.healthy.action',
         why: 'scenario.nouvelArrivant.healthy.why',
+      },
+    },
+  },
+  'trop-a-manger': {
+    title: 'scenario.tropAManger.title',
+    conclusion: 'scenario.tropAManger.conclusion',
+    goal: 'scenario.tropAManger.goal',
+    steps: {
+      siphon: {
+        title: 'scenario.tropAManger.siphon.title',
+        action: 'scenario.tropAManger.siphon.action',
+        why: 'scenario.tropAManger.siphon.why',
+      },
+      ration: {
+        title: 'scenario.tropAManger.ration.title',
+        action: 'scenario.tropAManger.ration.action',
+        why: 'scenario.tropAManger.ration.why',
+      },
+      eaten: {
+        title: 'scenario.tropAManger.eaten.title',
+        action: 'scenario.tropAManger.eaten.action',
+        why: 'scenario.tropAManger.eaten.why',
+      },
+      ammonia: {
+        title: 'scenario.tropAManger.ammonia.title',
+        action: 'scenario.tropAManger.ammonia.action',
+        why: 'scenario.tropAManger.ammonia.why',
       },
     },
   },

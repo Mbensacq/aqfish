@@ -106,6 +106,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
       species: speciesLabelsIn(w.t, c.species).singular,
     }),
   'quarantine-treatment-active': (_c, w) => w.t('scenario.condition.quarantineTreatment'),
+  'leftover-food-at-most': (c, w) =>
+    w.t('scenario.condition.leftoverFoodAtMost', { count: c.count }),
 };
 
 /**

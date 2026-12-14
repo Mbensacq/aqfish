@@ -9,6 +9,7 @@ import {
   type ScenarioFacts,
 } from './classroom-scenario';
 import { NEWCOMER_OBSERVATION_DAYS, NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
+import { OVERFEEDING_SCENARIO, OVERFEEDING_START_AMMONIA } from './classroom-scenario-overfeeding';
 import { VACATION_DAYS, VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
@@ -184,6 +185,24 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
     expect(report?.steps).toEqual(['isolate', 'treat', 'observe', 'healthy']);
     expect(report?.gameHours).toBe(NEWCOMER_OBSERVATION_DAYS * 24);
     expect(report?.curve.series).toBe('nitrate');
+  });
+
+  it('« Trop à manger » : quatre consignes, courbe de l’ammoniaque partie de l’eau chargée (#1178)', () => {
+    const first = scenarioFacts(scenarioStartWorld(OVERFEEDING_SCENARIO));
+    const begun = startScenario(OVERFEEDING_SCENARIO, first);
+    const finished = { ...begun, done: OVERFEEDING_SCENARIO.steps.length };
+    const report = scenarioReport({
+      view: scenarioView(OVERFEEDING_SCENARIO, finished),
+      progress: finished,
+      peaks: startPeaks(first),
+      curve: startCurve(OVERFEEDING_SCENARIO, first),
+      time: first.time + 2 * DEFAULT_DAY_LENGTH_SECONDS,
+    });
+    expect(report?.scenario).toBe('trop-a-manger');
+    expect(report?.steps).toEqual(['siphon', 'ration', 'eaten', 'ammonia']);
+    expect(report?.gameHours).toBe(48);
+    expect(report?.curve.series).toBe('ammonia');
+    expect(report?.curve.points[0]?.value).toBe(OVERFEEDING_START_AMMONIA);
   });
 
   it('compte une durée nulle si le temps relevé est antérieur au départ ou non fini', () => {

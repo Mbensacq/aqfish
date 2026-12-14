@@ -27,6 +27,7 @@ import {
   NEWCOMER_OBSERVATION_DAYS,
 } from '../../sim/classroom-scenario-newcomer';
 import { QUARANTINE_ACCLIMATION_REMINDER } from '../../sim/quarantine';
+import { OVERFED_DROPS, OVERFEEDING_AMMONIA } from '../../sim/classroom-scenario-overfeeding';
 import { ICH_CURE_CYCLES } from '../../sim/treatment';
 
 /**
@@ -116,6 +117,7 @@ export const CLASSROOM_FR = {
   'scenario.condition.animalInQuarantine': 'En quarantaine : {species}',
   'scenario.condition.quarantineTreatment':
     'Traitement contre les points blancs en cours dans la quarantaine',
+  'scenario.condition.leftoverFoodAtMost': 'Granulés non mangés dans le bac : au plus {count}',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',
@@ -399,4 +401,26 @@ export const CLASSROOM_FR = {
   'scenario.nouvelArrivant.healthy.action':
     'Regardez les néons de près : aucun point blanc. Puis groupe « Quarantaine » : « Ramener au bac affiché ».',
   'scenario.nouvelArrivant.healthy.why': `La maladie est restée dans la quarantaine. ${QUARANTINE_ACCLIMATION_REMINDER}.`,
+  'scenario.tropAManger.title': 'Trop à manger',
+  'scenario.tropAManger.goal':
+    'Voir que la nourriture non mangée pollue l’eau : retirer les restes au siphon, donner une ration que les poissons mangent en entier, et regarder l’ammoniaque retomber.',
+  'scenario.tropAManger.conclusion':
+    'La nourriture non mangée pourrit et devient de l’ammoniaque. Une petite ration, mangée en entier, et un coup de siphon sur le sol quand des restes traînent gardent l’eau saine.',
+  'scenario.tropAManger.siphon.title': 'Siphonner',
+  'scenario.tropAManger.siphon.action':
+    '« Entretien » en bas, puis « Entretenir le bac » ; à l’étape « Le siphon », promenez le tuyau sur le sol, puis « Étape terminée ».',
+  'scenario.tropAManger.siphon.why': `Un granulé que personne ne mange pourrit au fond : tout son azote passe dans l’eau en ammoniaque, deux fois plus que s’il avait été mangé (approximation de jeu, d’après Global Seafood Alliance). Ici, l’eau dépasse déjà ${frenchNumber(COMPOUND_THRESHOLDS.ammonia.watch)} mg/L, le seuil « à surveiller » de la jauge.`,
+  'scenario.tropAManger.ration.title': 'Réduire la ration',
+  'scenario.tropAManger.ration.action':
+    'Bouton « Nourrir » ou touche G, une seule fois : une petite ration, pas une poignée.',
+  'scenario.tropAManger.ration.why': `Les fiches conseillent ce qui est mangé en deux minutes ; mieux vaut un peu moins de nourriture que trop (Aquarium Co-Op, Petco). Les repas d’avant comptaient ${OVERFED_DROPS} clics.`,
+  'scenario.tropAManger.eaten.title': 'Vérifier qu’il ne reste rien',
+  'scenario.tropAManger.eaten.action':
+    'Regardez le sol : la consigne se coche quand plus aucun granulé ne traîne dans le bac.',
+  'scenario.tropAManger.eaten.why':
+    'Une ration bien dosée est mangée en entier : rien ne tombe au fond, rien ne pourrit. Un granulé oublié pourrit en une demi-minute de jeu (approximation de jeu).',
+  'scenario.tropAManger.ammonia.title': 'Regarder l’ammoniaque retomber',
+  'scenario.tropAManger.ammonia.action': `Laissez tourner le bac (vitesse ×4), une petite ration par jour de jeu ; suivez la courbe NH₃/NH₄⁺ jusqu’à ${frenchNumber(OVERFEEDING_AMMONIA)} mg/L.`,
+  'scenario.tropAManger.ammonia.why':
+    'Sans restes qui pourrissent, le filtre mûr élimine l’ammoniaque plus vite qu’elle n’arrive. Avec la ration d’avant, elle ne descendrait jamais aussi bas. Seuil d’observation : approximation de jeu.',
 } as const;
