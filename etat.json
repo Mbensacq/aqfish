@@ -16540,10 +16540,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T23:41:33.153Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T23:42:16.407Z",
+          "note": "Issue #1192 : Scénario « Le courant de la rivière » (S)"
         }
       },
       "metriques": {}
