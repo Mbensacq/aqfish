@@ -16448,6 +16448,12 @@
           "debut": "2026-12-14T11:46:01.160Z",
           "fin": "2026-12-14T12:18:38.125Z",
           "note": "Verdict OK, 0 bug, captures 223/224 identiques (instabilité connue), unitaires 8384 verts, CI verte, e2e local partiel (CI complète verte)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T12:19:24.820Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
