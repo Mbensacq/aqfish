@@ -16364,6 +16364,12 @@
           "debut": "2026-12-14T06:44:42.581Z",
           "fin": "2026-12-14T06:45:03.520Z",
           "note": "Issue #1180 : Indices des consignes de scénario (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T06:45:43.978Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
