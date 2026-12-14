@@ -105,8 +105,7 @@ export class FloatingLeafLayer {
   private readonly slots: readonly Slot[];
   private seed = 0;
   /** Vitesse de l'eau (issue #460, m/s) : les feuilles la suivent. */
-  private currentX = 0;
-  private currentZ = 0;
+  private readonly current = { x: 0, z: 0 };
   private visibleLeaves = 0;
   private brightnessFactor = 1;
 
@@ -159,8 +158,8 @@ export class FloatingLeafLayer {
 
   /** Vitesse de l'eau (issue #460, `worldCurrentVelocity`), en m/s ; (0, 0) : eau immobile. */
   setCurrent(x: number, z: number): void {
-    this.currentX = Number.isFinite(x) ? x : 0;
-    this.currentZ = Number.isFinite(z) ? z : 0;
+    this.current.x = Number.isFinite(x) ? x : 0;
+    this.current.z = Number.isFinite(z) ? z : 0;
   }
 
   /** Pose les feuilles au temps simulé `time` (secondes), sans allocation. */
@@ -170,8 +169,7 @@ export class FloatingLeafLayer {
       Math.max(0, time),
       this.water,
       this.buffer,
-      this.currentX,
-      this.currentZ,
+      this.current,
     );
     const data = this.buffer.leaves;
     for (let i = 0; i < this.slots.length; i++) {

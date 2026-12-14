@@ -231,7 +231,9 @@ describe('bulles : émission et fin à la surface', () => {
     const a = createBubbleBuffer();
     const b = createBubbleBuffer();
     fillBubbles(42, 9, a);
-    fillBubbles(42, 9, b, { x: DEFAULT_BUBBLE_SOURCE.x + 0.1, z: DEFAULT_BUBBLE_SOURCE.z });
+    fillBubbles(42, 9, b, {
+      source: { x: DEFAULT_BUBBLE_SOURCE.x + 0.1, z: DEFAULT_BUBBLE_SOURCE.z },
+    });
     expect(b.count).toBe(a.count);
     for (let i = 0; i < a.count; i++) {
       expect(b.positions[3 * i]).toBeCloseTo(a.positions[3 * i] + 0.1, 12);
@@ -242,7 +244,7 @@ describe('bulles : émission et fin à la surface', () => {
   it('eau plus basse que le diffuseur : aucune bulle', () => {
     const buffer = createBubbleBuffer();
     const shallow = { ...WATER, maxY: BUBBLE_START_Y };
-    expect(fillBubbles(42, 5, buffer, DEFAULT_BUBBLE_SOURCE, shallow)).toBe(0);
+    expect(fillBubbles(42, 5, buffer, { source: DEFAULT_BUBBLE_SOURCE, water: shallow })).toBe(0);
   });
 
   it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])('refuse le temps %s', (time) => {
@@ -301,7 +303,7 @@ describe('bulles emportées par le courant (issue #473)', () => {
         // Plus d'une durée de vie maximale, au pas de 0,05 s : chaque bulle de la fenêtre
         // est suivie de sa naissance à son éclatement.
         for (let time = 0; time < 20; time += 0.05) {
-          fillBubbles(seed, time, buffer, source, water, cx, cz);
+          fillBubbles(seed, time, buffer, { source, water, current: { x: cx, z: cz } });
           if (buffer.count === 0) {
             outside.push(`graine ${seed}, direction ${d}, t = ${time.toFixed(2)} : aucune bulle`);
           }
@@ -348,7 +350,7 @@ describe('bulles emportées par le courant (issue #473)', () => {
     let atGlass = false;
     let lastX = 0;
     for (let age = 0; age < lifetime - 0.01; age += 0.1) {
-      fillBubbles(seed, birth + age, buffer, source, water, speed, 0);
+      fillBubbles(seed, birth + age, buffer, { source, water, current: { x: speed, z: 0 } });
       // La bulle suivie est la plus ancienne vivante née à `birth` : on la retrouve par son y.
       const expectedY = BUBBLE_START_Y + t.speed * age;
       let found = -1;
@@ -378,8 +380,16 @@ describe('bulles emportées par le courant (issue #473)', () => {
     for (const seed of [0, 42, MAX_SEED]) {
       for (let time = 0; time < 30; time += 0.37) {
         fillBubbles(seed, time, plain);
-        fillBubbles(seed, time, cut, DEFAULT_BUBBLE_SOURCE, WATER, 0, 0);
-        fillBubbles(seed, time, signedZero, DEFAULT_BUBBLE_SOURCE, WATER, -0, -0);
+        fillBubbles(seed, time, cut, {
+          source: DEFAULT_BUBBLE_SOURCE,
+          water: WATER,
+          current: { x: 0, z: 0 },
+        });
+        fillBubbles(seed, time, signedZero, {
+          source: DEFAULT_BUBBLE_SOURCE,
+          water: WATER,
+          current: { x: -0, z: -0 },
+        });
         expect(cut.count).toBe(plain.count);
         expect(signedZero.count).toBe(plain.count);
         const bytes = new Uint8Array(plain.positions.buffer, 0, plain.count * 24);
@@ -513,8 +523,8 @@ describe('bulles : cas construits (issue #475)', () => {
     const buffer = createBubbleBuffer();
     const plain = createBubbleBuffer();
     for (const time of [0, 1, 3.3, 12.75]) {
-      fillBubbles(42, time, buffer, source, water, cx, cz);
-      fillBubbles(42, time, plain, source, water);
+      fillBubbles(42, time, buffer, { source, water, current: { x: cx, z: cz } });
+      fillBubbles(42, time, plain, { source, water });
       const expected = referenceBubbles(42, time, source, water, cx, cz);
       const actual = snapshot(buffer);
       expect(actual.length).toBe(expected.length);

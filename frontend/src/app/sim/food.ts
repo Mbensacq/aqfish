@@ -129,14 +129,7 @@ export function rockTopAt(
   z: number,
   model: RockModel = rockModel(item.seed, item.scale),
 ): number | null {
-  return voxelTopAt(
-    item,
-    x,
-    z,
-    model.cells,
-    model.voxelSize,
-    rockBaseY(model.voxelSize) + decorElevation(item),
-  );
+  return voxelTopAt(item, x, z, model, rockBaseY(model.voxelSize) + decorElevation(item));
 }
 
 /**
@@ -145,25 +138,27 @@ export function rockTopAt(
  */
 export function woodTopAt(item: DecorItem, x: number, z: number): number | null {
   const model = woodModel(item.seed, item.scale);
-  return voxelTopAt(
-    item,
-    x,
-    z,
-    model.cells,
-    model.voxelSize,
-    woodBaseY(model.voxelSize) + decorElevation(item),
-  );
+  return voxelTopAt(item, x, z, model, woodBaseY(model.voxelSize) + decorElevation(item));
 }
 
-/** Dessus des voxels `cells` d'un élément à la verticale de (x, z), ou `null`. */
+/** Voxels d'un modèle de rocher ou de bois flotté, dans son repère local. */
+interface VoxelModel {
+  readonly cells: readonly RockCell[];
+  readonly voxelSize: number;
+}
+
+/**
+ * Dessus des voxels de `model` d'un élément, posé à l'altitude `baseY`, à la verticale de
+ * (x, z), ou `null`.
+ */
 function voxelTopAt(
   item: DecorItem,
   x: number,
   z: number,
-  cells: readonly RockCell[],
-  v: number,
+  model: VoxelModel,
   baseY: number,
 ): number | null {
+  const { cells, voxelSize: v } = model;
   // Inverse de `decorToTank` : translation puis rotation de -rotation autour de Y.
   const c = Math.cos(item.rotation);
   const s = Math.sin(item.rotation);

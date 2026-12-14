@@ -336,7 +336,7 @@ describe('feuilles mortes : valeurs figées (#699)', () => {
   /** Feuilles de la graine 42 au millionième : x, z, rotation, longueur, forme, teinte. */
   const fixed = (time: number, water: Box3 = POND_WATER, currentX = 0, currentZ = 0) => {
     const buffer = createFloatingLeafBuffer();
-    const count = fillFloatingLeaves(42, time, water, buffer, currentX, currentZ);
+    const count = fillFloatingLeaves(42, time, water, buffer, { x: currentX, z: currentZ });
     return Array.from({ length: count }, (_, i) =>
       Array.from(buffer.leaves.subarray(i * LEAF_STRIDE, (i + 1) * LEAF_STRIDE)).map(
         (v) => Math.round(v * 1e6) / 1e6,

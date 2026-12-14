@@ -22,9 +22,6 @@
   "sim/behaviors.ts": {
     "max-params": 6
   },
-  "sim/bubbles.ts": {
-    "max-params": 7
-  },
   "sim/coral-shapes.ts": {
     "max-params": 7
   },
@@ -36,12 +33,6 @@
   },
   "sim/feeding.ts": {
     "max-params": 8
-  },
-  "sim/floating-leaves.ts": {
-    "max-params": 7
-  },
-  "sim/food.ts": {
-    "max-params": 6
   },
   "sim/frog.ts": {
     "max-params": 8
@@ -76,14 +67,11 @@
   "sim/velvet.ts": {
     "max-params": 7
   },
-  "sim/water-current.ts": {
-    "max-params": 7
-  },
   "sim/wellbeing.ts": {
     "max-params": 6
   },
   "sim/world.ts": {
-    "max-lines": 1311,
+    "max-lines": 1307,
     "max-params": 6
   },
   "ui/aquarium-host/aquarium-host.ts": {

@@ -1,5 +1,5 @@
 import { keepInShape } from './pond-shape';
-import { ANCISTRUS, CORYDORA, DANIO, OTOCINCLUS, XIPHO, type SpeciesId } from './species';
+import { ANCISTRUS, CORYDORA, DANIO, OTOCINCLUS, SPECIES, XIPHO, type SpeciesId } from './species';
 import type { Fish, SwimBounds } from './swimmer';
 
 /**
@@ -115,18 +115,18 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
  * Courant sur un nageur, **en modifiant** `fish`, après sa nage du pas (`stepFish`) : un
  * poisson de rivière vire vers l'amont (au plus `RHEOTAXIS_TURN` rad/s, en proportion de la
  * force) et gagne `UPSTREAM_SHARE` de la vitesse de l'eau vers l'amont ; un autre est emporté
- * de `DRIFT_SHARE` vers l'aval. Le poisson reste dans la boîte `hard` et la forme du bassin.
+ * de `DRIFT_SHARE` vers l'aval (`flow` : vitesse de l'eau, m/s). Le poisson reste dans la boîte
+ * `hard` et la forme du bassin, à la marge aux parois de son espèce.
  * Sans allocation ni tirage ; sans effet pour une eau immobile.
  */
 export function applyCurrentInPlace(
   fish: Mutable<Fish>,
-  vx: number,
-  vz: number,
+  flow: CurrentVelocity,
   dt: number,
   river: boolean,
   bounds: SwimBounds,
-  wallMargin: number,
 ): void {
+  const { x: vx, z: vz } = flow;
   const speed = Math.sqrt(vx * vx + vz * vz);
   if (speed === 0) {
     return;
@@ -146,7 +146,7 @@ export function applyCurrentInPlace(
   fish.x = Math.min(hard.maxX, Math.max(hard.minX, fish.x));
   fish.z = Math.min(hard.maxZ, Math.max(hard.minZ, fish.z));
   if (bounds.outline !== undefined) {
-    keepInShape(fish, bounds.outline, wallMargin);
+    keepInShape(fish, bounds.outline, SPECIES[fish.species].wallMargin);
   }
 }
 
