@@ -16463,7 +16463,7 @@
       "date": "2026-12-14",
       "debut": "2026-12-14T12:54:32.612Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1190,
       "pr": null,
       "version": null,
       "phases": {
