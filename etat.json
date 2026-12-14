@@ -16336,10 +16336,10 @@
           "note": "PR #1186 : parcours des scénarios (ordre niveau/durée, n réussis sur N, prochain conseillé, message de fin), CI verte ; captures parcours regardées ; e2e complet local non lancé (trop long), CI e2e 7/7 verte"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T05:47:29.210Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T06:08:58.557Z",
+          "note": "Verdict OK, 0 bug, captures 222/225 identiques (3 guide, progression attendue), e2e ciblés verts, CI verte"
         }
       },
       "metriques": {}
