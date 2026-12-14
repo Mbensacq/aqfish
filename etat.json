@@ -16396,10 +16396,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T08:53:44.860Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T08:54:31.156Z",
+          "note": "Issue #1188 : alléger aquarium-host.ts, une famille de délégations (S)"
         }
       },
       "metriques": {}
