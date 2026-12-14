@@ -16408,10 +16408,10 @@
           "note": "PR #1189 : contrôleurs de l'hôte exposés (51 délégations retirées, 6 familles au lieu d'une pour tenir l'objectif, expliqué dans la PR), max-lines 948 → 786, ADR 0215, CI verte ; unitaires, lint, build verts en local, captures three-quarter/front/top identiques"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T09:41:40.599Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T10:10:35.929Z",
+          "note": "Verdict OK, 0 bug, captures 222/224 identiques (2 instabilités connues), unitaires 8384 verts, CI verte, e2e local partiel (CI complète verte)"
         }
       },
       "metriques": {}
