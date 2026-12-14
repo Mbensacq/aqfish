@@ -6,6 +6,7 @@ import {
   type ClassroomScenario,
 } from './classroom-scenario';
 import { NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
+import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import {
@@ -56,6 +57,16 @@ describe('niveau et durée des scénarios (#1147)', () => {
     ).toBeNull();
     expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).toContain(NEWCOMER_SCENARIO);
     expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).not.toContain(NEWCOMER_SCENARIO);
+  });
+
+  it('« Trop à manger » : découverte, 20 minutes, dans les bornes (#1178)', () => {
+    expect(OVERFEEDING_SCENARIO.level).toBe('decouverte');
+    expect(OVERFEEDING_SCENARIO.durationMinutes).toBe(20);
+    expect(
+      invalidLevelOrDuration(OVERFEEDING_SCENARIO.level, OVERFEEDING_SCENARIO.durationMinutes),
+    ).toBeNull();
+    expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).toContain(OVERFEEDING_SCENARIO);
+    expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).not.toContain(OVERFEEDING_SCENARIO);
   });
 
   it('les deux niveaux sont représentés dans la liste', () => {

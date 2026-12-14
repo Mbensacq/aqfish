@@ -973,6 +973,16 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Restes de nourriture d'un scénario : ils pourrissent en une demi-minute de jeu** (cycle 450,
+  #1178) : un granulé posé disparaît après 30 à 45 s de jeu (`expiryAge`), soit moins de dix
+  secondes réelles à la vitesse ×4 des scénarios. Les restes du bac de départ de « Trop à manger »
+  ont donc pourri avant que l'élève ouvre la séance ; une e2e qui veut les siphonner importe le bac
+  de départ en pause (`speed: 0`, midi figé), avec un `time` postérieur au lancement (sinon le
+  siphon noté au journal précède `startedAt` et ne coche rien). En pause, la session du scénario
+  ne relit le bac qu'aux relevés de l'eau, de la population ou de l'entretien : un clic sur
+  « Nourrir » ne coche rien avant qu'on relance le temps. Le glissé du siphon doit partir du bac,
+  pas du panneau du scénario (à gauche) : `sweepMouse` commence à 20 % de la largeur, sur le
+  panneau. (2026-12-14)
 - **Scénario guidé à deux bacs : la pièce n'est pas dans le bac** (cycle 449, #1177) : le bac de
   départ d'un scénario est importé seul, ce qui remplace la pièce ; un bac de quarantaine posé
   ensuite n'est pas dans `World`. Les conditions de quarantaine lisent la vue de la liste des

@@ -542,3 +542,38 @@ achète un poisson.
 - **Courbe du bilan** : les nitrates du bac principal (aucune consigne ne porte sur l'eau).
 - **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
   celles du bac de départ du scénario, nourri (incubation du guppy jusqu'à ses premiers signes).
+
+## Lot 20 : « Trop à manger » (#1178, Dev, cycle 450)
+
+Troisième scénario de l'épopée v1.53 : la suralimentation, première erreur du débutant
+(`docs/ECOSYSTEME.md`, nourriture non mangée).
+
+- **Données à part** : `sim/classroom-scenario-overfeeding.ts` (`OVERFEEDING_SCENARIO`), repris
+  en dernier dans `CLASSROOM_SCENARIOS`.
+- **Bac de départ** : tropical mûr, huit néons et quatre guppys, ammoniaque à 1,5 mg/L (au-dessus
+  du seuil « à surveiller » de la jauge) et `leftoverFood` granulés posés au sol
+  (`sim/scenario-leftovers.ts` : dépôts du nourrissage sur deux rangées, granulés juste posés,
+  donc pourris après la durée de leur type). Champ borné à [0, `MAX_FOOD`] par `invalidStart`,
+  déplacé dans `sim/scenario-start-check.ts` : `sim/classroom-scenario.ts` atteignait la limite
+  de taille.
+- **Condition** `leftover-food-at-most` (`count`, entier dans [0, `MAX_FOOD`[) : granulés encore
+  dans le bac (`World.food`, flottants compris), lus par `scenarioFacts` (`leftoverFood`). Le
+  siphon ou les poissons la rendent vraie ; laissés au fond, les restes finissent aussi par
+  disparaître en pourrissant, en chargeant l'eau : c'est pourquoi la consigne vient après la
+  ration, pour constater qu'une petite ration est mangée en entier. Testée avec et sans geste.
+- **Consignes** : « Siphonner » (`maintenance-done` sur `siphon`, notée en terminant l'étape du
+  siphon de la séance d'entretien), « Réduire la ration » (`fed`, un clic), « Vérifier qu'il ne
+  reste rien » (`leftover-food-at-most` 0), « Regarder l'ammoniaque retomber » (au plus
+  0,3 mg/L, seuil d'observation, approximation de jeu).
+- **Temps imparti** : 20 minutes, quatre jours de jeu à ×4, niveau découverte. Testé à gros pas :
+  avec une ration trop grosse (`OVERFED_DROPS`, douze clics par jour, le reste pourrit) et les
+  restes laissés au fond, l'ammoniaque ne passe jamais sous le seuil ; restes siphonnés et ration
+  mangée en entier, elle y passe avant la fin du deuxième jour et toutes les consignes sont
+  faites.
+- **Limite** : la simulation ne garde pas de restes durables (pas de « mulm » au sol) ; le siphon
+  n'aspire que des granulés de moins d'une minute de jeu. La consigne « Siphonner » est donc un
+  geste d'entretien, pas une course contre la pourriture.
+- **Courbe du bilan** : l'ammoniaque (la condition sur les restes y est rattachée).
+- **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
+  celles du bac de départ du scénario, nourri (pourriture des restes de départ, baisse de
+  l'ammoniaque).

@@ -26,6 +26,7 @@ import {
   NEWCOMER_OBSERVATION_DAYS,
 } from '../../sim/classroom-scenario-newcomer';
 import { ICH_CURE_CYCLES } from '../../sim/treatment';
+import { OVERFED_DROPS, OVERFEEDING_AMMONIA } from '../../sim/classroom-scenario-overfeeding';
 import { ARRIVAL_EN } from './catalog-arrival-en';
 import type { CLASSROOM_FR } from './catalog-classroom-fr';
 
@@ -117,6 +118,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.daysElapsedAtLeast': 'Game days elapsed: at least {count}',
   'scenario.condition.animalInQuarantine': 'In quarantine: {species}',
   'scenario.condition.quarantineTreatment': 'White spot treatment under way in quarantine',
+  'scenario.condition.leftoverFoodAtMost': 'Uneaten pellets in the tank: at most {count}',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
   'guide.scenarioCopy': 'Copy link',
@@ -394,4 +396,26 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.nouvelArrivant.healthy.action':
     'Look closely at the neons: no white spot. Then “Quarantine” group: “Bring back to the shown tank”.',
   'scenario.nouvelArrivant.healthy.why': `The disease stayed in quarantine. ${ACCLIMATION_EN}.`,
+  'scenario.tropAManger.title': 'Too much food',
+  'scenario.tropAManger.goal':
+    'See that uneaten food pollutes the water: remove the leftovers with the siphon, give a ration the fish eat entirely, and watch the ammonia fall.',
+  'scenario.tropAManger.conclusion':
+    'Uneaten food rots and turns into ammonia. A small ration, eaten entirely, and a pass of the siphon over the floor when leftovers lie around keep the water healthy.',
+  'scenario.tropAManger.siphon.title': 'Siphon the floor',
+  'scenario.tropAManger.siphon.action':
+    '“Maintenance” at the bottom, then “Look after the tank”; at the “The siphon” step, move the hose over the floor, then “Step done”.',
+  'scenario.tropAManger.siphon.why': `A pellet nobody eats rots on the floor: all its nitrogen goes into the water as ammonia, twice as much as if it had been eaten (game approximation, after Global Seafood Alliance). Here, the water is already above ${COMPOUND_THRESHOLDS.ammonia.watch} mg/L, the gauge's “watch” threshold.`,
+  'scenario.tropAManger.ration.title': 'Cut down the ration',
+  'scenario.tropAManger.ration.action':
+    '“Feed” button or the G key, only once: a small ration, not a handful.',
+  'scenario.tropAManger.ration.why': `Species sheets advise what is eaten in two minutes; a little less food is better than too much (Aquarium Co-Op, Petco). The previous meals were ${OVERFED_DROPS} clicks.`,
+  'scenario.tropAManger.eaten.title': 'Check that nothing is left',
+  'scenario.tropAManger.eaten.action':
+    'Look at the floor: the step is ticked when no pellet is left in the tank.',
+  'scenario.tropAManger.eaten.why':
+    'A well-sized ration is eaten entirely: nothing falls to the floor, nothing rots. A forgotten pellet rots within half a game minute (game approximation).',
+  'scenario.tropAManger.ammonia.title': 'Watch the ammonia fall',
+  'scenario.tropAManger.ammonia.action': `Let the tank run (speed ×4), one small ration per game day; follow the NH₃/NH₄⁺ curve down to ${OVERFEEDING_AMMONIA} mg/L.`,
+  'scenario.tropAManger.ammonia.why':
+    'With no leftovers rotting, the mature filter removes the ammonia faster than it comes in. With the previous ration, it would never get this low. Observation threshold: game approximation.',
 };
