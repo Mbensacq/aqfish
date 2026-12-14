@@ -110,7 +110,7 @@ const MAX: PopulationCounts = Object.fromEntries(
 ) as unknown as PopulationCounts;
 
 const QUARANTINE: QuarantineView = {
-  tanks: [{ id: 2, name: 'Bac B', species: ['neon'], sick: 2, filter: 40 }],
+  tanks: [{ id: 2, name: 'Bac B', species: ['neon'], sick: 2, filter: 40, treating: false }],
   sickHere: 0,
 };
 

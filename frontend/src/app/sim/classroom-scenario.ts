@@ -27,6 +27,9 @@ import {
   type MutableWaterState,
 } from './water';
 import { MAX_PH, MIN_PH } from './water-ph';
+import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
+import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
+import type { SpeciesId } from './species';
 import { MAX_CONCENTRATIONS } from './water-units';
 import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
@@ -118,7 +121,14 @@ export type ScenarioCondition =
    * Au moins `days` jours de jeu écoulés depuis le début du scénario, entier dans
    * [1, `MAX_SCENARIO_DAYS`], à la durée de journée par défaut (`DEFAULT_DAY_LENGTH_SECONDS`, #1176).
    */
-  | { readonly kind: 'days-elapsed-at-least'; readonly days: number };
+  | { readonly kind: 'days-elapsed-at-least'; readonly days: number }
+  /**
+   * Un animal de l'espèce `species` est dans un bac de quarantaine de la pièce (#1177) : vraie
+   * seulement après le transfert à l'épuisette, le temps ne la valide jamais.
+   */
+  | { readonly kind: 'animal-in-quarantine'; readonly species: SpeciesId }
+  /** Cure des points blancs en cours dans un bac de quarantaine (#1177). */
+  | { readonly kind: 'quarantine-treatment-active' };
 
 /** Jours de jeu qu'une condition « jours écoulés » peut viser, au plus (#1176). */
 export const MAX_SCENARIO_DAYS = 30;
@@ -312,6 +322,10 @@ export interface ScenarioFacts {
   readonly bacteriaStarter: boolean;
   /** Distributeur automatique posé, réserve non vide (`World.feeder`, #1176). */
   readonly feederFilled: boolean;
+  /** Espèces présentes dans les bacs de quarantaine de la pièce, sans doublon (#1177). */
+  readonly quarantined: readonly SpeciesId[];
+  /** Cure des points blancs en cours dans un bac de quarantaine (#1177). */
+  readonly quarantineTreatment: boolean;
 }
 
 /** Avancement d'un scénario. */
@@ -336,8 +350,14 @@ export interface ScenarioView {
 export type ScenarioValidation =
   { readonly ok: true } | { readonly ok: false; readonly error: string };
 
-/** Instantané de `world`, sans le modifier. */
-export function scenarioFacts(world: World): ScenarioFacts {
+/**
+ * Instantané de `world`, sans le modifier ; la quarantaine de la pièce (`quarantine`, #1177) est
+ * lue à part, le bac affiché ne la connaît pas (aucune par défaut).
+ */
+export function scenarioFacts(
+  world: World,
+  quarantine: QuarantineFacts = NO_QUARANTINE_FACTS,
+): ScenarioFacts {
   return {
     time: world.time,
     animals: world.entities.length,
@@ -350,10 +370,10 @@ export function scenarioFacts(world: World): ScenarioFacts {
     log: world.maintenance?.log ?? [],
     temperature: world.water.temperature,
     heater: targetTemperature(world.water, world.environment),
-    ichVisible: countIchVisible(world),
+    ichVisible: countIch(world, isIchContagious),
     plants: countPlants(world),
     ph: world.water.ph,
-    ichInfected: countIchInfected(world),
+    ichInfected: countIch(world, isIchAge),
     ichTreatment: world.water.ichCure !== undefined,
     lighting: lightingOf(world.water),
     algaeVisible: countAlgaeVisible(world.water.algae),
@@ -362,6 +382,8 @@ export function scenarioFacts(world: World): ScenarioFacts {
     filterMaturity: filterMaturityPercent(world.water) / 100,
     bacteriaStarter: world.water.bacteriaStarter !== undefined,
     feederFilled: world.feeder !== undefined && world.feeder.stock > 0,
+    quarantined: quarantine.quarantined,
+    quarantineTreatment: quarantine.quarantineTreatment,
   };
 }
 
@@ -387,22 +409,14 @@ function countAlgaeVisible(algae: readonly number[] | undefined): number {
   return count;
 }
 
-/** Animaux aux points blancs visibles, sans tableau intermédiaire (appelé à chaque relevé). */
-function countIchVisible(world: World): number {
+/**
+ * Animaux dont l'âge des points blancs vérifie `test` : visibles (`isIchContagious`) ou atteints,
+ * incubation comprise (`isIchAge`). Sans tableau intermédiaire (appelé à chaque relevé).
+ */
+function countIch(world: World, test: (ich: number | undefined) => boolean): number {
   let count = 0;
   for (const entity of world.entities) {
-    if (isIchContagious(entity.ich)) {
-      count++;
-    }
-  }
-  return count;
-}
-
-/** Animaux atteints de points blancs, incubation comprise (appelé à chaque relevé). */
-function countIchInfected(world: World): number {
-  let count = 0;
-  for (const entity of world.entities) {
-    if (isIchAge(entity.ich)) {
+    if (test(entity.ich)) {
       count++;
     }
   }
@@ -571,6 +585,9 @@ export function conditionMet(
   if (isWaterCondition(condition)) {
     return waterConditionMet(condition, facts);
   }
+  if (isCareCondition(condition)) {
+    return careConditionMet(condition, facts);
+  }
   switch (condition.kind) {
     case 'animals-at-least':
       return facts.animals >= condition.count;
@@ -586,14 +603,8 @@ export function conditionMet(
       return facts.ichVisible >= condition.count;
     case 'plants-at-least':
       return facts.plants >= condition.count;
-    case 'ich-treatment-active':
-      return facts.ichTreatment;
     case 'ich-infected-at-most':
       return facts.ichInfected <= condition.count;
-    case 'bacteria-starter-active':
-      return facts.bacteriaStarter;
-    case 'feeder-installed-and-filled':
-      return facts.feederFilled;
     case 'days-elapsed-at-least':
       return facts.time - progress.startedAt >= condition.days * DEFAULT_DAY_LENGTH_SECONDS;
   }
@@ -719,6 +730,9 @@ function unreachable(condition: ScenarioCondition): string | null {
   if (isWaterCondition(condition)) {
     return waterUnreachable(condition);
   }
+  if (isCareCondition(condition)) {
+    return careUnreachable(condition);
+  }
   switch (condition.kind) {
     case 'animals-at-least':
     case 'ich-visible-at-least':
@@ -732,9 +746,6 @@ function unreachable(condition: ScenarioCondition): string | null {
       return countOutOf(condition.days, 1, MAX_SCENARIO_DAYS, 'jours de jeu');
     case 'fed':
     case 'maintenance-done':
-    case 'ich-treatment-active':
-    case 'bacteria-starter-active':
-    case 'feeder-installed-and-filled':
       return null;
   }
 }

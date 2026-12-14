@@ -1,5 +1,6 @@
 import type { Locale } from '../../core/i18n/i18n';
 import type { ScenarioCompound, ScenarioCondition } from '../../sim/classroom-scenario';
+import { speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import { maintenanceTaskLabel } from '../dashboard-texts/dashboard-texts';
 import type { Translate } from '../i18n/i18n';
 import { formatReportNumber } from './scenario-report-format';
@@ -100,6 +101,11 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'feeder-installed-and-filled': (_c, w) => w.t('scenario.condition.feederFilled'),
   'days-elapsed-at-least': (c, w) =>
     w.t('scenario.condition.daysElapsedAtLeast', { count: c.days }),
+  'animal-in-quarantine': (c, w) =>
+    w.t('scenario.condition.animalInQuarantine', {
+      species: speciesLabelsIn(w.t, c.species).singular,
+    }),
+  'quarantine-treatment-active': (_c, w) => w.t('scenario.condition.quarantineTreatment'),
 };
 
 /**

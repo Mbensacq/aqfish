@@ -169,6 +169,8 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
       filterMaturity: 0.05,
       bacteriaStarter: false,
       feederFilled: false,
+      quarantined: [],
+      quarantineTreatment: false,
     };
     const next = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts);
     const view = scenarioView(NITROGEN_CYCLE_SCENARIO, next);

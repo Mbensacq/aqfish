@@ -90,6 +90,16 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Game days elapsed: at least 7',
       ],
       [
+        { kind: 'animal-in-quarantine', species: 'guppy' },
+        'En quarantaine : guppy',
+        'In quarantine: guppy',
+      ],
+      [
+        { kind: 'quarantine-treatment-active' },
+        'Traitement contre les points blancs en cours dans la quarantaine',
+        'White spot treatment under way in quarantine',
+      ],
+      [
         { kind: 'lighting-at-most', hours: 8 },
         'Éclairage : au plus 8 h par jour',
         'Lighting: at most 8 h a day',

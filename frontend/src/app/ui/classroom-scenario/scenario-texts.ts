@@ -25,7 +25,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -318,6 +318,33 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         title: 'scenario.partirEnVacances.test.title',
         action: 'scenario.partirEnVacances.test.action',
         why: 'scenario.partirEnVacances.test.why',
+      },
+    },
+  },
+  'nouvel-arrivant': {
+    title: 'scenario.nouvelArrivant.title',
+    conclusion: 'scenario.nouvelArrivant.conclusion',
+    goal: 'scenario.nouvelArrivant.goal',
+    steps: {
+      isolate: {
+        title: 'scenario.nouvelArrivant.isolate.title',
+        action: 'scenario.nouvelArrivant.isolate.action',
+        why: 'scenario.nouvelArrivant.isolate.why',
+      },
+      treat: {
+        title: 'scenario.nouvelArrivant.treat.title',
+        action: 'scenario.nouvelArrivant.treat.action',
+        why: 'scenario.nouvelArrivant.treat.why',
+      },
+      observe: {
+        title: 'scenario.nouvelArrivant.observe.title',
+        action: 'scenario.nouvelArrivant.observe.action',
+        why: 'scenario.nouvelArrivant.observe.why',
+      },
+      healthy: {
+        title: 'scenario.nouvelArrivant.healthy.title',
+        action: 'scenario.nouvelArrivant.healthy.action',
+        why: 'scenario.nouvelArrivant.healthy.why',
       },
     },
   },

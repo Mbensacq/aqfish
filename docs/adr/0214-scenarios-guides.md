@@ -505,3 +505,40 @@ automatique (#583, ADR 0136), le geste de tout propriétaire qui part quelques j
 - **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
   celles du bac de départ du scénario, distributeur posé à 13 h et 17 h (deux rations dans la
   fenêtre relevée), sans nourrissage à la main (`SCENARIO_EXPECTED`).
+
+## Lot 19 : « Un nouvel arrivant » (#1177, Dev, cycle 449)
+
+Deuxième scénario de l'épopée v1.53 : la quarantaine (#547, ADR 0127), conseil n° 1 donné à qui
+achète un poisson.
+
+- **Données à part** : `sim/classroom-scenario-newcomer.ts` (`NEWCOMER_SCENARIO`), repris en
+  dernier dans `CLASSROOM_SCENARIOS`.
+- **Deux bacs** : le scénario part d'un seul bac (l'import remplace la pièce) ; l'élève pose le
+  bac de quarantaine lui-même (« Isoler en quarantaine », proposé dès qu'un animal du bac affiché
+  est malade, incubation comprise). Les conditions lisent la quarantaine à part du bac affiché :
+  `scenarioFacts(world, quarantine)` reçoit les faits tirés de la vue de la liste des bacs
+  (`quarantineFacts(quarantineView)`, espèces présentes et cure en cours) ; la session les lit sur
+  l'hôte (`ScenarioHost.quarantine`, facultatif : sans lui, aucune quarantaine). Le lien
+  `?scenario=` n'a donc rien à changer.
+- **Conditions** `animal-in-quarantine` (`species`, espèce du catalogue) et
+  `quarantine-treatment-active` : vraies seulement après le geste (testé avec et sans). Un soin du
+  bac affiché ne valide pas la seconde. Elles rejoignent, avec les conditions de traitement,
+  d'amorce et de distributeur, `sim/scenario-care-conditions.ts` : `sim/classroom-scenario.ts`
+  atteignait la limite de taille et de complexité.
+- **Scénario** : bac tropical mûr, un guppy porteur sans signe (premier poisson du bac, seul de
+  son espèce : l'épuisette le trouve) et huit néons. Consignes « Isoler le nouvel arrivant »,
+  « Le soigner à part » (médicament dans la quarantaine), « Le garder en observation » (sept jours
+  de jeu depuis le début : cinq jours de cure au-dessus de 24 °C, puis deux), « Vérifier le bac
+  principal, puis ramener le guppy » (malades du bac principal au plus 0). Le retour lui-même
+  n'est pas une condition : « animal hors de quarantaine » serait vraie au départ, ce que la
+  validation refuse ; la consigne et la conclusion le demandent, avec le rappel d'acclimatation
+  (`QUARANTINE_ACCLIMATION_REMINDER`).
+- **Temps imparti** : 45 minutes, neuf jours de jeu à la vitesse ×4, niveau intermédiaire.
+  Testé à gros pas, les deux bacs avancés chacun de son côté (mondes indépendants, ADR 0061) :
+  sans quarantaine, les néons sont atteints avant la fin de la séance ; isolé à la première minute
+  et soigné tous les deux jours, aucun néon n'est atteint, le guppy guérit, toutes les consignes
+  sont faites. L'isolement doit venir avant les premiers points (cinq minutes de jeu, un peu
+  plus d'une minute réelle à ×4) : la contagion ne part que d'un poisson aux points visibles.
+- **Courbe du bilan** : les nitrates du bac principal (aucune consigne ne porte sur l'eau).
+- **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
+  celles du bac de départ du scénario, nourri (incubation du guppy jusqu'à ses premiers signes).

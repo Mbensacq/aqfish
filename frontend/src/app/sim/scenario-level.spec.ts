@@ -5,6 +5,7 @@ import {
   NITROGEN_CYCLE_SCENARIO,
   type ClassroomScenario,
 } from './classroom-scenario';
+import { NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import {
@@ -45,6 +46,16 @@ describe('niveau et durée des scénarios (#1147)', () => {
     ).toBeNull();
     expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).toContain(VACATION_SCENARIO);
     expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).not.toContain(VACATION_SCENARIO);
+  });
+
+  it('« Un nouvel arrivant » : intermédiaire, 45 minutes, dans les bornes (#1177)', () => {
+    expect(NEWCOMER_SCENARIO.level).toBe('intermediaire');
+    expect(NEWCOMER_SCENARIO.durationMinutes).toBe(45);
+    expect(
+      invalidLevelOrDuration(NEWCOMER_SCENARIO.level, NEWCOMER_SCENARIO.durationMinutes),
+    ).toBeNull();
+    expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).toContain(NEWCOMER_SCENARIO);
+    expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).not.toContain(NEWCOMER_SCENARIO);
   });
 
   it('les deux niveaux sont représentés dans la liste', () => {

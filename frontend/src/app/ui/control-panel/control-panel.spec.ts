@@ -289,7 +289,7 @@ class TestHost {
   onQuarantineInstalled(): void {
     this.layout.push(['quarantaine', null]);
     this.quarantine.set({
-      tanks: [{ id: 1, name: 'Quarantaine', species: [], sick: 0, filter: 5 }],
+      tanks: [{ id: 1, name: 'Quarantaine', species: [], sick: 0, filter: 5, treating: false }],
       sickHere: 0,
     });
   }
@@ -471,7 +471,7 @@ describe('ControlPanel', () => {
     });
 
     it('filtre neuf d’un bac posé (#553) : avancement et amorce, rien une fois mûr', async () => {
-      const posed = { id: 2, name: 'Quarantaine', species: [], sick: 0 };
+      const posed = { id: 2, name: 'Quarantaine', species: [], sick: 0, treating: false };
       fixture.componentInstance.quarantine.set({
         tanks: [{ ...posed, filter: 12 }],
         sickHere: 0,
@@ -508,8 +508,15 @@ describe('ControlPanel', () => {
     it('quarantaine (#547) : malades dans la liste, gestes de soin et retour d’un animal', async () => {
       fixture.componentInstance.quarantine.set({
         tanks: [
-          { id: 2, name: 'Bac posé', species: [], sick: 0, filter: null },
-          { id: 3, name: 'Quarantaine', species: ['neon', 'guppy'], sick: 2, filter: null },
+          { id: 2, name: 'Bac posé', species: [], sick: 0, filter: null, treating: false },
+          {
+            id: 3,
+            name: 'Quarantaine',
+            species: ['neon', 'guppy'],
+            sick: 2,
+            filter: null,
+            treating: false,
+          },
         ],
         sickHere: 0,
       });
@@ -536,8 +543,15 @@ describe('ControlPanel', () => {
     it('quarantaine (#547) : le dernier bac posé par défaut, puis le bac choisi dans la liste', async () => {
       fixture.componentInstance.quarantine.set({
         tanks: [
-          { id: 2, name: 'Bac posé', species: ['neon'], sick: 0, filter: null },
-          { id: 3, name: 'Quarantaine', species: ['guppy'], sick: 1, filter: null },
+          { id: 2, name: 'Bac posé', species: ['neon'], sick: 0, filter: null, treating: false },
+          {
+            id: 3,
+            name: 'Quarantaine',
+            species: ['guppy'],
+            sick: 1,
+            filter: null,
+            treating: false,
+          },
         ],
         sickHere: 0,
       });

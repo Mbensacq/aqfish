@@ -22,6 +22,12 @@ import { FEEDER_CAPACITY } from '../../sim/auto-feeder';
 import { formatHour } from '../../sim/daylight';
 import { COMPOUND_THRESHOLDS } from '../../sim/water-quality';
 import { frenchNumber } from '../../sim/species-sheet';
+import {
+  NEWCOMER_INCUBATION_MINUTES,
+  NEWCOMER_OBSERVATION_DAYS,
+} from '../../sim/classroom-scenario-newcomer';
+import { QUARANTINE_ACCLIMATION_REMINDER } from '../../sim/quarantine';
+import { ICH_CURE_CYCLES } from '../../sim/treatment';
 
 /**
  * Catalogue français des scénarios guidés pour la classe (#1117, ADR 0214) : panneau
@@ -107,6 +113,9 @@ export const CLASSROOM_FR = {
   'scenario.condition.bacteriaStarter': 'Amorce de bactéries versée et active',
   'scenario.condition.feederFilled': 'Distributeur automatique posé et rempli',
   'scenario.condition.daysElapsedAtLeast': 'Jours de jeu écoulés : au moins {count}',
+  'scenario.condition.animalInQuarantine': 'En quarantaine : {species}',
+  'scenario.condition.quarantineTreatment':
+    'Traitement contre les points blancs en cours dans la quarantaine',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',
@@ -370,4 +379,24 @@ export const CLASSROOM_FR = {
   'scenario.partirEnVacances.test.action':
     'Lisez la jauge NH₃/NH₄⁺, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
   'scenario.partirEnVacances.test.why': `Avec une ration par jour, l’ammoniaque reste sous ${frenchNumber(COMPOUND_THRESHOLDS.ammonia.watch)} mg/L, le seuil « à surveiller » de la jauge, et les poissons n’ont pas jeûné (approximation de jeu).`,
+  'scenario.nouvelArrivant.title': 'Un nouvel arrivant',
+  'scenario.nouvelArrivant.goal':
+    'Apprendre à mettre en quarantaine un poisson qui vient d’être acheté : l’isoler, le soigner à part et l’observer, pour protéger le bac principal.',
+  'scenario.nouvelArrivant.conclusion': `Le nouvel arrivant a passé sa quarantaine : isolé dès son arrivée, soigné à part, observé, il retrouve un bac resté sain. ${QUARANTINE_ACCLIMATION_REMINDER}.`,
+  'scenario.nouvelArrivant.isolate.title': 'Isoler le nouvel arrivant',
+  'scenario.nouvelArrivant.isolate.action': `Tout de suite : Réglages, Bac et milieu, « Isoler en quarantaine », puis « Transférer à l’épuisette » le guppy vers « Quarantaine ». Ses points blancs apparaissent après ${NEWCOMER_INCUBATION_MINUTES} minutes de jeu.`,
+  'scenario.nouvelArrivant.isolate.why':
+    'Un poisson acheté peut porter une maladie sans signe : on le garde à part avant de le mêler au bac (UC Davis, Merck). Les points blancs passent d’un poisson à l’autre dès qu’ils sont visibles.',
+  'scenario.nouvelArrivant.treat.title': 'Le soigner à part',
+  'scenario.nouvelArrivant.treat.action':
+    'Réglages, Bac et milieu, groupe « Quarantaine » : « Médicament », une dose ; puis une autre tous les deux jours de jeu.',
+  'scenario.nouvelArrivant.treat.why':
+    'Le médicament ne va que dans l’eau de la quarantaine : les néons du bac principal n’en reçoivent pas. Notice du produit : une dose les jours 1 et 3 (Sera).',
+  'scenario.nouvelArrivant.observe.title': 'Le garder en observation',
+  'scenario.nouvelArrivant.observe.action': `Laissez tourner le bac (vitesse ×4), en redosant le médicament : la consigne se coche après ${NEWCOMER_OBSERVATION_DAYS} jours de jeu.`,
+  'scenario.nouvelArrivant.observe.why': `Au-dessus de 24 °C, il faut traiter au moins ${ICH_CURE_CYCLES} cycles du parasite, un par jour (aquariumscience.org, source secondaire ; Texas A&M), puis vérifier que les points ne reviennent pas. Dans la réalité, une quarantaine dure 30 jours (UC Davis) ; ici, le temps est compressé.`,
+  'scenario.nouvelArrivant.healthy.title': 'Vérifier le bac principal, puis ramener le guppy',
+  'scenario.nouvelArrivant.healthy.action':
+    'Regardez les néons de près : aucun point blanc. Puis groupe « Quarantaine » : « Ramener au bac affiché ».',
+  'scenario.nouvelArrivant.healthy.why': `La maladie est restée dans la quarantaine. ${QUARANTINE_ACCLIMATION_REMINDER}.`,
 } as const;
