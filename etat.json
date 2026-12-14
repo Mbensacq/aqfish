@@ -16385,6 +16385,24 @@
         }
       },
       "metriques": {}
+    },
+    "453": {
+      "numero": 453,
+      "date": "2026-12-14",
+      "debut": "2026-12-14T08:53:44.860Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T08:53:44.860Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
