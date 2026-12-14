@@ -77,6 +77,10 @@ aucun halo, aucun dégradé, aucune lueur.
   (« 2 scénarios réussis sur 12 »). Dans la liste des scénarios du guide, triée par niveau puis
   durée (`sim/scenario-level.ts`), le seul bouton plein est « Lancer » du prochain conseillé,
   doublé du mot « conseillé ».
+- **Indice d'une consigne** (scénarios guidés, #1180) : sous la consigne en cours, bouton à
+  filet « Un indice » ; l'indice le remplace (« Indice : … »), et vient de lui-même après une
+  demi-journée de jeu sans progrès (`sim/scenario-hint.ts`). Un indice dit où chercher, jamais
+  la valeur à régler : aucun chiffre (vérifié par `scenario-texts.spec.ts`).
 - **Tuiles** : seulement quand l'objet est un choix visuel (milieux, espèces). Le reste en
   lignes : intitulé et explication à gauche, contrôle à droite, filet entre deux lignes.
 - **Ombres** : aucune, sauf l'assombrissement de la page derrière une fenêtre.

@@ -44,6 +44,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.label': 'Scenario:',
   'scenario.steps': 'Instructions',
   'scenario.why': 'Why?',
+  'scenario.hint': 'A hint',
+  'scenario.hintLabel': 'Hint:',
   'scenario.showDetails': 'Show details',
   'scenario.hideDetails': 'Hide details',
   'scenario.measure': 'Measured: {value} mg/L (target: {target} mg/L)',

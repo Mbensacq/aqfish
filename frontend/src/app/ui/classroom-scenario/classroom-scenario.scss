@@ -79,7 +79,8 @@
 
 .scenario__action,
 .scenario__why,
-.scenario__measure {
+.scenario__measure,
+.scenario__hint {
   padding-left: 19px;
 }
 
@@ -107,6 +108,11 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+// « Un indice » (#1180) : sous la consigne en cours, aligné sur son texte.
+.scenario__hint-ask {
+  margin: 4px 0 2px 19px;
 }
 
 // Bouton « Afficher le détail » : téléphone seulement (#1126).

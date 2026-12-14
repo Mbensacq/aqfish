@@ -147,6 +147,11 @@ export interface ScenarioStep {
   readonly action: string;
   /** Pourquoi, avec sa source ou la mention « approximation de jeu ». */
   readonly why: string;
+  /**
+   * Indice court, affiché à la demande ou après un moment sans progrès (#1180,
+   * `sim/scenario-hint.ts`) : il dit où chercher, jamais la valeur à régler (aucun chiffre).
+   */
+  readonly hint: string;
   readonly condition: ScenarioCondition;
 }
 
@@ -239,6 +244,7 @@ export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
       title: 'Ajouter trois poissons',
       action: 'Réglages, Population : trois petits poissons (néons ou guppys).',
       why: 'Le bac est neuf et vide : son filtre contient encore très peu de bactéries.',
+      hint: 'Ouvrez Réglages, partie Population : choisissez une petite espèce, puis augmentez son effectif.',
       condition: { kind: 'animals-at-least', count: NITROGEN_FISH },
     },
     {
@@ -246,6 +252,7 @@ export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
       title: 'Nourrir',
       action: 'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
       why: 'Les déchets des poissons et les restes de nourriture produisent de l’ammoniaque.',
+      hint: 'Il faut au moins un poisson dans le bac : la consigne se coche dès que des granulés tombent dans l’eau.',
       condition: { kind: 'fed' },
     },
     {
@@ -254,6 +261,7 @@ export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
       action:
         'Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NH₃/NH₄⁺.',
       why: 'Un filtre neuf demande 6 à 8 semaines pour éliminer l’ammoniaque (UF/IFAS) : elle s’accumule d’abord. Seuil d’observation : approximation de jeu.',
+      hint: 'L’ammoniaque monte lentement, sur plusieurs jours de jeu : accélérez le temps et nourrissez chaque jour.',
       condition: {
         kind: 'compound-at-least',
         compound: 'ammonia',
@@ -265,6 +273,7 @@ export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
       title: 'Observer la montée des nitrites',
       action: 'Continuez à nourrir chaque jour ; suivez la courbe NO₂⁻.',
       why: 'Des bactéries transforment l’ammoniaque en nitrites, que d’autres transforment ensuite en nitrates : le pic des nitrites suit celui de l’ammoniaque. Seuil d’observation : approximation de jeu.',
+      hint: 'Les nitrites ne montent qu’après l’ammoniaque : continuez à nourrir chaque jour et laissez passer le temps.',
       condition: {
         kind: 'compound-at-least',
         compound: 'nitrite',
@@ -277,6 +286,7 @@ export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
       action:
         'Notez les valeurs des jauges, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: 'Un test montre le problème avant que les poissons en souffrent.',
+      hint: 'La consigne se coche quand le test est noté au journal : dans le panneau Entretien, cliquez sur « Fait ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -284,6 +294,7 @@ export const NITROGEN_CYCLE_SCENARIO: ClassroomScenario = {
       title: 'Changer une partie de l’eau',
       action: 'Réglages, Eau et matériel : « Changer l’eau ».',
       why: 'Changer 25 à 50 % de l’eau dilue l’ammoniaque et les nitrites pendant que le filtre mûrit (UF/IFAS).',
+      hint: 'Le bouton « Changer l’eau » est dans Réglages, partie Eau et matériel : un seul changement suffit.',
       condition: { kind: 'maintenance-done', task: 'waterChange' },
     },
   ],

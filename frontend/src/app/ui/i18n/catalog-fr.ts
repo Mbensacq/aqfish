@@ -16,6 +16,7 @@ import { CARE_FR } from './catalog-care-fr';
 import { LABELS_FR } from './catalog-labels-fr';
 import { CONTENT_FR } from './catalog-content-fr';
 import { SAVE_FR } from './catalog-save-fr';
+import { SCENARIO_HINTS_FR } from './catalog-scenario-hints-fr';
 import { COMMANDS_FR } from './catalog-commands-fr';
 import { GESTURES_FR } from './catalog-gestures-fr';
 import { SHEET_FR } from './catalog-sheet-fr';
@@ -324,6 +325,8 @@ export const FR = {
   ...ARRIVAL_FR,
   // Scénarios guidés pour la classe (#1117).
   ...CLASSROOM_FR,
+  // Indices des consignes des scénarios guidés (#1180).
+  ...SCENARIO_HINTS_FR,
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Clé d'un texte de l'interface. */

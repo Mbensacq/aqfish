@@ -1,0 +1,106 @@
+import { SCENARIO_HINTS_FR } from './catalog-scenario-hints-fr';
+
+/** Indices des consignes des scénarios guidés (#1180), en anglais : aucun chiffre non plus. */
+export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, string>> = {
+  'scenario.cycleAzote.addFish.hint':
+    'Open Settings, Population section: pick a small species, then raise its count.',
+  'scenario.cycleAzote.feed.hint':
+    'There must be at least one fish in the tank: the step is ticked as soon as pellets drop into the water.',
+  'scenario.cycleAzote.ammonia.hint':
+    'Ammonia rises slowly, over several game days: speed up time and feed every day.',
+  'scenario.cycleAzote.nitrite.hint':
+    'Nitrite only rises after ammonia: keep feeding every day and let time pass.',
+  'scenario.cycleAzote.testWater.hint':
+    'The step is ticked when the test is written in the log: in the Maintenance panel, click “Done”.',
+  'scenario.cycleAzote.changeWater.hint':
+    'The “Change the water” button is in Settings, Water and equipment section: a single change is enough.',
+  'scenario.tropDePoissons.feed.hint':
+    'One click on “Feed” is enough: the step is ticked as soon as pellets drop into the water.',
+  'scenario.tropDePoissons.ammonia.hint':
+    'With so many fish, ammonia rises quickly: speed up time and feed every day.',
+  'scenario.tropDePoissons.testWater.hint':
+    'In the Maintenance panel, at the bottom of the screen, find the “Water test” row and click “Done”.',
+  'scenario.tropDePoissons.remove.hint':
+    'In Settings, Population, lower the count of each species: the total counts all species together.',
+  'scenario.tropDePoissons.changeWater.hint':
+    'The “Change the water” button is in Settings, Water and equipment section.',
+  'scenario.panneChauffage.cooling.hint':
+    'Nothing to set for now: speed up time and watch the thermometer go down.',
+  'scenario.panneChauffage.testWater.hint':
+    'Write down the temperature, then in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.panneChauffage.spots.hint':
+    'Bring the camera close to the fish with the mouse wheel; if nothing shows yet, let a little time pass.',
+  'scenario.panneChauffage.heater.hint':
+    'The heater is set in Settings, Water and equipment section: set it back to the temperature tropical fish live at.',
+  'scenario.panneChauffage.warm.hint':
+    'The heater is set: speed up time, the water warms up little by little.',
+  'scenario.plantesNitrates.testWater.hint':
+    'Read the nitrate gauge, then in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.plantesNitrates.plant.hint':
+    'In the decor editor, pick a plant, then click in the tank to place it; repeat until you reach the requested count.',
+  'scenario.plantesNitrates.feed.hint': 'The fish are still hungry: one click on “Feed”, as usual.',
+  'scenario.plantesNitrates.nitrate.hint':
+    'The more plants, the faster nitrates fall: speed up time, or add floating plants.',
+  'scenario.phDerive.testWater.hint':
+    'Read the pH gauge, then in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.phDerive.changeWater.hint':
+    'The “Change the water” button is in Settings, Water and equipment section: fresh water raises the pH.',
+  'scenario.phDerive.tolerated.hint': 'If the pH gauge stays red, change part of the water again.',
+  'scenario.phDerive.ideal.hint':
+    'Go step by step: a water change or a dose of “pH +”, then check the gauge before doing it again.',
+  'scenario.poissonMalade.spots.hint':
+    'White spots take a little time to show: speed up time and bring the camera close to the fish.',
+  'scenario.poissonMalade.heat.hint':
+    'The “Heat” button is in Settings, Care and products section: each click warms the water by one degree.',
+  'scenario.poissonMalade.treat.hint':
+    '“Medication” is in Settings, Care and products section: one dose is enough to start the treatment.',
+  'scenario.poissonMalade.cured.hint':
+    'The treatment lasts several game days: speed up time and give another dose when the previous one runs out.',
+  'scenario.tropDeLumiere.light.hint':
+    'The “Lighting” setting is in Settings, Water and equipment section: lower the duration down to the limit in the step.',
+  'scenario.tropDeLumiere.note.hint':
+    'Count the green patches on the glass, then in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.tropDeLumiere.scrape.hint':
+    'Take the scraper from the bottom bar, then click each patch; turn around the tank to see every pane.',
+  'scenario.tropDeLumiere.coverage.hint':
+    'Scrape the remaining patches; also check the side and back panes by turning the camera.',
+  'scenario.filtreEncrasse.test.hint':
+    'Read the ammonia and nitrite gauges, then in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.filtreEncrasse.rinse.hint':
+    'Start “Look after the tank” in the Maintenance panel and go through the steps to the filter: choose the tank water, not the tap.',
+  'scenario.filtreEncrasse.ammonia.hint':
+    'The sponge is rinsed: you only need to wait. Speed up time and follow the ammonia curve.',
+  'scenario.filtreEncrasse.nitrite.hint': 'Nitrite falls after ammonia: let some more time pass.',
+  'scenario.amorceBacteries.test.hint':
+    'Read the ammonia gauge, then in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.amorceBacteries.dose.hint':
+    'The “Bacteria” product is in Settings, Care and products section: a single dose is enough.',
+  'scenario.amorceBacteries.feed.hint':
+    'One click on “Feed” or the G key: there must be at least one fish in the tank.',
+  'scenario.amorceBacteries.maturity.hint':
+    'The filter matures over several game days: speed up time and feed every day.',
+  'scenario.partirEnVacances.change.hint':
+    'The “Change the water” button is in Settings, Water and equipment section.',
+  'scenario.partirEnVacances.feeder.hint':
+    'Open the Maintenance panel, at the bottom of the screen: the “Install a feeder” button is there.',
+  'scenario.partirEnVacances.away.hint':
+    'Do not feed by hand: speed up time and let the feeder do the work.',
+  'scenario.partirEnVacances.test.hint':
+    'Read the ammonia gauge, then in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.nouvelArrivant.isolate.hint':
+    'First create the quarantine tank in Settings, Tank and setting, then move the guppy with the net.',
+  'scenario.nouvelArrivant.treat.hint':
+    'The medication is given in the “Quarantine” group of Settings, Tank and setting, not in Care and products.',
+  'scenario.nouvelArrivant.observe.hint':
+    'Speed up time and give another dose of medication when the treatment stops.',
+  'scenario.nouvelArrivant.healthy.hint':
+    'Bring the camera close to the neons; if they are healthy, bring the guppy back from the “Quarantine” group.',
+  'scenario.tropAManger.siphon.hint':
+    'In “Look after the tank”, at the siphon step, move the hose over the pellets on the floor, then “Step done”.',
+  'scenario.tropAManger.ration.hint':
+    'A single click on “Feed”: clicking several times gives a handful.',
+  'scenario.tropAManger.eaten.hint':
+    'Wait for the fish to eat; if pellets are left on the floor, use the siphon again.',
+  'scenario.tropAManger.ammonia.hint':
+    'Speed up time and give only a small ration per day: ammonia falls little by little.',
+};

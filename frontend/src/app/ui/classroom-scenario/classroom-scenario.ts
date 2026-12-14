@@ -28,7 +28,9 @@ interface StepLine {
  * scénario n'existe pas (#1119), il affiche seulement le message qui le dit. Sur téléphone (#1126),
  * le détail (action, pourquoi, autres consignes, note) est replié par défaut pour laisser voir le
  * bac ; un bouton le déplie. Sur grand écran, le bouton est masqué et tout est affiché. Une fois
- * le scénario terminé (#1134), « Imprimer le bilan » ouvre le bilan imprimable.
+ * le scénario terminé (#1134), « Imprimer le bilan » ouvre le bilan imprimable. Sous la consigne
+ * en cours, « Un indice » affiche son indice, qui vient aussi de lui-même après un moment de jeu
+ * sans progrès (#1180) ; la liste étant une région `aria-live`, l'indice est annoncé quand il paraît.
  */
 @Component({
   selector: 'app-classroom-scenario',
@@ -65,6 +67,20 @@ interface StepLine {
                 </p>
                 @if (measureText(); as text) {
                   <p class="scenario__measure" data-scenario-measure>{{ text }}</p>
+                }
+                @if (session.hintShown()) {
+                  <p class="scenario__hint" data-scenario-hint>
+                    <b>{{ t('scenario.hintLabel') }}</b> {{ t(line.keys.hint) }}
+                  </p>
+                } @else {
+                  <button
+                    type="button"
+                    class="scenario__quit scenario__hint-ask"
+                    data-scenario-hint-ask
+                    (click)="session.showHint()"
+                  >
+                    {{ t('scenario.hint') }}
+                  </button>
                 }
               }
             </li>

@@ -11,6 +11,7 @@ import {
 } from '../../sim/classroom-scenarios';
 import { setDecorInPlace } from '../../sim/decor-edit';
 import { EMPTY_QUARANTINE, type QuarantineView } from '../../sim/quarantine';
+import { AUTO_HINT_DELAY_SECONDS } from '../../sim/scenario-hint';
 import { parseWorld, serializeWorld } from '../../sim/save';
 import { applySpeciesCountsInPlace } from '../../sim/species-counts';
 import { cloneWorld, createDefaultWorld } from '../../sim/world';
@@ -374,5 +375,90 @@ describe('ClassroomScenarioSession, lien de la page (#1119)', () => {
     settle();
     expect(session.view()).toBeNull();
     expect(session.launched()).toBe(0);
+  });
+});
+
+describe('ClassroomScenarioSession, indices des consignes (#1180)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('sans scénario : pas d’indice, et le demander ne fait rien', () => {
+    const { session } = setup();
+    session.showHint();
+    expect(session.hintShown()).toBe(false);
+  });
+
+  it('« Un indice » l’affiche tout de suite ; la consigne cochée le cache', () => {
+    const { host, session, settle } = setup();
+    session.launch('cycle-azote');
+    settle();
+    expect(session.hintShown()).toBe(false);
+    session.showHint();
+    expect(session.hintShown()).toBe(true);
+
+    host.update((world) => {
+      applySpeciesCountsInPlace(world, [{ species: 'guppy', count: 3 }]);
+      world.time += 1;
+    });
+    settle();
+    expect(session.view()?.current?.id).toBe('feed');
+    expect(session.hintShown()).toBe(false);
+  });
+
+  it('indice automatique : rien juste avant le délai sans progrès, affiché pile au délai', () => {
+    const { host, session, settle } = setup();
+    session.launch('cycle-azote');
+    settle();
+    const start = host.world!.time;
+    host.update((world) => (world.time = start + AUTO_HINT_DELAY_SECONDS - 1));
+    settle();
+    expect(session.hintShown()).toBe(false);
+    host.update((world) => (world.time = start + AUTO_HINT_DELAY_SECONDS));
+    settle();
+    expect(session.view()?.current?.id).toBe('add-fish');
+    expect(session.hintShown()).toBe(true);
+  });
+
+  it('le délai repart de la dernière consigne cochée, pas du lancement', () => {
+    const { host, session, settle } = setup();
+    session.launch('cycle-azote');
+    settle();
+    const start = host.world!.time;
+    const checked = start + AUTO_HINT_DELAY_SECONDS - 10;
+    host.update((world) => {
+      applySpeciesCountsInPlace(world, [{ species: 'guppy', count: 3 }]);
+      world.time = checked;
+    });
+    settle();
+    expect(session.view()?.current?.id).toBe('feed');
+    host.update((world) => (world.time = start + AUTO_HINT_DELAY_SECONDS));
+    settle();
+    expect(session.hintShown()).toBe(false);
+    host.update((world) => (world.time = checked + AUTO_HINT_DELAY_SECONDS));
+    settle();
+    expect(session.hintShown()).toBe(true);
+  });
+
+  it('scénario terminé : plus d’indice', () => {
+    const { host, session, settle } = setup();
+    session.launch('cycle-azote');
+    settle();
+    session.showHint();
+    host.update((world) => {
+      applySpeciesCountsInPlace(world, [{ species: 'guppy', count: 3 }]);
+      world.nextFoodId += 1;
+      (world.water as MutableWaterState).ammonia = 0.3;
+      (world.water as MutableWaterState).nitrite = 0.3;
+      world.time += 3 * AUTO_HINT_DELAY_SECONDS;
+      world.maintenance = {
+        lastDone: { waterChange: 0, filter: 0, waterTest: 0, prune: 0 },
+        log: [
+          { task: 'waterChange', time: world.time },
+          { task: 'waterTest', time: world.time },
+        ],
+      };
+    });
+    settle();
+    expect(session.view()?.current).toBeNull();
+    expect(session.hintShown()).toBe(false);
   });
 });

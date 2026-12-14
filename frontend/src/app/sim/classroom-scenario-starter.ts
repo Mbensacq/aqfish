@@ -59,6 +59,7 @@ export const BACTERIA_STARTER_SCENARIO: ClassroomScenario = {
       action:
         'Lisez la jauge NH₃/NH₄⁺, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: `Le bac et son filtre sont neufs : le filtre n’a que ${Math.round(NEW_TANK_FILTER * 100)} % des bactéries d’un filtre mûr (approximation de jeu). Seul, il lui faut 6 à 8 semaines pour éliminer l’ammoniaque des poissons (UF/IFAS) ; dans le jeu, ${FILTER_MATURATION_DAYS / 7} semaines de jeu.`,
+      hint: 'Lisez la jauge d’ammoniaque, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -66,6 +67,7 @@ export const BACTERIA_STARTER_SCENARIO: ClassroomScenario = {
       title: 'Verser l’amorce',
       action: 'Réglages, Soins et produits : « Bactéries », une dose.',
       why: `Une amorce apporte des bactéries nitrifiantes vivantes. Elle n’a aucun effet immédiat sur l’eau : elle fait mûrir le filtre pendant ${STARTER_DAYS} jours de jeu (étiquette Stability, source secondaire). Une deuxième dose est refusée tant que la première agit : en verser plus n’accélère rien (approximation de jeu).`,
+      hint: 'Le produit « Bactéries » est dans Réglages, partie Soins et produits : une seule dose suffit.',
       condition: { kind: 'bacteria-starter-active' },
     },
     {
@@ -73,6 +75,7 @@ export const BACTERIA_STARTER_SCENARIO: ClassroomScenario = {
       title: 'Nourrir',
       action: 'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
       why: 'Les poissons nourris produisent l’ammoniaque que les bactéries du filtre transforment. Dans un vrai bac, elles en ont besoin pour se multiplier ; le jeu ne le simule pas (approximation de jeu).',
+      hint: 'Un clic sur « Nourrir » ou la touche G : il faut au moins un poisson dans le bac.',
       condition: { kind: 'fed' },
     },
     {
@@ -80,6 +83,7 @@ export const BACTERIA_STARTER_SCENARIO: ClassroomScenario = {
       title: 'Suivre les bactéries du filtre',
       action: `Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour : la consigne se coche quand le filtre a ${Math.round(STARTER_TARGET_MATURITY * 100)} % de ses bactéries.`,
       why: `Avec l’amorce, le filtre gagne environ ${STARTER_POINTS_PER_DAY} points par jour de jeu. Sans elle, il n’atteindrait qu’environ 8 % à la fin de la séance, et le dernier jour l’ammoniaque dépasserait ${frenchNumber(STARTER_AMMONIA_OBSERVATION)} mg/L (approximation de jeu).`,
+      hint: 'Le filtre mûrit sur plusieurs jours de jeu : accélérez le temps et nourrissez chaque jour.',
       condition: { kind: 'filter-maturity-at-least', maturity: STARTER_TARGET_MATURITY },
     },
   ],

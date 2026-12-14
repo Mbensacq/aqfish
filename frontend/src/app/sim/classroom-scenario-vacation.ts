@@ -54,6 +54,7 @@ export const VACATION_SCENARIO: ClassroomScenario = {
       title: 'Changer l’eau avant de partir',
       action: 'Réglages, Eau et matériel : « Changer l’eau ».',
       why: 'Partir avec une eau propre laisse de la marge pendant l’absence : les déchets de la semaine s’ajoutent à une eau peu chargée (approximation de jeu).',
+      hint: 'Le bouton « Changer l’eau » est dans Réglages, partie Eau et matériel.',
       condition: { kind: 'maintenance-done', task: 'waterChange' },
     },
     {
@@ -61,6 +62,7 @@ export const VACATION_SCENARIO: ClassroomScenario = {
       title: 'Poser le distributeur',
       action: `« Entretien » en bas, puis « Poser un distributeur » : il est posé plein, réglé sur une ration par jour à ${formatHour(VACATION_FEEDER_HOUR)}.`,
       why: `Un poisson tropical adulte en bonne santé supporte quelques jours sans manger (Aquarium Co-Op, Petco) ; pour une semaine, le distributeur lui évite de jeûner. Le distributeur contient ${FEEDER_CAPACITY} rations, deux semaines à une ration par jour (approximation de jeu).`,
+      hint: 'Ouvrez le panneau Entretien, en bas de l’écran : le bouton « Poser un distributeur » s’y trouve.',
       condition: { kind: 'feeder-installed-and-filled' },
     },
     {
@@ -68,6 +70,7 @@ export const VACATION_SCENARIO: ClassroomScenario = {
       title: 'Partir une semaine',
       action: `Laissez tourner le bac (vitesse ×4) sans nourrir à la main : la consigne se coche après ${VACATION_DAYS} jours de jeu.`,
       why: `Une seule ration par jour suffit : mieux vaut un peu moins de nourriture que trop (Aquarium Co-Op, Petco), les restes polluent l’eau. Sans distributeur, la faim moyenne des poissons dépasserait ${VACATION_HUNGER_PERCENT} % le dernier jour (approximation de jeu).`,
+      hint: 'Ne nourrissez pas à la main : accélérez le temps et laissez le distributeur travailler.',
       condition: { kind: 'days-elapsed-at-least', days: VACATION_DAYS },
     },
     {
@@ -76,6 +79,7 @@ export const VACATION_SCENARIO: ClassroomScenario = {
       action:
         'Lisez la jauge NH₃/NH₄⁺, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: `Avec une ration par jour, l’ammoniaque reste sous ${frenchNumber(COMPOUND_THRESHOLDS.ammonia.watch)} mg/L, le seuil « à surveiller » de la jauge, et les poissons n’ont pas jeûné (approximation de jeu).`,
+      hint: 'Lisez la jauge d’ammoniaque, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
   ],

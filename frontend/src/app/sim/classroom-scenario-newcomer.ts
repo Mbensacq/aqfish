@@ -63,6 +63,7 @@ export const NEWCOMER_SCENARIO: ClassroomScenario = {
       title: 'Isoler le nouvel arrivant',
       action: `Tout de suite : Réglages, Bac et milieu, « Isoler en quarantaine », puis « Transférer à l’épuisette » le guppy vers « Quarantaine ». Ses points blancs apparaissent après ${NEWCOMER_INCUBATION_MINUTES} minutes de jeu.`,
       why: 'Un poisson acheté peut porter une maladie sans signe : on le garde à part avant de le mêler au bac (UC Davis, Merck). Les points blancs passent d’un poisson à l’autre dès qu’ils sont visibles.',
+      hint: 'Créez d’abord le bac de quarantaine dans Réglages, Bac et milieu, puis transférez le guppy à l’épuisette.',
       condition: { kind: 'animal-in-quarantine', species: NEWCOMER_SPECIES },
     },
     {
@@ -71,6 +72,7 @@ export const NEWCOMER_SCENARIO: ClassroomScenario = {
       action:
         'Réglages, Bac et milieu, groupe « Quarantaine » : « Médicament », une dose ; puis une autre tous les deux jours de jeu.',
       why: 'Le médicament ne va que dans l’eau de la quarantaine : les néons du bac principal n’en reçoivent pas. Notice du produit : une dose les jours 1 et 3 (Sera).',
+      hint: 'Le médicament se donne dans le groupe « Quarantaine » de Réglages, Bac et milieu, pas dans Soins et produits.',
       condition: { kind: 'quarantine-treatment-active' },
     },
     {
@@ -78,6 +80,7 @@ export const NEWCOMER_SCENARIO: ClassroomScenario = {
       title: 'Le garder en observation',
       action: `Laissez tourner le bac (vitesse ×4), en redosant le médicament : la consigne se coche après ${NEWCOMER_OBSERVATION_DAYS} jours de jeu.`,
       why: `Au-dessus de 24 °C, il faut traiter au moins ${ICH_CURE_CYCLES} cycles du parasite, un par jour (aquariumscience.org, source secondaire ; Texas A&M), puis vérifier que les points ne reviennent pas. Dans la réalité, une quarantaine dure 30 jours (UC Davis) ; ici, le temps est compressé.`,
+      hint: 'Accélérez le temps et redonnez une dose de médicament quand la cure s’arrête.',
       condition: { kind: 'days-elapsed-at-least', days: NEWCOMER_OBSERVATION_DAYS },
     },
     {
@@ -86,6 +89,7 @@ export const NEWCOMER_SCENARIO: ClassroomScenario = {
       action:
         'Regardez les néons de près : aucun point blanc. Puis groupe « Quarantaine » : « Ramener au bac affiché ».',
       why: `La maladie est restée dans la quarantaine. ${ACCLIMATION}`,
+      hint: 'Approchez la caméra des néons ; s’ils sont sains, ramenez le guppy depuis le groupe « Quarantaine ».',
       condition: { kind: 'ich-infected-at-most', count: 0 },
     },
   ],

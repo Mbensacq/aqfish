@@ -42,6 +42,8 @@ export const CLASSROOM_FR = {
   'scenario.label': 'Scénario :',
   'scenario.steps': 'Consignes',
   'scenario.why': 'Pourquoi ?',
+  'scenario.hint': 'Un indice',
+  'scenario.hintLabel': 'Indice :',
   'scenario.showDetails': 'Afficher le détail',
   'scenario.hideDetails': 'Masquer le détail',
   'scenario.measure': 'Mesure : {value} mg/L (objectif : {target} mg/L)',

@@ -131,6 +131,36 @@ describe('ClassroomScenarioPanel, lien inconnu (#1119)', () => {
   });
 });
 
+describe('ClassroomScenarioPanel, indice (#1180)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('« Un indice » affiche l’indice de la consigne en cours, à la place du bouton', () => {
+    const { q, fixture, root } = setup();
+    const ask = q('[data-scenario-step="add-fish"] [data-scenario-hint-ask]');
+    expect(ask?.textContent?.trim()).toBe('Un indice');
+    expect(q('[data-scenario-hint]')).toBeNull();
+    // Un seul bouton : celui de la consigne en cours.
+    expect(root.querySelectorAll('[data-scenario-hint-ask]')).toHaveLength(1);
+
+    ask?.click();
+    fixture.detectChanges();
+    const hint = q('[data-scenario-step="add-fish"] [data-scenario-hint]');
+    expect(hint?.textContent).toContain('Indice :');
+    expect(hint?.textContent).toContain(NITROGEN_CYCLE_SCENARIO.steps[0].hint);
+    expect(q('[data-scenario-hint-ask]')).toBeNull();
+  });
+
+  it('en anglais : bouton et indice du catalogue anglais', () => {
+    const { q, fixture } = setup();
+    TestBed.inject(I18n).setLocale('en');
+    fixture.detectChanges();
+    q('[data-scenario-hint-ask]')?.click();
+    fixture.detectChanges();
+    expect(q('[data-scenario-hint]')?.textContent).toContain('Hint:');
+    expect(q('[data-scenario-hint]')?.textContent).toContain('Open Settings, Population section');
+  });
+});
+
 describe('formatMgPerLiter', () => {
   it('deux décimales, virgule en français, point en anglais, 0 pour une valeur non finie', () => {
     expect(formatMgPerLiter(0.054, 'fr')).toBe('0,05');
