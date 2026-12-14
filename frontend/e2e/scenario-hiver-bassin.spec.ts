@@ -29,3 +29,22 @@ test('« L’hiver au bassin » : panneau, consignes et saison au départ', asyn
   }
   expect(errors).toEqual([]);
 });
+
+test.describe('en anglais', () => {
+  test.use({ locale: 'en-US' });
+
+  test('« Winter at the pond » : panneau et consignes traduits, sans erreur', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/?scenario=hiver-bassin');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    const panel = page.locator('[data-classroom-scenario]');
+    await expect(panel).toContainText('Scenario: Winter at the pond');
+    await expect(panel).toHaveAttribute('data-step', ETAPES[0]);
+    await expect(panel).toContainText('Quit the scenario');
+    // Abandon : le panneau disparaît, le bac enregistré n'est pas touché.
+    await panel.getByRole('button', { name: 'Quit the scenario' }).click();
+    await expect(page.locator('[data-classroom-scenario]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});
