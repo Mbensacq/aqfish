@@ -610,3 +610,42 @@ Premier scénario de l'épopée v1.54 « Classe : roche, saison et courant » : 
   (chevauchement refusé, `isDecorPoseAllowed`).
 - **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
   celles du bac de départ avec la roche calcaire agrandie trois fois (dissolution du calcaire).
+
+## Lot 22 : « L'hiver au bassin » (#1191, Dev, cycle 456)
+
+Deuxième scénario de l'épopée v1.54 : le bassin à koïs suit les saisons (#858, ADR 0186) ; sous
+`COLD_ACTIVE_TEMPERATURE` (10 °C), les koïs ralentissent, se tiennent au fond et mangent moins.
+
+- **Données à part** : `sim/classroom-scenario-winter.ts` (`WINTER_SCENARIO`), repris en dernier
+  dans `CLASSROOM_SCENARIOS`.
+- **Jour de départ** (`ScenarioStartTank.dayOfYear`, entier dans [0, 364], au bassin seulement,
+  `invalidStartDay`) : `sim/scenario-start-season.ts` pose `tick` et `time` du bac de départ au
+  temps où le calendrier du bassin (`dayOfYear`, depuis `START_DAY_OF_YEAR`) tombe sur ce jour,
+  puis l'air et l'eau de ce jour, **avant** de peupler le bac (les koïs gardent leur âge
+  habituel). Format de sauvegarde inchangé : `tick` est déjà enregistré, un bac exporté puis
+  réimporté garde sa saison. `World.seasonStartDay` (paramètre de capture `saison=`) n'est pas
+  utilisé : il n'est jamais enregistré, l'import perdrait la saison. Conséquence visible :
+  l'horloge du tableau de bord compte les jours depuis le 19 mai.
+- **Condition** `ration-at-most` (`pellets`, entier dans [1, `MAX_FOOD`]) : des granulés donnés
+  depuis le début du scénario, au plus `pellets` par jour de jeu entamé, en moyenne
+  (`rationMet`, condition de soin, qui reçoit désormais l'avancement). Lue sur le compteur de
+  granulés (`World.nextFoodId`) et le temps : aucun état nouveau. Moyenne depuis le début plutôt
+  que ration du jour : l'instantané ne garde pas l'heure des repas. La courbe du bilan la
+  rattache à l'ammoniaque.
+- **Bac de départ** : bassin, trois koïs (l'effectif par défaut), filtre mûr, 27 novembre (jour
+  330, air vers 8,5 °C et en baisse), eau à 11 °C (fin d'un redoux, approximation de jeu) : à
+  moins de 3 °C de l'air, la jauge reste « bonne » ; à 12 °C, l'alerte « Eau trop chaude »
+  s'affichait au départ.
+- **Consignes** : « Mesurer l'eau » (`maintenance-done` sur `waterTest`), « Voir l'eau se
+  refroidir » (`temperature-at-most` 10), « Réduire la ration » (`ration-at-most` 5, un clic par
+  jour), « Passer les premiers froids » (`days-elapsed-at-least` 4).
+- **« Poissons en bonne santé à la fin »** : pas de condition, car `validateScenario` refuse une
+  condition déjà vraie sur le bac de départ (les koïs y sont en bonne santé). Le test à gros pas
+  le vérifie : santé d'au moins `SICK_HEALTH` pour les trois koïs à la fin.
+- **Temps imparti** : 25 minutes, cinq jours de jeu à ×4, niveau intermédiaire. Testé à gros pas :
+  eau sous 10 °C en moins d'un demi-jour ; un clic par jour, ammoniaque au plus vers 0,25 mg/L,
+  sous « à surveiller », toutes les consignes cochées ; la poignée de l'été (12 clics par jour)
+  la fait monter au moins deux fois plus haut (vers 0,75 mg/L), sans dépasser « à surveiller »
+  dans les 834 L du bassin, et la consigne de ration ne se coche jamais.
+- **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
+  celles du bac de départ, nourri, aux instants comptés depuis son départ (`runFromStart`).

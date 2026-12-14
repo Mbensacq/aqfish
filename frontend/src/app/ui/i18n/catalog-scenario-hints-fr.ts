@@ -116,4 +116,12 @@ export const SCENARIO_HINTS_FR = {
     'L’éditeur de décor est dans Réglages, partie Décor ; plus la roche est grande, plus l’eau change vite.',
   'scenario.rocheCalcaire.ph.hint':
     'Le pH monte avec la dureté, un peu chaque jour : accélérez le temps.',
+  'scenario.hiverBassin.test.hint':
+    'La saison et la température sont en haut du tableau de bord ; puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.hiverBassin.cold.hint':
+    'Rien à régler : accélérez le temps et regardez le thermomètre, puis les koïs.',
+  'scenario.hiverBassin.ration.hint':
+    'Un seul clic sur « Nourrir », puis attendez le lendemain de jeu avant de recommencer.',
+  'scenario.hiverBassin.winter.hint':
+    'Accélérez le temps et ne donnez qu’un clic de nourriture par jour, ou rien du tout.',
 } as const;

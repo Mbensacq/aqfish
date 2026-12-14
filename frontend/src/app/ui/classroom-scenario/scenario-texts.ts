@@ -27,7 +27,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -457,6 +457,37 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.rocheCalcaire.ph.action',
         why: 'scenario.rocheCalcaire.ph.why',
         hint: 'scenario.rocheCalcaire.ph.hint',
+      },
+    },
+  },
+  'hiver-bassin': {
+    title: 'scenario.hiverBassin.title',
+    conclusion: 'scenario.hiverBassin.conclusion',
+    goal: 'scenario.hiverBassin.goal',
+    steps: {
+      test: {
+        title: 'scenario.hiverBassin.test.title',
+        action: 'scenario.hiverBassin.test.action',
+        why: 'scenario.hiverBassin.test.why',
+        hint: 'scenario.hiverBassin.test.hint',
+      },
+      cold: {
+        title: 'scenario.hiverBassin.cold.title',
+        action: 'scenario.hiverBassin.cold.action',
+        why: 'scenario.hiverBassin.cold.why',
+        hint: 'scenario.hiverBassin.cold.hint',
+      },
+      ration: {
+        title: 'scenario.hiverBassin.ration.title',
+        action: 'scenario.hiverBassin.ration.action',
+        why: 'scenario.hiverBassin.ration.why',
+        hint: 'scenario.hiverBassin.ration.hint',
+      },
+      winter: {
+        title: 'scenario.hiverBassin.winter.title',
+        action: 'scenario.hiverBassin.winter.action',
+        why: 'scenario.hiverBassin.winter.why',
+        hint: 'scenario.hiverBassin.winter.hint',
       },
     },
   },

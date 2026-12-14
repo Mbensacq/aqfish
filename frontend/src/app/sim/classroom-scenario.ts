@@ -30,6 +30,7 @@ import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { invalidStart } from './scenario-start-check';
+import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
 import { MAX_CONCENTRATIONS } from './water-units';
 import type { Entity, Mutable, MutableWorld, World } from './world-types';
@@ -137,7 +138,12 @@ export type ScenarioCondition =
    * Au plus `count` granulés de nourriture encore dans le bac, non mangés (#1178) : le siphon ou
    * les poissons les font disparaître (en pourrissant aussi, mais l'ammoniaque monte).
    */
-  | { readonly kind: 'leftover-food-at-most'; readonly count: number };
+  | { readonly kind: 'leftover-food-at-most'; readonly count: number }
+  /**
+   * Nourri depuis le début du scénario, au plus `pellets` granulés par jour de jeu entamé, en
+   * moyenne (#1191 : ration réduite des koïs en hiver, `sim/scenario-care-conditions.ts`).
+   */
+  | { readonly kind: 'ration-at-most'; readonly pellets: number };
 
 /** Jours de jeu qu'une condition « jours écoulés » peut viser, au plus (#1176). */
 export const MAX_SCENARIO_DAYS = 30;
@@ -201,6 +207,8 @@ export interface ScenarioStartTank {
    * (`scatterLeftoversInPlace`) ; absents : aucun (#1178).
    */
   readonly leftoverFood?: number;
+  /** Jour de l'année au départ, au bassin seulement (`sim/scenario-start-season.ts`, #1191). */
+  readonly dayOfYear?: number;
 }
 
 /** Scénario guidé. */
@@ -469,7 +477,8 @@ function infectAtStartInPlace(world: MutableWorld, count: number): void {
 }
 
 /**
- * Bac de départ de `scenario` : le bac par défaut de son environnement, peuplé des seuls animaux
+ * Bac de départ de `scenario` : le bac par défaut de son environnement, au jour de l'année
+ * demandé (bassin, #1191), peuplé des seuls animaux
  * de départ (dont les porteurs des points blancs), filtre neuf, consigne du chauffage,
  * température de l'eau, composés azotés, pH, éclairage, algues, éponge encrassée et décor sans
  * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
@@ -478,6 +487,7 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   const { start } = scenario;
   const world = cloneWorld(createDefaultWorld(SCENARIO_SEED, start.environment));
   world.entities = [];
+  placeStartDayInPlace(world, start.dayOfYear);
   applySpeciesCountsInPlace(world, start.population ?? []);
   infectAtStartInPlace(world, start.ichInfected ?? 0);
   if (start.withoutPlants === true) {
@@ -622,7 +632,7 @@ export function conditionMet(
     return waterConditionMet(condition, facts);
   }
   if (isCareCondition(condition)) {
-    return careConditionMet(condition, facts);
+    return careConditionMet(condition, progress, facts);
   }
   switch (condition.kind) {
     case 'animals-at-least':
