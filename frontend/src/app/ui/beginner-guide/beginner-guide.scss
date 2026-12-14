@@ -178,6 +178,25 @@
   font-size: 12px;
 }
 
+// Prochain scénario conseillé (#1179) : son bouton de lancement est l'action principale (laiton),
+// doublé du mot « conseillé ».
+.guide__button--next {
+  border-color: layout.$brass;
+  background: layout.$brass;
+  color: layout.$on-brass;
+  font-weight: 600;
+
+  &:hover {
+    background: layout.$brass;
+  }
+}
+
+.guide__next {
+  align-self: center;
+  color: layout.$brass;
+  font-weight: 600;
+}
+
 // Scénario déjà réussi sur ce navigateur (#1135).
 .guide__done {
   align-self: center;

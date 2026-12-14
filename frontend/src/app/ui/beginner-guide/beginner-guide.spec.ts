@@ -9,6 +9,7 @@ import {
 } from '../first-tank-path/first-tank-path-prefs';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
 import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
+import { recommendedOrder } from '../../sim/scenario-level';
 import { I18n } from '../i18n/i18n';
 import {
   SCENARIO_COMPLETIONS_STORAGE_KEY,
@@ -365,13 +366,15 @@ describe('Guide du débutant (#240)', () => {
       Array.from(root().querySelectorAll('[data-guide-scenario]')).map(
         (button) => button.getAttribute('data-guide-scenario') ?? '',
       );
+    // Ordre du parcours conseillé (#1179) : niveau, puis durée.
+    const order = recommendedOrder(CLASSROOM_SCENARIOS);
     expect(radio('tous').checked).toBe(true);
-    expect(shown()).toEqual(CLASSROOM_SCENARIOS.map((scenario) => scenario.id));
+    expect(shown()).toEqual(order.map((scenario) => scenario.id));
 
     for (const level of ['decouverte', 'intermediaire'] as const) {
       radio(level).click();
       await fixture.whenStable();
-      const expected = CLASSROOM_SCENARIOS.filter((scenario) => scenario.level === level);
+      const expected = order.filter((scenario) => scenario.level === level);
       expect(shown(), level).toEqual(expected.map((scenario) => scenario.id));
       expect(radio(level).checked).toBe(true);
     }
@@ -379,6 +382,117 @@ describe('Guide du débutant (#240)', () => {
     radio('tous').click();
     await fixture.whenStable();
     expect(shown().length).toBe(CLASSROOM_SCENARIOS.length);
+  });
+
+  describe('parcours des scénarios (#1179)', () => {
+    const order = recommendedOrder(CLASSROOM_SCENARIOS);
+    const total = CLASSROOM_SCENARIOS.length;
+    const progressText = (): string | undefined =>
+      root().querySelector('[data-guide-scenario-progress-text]')?.textContent?.trim();
+    const nextIds = (): string[] =>
+      Array.from(root().querySelectorAll('[data-guide-scenario-next]')).map(
+        (item) => item.getAttribute('data-guide-scenario-next') ?? '',
+      );
+
+    it('aucun réussi : « 0 scénario réussi sur N », le premier conseillé mis en avant', async () => {
+      await create(BEGINNER_GUIDE_SEEN);
+      state.show();
+      await fixture.whenStable();
+      expect(progressText()).toBe(`0 scénario réussi sur ${total}`);
+      const bar = root().querySelector('[data-guide-scenario-progress] [role="progressbar"]');
+      expect(bar?.getAttribute('aria-valuenow')).toBe('0');
+      expect(bar?.getAttribute('aria-valuemax')).toBe(String(total));
+      expect(nextIds()).toEqual([order[0].id]);
+      expect(root().querySelector('[data-guide-scenario-next-text]')?.textContent?.trim()).toBe(
+        'Prochain conseillé : « Trop de poissons »',
+      );
+      const next = root().querySelector(`[data-guide-scenario-next="${order[0].id}"]`);
+      expect(next?.querySelector('.guide__next')?.textContent?.trim()).toBe('conseillé');
+      expect(next?.querySelector('.guide__button--next')?.getAttribute('data-guide-scenario')).toBe(
+        order[0].id,
+      );
+      expect(root().querySelector('[data-guide-scenarios-all-done]')).toBeNull();
+    });
+
+    it('réussis : compte accordé en français et en anglais ; le prochain avance', async () => {
+      await create(BEGINNER_GUIDE_SEEN, JSON.stringify([order[0].id]));
+      state.show();
+      await fixture.whenStable();
+      expect(progressText()).toBe(`1 scénario réussi sur ${total}`);
+      expect(nextIds()).toEqual([order[1].id]);
+
+      TestBed.inject(ScenarioCompletions).markDone(order[1].id);
+      await fixture.whenStable();
+      expect(progressText()).toBe(`2 scénarios réussis sur ${total}`);
+      expect(nextIds()).toEqual([order[2].id]);
+      expect(
+        root()
+          .querySelector('[data-guide-scenario-progress] [role="progressbar"]')
+          ?.getAttribute('aria-valuenow'),
+      ).toBe('2');
+
+      TestBed.inject(I18n).setLocale('en');
+      await fixture.whenStable();
+      expect(progressText()).toBe(`2 of ${total} scenarios completed`);
+      expect(root().querySelector('[data-guide-scenario-next-text]')?.textContent?.trim()).toMatch(
+        /^Suggested next: “.+”$/,
+      );
+      TestBed.inject(I18n).setLocale('fr');
+    });
+
+    it('le prochain reste annoncé quand le filtre masque son niveau', async () => {
+      await create(BEGINNER_GUIDE_SEEN);
+      state.show();
+      await fixture.whenStable();
+      (root().querySelector('[data-guide-scenario-level="intermediaire"]') as HTMLElement).click();
+      await fixture.whenStable();
+      expect(nextIds()).toEqual([]);
+      expect(root().querySelector('[data-guide-scenario-next-text]')).not.toBeNull();
+      expect(progressText()).toBe(`0 scénario réussi sur ${total}`);
+    });
+
+    it('tous réussis : message de fin, plus de prochain, en français et en anglais', async () => {
+      await create(BEGINNER_GUIDE_SEEN, JSON.stringify(order.map((scenario) => scenario.id)));
+      state.show();
+      await fixture.whenStable();
+      expect(progressText()).toBe(`${total} scénarios réussis sur ${total}`);
+      expect(nextIds()).toEqual([]);
+      expect(root().querySelector('[data-guide-scenario-next-text]')).toBeNull();
+      const end = (): string | undefined =>
+        root().querySelector('[data-guide-scenarios-all-done]')?.textContent?.trim();
+      expect(end()).toMatch(/^Tous les scénarios sont réussis, bravo\./);
+
+      TestBed.inject(I18n).setLocale('en');
+      await fixture.whenStable();
+      expect(end()).toMatch(/^All scenarios completed, well done\./);
+      TestBed.inject(I18n).setLocale('fr');
+    });
+
+    it('sauvegardes existantes relues telles quelles : inconnus et doublons ignorés', async () => {
+      // Format de #1135, inchangé : tableau JSON d'identifiants, dans l'ordre des réussites.
+      await create(
+        BEGINNER_GUIDE_SEEN,
+        JSON.stringify(['cycle-azote', 'disparu', 'cycle-azote', order[0].id]),
+      );
+      state.show();
+      await fixture.whenStable();
+      expect(progressText()).toBe(`2 scénarios réussis sur ${total}`);
+      expect(nextIds()).toEqual([order.find((s) => s.id !== 'cycle-azote' && s !== order[0])!.id]);
+      // Rien n'est réécrit à la lecture.
+      expect(completionsStore.writes).toEqual([]);
+    });
+
+    it('sauvegarde illisible : aucun réussi, sans erreur', async () => {
+      for (const stored of ['{', '"cycle-azote"', '{"cycle-azote":true}', '[1,null]']) {
+        TestBed.resetTestingModule();
+        await create(BEGINNER_GUIDE_SEEN, stored);
+        state.show();
+        await fixture.whenStable();
+        expect(progressText(), stored).toBe(`0 scénario réussi sur ${total}`);
+        expect(nextIds(), stored).toEqual([order[0].id]);
+        (fixture.nativeElement as HTMLElement).remove();
+      }
+    });
   });
 
   it('aucun scénario réussi : ni marque ni bouton d’effacement', async () => {

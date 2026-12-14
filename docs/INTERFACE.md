@@ -72,6 +72,11 @@ aucun halo, aucun dégradé, aucune lueur.
 - **Interrupteur** : rectangle 38 × 20, curseur carré ; plein en laiton quand il est activé.
 - **Compteur** : − valeur + dans un même cadre, valeur en police mono.
 - **Touches** : `<kbd>` à filet, bord bas épaissi.
+- **Barre d'avancement** (parcours des scénarios, #1179) : 8 px de haut, filet, remplissage
+  plein vert « bon », sans arrondi ni dégradé, toujours précédée du texte qu'elle illustre
+  (« 2 scénarios réussis sur 12 »). Dans la liste des scénarios du guide, triée par niveau puis
+  durée (`sim/scenario-level.ts`), le seul bouton plein est « Lancer » du prochain conseillé,
+  doublé du mot « conseillé ».
 - **Tuiles** : seulement quand l'objet est un choix visuel (milieux, espèces). Le reste en
   lignes : intitulé et explication à gauche, contrôle à droite, filet entre deux lignes.
 - **Ombres** : aucune, sauf l'assombrissement de la page derrière une fenêtre.

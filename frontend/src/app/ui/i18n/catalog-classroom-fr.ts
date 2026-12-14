@@ -125,6 +125,12 @@ export const CLASSROOM_FR = {
   'guide.scenarioCopied': 'Lien copié',
   'guide.scenarioDone': 'fait',
   'guide.scenariosClear': 'Effacer ma progression',
+  'guide.scenarioProgress.one': '{done} scénario réussi sur {total}',
+  'guide.scenarioProgress.many': '{done} scénarios réussis sur {total}',
+  'guide.scenarioNextIntro': 'Prochain conseillé : « {title} »',
+  'guide.scenarioNext': 'conseillé',
+  'guide.scenariosAllDone':
+    'Tous les scénarios sont réussis, bravo. Vous pouvez les refaire, ou effacer votre progression pour reprendre le parcours.',
   'guide.scenarioCopyFailed': 'Copie refusée. Lien à copier : {url}',
   'guide.scenarioFilter': 'Niveau',
   'guide.scenarioFilterAll': 'Tous',

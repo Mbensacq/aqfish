@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { CLASSROOM_SCENARIOS } from '../src/app/sim/classroom-scenarios';
+import { recommendedOrder } from '../src/app/sim/scenario-level';
 
 /**
  * Niveau, durée et filtre de la liste des scénarios (#1147, ADR 0214) : dans le guide du
@@ -9,11 +10,12 @@ import { CLASSROOM_SCENARIOS } from '../src/app/sim/classroom-scenarios';
  * écran de téléphone (390 × 844).
  */
 
+/** Scénarios dans l'ordre du parcours conseillé (#1179), celui de la liste du guide. */
+const ORDER = recommendedOrder(CLASSROOM_SCENARIOS);
+
 /** Identifiants des scénarios au niveau `level`, dans l'ordre de la liste. */
 function idsAt(level: string): string[] {
-  return CLASSROOM_SCENARIOS.filter((scenario) => scenario.level === level).map(
-    (scenario) => scenario.id,
-  );
+  return ORDER.filter((scenario) => scenario.level === level).map((scenario) => scenario.id);
 }
 
 /** Identifiants des scénarios affichés par le guide. */
@@ -41,7 +43,7 @@ test('filtre par niveau au clavier, niveau et durée affichés', async ({ page }
   await expect(page.locator('[data-guide-scenario-meta="cycle-azote"]')).toHaveText(
     'Découverte, environ 20 min',
   );
-  expect(await shown(page)).toEqual(CLASSROOM_SCENARIOS.map((scenario) => scenario.id));
+  expect(await shown(page)).toEqual(ORDER.map((scenario) => scenario.id));
 
   // Clavier seul : focus sur « Tous » (coché), puis flèche droite et flèche gauche.
   const all = page.locator('[data-guide-scenario-level="tous"]');

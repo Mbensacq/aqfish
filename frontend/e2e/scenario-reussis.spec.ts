@@ -5,7 +5,9 @@ import {
   NITROGEN_FISH,
   scenarioStartWorld,
 } from '../src/app/sim/classroom-scenario';
+import { CLASSROOM_SCENARIOS } from '../src/app/sim/classroom-scenarios';
 import { serializeWorld } from '../src/app/sim/save';
+import { nextRecommended } from '../src/app/sim/scenario-level';
 import { DEFAULT_SAVE_SETTINGS } from '../src/app/sim/save-settings';
 import { applySpeciesCountsInPlace } from '../src/app/sim/species-counts';
 import type { MutableWaterState } from '../src/app/sim/water';
@@ -87,9 +89,22 @@ test('scénario réussi : « fait » dans le guide après rechargement, puis pro
   const done = page.locator('[data-guide-scenario-done]');
   await expect(done).toHaveCount(1);
   await expect(page.locator('[data-guide-scenario-done="cycle-azote"]')).toHaveText('fait');
+  // Parcours (#1179) : avancement et prochain conseillé, après rechargement.
+  const total = CLASSROOM_SCENARIOS.length;
+  const progress = page.locator('[data-guide-scenario-progress-text]');
+  await expect(progress).toHaveText(`1 scénario réussi sur ${total}`);
+  const next = nextRecommended(CLASSROOM_SCENARIOS, ['cycle-azote'])!;
+  await expect(page.locator('[data-guide-scenario-next]')).toHaveAttribute(
+    'data-guide-scenario-next',
+    next.id,
+  );
+  const captureDir = process.env['CAPTURE_DIR'];
+  if (captureDir) {
+    await page.locator('[data-guide-scenario-progress]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${captureDir}/scenario-parcours-front.png` });
+  }
   const clear = page.locator('[data-guide-scenarios-clear]');
   await clear.scrollIntoViewIfNeeded();
-  const captureDir = process.env['CAPTURE_DIR'];
   if (captureDir) {
     await page.screenshot({ path: `${captureDir}/scenarios-reussis-front.png` });
   }
@@ -97,6 +112,7 @@ test('scénario réussi : « fait » dans le guide après rechargement, puis pro
   await clear.click();
   await expect(done).toHaveCount(0);
   await expect(clear).toHaveCount(0);
+  await expect(progress).toHaveText(`0 scénario réussi sur ${total}`);
   await page.reload();
   await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
   await openGuide(page);

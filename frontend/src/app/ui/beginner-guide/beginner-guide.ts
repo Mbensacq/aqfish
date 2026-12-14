@@ -20,7 +20,14 @@ import { FirstTankPathPrefs } from '../first-tank-path/first-tank-path-prefs';
 import { copyText } from '../../core/clipboard/copy-text';
 import type { ClassroomScenario } from '../../sim/classroom-scenario';
 import { CLASSROOM_SCENARIOS } from '../../sim/classroom-scenarios';
-import { atLevel, SCENARIO_LEVELS, type ScenarioLevelFilter } from '../../sim/scenario-level';
+import {
+  atLevel,
+  completedCount,
+  nextRecommended,
+  recommendedOrder,
+  SCENARIO_LEVELS,
+  type ScenarioLevelFilter,
+} from '../../sim/scenario-level';
 import { scenarioLinkUrl } from '../../sim/scenario-link';
 import { fullTankUrl } from '../embed/embed-mode';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
@@ -31,6 +38,7 @@ import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { SourceText } from '../source-text/source-text';
 import { BeginnerGuideState } from './beginner-guide-state';
+import { ScenarioProgress } from './scenario-progress';
 
 /** Identifiant du titre du dialogue (cible de `aria-labelledby`). */
 export const BEGINNER_GUIDE_TITLE_ID = 'guide-debutant-titre';
@@ -145,6 +153,13 @@ interface ScenarioLinkCopy {
         </button>
       }
       <h3 class="guide__group">{{ t('guide.scenarios') }}</h3>
+      @if (progress(); as progress) {
+        <app-scenario-progress
+          [done]="progress.done"
+          [total]="progress.total"
+          [nextTitle]="progress.nextTitle"
+        />
+      }
       <fieldset class="guide__filter" data-guide-scenario-filter>
         <legend class="guide__filter-legend">{{ t('guide.scenarioFilter') }}</legend>
         @for (option of levelOptions(); track option.value) {
@@ -162,10 +177,15 @@ interface ScenarioLinkCopy {
         }
       </fieldset>
       @for (scenario of scenarios(); track scenario.id) {
-        <div class="guide__scenario">
+        <div
+          class="guide__scenario"
+          [class.guide__scenario--next]="scenario.next"
+          [attr.data-guide-scenario-next]="scenario.next ? scenario.id : null"
+        >
           <button
             type="button"
             class="guide__button"
+            [class.guide__button--next]="scenario.next"
             [attr.data-guide-scenario]="scenario.id"
             (click)="launchScenario(scenario.id)"
           >
@@ -194,6 +214,9 @@ interface ScenarioLinkCopy {
           >
             {{ t('scenario.teacher.open') }}
           </button>
+          @if (scenario.next) {
+            <span class="guide__next">{{ t('guide.scenarioNext') }}</span>
+          }
           @if (scenario.done) {
             <span class="guide__done" [attr.data-guide-scenario-done]="scenario.id">{{
               t('guide.scenarioDone')
@@ -227,7 +250,7 @@ interface ScenarioLinkCopy {
       <app-scenario-teacher-sheet [scenario]="scenario" (closed)="closeTeacherSheet(scenario.id)" />
     }
   }`,
-  imports: [PixelIcon, SourceText, ScenarioTeacherSheet],
+  imports: [PixelIcon, SourceText, ScenarioTeacherSheet, ScenarioProgress],
   styleUrl: './beginner-guide.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -271,11 +294,12 @@ export class BeginnerGuide {
    * Scénarios guidés pour la classe (#1117) au niveau choisi (#1147), avec le libellé de leur
    * bouton de lancement et celui, lu par les lecteurs d'écran, de leur bouton « Copier le lien »
    * (#1119), leur niveau et leur durée estimée (#1147), et la marque « fait » s'ils ont déjà été
-   * réussis (#1135).
+   * réussis (#1135), dans l'ordre du parcours conseillé, le prochain à faire mis en avant (#1179).
    */
   protected readonly scenarios = computed(() => {
     const done = this.completions.done();
-    return atLevel(CLASSROOM_SCENARIOS, this.levelFilter()).map((scenario) => {
+    const nextId = nextRecommended(CLASSROOM_SCENARIOS, done)?.id;
+    return atLevel(recommendedOrder(CLASSROOM_SCENARIOS), this.levelFilter()).map((scenario) => {
       const title = this.t(SCENARIO_KEYS[scenario.id].title);
       return {
         id: scenario.id,
@@ -287,8 +311,22 @@ export class BeginnerGuide {
           minutes: scenario.durationMinutes,
         }),
         done: done.includes(scenario.id),
+        next: scenario.id === nextId,
       };
     });
+  });
+  /**
+   * Avancement dans le parcours (#1179), sur tous les scénarios quel que soit le filtre : réussis,
+   * total, titre du prochain conseillé (`null` : tous réussis).
+   */
+  protected readonly progress = computed(() => {
+    const done = this.completions.done();
+    const next = nextRecommended(CLASSROOM_SCENARIOS, done);
+    return {
+      done: completedCount(CLASSROOM_SCENARIOS, done),
+      total: CLASSROOM_SCENARIOS.length,
+      nextTitle: next ? this.t(SCENARIO_KEYS[next.id].title) : null,
+    };
   });
   /** Fiche de l'enseignant ouverte (#1146), par-dessus le guide ; `null` : aucune. */
   protected readonly teacherSheet = signal<ClassroomScenario | null>(null);

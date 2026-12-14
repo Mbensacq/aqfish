@@ -14,8 +14,11 @@ import {
   MIN_SCENARIO_MINUTES,
   SCENARIO_LEVELS,
   atLevel,
+  completedCount,
   invalidLevelOrDuration,
   isScenarioLevel,
+  nextRecommended,
+  recommendedOrder,
 } from './scenario-level';
 
 /** Scénario « Le cycle de l'azote » avec un niveau et une durée donnés. */
@@ -138,5 +141,85 @@ describe('but de la fiche de l’enseignant (#1146)', () => {
         error: 'cycle-azote : but de la fiche de l’enseignant manquant',
       });
     }
+  });
+});
+
+describe('parcours conseillé des scénarios (#1179)', () => {
+  const order = recommendedOrder(CLASSROOM_SCENARIOS);
+  const rank = (level: ClassroomScenario['level']): number => SCENARIO_LEVELS.indexOf(level);
+
+  it('liste entière : mêmes scénarios, chacun une fois, rien de modifié', () => {
+    expect(order.length).toBe(CLASSROOM_SCENARIOS.length);
+    expect(new Set(order.map((scenario) => scenario.id)).size).toBe(order.length);
+    expect([...order].sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+      [...CLASSROOM_SCENARIOS].sort((a, b) => a.id.localeCompare(b.id)),
+    );
+    expect(order).not.toBe(CLASSROOM_SCENARIOS);
+  });
+
+  it('liste entière : niveau croissant, puis durée croissante, ordre de la liste à égalité', () => {
+    for (let index = 1; index < order.length; index += 1) {
+      const before = order[index - 1];
+      const after = order[index];
+      const levelGap = rank(after.level) - rank(before.level);
+      expect(levelGap, `${before.id} → ${after.id}`).toBeGreaterThanOrEqual(0);
+      if (levelGap === 0) {
+        expect(after.durationMinutes, `${before.id} → ${after.id}`).toBeGreaterThanOrEqual(
+          before.durationMinutes,
+        );
+      }
+      if (levelGap === 0 && after.durationMinutes === before.durationMinutes) {
+        expect(CLASSROOM_SCENARIOS.indexOf(after)).toBeGreaterThan(
+          CLASSROOM_SCENARIOS.indexOf(before),
+        );
+      }
+    }
+    // Tous les scénarios de découverte avant le premier intermédiaire.
+    const firstIntermediate = order.findIndex((scenario) => scenario.level === 'intermediaire');
+    expect(order.slice(firstIntermediate).every((s) => s.level === 'intermediaire')).toBe(true);
+  });
+
+  it('liste entière : le premier conseillé est « Trop de poissons » (découverte, 15 min)', () => {
+    expect(order[0].id).toBe('trop-de-poissons');
+    expect(nextRecommended(CLASSROOM_SCENARIOS, [])?.id).toBe('trop-de-poissons');
+  });
+
+  it('tri stable à égalité, liste vide ou d’un seul élément', () => {
+    const items = [
+      { id: 'a', level: 'intermediaire', durationMinutes: 10 },
+      { id: 'b', level: 'decouverte', durationMinutes: 30 },
+      { id: 'c', level: 'decouverte', durationMinutes: 10 },
+      { id: 'd', level: 'decouverte', durationMinutes: 10 },
+    ] as const;
+    expect(recommendedOrder(items).map((item) => item.id)).toEqual(['c', 'd', 'b', 'a']);
+    expect(recommendedOrder(items).map((item) => item.id)).toEqual(['c', 'd', 'b', 'a']);
+    expect(items.map((item) => item.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(recommendedOrder([])).toEqual([]);
+    expect(recommendedOrder([items[0]])).toEqual([items[0]]);
+  });
+
+  it('prochain conseillé : le premier non réussi, `null` si tous le sont', () => {
+    const done: string[] = [];
+    for (const scenario of order) {
+      expect(nextRecommended(CLASSROOM_SCENARIOS, done)).toBe(scenario);
+      done.push(scenario.id);
+    }
+    expect(nextRecommended(CLASSROOM_SCENARIOS, done)).toBeNull();
+    expect(nextRecommended([], [])).toBeNull();
+    // Réussi hors de l'ordre : le premier trou de l'ordre conseillé est proposé.
+    expect(nextRecommended(CLASSROOM_SCENARIOS, [order[1].id, order[3].id])).toBe(order[0]);
+    expect(nextRecommended(CLASSROOM_SCENARIOS, [order[0].id, order[2].id])).toBe(order[1]);
+  });
+
+  it('nombre de réussis : identifiants inconnus et doublons sans effet', () => {
+    expect(completedCount(CLASSROOM_SCENARIOS, [])).toBe(0);
+    expect(completedCount(CLASSROOM_SCENARIOS, ['cycle-azote', 'inconnu', 'cycle-azote'])).toBe(1);
+    expect(
+      completedCount(
+        CLASSROOM_SCENARIOS,
+        order.map((s) => s.id),
+      ),
+    ).toBe(order.length);
+    expect(completedCount([], ['cycle-azote'])).toBe(0);
   });
 });
