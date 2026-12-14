@@ -16340,6 +16340,12 @@
           "debut": "2026-12-14T05:47:29.210Z",
           "fin": "2026-12-14T06:08:58.557Z",
           "note": "Verdict OK, 0 bug, captures 222/225 identiques (3 guide, progression attendue), e2e ciblés verts, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T06:09:36.803Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
