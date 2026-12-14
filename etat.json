@@ -16300,10 +16300,10 @@
           "note": "PR #1185 : scénario « Trop à manger » (restes au sol, siphon, ration, condition leftover-food-at-most), CI verte ; capture top regardée ; limite : restes non durables (pourrissent en 30 s de jeu), notée dans PR/ADR/PIEGES"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T02:43:06.110Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T03:47:57.605Z",
+          "note": "Verdict OK, 0 bug, captures 224/225 identiques (+1 nouvelle), scénario regardé, e2e scénario vert, CI verte"
         }
       },
       "metriques": {}
