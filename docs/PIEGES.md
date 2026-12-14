@@ -973,6 +973,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Roche calcaire dans un scénario : le filtre neuf ralentit sa dissolution, le décor limite sa
+  taille** (cycle 455, #1190) : `limestoneRate` prend `WaterState.filter` pour le courant, or un
+  bac de départ à `newFilter: true` le met à `NEW_TANK_FILTER` : la roche agit environ quatre
+  fois moins vite. Partir d'un filtre mûr. Dans le décor tropical par défaut, « Agrandir »
+  (`scaleDecorItem`) est refusé dès que la roche touche un voisin : l'échelle maximale n'est
+  atteinte qu'à quelques places ; un test qui agrandit doit vérifier chaque pas (un `null`
+  silencieux laisse la roche à la taille de pose). Le kit de dureté arrondit au nombre de gouttes
+  **supérieur** : dès que le KH quitte 6, il affiche 7 gouttes. (2026-12-14)
 - **Restes de nourriture d'un scénario : ils pourrissent en une demi-minute de jeu** (cycle 450,
   #1178) : un granulé posé disparaît après 30 à 45 s de jeu (`expiryAge`), soit moins de dix
   secondes réelles à la vitesse ×4 des scénarios. Les restes du bac de départ de « Trop à manger »

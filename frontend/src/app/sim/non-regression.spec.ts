@@ -3,6 +3,8 @@ import { FEEDER_CAPACITY } from './auto-feeder';
 import { BACTERIA_STARTER_SCENARIO } from './classroom-scenario-starter';
 import { NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
 import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
+import { ROCK_SCENARIO } from './classroom-scenario-rock';
+import { addDecorItem, scaleDecorItem, setDecorInPlace } from './decor-edit';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
@@ -74,12 +76,15 @@ const EXPECTED: Record<string, readonly string[]> = {
  * arrivant » (#1177) : bac de départ tel quel, nourri ; couvre l'incubation des points blancs du
  * nouvel arrivant jusqu'à leurs premiers signes. « Trop à manger » (#1178) : sol couvert de
  * restes, eau chargée ; couvre la pourriture des restes de départ et la baisse de l'ammoniaque.
+ * « Une roche qui change l'eau » (#1190) : bac sans poissons, roche calcaire posée et agrandie
+ * trois fois comme dans la consigne ; couvre la dissolution du calcaire (KH, GH et pH).
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
   'partir-en-vacances': ['1e5f67fda1bfd6', '17617f32c85d37', '039ba290e33986'],
   'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
   'trop-a-manger': ['043a09cc649d0e', '010a6db7227ab7', '084962c1400e15'],
+  'roche-calcaire': ['03119bdd9472f7', '15c70bdf7b9dba', '0ede6c317d8d1c'],
 };
 
 /**
@@ -217,6 +222,26 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « trop-a-manger » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['trop-a-manger']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Une roche qui change l’eau », roche calcaire posée : dissolution (#1190)',
+    () => {
+      const start = scenarioStartWorld(ROCK_SCENARIO);
+      let decor = addDecorItem(start.decor, 'limestone', { x: 0, z: -0.1 }, start.seed, 'tropical');
+      for (let step = 0; step < 3 && decor !== null; step++) {
+        decor = scaleDecorItem(decor, decor.length - 1, 1, 'tropical');
+      }
+      expect(decor?.at(-1)).toMatchObject({ material: 'limestone', scale: 1.75 });
+      setDecorInPlace(start, decor ?? []);
+      const actual = runFrom(start, true);
+      expect(
+        actual,
+        `Empreintes du scénario « roche-calcaire » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['roche-calcaire']);
     },
     TIMEOUT_MS,
   );

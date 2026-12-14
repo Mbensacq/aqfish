@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { atMostOutOf, countOutOf, outOf, strictlyInsideOutOf } from './scenario-bounds';
+import { aboveOutOf, atMostOutOf, countOutOf, outOf, strictlyInsideOutOf } from './scenario-bounds';
 
 describe('bornes des valeurs d’un scénario (#1172)', () => {
   it('outOf : bornes comprises, non fini refusé', () => {
@@ -22,6 +22,15 @@ describe('bornes des valeurs d’un scénario (#1172)', () => {
     expect(atMostOutOf(0.999, 0, 1, 'x')).toBeNull();
     expect(atMostOutOf(1, 0, 1, 'x')).toBe('x dans [0, 1[ attendu (reçu : 1)');
     expect(atMostOutOf(Number.POSITIVE_INFINITY, 0, 1, 'x')).not.toBeNull();
+  });
+
+  it('aboveOutOf : minimum exclu, maximum compris (#1190)', () => {
+    expect(aboveOutOf(0.01, 0, 400, 'KH')).toBeNull();
+    expect(aboveOutOf(400, 0, 400, 'KH')).toBeNull();
+    expect(aboveOutOf(0, 0, 400, 'KH')).toBe('KH dans ]0, 400] attendu (reçu : 0)');
+    expect(aboveOutOf(400.5, 0, 400, 'KH')).toBe('KH dans ]0, 400] attendu (reçu : 400.5)');
+    expect(aboveOutOf(Number.POSITIVE_INFINITY, 0, 400, 'KH')).not.toBeNull();
+    expect(aboveOutOf(Number.NaN, 0, 400, 'KH')).not.toBeNull();
   });
 
   it('strictlyInsideOutOf : bornes exclues des deux côtés', () => {

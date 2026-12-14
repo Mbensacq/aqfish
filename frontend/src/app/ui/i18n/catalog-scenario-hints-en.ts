@@ -103,4 +103,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Wait for the fish to eat; if pellets are left on the floor, use the siphon again.',
   'scenario.tropAManger.ammonia.hint':
     'Speed up time and give only a small ration per day: ammonia falls little by little.',
+  'scenario.rocheCalcaire.test.hint':
+    'The pharmacy opens with its on-screen button; once the kits are read, click “Done” on the “Water test” row of the Maintenance panel.',
+  'scenario.rocheCalcaire.inert.hint': 'Nothing to do: speed up time and let one game day pass.',
+  'scenario.rocheCalcaire.limestone.hint':
+    'The decor editor is in Settings, Decor section; the bigger the rock, the faster the water changes.',
+  'scenario.rocheCalcaire.ph.hint':
+    'The pH rises with the hardness, a little each day: speed up time.',
 };

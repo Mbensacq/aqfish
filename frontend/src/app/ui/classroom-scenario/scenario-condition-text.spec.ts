@@ -59,6 +59,8 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Water at 22.5 °C at most',
       ],
       [{ kind: 'ph-at-least', ph: 6.8 }, 'pH : au moins 6,8', 'pH: at least 6.8'],
+      [{ kind: 'kh-at-least', kh: 7 }, 'KH : au moins 7 °dKH', 'KH: at least 7 °dKH'],
+      [{ kind: 'kh-at-least', kh: 6.5 }, 'KH : au moins 6,5 °dKH', 'KH: at least 6.5 °dKH'],
       [
         { kind: 'algae-coverage-at-most', coverage: 0.15 },
         'Vitres couvertes d’algues : au plus 15 %',

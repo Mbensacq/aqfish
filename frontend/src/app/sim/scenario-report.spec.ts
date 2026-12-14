@@ -10,6 +10,7 @@ import {
 } from './classroom-scenario';
 import { NEWCOMER_OBSERVATION_DAYS, NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
 import { OVERFEEDING_SCENARIO, OVERFEEDING_START_AMMONIA } from './classroom-scenario-overfeeding';
+import { ROCK_SCENARIO } from './classroom-scenario-rock';
 import { VACATION_DAYS, VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
@@ -203,6 +204,24 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
     expect(report?.gameHours).toBe(48);
     expect(report?.curve.series).toBe('ammonia');
     expect(report?.curve.points[0]?.value).toBe(OVERFEEDING_START_AMMONIA);
+  });
+
+  it('« Une roche qui change l’eau » : quatre consignes, courbe du pH partie de 7 (#1190)', () => {
+    const first = scenarioFacts(scenarioStartWorld(ROCK_SCENARIO));
+    const begun = startScenario(ROCK_SCENARIO, first);
+    const finished = { ...begun, done: ROCK_SCENARIO.steps.length };
+    const report = scenarioReport({
+      view: scenarioView(ROCK_SCENARIO, finished),
+      progress: finished,
+      peaks: startPeaks(first),
+      curve: startCurve(ROCK_SCENARIO, first),
+      time: first.time + 6 * DEFAULT_DAY_LENGTH_SECONDS,
+    });
+    expect(report?.scenario).toBe('roche-calcaire');
+    expect(report?.steps).toEqual(['test', 'inert', 'limestone', 'ph']);
+    expect(report?.gameHours).toBe(144);
+    expect(report?.curve.series).toBe('ph');
+    expect(report?.curve.points[0]?.value).toBe(7);
   });
 
   it('compte une durée nulle si le temps relevé est antérieur au départ ou non fini', () => {

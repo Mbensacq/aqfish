@@ -29,6 +29,12 @@ import {
 import { QUARANTINE_ACCLIMATION_REMINDER } from '../../sim/quarantine';
 import { OVERFED_DROPS, OVERFEEDING_AMMONIA } from '../../sim/classroom-scenario-overfeeding';
 import { ICH_CURE_CYCLES } from '../../sim/treatment';
+import { ROCK_KH, ROCK_PH, ROCK_START_KH } from '../../sim/classroom-scenario-rock';
+import {
+  LIMESTONE_INACTIVE_PH,
+  LIMESTONE_KH_CEILING,
+  LIMESTONE_PH_TARGET,
+} from '../../sim/decor-water';
 
 /**
  * Catalogue français des scénarios guidés pour la classe (#1117, ADR 0214) : panneau
@@ -108,6 +114,7 @@ export const CLASSROOM_FR = {
   'scenario.condition.plantsAtLeast': 'Plantes dans le décor : au moins {count}',
   'scenario.condition.phAtLeast': 'pH : au moins {value}',
   'scenario.condition.phAtMost': 'pH : au plus {value}',
+  'scenario.condition.khAtLeast': 'KH : au moins {value} °dKH',
   'scenario.condition.lightingAtMost': 'Éclairage : au plus {value} h par jour',
   'scenario.condition.algaeVisibleAtMost': 'Plaques d’algues visibles : au plus {count}',
   'scenario.condition.algaeCoverageAtMost': 'Vitres couvertes d’algues : au plus {value} %',
@@ -431,4 +438,24 @@ export const CLASSROOM_FR = {
   'scenario.tropAManger.ammonia.action': `Laissez tourner le bac (vitesse ×4), une petite ration par jour de jeu ; suivez la courbe NH₃/NH₄⁺ jusqu’à ${frenchNumber(OVERFEEDING_AMMONIA)} mg/L.`,
   'scenario.tropAManger.ammonia.why':
     'Sans restes qui pourrissent, le filtre mûr élimine l’ammoniaque plus vite qu’elle n’arrive. Avec la ration d’avant, elle ne descendrait jamais aussi bas. Seuil d’observation : approximation de jeu.',
+  'scenario.rocheCalcaire.title': 'Une roche qui change l’eau',
+  'scenario.rocheCalcaire.goal':
+    'Voir qu’une roche n’est pas toujours inerte : une roche calcaire se dissout lentement et rend l’eau plus dure et moins acide.',
+  'scenario.rocheCalcaire.conclusion':
+    'Une roche calcaire rend l’eau plus dure et le pH plus haut : elle convient aux poissons d’eau dure, comme les guppys, pas aux néons, qui préfèrent une eau douce (FishBase, Seriously Fish). Avant de poser une roche, on vérifie de quoi elle est faite.',
+  'scenario.rocheCalcaire.test.title': 'Mesurer l’eau de départ',
+  'scenario.rocheCalcaire.test.action':
+    '« Pharmacie », Tests de l’eau : kits « pH » et « Dureté » ; puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.rocheCalcaire.test.why': `L’eau du robinet de ce bac a un KH de ${ROCK_START_KH} °dKH et un pH de 7 (approximation de jeu). Le KH, ou dureté carbonatée, mesure les carbonates dissous dans l’eau : le kit le compte en gouttes.`,
+  'scenario.rocheCalcaire.inert.title': 'Regarder les rochers du décor',
+  'scenario.rocheCalcaire.inert.action':
+    'Laissez tourner le bac (vitesse ×4) : la consigne se coche après un jour de jeu. Le KH et le pH ne bougent pas.',
+  'scenario.rocheCalcaire.inert.why':
+    'Les rochers du décor sont inertes : ils ne se dissolvent pas et n’agissent ni sur la dureté ni sur le pH. Aucune roche n’acidifie l’eau (aquariumscience.org).',
+  'scenario.rocheCalcaire.limestone.title': 'Poser une roche calcaire',
+  'scenario.rocheCalcaire.limestone.action': `Réglages, Décor : « Éditer le décor », outil « Roche calcaire », cliquez sur le sable, puis « Agrandir » plusieurs fois, tant que la place le permet, et « Terminer ». Laissez tourner le bac jusqu’à un KH de ${frenchNumber(ROCK_KH)} °dKH.`,
+  'scenario.rocheCalcaire.limestone.why': `Le calcaire (carbonate de calcium) se dissout lentement : il relève le KH et le GH d’autant, vers ${LIMESTONE_KH_CEILING} °dKH dans le jeu, plus vite avec beaucoup de surface et du courant (aquariumscience.org ; plafond : approximation de jeu).`,
+  'scenario.rocheCalcaire.ph.title': 'Voir le pH monter',
+  'scenario.rocheCalcaire.ph.action': `Laissez tourner le bac et suivez la jauge pH jusqu’à ${frenchNumber(ROCK_PH)}.`,
+  'scenario.rocheCalcaire.ph.why': `Les carbonates dissous tirent le pH vers ${frenchNumber(LIMESTONE_PH_TARGET)}, jamais au-delà ; au-dessus de ${frenchNumber(LIMESTONE_INACTIVE_PH)}, la roche ne se dissout plus (aquariumscience.org). Seuil d’observation : approximation de jeu.`,
 } as const;

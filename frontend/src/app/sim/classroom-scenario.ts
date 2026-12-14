@@ -36,7 +36,8 @@ import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
 import { invalidLevelOrDuration, type ScenarioLevel } from './scenario-level';
-import { atMostOutOf, countOutOf, outOf, strictlyInsideOutOf } from './scenario-bounds';
+import { aboveOutOf, atMostOutOf, countOutOf, outOf, strictlyInsideOutOf } from './scenario-bounds';
+import { MAX_HARDNESS, MIN_HARDNESS, waterHardness } from './water-hardness';
 
 /**
  * Scénarios guidés pour la classe (issue #1117, ADR 0214, `docs/EDITION-GRAND-PUBLIC.md` § 2) :
@@ -94,6 +95,8 @@ export type ScenarioCondition =
   | { readonly kind: 'ph-at-least'; readonly ph: number }
   /** pH de l'eau au plus égal à `ph` (#1132). */
   | { readonly kind: 'ph-at-most'; readonly ph: number }
+  /** Dureté carbonatée d'au moins `kh` °dKH (#1190, roche calcaire). */
+  | { readonly kind: 'kh-at-least'; readonly kh: number }
   /** Traitement des points blancs en cours : la cure avance (`WaterState.ichCure`, #1133). */
   | { readonly kind: 'ich-treatment-active' }
   /** Au plus `count` animaux atteints de points blancs, incubation comprise (#1133 : guérison). */
@@ -323,6 +326,8 @@ export interface ScenarioFacts {
   readonly plants: number;
   /** pH de l'eau (#1132). */
   readonly ph: number;
+  /** Dureté carbonatée, en °dKH : écrite dans l'eau, sinon celle du robinet (`waterHardness`, #1190). */
+  readonly kh: number;
   /** Animaux atteints de points blancs, incubation comprise (#1133). */
   readonly ichInfected: number;
   /** Cure des points blancs en cours (`WaterState.ichCure` présente, #1133). */
@@ -397,6 +402,7 @@ export function scenarioFacts(
     ichVisible: countIch(world, isIchContagious),
     plants: countPlants(world),
     ph: world.water.ph,
+    kh: waterHardness(world.water, world.environment).kh,
     ichInfected: countIch(world, isIchAge),
     ichTreatment: world.water.ichCure !== undefined,
     lighting: lightingOf(world.water),
@@ -531,7 +537,7 @@ export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts)
 }
 
 /**
- * Condition portée sur l'eau : composés, température, chauffage, pH, éclairage, algues, éponge et
+ * Condition portée sur l'eau : composés, température, chauffage, pH, dureté carbonatée, éclairage, algues, éponge et
  * maturité du filtre.
  */
 type WaterCondition = Extract<
@@ -545,6 +551,7 @@ type WaterCondition = Extract<
       | 'heater-at-least'
       | 'ph-at-least'
       | 'ph-at-most'
+      | 'kh-at-least'
       | 'lighting-at-most'
       | 'algae-visible-at-most'
       | 'algae-coverage-at-most'
@@ -561,6 +568,7 @@ const WATER_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<WaterConditi
   'heater-at-least',
   'ph-at-least',
   'ph-at-most',
+  'kh-at-least',
   'lighting-at-most',
   'algae-visible-at-most',
   'algae-coverage-at-most',
@@ -589,6 +597,8 @@ function waterConditionMet(condition: WaterCondition, facts: ScenarioFacts): boo
       return facts.ph >= condition.ph;
     case 'ph-at-most':
       return facts.ph <= condition.ph;
+    case 'kh-at-least':
+      return facts.kh >= condition.kh;
     case 'lighting-at-most':
       return facts.lighting <= condition.hours;
     case 'algae-visible-at-most':
@@ -738,6 +748,8 @@ function waterUnreachable(condition: WaterCondition): string | null {
       return phOutOf(condition.ph, false);
     case 'ph-at-most':
       return phOutOf(condition.ph, true);
+    case 'kh-at-least':
+      return aboveOutOf(condition.kh, MIN_HARDNESS, MAX_HARDNESS, 'KH (°dKH)');
     case 'lighting-at-most':
       return atMostOutOf(condition.hours, MIN_LIGHTING_HOURS, MAX_LIGHTING_HOURS, 'éclairage (h)');
     case 'algae-visible-at-most':

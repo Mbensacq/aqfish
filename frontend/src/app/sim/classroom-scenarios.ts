@@ -3,6 +3,7 @@ import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-sce
 import { BACTERIA_STARTER_SCENARIO } from './classroom-scenario-starter';
 import { NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
 import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
+import { ROCK_SCENARIO } from './classroom-scenario-rock';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { WATER_TEMPERATURES } from './water';
 import { SPECIES_PH } from './water-ph';
@@ -11,7 +12,7 @@ import { heatCeiling } from './treatment';
 
 /**
  * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172,
- * #1176, #1177, #1178, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
+ * #1176, #1177, #1178, #1190, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
  * (`docs/ECOSYSTEME.md`, `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
@@ -609,6 +610,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   VACATION_SCENARIO,
   NEWCOMER_SCENARIO,
   OVERFEEDING_SCENARIO,
+  ROCK_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

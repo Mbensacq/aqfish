@@ -577,3 +577,36 @@ Troisième scénario de l'épopée v1.53 : la suralimentation, première erreur 
 - **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
   celles du bac de départ du scénario, nourri (pourriture des restes de départ, baisse de
   l'ammoniaque).
+
+## Lot 21 : « Une roche qui change l'eau » (#1190, Dev, cycle 455)
+
+Premier scénario de l'épopée v1.54 « Classe : roche, saison et courant » : la roche calcaire
+(#733, ADR 0181, `docs/ECOSYSTEME.md` § 2) relève la dureté et le pH.
+
+- **Données à part** : `sim/classroom-scenario-rock.ts` (`ROCK_SCENARIO`), repris en dernier dans
+  `CLASSROOM_SCENARIOS`.
+- **Condition** `kh-at-least` (`kh`, réel dans ]`MIN_HARDNESS`, `MAX_HARDNESS`], `aboveOutOf` de
+  `sim/scenario-bounds.ts`) : dureté carbonatée lue par `scenarioFacts` (`kh`, via
+  `waterHardness` : écrite dans l'eau, sinon celle du robinet de l'environnement ; un champ
+  corrompu redevient celle du robinet). Condition sur l'eau (`WaterCondition`) ; la courbe du
+  bilan la rattache au pH, que la roche relève au même rythme (le KH n'a pas de courbe).
+- **Bac de départ** : tropical, sans poissons (on choisit le décor avant de les installer),
+  filtre **mûr** : la vitesse de dissolution suit `WaterState.filter` (`limestoneRate`), qu'un
+  filtre neuf réduit au quart. Les quatre rochers du décor par défaut sont inertes : ils servent
+  de témoin.
+- **Consignes** : « Mesurer l'eau de départ » (`maintenance-done` sur `waterTest`, après les kits
+  pH et dureté de la pharmacie), « Regarder les rochers du décor » (`days-elapsed-at-least` 1 :
+  rien ne bouge), « Poser une roche calcaire » (`kh-at-least` 6,5, un demi-degré : le kit de
+  dureté, en gouttes entières, en compte une de plus), « Voir le pH monter » (`ph-at-least` 7,2,
+  un palier de la carte du kit pH).
+- **Seuils** : la roche relève le KH vers 10 et le pH vers 7,8 avec la même constante de temps ;
+  le pH 7,2 (quart du chemin) vient donc toujours après le KH 6,5 (huitième du sien), jamais en
+  même temps. Un seuil de KH à 7 aurait coché les deux consignes au même relevé.
+- **Temps imparti** : 40 minutes, huit jours de jeu à ×4, niveau intermédiaire. Testé à gros pas :
+  roche agrandie trois fois (échelle 1,75), KH en moins de trois jours de jeu et pH en moins de
+  six après la pose ; à la taille de pose, KH encore sous le seuil après une semaine ; sans roche
+  calcaire, ni l'un ni l'autre en trente jours. La consigne dit d'agrandir « tant que la place le
+  permet » : dans le décor de départ, l'échelle maximale n'est atteinte qu'à quelques places
+  (chevauchement refusé, `isDecorPoseAllowed`).
+- **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
+  celles du bac de départ avec la roche calcaire agrandie trois fois (dissolution du calcaire).
