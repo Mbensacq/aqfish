@@ -16432,10 +16432,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T10:47:48.657Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T10:49:31.561Z",
+          "note": "Issue #1195 : Rétro sprint 65, plan v1.54 (#1190 à #1194), dette max-params particules et courant (S)"
         }
       },
       "metriques": {}
