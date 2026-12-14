@@ -16306,10 +16306,10 @@
           "note": "Verdict OK, 0 bug, captures 224/225 identiques (+1 nouvelle), scénario regardé, e2e scénario vert, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T03:48:35.479Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T04:23:23.815Z",
+          "note": "PR #1185 fusionnée → v1.53.2 ; release, Pages et CI main vertes ; #1178 close ; capture scénario regardée ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
