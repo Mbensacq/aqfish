@@ -1,2 +1,6 @@
-Branche cycle/c455-roche-calcaire, PR #1197, commit b91a062b, graine et temps par défaut de captures.spec.ts.
-226 fichiers ; 5 angles principaux identiques à la série précédente ; différences : guide (3 fichiers, « 13 scénarios réussis » au lieu de 12), nouveautés : dev-scenario-roche-calcaire-fr/en.
+Branche : cycle/c456-hiver-au-bassin
+PR : #1198
+Commit : 7161cb7c43eb28c1212e9db22b1032df7b5c16c6
+Graine : celle par défaut de `npm run captures`
+Temps : fixé par le contrat de capture (docs/ARCHITECTURE.md)
+Les 5 angles sont identiques au pixel près à la série précédente (cmp). Capture du scénario : scenario-hiver-bassin-side.png.
