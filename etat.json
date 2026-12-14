@@ -16372,10 +16372,10 @@
           "note": "PR #1187 : indices des consignes de scénario (52 consignes FR/EN, bouton « Un indice », automatique après une demi-journée de jeu sans progrès), CI verte ; capture trois-quarts regardée ; unitaires complets et build verts en local, e2e complet laissé à la CI (verte)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T07:34:08.242Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T08:15:59.375Z",
+          "note": "Verdict OK, 0 bug, captures 222/224 identiques (guide attendu, salvinia instable), e2e scénarios verts, CI verte"
         }
       },
       "metriques": {}
