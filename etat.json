@@ -16283,7 +16283,7 @@
       "date": "2026-12-14",
       "debut": "2026-12-14T01:45:24.169Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1178,
       "pr": null,
       "version": null,
       "phases": {
