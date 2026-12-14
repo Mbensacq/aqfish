@@ -16376,6 +16376,12 @@
           "debut": "2026-12-14T07:34:08.242Z",
           "fin": "2026-12-14T08:15:59.375Z",
           "note": "Verdict OK, 0 bug, captures 222/224 identiques (guide attendu, salvinia instable), e2e scénarios verts, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T08:16:54.678Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
