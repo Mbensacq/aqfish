@@ -651,7 +651,7 @@ describe('AquariumHost', () => {
       await create('?seed=42&vitesse=0');
       setCanvasSize(640, 480);
       frames.flush(0);
-      host().changeWater();
+      host().settingsCtl.changeWater();
       expect(host().waterHistory()?.marks).toEqual([0]);
     });
 
@@ -676,9 +676,9 @@ describe('AquariumHost', () => {
       const before = JSON.stringify(host().world);
       (host() as unknown as { refreshWater: () => void }).refreshWater();
       expect(JSON.stringify(host().world)).toBe(before);
-      host().changeWater();
-      host().treat('medicament');
-      host().treat('medicament'); // refusé : rien de plus.
+      host().settingsCtl.changeWater();
+      host().waterCare.treat('medicament');
+      host().waterCare.treat('medicament'); // refusé : rien de plus.
       expect(
         host()
           .journal()
@@ -715,12 +715,12 @@ describe('AquariumHost', () => {
           .journal()
           .map((line) => line.kind);
       // Séance entièrement sautée : rien au journal.
-      host().openCareSession();
+      host().care.open();
       for (let i = 0; i < 5; i++) {
-        host().skipCareSessionStep();
+        host().care.skipStep();
       }
       expect(host().careSession()?.step).toBe('bilan');
-      host().closeCareSession();
+      host().care.close();
       expect(kinds()).toEqual([]);
       // Taille hors séance puis dans une séance : une ligne qui compte les coupes du jour.
       const decor = host().world!.decor;
@@ -741,18 +741,18 @@ describe('AquariumHost', () => {
           text: 'Taille des plantes (1 coupe)',
         },
       ]);
-      host().openCareSession();
+      host().care.open();
       for (let i = 0; i < 4; i++) {
-        host().skipCareSessionStep();
+        host().care.skipStep();
       }
-      expect(host().cutCarePlant(tall[1] ?? tall[0]!)).toBe(true);
-      host().completeCareSessionStep();
+      expect(host().care.cutPlant(tall[1] ?? tall[0]!)).toBe(true);
+      host().care.completeStep();
       expect(host().careSession()?.step).toBe('bilan');
       expect(kinds()).toEqual(['seance', 'taille']);
       expect(host().journal()[1]!.text).toBe('Taille des plantes (2 coupes)');
       // Le bilan relu ou la séance refermée n'écrivent pas une seconde séance.
-      host().completeCareSessionStep();
-      host().closeCareSession();
+      host().care.completeStep();
+      host().care.close();
       expect(kinds()).toEqual(['seance', 'taille']);
     });
 
@@ -788,7 +788,7 @@ describe('AquariumHost', () => {
       setCanvasSize(640, 480);
       frames.flush(0);
       host().feedAtCenter();
-      host().changeWater();
+      host().settingsCtl.changeWater();
       expect(host().firstTankPath()?.doneCount).toBe(3);
       host().saveNow();
       expect(host().world?.firstTankPath).toBeUndefined();
@@ -1426,39 +1426,39 @@ describe('AquariumHost', () => {
     it('bruitages de la séance (#625) : clic aux étapes faites, rien aux étapes sautées ni au bilan', async () => {
       await create('?seed=42&vitesse=0');
       const play = vi.spyOn(TestBed.inject(AmbientSoundState), 'playCareSound');
-      host().openCareSession();
-      host().skipCareSessionStep();
+      host().care.open();
+      host().care.skipStep();
       expect(play).not.toHaveBeenCalled();
-      host().completeCareSessionStep();
+      host().care.completeStep();
       expect(play.mock.calls).toEqual([['clic']]);
       // Filtre sans eau de rinçage choisie : l'étape ne se termine pas, pas de clic.
-      host().completeCareSessionStep();
+      host().care.completeStep();
       expect(host().careSession()?.step).toBe('filtre');
       expect(play).toHaveBeenCalledTimes(1);
-      host().skipCareSessionStep();
+      host().care.skipStep();
       // Eau neuve sans eau retirée : le seau ne verse rien, pas de bruitage.
-      host().pourCareBucket();
+      host().care.pourBucket();
       expect(play).toHaveBeenCalledTimes(1);
-      host().skipCareSessionStep();
-      host().skipCareSessionStep();
+      host().care.skipStep();
+      host().care.skipStep();
       expect(host().careSession()?.step).toBe('bilan');
-      host().completeCareSessionStep();
+      host().care.completeStep();
       expect(play).toHaveBeenCalledTimes(1);
-      host().closeCareSession();
+      host().care.close();
     });
 
     it('bruitages de la séance (#625) : taille absente (bac sans plante), aucun bruitage', async () => {
       await create('?seed=42&vitesse=0');
       host().setEnvironment('recif');
       const play = vi.spyOn(TestBed.inject(AmbientSoundState), 'playCareSound');
-      host().openCareSession();
+      host().care.open();
       for (let i = 0; i < 4; i++) {
-        host().skipCareSessionStep();
+        host().care.skipStep();
       }
       expect(host().careSession()?.outcomes.taille).toBe('saute');
-      host().completeCareSessionStep();
+      host().care.completeStep();
       expect(play).not.toHaveBeenCalled();
-      host().closeCareSession();
+      host().care.close();
     });
   });
 
@@ -1552,13 +1552,13 @@ describe('AquariumHost', () => {
       await create('?seed=42');
       const world = host().world as unknown as { water: object };
       world.water = { ...freshWater('tropical'), ph: 6 };
-      host().changeWater();
+      host().settingsCtl.changeWater();
       // 6 + 0,3 × (7 − 6) = 6,3 : sous la tolérance des guppys (6,5).
       expect(host().world!.water.ph).toBeCloseTo(6.3, 12);
       expect(host().water().ph).toBe(6.3);
       expect(host().water().phZone).toBe('hors-plage');
       expect(phAttr()).toBe('6.3;hors-plage');
-      host().changeWater();
+      host().settingsCtl.changeWater();
       expect(phAttr()).toBe('6.5;tolere');
       const saved = parseSaveWorlds(saveStorage!.getItem(SAVE_STORAGE_KEY)!);
       expect(saved.ok && saved.world.water.ph).toBeCloseTo(6.51, 12);
@@ -1569,7 +1569,7 @@ describe('AquariumHost', () => {
       const world = host().world as unknown as { water: object };
       world.water = { ...sampleWater('tropical', 'mauvaise') };
       const expected = changeWorldWater(structuredClone(host().world!)).water;
-      host().changeWater();
+      host().settingsCtl.changeWater();
       expect(host().world!.water).toEqual(expected);
       expect(host().water().nitrate).toBe(35);
       expect(host().water().quality).toBe('a-surveiller');
@@ -1581,11 +1581,11 @@ describe('AquariumHost', () => {
       await create('?seed=42');
       const world = host().world as unknown as { water: object };
       world.water = { ...sampleWater('tropical', 'mauvaise') };
-      host().changeWater();
-      host().changeWater();
+      host().settingsCtl.changeWater();
+      host().settingsCtl.changeWater();
       expect(viewOf(host()).waterTurbidity).toBe(0);
       world.water = { ...sampleWater('tropical', 'mauvaise') };
-      host().changeWater();
+      host().settingsCtl.changeWater();
       // 50 × 0,7 = 35 : à surveiller, pas de trouble ; remis à 50 sans passer par l'hôte, le
       // relevé suit à la boucle suivante.
       world.water = { ...sampleWater('tropical', 'mauvaise') };
@@ -1600,11 +1600,11 @@ describe('AquariumHost', () => {
 
     it('chauffage : consigne réglée, enregistrée et restaurée ; hors bornes ignorée', async () => {
       await create();
-      host().setHeater(28.04);
+      host().settingsCtl.setHeater(28.04);
       expect(host().world!.water.heater).toBe(28);
       expect(host().water().target).toBe(28);
-      host().setHeater(50);
-      host().setHeater(Number.NaN);
+      host().settingsCtl.setHeater(50);
+      host().settingsCtl.setHeater(Number.NaN);
       expect(host().world!.water.heater).toBe(28);
       fixture.destroy();
       await create();
@@ -1617,10 +1617,10 @@ describe('AquariumHost', () => {
       await create('?seed=42&vitesse=0');
       const algaeAttr = () => fixture.nativeElement.getAttribute('data-aqfish-algae');
       expect(algaeAttr()).toBe('0;0;8');
-      host().setLighting(14);
+      host().settingsCtl.setLighting(14);
       expect(host().world!.water.lighting).toBe(14);
       expect(host().lighting()).toBe(14);
-      host().setLighting(30);
+      host().settingsCtl.setLighting(30);
       expect(host().world!.water.lighting).toBe(14);
       expect(algaeAttr()).toBe('0;0;14');
       const world = host().world! as { water: object };
@@ -1657,13 +1657,13 @@ describe('AquariumHost', () => {
       await create('?seed=42&vitesse=0');
       expect(host().lampOn()).toBe(10);
       expect(host().lampReadout()?.schedule).toBe('10:00 → 18:00');
-      host().setLampOn(20);
+      host().settingsCtl.setLampOn(20);
       expect(host().world!.water.lampOn).toBe(20);
       expect(host().lampOn()).toBe(20);
-      host().setLampOn(24);
-      host().setLampOn(7.5);
+      host().settingsCtl.setLampOn(24);
+      host().settingsCtl.setLampOn(7.5);
       expect(host().world!.water.lampOn).toBe(20);
-      host().setLighting(12);
+      host().settingsCtl.setLighting(12);
       expect(host().lampReadout()?.schedule).toBe('20:00 → 08:00');
       expect(host().lampReadout()?.advice).toBe('longue');
       fixture.destroy();
@@ -1707,36 +1707,36 @@ describe('AquariumHost', () => {
       world.water = { ...world.water, plantGrowth: { [String(decor[index].seed)]: 9.5 } };
       const pruneDone = () => host().world!.maintenance?.lastDone.prune;
       const before = pruneDone();
-      expect(host().cutCarePlant(index)).toBe(false);
-      host().openCareSession();
+      expect(host().care.cutPlant(index)).toBe(false);
+      host().care.open();
       for (let i = 0; i < 4; i++) {
-        host().skipCareSessionStep();
+        host().care.skipStep();
       }
       expect(host().careSession()?.step).toBe('taille');
       expect(host().pruning()).toBe(true);
       const ammonia = host().world!.water.ammonia;
-      expect(host().cutCarePlant(decor.findIndex((d) => d.kind === 'rock'))).toBe(false);
-      expect(host().cutCarePlant(index)).toBe(true);
+      expect(host().care.cutPlant(decor.findIndex((d) => d.kind === 'rock'))).toBe(false);
+      expect(host().care.cutPlant(index)).toBe(true);
       expect(host().careSession()?.cuts).toBe(1);
       expect(host().world!.water.ammonia).toBeGreaterThan(ammonia);
       expect(pruneDone()).toBe(before);
-      host().completeCareSessionStep();
+      host().care.completeStep();
       expect(host().careSession()?.step).toBe('bilan');
       expect(host().pruning()).toBe(false);
       expect(pruneDone()).toBe(host().world!.time);
-      host().closeCareSession();
+      host().care.close();
     });
 
     it('séance, taille (#623) : sautée sans coupe, calendrier et eau inchangés', async () => {
       await create('?seed=42&vitesse=0');
       const pruneDone = () => host().world!.maintenance?.lastDone.prune;
       const before = pruneDone();
-      host().openCareSession();
+      host().care.open();
       for (let i = 0; i < 4; i++) {
-        host().skipCareSessionStep();
+        host().care.skipStep();
       }
       const water = JSON.stringify(host().world!.water);
-      host().completeCareSessionStep();
+      host().care.completeStep();
       expect(host().careSession()?.step).toBe('bilan');
       expect(pruneDone()).toBe(before);
       expect(JSON.stringify(host().world!.water)).toBe(water);
@@ -1747,9 +1747,9 @@ describe('AquariumHost', () => {
       await create('?seed=42&vitesse=0');
       host().setEnvironment('recif');
       expect(host().world!.environment).toBe('recif');
-      host().openCareSession();
+      host().care.open();
       for (let i = 0; i < 4; i++) {
-        host().skipCareSessionStep();
+        host().care.skipStep();
       }
       expect(host().careSession()?.step).toBe('bilan');
       expect(host().careSession()?.outcomes.taille).toBe('saute');
@@ -1800,12 +1800,12 @@ describe('AquariumHost', () => {
 
       const skipToBilan = (done = false) => {
         if (done) {
-          host().completeCareSessionStep();
+          host().care.completeStep();
         } else {
-          host().skipCareSessionStep();
+          host().care.skipStep();
         }
         while (host().careSession()?.step !== 'bilan') {
-          host().skipCareSessionStep();
+          host().care.skipStep();
         }
       };
 
@@ -1822,13 +1822,13 @@ describe('AquariumHost', () => {
       it('avant pris au début, après au bilan, tout libéré à la fin', async () => {
         await createReadable();
         const world = structuredClone(host().world);
-        expect(host().hasCareBefore()).toBe(false);
-        host().openCareSession();
+        expect(host().care.hasBefore()).toBe(false);
+        host().care.open();
         expect(reads).toBe(1);
-        expect(host().hasCareBefore()).toBe(true);
+        expect(host().care.hasBefore()).toBe(true);
         expect(host().careComparison()).toBeNull();
         // Rouvrir la séance déjà affichée ne reprend pas d'image.
-        host().openCareSession();
+        host().care.open();
         expect(reads).toBe(1);
         skipToBilan(true);
         expect(reads).toBe(2);
@@ -1839,73 +1839,73 @@ describe('AquariumHost', () => {
         // Rien de l'image dans la sauvegarde.
         expect(saveStorage!.getItem(SAVE_STORAGE_KEY)).not.toContain('data:image');
         expect(JSON.stringify(host().world)).not.toContain('data:image');
-        host().closeCareSession();
-        expect(host().hasCareBefore()).toBe(false);
+        host().care.close();
+        expect(host().care.hasBefore()).toBe(false);
         expect(host().careComparison()).toBeNull();
-        expect(host().saveCareComparison()).toBe(false);
+        expect(host().care.saveComparison()).toBe(false);
         expect(host().world!.decor).toEqual(world!.decor);
       });
 
       it('séance interrompue : image « avant » abandonnée, pas de comparaison à la reprise', async () => {
         await createReadable();
-        host().openCareSession();
-        host().completeCareSessionStep();
-        expect(host().hasCareBefore()).toBe(true);
+        host().care.open();
+        host().care.completeStep();
+        expect(host().care.hasBefore()).toBe(true);
         // « Plus tard ».
-        host().closeCareSession();
-        expect(host().hasCareBefore()).toBe(false);
-        host().openCareSession();
+        host().care.close();
+        expect(host().care.hasBefore()).toBe(false);
+        host().care.open();
         expect(host().careSession()?.step).toBe('siphon');
-        expect(host().hasCareBefore()).toBe(false);
+        expect(host().care.hasBefore()).toBe(false);
         expect(reads).toBe(1);
         skipToBilan();
         expect(host().careSession()?.outcomes.vitres).toBe('fait');
         expect(host().careComparison()).toBeNull();
         expect(reads).toBe(1);
-        host().closeCareSession();
+        host().care.close();
       });
 
       it('séance sautée entièrement : pas de comparaison, image « avant » libérée', async () => {
         await createReadable();
-        host().openCareSession();
-        expect(host().hasCareBefore()).toBe(true);
+        host().care.open();
+        expect(host().care.hasBefore()).toBe(true);
         skipToBilan();
         expect(host().careComparison()).toBeNull();
-        expect(host().hasCareBefore()).toBe(false);
+        expect(host().care.hasBefore()).toBe(false);
         expect(reads).toBe(1);
-        expect(host().saveCareComparison()).toBe(false);
-        host().closeCareSession();
+        expect(host().care.saveComparison()).toBe(false);
+        host().care.close();
       });
 
       it('mode décor : aucune séance, donc aucune image', async () => {
         await createReadable();
         host().setCareMode('decor');
-        host().openCareSession();
+        host().care.open();
         expect(host().careSession()).toBeNull();
-        expect(host().hasCareBefore()).toBe(false);
+        expect(host().care.hasBefore()).toBe(false);
         expect(reads).toBe(0);
         // Passage en mode décor pendant une séance : elle se ferme, l'image est libérée.
         host().setCareMode('soins');
-        host().openCareSession();
-        expect(host().hasCareBefore()).toBe(true);
+        host().care.open();
+        expect(host().care.hasBefore()).toBe(true);
         host().setCareMode('decor');
         expect(host().careSession()).toBeNull();
-        expect(host().hasCareBefore()).toBe(false);
+        expect(host().care.hasBefore()).toBe(false);
       });
 
       it('relecture impossible : séance normale, sans comparaison', async () => {
         await create('?seed=42&vitesse=0');
-        host().openCareSession();
-        expect(host().hasCareBefore()).toBe(false);
+        host().care.open();
+        expect(host().care.hasBefore()).toBe(false);
         skipToBilan(true);
         expect(host().careSession()?.step).toBe('bilan');
         expect(host().careComparison()).toBeNull();
-        host().closeCareSession();
+        host().care.close();
       });
 
       it('« Enregistrer la photo » : avant et après côte à côte, agrandis, nom daté', async () => {
         await createReadable();
-        host().openCareSession();
+        host().care.open();
         skipToBilan(true);
         let sizes: [number, number] | null = null;
         const toBlob = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
@@ -1926,21 +1926,21 @@ describe('AquariumHost', () => {
           names.push(this.download);
         });
         try {
-          expect(host().saveCareComparison()).toBe(true);
+          expect(host().care.saveComparison()).toBe(true);
           // Deux cibles de 200 × 100 et 2 pixels d'écart : 402 × 100, agrandies par 5.
           expect(sizes).toEqual([2010, 500]);
           expect(names[0]).toMatch(/^aqfish-avant-apres-\d{4}-\d{2}-\d{2}-\d{6}\.png$/);
           expect(host().photoNotice()).toBeNull();
           // Sans canvas 2D : message bref.
           getContext.mockImplementation(() => null);
-          expect(host().saveCareComparison()).toBe(false);
+          expect(host().care.saveComparison()).toBe(false);
           expect(host().photoNotice()).toBe(PHOTO_FAILED_MESSAGE);
         } finally {
           toBlob.mockRestore();
           click.mockRestore();
           delete (window.URL as unknown as Record<string, unknown>)['createObjectURL'];
           delete (window.URL as unknown as Record<string, unknown>)['revokeObjectURL'];
-          host().closeCareSession();
+          host().care.close();
         }
       });
     });
@@ -1973,13 +1973,13 @@ describe('AquariumHost', () => {
       expect(host().treatment()).toBeNull();
       expect(attr()).toBeNull();
       // Néons du bac : le sel est accepté avec une mise en garde, pas encore efficace.
-      host().treat('sel');
+      host().waterCare.treat('sel');
       expect(host().world!.water.salt).toBe(1);
       expect(host().treatmentNotice()).toMatchObject({
         ok: true,
         warning: expect.stringContaining('néons'),
       });
-      host().treat('medicament');
+      host().waterCare.treat('medicament');
       expect(host().world!.water.medication).toBe(1);
       expect(host().treatment()).toEqual({
         products: 'médicament 1,0 dose',
@@ -1989,20 +1989,20 @@ describe('AquariumHost', () => {
         medicationDays: 2.3,
       });
       expect(attr()).toBe('5;2.3');
-      host().treat('medicament');
+      host().waterCare.treat('medicament');
       expect(host().treatmentNotice()).toMatchObject({ ok: false });
       expect(host().world!.water.medication).toBe(1);
       const saved = parseSaveWorlds(saveStorage!.getItem(SAVE_STORAGE_KEY)!);
       expect(saved.ok && saved.world.water).toMatchObject({ salt: 1, medication: 1, ichCure: 0 });
       // Traitement inconnu : ignoré.
-      host().treat('inconnu' as never);
+      host().waterCare.treat('inconnu' as never);
       expect(host().treatmentNotice()).toMatchObject({ ok: false });
     });
 
     it('pharmacie (#533) : produits en cours, puis terminés, sans rien écrire dans le monde', async () => {
       await create('?seed=42&points-blancs=1&vitesse=0');
       expect(host().pharmacy()).toEqual({ active: [], used: [], filterMature: true });
-      host().treat('medicament');
+      host().waterCare.treat('medicament');
       expect(host().pharmacy()).toMatchObject({ active: ['medicament'], used: ['medicament'] });
       // Médicament épuisé (dégradé, ou retiré par les changements d'eau).
       const water: Record<string, unknown> = { ...host().world!.water };
@@ -2013,16 +2013,16 @@ describe('AquariumHost', () => {
       expect(host().pharmacy()).toMatchObject({ active: [], used: ['medicament'] });
       expect(JSON.stringify(host().world)).toBe(before);
       // Conditionneur simple : il agit à l'instant, la pharmacie le garde « terminé ».
-      host().toggleUntreatedTap();
-      host().changeWater();
-      host().doseConditioner('thiosulfate');
+      host().waterCare.toggleUntreatedTap();
+      host().settingsCtl.changeWater();
+      host().waterCare.doseConditioner('thiosulfate');
       expect(host().pharmacy().used).toEqual(['conditionneur', 'medicament']);
       expect(host().pharmacy().active).not.toContain('conditionneur');
     });
 
     it('soins en capture : sans effet', async () => {
       await create('?capture=1&seed=42&points-blancs=1');
-      host().treat('medicament');
+      host().waterCare.treat('medicament');
       expect(host().world!.water.medication).toBeUndefined();
       expect(host().treatmentNotice()).toBeNull();
     });
@@ -2032,8 +2032,8 @@ describe('AquariumHost', () => {
       expect(host().world!.water.nitrate).toBe(50);
       expect(host().water().quality).toBe('mauvaise');
       expect(viewOf(host()).waterTurbidity).toBe(1);
-      host().changeWater();
-      host().setHeater(30);
+      host().settingsCtl.changeWater();
+      host().settingsCtl.setHeater(30);
       expect(host().world!.water).toEqual(sampleWater('tropical', 'mauvaise'));
       fixture.destroy();
       for (const search of ['?capture=1&seed=42&eau=autre', '?capture=1&seed=42']) {
@@ -2049,7 +2049,7 @@ describe('AquariumHost', () => {
 
     it('changer d’environnement : eau saine du nouvel environnement', async () => {
       await create('?seed=42');
-      host().setHeater(30);
+      host().settingsCtl.setHeater(30);
       host().setEnvironment('bassin');
       expect(host().water().target).toBe(18);
       expect(host().water().quality).toBe('bonne');
@@ -2058,8 +2058,8 @@ describe('AquariumHost', () => {
 
     it('sans effet avant le démarrage', () => {
       const early = TestBed.createComponent(AquariumHost);
-      expect(() => early.componentInstance.changeWater()).not.toThrow();
-      expect(() => early.componentInstance.setHeater(26)).not.toThrow();
+      expect(() => early.componentInstance.settingsCtl.changeWater()).not.toThrow();
+      expect(() => early.componentInstance.settingsCtl.setHeater(26)).not.toThrow();
       early.destroy();
     });
   });
@@ -2385,8 +2385,8 @@ describe('AquariumHost', () => {
           .roomCatalog()
           .tanks.map((t) => [t.id, t.shown]),
       ).toEqual([[0, true]]);
-      host().addRoomSupport('commode');
-      host().addRoomTank('tropical', 'moyen', 0);
+      host().roomLayout.addSupport('commode');
+      host().roomLayout.addTank('tropical', 'moyen', 0);
       expect(attr(ROOM_TANKS_ATTRIBUTE)).toBe('2');
       expect(attr(ROOM_SUPPORTS_ATTRIBUTE)).toBe('1');
       const catalog = host().roomCatalog();
@@ -2403,16 +2403,16 @@ describe('AquariumHost', () => {
       expect(room.tanks.map((t) => t.placement?.supportId ?? null)).toEqual([null, 0]);
       expect(host().world).toBe(world);
       // Meuble occupé : refus en clair.
-      host().removeRoomSupport(0);
+      host().roomLayout.removeSupport(0);
       expect(host().roomCatalog().message).toBe(ROOM_LAYOUT_MESSAGES['support-occupe']);
       expect(attr(ROOM_SUPPORTS_ATTRIBUTE)).toBe('1');
     });
 
     it('étagère d’animalerie : deux bacs sur deux niveaux, nommés par niveau (#419)', async () => {
       await withRoom();
-      host().addRoomSupport('etagere-animalerie');
-      host().addRoomTank('tropical', 'moyen', 0);
-      host().addRoomTank('tropical', 'moyen', 0);
+      host().roomLayout.addSupport('etagere-animalerie');
+      host().roomLayout.addTank('tropical', 'moyen', 0);
+      host().roomLayout.addTank('tropical', 'moyen', 0);
       expect(host().roomCatalog().message).toBeNull();
       expect(attr(ROOM_TANKS_ATTRIBUTE)).toBe('3');
       expect(
@@ -2429,19 +2429,19 @@ describe('AquariumHost', () => {
 
     it('refus : valeurs inconnues, plus de place, bac affiché ; pièce masquée : sans effet', async () => {
       await withRoom();
-      host().addRoomSupport('lit');
+      host().roomLayout.addSupport('lit');
       expect(host().roomCatalog().message).toBe(ROOM_LAYOUT_MESSAGES['position-invalide']);
-      host().addRoomTank('tropical', 'nano', null);
+      host().roomLayout.addTank('tropical', 'nano', null);
       expect(host().roomCatalog().message).toBe(ROOM_LAYOUT_MESSAGES['position-invalide']);
-      host().addRoomTank('tropical', 'petit', 4);
+      host().roomLayout.addTank('tropical', 'petit', 4);
       expect(host().roomCatalog().message).toBe(ROOM_LAYOUT_MESSAGES['meuble-inconnu']);
-      host().removeRoomTank(0);
+      host().roomLayout.removeTank(0);
       expect(attr(ROOM_TANKS_ATTRIBUTE)).toBe('1');
-      host().addRoomSupport('commode');
-      host().addRoomTank('tropical', 'grand', 0);
+      host().roomLayout.addSupport('commode');
+      host().roomLayout.addTank('tropical', 'grand', 0);
       expect(host().roomCatalog().message).toBe(ROOM_LAYOUT_MESSAGES['aucune-place']);
       host().setRoomShown(false);
-      host().addRoomSupport('commode');
+      host().roomLayout.addSupport('commode');
       expect(attr(ROOM_SUPPORTS_ATTRIBUTE)).toBe('1');
     });
 
@@ -2454,7 +2454,7 @@ describe('AquariumHost', () => {
         .roomCatalog()
         .tanks.find((t) => !t.shown)!;
       expect(reef.animals).toBeGreaterThan(0);
-      host().removeRoomTank(reef.id);
+      host().roomLayout.removeTank(reef.id);
       expect(attr(ROOM_TANKS_ATTRIBUTE)).toBe('1');
       expect(saved().tanks).toHaveLength(1);
       // Revenir au récif crée un bac neuf, d'identifiant nouveau.
@@ -2468,7 +2468,7 @@ describe('AquariumHost', () => {
 
     it('agrandir le bac affiché contre la commode est refusé (#311)', async () => {
       await withRoom();
-      host().addRoomSupport('commode');
+      host().roomLayout.addSupport('commode');
       const before = host().tankDimensions();
       host().setTankDimensions({ width: 2, height: 0.9, depth: 0.9 });
       expect(host().tankDimensions()).toEqual(before);
@@ -2507,7 +2507,7 @@ describe('AquariumHost', () => {
       expect(attr(SELECTED_TANK_ATTRIBUTE)).toBe('0');
       const neons = host().population().neon;
       expect(neons).toBeGreaterThan(0);
-      host().selectTank(1);
+      host().tanks.select(1);
       expect(host().environment()).toBe('recif');
       expect(host().population().neon).toBe(0);
       expect(host().population().clown).toBeGreaterThan(0);
@@ -2519,17 +2519,17 @@ describe('AquariumHost', () => {
       ).toEqual([false, true]);
       expect(saved().selectedTankId).toBe(1);
       // Bac inconnu ou déjà sélectionné : sans effet.
-      host().selectTank(9);
-      host().selectTank(1);
+      host().tanks.select(9);
+      host().tanks.select(1);
       expect(host().environment()).toBe('recif');
     });
 
     it('l’alerte d’un bac non sélectionné reste dans la liste', async () => {
       await twoTanks();
-      host().selectTank(1);
+      host().tanks.select(1);
       // Nitrites très hauts dans le récif affiché, puis retour au bac tropical.
       (host().world!.water as { nitrite: number }).nitrite = 50;
-      host().selectTank(0);
+      host().tanks.select(0);
       const reef = host()
         .tankList()
         .find((t) => t.id === 1)!;
@@ -2541,25 +2541,25 @@ describe('AquariumHost', () => {
     it('transfert refusé vers l’eau de mer : message, rien ne bouge', async () => {
       await twoTanks();
       const before = host().population().neon;
-      host().transferAnimal('neon', 1);
+      host().tanks.transferAnimal('neon', 1);
       expect(host().tankNotice()?.kind).toBe('erreur');
       expect(host().tankNotice()?.text).toContain('Les néons ne vivent pas');
       expect(host().population().neon).toBe(before);
       // Espèce absente du bac affiché.
-      host().transferAnimal('clown', 1);
+      host().tanks.transferAnimal('clown', 1);
       expect(host().tankNotice()?.text).toBe('Aucun animal de cette espèce ici');
     });
 
     it('transfert accepté vers un bac posé : départ en place, arrivée enregistrée', async () => {
       await twoTanks();
       host().setRoomShown(true);
-      host().addRoomTank('tropical', 'petit', null);
+      host().roomLayout.addTank('tropical', 'petit', null);
       const posed = host()
         .roomCatalog()
         .tanks.find((t) => t.on !== null)!;
       const world = host().world!;
       const before = host().population().neon;
-      host().transferAnimal('neon', posed.id);
+      host().tanks.transferAnimal('neon', posed.id);
       expect(host().tankNotice()?.kind).toBe('info');
       expect(host().tankNotice()?.text).toContain('Néon transféré dans « Bac tropical »');
       expect(host().world).toBe(world);
@@ -2572,7 +2572,7 @@ describe('AquariumHost', () => {
       const tank = saved().room.tanks.find((t) => t.id === posed.id)!;
       expect(tank.world.entities.map((e) => e.species)).toEqual(['neon']);
       // Un bac posé ne se sélectionne pas encore (lot 3b).
-      host().selectTank(posed.id);
+      host().tanks.select(posed.id);
       expect(host().environment()).toBe('tropical');
       expect(host().tankNotice()?.text).toContain('pas encore sélectionnable');
     });
@@ -2588,7 +2588,7 @@ describe('AquariumHost', () => {
       const palu = host()
         .tankList()
         .find((t) => t.environment === 'paludarium')!;
-      host().transferAnimal('axolotl', palu.id);
+      host().tanks.transferAnimal('axolotl', palu.id);
       expect(host().tankNotice()?.kind).toBe('info');
       expect(host().tankNotice()?.text).toContain(
         'Eau traitée au sel : toxique pour les axolotls (peau qui absorbe les produits)',
@@ -2610,10 +2610,10 @@ describe('AquariumHost', () => {
       const entities = host().world!.entities as unknown as { species: string; health: number }[];
       const last = entities.filter((e) => e.species === 'axolotl').at(-1)!;
       last.health = 0.3;
-      host().transferAnimal('axolotl', palu.id);
+      host().tanks.transferAnimal('axolotl', palu.id);
       expect(host().tankNotice()?.kind).toBe('info');
       expect(host().population().axolotl).toBe(axolotls - 1);
-      host().selectTank(palu.id);
+      host().tanks.select(palu.id);
       expect(host().environment()).toBe('paludarium');
       expect(host().population().axolotl).toBe(1);
       const arrived = host().world!.entities.find((e) => e.species === 'axolotl')!;
@@ -2656,7 +2656,7 @@ describe('AquariumHost', () => {
       const tick = shown.tick;
       expect(tick).toBeGreaterThan(200);
       // Rattrapé au plus tard au changement de bac : même nombre de pas.
-      host().selectTank(1);
+      host().tanks.select(1);
       expect(host().world!.environment).toBe('recif');
       expect(host().world!.tick).toBe(tick);
       expect(saved().room.tanks.map((t) => t.world.tick)).toEqual([tick, tick]);
@@ -2678,11 +2678,11 @@ describe('AquariumHost', () => {
     it('un animal transféré dans un bac posé a faim avec le temps (liste)', async () => {
       await twoTanks();
       host().setRoomShown(true);
-      host().addRoomTank('tropical', 'petit', null);
+      host().roomLayout.addTank('tropical', 'petit', null);
       const posed = host()
         .roomCatalog()
         .tanks.find((t) => t.on !== null)!;
-      host().transferAnimal('neon', posed.id);
+      host().tanks.transferAnimal('neon', posed.id);
       const entry = () =>
         host()
           .tankList()
@@ -2691,7 +2691,7 @@ describe('AquariumHost', () => {
       run(1200);
       expect(entry().hunger!).toBeGreaterThan(before);
       // La sauvegarde rattrape d'abord les autres bacs : le bac posé est à l'heure.
-      host().renameTank(posed.id, 'Nano');
+      host().tanks.rename(posed.id, 'Nano');
       const tank = saved().room.tanks.find((t) => t.id === posed.id)!;
       expect(tank.name).toBe('Nano');
       expect(tank.world.tick).toBe(host().world!.tick);
@@ -2709,21 +2709,21 @@ describe('AquariumHost', () => {
 
     it('renommer un bac : liste, sauvegarde ; nom vide ou trop long refusé', async () => {
       await twoTanks();
-      host().renameTank(1, '  Récif   du salon ');
+      host().tanks.rename(1, '  Récif   du salon ');
       expect(host().tankList()[1].name).toBe('Récif du salon');
       expect(saved().room.tanks[1].name).toBe('Récif du salon');
-      host().renameTank(1, '   ');
+      host().tanks.rename(1, '   ');
       expect(host().tankNotice()).toEqual({
         kind: 'erreur',
         text: 'Nom refusé : de 1 à 40 caractères',
       });
-      host().renameTank(1, 'x'.repeat(41));
+      host().tanks.rename(1, 'x'.repeat(41));
       expect(host().tankList()[1].name).toBe('Récif du salon');
-      host().renameTank(9, 'Bac');
+      host().tanks.rename(9, 'Bac');
       expect(host().tankNotice()?.kind).toBe('erreur');
       // Le nom survit au changement de bac et au rechargement de la sauvegarde.
-      host().selectTank(1);
-      host().selectTank(0);
+      host().tanks.select(1);
+      host().tanks.select(0);
       expect(host().tankList()[1].name).toBe('Récif du salon');
       fixture.destroy();
       await create();
@@ -3751,20 +3751,20 @@ describe('AquariumHost', () => {
     async function editRoom(): Promise<void> {
       await create('?seed=4');
       host().setRoomShown(true);
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
     }
 
     it('outils de la pièce seulement pièce dessinée ; masquer la pièce rend la sélection', async () => {
       await create('?seed=4');
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       expect(host().roomEditable()).toBe(false);
-      host().setDecorTool('etagere');
+      host().decorEdit.setTool('etagere');
       expect(host().decorTool()).toBe('rock');
       host().setRoomShown(true);
       expect(host().roomEditable()).toBe(true);
-      host().setDecorTool('etagere');
+      host().decorEdit.setTool('etagere');
       expect(host().decorTool()).toBe('etagere');
-      host().editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
+      host().decorEdit.editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
       expect(host().roomSelection()).toBe(0);
       host().setRoomShown(false);
       expect(host().roomSelection()).toBeNull();
@@ -3774,15 +3774,15 @@ describe('AquariumHost', () => {
 
     it('pose sur le parquet puis sur l’étagère, sélectionne, enregistre et restitue', async () => {
       await editRoom();
-      host().setDecorTool('etagere');
-      host().editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
+      host().decorEdit.setTool('etagere');
+      host().decorEdit.editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
       expect(items()).toEqual([SHELF]);
       expect(element().getAttribute(ROOM_COUNT_ATTRIBUTE)).toBe('1');
       expect(element().getAttribute(ROOM_SELECTION_ATTRIBUTE)).toBe('0');
       expect(viewOf(host()).roomSelection).toBe(0);
-      host().setDecorTool('plante-pot');
+      host().decorEdit.setTool('plante-pot');
       // Clic sur l'étagère avec la plante : elle se pose dessus.
-      host().editAt({ kind: 'room-item', index: 0, x: -1.4, z: -0.17 });
+      host().decorEdit.editAt({ kind: 'room-item', index: 0, x: -1.4, z: -0.17 });
       expect(items()[1]).toEqual({
         kind: 'plante-pot',
         x: -1.4,
@@ -3793,7 +3793,7 @@ describe('AquariumHost', () => {
       expect(host().roomSelection()).toBe(1);
       expect(savedItems()).toEqual(items());
       // Parquet hors de la pièce ou sur le meuble du bac : refus, rien ne change.
-      host().editAt({ kind: 'floor', x: 0, z: 0.1 });
+      host().decorEdit.editAt({ kind: 'floor', x: 0, z: 0.1 });
       expect(items()).toHaveLength(2);
       expect(host().decorRefused()).toBe(true);
       fixture.destroy();
@@ -3804,30 +3804,30 @@ describe('AquariumHost', () => {
 
     it('sélection exclusive avec le décor ; le parquet désélectionne', async () => {
       await editRoom();
-      host().setDecorTool('etagere');
-      host().editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
-      host().editAt({ kind: 'item', index: 1 });
+      host().decorEdit.setTool('etagere');
+      host().decorEdit.editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
+      host().decorEdit.editAt({ kind: 'item', index: 1 });
       expect(host().decorSelection()).toBe(1);
       expect(host().roomSelection()).toBeNull();
-      host().setDecorTool('select');
-      host().editAt({ kind: 'room-item', index: 0, x: SHELF.x, z: SHELF.z });
+      host().decorEdit.setTool('select');
+      host().decorEdit.editAt({ kind: 'room-item', index: 0, x: SHELF.x, z: SHELF.z });
       expect(host().roomSelection()).toBe(0);
       expect(host().decorSelection()).toBeNull();
-      host().editAt({ kind: 'floor', x: 1.5, z: 1 });
+      host().decorEdit.editAt({ kind: 'floor', x: 1.5, z: 1 });
       expect(host().roomSelection()).toBeNull();
-      host().selectRoomItem(7);
+      host().roomEdit.select(7);
       expect(host().roomSelection()).toBeNull();
     });
 
     it('sélectionner un élément de la pièce ne pose sa sélection qu’une fois (#202)', async () => {
       await editRoom();
-      host().setDecorTool('etagere');
-      host().editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
-      host().editAt({ kind: 'item', index: 1 });
+      host().decorEdit.setTool('etagere');
+      host().decorEdit.editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
+      host().decorEdit.editAt({ kind: 'item', index: 1 });
       expect(host().decorSelection()).toBe(1);
       const view = viewOf(host());
       const setRoomSelection = vi.spyOn(view, 'setRoomSelection');
-      host().selectRoomItem(0);
+      host().roomEdit.select(0);
       expect(setRoomSelection.mock.calls).toEqual([[0]]);
       expect(host().decorSelection()).toBeNull();
       expect(view.decorSelection).toBeNull();
@@ -3836,21 +3836,21 @@ describe('AquariumHost', () => {
 
     it('tourne d’un quart de tour, sans changer la taille ; supprimer fait retomber', async () => {
       await editRoom();
-      host().setDecorTool('etagere');
-      host().editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
-      host().setDecorTool('plante-pot');
-      host().editAt({ kind: 'room-item', index: 0, x: -1.4, z: -0.17 });
-      host().selectRoomItem(0);
-      expect(host().scaleSelectedDecor(1)).toBe(false);
+      host().decorEdit.setTool('etagere');
+      host().decorEdit.editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
+      host().decorEdit.setTool('plante-pot');
+      host().decorEdit.editAt({ kind: 'room-item', index: 0, x: -1.4, z: -0.17 });
+      host().roomEdit.select(0);
+      expect(host().decorEdit.scaleSelected(1)).toBe(false);
       // Un quart de tour : l'étagère (80 × 30) entrerait dans le mur ; un demi-tour passe.
-      expect(host().rotateSelectedDecor(1)).toBe(false);
+      expect(host().decorEdit.rotateSelected(1)).toBe(false);
       expect(host().decorRefused()).toBe(true);
-      host().selectRoomItem(1);
-      expect(host().rotateSelectedDecor(-1)).toBe(true);
+      host().roomEdit.select(1);
+      expect(host().decorEdit.rotateSelected(-1)).toBe(true);
       expect(items()[1].quarter).toBe(3);
       expect(items()[1].elevation).toBe(0.8);
-      host().selectRoomItem(0);
-      expect(host().deleteSelectedDecor()).toBe(true);
+      host().roomEdit.select(0);
+      expect(host().decorEdit.deleteSelected()).toBe(true);
       expect(items()).toEqual([{ kind: 'plante-pot', x: -1.4, z: -0.17, quarter: 3 }]);
       expect(host().roomSelection()).toBeNull();
       expect(savedItems()).toEqual(items());
@@ -3858,17 +3858,17 @@ describe('AquariumHost', () => {
 
     it('glisser : aperçu de la pose, appliquée au relâchement, sinon pièce rendue', async () => {
       await editRoom();
-      host().setDecorTool('etagere');
-      host().editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
-      host().setDecorTool('plante-pot');
-      host().editAt({ kind: 'room-item', index: 0, x: -1.4, z: -0.17 });
+      host().decorEdit.setTool('etagere');
+      host().decorEdit.editAt({ kind: 'floor', x: SHELF.x, z: SHELF.z });
+      host().decorEdit.setTool('plante-pot');
+      host().decorEdit.editAt({ kind: 'room-item', index: 0, x: -1.4, z: -0.17 });
       const before = host().room();
-      host().startRoomDrag(0);
-      host().moveRoomDrag(0, -2.2, 0.6);
+      host().roomEdit.startDrag(0);
+      host().roomEdit.moveDrag(0, -2.2, 0.6);
       // Pendant le geste, la pièce n'est pas encore changée.
       expect(host().room()).toBe(before);
-      host().moveRoomDrag(0, 0, 0); // meuble du bac : refusé, aperçu précédent gardé
-      host().endRoomDrag(0, true);
+      host().roomEdit.moveDrag(0, 0, 0); // meuble du bac : refusé, aperçu précédent gardé
+      host().roomEdit.endDrag(0, true);
       expect(items()).toEqual([
         { ...SHELF, x: -2.2, z: 0.6 },
         { kind: 'plante-pot', x: -1.4, z: -0.17, quarter: 0 },
@@ -3877,19 +3877,19 @@ describe('AquariumHost', () => {
       expect(savedItems()).toEqual(items());
       // Geste sans pose acceptée : rien ne change, refus signalé.
       const after = host().room();
-      host().startRoomDrag(1);
-      host().moveRoomDrag(1, 0, 0);
-      host().endRoomDrag(1, true);
+      host().roomEdit.startDrag(1);
+      host().roomEdit.moveDrag(1, 0, 0);
+      host().roomEdit.endDrag(1, true);
       expect(host().room()).toBe(after);
       expect(host().decorRefused()).toBe(true);
       // Abandon et indice inconnu : sans effet.
-      host().startRoomDrag(0);
-      host().moveRoomDrag(0, 2, 1);
-      host().endRoomDrag(0, false);
+      host().roomEdit.startDrag(0);
+      host().roomEdit.moveDrag(0, 2, 1);
+      host().roomEdit.endDrag(0, false);
       expect(host().room()).toBe(after);
-      host().startRoomDrag(9);
-      host().moveRoomDrag(9, 1, 1);
-      host().endRoomDrag(9, true);
+      host().roomEdit.startDrag(9);
+      host().roomEdit.moveDrag(9, 1, 1);
+      host().roomEdit.endDrag(9, true);
       expect(host().room()).toBe(after);
     });
 
@@ -3918,78 +3918,78 @@ describe('AquariumHost', () => {
       expect(element().getAttribute(EDITING_ATTRIBUTE)).toBe('false');
       expect(element().getAttribute(DECOR_SELECTION_ATTRIBUTE)).toBe('aucun');
       expect(host().decorEditable()).toBe(true);
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       expect(host().decorEditing()).toBe(true);
       expect(element().getAttribute(EDITING_ATTRIBUTE)).toBe('true');
-      host().editAt({ kind: 'item', index: 1 });
+      host().decorEdit.editAt({ kind: 'item', index: 1 });
       expect(host().decorSelection()).toBe(1);
-      host().setDecorEditing(false);
+      host().decorEdit.setEditing(false);
       expect(host().decorEditing()).toBe(false);
       expect(host().decorSelection()).toBeNull();
     });
 
     it('hors édition, un clic n’édite rien ; un indice inexistant n’est pas sélectionné', async () => {
       await create('?seed=42');
-      host().editAt({ kind: 'sand', x: 0, z: 0.1 });
-      host().selectDecor(0);
+      host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.1 });
+      host().decorEdit.select(0);
       expect(host().world!.decor).toEqual(TROPICAL_DECOR);
       expect(host().decorSelection()).toBeNull();
-      host().setDecorEditing(true);
-      host().selectDecor(TROPICAL_DECOR.length);
-      host().selectDecor(-1);
-      host().selectDecor(0.5);
+      host().decorEdit.setEditing(true);
+      host().decorEdit.select(TROPICAL_DECOR.length);
+      host().decorEdit.select(-1);
+      host().decorEdit.select(0.5);
       expect(host().decorSelection()).toBeNull();
-      expect(host().deleteSelectedDecor()).toBe(false);
+      expect(host().decorEdit.deleteSelected()).toBe(false);
     });
 
     it('sable : pose l’élément de l’outil (sélectionné) ; outil Sélection ou hors du bac : désélectionne', async () => {
       await create('?seed=42');
-      host().setDecorEditing(true);
-      host().editAt({ kind: 'sand', x: 0, z: 0.1 });
+      host().decorEdit.setEditing(true);
+      host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.1 });
       const world = host().world!;
       expect(world.decor.length).toBe(TROPICAL_DECOR.length + 1);
       expect(world.decor.at(-1)).toMatchObject({ kind: 'rock', x: 0, z: 0.1 });
       expect(world.obstacles.length).toBe(TROPICAL_DECOR.length + 1);
       expect(host().decorSelection()).toBe(TROPICAL_DECOR.length);
       expect(element().getAttribute(DECOR_COUNT_ATTRIBUTE)).toBe(String(TROPICAL_DECOR.length + 1));
-      host().editAt(null);
+      host().decorEdit.editAt(null);
       expect(host().decorSelection()).toBeNull();
-      host().setDecorTool('tall');
-      host().setDecorTool('inconnu');
+      host().decorEdit.setTool('tall');
+      host().decorEdit.setTool('inconnu');
       expect(host().decorTool()).toBe('tall');
-      host().editAt({ kind: 'sand', x: -0.3, z: 0.1 });
+      host().decorEdit.editAt({ kind: 'sand', x: -0.3, z: 0.1 });
       expect(host().world!.decor.at(-1)).toMatchObject({ kind: 'plant', form: 'tall' });
-      host().setDecorTool('select');
-      host().editAt({ kind: 'sand', x: 0.2, z: 0.1 });
+      host().decorEdit.setTool('select');
+      host().decorEdit.editAt({ kind: 'sand', x: 0.2, z: 0.1 });
       expect(host().world!.decor.length).toBe(TROPICAL_DECOR.length + 2);
       expect(host().decorSelection()).toBeNull();
       // Hors des bornes : rien n'est posé.
-      host().setDecorTool('rock');
-      host().editAt({ kind: 'sand', x: 10, z: 0 });
+      host().decorEdit.setTool('rock');
+      host().decorEdit.editAt({ kind: 'sand', x: 10, z: 0 });
       expect(host().world!.decor.length).toBe(TROPICAL_DECOR.length + 2);
     });
 
     it('décor masqué : réaffiché en entrant en édition ; masqué pendant l’édition, rien n’est posé (#176)', async () => {
       await create('?seed=42');
       host().setDecorVisible(false);
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       expect(host().decorVisible()).toBe(true);
       expect(element().getAttribute(DECOR_ATTRIBUTE)).toBe('true');
       host().setDecorVisible(false);
-      host().editAt({ kind: 'sand', x: 0, z: 0.1 });
+      host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.1 });
       expect(host().world!.decor).toEqual(TROPICAL_DECOR);
       expect(host().world!.obstacles.length).toBe(TROPICAL_DECOR.length);
       expect(host().decorSelection()).toBeNull();
       host().setDecorVisible(true);
-      host().editAt({ kind: 'sand', x: 0, z: 0.1 });
+      host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.1 });
       expect(host().world!.decor.length).toBe(TROPICAL_DECOR.length + 1);
     });
 
     it('supprime la sélection et enregistre aussitôt le décor édité', async () => {
       await create();
-      host().setDecorEditing(true);
-      host().editAt({ kind: 'item', index: 2 });
-      expect(host().deleteSelectedDecor()).toBe(true);
+      host().decorEdit.setEditing(true);
+      host().decorEdit.editAt({ kind: 'item', index: 2 });
+      expect(host().decorEdit.deleteSelected()).toBe(true);
       expect(host().decorSelection()).toBeNull();
       expect(host().world!.decor).toEqual(TROPICAL_DECOR.filter((_, n) => n !== 2));
       const saved = parseSaveWorlds(saveStorage!.getItem(SAVE_STORAGE_KEY)!);
@@ -4001,25 +4001,25 @@ describe('AquariumHost', () => {
 
     it('environnement non éditable : refusé, et changer d’environnement quitte l’édition', async () => {
       await create('?seed=42');
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       host().setEnvironment('bassin');
       expect(host().decorEditing()).toBe(false);
       expect(host().decorEditable()).toBe(false);
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       expect(host().decorEditing()).toBe(false);
     });
 
     it('tourner et redimensionner la sélection (#168), enregistré aussitôt', async () => {
       await create();
-      host().setDecorEditing(true);
-      expect(host().rotateSelectedDecor(1)).toBe(false);
-      host().editAt({ kind: 'item', index: 2 });
-      expect(host().rotateSelectedDecor(1)).toBe(true);
+      host().decorEdit.setEditing(true);
+      expect(host().decorEdit.rotateSelected(1)).toBe(false);
+      host().decorEdit.editAt({ kind: 'item', index: 2 });
+      expect(host().decorEdit.rotateSelected(1)).toBe(true);
       expect(host().world!.decor[2].rotation).toBeCloseTo(
         TROPICAL_DECOR[2].rotation + DECOR_ROTATION_STEP,
         12,
       );
-      expect(host().scaleSelectedDecor(-1)).toBe(true);
+      expect(host().decorEdit.scaleSelected(-1)).toBe(true);
       expect(host().world!.decor[2].scale).toBe(TROPICAL_DECOR[2].scale - DECOR_SCALE_STEP);
       // La sélection reste sur l'élément modifié ; les autres sont intacts.
       expect(host().decorSelection()).toBe(2);
@@ -4029,7 +4029,7 @@ describe('AquariumHost', () => {
       const saved = parseSaveWorlds(saveStorage!.getItem(SAVE_STORAGE_KEY)!);
       expect(saved.ok && saved.world.decor[2].scale).toBe(host().world!.decor[2].scale);
       // À la borne d'échelle : rien ne change, et ce n'est pas un refus.
-      while (host().scaleSelectedDecor(-1)) {
+      while (host().decorEdit.scaleSelected(-1)) {
         // jusqu'à MIN_DECOR_SCALE
       }
       expect(host().world!.decor[2].scale).toBe(MIN_DECOR_SCALE);
@@ -4038,10 +4038,10 @@ describe('AquariumHost', () => {
 
     it('agrandir jusqu’à pénétrer un voisin : refusé, signalé, pose inchangée', async () => {
       await create('?seed=42');
-      host().setDecorEditing(true);
-      host().editAt({ kind: 'item', index: 1 });
+      host().decorEdit.setEditing(true);
+      host().decorEdit.editAt({ kind: 'item', index: 1 });
       let n = 0;
-      while (host().scaleSelectedDecor(1)) {
+      while (host().decorEdit.scaleSelected(1)) {
         n++;
       }
       const decor = host().world!.decor;
@@ -4049,19 +4049,19 @@ describe('AquariumHost', () => {
       expect(host().decorRefused()).toBe(true);
       expect(n).toBeGreaterThan(0);
       // Une sélection efface le refus.
-      host().selectDecor(1);
+      host().decorEdit.select(1);
       expect(host().decorRefused()).toBe(false);
     });
 
     it('glisser : aperçu borné au bac, pose enregistrée au lâcher (#168)', async () => {
       await create();
-      host().setDecorEditing(true);
-      host().startDecorDrag(2);
+      host().decorEdit.setEditing(true);
+      host().decorEdit.startDrag(2);
       expect(host().decorSelection()).toBe(2);
-      host().moveDecorDrag(2, 0.35, 10);
+      host().decorEdit.moveDrag(2, 0.35, 10);
       // Pendant le glissement, le monde n'a pas changé.
       expect(host().world!.decor).toEqual(TROPICAL_DECOR);
-      host().endDecorDrag(2, true);
+      host().decorEdit.endDrag(2, true);
       const rock = host().world!.decor[2];
       expect(rock.x).toBe(0.35);
       expect(rock.z).toBeCloseTo(DEFAULT_TANK.depth / 2 - decorFootprint(rock), 12);
@@ -4072,38 +4072,38 @@ describe('AquariumHost', () => {
 
     it('glisser sur un autre élément : refusé, retour à la dernière pose valide', async () => {
       await create('?seed=42');
-      host().setDecorEditing(true);
-      host().startDecorDrag(2);
-      host().moveDecorDrag(2, TROPICAL_DECOR[1].x, TROPICAL_DECOR[1].z);
-      host().endDecorDrag(2, true);
+      host().decorEdit.setEditing(true);
+      host().decorEdit.startDrag(2);
+      host().decorEdit.moveDrag(2, TROPICAL_DECOR[1].x, TROPICAL_DECOR[1].z);
+      host().decorEdit.endDrag(2, true);
       expect(host().world!.decor).toEqual(TROPICAL_DECOR);
       expect(host().decorRefused()).toBe(true);
       // Geste abandonné (commit faux) : rien n'est enregistré, sans refus.
-      host().startDecorDrag(2);
-      host().moveDecorDrag(2, 0, 0.15);
-      host().endDecorDrag(2, false);
+      host().decorEdit.startDrag(2);
+      host().decorEdit.moveDrag(2, 0, 0.15);
+      host().decorEdit.endDrag(2, false);
       expect(host().world!.decor).toEqual(TROPICAL_DECOR);
       expect(host().decorRefused()).toBe(false);
       // Hors édition ou indice inexistant : ignoré.
-      host().setDecorEditing(false);
-      host().startDecorDrag(2);
-      host().moveDecorDrag(2, 0, 0.15);
-      host().endDecorDrag(2, true);
-      host().setDecorEditing(true);
-      host().startDecorDrag(99);
-      host().moveDecorDrag(99, 0, 0.15);
-      host().endDecorDrag(99, true);
+      host().decorEdit.setEditing(false);
+      host().decorEdit.startDrag(2);
+      host().decorEdit.moveDrag(2, 0, 0.15);
+      host().decorEdit.endDrag(2, true);
+      host().decorEdit.setEditing(true);
+      host().decorEdit.startDrag(99);
+      host().decorEdit.moveDrag(99, 0, 0.15);
+      host().decorEdit.endDrag(99, true);
       expect(host().world!.decor).toEqual(TROPICAL_DECOR);
     });
 
     it('glisser pendant qu’un élément est supprimé : le glissement est abandonné', async () => {
       await create('?seed=42');
-      host().setDecorEditing(true);
-      host().startDecorDrag(2);
-      host().moveDecorDrag(2, 0, 0.15);
-      expect(host().deleteSelectedDecor()).toBe(true);
-      host().moveDecorDrag(2, 0, 0.16);
-      host().endDecorDrag(2, true);
+      host().decorEdit.setEditing(true);
+      host().decorEdit.startDrag(2);
+      host().decorEdit.moveDrag(2, 0, 0.15);
+      expect(host().decorEdit.deleteSelected()).toBe(true);
+      host().decorEdit.moveDrag(2, 0, 0.16);
+      host().decorEdit.endDrag(2, true);
       expect(host().world!.decor).toEqual(TROPICAL_DECOR.filter((_, n) => n !== 2));
     });
 
@@ -4116,7 +4116,7 @@ describe('AquariumHost', () => {
       await create('?capture=1&seed=42&edition=99');
       expect(host().decorEditing()).toBe(false);
       expect(host().decorSelection()).toBeNull();
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       expect(host().decorEditing()).toBe(false);
       fixture.destroy();
       await create('?seed=42&edition=1');
@@ -4134,11 +4134,11 @@ describe('AquariumHost', () => {
       await create('?seed=42');
       expect(loader).not.toHaveBeenCalled();
       expect(element().getAttribute(DECOR_PHYSICS_ATTRIBUTE)).toBeNull();
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       expect(element().getAttribute(DECOR_PHYSICS_ATTRIBUTE)).toBe('chargement');
       await vi.waitFor(() => expect(host().decorPhysics()).toBe('pret'));
-      host().setDecorEditing(false);
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(false);
+      host().decorEdit.setEditing(true);
       expect(loader).toHaveBeenCalledTimes(1);
       expect(element().getAttribute(DECOR_PHYSICS_ATTRIBUTE)).toBe('pret');
     });
@@ -4147,10 +4147,10 @@ describe('AquariumHost', () => {
       TestBed.overrideProvider(DECOR_PHYSICS_LOADER, { useValue: () => initDecorPhysics() });
       await create('?seed=42');
       setCanvasSize(800, 600);
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       await vi.waitFor(() => expect(host().decorPhysics()).toBe('pret'));
       const target = TROPICAL_DECOR[0];
-      host().editAt({ kind: 'sand', x: target.x, z: target.z });
+      host().decorEdit.editAt({ kind: 'sand', x: target.x, z: target.z });
       const world = host().world!;
       const item = world.decor.at(-1)!;
       expect(item.elevation ?? 0).toBeGreaterThan(0.01);
@@ -4169,10 +4169,10 @@ describe('AquariumHost', () => {
     async function stackedRock(): Promise<{ index: number; item: DecorItem }> {
       TestBed.overrideProvider(DECOR_PHYSICS_LOADER, { useValue: () => initDecorPhysics() });
       await create('?seed=42');
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       await vi.waitFor(() => expect(host().decorPhysics()).toBe('pret'));
       const target = TROPICAL_DECOR[0];
-      host().editAt({ kind: 'sand', x: target.x, z: target.z });
+      host().decorEdit.editAt({ kind: 'sand', x: target.x, z: target.z });
       const index = host().world!.decor.length - 1;
       const item = host().world!.decor[index];
       expect(item.elevation ?? 0).toBeGreaterThan(0.01);
@@ -4189,7 +4189,7 @@ describe('AquariumHost', () => {
 
     it('réduire un rocher posé sur un autre le fait reposer sur son support, sans vide (#183)', async () => {
       const { index, item } = await stackedRock();
-      expect(host().scaleSelectedDecor(-2)).toBe(true);
+      expect(host().decorEdit.scaleSelected(-2)).toBe(true);
       const decor = host().world!.decor;
       const rock = decor[index];
       expect(rock.scale).toBe(item.scale - 2 * DECOR_SCALE_STEP);
@@ -4214,7 +4214,7 @@ describe('AquariumHost', () => {
 
     it('tourner un élément posé sur un autre : il retombe et reste posé, sans vide (#183)', async () => {
       const { index } = await stackedRock();
-      expect(host().rotateSelectedDecor(3)).toBe(true);
+      expect(host().decorEdit.rotateSelected(3)).toBe(true);
       const decor = host().world!.decor;
       expect(
         decor.every((other, n) => n === index || !decorItemsOverlap(decor[index], other)),
@@ -4226,11 +4226,11 @@ describe('AquariumHost', () => {
     it('un élément sur le sable tourné ou redimensionné garde exactement sa pose (#183)', async () => {
       TestBed.overrideProvider(DECOR_PHYSICS_LOADER, { useValue: () => initDecorPhysics() });
       await create('?seed=42');
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       await vi.waitFor(() => expect(host().decorPhysics()).toBe('pret'));
-      host().editAt({ kind: 'item', index: 2 });
-      expect(host().rotateSelectedDecor(1)).toBe(true);
-      expect(host().scaleSelectedDecor(-1)).toBe(true);
+      host().decorEdit.editAt({ kind: 'item', index: 2 });
+      expect(host().decorEdit.rotateSelected(1)).toBe(true);
+      expect(host().decorEdit.scaleSelected(-1)).toBe(true);
       const rock = host().world!.decor[2];
       expect(rock).not.toHaveProperty('elevation');
       expect([rock.x, rock.z]).toEqual([TROPICAL_DECOR[2].x, TROPICAL_DECOR[2].z]);
@@ -4243,10 +4243,10 @@ describe('AquariumHost', () => {
         useValue: () => Promise.reject(new Error('hors ligne')),
       });
       await create('?seed=42');
-      host().setDecorEditing(true);
+      host().decorEdit.setEditing(true);
       await vi.waitFor(() => expect(host().decorPhysics()).toBe('indisponible'));
       expect(element().getAttribute(DECOR_PHYSICS_ATTRIBUTE)).toBe('indisponible');
-      host().editAt({ kind: 'sand', x: 0, z: 0.1 });
+      host().decorEdit.editAt({ kind: 'sand', x: 0, z: 0.1 });
       expect(host().world!.decor.at(-1)).toMatchObject({ kind: 'rock', x: 0, z: 0.1 });
       expect(host().world!.decor.at(-1)).not.toHaveProperty('elevation');
       expect(host().decorDropGrounded()).toBe(true);

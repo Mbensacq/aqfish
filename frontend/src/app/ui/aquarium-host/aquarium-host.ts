@@ -30,7 +30,6 @@ import { ReducedMotionState } from '../reduced-motion/reduced-motion-state';
 import { AmbientSoundState } from '../ambient-sound/ambient-sound-state';
 import type { AmbientScene } from '../../core/ambient-sound/ambient-sound';
 import type { FreeMoveId } from '../../core/commands/commands';
-import type { DecorPick } from '../../render/decor-pick';
 import {
   loadDecorPhysics,
   type DecorPhysicsLoader,
@@ -45,16 +44,9 @@ import { type CareMode } from '../../sim/care-mode';
 import { type FoodStyle } from '../../core/food-style/food-style';
 import type { SpeciesId } from '../../sim/species';
 import type { MutableWorld, World } from '../../sim/world-types';
-import { type CurrentLevel, type CurrentVelocity } from '../../sim/water-current';
-import type { ConditionerKind } from '../../sim/water-conditioner';
-import type { PhRegulatorDirection } from '../../sim/ph-regulator';
-import type { MaintenanceTask } from '../../sim/maintenance';
 import { describedWorldReview, type DescribedReviewPoint } from '../../sim/bilan';
-import type { TreatmentKind } from '../../sim/treatment';
 import { hasFeeder } from '../../sim/auto-feeder';
 import { shownLampReadout } from '../../sim/lamp';
-import { type WaterKit } from '../../sim/water-test';
-import type { FilterRinseWater } from '../../sim/filter-rinse';
 import { PhotoController } from './photo-controller';
 import { RenderLoop } from './render-loop';
 import { FramePainter } from './frame-painter';
@@ -310,7 +302,7 @@ export class AquariumHost {
     care: {
       refreshReadouts: (world) => this.care.refreshReadouts(world),
       isOpen: () => this.careSession() !== null,
-      close: () => this.closeCareSession(),
+      close: () => this.care.close(),
     },
     refreshAlerts: (world, population) => this.alerts.refresh(world, population),
     refreshRecords: (world) => this.records.refresh(world),
@@ -399,11 +391,11 @@ export class AquariumHost {
     refreshPopulation: () => this.readouts.refreshPopulation(),
     editor: {
       editing: () => this.decorEditing(),
-      editAt: (pick) => this.editAt(pick),
+      editAt: (pick) => this.decorEdit.editAt(pick),
     },
     care: {
       isCutting: () => this.care.isCutting(),
-      cutPlant: (index) => this.cutCarePlant(index),
+      cutPlant: (index) => this.care.cutPlant(index),
       isSiphoning: () => this.care.isSiphoning(),
     },
     animals: { feed: (x, z) => this.feed(x, z), tapGlass: (tap) => this.animals.tapGlass(tap) },
@@ -429,7 +421,7 @@ export class AquariumHost {
    * Séance d'entretien guidée (#604, #694, ADR 0154) : état et étapes dans son contrôleur,
    * qui passe par ces ports pour le monde, la vue, le stockage et la photo.
    */
-  private readonly care = new CareSessionController({
+  readonly care = new CareSessionController({
     world: () => this.currentWorld,
     view: () => this.view,
     isCapture: () => this.capture,
@@ -488,7 +480,7 @@ export class AquariumHost {
    * Soins de l'eau du bac affiché (#361, #529, #530, #531, #533, #564, #696) : gestes,
    * pharmacie et test de l'eau, `WaterCareController`.
    */
-  private readonly waterCare = new WaterCareController({
+  readonly waterCare = new WaterCareController({
     world: () => this.currentWorld,
     isCapture: () => this.capture,
     journalOf: (world) => this.records.journalOf(world),
@@ -555,7 +547,7 @@ export class AquariumHost {
   readonly shareOffer = this.saves.shareOffer;
 
   /** Édition du décor (#167, #168, #170, #695, ADR 0155) : `DecorEditingController`. */
-  private readonly decorEdit: DecorEditingController = new DecorEditingController({
+  readonly decorEdit: DecorEditingController = new DecorEditingController({
     world: () => this.currentWorld,
     view: () => this.view,
     isCapture: () => this.capture,
@@ -578,7 +570,7 @@ export class AquariumHost {
   });
 
   /** Édition de la pièce graphique (#188, #695, ADR 0155) : `RoomEditingController`. */
-  private readonly roomEdit: RoomEditingController = new RoomEditingController({
+  readonly roomEdit: RoomEditingController = new RoomEditingController({
     room: () => this.room(),
     applyRoom: (room) => this.display.applyRoom(room),
     dimensions: () => (this.currentWorld ? placeDimensions(this.currentWorld) : DEFAULT_TANK),
@@ -619,7 +611,7 @@ export class AquariumHost {
   readonly decorDropGrounded = this.decorEdit.dropGrounded;
 
   /** Catalogue « Bacs et meubles » de la pièce de N bacs (#305, #695) : `RoomLayoutController`. */
-  private readonly roomLayout: RoomLayoutController = new RoomLayoutController({
+  readonly roomLayout: RoomLayoutController = new RoomLayoutController({
     world: () => this.currentWorld,
     isCapture: () => this.capture,
     editable: () => this.roomEdit.editable(),
@@ -642,7 +634,7 @@ export class AquariumHost {
    * Bacs de la pièce vus du bac affiché (#264, #306, #316, #547, #696) : pièce et mondes rangés,
    * rattrapage, liste, quarantaine et transferts, `TankRoomController`.
    */
-  private readonly tanks: TankRoomController = new TankRoomController({
+  readonly tanks: TankRoomController = new TankRoomController({
     world: () => this.currentWorld,
     hasView: () => this.view !== null,
     isCapture: () => this.capture,
@@ -926,21 +918,6 @@ export class AquariumHost {
     this.display.setFoodStyle(style);
   }
 
-  /**
-   * Règle la force du courant du bac (#460, ADR 0108), puis enregistre. Sans effet en mode
-   * capture (le courant passe par `courant=`), avant le démarrage ou pour une force inconnue.
-   */
-  setCurrent(level: CurrentLevel): void {
-    this.settingsCtl.setCurrent(level);
-  }
-
-  /** Force suivante du courant (bouton du panneau, #460) : coupé, doux, fort. */
-  cycleCurrent(): void {
-    this.settingsCtl.cycleCurrent();
-  }
-
-  private readonly currentScratch: CurrentVelocity = { x: 0, z: 0 };
-
   /** Alterne entre granulés en points et en voxels (bouton du panneau, #117). */
   toggleFoodStyle(): void {
     this.display.toggleFoodStyle();
@@ -956,96 +933,6 @@ export class AquariumHost {
    */
   setPopulation(species: SpeciesId, count: number): void {
     this.animals.setPopulation(species, count);
-  }
-
-  /**
-   * Changement d'eau (#207) : retire une part des composés dissous (`changeWorldWaterInPlace`),
-   * puis enregistre. Sans effet en mode capture ou avant le démarrage.
-   */
-  changeWater(): void {
-    this.settingsCtl.changeWater();
-  }
-
-  /** Marque faite une tâche d'entretien sans geste dans le jeu (filtre, test de l'eau, #513). */
-  markMaintenanceDone(task: MaintenanceTask): void {
-    this.settingsCtl.markMaintenanceDone(task);
-  }
-
-  /** Geste de soin contre les points blancs (#361) : `WaterCareController.treat`. */
-  treat(kind: TreatmentKind): void {
-    this.waterCare.treat(kind);
-  }
-
-  /** Lance un test de l'eau `kit` (#564) : `WaterCareController.startWaterTest`. */
-  startWaterTest(kit: WaterKit): void {
-    this.waterCare.startWaterTest(kit);
-  }
-
-  /** Dose de conditionneur `kind` (#530) : `WaterCareController.doseConditioner`. */
-  doseConditioner(kind: ConditionerKind): void {
-    this.waterCare.doseConditioner(kind);
-  }
-
-  /** Eau du robinet traitée ou non (#530) : `WaterCareController.toggleUntreatedTap`. */
-  toggleUntreatedTap(): void {
-    this.waterCare.toggleUntreatedTap();
-  }
-
-  /** Charbon actif posé ou retiré (#531) : `WaterCareController.toggleCarbon`. */
-  toggleCarbon(): void {
-    this.waterCare.toggleCarbon();
-  }
-
-  /** Dose de régulateur de pH (#531) : `WaterCareController.dosePhRegulator`. */
-  dosePhRegulator(direction: PhRegulatorDirection): void {
-    this.waterCare.dosePhRegulator(direction);
-  }
-
-  /** Dose d'amorce de bactéries (#529) : `WaterCareController.doseBacteriaStarter`. */
-  doseBacteriaStarter(): void {
-    this.waterCare.doseBacteriaStarter();
-  }
-
-  /**
-   * Règle la consigne du chauffage (#207), en °C, arrondie au dixième ; l'eau la rejoint peu à
-   * peu. Enregistrée avec l'eau. Sans effet en mode capture, avant le démarrage ou hors de
-   * [`MIN_HEATER_TEMPERATURE`, `MAX_HEATER_TEMPERATURE`].
-   */
-  setHeater(temperature: number): void {
-    this.settingsCtl.setHeater(temperature);
-  }
-
-  /**
-   * Durée d'éclairage du bac (#476), en heures entières par jour (0 à 24 ; 4 à 14 au panneau, #584) : au-delà de 10 h,
-   * les algues poussent. Enregistrée avec l'eau. Sans effet en mode capture, avant le
-   * démarrage ou hors bornes.
-   */
-  setLighting(hours: number): void {
-    this.settingsCtl.setLighting(hours);
-  }
-
-  /**
-   * Heure d'allumage de la lampe du bac (#584), heure entière de 0 à 23 : la lampe reste
-   * allumée pendant la durée d'éclairage. Enregistrée avec l'eau. Sans effet en mode capture,
-   * avant le démarrage ou hors bornes.
-   */
-  setLampOn(hour: number): void {
-    this.settingsCtl.setLampOn(hour);
-  }
-
-  /**
-   * Pose, règle ou retire le distributeur automatique (#583) : `null` le retire ; 1 à 4 heures
-   * entières le posent plein, ou changent ses heures sans toucher à sa réserve. Enregistré
-   * avec le bac. Sans effet en mode capture, avant le démarrage, hors bornes ou dans un bac
-   * sans distributeur possible.
-   */
-  setFeeder(hours: readonly number[] | null): void {
-    this.settingsCtl.setFeeder(hours);
-  }
-
-  /** Remplit le distributeur automatique (#583) : 14 rations. Sans effet sans distributeur. */
-  refillFeeder(): void {
-    this.settingsCtl.refillFeeder();
   }
 
   /**
@@ -1085,51 +972,6 @@ export class AquariumHost {
     return this.tools.scrapeAlong(origin, direction);
   }
 
-  /** Ouvre ou reprend la séance d'entretien guidée (#604, ADR 0138) : `CareSessionController`. */
-  openCareSession(): void {
-    this.care.open();
-  }
-
-  /** Vrai tant que l'image « avant » de la séance est gardée en mémoire (#624). */
-  hasCareBefore(): boolean {
-    return this.care.hasBefore();
-  }
-
-  /** Enregistre la photo avant / après du bilan (#624). */
-  saveCareComparison(): boolean {
-    return this.care.saveComparison();
-  }
-
-  /** Termine l'étape affichée de la séance (#604). */
-  completeCareSessionStep(): void {
-    this.care.completeStep();
-  }
-
-  /** Coupe de l'étape « taille » (#623) ; vrai si une partie a été coupée. */
-  cutCarePlant(index: number): boolean {
-    return this.care.cutPlant(index);
-  }
-
-  /** Choix de l'eau de rinçage de l'éponge (#606). */
-  chooseCareRinse(rinse: FilterRinseWater): void {
-    this.care.chooseRinse(rinse);
-  }
-
-  /** Un seau d'eau neuve de plus (#605). */
-  pourCareBucket(): void {
-    this.care.pourBucket();
-  }
-
-  /** Saute l'étape affichée de la séance (#604). */
-  skipCareSessionStep(): void {
-    this.care.skipStep();
-  }
-
-  /** Ferme la séance (#604) : interrompue, elle reprendra ; finie, elle est oubliée. */
-  closeCareSession(): void {
-    this.care.close();
-  }
-
   /**
    * Épuisette (#582) : retire le corps touché le premier par le rayon (`origin`, `direction`,
    * repère du bac), ce qui arrête sa pollution. Renvoie vrai si un corps a été retiré (jamais
@@ -1140,15 +982,6 @@ export class AquariumHost {
     direction: readonly [number, number, number],
   ): boolean {
     return this.tools.netAlong(origin, direction);
-  }
-
-  /**
-   * Nombre de feuilles de catappa dans le bac (#239), de 0 à `MAX_CATAPPA_LEAVES` : ajoute des
-   * feuilles neuves ou retire d'abord les plus décomposées. Enregistré avec l'eau. Sans effet
-   * en mode capture, avant le démarrage ou hors bornes.
-   */
-  setCatappa(count: number): void {
-    this.settingsCtl.setCatappa(count);
   }
 
   /** Change d'environnement (#87, #277, ADR 0063) : `TankPlaceController.setEnvironment`. */
@@ -1182,76 +1015,6 @@ export class AquariumHost {
    */
   feed(x: number, z: number): void {
     this.animals.feed(x, z);
-  }
-
-  /** Entre en mode édition du décor ou en sort (#167) : `DecorEditingController.setEditing`. */
-  setDecorEditing(editing: boolean): void {
-    this.decorEdit.setEditing(editing);
-  }
-
-  /** Outil de l'éditeur (#167, #188) : `DecorEditingController.setTool`. */
-  setDecorTool(tool: string): void {
-    this.decorEdit.setTool(tool);
-  }
-
-  /** Sélectionne un élément du décor, ou aucun (#167) : `DecorEditingController.select`. */
-  selectDecor(index: number | null): void {
-    this.decorEdit.select(index);
-  }
-
-  /** Sélectionne un élément de la pièce, ou aucun (#188) : `RoomEditingController.select`. */
-  selectRoomItem(index: number | null): void {
-    this.roomEdit.select(index);
-  }
-
-  /** Supprime la sélection, du décor ou de la pièce (#167, #188) ; `true` si supprimée. */
-  deleteSelectedDecor(): boolean {
-    return this.decorEdit.deleteSelected();
-  }
-
-  /** Clic en mode édition (#167, #188) : `DecorEditingController.editAt`. */
-  editAt(pick: DecorPick): void {
-    this.decorEdit.editAt(pick);
-  }
-
-  /** Tourne la sélection (#168, #188) ; `true` si la pose a changé. */
-  rotateSelectedDecor(steps: number): boolean {
-    return this.decorEdit.rotateSelected(steps);
-  }
-
-  /** Agrandit ou réduit la sélection du décor (#168) ; `true` si la pose a changé. */
-  scaleSelectedDecor(steps: number): boolean {
-    return this.decorEdit.scaleSelected(steps);
-  }
-
-  /** Début du glissement d'un élément du décor (#168). */
-  startDecorDrag(index: number): void {
-    this.decorEdit.startDrag(index);
-  }
-
-  /** Glissement d'un élément du décor (#168). */
-  moveDecorDrag(index: number, x: number, z: number): void {
-    this.decorEdit.moveDrag(index, x, z);
-  }
-
-  /** Fin du glissement d'un élément du décor (#168, #170). */
-  endDecorDrag(index: number, commit: boolean): void {
-    this.decorEdit.endDrag(index, commit);
-  }
-
-  /** Début du glissement d'un élément de la pièce (#188). */
-  startRoomDrag(index: number): void {
-    this.roomEdit.startDrag(index);
-  }
-
-  /** Glissement d'un élément de la pièce (#188). */
-  moveRoomDrag(index: number, x: number, z: number): void {
-    this.roomEdit.moveDrag(index, x, z);
-  }
-
-  /** Fin du glissement d'un élément de la pièce (#188). */
-  endRoomDrag(index: number, commit: boolean): void {
-    this.roomEdit.endDrag(index, commit);
   }
 
   /** Dépose des granulés au centre du bac (bouton « Nourrir », touche `G`). */
@@ -1337,61 +1100,6 @@ export class AquariumHost {
    */
   returnToCare(remove: readonly SpeciesId[]): void {
     this.animals.returnToCare(remove);
-  }
-
-  /** Renomme le bac `id` de la liste (#316) : `TankRoomController.rename`. */
-  renameTank(id: number, name: string): void {
-    this.tanks.rename(id, name);
-  }
-
-  /** Sélectionne le bac `id` de la liste (#306) : `TankRoomController.select`. */
-  selectTank(id: number): void {
-    this.tanks.select(id);
-  }
-
-  /** Transfère un animal vers le bac `toId` (#306) : `TankRoomController.transferAnimal`. */
-  transferAnimal(species: string, toId: number): void {
-    this.tanks.transferAnimal(species, toId);
-  }
-
-  /** Installe un bac de quarantaine (#547) : `TankRoomController.installQuarantine`. */
-  installQuarantine(): void {
-    this.tanks.installQuarantine();
-  }
-
-  /** Soigne le bac posé `id` seul (#547) : `TankRoomController.treatPlacedTank`. */
-  treatPlacedTank(id: number, kind: TreatmentKind): void {
-    this.tanks.treatPlacedTank(id, kind);
-  }
-
-  /** Amorce de bactéries dans le bac posé `id` (#553) : `TankRoomController`. */
-  doseStarterInPlacedTank(id: number): void {
-    this.tanks.doseStarterInPlacedTank(id);
-  }
-
-  /** Ramène un animal du bac posé `fromId` (#547) : `TankRoomController.returnAnimal`. */
-  returnAnimal(fromId: number, species: string): void {
-    this.tanks.returnAnimal(fromId, species);
-  }
-
-  /** Ajoute un meuble support du catalogue (#305) : `RoomLayoutController.addSupport`. */
-  addRoomSupport(kind: string): void {
-    this.roomLayout.addSupport(kind);
-  }
-
-  /** Ajoute un bac vide du catalogue (#305) : `RoomLayoutController.addTank`. */
-  addRoomTank(environment: string, size: string, supportId: number | null): void {
-    this.roomLayout.addTank(environment, size, supportId);
-  }
-
-  /** Retire le bac `id` de la pièce (#305) : `RoomLayoutController.removeTank`. */
-  removeRoomTank(id: number): void {
-    this.roomLayout.removeTank(id);
-  }
-
-  /** Retire le meuble support `id` (#305) : `RoomLayoutController.removeSupport`. */
-  removeRoomSupport(id: number): void {
-    this.roomLayout.removeSupport(id);
   }
 
   /** Message d'erreur d'un fichier trop gros pour être lu (contrôle du panneau, #70). */

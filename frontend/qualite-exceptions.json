@@ -87,6 +87,6 @@
     "max-params": 6
   },
   "ui/aquarium-host/aquarium-host.ts": {
-    "max-lines": 948
+    "max-lines": 786
   }
 }
