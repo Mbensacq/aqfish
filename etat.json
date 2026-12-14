@@ -16262,6 +16262,12 @@
           "debut": "2026-12-13T23:42:47.232Z",
           "fin": "2026-12-14T00:30:03.710Z",
           "note": "PR #1184 : scénario « Un nouvel arrivant » (quarantaine, 2 conditions, 4 consignes), CI verte ; 8342 tests verts, e2e ciblées vertes en local ; capture trois-quarts de la quarantaine regardée"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T00:30:37.588Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
