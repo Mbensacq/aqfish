@@ -17359,6 +17359,19 @@
         "statut": "termine",
         "note": "9 cycles, 0 alerte"
       }
+    },
+    "2026-12-14": {
+      "metriques": {
+        "cycles": 7,
+        "livres": 7,
+        "version": "v1.53.2",
+        "tests": 8354,
+        "couvertureLignes": 98.44,
+        "lignesCode": 223588,
+        "bugsOuverts": 0,
+        "ciMain": "success",
+        "mutation": "c446"
+      }
     }
   }
 }
