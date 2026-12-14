@@ -108,6 +108,7 @@
   "robustesse.spec.ts": 39.8,
   "roche-calcaire.spec.ts": 6.7,
   "sauvegarde.spec.ts": 155.2,
+  "scenario-indice.spec.ts": 15,
   "scene.spec.ts": 30.1,
   "seance-avant-apres.spec.ts": 23,
   "seance-entretien.spec.ts": 35.4,

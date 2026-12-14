@@ -67,6 +67,7 @@ export const OVERFEEDING_SCENARIO: ClassroomScenario = {
       action:
         '« Entretien » en bas, puis « Entretenir le bac » ; à l’étape « Le siphon », promenez le tuyau sur le sol, puis « Étape terminée ».',
       why: `Un granulé que personne ne mange pourrit au fond : tout son azote passe dans l’eau en ammoniaque, deux fois plus que s’il avait été mangé (approximation de jeu, d’après Global Seafood Alliance). Ici, l’eau dépasse déjà ${AMMONIA_WATCH} mg/L, le seuil « à surveiller » de la jauge.`,
+      hint: 'Dans « Entretenir le bac », à l’étape du siphon, passez le tuyau sur les granulés du sol, puis « Étape terminée ».',
       condition: { kind: 'maintenance-done', task: 'siphon' },
     },
     {
@@ -75,6 +76,7 @@ export const OVERFEEDING_SCENARIO: ClassroomScenario = {
       action:
         'Bouton « Nourrir » ou touche G, une seule fois : une petite ration, pas une poignée.',
       why: `Les fiches conseillent ce qui est mangé en deux minutes ; mieux vaut un peu moins de nourriture que trop (Aquarium Co-Op, Petco). Les repas d’avant comptaient ${OVERFED_DROPS} clics.`,
+      hint: 'Un seul clic sur « Nourrir » : cliquer plusieurs fois donne une poignée.',
       condition: { kind: 'fed' },
     },
     {
@@ -83,6 +85,7 @@ export const OVERFEEDING_SCENARIO: ClassroomScenario = {
       action:
         'Regardez le sol : la consigne se coche quand plus aucun granulé ne traîne dans le bac.',
       why: 'Une ration bien dosée est mangée en entier : rien ne tombe au fond, rien ne pourrit. Un granulé oublié pourrit en une demi-minute de jeu (approximation de jeu).',
+      hint: 'Attendez que les poissons mangent ; s’il reste des granulés au sol, repassez le siphon.',
       condition: { kind: 'leftover-food-at-most', count: 0 },
     },
     {
@@ -90,6 +93,7 @@ export const OVERFEEDING_SCENARIO: ClassroomScenario = {
       title: 'Regarder l’ammoniaque retomber',
       action: `Laissez tourner le bac (vitesse ×4), une petite ration par jour de jeu ; suivez la courbe NH₃/NH₄⁺ jusqu’à ${frenchNumber(OVERFEEDING_AMMONIA)} mg/L.`,
       why: 'Sans restes qui pourrissent, le filtre mûr élimine l’ammoniaque plus vite qu’elle n’arrive. Avec la ration d’avant, elle ne descendrait jamais aussi bas. Seuil d’observation : approximation de jeu.',
+      hint: 'Accélérez le temps et ne donnez qu’une petite ration par jour : l’ammoniaque baisse peu à peu.',
       condition: { kind: 'compound-at-most', compound: 'ammonia', mgPerLiter: OVERFEEDING_AMMONIA },
     },
   ],

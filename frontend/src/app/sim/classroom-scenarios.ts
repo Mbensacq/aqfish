@@ -51,6 +51,7 @@ export const OVERSTOCK_SCENARIO: ClassroomScenario = {
       title: 'Nourrir',
       action: 'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
       why: 'La pollution suit ce qu’on donne à manger : plus de poissons, plus de nourriture, donc plus d’ammoniaque (Global Seafood Alliance).',
+      hint: 'Un clic sur « Nourrir » suffit : la consigne se coche dès que des granulés tombent dans l’eau.',
       condition: { kind: 'fed' },
     },
     {
@@ -59,6 +60,7 @@ export const OVERSTOCK_SCENARIO: ClassroomScenario = {
       action:
         'Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NH₃/NH₄⁺.',
       why: `Cinquante animaux dépassent la capacité de ce bac : son filtre, pourtant mûr, n’élimine plus toute l’ammoniaque. Avec ${OVERSTOCK_MAX_ANIMALS} animaux, elle reste sous ce seuil. Seuil d’observation : approximation de jeu.`,
+      hint: 'Avec autant de poissons, l’ammoniaque monte vite : accélérez le temps et nourrissez chaque jour.',
       condition: { kind: 'compound-at-least', compound: 'ammonia', mgPerLiter: OVERSTOCK_AMMONIA },
     },
     {
@@ -67,6 +69,7 @@ export const OVERSTOCK_SCENARIO: ClassroomScenario = {
       action:
         'Notez les valeurs des jauges, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: 'Un test montre le problème avant que les poissons en souffrent.',
+      hint: 'Dans le panneau Entretien, en bas de l’écran, cherchez la ligne « Test de l’eau » et cliquez sur « Fait ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -74,6 +77,7 @@ export const OVERSTOCK_SCENARIO: ClassroomScenario = {
       title: 'Retirer des animaux',
       action: `Réglages, Population : ${OVERSTOCK_MAX_ANIMALS} animaux au plus, toutes espèces comprises.`,
       why: 'Il faut de 1,5 à 2 L d’eau par cm de poisson tropical adulte (RSPCA) ; la capacité affichée dans Réglages, Population le calcule pour chaque espèce.',
+      hint: 'Dans Réglages, Population, baissez l’effectif de chaque espèce : le total compte toutes les espèces ensemble.',
       condition: { kind: 'animals-at-most', count: OVERSTOCK_MAX_ANIMALS },
     },
     {
@@ -81,6 +85,7 @@ export const OVERSTOCK_SCENARIO: ClassroomScenario = {
       title: 'Changer une partie de l’eau',
       action: 'Réglages, Eau et matériel : « Changer l’eau ».',
       why: 'Moins de poissons produisent moins de déchets ; changer une partie de l’eau retire tout de suite une partie de l’ammoniaque déjà là (UF/IFAS).',
+      hint: 'Le bouton « Changer l’eau » est dans Réglages, partie Eau et matériel.',
       condition: { kind: 'maintenance-done', task: 'waterChange' },
     },
   ],
@@ -132,6 +137,7 @@ export const HEATER_FAILURE_SCENARIO: ClassroomScenario = {
       title: 'Observer la baisse de température',
       action: `Laissez tourner le bac (vitesse ×4) ; suivez la température de l’eau jusqu’à ${COLD_WATER} °C.`,
       why: `Le chauffage est tombé en panne cette nuit : l’eau, déjà à ${NIGHT_TEMPERATURE} °C, descend vers la température de la pièce (${HEATER_FAILURE} °C, approximation de jeu), loin des ${HEATER_REPAIRED} °C où vivent les néons et les guppys.`,
+      hint: 'Rien à régler pour l’instant : accélérez le temps et regardez le thermomètre baisser.',
       condition: { kind: 'temperature-at-most', celsius: COLD_WATER },
     },
     {
@@ -139,6 +145,7 @@ export const HEATER_FAILURE_SCENARIO: ClassroomScenario = {
       title: 'Mesurer l’eau',
       action: 'Notez la température, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: 'Le test confirme ce que montre le thermomètre : l’eau est trop froide pour ces poissons.',
+      hint: 'Notez la température, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -147,6 +154,7 @@ export const HEATER_FAILURE_SCENARIO: ClassroomScenario = {
       action:
         'Regardez les poissons de près : des points blancs apparaissent sur la peau et les nageoires.',
       why: 'Un brusque changement de température stresse les poissons, et le parasite des points blancs en profite (approximation de jeu). Sans traitement, il peut tuer beaucoup de poissons d’un coup (Merck).',
+      hint: 'Approchez la caméra des poissons avec la molette ; si rien n’apparaît encore, laissez passer un peu de temps.',
       condition: { kind: 'ich-visible-at-least', count: 1 },
     },
     {
@@ -154,6 +162,7 @@ export const HEATER_FAILURE_SCENARIO: ClassroomScenario = {
       title: 'Réparer le chauffage',
       action: `Réglages, Eau et matériel : remettez le chauffage à ${HEATER_REPAIRED} °C.`,
       why: 'Un chauffage à thermostat garde l’eau à la température de l’espèce, quelle que soit celle de la pièce.',
+      hint: 'Le chauffage se règle dans Réglages, partie Eau et matériel : remettez la température où vivent les poissons tropicaux.',
       condition: { kind: 'heater-at-least', celsius: HEATER_REPAIRED },
     },
     {
@@ -161,6 +170,7 @@ export const HEATER_FAILURE_SCENARIO: ClassroomScenario = {
       title: 'Laisser l’eau se réchauffer',
       action: `Suivez la température : l’eau remonte doucement jusqu’à ${WARM_AGAIN} °C au moins.`,
       why: 'Au chaud, le parasite boucle son cycle plus vite : un traitement répété en vient à bout plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.',
+      hint: 'Le chauffage est réglé : accélérez le temps, l’eau se réchauffe peu à peu.',
       condition: { kind: 'temperature-at-least', celsius: WARM_AGAIN },
     },
   ],
@@ -209,6 +219,7 @@ export const PLANTS_NITRATE_SCENARIO: ClassroomScenario = {
       action:
         'Notez les nitrates (jauge NO₃⁻), puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: `Ce bac sans plantes tourne depuis longtemps : les nitrates, dernier maillon du cycle de l’azote, s’y accumulent (${PLANTS_START_NITRATE} mg/L). Le filtre ne les retire pas ; un changement d’eau, si (UF/IFAS).`,
+      hint: 'Lisez la jauge des nitrates, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -216,6 +227,7 @@ export const PLANTS_NITRATE_SCENARIO: ClassroomScenario = {
       title: 'Planter',
       action: `Réglages, Décor : « Éditer le décor », puis posez au moins ${PLANTS_TO_ADD} plantes. La salvinia flottante absorbe le plus.`,
       why: 'Les plantes prennent l’azote dissous pour pousser : l’ammonium d’abord, puis les nitrates. Les plantes flottantes en prennent plus que les plantes à tige (Reddy et De Busk 1985).',
+      hint: 'Dans l’éditeur de décor, choisissez une plante, puis cliquez dans le bac pour la poser ; recommencez jusqu’au compte demandé.',
       condition: { kind: 'plants-at-least', count: PLANTS_TO_ADD },
     },
     {
@@ -223,6 +235,7 @@ export const PLANTS_NITRATE_SCENARIO: ClassroomScenario = {
       title: 'Nourrir',
       action: 'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
       why: 'Les poissons continuent de produire de l’azote : pour que les nitrates baissent, les plantes doivent en prendre plus que les poissons n’en rejettent.',
+      hint: 'Les poissons ont toujours faim : un clic sur « Nourrir », comme d’habitude.',
       condition: { kind: 'fed' },
     },
     {
@@ -230,6 +243,7 @@ export const PLANTS_NITRATE_SCENARIO: ClassroomScenario = {
       title: 'Laisser pousser et suivre les nitrates',
       action: `Laissez tourner le bac (vitesse ×4), en nourrissant chaque jour ; suivez la courbe NO₃⁻ jusqu’à ${PLANTS_TARGET_NITRATE} mg/L.`,
       why: 'Sans changement d’eau, ce sont les plantes qui font baisser les nitrates, et d’autant plus qu’elles poussent. Seuil d’observation : approximation de jeu.',
+      hint: 'Plus il y a de plantes, plus les nitrates baissent vite : accélérez le temps, ou ajoutez des plantes flottantes.',
       condition: {
         kind: 'compound-at-most',
         compound: 'nitrate',
@@ -282,6 +296,7 @@ export const PH_DRIFT_SCENARIO: ClassroomScenario = {
       title: 'Mesurer le pH',
       action: 'Notez le pH (jauge pH), puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: `Dans un bac peuplé, la transformation des déchets en nitrates acidifie l’eau : sans changement d’eau, le pH baisse peu à peu (UF/IFAS, Merck). Ici, il est à ${frenchNumber(PH_DRIFT_START)}, sous la plage des guppys (${frenchNumber(PH_DRIFT_TOLERATED)} à ${frenchNumber(SPECIES_PH.guppy.tolerated.max)}, approximation de jeu) : la jauge est au rouge.`,
+      hint: 'Lisez la jauge pH, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -289,6 +304,7 @@ export const PH_DRIFT_SCENARIO: ClassroomScenario = {
       title: 'Changer une partie de l’eau',
       action: 'Réglages, Eau et matériel : « Changer l’eau ».',
       why: 'L’eau neuve (pH 7 dans ce bac) remonte le pH : en remplacer 30 % le rapproche de 30 % du chemin (approximation de jeu).',
+      hint: 'Le bouton « Changer l’eau » est dans Réglages, partie Eau et matériel : l’eau neuve fait remonter le pH.',
       condition: { kind: 'maintenance-done', task: 'waterChange' },
     },
     {
@@ -296,6 +312,7 @@ export const PH_DRIFT_SCENARIO: ClassroomScenario = {
       title: 'Revenir dans la plage des guppys',
       action: `Regardez la jauge pH : elle passe à l’orange au-dessus de ${frenchNumber(PH_DRIFT_TOLERATED)}.`,
       why: 'Dans leur plage tolérée, la santé des guppys cesse de baisser. La plupart des poissons d’eau douce supportent des changements lents de pH entre 5,5 et 8,5 (VIN/WSAVA).',
+      hint: 'Si la jauge pH reste au rouge, changez encore une partie de l’eau.',
       condition: { kind: 'ph-at-least', ph: PH_DRIFT_TOLERATED },
     },
     {
@@ -303,6 +320,7 @@ export const PH_DRIFT_SCENARIO: ClassroomScenario = {
       title: 'Atteindre le pH idéal',
       action: `Changez encore l’eau, ou Réglages, Soins et produits : « pH + », une dose à la fois, jusqu’à ${frenchNumber(PH_DRIFT_IDEAL)} au moins.`,
       why: `Un pH qui change brusquement fait du tort aux animaux : on le corrige pas à pas. Le régulateur est limité à trois doses par jour de jeu (approximation de jeu). À ${frenchNumber(PH_DRIFT_IDEAL)}, la jauge passe au vert.`,
+      hint: 'Avancez pas à pas : un changement d’eau ou une dose de « pH + », puis regardez la jauge avant de recommencer.',
       condition: { kind: 'ph-at-least', ph: PH_DRIFT_IDEAL },
     },
   ],
@@ -352,6 +370,7 @@ export const SICK_FISH_SCENARIO: ClassroomScenario = {
       action:
         'Laissez tourner le bac (vitesse ×4) et regardez les poissons de près : des points blancs apparaissent sur la peau et les nageoires.',
       why: 'Ce sont des parasites (Ichthyophthirius). Sans traitement, ils peuvent tuer beaucoup de poissons d’un coup (Merck), et ils passent d’un poisson à l’autre dans le bac.',
+      hint: 'Les points blancs mettent un peu de temps à se voir : accélérez le temps et approchez la caméra des poissons.',
       condition: { kind: 'ich-visible-at-least', count: 1 },
     },
     {
@@ -359,6 +378,7 @@ export const SICK_FISH_SCENARIO: ClassroomScenario = {
       title: 'Remonter la température',
       action: `Réglages, Soins et produits : « Chaleur », un degré à la fois, jusqu’à ${SICK_FISH_HEAT} °C.`,
       why: `La fiche des néons donne leur plage tolérée : ${speciesSheet('neon').temperatureTolerated.value.min} à ${SICK_FISH_HEAT} °C (FishBase) ; on ne la dépasse pas. Au chaud, le parasite boucle son cycle plus vite : le traitement agit plus tôt (aquariumscience.org, source secondaire). La chaleur seule ne guérit pas.`,
+      hint: 'Le bouton « Chaleur » est dans Réglages, partie Soins et produits : chaque clic monte l’eau d’un degré.',
       condition: { kind: 'heater-at-least', celsius: SICK_FISH_HEAT },
     },
     {
@@ -367,6 +387,7 @@ export const SICK_FISH_SCENARIO: ClassroomScenario = {
       action:
         'Réglages, Soins et produits : « Médicament », une dose ; puis une autre tous les deux jours de jeu.',
       why: 'Le médicament ne tue que les parasites qui nagent librement, pas ceux déjà sous la peau : il faut traiter plusieurs jours de suite (Texas A&M). Notice du produit : une dose les jours 1 et 3 (Sera).',
+      hint: 'Le « Médicament » est dans Réglages, partie Soins et produits : une dose suffit pour commencer la cure.',
       condition: { kind: 'ich-treatment-active' },
     },
     {
@@ -375,6 +396,7 @@ export const SICK_FISH_SCENARIO: ClassroomScenario = {
       action:
         'Laissez tourner le bac (vitesse ×4), en redosant le médicament : les points reculent, puis disparaissent.',
       why: 'Au-dessus de 24 °C, il faut traiter au moins cinq cycles du parasite, un par jour (aquariumscience.org, source secondaire ; Texas A&M). Arrêter trop tôt, et la maladie reprend.',
+      hint: 'La cure dure plusieurs jours de jeu : accélérez le temps et redonnez une dose quand la précédente s’épuise.',
       condition: { kind: 'ich-infected-at-most', count: 0 },
     },
   ],
@@ -436,6 +458,7 @@ export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
       title: 'Réduire la durée d’éclairage',
       action: `Réglages, Eau et matériel : « Éclairage », ${ALGAE_LIGHT_LIMIT_HOURS} h par jour au plus.`,
       why: `La lampe reste allumée ${ALGAE_LIGHT_START_HOURS} h par jour. On conseille souvent 8 à 10 h : au-delà de ${ALGAE_LIGHT_LIMIT_HOURS} h, les algues profitent du surplus de lumière (approximation de jeu).`,
+      hint: 'Le réglage « Éclairage » est dans Réglages, partie Eau et matériel : baissez la durée jusqu’à la limite de la consigne.',
       condition: { kind: 'lighting-at-most', hours: ALGAE_LIGHT_LIMIT_HOURS },
     },
     {
@@ -444,6 +467,7 @@ export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
       action:
         'Comptez les taches d’algues sur les vitres, notez les nitrates, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: `Les algues poussent quand la lumière dure trop ou quand les nitrates sont élevés. Ici, les nitrates sont bas (${ALGAE_LIGHT_START_NITRATE} mg/L) : la lumière est la cause (approximation de jeu).`,
+      hint: 'Comptez les taches vertes sur les vitres, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -451,6 +475,7 @@ export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
       title: 'Nettoyer à la raclette',
       action: `Barre du bas : « Raclette », puis cliquez sur les taches d’algues ; ${ALGAE_LIGHT_SCRAPED_MAX} au plus doivent rester.`,
       why: 'La raclette retire les algues des vitres, mais pas leur cause : sans moins de lumière, elles repoussent.',
+      hint: 'Prenez la raclette dans la barre du bas, puis cliquez sur chaque tache ; tournez autour du bac pour voir toutes les vitres.',
       condition: { kind: 'algae-visible-at-most', count: ALGAE_LIGHT_SCRAPED_MAX },
     },
     {
@@ -458,6 +483,7 @@ export const ALGAE_LIGHT_SCENARIO: ClassroomScenario = {
       title: 'Voir le taux d’algues redescendre',
       action: `Continuez à racler jusqu’à ce que l’alerte sur les algues disparaisse : vitres couvertes à ${Math.round(ALGAE_LIGHT_TARGET_COVER * 100)} % au plus.`,
       why: `Sous ${Math.round(ALGAE_WATCH_COVERAGE * 100)} % de vitres couvertes, l’alerte disparaît. Avec ${ALGAE_LIGHT_LIMIT_HOURS} h d’éclairage et peu de nitrates, les algues ne repoussent plus (approximation de jeu).`,
+      hint: 'Raclez les taches qui restent ; regardez aussi les vitres de côté et de derrière en tournant la caméra.',
       condition: { kind: 'algae-coverage-at-most', coverage: ALGAE_LIGHT_TARGET_COVER },
     },
   ],
@@ -528,6 +554,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
       action:
         'Lisez les jauges NH₃/NH₄⁺ et NO₂⁻, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: `Le filtre n’a pas été nettoyé depuis longtemps : son éponge est encrassée à ${Math.round(DIRTY_FILTER_START_SPONGE * 100)} % (alerte « Filtre encrassé ») et l’eau est chargée, ammoniaque et nitrites dépassent le seuil « à surveiller ». Les bactéries du filtre ont besoin d’oxygène (UF/IFAS) : une éponge bouchée en laisse passer moins, et le filtre épure moins bien (approximation de jeu).`,
+      hint: 'Lisez les jauges d’ammoniaque et de nitrites, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {
@@ -536,6 +563,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
       action:
         '« Entretien » en bas, puis « Entretenir le bac » : à l’étape « Le filtre », rincez l’éponge « Dans l’eau du bac ».',
       why: 'Rincée, l’éponge redevient propre et l’eau traverse de nouveau tout le filtre. Le chlore du robinet tue aussi ses bactéries : on la rince dans de l’eau retirée du bac. Dans le jeu, un rinçage au robinet en tue la moitié (approximation de jeu).',
+      hint: 'Lancez « Entretenir le bac » dans le panneau Entretien et passez les étapes jusqu’au filtre : choisissez l’eau du bac, pas le robinet.',
       condition: { kind: 'sponge-dirt-at-most', dirt: DIRTY_FILTER_CLEAN_SPONGE },
     },
     {
@@ -543,6 +571,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
       title: 'Voir l’ammoniaque redescendre',
       action: `Laissez tourner le bac (vitesse ×4) ; suivez la courbe NH₃/NH₄⁺ jusqu’à ${frenchNumber(DIRTY_FILTER_TARGET_AMMONIA)} mg/L au plus.`,
       why: 'Les bactéries du filtre transforment l’ammoniaque en nitrites. Éponge rincée, l’eau les traverse de nouveau : l’ammoniaque baisse en un jour de jeu environ ; éponge bouchée, il en faudrait plusieurs (approximation de jeu).',
+      hint: 'L’éponge est rincée : il suffit d’attendre. Accélérez le temps et suivez la courbe de l’ammoniaque.',
       condition: {
         kind: 'compound-at-most',
         compound: 'ammonia',
@@ -554,6 +583,7 @@ export const DIRTY_FILTER_SCENARIO: ClassroomScenario = {
       title: 'Voir les nitrites redescendre',
       action: `Continuez ; suivez la courbe NO₂⁻ jusqu’à ${frenchNumber(DIRTY_FILTER_TARGET_NITRITE)} mg/L au plus.`,
       why: 'D’autres bactéries du filtre transforment ensuite les nitrites en nitrates ; un changement d’eau fait baisser les nitrates (UF/IFAS).',
+      hint: 'Les nitrites baissent après l’ammoniaque : laissez encore passer du temps.',
       condition: {
         kind: 'compound-at-most',
         compound: 'nitrite',

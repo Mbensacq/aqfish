@@ -28,13 +28,19 @@ describe('textes des scénarios guidés passés au catalogue', () => {
         expect(FR[keys.steps[step.id].title]).toBe(step.title);
         expect(FR[keys.steps[step.id].action]).toBe(step.action);
         expect(FR[keys.steps[step.id].why]).toBe(step.why);
+        expect(FR[keys.steps[step.id].hint], `${scenario.id}/${step.id}`).toBe(step.hint);
       }
     }
   });
 
   it('chaque consigne a ses propres clés', () => {
     const keys = Object.values(SCENARIO_KEYS).flatMap((scenario) =>
-      Object.values(scenario.steps).flatMap((step) => [step.title, step.action, step.why]),
+      Object.values(scenario.steps).flatMap((step) => [
+        step.title,
+        step.action,
+        step.why,
+        step.hint,
+      ]),
     );
     expect(new Set(keys).size).toBe(keys.length);
   });
@@ -52,7 +58,7 @@ function scenarioTextKeys(id: string): MessageKey[] {
     keys.title,
     keys.goal,
     keys.conclusion,
-    ...Object.values(keys.steps).flatMap((step) => [step.title, step.action, step.why]),
+    ...Object.values(keys.steps).flatMap((step) => [step.title, step.action, step.why, step.hint]),
   ];
 }
 
@@ -71,5 +77,40 @@ describe('valeurs des scénarios guidés dans les deux langues (#1153)', () => {
         expect(numbersOf(EN[key]), key).toEqual(numbersOf(FR[key]));
       }
     }
+  });
+});
+
+describe('indices des consignes (#1180)', () => {
+  const steps = CLASSROOM_SCENARIOS.flatMap((scenario) =>
+    scenario.steps.map((step) => ({
+      scenario: scenario.id,
+      step,
+      key: SCENARIO_KEYS[scenario.id].steps[step.id].hint,
+    })),
+  );
+
+  it('chaque consigne de chaque scénario a un indice, en français et en anglais', () => {
+    expect(steps.length).toBeGreaterThan(0);
+    for (const { scenario, step, key } of steps) {
+      const label = `${scenario}/${step.id}`;
+      expect(step.hint.trim(), label).not.toBe('');
+      expect(FR[key].trim(), label).not.toBe('');
+      expect(EN[key].trim(), label).not.toBe('');
+      // Un indice n'est pas une copie de la consigne.
+      expect(step.hint, label).not.toBe(step.action);
+    }
+  });
+
+  it('aucun indice ne contient de valeur numérique de réglage : aucun chiffre', () => {
+    for (const { scenario, step, key } of steps) {
+      const label = `${scenario}/${step.id}`;
+      expect(FR[key], label).not.toMatch(/\d/);
+      expect(EN[key], label).not.toMatch(/\d/);
+    }
+  });
+
+  it('le test des chiffres repère bien une valeur, entière ou décimale', () => {
+    expect('Réglez le chauffage à 24 °C.').toMatch(/\d/);
+    expect('Up to 6.8.').toMatch(/\d/);
   });
 });

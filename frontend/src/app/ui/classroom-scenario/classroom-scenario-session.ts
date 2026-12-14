@@ -23,6 +23,7 @@ import {
   type ScenarioPeaks,
   type ScenarioReport,
 } from '../../sim/scenario-report';
+import { autoHintDue } from '../../sim/scenario-hint';
 import { parseScenarioLink, type ScenarioLink } from '../../sim/scenario-link';
 import { DEFAULT_SAVE_SETTINGS, type SaveSettings } from '../../sim/save-settings';
 import type { World } from '../../sim/world-types';
@@ -79,6 +80,10 @@ export class ClassroomScenarioSession {
   /** Courbe de la grandeur suivie par le scénario, depuis le lancement (#1148). */
   private readonly curve = signal<ScenarioCurve | null>(null);
   private readonly lastTime = signal(0);
+  /** Temps simulé du dernier progrès : lancement ou consigne cochée (#1180, indice automatique). */
+  private readonly progressAt = signal(0);
+  /** Indice de la consigne en cours demandé par « Un indice » (#1180) ; oublié au progrès suivant. */
+  private readonly hintAsked = signal(false);
   private readonly launches = signal(0);
   /** Scénario demandé par le lien de la page (#1119), lancé dès que le bac est prêt. */
   private pendingLink: string | null = null;
@@ -118,6 +123,18 @@ export class ClassroomScenarioSession {
       value: compounds[condition.compound],
       target: condition.mgPerLiter,
     };
+  });
+
+  /**
+   * Indice de la consigne en cours affiché (#1180) : demandé par « Un indice », ou de lui-même après
+   * `AUTO_HINT_DELAY_SECONDS` de jeu sans progrès (`sim/scenario-hint.ts`). Faux sans consigne en
+   * cours ; chaque consigne cochée le remet à faux.
+   */
+  readonly hintShown = computed<boolean>(() => {
+    if (!this.view()?.current) {
+      return false;
+    }
+    return this.hintAsked() || autoHintDue(this.progressAt(), this.lastTime());
   });
 
   /**
@@ -189,6 +206,7 @@ export class ClassroomScenarioSession {
     this.peaks.set(startPeaks(facts));
     this.curve.set(startCurve(scenario, facts));
     this.lastTime.set(facts.time);
+    this.markProgress(facts.time);
     this.launches.update((count) => count + 1);
     this.noteCompletion();
     return true;
@@ -243,8 +261,22 @@ export class ClassroomScenarioSession {
     const next = advanceScenario(scenario, progress, facts);
     if (next !== progress) {
       this.progress.set(next);
+      this.markProgress(facts.time);
       this.noteCompletion();
     }
+  }
+
+  /** Affiche l'indice de la consigne en cours (« Un indice », #1180) ; sans consigne, rien. */
+  showHint(): void {
+    if (this.view()?.current) {
+      this.hintAsked.set(true);
+    }
+  }
+
+  /** Note un progrès au temps `time` : l'indice se cache, le délai de l'automatique repart. */
+  private markProgress(time: number): void {
+    this.progressAt.set(time);
+    this.hintAsked.set(false);
   }
 
   /**
