@@ -16292,6 +16292,12 @@
           "debut": "2026-12-14T01:45:24.169Z",
           "fin": "2026-12-14T01:45:43.699Z",
           "note": "Issue #1178 : Scénario « Trop à manger », restes et siphon (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T01:46:19.099Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
