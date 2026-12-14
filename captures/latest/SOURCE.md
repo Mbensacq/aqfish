@@ -1,3 +1,2 @@
-Branche cycle/c452-indices-scenario, PR #1187, commit bd3587f7fd1099acd5811079f0b01153672d7c65.
-Graine par défaut des captures (e2e/captures.spec.ts). Générées le 2026-12-14 par QA ; scenario-indice-three-quarter.png : indice affiché (e2e/scenario-indice.spec.ts avec CAPTURE_DIR).
-Écart avec la série précédente : three-quarter-minuit-guide (ligne de progression, déjà attendue du cycle 451) ; three-quarter-salvinia diffère de 4 px de large en haut de l'image dans la série complète mais est identique à la précédente à la relance seule (instabilité de capture, hors périmètre) ; 222 autres identiques.
+Branche cycle/c453-hote-delegations, PR #1189, commit 8e0f85f4, graine et temps par défaut de captures.spec.ts.
+224 captures ; 222 identiques au pixel près à la série précédente. Différences : front-avant-acheter (30 px, instabilité connue des coins de champs, PIEGES) et three-quarter-salvinia (7 px, instabilité connue). scenario-indice-three-quarter absente de la série : la branche précède #1187 (conservée dans latest).

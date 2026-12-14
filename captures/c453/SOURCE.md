@@ -1,0 +1,2 @@
+Branche cycle/c453-hote-delegations, PR #1189, commit 8e0f85f4, graine et temps par défaut de captures.spec.ts.
+224 captures ; 222 identiques au pixel près à la série précédente. Différences : front-avant-acheter (30 px, instabilité connue des coins de champs, PIEGES) et three-quarter-salvinia (7 px, instabilité connue). scenario-indice-three-quarter absente de la série : la branche précède #1187 (conservée dans latest).
