@@ -16484,6 +16484,12 @@
           "debut": "2026-12-14T13:52:39.753Z",
           "fin": "2026-12-14T14:13:09.996Z",
           "note": "Verdict OK, 0 bug, captures 5 angles identiques (guide : 13 scénarios), CI verte, 2 tests e2e ajoutés, e2e local complet trop long (CI verte)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-14T14:13:47.661Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
