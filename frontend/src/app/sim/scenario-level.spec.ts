@@ -7,6 +7,7 @@ import {
 } from './classroom-scenario';
 import { NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
 import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
+import { ROCK_SCENARIO } from './classroom-scenario-rock';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import {
@@ -70,6 +71,14 @@ describe('niveau et durée des scénarios (#1147)', () => {
     ).toBeNull();
     expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).toContain(OVERFEEDING_SCENARIO);
     expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).not.toContain(OVERFEEDING_SCENARIO);
+  });
+
+  it('« Une roche qui change l’eau » : intermédiaire, 40 minutes, dans les bornes (#1190)', () => {
+    expect(ROCK_SCENARIO.level).toBe('intermediaire');
+    expect(ROCK_SCENARIO.durationMinutes).toBe(40);
+    expect(invalidLevelOrDuration(ROCK_SCENARIO.level, ROCK_SCENARIO.durationMinutes)).toBeNull();
+    expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).toContain(ROCK_SCENARIO);
+    expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).not.toContain(ROCK_SCENARIO);
   });
 
   it('les deux niveaux sont représentés dans la liste', () => {

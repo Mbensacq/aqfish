@@ -10,6 +10,7 @@ const MG_DIGITS = 2;
 const PH_DIGITS = 2;
 const CELSIUS_DIGITS = 1;
 const HOURS_DIGITS = 1;
+const HARDNESS_DIGITS = 1;
 const PERCENT_DIGITS = 1;
 
 /** Tolérance de l'arrondi : 0,05 × 100 vaut 5,000000000000001 en virgule flottante. */
@@ -81,6 +82,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'ph-at-least': (c, w) =>
     w.t('scenario.condition.phAtLeast', { value: w.number(c.ph, PH_DIGITS) }),
   'ph-at-most': (c, w) => w.t('scenario.condition.phAtMost', { value: w.number(c.ph, PH_DIGITS) }),
+  'kh-at-least': (c, w) =>
+    w.t('scenario.condition.khAtLeast', { value: w.number(c.kh, HARDNESS_DIGITS) }),
   'lighting-at-most': (c, w) =>
     w.t('scenario.condition.lightingAtMost', { value: w.number(c.hours, HOURS_DIGITS) }),
   'algae-visible-at-most': (c, w) =>

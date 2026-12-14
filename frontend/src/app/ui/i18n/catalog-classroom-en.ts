@@ -26,6 +26,12 @@ import {
   NEWCOMER_OBSERVATION_DAYS,
 } from '../../sim/classroom-scenario-newcomer';
 import { ICH_CURE_CYCLES } from '../../sim/treatment';
+import { ROCK_KH, ROCK_PH, ROCK_START_KH } from '../../sim/classroom-scenario-rock';
+import {
+  LIMESTONE_INACTIVE_PH,
+  LIMESTONE_KH_CEILING,
+  LIMESTONE_PH_TARGET,
+} from '../../sim/decor-water';
 import { OVERFED_DROPS, OVERFEEDING_AMMONIA } from '../../sim/classroom-scenario-overfeeding';
 import { ARRIVAL_EN } from './catalog-arrival-en';
 import type { CLASSROOM_FR } from './catalog-classroom-fr';
@@ -110,6 +116,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.plantsAtLeast': 'Plants in the decor: at least {count}',
   'scenario.condition.phAtLeast': 'pH: at least {value}',
   'scenario.condition.phAtMost': 'pH: at most {value}',
+  'scenario.condition.khAtLeast': 'KH: at least {value} °dKH',
   'scenario.condition.lightingAtMost': 'Lighting: at most {value} h a day',
   'scenario.condition.algaeVisibleAtMost': 'Visible algae patches: at most {count}',
   'scenario.condition.algaeCoverageAtMost': 'Glass covered in algae: at most {value}%',
@@ -426,4 +433,24 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.tropAManger.ammonia.action': `Let the tank run (speed ×4), one small ration per game day; follow the NH₃/NH₄⁺ curve down to ${OVERFEEDING_AMMONIA} mg/L.`,
   'scenario.tropAManger.ammonia.why':
     'With no leftovers rotting, the mature filter removes the ammonia faster than it comes in. With the previous ration, it would never get this low. Observation threshold: game approximation.',
+  'scenario.rocheCalcaire.title': 'A rock that changes the water',
+  'scenario.rocheCalcaire.goal':
+    'See that a rock is not always inert: a limestone rock slowly dissolves and makes the water harder and less acidic.',
+  'scenario.rocheCalcaire.conclusion':
+    'A limestone rock makes the water harder and the pH higher: it suits hard-water fish, such as guppies, not neons, which prefer soft water (FishBase, Seriously Fish). Before adding a rock, check what it is made of.',
+  'scenario.rocheCalcaire.test.title': 'Measure the starting water',
+  'scenario.rocheCalcaire.test.action':
+    '“Pharmacy”, Water tests: “pH” and “Hardness” kits; then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.rocheCalcaire.test.why': `This tank's tap water has a KH of ${ROCK_START_KH} °dKH and a pH of 7 (game approximation). KH, or carbonate hardness, measures the carbonates dissolved in the water: the kit counts it in drops.`,
+  'scenario.rocheCalcaire.inert.title': 'Look at the decor rocks',
+  'scenario.rocheCalcaire.inert.action':
+    'Let the tank run (speed ×4): the step is ticked after one game day. KH and pH do not move.',
+  'scenario.rocheCalcaire.inert.why':
+    'The decor rocks are inert: they do not dissolve and act neither on hardness nor on pH. No rock makes the water more acidic (aquariumscience.org).',
+  'scenario.rocheCalcaire.limestone.title': 'Add a limestone rock',
+  'scenario.rocheCalcaire.limestone.action': `Settings, Decor: “Edit decor”, “Roche calcaire” tool (limestone rock), click on the sand, then “Enlarge” several times, as long as there is room, and “Done”. Let the tank run until the KH reaches ${ROCK_KH} °dKH.`,
+  'scenario.rocheCalcaire.limestone.why': `Limestone (calcium carbonate) dissolves slowly: it raises KH and GH by the same amount, towards ${LIMESTONE_KH_CEILING} °dKH in the game, faster with a large surface and some current (aquariumscience.org; ceiling: game approximation).`,
+  'scenario.rocheCalcaire.ph.title': 'Watch the pH rise',
+  'scenario.rocheCalcaire.ph.action': `Let the tank run and follow the pH gauge up to ${ROCK_PH}.`,
+  'scenario.rocheCalcaire.ph.why': `Dissolved carbonates pull the pH towards ${LIMESTONE_PH_TARGET}, never beyond; above ${LIMESTONE_INACTIVE_PH}, the rock no longer dissolves (aquariumscience.org). Observation threshold: game approximation.`,
 };

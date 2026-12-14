@@ -34,6 +34,16 @@ export function atMostOutOf(value: number, min: number, max: number, what: strin
 }
 
 /**
+ * `null` si `value` est un seuil « au moins » dans ]`min`, `max`] (au minimum, la condition serait
+ * toujours vraie), la raison sinon (#1190).
+ */
+export function aboveOutOf(value: number, min: number, max: number, what: string): string | null {
+  return Number.isFinite(value) && value > min && value <= max
+    ? null
+    : `${what} dans ]${min}, ${max}] attendu (reçu : ${value})`;
+}
+
+/**
  * `null` si `value` est un seuil dans ]`min`, `max`[, la raison sinon. Pour la maturité du filtre
  * (#1172) : à 0, la condition serait toujours vraie ; à 1, il faudrait un filtre entièrement mûr,
  * des semaines de jeu, hors de portée d'une séance.

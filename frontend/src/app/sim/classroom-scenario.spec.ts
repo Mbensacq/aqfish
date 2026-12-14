@@ -160,6 +160,7 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
       ichVisible: 0,
       plants: 0,
       ph: 7,
+      kh: 6,
       ichInfected: 0,
       ichTreatment: false,
       lighting: 8,

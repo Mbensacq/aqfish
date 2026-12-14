@@ -108,4 +108,12 @@ export const SCENARIO_HINTS_FR = {
     'Attendez que les poissons mangent ; s’il reste des granulés au sol, repassez le siphon.',
   'scenario.tropAManger.ammonia.hint':
     'Accélérez le temps et ne donnez qu’une petite ration par jour : l’ammoniaque baisse peu à peu.',
+  'scenario.rocheCalcaire.test.hint':
+    'La pharmacie s’ouvre par son bouton à l’écran ; une fois les kits lus, cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.rocheCalcaire.inert.hint':
+    'Rien à faire : accélérez le temps et laissez passer une journée de jeu.',
+  'scenario.rocheCalcaire.limestone.hint':
+    'L’éditeur de décor est dans Réglages, partie Décor ; plus la roche est grande, plus l’eau change vite.',
+  'scenario.rocheCalcaire.ph.hint':
+    'Le pH monte avec la dureté, un peu chaque jour : accélérez le temps.',
 } as const;

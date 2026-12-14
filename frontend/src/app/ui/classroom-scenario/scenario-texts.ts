@@ -27,7 +27,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -426,6 +426,37 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.tropAManger.ammonia.action',
         why: 'scenario.tropAManger.ammonia.why',
         hint: 'scenario.tropAManger.ammonia.hint',
+      },
+    },
+  },
+  'roche-calcaire': {
+    title: 'scenario.rocheCalcaire.title',
+    conclusion: 'scenario.rocheCalcaire.conclusion',
+    goal: 'scenario.rocheCalcaire.goal',
+    steps: {
+      test: {
+        title: 'scenario.rocheCalcaire.test.title',
+        action: 'scenario.rocheCalcaire.test.action',
+        why: 'scenario.rocheCalcaire.test.why',
+        hint: 'scenario.rocheCalcaire.test.hint',
+      },
+      inert: {
+        title: 'scenario.rocheCalcaire.inert.title',
+        action: 'scenario.rocheCalcaire.inert.action',
+        why: 'scenario.rocheCalcaire.inert.why',
+        hint: 'scenario.rocheCalcaire.inert.hint',
+      },
+      limestone: {
+        title: 'scenario.rocheCalcaire.limestone.title',
+        action: 'scenario.rocheCalcaire.limestone.action',
+        why: 'scenario.rocheCalcaire.limestone.why',
+        hint: 'scenario.rocheCalcaire.limestone.hint',
+      },
+      ph: {
+        title: 'scenario.rocheCalcaire.ph.title',
+        action: 'scenario.rocheCalcaire.ph.action',
+        why: 'scenario.rocheCalcaire.ph.why',
+        hint: 'scenario.rocheCalcaire.ph.hint',
       },
     },
   },
