@@ -21,7 +21,16 @@ import {
 import { FEEDER_CAPACITY } from '../../sim/auto-feeder';
 import { formatHour } from '../../sim/daylight';
 import { COMPOUND_THRESHOLDS } from '../../sim/water-quality';
+import {
+  NEWCOMER_INCUBATION_MINUTES,
+  NEWCOMER_OBSERVATION_DAYS,
+} from '../../sim/classroom-scenario-newcomer';
+import { ICH_CURE_CYCLES } from '../../sim/treatment';
+import { ARRIVAL_EN } from './catalog-arrival-en';
 import type { CLASSROOM_FR } from './catalog-classroom-fr';
+
+/** Rappel d'acclimatation de la quarantaine, en anglais (#1177). */
+const ACCLIMATION_EN = ARRIVAL_EN['quarantineText.acclimation'];
 
 /**
  * Catalogue anglais des scénarios guidés pour la classe (#1117, ADR 0214) : mêmes clés que
@@ -106,6 +115,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.bacteriaStarter': 'Bacteria starter added and active',
   'scenario.condition.feederFilled': 'Automatic feeder installed and filled',
   'scenario.condition.daysElapsedAtLeast': 'Game days elapsed: at least {count}',
+  'scenario.condition.animalInQuarantine': 'In quarantine: {species}',
+  'scenario.condition.quarantineTreatment': 'White spot treatment under way in quarantine',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
   'guide.scenarioCopy': 'Copy link',
@@ -363,4 +374,24 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.partirEnVacances.test.action':
     'Read the NH₃/NH₄⁺ gauge, then “Maintenance” at the bottom: “Done” on “Water test”.',
   'scenario.partirEnVacances.test.why': `With one ration per day, the ammonia stays below ${COMPOUND_THRESHOLDS.ammonia.watch} mg/L, the gauge's “watch” threshold, and the fish did not go hungry (game approximation).`,
+  'scenario.nouvelArrivant.title': 'A new arrival',
+  'scenario.nouvelArrivant.goal':
+    'Learn to quarantine a fish you have just bought: isolate it, treat it apart and watch it, to protect the main tank.',
+  'scenario.nouvelArrivant.conclusion': `The new arrival has been through quarantine: isolated as soon as it arrived, treated apart, watched, it joins a tank that stayed healthy. ${ACCLIMATION_EN}.`,
+  'scenario.nouvelArrivant.isolate.title': 'Isolate the new arrival',
+  'scenario.nouvelArrivant.isolate.action': `Right away: Settings, Tank and setting, “Quarantine”, then “Move with the net” the guppy to “Quarantine”. Its white spots appear after ${NEWCOMER_INCUBATION_MINUTES} game minutes.`,
+  'scenario.nouvelArrivant.isolate.why':
+    'A fish you buy can carry a disease without any sign: keep it apart before mixing it with the tank (UC Davis, Merck). White spots spread from one fish to another as soon as they are visible.',
+  'scenario.nouvelArrivant.treat.title': 'Treat it apart',
+  'scenario.nouvelArrivant.treat.action':
+    'Settings, Tank and setting, “Quarantine” group: “Medication”, one dose; then another every two game days.',
+  'scenario.nouvelArrivant.treat.why':
+    'The medication only goes into the quarantine water: the neons of the main tank get none. Product leaflet: one dose on days 1 and 3 (Sera).',
+  'scenario.nouvelArrivant.observe.title': 'Keep it under observation',
+  'scenario.nouvelArrivant.observe.action': `Let the tank run (speed ×4), dosing the medication again: the step is ticked after ${NEWCOMER_OBSERVATION_DAYS} game days.`,
+  'scenario.nouvelArrivant.observe.why': `Above 24 °C, at least ${ICH_CURE_CYCLES} cycles of the parasite must be treated, one per day (aquariumscience.org, secondary source; Texas A&M), then you check that the spots do not come back. In real life, a quarantine lasts 30 days (UC Davis); here, time is compressed.`,
+  'scenario.nouvelArrivant.healthy.title': 'Check the main tank, then bring the guppy back',
+  'scenario.nouvelArrivant.healthy.action':
+    'Look closely at the neons: no white spot. Then “Quarantine” group: “Bring back to the shown tank”.',
+  'scenario.nouvelArrivant.healthy.why': `The disease stayed in quarantine. ${ACCLIMATION_EN}.`,
 };

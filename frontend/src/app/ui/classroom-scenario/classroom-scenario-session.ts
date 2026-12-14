@@ -13,6 +13,7 @@ import {
   type ScenarioView,
 } from '../../sim/classroom-scenario';
 import { classroomScenarioById } from '../../sim/classroom-scenarios';
+import { quarantineFacts, type QuarantineView } from '../../sim/quarantine';
 import { serializeWorld } from '../../sim/save';
 import { startCurve, updateCurve, type ScenarioCurve } from '../../sim/scenario-curve';
 import {
@@ -49,6 +50,11 @@ export interface ScenarioHost {
   water(): unknown;
   population(): unknown;
   maintenance(): unknown;
+  /**
+   * Bacs de quarantaine de la pièce, vus depuis le bac affiché (#1177) : lus par les consignes de
+   * quarantaine. Absent : aucune quarantaine.
+   */
+  quarantine?(): QuarantineView;
 }
 
 /**
@@ -140,6 +146,7 @@ export class ClassroomScenarioSession {
       current?.water();
       current?.population();
       current?.maintenance();
+      current?.quarantine?.();
       const world = current?.world;
       if (world) {
         untracked(() => {
@@ -225,7 +232,8 @@ export class ClassroomScenarioSession {
     if (!scenario || !progress) {
       return;
     }
-    const facts = scenarioFacts(world);
+    const view = this.host()?.quarantine?.();
+    const facts = scenarioFacts(world, view === undefined ? undefined : quarantineFacts(view));
     this.compounds.set(facts.compounds);
     this.peaks.update((peaks) => (peaks ? updatePeaks(peaks, facts) : startPeaks(facts)));
     this.curve.update((curve) =>

@@ -273,7 +273,9 @@ describe('quarantaine : vue de la liste des bacs (#547)', () => {
     const main = findTank(moved.room, 0) as RoomTank;
     const view = quarantineView(moved.room, 0, main);
     expect(view).toEqual({
-      tanks: [{ id: 1, name: 'Quarantaine', species: ['neon'], sick: 1, filter: 5 }],
+      tanks: [
+        { id: 1, name: 'Quarantaine', species: ['neon'], sick: 1, filter: 5, treating: false },
+      ],
       sickHere: 1,
     });
     expect(sameQuarantine(view, quarantineView(moved.room, 0, main))).toBe(true);
@@ -288,6 +290,9 @@ describe('quarantaine : vue de la liste des bacs (#547)', () => {
     ).toBe(false);
     expect(sameQuarantine(view, { ...view, tanks: [{ ...view.tanks[0], name: 'X' }] })).toBe(false);
     expect(sameQuarantine(view, { ...view, tanks: [{ ...view.tanks[0], filter: null }] })).toBe(
+      false,
+    );
+    expect(sameQuarantine(view, { ...view, tanks: [{ ...view.tanks[0], treating: true }] })).toBe(
       false,
     );
   });

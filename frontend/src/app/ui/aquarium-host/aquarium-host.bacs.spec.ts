@@ -133,7 +133,7 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
       [1, 'Quarantaine', false],
     ]);
     expect(host().quarantine()).toEqual({
-      tanks: [{ id: 1, name: 'Quarantaine', species: [], sick: 0, filter: 5 }],
+      tanks: [{ id: 1, name: 'Quarantaine', species: [], sick: 0, filter: 5, treating: false }],
       sickHere: 24,
     });
     host().selectTank(1);
@@ -159,6 +159,7 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
       species: ['neon'],
       sick: 1,
       filter: 5,
+      treating: false,
     });
     const shownWater = JSON.stringify(host().world!.water);
     host().treatPlacedTank(1, 'medicament');
@@ -166,6 +167,8 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
       kind: 'info',
       text: "« Quarantaine » : Dose ajoutée (1,0 dans l'eau) : redoser tous les deux jours, jusqu'à la fin.",
     });
+    // Cure des points blancs en cours dans la quarantaine (#1177) : lue par les scénarios.
+    expect(host().quarantine().tanks[0].treating).toBe(true);
     host().treatPlacedTank(1, 'medicament');
     expect(notice()?.kind).toBe('erreur');
     expect(notice()?.text).toMatch(/^Surdosage refusé/);

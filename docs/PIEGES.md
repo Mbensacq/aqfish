@@ -973,6 +973,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Scénario guidé à deux bacs : la pièce n'est pas dans le bac** (cycle 449, #1177) : le bac de
+  départ d'un scénario est importé seul, ce qui remplace la pièce ; un bac de quarantaine posé
+  ensuite n'est pas dans `World`. Les conditions de quarantaine lisent la vue de la liste des
+  bacs (`quarantineFacts`), passée à `scenarioFacts(world, …)`. Une e2e ne peut pas sauter à la
+  fin par import de sauvegarde : la quarantaine disparaîtrait. Pour la voir en capture, cocher
+  « Afficher la pièce » puis reculer la caméra (molette) : la vue trois-quarts cadre le seul bac
+  affiché. (2026-12-14)
 - **Un scénario guidé compte de 4 à 6 consignes** (cycle 448, #1176) : `classroom-scenarios.spec.ts`
   (« de 4 à 6 consignes chacun ») refuse un scénario de trois consignes, alors que
   `validateScenario` l'accepte. Prévoir quatre consignes dès l'issue. (2026-12-13)

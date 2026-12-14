@@ -183,6 +183,8 @@ export interface QuarantineEntry {
   readonly sick: number;
   /** Filtre pas encore mûr : son efficacité en pour cent (#553) ; `null` s'il est mûr. */
   readonly filter: number | null;
+  /** Cure des points blancs en cours dans ce bac (`WaterState.ichCure` présente, #1177). */
+  readonly treating: boolean;
 }
 
 /** Ce que la liste des bacs montre de la quarantaine (#547). */
@@ -212,6 +214,7 @@ export function quarantineView(
       species: [...new Set(tank.world.entities.map((e) => e.species))],
       sick: sickCount(tank),
       filter: immatureFilterPercent(tank),
+      treating: tank.world.water.ichCure !== undefined,
     })),
     sickHere: sickCount(selected),
   };
@@ -229,9 +232,33 @@ export function sameQuarantine(a: QuarantineView, b: QuarantineView): boolean {
         t.name === u.name &&
         t.sick === u.sick &&
         t.filter === u.filter &&
+        t.treating === u.treating &&
         t.species.length === u.species.length &&
         t.species.every((s, j) => s === u.species[j])
       );
     })
   );
+}
+
+/**
+ * Ce qu'un scénario guidé lit de la quarantaine (#1177, ADR 0214) : espèces présentes dans les
+ * bacs de quarantaine, sans doublon, et cure des points blancs en cours dans l'un d'eux.
+ */
+export interface QuarantineFacts {
+  readonly quarantined: readonly SpeciesId[];
+  readonly quarantineTreatment: boolean;
+}
+
+/** Aucune quarantaine : rien d'isolé, rien de soigné. */
+export const NO_QUARANTINE_FACTS: QuarantineFacts = { quarantined: [], quarantineTreatment: false };
+
+/** Faits de la quarantaine tirés de la vue de la liste des bacs `view` (#1177). */
+export function quarantineFacts(view: QuarantineView): QuarantineFacts {
+  if (view.tanks.length === 0) {
+    return NO_QUARANTINE_FACTS;
+  }
+  return {
+    quarantined: [...new Set(view.tanks.flatMap((tank) => tank.species))],
+    quarantineTreatment: view.tanks.some((tank) => tank.treating),
+  };
 }

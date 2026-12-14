@@ -85,6 +85,7 @@ l'identifiant du scénario.
 | Le filtre encrassé | <https://mbensacq.github.io/aqfish/?scenario=filtre-encrasse> |
 | Un coup de pouce aux bactéries | <https://mbensacq.github.io/aqfish/?scenario=amorce-bacteries> |
 | Partir en vacances | <https://mbensacq.github.io/aqfish/?scenario=partir-en-vacances> |
+| Un nouvel arrivant | <https://mbensacq.github.io/aqfish/?scenario=nouvel-arrivant> |
 
 Le bouton « Copier le lien », à côté de chaque scénario dans le guide du débutant, donne la même
 adresse. À l'ouverture, le scénario démarre sur son propre bac ; le bac que l'élève avait

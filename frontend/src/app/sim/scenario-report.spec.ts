@@ -8,6 +8,7 @@ import {
   startScenario,
   type ScenarioFacts,
 } from './classroom-scenario';
+import { NEWCOMER_OBSERVATION_DAYS, NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
 import { VACATION_DAYS, VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
@@ -166,6 +167,23 @@ describe('bilan imprimable d’un scénario (#1134)', () => {
     expect(report?.steps).toEqual(['change', 'feeder', 'away', 'test']);
     expect(report?.gameHours).toBe(VACATION_DAYS * 24);
     expect(report?.curve.series).toBe('ammonia');
+  });
+
+  it('« Un nouvel arrivant » : quatre consignes, l’observation, courbe des nitrates (#1177)', () => {
+    const first = scenarioFacts(scenarioStartWorld(NEWCOMER_SCENARIO));
+    const begun = startScenario(NEWCOMER_SCENARIO, first);
+    const finished = { ...begun, done: NEWCOMER_SCENARIO.steps.length };
+    const report = scenarioReport({
+      view: scenarioView(NEWCOMER_SCENARIO, finished),
+      progress: finished,
+      peaks: startPeaks(first),
+      curve: startCurve(NEWCOMER_SCENARIO, first),
+      time: first.time + NEWCOMER_OBSERVATION_DAYS * DEFAULT_DAY_LENGTH_SECONDS,
+    });
+    expect(report?.scenario).toBe('nouvel-arrivant');
+    expect(report?.steps).toEqual(['isolate', 'treat', 'observe', 'healthy']);
+    expect(report?.gameHours).toBe(NEWCOMER_OBSERVATION_DAYS * 24);
+    expect(report?.curve.series).toBe('nitrate');
   });
 
   it('compte une durée nulle si le temps relevé est antérieur au départ ou non fini', () => {

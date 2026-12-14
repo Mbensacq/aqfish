@@ -10,6 +10,7 @@ import {
   PLANTS_TO_ADD,
 } from '../../sim/classroom-scenarios';
 import { setDecorInPlace } from '../../sim/decor-edit';
+import { EMPTY_QUARANTINE, type QuarantineView } from '../../sim/quarantine';
 import { parseWorld, serializeWorld } from '../../sim/save';
 import { applySpeciesCountsInPlace } from '../../sim/species-counts';
 import { cloneWorld, createDefaultWorld } from '../../sim/world';
@@ -26,6 +27,8 @@ class FakeHost implements ScenarioHost {
   resumed = 0;
   accept = true;
   readonly tick = signal(0);
+  /** Bacs de quarantaine de la pièce (#1177), comme la liste des bacs de l'hôte. */
+  readonly quarantine = signal<QuarantineView>(EMPTY_QUARANTINE);
   readonly saves = {
     suspendAutosave: () => (this.suspended += 1),
     resumeAutosave: () => (this.resumed += 1),
@@ -269,6 +272,24 @@ describe('ClassroomScenarioSession (#1117)', () => {
     host.update((world) => (world.time += 60));
     settle();
     expect(completions.done()).toEqual(['plantes-nitrates']);
+  });
+
+  it('« Un nouvel arrivant » : la quarantaine de la pièce coche l’isolement puis le soin (#1177)', () => {
+    const { host, session, settle } = setup();
+    expect(session.launch('nouvel-arrivant')).toBe(true);
+    settle();
+    expect(session.view()?.current?.id).toBe('isolate');
+    const tank = { id: 1, name: 'Quarantaine', species: [], sick: 0, filter: 5, treating: false };
+    host.quarantine.set({ tanks: [tank], sickHere: 1 });
+    settle();
+    expect(session.view()?.current?.id).toBe('isolate');
+    const guppy = { ...tank, species: ['guppy' as const], sick: 1 };
+    host.quarantine.set({ tanks: [guppy], sickHere: 0 });
+    settle();
+    expect(session.view()?.current?.id).toBe('treat');
+    host.quarantine.set({ tanks: [{ ...guppy, treating: true }], sickHere: 0 });
+    settle();
+    expect(session.view()?.current?.id).toBe('observe');
   });
 
   it('sans scénario, les relevés du bac ne démarrent rien', () => {
