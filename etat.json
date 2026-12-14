@@ -16522,10 +16522,10 @@
           "note": "Verdict OK, 1 bug mineur hors PR (#1199), captures 5 angles identiques, CI verte, 1 test e2e ajouté, e2e local complet trop long (CI verte)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-14T16:59:30.298Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-14T17:46:04.722Z",
+          "note": "PR #1198 fusionnée → v1.54.1 ; release, déploiement et CI main vertes ; #1191 close ; dette #1200 créée ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
