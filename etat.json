@@ -16817,6 +16817,24 @@
         }
       },
       "metriques": {}
+    },
+    "465": {
+      "numero": 465,
+      "date": "2026-12-16",
+      "debut": "2026-12-15T23:41:43.717Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T23:41:43.717Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
