@@ -1,8 +1,9 @@
-# Captures c458
+# Captures c459
 
-- Branche : cycle/c458-import-scenario
-- PR : #1203
-- Commit : d2c294f4
-- Graine : par défaut des captures
-- Durée : 8,3 min (219 tests)
-- 5 angles identiques au pixel près à latest ; deux captures du scénario importé ajoutées par Dev
+- Branche : cycle/c459-anglais-saison-import
+- PR : #1206
+- Commit : accfbdc8ba42db4fb404a4795e4989615a4a27ff
+- Graine : celle de `e2e/captures.spec.ts` (SEED)
+- Série : 224 captures par `npm run captures` (la commande a atteint mon délai de 500 s pendant le dernier test, tous les fichiers étaient écrits)
+- Écart à la série précédente : 1 sur 224 (`front-avant-acheter.png`), bande de 2 px de large (x 626-628, y 138-383), non déterministe d'une exécution à l'autre sur la même branche, sans rapport avec la PR
+- Plus : `scenario-hiver-bassin-top-en.png` (390 × 844, anglais, produite par le test e2e de la PR)
