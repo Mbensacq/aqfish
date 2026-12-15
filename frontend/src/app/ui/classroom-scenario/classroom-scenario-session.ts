@@ -85,6 +85,7 @@ export class ClassroomScenarioSession {
   /** Indice de la consigne en cours demandé par « Un indice » (#1180) ; oublié au progrès suivant. */
   private readonly hintAsked = signal(false);
   private readonly launches = signal(0);
+  private readonly importedScenario = signal(false);
   /** Scénario demandé par le lien de la page (#1119), lancé dès que le bac est prêt. */
   private pendingLink: string | null = null;
   private readonly unknownLink = signal<string | null>(null);
@@ -94,6 +95,12 @@ export class ClassroomScenarioSession {
    * jusqu'à sa fermeture ; `null` sinon.
    */
   readonly unknownLinkId = this.unknownLink.asReadonly();
+
+  /**
+   * Vrai si le scénario en cours vient d'un fichier (#1194) : ses textes sont affichés tels quels,
+   * sans le catalogue des scénarios proposés.
+   */
+  readonly imported = this.importedScenario.asReadonly();
 
   /** Nombre de scénarios lancés depuis l'ouverture de la page (l'application referme le wiki). */
   readonly launched = this.launches.asReadonly();
@@ -183,8 +190,21 @@ export class ClassroomScenarioSession {
    */
   launch(id: string): boolean {
     const scenario = classroomScenarioById(id);
+    return scenario !== undefined && this.start(scenario, false);
+  }
+
+  /**
+   * Lance `scenario`, importé d'un fichier et déjà validé (`parseScenario`, #1194), comme un
+   * scénario proposé : même bac de départ, même séparation du bac enregistré. Il n'est gardé nulle
+   * part (rechargement : il disparaît) et sa réussite n'est pas notée dans la progression.
+   */
+  launchImported(scenario: ClassroomScenario): boolean {
+    return this.start(scenario, true);
+  }
+
+  private start(scenario: ClassroomScenario, imported: boolean): boolean {
     const host = this.host();
-    if (!scenario || !host) {
+    if (!host) {
       return false;
     }
     const text = serializeWorld(scenarioStartWorld(scenario), SCENARIO_SETTINGS);
@@ -200,6 +220,7 @@ export class ClassroomScenarioSession {
       return false;
     }
     this.scenario.set(scenario);
+    this.importedScenario.set(imported);
     const facts = scenarioFacts(host.world);
     this.progress.set(startScenario(scenario, facts));
     this.compounds.set(facts.compounds);
@@ -281,11 +302,12 @@ export class ClassroomScenarioSession {
 
   /**
    * Scénario terminé (toutes les consignes faites, même critère que le bilan, #1134) : le note
-   * comme réussi sur ce navigateur (#1135).
+   * comme réussi sur ce navigateur (#1135), sauf s'il est importé (#1194) : son identifiant,
+   * choisi par le fichier, pourrait être celui d'un scénario proposé.
    */
   private noteCompletion(): void {
     const scenario = this.scenario();
-    if (scenario && this.report() !== null) {
+    if (scenario && !this.importedScenario() && this.report() !== null) {
       this.completions.markDone(scenario.id);
     }
   }

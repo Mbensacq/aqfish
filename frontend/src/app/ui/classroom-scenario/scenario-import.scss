@@ -1,0 +1,38 @@
+// Import d'un scénario depuis un fichier (#1194) : un bouton dans la liste des scénarios du guide,
+// même allure que ses voisins, et le message de refus en dessous.
+@use '../panel-layout' as layout;
+
+:host {
+  display: block;
+  margin: 8px 0 12px;
+}
+
+.import__button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid layout.$panel-border;
+  border-radius: layout.$radius-control;
+  background: layout.$panel-raised;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.import__note,
+.import__error {
+  margin: 4px 0 0;
+  font-size: 0.85em;
+}
+
+.import__note {
+  color: layout.$panel-ink-muted;
+}
+
+// Refus : encadré à la couleur de danger ; le chemin du champ peut être long.
+.import__error {
+  padding: 4px 8px;
+  border: 1px solid layout.$state-danger;
+  border-radius: layout.$radius-control;
+  color: layout.$state-danger;
+  overflow-wrap: anywhere;
+}

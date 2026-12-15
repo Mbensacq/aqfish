@@ -973,6 +973,11 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Champ de fichier caché dans un dialogue à piège du focus** (cycle 458, #1194) : le guide du
+  débutant boucle Tab sur `FOCUSABLE`, qui prenait tout `input` ; un `<input type="file" hidden>`
+  devenait le dernier élément et Tab sautait dans le vide (test « Tab et Maj+Tab restent dans le
+  dialogue » en échec). Le sélecteur exclut `input:not([hidden])` ; un autre dialogue à piège
+  du focus qui reçoit un champ de fichier caché demande le même soin. (2026-12-15)
 - **Courant : le cap des poissons de rivière ne se tourne pas vers l'amont en moyenne** (cycle
   457, #1192) : `applyCurrentInPlace` vire le poisson de rivière vers l'amont d'au plus
   `RHEOTAXIS_TURN` rad/s, mais l'errance, le banc et l'évitement des parois du pas de nage
