@@ -364,6 +364,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'bacteria-starter-active': { kind: 'bacteria-starter-active' },
     'feeder-installed-and-filled': { kind: 'feeder-installed-and-filled' },
     'days-elapsed-at-least': { kind: 'days-elapsed-at-least', days: 2 },
+    'eggs-at-least': { kind: 'eggs-at-least', count: 2 },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
     'leftover-food-at-most': { kind: 'leftover-food-at-most', count: 0 },

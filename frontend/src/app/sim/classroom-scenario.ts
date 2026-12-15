@@ -10,6 +10,7 @@ import {
 import { MAX_TOTAL_FISH } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
+import { MAX_EGGS } from './eggs';
 import { catchesIch, isIchAge, isIchContagious } from './disease';
 import { filterMaturityPercent, startFilterCyclingInPlace } from './filter-maturation';
 import { spongeDirt } from './filter-rinse';
@@ -134,6 +135,11 @@ export type ScenarioCondition =
    * [1, `MAX_SCENARIO_DAYS`], à la durée de journée par défaut (`DEFAULT_DAY_LENGTH_SECONDS`, #1176).
    */
   | { readonly kind: 'days-elapsed-at-least'; readonly days: number }
+  /**
+   * Au moins `count` œufs dans le bac, toutes espèces (`World.eggs`, `sim/eggs.ts`, #1210), entier
+   * dans [1, `MAX_EGGS`] : vraie seulement après une ponte, qui demande un couple nourri.
+   */
+  | { readonly kind: 'eggs-at-least'; readonly count: number }
   /**
    * Un animal de l'espèce `species` est dans un bac de quarantaine de la pièce (#1177) : vraie
    * seulement après le transfert à l'épuisette, le temps ne la valide jamais.
@@ -381,6 +387,8 @@ export interface ScenarioFacts {
   readonly leftoverFood: number;
   /** Force du courant du bac (`worldCurrentLevel`, #1192). */
   readonly current: CurrentLevel;
+  /** Œufs dans le bac, toutes espèces, pas encore éclos (`World.eggs`, #1210). */
+  readonly eggs: number;
 }
 
 /** Avancement d'un scénario. */
@@ -438,6 +446,7 @@ export function scenarioFacts(
     quarantineTreatment: quarantine.quarantineTreatment,
     leftoverFood: world.food.length,
     current: worldCurrentLevel(world),
+    eggs: world.eggs?.length ?? 0,
   };
 }
 
@@ -632,6 +641,8 @@ export function conditionMet(
       return facts.ichInfected <= condition.count;
     case 'days-elapsed-at-least':
       return facts.time - progress.startedAt >= condition.days * DEFAULT_DAY_LENGTH_SECONDS;
+    case 'eggs-at-least':
+      return facts.eggs >= condition.count;
   }
 }
 
@@ -771,6 +782,8 @@ export function unreachable(condition: ScenarioCondition): string | null {
       return countOutOf(condition.count, 1, MAX_DECOR_ITEMS, 'nombre de plantes');
     case 'days-elapsed-at-least':
       return countOutOf(condition.days, 1, MAX_SCENARIO_DAYS, 'jours de jeu');
+    case 'eggs-at-least':
+      return countOutOf(condition.count, 1, MAX_EGGS, 'nombre d’œufs');
     case 'fed':
     case 'maintenance-done':
       return null;

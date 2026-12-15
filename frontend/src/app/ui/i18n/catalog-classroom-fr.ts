@@ -1,3 +1,9 @@
+import {
+  NEWT_EGGS_DAYS,
+  NEWT_HATCH_MINUTES,
+  NEWT_SPAWN_HIGH,
+  NEWT_SPAWN_LOW,
+} from '../../sim/classroom-scenario-newt-eggs';
 import { GENTLE_CURRENT_CM, STRONG_CURRENT_CM } from '../../sim/classroom-scenario-current';
 import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_WATCH_COVERAGE } from '../../sim/algae';
 import {
@@ -126,6 +132,7 @@ export const CLASSROOM_FR = {
   'scenario.condition.bacteriaStarter': 'Amorce de bactéries versée et active',
   'scenario.condition.feederFilled': 'Distributeur automatique posé et rempli',
   'scenario.condition.daysElapsedAtLeast': 'Jours de jeu écoulés : au moins {count}',
+  'scenario.condition.eggsAtLeast': 'Œufs dans le bac : au moins {count}',
   'scenario.condition.animalInQuarantine': 'En quarantaine : {species}',
   'scenario.condition.quarantineTreatment':
     'Traitement contre les points blancs en cours dans la quarantaine',
@@ -524,4 +531,26 @@ export const CLASSROOM_FR = {
     'Le courant réglé à fort, bouton « Nourrir » ou touche G, en amont du bac : regardez les granulés dériver vers l’aval en coulant. Un repas donné plus tôt dans la séance coche déjà la consigne.',
   'scenario.courantRiviere.food.why':
     'Le courant emporte ce qui flotte ou coule : les granulés finissent leur chute plus loin, vers l’aval, où ils se posent. En rivière, les poissons attendent face au courant ce qu’il leur apporte (approximation de jeu pour la dérive).',
+  'scenario.oeufsTriton.title': 'Les œufs du triton',
+  'scenario.oeufsTriton.goal':
+    'Comprendre ce qu’il faut à un amphibien pour pondre : une eau à la bonne température, un couple nourri et des plantes où cacher ses œufs.',
+  'scenario.oeufsTriton.conclusion':
+    'Le triton ne pond que dans une eau à la bonne température, quand le couple est en forme et nourri, et s’il trouve des plantes : la femelle cache chaque œuf dans une feuille, à l’abri des adultes. Sans plantes sous l’eau, pas de ponte.',
+  'scenario.oeufsTriton.test.title': 'Mesurer l’eau',
+  'scenario.oeufsTriton.test.action':
+    'Notez la température de l’eau au tableau de bord, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.oeufsTriton.test.why': `Le triton à ventre de feu se reproduit au printemps, quand l’eau est entre ${NEWT_SPAWN_LOW} et ${NEWT_SPAWN_HIGH} °C (Caudata Culture, fiche de Cynops orientalis). L’eau du paludarium est déjà dans cette plage.`,
+  'scenario.oeufsTriton.feed.title': 'Nourrir le couple',
+  'scenario.oeufsTriton.feed.action':
+    'Cliquez sur l’eau juste à côté de chaque triton qui nage : un clic par triton. Le bouton « Nourrir » dépose la nourriture au milieu du bac, souvent trop loin d’eux.',
+  'scenario.oeufsTriton.feed.why':
+    'Une femelle ne pond que si le couple est en forme : en bonne santé et nourri. Le triton nage lentement et passe une partie de son temps sur la berge : la nourriture doit tomber près de lui avant de pourrir au fond (approximation de jeu).',
+  'scenario.oeufsTriton.egg.title': 'Trouver un œuf dans une feuille',
+  'scenario.oeufsTriton.egg.action':
+    'Laissez tourner le bac (vitesse ×4) et regardez les feuilles des plantes sous l’eau : un petit œuf clair y apparaît. Redonnez un clic près de chaque triton une fois par jour de jeu.',
+  'scenario.oeufsTriton.egg.why':
+    'La femelle pond ses œufs un à un sur les plantes et replie une feuille sur chacun (Caudata Culture) : caché, l’œuf échappe aux adultes. Dans le jeu, un œuf replié dans une feuille n’est jamais mangé, et le couple pond au plus un œuf par demi-jour de jeu (approximation de jeu).',
+  'scenario.oeufsTriton.hatch.title': 'Voir l’œuf éclore',
+  'scenario.oeufsTriton.hatch.action': `Laissez tourner le bac jusqu’à la fin du ${NEWT_EGGS_DAYS}er jour de jeu et suivez l’œuf : à l’éclosion, il disparaît de sa feuille. Nourri, le couple pond de nouveau.`,
+  'scenario.oeufsTriton.hatch.why': `Dans le jeu, l’œuf éclôt ${NEWT_HATCH_MINUTES} minutes de temps simulé après la ponte ; dans la nature, il faut plusieurs jours. La larve qui en sort n’est pas simulée (approximation de jeu).`,
 } as const;

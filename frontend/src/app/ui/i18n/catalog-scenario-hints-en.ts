@@ -126,4 +126,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'The same button changes the current strength at each click; watch which side of the tank the fish keep to.',
   'scenario.courantRiviere.food.hint':
     'One click on “Feed” is enough; follow the pellets with your eyes.',
+  'scenario.oeufsTriton.test.hint':
+    'The temperature is at the top of the dashboard; then, in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.oeufsTriton.feed.hint':
+    'Wait until a newt is in the water, then click on the water right next to it; do it again for the other one.',
+  'scenario.oeufsTriton.egg.hint':
+    'Speed up time and look closely at the stem plants, on the water side; if nothing comes, feed each newt again.',
+  'scenario.oeufsTriton.hatch.hint':
+    'Speed up time and keep the egg in view: it disappears when it hatches.',
 };
