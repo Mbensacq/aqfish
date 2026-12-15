@@ -1,9 +1,8 @@
-# Captures du cycle 457
+# Captures c458
 
-- Branche : cycle/c457-courant-riviere
-- PR : #1201 (scénario « Le courant de la rivière »)
-- Commit : 331a8861c8d3e93743e5fdaa5e37a2e877a09219 (avant le test e2e ajouté par la QA)
-- Graine : celle de captures.spec.ts (par défaut)
-- Temps : 2026-12-15 (série produite par npm run captures)
-- Les cinq angles standard (top, three-quarter, side, front, bottom) sont identiques au pixel près à la série précédente (cmp).
-- courant-top.png et courant-three-quarter.png : bac du scénario avec courant fort, produits par Dev.
+- Branche : cycle/c458-import-scenario
+- PR : #1203
+- Commit : d2c294f4
+- Graine : par défaut des captures
+- Durée : 8,3 min (219 tests)
+- 5 angles identiques au pixel près à latest ; deux captures du scénario importé ajoutées par Dev
