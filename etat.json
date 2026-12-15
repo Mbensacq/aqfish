@@ -16709,6 +16709,24 @@
         }
       },
       "metriques": {}
+    },
+    "462": {
+      "numero": 462,
+      "date": "2026-12-15",
+      "debut": "2026-12-15T10:29:08.967Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T10:29:08.967Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
