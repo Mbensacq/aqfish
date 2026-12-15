@@ -16576,10 +16576,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T02:13:13.244Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T02:13:52.292Z",
+          "note": "Issue #1194 : Importer un scénario depuis un fichier JSON validé (S) ; #1193 fermée, doublon de #1146 déjà livrée"
         }
       },
       "metriques": {}
