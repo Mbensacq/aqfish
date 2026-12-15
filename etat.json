@@ -16804,10 +16804,10 @@
           "note": "PR #1219 : scénario « Les œufs du triton », condition eggs-at-least, CI verte (11/11) ; 8628 unitaires, e2e ciblés 10/10, capture three-quarter regardée ; éclosion suivie par days-elapsed (pas de compteur d'éclosions) ; footer d'attribution réajouté au corps de PR par l'environnement"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T15:49:22.138Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T16:28:45.340Z",
+          "note": "Verdict OK, 0 bug, captures publiées (219 identiques à latest, 5 à 11-56 px dans le HUD), lint+unitaires 8628+build+e2e ciblés verts, e2e complet non rejoué (CI verte), exploration 390 px et bureau sans erreur"
         }
       },
       "metriques": {}
