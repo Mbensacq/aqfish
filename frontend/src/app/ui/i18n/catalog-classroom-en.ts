@@ -1,3 +1,9 @@
+import {
+  NEWT_EGGS_DAYS,
+  NEWT_HATCH_MINUTES,
+  NEWT_SPAWN_HIGH,
+  NEWT_SPAWN_LOW,
+} from '../../sim/classroom-scenario-newt-eggs';
 import { GENTLE_CURRENT_CM, STRONG_CURRENT_CM } from '../../sim/classroom-scenario-current';
 import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_WATCH_COVERAGE } from '../../sim/algae';
 import {
@@ -128,6 +134,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.bacteriaStarter': 'Bacteria starter added and active',
   'scenario.condition.feederFilled': 'Automatic feeder installed and filled',
   'scenario.condition.daysElapsedAtLeast': 'Game days elapsed: at least {count}',
+  'scenario.condition.eggsAtLeast': 'Eggs in the tank: at least {count}',
   'scenario.condition.animalInQuarantine': 'In quarantine: {species}',
   'scenario.condition.quarantineTreatment': 'White spot treatment under way in quarantine',
   'scenario.condition.leftoverFoodAtMost': 'Uneaten pellets in the tank: at most {count}',
@@ -518,4 +525,26 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'With the current set to strong, “Feed” button or G key, upstream in the tank: watch the pellets drift downstream as they sink. A meal given earlier in the session already ticks this step.',
   'scenario.courantRiviere.food.why':
     'The current carries whatever floats or sinks: the pellets end their fall further downstream, where they settle. In a river, fish wait facing the current for what it brings them (game approximation for the drift).',
+  'scenario.oeufsTriton.title': 'The newt eggs',
+  'scenario.oeufsTriton.goal':
+    'Understand what an amphibian needs to lay eggs: water at the right temperature, a well-fed pair and plants to hide its eggs in.',
+  'scenario.oeufsTriton.conclusion':
+    'The newt only lays eggs in water at the right temperature, when the pair is fit and well fed, and if it finds plants: the female hides each egg in a leaf, out of reach of the adults. No underwater plants, no eggs.',
+  'scenario.oeufsTriton.test.title': 'Test the water',
+  'scenario.oeufsTriton.test.action':
+    'Note the water temperature on the dashboard, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.oeufsTriton.test.why': `The fire-bellied newt breeds in spring, when the water is between ${NEWT_SPAWN_LOW} and ${NEWT_SPAWN_HIGH} °C (Caudata Culture, Cynops orientalis care sheet). The paludarium water is already in that range.`,
+  'scenario.oeufsTriton.feed.title': 'Feed the pair',
+  'scenario.oeufsTriton.feed.action':
+    'Click on the water right next to each swimming newt: one click per newt. The “Feed” button drops the food in the middle of the tank, often too far from them.',
+  'scenario.oeufsTriton.feed.why':
+    'A female only lays eggs if the pair is fit: healthy and well fed. The newt swims slowly and spends part of its time on the bank: the food has to fall close to it before it rots on the bottom (game approximation).',
+  'scenario.oeufsTriton.egg.title': 'Find an egg in a leaf',
+  'scenario.oeufsTriton.egg.action':
+    'Let the tank run (speed ×4) and watch the leaves of the underwater plants: a small pale egg appears on one. Click again next to each newt once per game day.',
+  'scenario.oeufsTriton.egg.why':
+    'The female lays her eggs one by one on the plants and folds a leaf over each (Caudata Culture): hidden, the egg escapes the adults. In the game, an egg folded in a leaf is never eaten, and the pair lays at most one egg per half game day (game approximation).',
+  'scenario.oeufsTriton.hatch.title': 'Watch the egg hatch',
+  'scenario.oeufsTriton.hatch.action': `Let the tank run until the end of game day ${NEWT_EGGS_DAYS} and keep an eye on the egg: when it hatches, it disappears from its leaf. Well fed, the pair lays again.`,
+  'scenario.oeufsTriton.hatch.why': `In the game, the egg hatches ${NEWT_HATCH_MINUTES} minutes of simulated time after it is laid; in the wild, it takes several days. The larva that comes out is not simulated (game approximation).`,
 };

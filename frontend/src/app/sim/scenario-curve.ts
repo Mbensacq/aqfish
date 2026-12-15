@@ -42,7 +42,7 @@ export const SCENARIO_CURVE_START_INTERVAL_HOURS = 0.25;
  * l'ammoniaque : c'est elle qu'il élimine, #1172 ; le distributeur aussi : ses rations la font
  * monter, #1176 ; les restes de nourriture aussi, en pourrissant, #1178, et la ration, #1191,
  * #1200 ; la dureté carbonatée, non tracée, pour le pH : la roche calcaire relève l'un avec
- * l'autre, #1190).
+ * l'autre, #1190 ; les œufs pour la température : la ponte n'a lieu que dans sa plage, #1210).
  */
 function seriesOfCondition(condition: ScenarioCondition): ScenarioCurveSeries | null {
   switch (condition.kind) {
@@ -52,6 +52,7 @@ function seriesOfCondition(condition: ScenarioCondition): ScenarioCurveSeries | 
     case 'temperature-at-least':
     case 'temperature-at-most':
     case 'heater-at-least':
+    case 'eggs-at-least':
       return 'temperature';
     case 'ph-at-least':
     case 'ph-at-most':

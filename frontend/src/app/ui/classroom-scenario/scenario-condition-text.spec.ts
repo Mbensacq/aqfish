@@ -61,6 +61,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
       [{ kind: 'ph-at-least', ph: 6.8 }, 'pH : au moins 6,8', 'pH: at least 6.8'],
       [{ kind: 'kh-at-least', kh: 7 }, 'KH : au moins 7 °dKH', 'KH: at least 7 °dKH'],
       [
+        { kind: 'eggs-at-least', count: 1 },
+        'Œufs dans le bac : au moins 1',
+        'Eggs in the tank: at least 1',
+      ],
+      [
         { kind: 'ration-at-most', pellets: 5 },
         'Ration : au plus 5 granulés par jour de jeu, en moyenne',
         'Ration: at most 5 pellets per game day, on average',

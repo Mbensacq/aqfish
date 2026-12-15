@@ -978,6 +978,16 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   devenait le dernier élément et Tab sautait dans le vide (test « Tab et Maj+Tab restent dans le
   dialogue » en échec). Le sélecteur exclut `input:not([hidden])` ; un autre dialogue à piège
   du focus qui reçoit un champ de fichier caché demande le même soin. (2026-12-15)
+- **Ponte du triton : le bouton « Nourrir » ne nourrit pas le couple, et un œuf à la fois**
+  (cycle 464, #1210) : la ponte (`spawnEggsInPlace`) demande deux adultes nourris (faim sous
+  `FED_HUNGER`) au dernier pas d'une période de `SPAWN_PERIOD` ; les tritons partent à 0,5, pile
+  au seuil (pas en forme). « Nourrir » dépose au centre du paludarium, loin des tritons lents :
+  au plus un des deux mange. Nourrir près de chaque triton (`feedInPlace(world, newt.x, newt.z)`)
+  fait pondre en fin de période. La ponte n'existe qu'au pas fin (`stepEggsInPlace`), pas dans
+  `advanceEcosystemInPlace` : un test de scénario sur les œufs simule au pas fin (`advanceInPlace`,
+  environ 2 s pour 4 800 s de jeu avec deux tritons). L'œuf éclôt (`EGG_HATCH_TIME`, 180 s) avant
+  la ponte suivante (600 s) : jamais deux œufs de triton à la fois, `eggs-at-least` 2 est
+  inatteignable pour ce couple bien que valide. (2026-12-15)
 - **Consignes séquentielles : une condition cochée n'est plus vérifiée** (cycle 460, #1200) :
   `advanceScenario` n'évalue que la consigne en cours ; une ration (`ration-at-most`) cochée tôt
   ne voit pas l'excès de nourriture donné ensuite. Pour qu'une contrainte tienne jusqu'au bout,

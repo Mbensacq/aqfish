@@ -760,3 +760,28 @@ Dette relevée aux revues des lots 22 et 23 ; format de sauvegarde inchangé.
   bissextile, comme le calendrier du bassin. Le lancement reste au bouton du scénario ; rien n'est
   ajouté à `aquarium-host.ts`.
 - **Empreintes** : inchangées.
+
+## Lot 27 : « Les œufs du triton » (#1210, Dev, cycle 464)
+
+- **Scénario** `oeufs-triton` (`sim/classroom-scenario-newt-eggs.ts`, découverte, 20 minutes) :
+  paludarium par défaut (filtre mûr, eau à 20 °C, plantes côté eau), un couple de tritons.
+  Consignes : « Mesurer l'eau » (`maintenance-done` waterTest), « Nourrir le couple » (`fed`),
+  « Trouver un œuf dans une feuille » (`eggs-at-least` 1), « Voir l'œuf éclore »
+  (`days-elapsed-at-least` 1). Courbe de la température : la ponte n'a lieu que dans
+  `NEWT_SPAWN_TEMPERATURE` (15 à 23 °C).
+- **Condition** `eggs-at-least` (`count`, entier dans [1, `MAX_EGGS`]) : œufs présents dans le
+  bac, toutes espèces (`ScenarioFacts.eggs`, `World.eggs`). Vraie seulement après une ponte.
+  Connue de l'import JSON (`count` nombre), du texte de la fiche et du bilan.
+- **Le geste est le repas, pas les plantes** : le décor du paludarium n'est pas éditable
+  (`EDITABLE_ENVIRONMENTS`), ses plantes sont là au départ. La ponte demande deux adultes en
+  forme, donc nourris (faim sous `FED_HUNGER`) à la fin d'une période de ponte. Le triton nage
+  lentement et passe du temps sur la berge : le bouton « Nourrir » (centre du bac) ne nourrit pas
+  le couple ; la consigne demande un clic sur l'eau près de chaque triton. Mesuré au pas fin : un
+  repas par triton à 300 s donne le premier œuf à 600 s ; sans repas, aucun œuf de la séance.
+- **Pourquoi « jours écoulés » pour l'éclosion** : l'œuf du triton éclôt sans larve simulée
+  (`hatchesToFry` faux) et aucun compteur d'éclosions n'existe dans `World` ; une condition
+  « œuf éclos » demanderait un état de plus (sauvegarde, empreintes). La dernière consigne laisse
+  le temps de voir l'œuf disparaître (`EGG_HATCH_TIME`, 3 minutes simulées), et n'est atteinte
+  qu'après l'œuf (consignes séquentielles).
+- **Empreintes** : inchangées (aucun comportement simulé ne change, la condition ne fait que lire
+  `World.eggs`).

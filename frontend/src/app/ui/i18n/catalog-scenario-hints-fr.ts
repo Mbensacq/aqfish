@@ -132,4 +132,12 @@ export const SCENARIO_HINTS_FR = {
     'Le même bouton change la force du courant à chaque clic ; regardez de quel côté du bac se tiennent les poissons.',
   'scenario.courantRiviere.food.hint':
     'Un seul clic sur « Nourrir » suffit ; suivez des yeux les granulés.',
+  'scenario.oeufsTriton.test.hint':
+    'La température est en haut du tableau de bord ; puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.oeufsTriton.feed.hint':
+    'Attendez qu’un triton soit dans l’eau, puis cliquez sur l’eau tout près de lui ; recommencez pour l’autre.',
+  'scenario.oeufsTriton.egg.hint':
+    'Accélérez le temps et regardez de près les plantes à tige, côté eau ; si rien ne vient, nourrissez de nouveau chaque triton.',
+  'scenario.oeufsTriton.hatch.hint':
+    'Accélérez le temps et gardez l’œuf en vue : il disparaît quand il éclôt.',
 } as const;

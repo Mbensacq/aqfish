@@ -27,7 +27,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, #1192, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, #1192, #1210, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -519,6 +519,37 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.courantRiviere.food.action',
         why: 'scenario.courantRiviere.food.why',
         hint: 'scenario.courantRiviere.food.hint',
+      },
+    },
+  },
+  'oeufs-triton': {
+    title: 'scenario.oeufsTriton.title',
+    conclusion: 'scenario.oeufsTriton.conclusion',
+    goal: 'scenario.oeufsTriton.goal',
+    steps: {
+      test: {
+        title: 'scenario.oeufsTriton.test.title',
+        action: 'scenario.oeufsTriton.test.action',
+        why: 'scenario.oeufsTriton.test.why',
+        hint: 'scenario.oeufsTriton.test.hint',
+      },
+      feed: {
+        title: 'scenario.oeufsTriton.feed.title',
+        action: 'scenario.oeufsTriton.feed.action',
+        why: 'scenario.oeufsTriton.feed.why',
+        hint: 'scenario.oeufsTriton.feed.hint',
+      },
+      egg: {
+        title: 'scenario.oeufsTriton.egg.title',
+        action: 'scenario.oeufsTriton.egg.action',
+        why: 'scenario.oeufsTriton.egg.why',
+        hint: 'scenario.oeufsTriton.egg.hint',
+      },
+      hatch: {
+        title: 'scenario.oeufsTriton.hatch.title',
+        action: 'scenario.oeufsTriton.hatch.action',
+        why: 'scenario.oeufsTriton.hatch.why',
+        hint: 'scenario.oeufsTriton.hatch.hint',
       },
     },
   },
