@@ -32,6 +32,7 @@ import { scenarioLinkUrl } from '../../sim/scenario-link';
 import { fullTankUrl } from '../embed/embed-mode';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
 import { ScenarioCompletions } from '../classroom-scenario/scenario-completions';
+import { downloadScenario } from '../classroom-scenario/scenario-export';
 import { ScenarioImport } from '../classroom-scenario/scenario-import';
 import { ScenarioTeacherSheet } from '../classroom-scenario/scenario-teacher-sheet';
 import { SCENARIO_KEYS, SCENARIO_LEVEL_KEYS } from '../classroom-scenario/scenario-texts';
@@ -219,6 +220,15 @@ interface ScenarioLinkCopy {
           >
             {{ t('scenario.teacher.open') }}
           </button>
+          <button
+            type="button"
+            class="guide__button"
+            [attr.data-guide-scenario-export]="scenario.id"
+            [attr.aria-label]="scenario.exportLabel"
+            (click)="exportScenario(scenario.id)"
+          >
+            {{ t('scenario.export.open') }}
+          </button>
           @if (scenario.next) {
             <span class="guide__next">{{ t('guide.scenarioNext') }}</span>
           }
@@ -312,6 +322,7 @@ export class BeginnerGuide {
         label: this.t('guide.scenarioLaunch', { title }),
         copyLabel: this.t('guide.scenarioCopyLabel', { title }),
         sheetLabel: this.t('scenario.teacher.openLabel', { title }),
+        exportLabel: this.t('scenario.export.openLabel', { title }),
         meta: this.t('guide.scenarioMeta', {
           level: this.t(SCENARIO_LEVEL_KEYS[scenario.level]),
           minutes: scenario.durationMinutes,
@@ -362,6 +373,17 @@ export class BeginnerGuide {
   /** « Fiche de l'enseignant » (#1146) : ouvre la fiche du scénario `id` par-dessus le guide. */
   protected openTeacherSheet(id: string): void {
     this.teacherSheet.set(CLASSROOM_SCENARIOS.find((scenario) => scenario.id === id) ?? null);
+  }
+
+  /**
+   * « Exporter ce scénario » (#1209) : télécharge le scénario `id` en JSON, textes dans la
+   * langue de l'interface, comme modèle pour en écrire un et l'importer.
+   */
+  protected exportScenario(id: string): void {
+    const scenario = CLASSROOM_SCENARIOS.find((candidate) => candidate.id === id);
+    if (scenario) {
+      downloadScenario(this.document, scenario, this.t);
+    }
   }
 
   /** Ferme la fiche et rend le focus au bouton qui l'avait ouverte. */

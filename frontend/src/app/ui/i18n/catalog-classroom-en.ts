@@ -160,6 +160,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.import.open': 'Import a scenario (JSON file)',
   'scenario.import.note':
     'A scenario written by the teacher: it is not saved, and neither is your tank.',
+  'scenario.export.open': 'Export this scenario',
+  'scenario.export.openLabel': 'Export “{title}” as a JSON file',
   'scenario.import.running':
     'Scenario imported from a file: it does not count towards your progress.',
   'scenario.cycleAzote.title': 'The nitrogen cycle',
