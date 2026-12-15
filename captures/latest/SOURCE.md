@@ -1,9 +1,9 @@
-# Captures c459
+# Captures c460
 
-- Branche : cycle/c459-anglais-saison-import
-- PR : #1206
-- Commit : accfbdc8ba42db4fb404a4795e4989615a4a27ff
+- Branche : cycle/c460-scenarios-ration-courant
+- PR : #1208
+- Commit : 521daae68acb0ad5ff0d4115b28e4ef2bb5c9e26
 - Graine : celle de `e2e/captures.spec.ts` (SEED)
-- Série : 220 captures par `npm run captures` (la commande a atteint mon délai de 500 s pendant le dernier test, tous les fichiers étaient écrits)
-- Écart à la série précédente : 1 sur 220 (`front-avant-acheter.png`), bande de 2 px de large (x 626-628, y 138-383), non déterministe d'une exécution à l'autre sur la même branche, sans rapport avec la PR
-- Plus : `scenario-hiver-bassin-top-en.png` (390 × 844, anglais, produite par le test e2e de la PR)
+- Série : 224 captures par `npm run captures` (219/219 tests verts)
+- Écarts à la série précédente : 2 sur les captures communes. `front-avant-acheter.png` (bande de 2 px, non déterministe, connue) et `paludarium-three-quarter-oeufs.png` (11 pixels d'anti-crénelage du texte du bouton « Pause », stable sur deux rejeux de la branche, sans rapport avec la PR). Les 5 angles de base (three-quarter, front, top, side, bottom) sont identiques à l'octet.
+- Absente de cette série : `scenario-hiver-bassin-top-en.png` (produite par un test e2e de la PR, non rejouée ici).
