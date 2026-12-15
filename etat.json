@@ -16760,6 +16760,12 @@
           "debut": "2026-12-15T12:28:54.137Z",
           "fin": "2026-12-15T12:29:32.924Z",
           "note": "Issue #1213 : Classe, aperçu d'un scénario avant lancement (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T12:30:17.458Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
