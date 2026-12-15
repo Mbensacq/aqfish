@@ -16690,10 +16690,10 @@
           "note": "Issue #1214 : Rétro sprint 66, plan v1.55 (#1209 à #1213), dette room-state.ts (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T08:47:28.187Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T09:28:54.012Z",
+          "note": "PR #1215 : room-state.ts 889 → 532 lignes, sorti des exceptions (max-lines, complexity, max-params), ROADMAP v1.54/v1.55, CI verte (12/12) ; 8540 unitaires, captures front/three-quarter/top identiques à l'octet"
         }
       },
       "metriques": {}
