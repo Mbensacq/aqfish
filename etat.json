@@ -16738,10 +16738,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (223/224 identiques, 1 écart de 11 px hors PR), lint et e2e ciblés verts, unitaires et e2e complets non rejoués (CI verte) ; remarque : ligne d'attribution dans le corps de la PR"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T11:50:13.756Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T12:28:07.854Z",
+          "note": "PR #1216 fusionnée → v1.55.0 ; release, déploiement et CI main vertes ; #1209 close ; suppression de branche refusée (connu) ; footer d'attribution réajouté au corps de PR par l'environnement (hors main) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
