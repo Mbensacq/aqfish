@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  MAX_SCENARIO_DAYS,
   advanceScenario,
   conditionMet,
   scenarioFacts,
@@ -12,6 +11,7 @@ import {
   type ScenarioFacts,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { validateScenario } from './scenario-validation';
 import { ROCK_KH, ROCK_PH, ROCK_SCENARIO, ROCK_START_KH } from './classroom-scenario-rock';
 import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';

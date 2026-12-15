@@ -713,3 +713,30 @@ Un scénario étant une donnée validée et non un script, un enseignant peut fo
   (`ui/classroom-scenario/scenario-import.ts`) ; fichier de plus de 4 × 64 000 octets refusé sans
   être lu. Le champ de fichier caché est exclu du piège du focus du guide.
 - **Hors périmètre** : éditeur de scénario, bouton d'export dans l'interface, partage en ligne.
+
+## Lot 25 : ration contrôlée jusqu'au bout, textes du courant (#1200, #1202, Dev, cycle 460)
+
+Dette relevée aux revues des lots 22 et 23 ; format de sauvegarde inchangé.
+
+- **Condition** `ration-kept-days` (`pellets`, entier dans [1, `MAX_FOOD`] ; `days`, entier dans
+  [1, `MAX_SCENARIO_DAYS`]) : au moins `days` jours de jeu écoulés depuis le début du scénario
+  **et** ration moyenne tenue (`rationMet`). Condition de soin (`rationKeptMet`), courbe de
+  l'ammoniaque. Raison : les consignes sont séquentielles, `ration-at-most` cochée n'était plus
+  vérifiée ; trop nourrir pendant « Passer les premiers froids » ne se voyait que sur la courbe.
+  « L'hiver au bassin » remplace `days-elapsed-at-least` 4 par `ration-kept-days` (5, 4) : après
+  un excès, la dernière consigne attend que la moyenne repasse sous la ration (testé : 13 clics
+  retiennent la consigne jusqu'à 12 jours de jeu écoulés).
+- **Pourquoi un genre et non une condition composée** : une composition (« toutes vraies »)
+  ouvrirait l'import à des arbres de conditions à borner et à valider ; un genre de plus suit le
+  modèle existant (règle d'import, texte de la fiche, borne). Aucun état nouveau : le compteur de
+  granulés et le temps suffisent, l'avancement enregistré (`ScenarioProgress`) ne change pas ;
+  une séance déjà à la dernière consigne est désormais jugée sur la ration aussi.
+- **`MAX_SCENARIO_DAYS`** passe dans `sim/scenario-bounds.ts` : les conditions de soin la lisent
+  sans cycle d'import avec `sim/classroom-scenario.ts`.
+- **Textes du courant (#1202)** : le but, le titre de la consigne « Voir le banc remonter le
+  courant » et la conclusion disent ce qui se voit (le banc remonte et se tient côté amont), plus
+  « se tourne vers l'amont » ni « nage face au courant ». La consigne du repas précise « le courant
+  réglé à fort » et qu'un repas donné plus tôt la coche déjà (plutôt qu'une condition « nourri
+  après le réglage », qui demanderait un état de plus). Testé sur les catalogues français et
+  anglais. `RHEOTAXIS_TURN` inchangé.
+- **Empreintes** : inchangées (aucun comportement simulé ne change).

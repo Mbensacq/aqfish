@@ -114,3 +114,35 @@ describe('indices des consignes (#1180)', () => {
     expect('Up to 6.8.').toMatch(/\d/);
   });
 });
+
+describe('textes de « Le courant de la rivière » (#1202)', () => {
+  const keys = SCENARIO_KEYS['courant-riviere'];
+  const promised: readonly MessageKey[] = [keys.goal, keys.conclusion, keys.steps['strong'].title];
+
+  it('ne promettent pas une tête tournée vers l’amont, que la simulation ne montre pas', () => {
+    for (const key of promised) {
+      expect(FR[key], key).not.toMatch(/face au courant|se tourne/);
+      expect(EN[key], key).not.toMatch(/fac(e|es|ing) the current|turns? upstream/);
+    }
+  });
+
+  it('promettent ce qui se voit : le banc remonte et se tient côté amont', () => {
+    expect(FR[keys.goal]).toContain('remonte vers l’amont');
+    expect(EN[keys.goal]).toContain('moves upstream');
+    expect(FR[keys.conclusion]).toContain('en amont');
+    expect(EN[keys.conclusion]).toContain('keep upstream');
+  });
+
+  it('le repas : donné le courant réglé à fort, un repas plus tôt coche déjà la consigne', () => {
+    const action = keys.steps['food'].action;
+    expect(FR[action]).toContain('courant réglé à fort');
+    expect(FR[action]).toContain('plus tôt');
+    expect(EN[action]).toContain('current set to strong');
+    expect(EN[action]).toContain('earlier');
+  });
+
+  it('le test repère bien la promesse retirée', () => {
+    expect('nagent face au courant').toMatch(/face au courant|se tourne/);
+    expect('it turns upstream').toMatch(/fac(e|es|ing) the current|turns? upstream/);
+  });
+});

@@ -2,7 +2,7 @@ import type { ScenarioCondition, ScenarioFacts, ScenarioProgress } from './class
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_FOOD } from './food';
 import { isSpeciesId } from './population';
-import { countOutOf } from './scenario-bounds';
+import { countOutOf, MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 
 /**
@@ -10,9 +10,10 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * points blancs, amorce de bactéries, distributeur automatique et quarantaine. Vraies seulement
  * après le geste, le temps seul ne les valide jamais. S'y ajoutent les restes de nourriture
  * (#1178), que le siphon ou les poissons retirent ; laissés au fond, ils finissent aussi par
- * disparaître, en pourrissant ; la ration moyenne depuis le début (#1191) ; et le réglage du
- * courant (#1192), que seul le bouton « Courant » change. À part de `sim/classroom-scenario.ts`, qui
- * atteint la limite de taille des fichiers, comme les conditions sur l'eau y sont à part.
+ * disparaître, en pourrissant ; la ration moyenne depuis le début (#1191), seule ou tenue
+ * pendant des jours de jeu (#1200) ; et le réglage du courant (#1192), que seul le bouton
+ * « Courant » change. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
 /** Condition portée sur un geste de soin. */
@@ -27,6 +28,7 @@ export type CareCondition = Extract<
       | 'quarantine-treatment-active'
       | 'leftover-food-at-most'
       | 'ration-at-most'
+      | 'ration-kept-days'
       | 'current-at-least';
   }
 >;
@@ -39,6 +41,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'quarantine-treatment-active',
   'leftover-food-at-most',
   'ration-at-most',
+  'ration-kept-days',
   'current-at-least',
 ]);
 
@@ -59,6 +62,21 @@ export function rationMet(
   const given = facts.foodDropped - progress.foodAtStart;
   const days = Math.floor((facts.time - progress.startedAt) / DEFAULT_DAY_LENGTH_SECONDS) + 1;
   return given > 0 && given <= pellets * Math.max(1, days);
+}
+
+/**
+ * Vrai si `days` jours de jeu au moins sont écoulés depuis le début du scénario et que la ration
+ * est tenue (`rationMet` avec `pellets`, #1200). Contrôlée jusqu'au bout : trop nourrir pendant
+ * ces jours la laisse fausse, jusqu'à ce que la moyenne repasse sous `pellets`.
+ */
+export function rationKeptMet(
+  pellets: number,
+  days: number,
+  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart'>,
+  facts: Pick<ScenarioFacts, 'time' | 'foodDropped'>,
+): boolean {
+  const elapsed = facts.time - progress.startedAt >= days * DEFAULT_DAY_LENGTH_SECONDS;
+  return elapsed && rationMet(pellets, progress, facts);
 }
 
 /**
@@ -91,6 +109,8 @@ export function careConditionMet(
       return facts.leftoverFood <= condition.count;
     case 'ration-at-most':
       return rationMet(condition.pellets, progress, facts);
+    case 'ration-kept-days':
+      return rationKeptMet(condition.pellets, condition.days, progress, facts);
     case 'current-at-least':
       return currentAtLeast(facts.current, condition.level);
   }
@@ -100,8 +120,9 @@ export function careConditionMet(
  * Raison pour laquelle la condition de soin `condition` ne peut jamais devenir vraie, `null` si
  * elle le peut : l'espèce de « animal en quarantaine » (catalogue), le nombre de restes, entier
  * sous `MAX_FOOD` (au maximum, la condition serait toujours vraie), et la ration, entier dans
- * [1, `MAX_FOOD`] (à 0, aucun repas ne la remplirait), et la force du courant, `doux` ou `fort`
- * (coupé, la condition serait toujours vraie).
+ * [1, `MAX_FOOD`] (à 0, aucun repas ne la remplirait), tenue pendant un nombre de jours entier dans
+ * [1, `MAX_SCENARIO_DAYS`] (#1200), et la force du courant, `doux` ou `fort` (coupé, la condition
+ * serait toujours vraie).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if (condition.kind === 'current-at-least') {
@@ -109,8 +130,12 @@ export function careUnreachable(condition: CareCondition): string | null {
       ? null
       : `force de courant doux ou fort attendue (reçu : ${String(condition.level)})`;
   }
-  if (condition.kind === 'ration-at-most') {
-    return countOutOf(condition.pellets, 1, MAX_FOOD, 'granulés par jour');
+  if (condition.kind === 'ration-at-most' || condition.kind === 'ration-kept-days') {
+    const days =
+      condition.kind === 'ration-kept-days'
+        ? countOutOf(condition.days, 1, MAX_SCENARIO_DAYS, 'jours de jeu')
+        : null;
+    return countOutOf(condition.pellets, 1, MAX_FOOD, 'granulés par jour') ?? days;
   }
   if (condition.kind === 'leftover-food-at-most') {
     return countOutOf(condition.count, 0, MAX_FOOD - 1, 'restes de nourriture');

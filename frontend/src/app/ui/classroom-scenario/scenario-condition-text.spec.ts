@@ -65,6 +65,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Ration : au plus 5 granulés par jour de jeu, en moyenne',
         'Ration: at most 5 pellets per game day, on average',
       ],
+      [
+        { kind: 'ration-kept-days', pellets: 5, days: 4 },
+        'Jours de jeu écoulés : au moins 4, ration d’au plus 5 granulés par jour en moyenne',
+        'Game days elapsed: at least 4, ration of at most 5 pellets per day on average',
+      ],
       [{ kind: 'kh-at-least', kh: 6.5 }, 'KH : au moins 6,5 °dKH', 'KH: at least 6.5 °dKH'],
       [
         { kind: 'current-at-least', level: 'doux' },

@@ -123,7 +123,7 @@ export const SCENARIO_HINTS_FR = {
   'scenario.hiverBassin.ration.hint':
     'Un seul clic sur « Nourrir », puis attendez le lendemain de jeu avant de recommencer.',
   'scenario.hiverBassin.winter.hint':
-    'Accélérez le temps et ne donnez qu’un clic de nourriture par jour, ou rien du tout.',
+    'Accélérez le temps et ne donnez qu’un clic de nourriture par jour, ou rien du tout ; après un excès, attendez que la moyenne redescende.',
   'scenario.courantRiviere.calm.hint':
     'Prenez le temps de regarder, puis cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
   'scenario.courantRiviere.gentle.hint':

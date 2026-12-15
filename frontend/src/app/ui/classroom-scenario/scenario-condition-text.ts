@@ -113,6 +113,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'leftover-food-at-most': (c, w) =>
     w.t('scenario.condition.leftoverFoodAtMost', { count: c.count }),
   'ration-at-most': (c, w) => w.t('scenario.condition.rationAtMost', { count: c.pellets }),
+  'ration-kept-days': (c, w) =>
+    w.t('scenario.condition.rationKeptDays', { count: c.pellets, days: c.days }),
   'current-at-least': (c, w) =>
     w.t('scenario.condition.currentAtLeast', { level: w.t(currentLevelKey(c.level)) }),
 };

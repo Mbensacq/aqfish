@@ -978,6 +978,12 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   devenait le dernier élément et Tab sautait dans le vide (test « Tab et Maj+Tab restent dans le
   dialogue » en échec). Le sélecteur exclut `input:not([hidden])` ; un autre dialogue à piège
   du focus qui reçoit un champ de fichier caché demande le même soin. (2026-12-15)
+- **Consignes séquentielles : une condition cochée n'est plus vérifiée** (cycle 460, #1200) :
+  `advanceScenario` n'évalue que la consigne en cours ; une ration (`ration-at-most`) cochée tôt
+  ne voit pas l'excès de nourriture donné ensuite. Pour qu'une contrainte tienne jusqu'au bout,
+  la porter par la dernière consigne (`ration-kept-days`, durée et ration ensemble). De même,
+  `fed` compte les granulés depuis le début du scénario : un repas donné avant la consigne la
+  coche dès qu'on y arrive ; le texte le dit (« Le courant de la rivière »). (2026-12-15)
 - **Courant : le cap des poissons de rivière ne se tourne pas vers l'amont en moyenne** (cycle
   457, #1192) : `applyCurrentInPlace` vire le poisson de rivière vers l'amont d'au plus
   `RHEOTAXIS_TURN` rad/s, mais l'errance, le banc et l'évitement des parois du pas de nage
