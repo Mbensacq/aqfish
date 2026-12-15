@@ -16666,10 +16666,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (2 captures non déterministes hors PR), CI verte, unitaires 8540 verts, Stryker ciblé 99,14 %, verify e2e complet non rejoué (CI verte)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T08:07:29.153Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T08:44:19.292Z",
+          "note": "PR #1208 fusionnée → v1.54.5 ; release, déploiement et CI main vertes ; #1207, #1200, #1202 closes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
