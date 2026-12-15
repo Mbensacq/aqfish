@@ -16580,6 +16580,12 @@
           "debut": "2026-12-15T02:13:13.244Z",
           "fin": "2026-12-15T02:13:52.292Z",
           "note": "Issue #1194 : Importer un scénario depuis un fichier JSON validé (S) ; #1193 fermée, doublon de #1146 déjà livrée"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T02:14:33.106Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
