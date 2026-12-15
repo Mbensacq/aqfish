@@ -242,28 +242,17 @@ export function syncRoom(
   shown: World,
   others: readonly World[],
 ): { readonly room: RoomState; readonly selectedTankId: number } {
-  const byEnvironment = new Map<EnvironmentId, World>([[shown.environment, shown]]);
-  for (const world of others) {
-    if (byEnvironment.has(world.environment)) {
-      throw new RangeError(`environnement en double (${world.environment})`);
-    }
-    byEnvironment.set(world.environment, world);
-  }
-  if (byEnvironment.size > MAX_ROOM_TANKS) {
-    throw new RangeError(`trop de bacs (${byEnvironment.size}, ${MAX_ROOM_TANKS} au plus)`);
-  }
+  const byEnvironment = worldsByEnvironment(shown, others);
+  const base = previous ?? emptyRoom(shown.seed);
   // Les bacs posés (lot 2, ADR 0073) sont figés et gardés tels quels : seuls les bacs à la
   // position historique suivent le monde affiché et les mondes rangés.
-  const tanks: RoomTank[] = (previous?.tanks ?? []).filter((tank) => tank.placement !== null);
+  const tanks: RoomTank[] = base.tanks.filter((tank) => tank.placement !== null);
   if (tanks.length + byEnvironment.size > MAX_ROOM_TANKS) {
     throw new RangeError(`trop de bacs (${MAX_ROOM_TANKS} au plus)`);
   }
-  let nextTankId = previous?.nextTankId ?? 0;
-  for (const tank of previous?.tanks ?? []) {
-    if (tank.placement !== null) {
-      continue;
-    }
-    const world = byEnvironment.get(tank.world.environment);
+  let nextTankId = base.nextTankId;
+  for (const tank of base.tanks) {
+    const world = tank.placement === null ? byEnvironment.get(tank.world.environment) : undefined;
     if (world !== undefined) {
       tanks.push({ ...tank, world });
       byEnvironment.delete(tank.world.environment);
@@ -279,15 +268,38 @@ export function syncRoom(
   const selected = tanks.find((tank) => tank.world === shown) as RoomTank;
   return {
     room: {
-      seed: previous?.seed ?? shown.seed,
+      seed: base.seed,
       tick: shown.tick,
       tanks,
       nextTankId,
-      furniture: previous?.furniture ?? [],
-      nextFurnitureId: previous?.nextFurnitureId ?? 0,
+      furniture: base.furniture,
+      nextFurnitureId: base.nextFurnitureId,
     },
     selectedTankId: selected.id,
   };
+}
+
+/**
+ * Mondes de l'hôte par environnement, le monde affiché d'abord.
+ * @throws RangeError si deux mondes ont le même environnement, ou s'il y en a trop.
+ */
+function worldsByEnvironment(shown: World, others: readonly World[]): Map<EnvironmentId, World> {
+  const byEnvironment = new Map<EnvironmentId, World>([[shown.environment, shown]]);
+  for (const world of others) {
+    if (byEnvironment.has(world.environment)) {
+      throw new RangeError(`environnement en double (${world.environment})`);
+    }
+    byEnvironment.set(world.environment, world);
+  }
+  if (byEnvironment.size > MAX_ROOM_TANKS) {
+    throw new RangeError(`trop de bacs (${byEnvironment.size}, ${MAX_ROOM_TANKS} au plus)`);
+  }
+  return byEnvironment;
+}
+
+/** Pièce sans bac ni meuble, point de départ de `syncRoom` sans pièce précédente. */
+function emptyRoom(seed: number): RoomState {
+  return { seed, tick: 0, tanks: [], nextTankId: 0, furniture: [], nextFurnitureId: 0 };
 }
 
 function newTank(id: number, world: World): RoomTank {
