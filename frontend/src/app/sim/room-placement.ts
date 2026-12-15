@@ -44,13 +44,24 @@ export function isQuarter(value: unknown): value is RoomQuarter {
   return value === 0 || value === 1 || value === 2 || value === 3;
 }
 
-/** Boîte centrée en (x, z) d'une emprise `width` × `depth` tournée de `quarter`. */
+/** Centre (mètres, au centimètre) et quart de tour d'une emprise au sol. */
+interface FootprintCenter {
+  readonly x: number;
+  readonly z: number;
+  readonly quarter: RoomQuarter;
+}
+
+/** Centre de la colonne réservée aux bacs à la position historique. */
+const ROOM_CENTER: FootprintCenter = { x: 0, z: 0, quarter: 0 };
+
+/**
+ * Boîte centrée en `center` d'une emprise `width` × `depth` tournée de `center.quarter`, de
+ * `minY` à `maxY` (cm).
+ */
 function footprintBox(
-  x: number,
-  z: number,
+  { x, z, quarter }: FootprintCenter,
   width: number,
   depth: number,
-  quarter: RoomQuarter,
   minY: number,
   maxY: number,
 ): CmBox {
@@ -79,15 +90,7 @@ export function tankDimensionsOf(tank: RoomTank): TankDimensions {
 
 function supportBox(support: RoomSupport): CmBox {
   const model = SUPPORT_CATALOG[support.kind];
-  return footprintBox(
-    support.x,
-    support.z,
-    model.width,
-    model.depth,
-    support.quarter,
-    0,
-    model.height,
-  );
+  return footprintBox(support, model.width, model.depth, 0, model.height);
 }
 
 /** Hauteur maximale d'une colonne réservée (bac à la position historique). */
@@ -105,7 +108,7 @@ function tankBox(room: RoomState, tank: RoomTank, placement = tank.placement): C
   const width = cm(dims.width);
   const depth = cm(dims.depth);
   if (placement === null) {
-    return footprintBox(0, 0, width + 4, depth + 4, 0, 0, COLUMN_TOP);
+    return footprintBox(ROOM_CENTER, width + 4, depth + 4, 0, COLUMN_TOP);
   }
   const support =
     placement.supportId === null
@@ -116,15 +119,7 @@ function tankBox(room: RoomState, tank: RoomTank, placement = tank.placement): C
       ? undefined
       : supportLevel(support.kind, placementLevel(placement));
   const base = level?.height ?? 0;
-  return footprintBox(
-    placement.x,
-    placement.z,
-    width,
-    depth,
-    placement.quarter,
-    base,
-    base + cm(dims.height),
-  );
+  return footprintBox(placement, width, depth, base, base + cm(dims.height));
 }
 
 /**
@@ -189,15 +184,7 @@ function placementSeat(
 
 /** Refus du siège : emprise hors du plateau du niveau, ou bac plus haut que sa hauteur libre. */
 function seatRefusal(box: CmBox, { support, level }: TankSeat): RoomLayoutRefusal | null {
-  const top = footprintBox(
-    support.x,
-    support.z,
-    level.width,
-    level.depth,
-    support.quarter,
-    0,
-    level.height,
-  );
+  const top = footprintBox(support, level.width, level.depth, 0, level.height);
   if (box.minX < top.minX || box.maxX > top.maxX || box.minZ < top.minZ || box.maxZ > top.maxZ) {
     return 'hors-support';
   }
