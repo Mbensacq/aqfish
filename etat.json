@@ -16828,10 +16828,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T23:41:43.717Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T23:42:07.195Z",
+          "note": "Issue #1211 : scénario « La canicule au bassin » (S)"
         }
       },
       "metriques": {}
