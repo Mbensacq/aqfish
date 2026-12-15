@@ -16798,10 +16798,10 @@
           "note": "Issue #1210 : scénario « Les œufs du triton » (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T14:49:01.618Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T15:48:37.586Z",
+          "note": "PR #1219 : scénario « Les œufs du triton », condition eggs-at-least, CI verte (11/11) ; 8628 unitaires, e2e ciblés 10/10, capture three-quarter regardée ; éclosion suivie par days-elapsed (pas de compteur d'éclosions) ; footer d'attribution réajouté au corps de PR par l'environnement"
         }
       },
       "metriques": {}
