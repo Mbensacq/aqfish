@@ -27,7 +27,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, #1192, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -488,6 +488,37 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.hiverBassin.winter.action',
         why: 'scenario.hiverBassin.winter.why',
         hint: 'scenario.hiverBassin.winter.hint',
+      },
+    },
+  },
+  'courant-riviere': {
+    title: 'scenario.courantRiviere.title',
+    conclusion: 'scenario.courantRiviere.conclusion',
+    goal: 'scenario.courantRiviere.goal',
+    steps: {
+      calm: {
+        title: 'scenario.courantRiviere.calm.title',
+        action: 'scenario.courantRiviere.calm.action',
+        why: 'scenario.courantRiviere.calm.why',
+        hint: 'scenario.courantRiviere.calm.hint',
+      },
+      gentle: {
+        title: 'scenario.courantRiviere.gentle.title',
+        action: 'scenario.courantRiviere.gentle.action',
+        why: 'scenario.courantRiviere.gentle.why',
+        hint: 'scenario.courantRiviere.gentle.hint',
+      },
+      strong: {
+        title: 'scenario.courantRiviere.strong.title',
+        action: 'scenario.courantRiviere.strong.action',
+        why: 'scenario.courantRiviere.strong.why',
+        hint: 'scenario.courantRiviere.strong.hint',
+      },
+      food: {
+        title: 'scenario.courantRiviere.food.title',
+        action: 'scenario.courantRiviere.food.action',
+        why: 'scenario.courantRiviere.food.why',
+        hint: 'scenario.courantRiviere.food.hint',
       },
     },
   },

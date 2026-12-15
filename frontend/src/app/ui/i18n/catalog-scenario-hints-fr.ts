@@ -124,4 +124,12 @@ export const SCENARIO_HINTS_FR = {
     'Un seul clic sur « Nourrir », puis attendez le lendemain de jeu avant de recommencer.',
   'scenario.hiverBassin.winter.hint':
     'Accélérez le temps et ne donnez qu’un clic de nourriture par jour, ou rien du tout.',
+  'scenario.courantRiviere.calm.hint':
+    'Prenez le temps de regarder, puis cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.courantRiviere.gentle.hint':
+    'Le bouton du courant est dans Réglages, sur la ligne du titre de la partie Eau.',
+  'scenario.courantRiviere.strong.hint':
+    'Le même bouton change la force du courant à chaque clic ; regardez de quel côté du bac se tiennent les poissons.',
+  'scenario.courantRiviere.food.hint':
+    'Un seul clic sur « Nourrir » suffit ; suivez des yeux les granulés.',
 } as const;

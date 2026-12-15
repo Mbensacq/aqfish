@@ -67,6 +67,16 @@ describe('valeur attendue d’une consigne (#1146)', () => {
       ],
       [{ kind: 'kh-at-least', kh: 6.5 }, 'KH : au moins 6,5 °dKH', 'KH: at least 6.5 °dKH'],
       [
+        { kind: 'current-at-least', level: 'doux' },
+        'Courant : au moins doux',
+        'Current: at least gentle',
+      ],
+      [
+        { kind: 'current-at-least', level: 'fort' },
+        'Courant : au moins fort',
+        'Current: at least strong',
+      ],
+      [
         { kind: 'algae-coverage-at-most', coverage: 0.15 },
         'Vitres couvertes d’algues : au plus 15 %',
         'Glass covered in algae: at most 15%',

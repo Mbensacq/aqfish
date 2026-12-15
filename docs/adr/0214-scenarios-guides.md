@@ -649,3 +649,36 @@ Deuxième scénario de l'épopée v1.54 : le bassin à koïs suit les saisons (#
   dans les 834 L du bassin, et la consigne de ration ne se coche jamais.
 - **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
   celles du bac de départ, nourri, aux instants comptés depuis son départ (`runFromStart`).
+
+## Lot 23 : « Le courant de la rivière » (#1192, Dev, cycle 457)
+
+Troisième scénario de l'épopée v1.54 : le courant du bac (#460, ADR 0108) et les poissons de
+rivière.
+
+- **Données à part** : `sim/classroom-scenario-current.ts` (`CURRENT_SCENARIO`), repris en
+  dernier dans `CLASSROOM_SCENARIOS`.
+- **Condition** `current-at-least` (`level`, `doux` ou `fort`) : force du courant réglée du bac,
+  lue par `scenarioFacts` (`current`, via `worldCurrentLevel`), comparée dans l'ordre de
+  `CURRENT_LEVELS` (`currentAtLeast`). Condition de geste, dans
+  `sim/scenario-care-conditions.ts` : seul le bouton « Courant » la rend vraie, jamais le temps.
+  `coupe` est refusé par `validateScenario` (la condition serait toujours vraie), comme une force
+  inconnue. Pas de courbe propre : le bilan trace les nitrates.
+- **Bac de départ** : tropical, filtre mûr, six danios et un ancistrus (espèces de
+  `RIVER_SPECIES`), courant coupé comme dans tout bac par défaut (`World.current` absent) : les
+  deux consignes de courant sont fausses au départ.
+- **Consignes** : « Regarder l'eau calme » (`maintenance-done` sur `waterTest`), « Mettre le
+  courant » (`current-at-least` doux), « Voir les poissons face au courant » (`current-at-least`
+  fort), « Nourrir dans le courant » (`fed`).
+- **Ce que l'on voit** : la simulation tourne le poisson de rivière vers l'amont
+  (`RHEOTAXIS_TURN`) mais sa nage (errance, banc, parois) l'emporte sur ce virage : le cap moyen
+  des danios ne change guère. Ce qui se voit est le banc qui remonte et se masse côté amont
+  (abscisse moyenne plus basse d'au moins 0,1 m au courant fort, testé). Les consignes disent
+  donc « remonter vers l'amont et s'y tenir », pas « se tourner tête vers l'amont ».
+- **`fed` en dernier** : un repas donné avant d'atteindre la consigne la coche dès qu'on y
+  arrive (la condition compte les granulés depuis le début du scénario).
+- **Temps imparti** : 20 minutes, niveau découverte : aucune attente de plusieurs jours.
+- **Empreintes** : celles des environnements ne changent pas ; `non-regression.spec.ts` ajoute
+  celles du bac de départ au courant fort, nourri (remontée des poissons, dérive des granulés).
+- **Taille** : `sim/classroom-scenario.ts` dépassait la limite de 600 lignes avec la condition ;
+  les comptes de l'instantané passent dans `sim/scenario-fact-counts.ts`, sans changement de
+  comportement.

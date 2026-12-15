@@ -125,10 +125,11 @@ describe('scénario « L’hiver au bassin » (#1191)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(WINTER_SCENARIO, facts);
 
-  it('valide, proposé en dernier, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé avant-dernier, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(WINTER_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('hiver-bassin')).toBe(WINTER_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(WINTER_SCENARIO);
+    // Proposé juste avant « Le courant de la rivière » (#1192), ajouté après lui.
+    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(WINTER_SCENARIO);
     expect(WINTER_SCENARIO.level).toBe('intermediaire');
     expect(WINTER_SCENARIO.steps.map((step) => step.id)).toEqual([
       'test',

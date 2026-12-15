@@ -84,7 +84,7 @@ function advanceSeconds(world: MutableWorld, seconds: number): void {
 }
 
 describe('scénarios proposés (#1118)', () => {
-  it('quatorze scénarios, dans l’ordre, tous valides', () => {
+  it('quinze scénarios, dans l’ordre, tous valides', () => {
     expect(CLASSROOM_SCENARIOS.map((scenario) => scenario.id)).toEqual([
       'cycle-azote',
       'trop-de-poissons',
@@ -100,6 +100,7 @@ describe('scénarios proposés (#1118)', () => {
       'trop-a-manger',
       'roche-calcaire',
       'hiver-bassin',
+      'courant-riviere',
     ]);
     for (const scenario of CLASSROOM_SCENARIOS) {
       expect(validateScenario(scenario), scenario.id).toEqual({ ok: true });

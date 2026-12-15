@@ -88,6 +88,8 @@ l'identifiant du scénario.
 | Un nouvel arrivant | <https://mbensacq.github.io/aqfish/?scenario=nouvel-arrivant> |
 | Trop à manger | <https://mbensacq.github.io/aqfish/?scenario=trop-a-manger> |
 | Une roche qui change l’eau | <https://mbensacq.github.io/aqfish/?scenario=roche-calcaire> |
+| L’hiver au bassin | <https://mbensacq.github.io/aqfish/?scenario=hiver-bassin> |
+| Le courant de la rivière | <https://mbensacq.github.io/aqfish/?scenario=courant-riviere> |
 
 Le bouton « Copier le lien », à côté de chaque scénario dans le guide du débutant, donne la même
 adresse. À l'ouverture, le scénario démarre sur son propre bac ; le bac que l'élève avait

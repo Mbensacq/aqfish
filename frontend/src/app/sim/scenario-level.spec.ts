@@ -10,6 +10,7 @@ import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
 import { ROCK_SCENARIO } from './classroom-scenario-rock';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { WINTER_SCENARIO } from './classroom-scenario-winter';
+import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import {
   MAX_SCENARIO_MINUTES,
@@ -90,6 +91,16 @@ describe('niveau et durée des scénarios (#1147)', () => {
     ).toBeNull();
     expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).toContain(WINTER_SCENARIO);
     expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).not.toContain(WINTER_SCENARIO);
+  });
+
+  it('« Le courant de la rivière » : découverte, 20 minutes, dans les bornes (#1192)', () => {
+    expect(CURRENT_SCENARIO.level).toBe('decouverte');
+    expect(CURRENT_SCENARIO.durationMinutes).toBe(20);
+    expect(
+      invalidLevelOrDuration(CURRENT_SCENARIO.level, CURRENT_SCENARIO.durationMinutes),
+    ).toBeNull();
+    expect(atLevel(CLASSROOM_SCENARIOS, 'decouverte')).toContain(CURRENT_SCENARIO);
+    expect(atLevel(CLASSROOM_SCENARIOS, 'intermediaire')).not.toContain(CURRENT_SCENARIO);
   });
 
   it('les deux niveaux sont représentés dans la liste', () => {

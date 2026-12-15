@@ -2,6 +2,7 @@ import type { Locale } from '../../core/i18n/i18n';
 import type { ScenarioCompound, ScenarioCondition } from '../../sim/classroom-scenario';
 import { speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import { maintenanceTaskLabel } from '../dashboard-texts/dashboard-texts';
+import { currentLevelKey } from '../equipment-texts/equipment-texts';
 import type { Translate } from '../i18n/i18n';
 import { formatReportNumber } from './scenario-report-format';
 
@@ -112,6 +113,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'leftover-food-at-most': (c, w) =>
     w.t('scenario.condition.leftoverFoodAtMost', { count: c.count }),
   'ration-at-most': (c, w) => w.t('scenario.condition.rationAtMost', { count: c.pellets }),
+  'current-at-least': (c, w) =>
+    w.t('scenario.condition.currentAtLeast', { level: w.t(currentLevelKey(c.level)) }),
 };
 
 /**
