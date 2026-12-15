@@ -16792,10 +16792,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T14:47:42.800Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T14:48:18.298Z",
+          "note": "Issue #1210 : scénario « Les œufs du triton » (S)"
         }
       },
       "metriques": {}
