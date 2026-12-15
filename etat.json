@@ -16616,6 +16616,12 @@
           "debut": "2026-12-15T04:19:47.421Z",
           "fin": "2026-12-15T04:20:51.392Z",
           "note": "Issue #1205 : anglais de bout en bout, saison du tableau de bord (#1199) et détail des refus d'import (#1204) (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T04:21:31.209Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
