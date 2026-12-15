@@ -16664,6 +16664,12 @@
           "debut": "2026-12-15T07:30:54.188Z",
           "fin": "2026-12-15T08:06:45.025Z",
           "note": "Verdict OK, 0 bug, captures publiées (2 captures non déterministes hors PR), CI verte, unitaires 8540 verts, Stryker ciblé 99,14 %, verify e2e complet non rejoué (CI verte)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T08:07:29.153Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
