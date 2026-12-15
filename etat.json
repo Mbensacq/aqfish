@@ -16766,6 +16766,12 @@
           "debut": "2026-12-15T12:30:17.458Z",
           "fin": "2026-12-15T13:32:55.630Z",
           "note": "PR #1217 : aperçu d'un scénario avant lancement (milieu, animaux, consignes, jour de départ), CI verte (12/12) ; 8615 unitaires, e2e ciblés 12/12, capture three-quarter 390 px regardée ; footer d'attribution réajouté au corps de PR par l'environnement"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T13:33:43.399Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
