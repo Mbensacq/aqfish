@@ -16745,6 +16745,24 @@
         }
       },
       "metriques": {}
+    },
+    "463": {
+      "numero": 463,
+      "date": "2026-12-15",
+      "debut": "2026-12-15T12:28:54.137Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T12:28:54.137Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
