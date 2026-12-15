@@ -1,3 +1,4 @@
+import { GENTLE_CURRENT_CM, STRONG_CURRENT_CM } from '../../sim/classroom-scenario-current';
 import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_WATCH_COVERAGE } from '../../sim/algae';
 import {
   ALGAE_LIGHT_SCRAPED_MAX,
@@ -131,6 +132,7 @@ export const CLASSROOM_FR = {
   'scenario.condition.leftoverFoodAtMost': 'Granulés non mangés dans le bac : au plus {count}',
   'scenario.condition.rationAtMost':
     'Ration : au plus {count} granulés par jour de jeu, en moyenne',
+  'scenario.condition.currentAtLeast': 'Courant : au moins {level}',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',
@@ -482,4 +484,27 @@ export const CLASSROOM_FR = {
   'scenario.hiverBassin.winter.action': `Laissez tourner le bac (vitesse ×4), un clic sur « Nourrir » par jour au plus, jusqu’au ${WINTER_DAYS}e jour de jeu ; suivez la courbe NH₃/NH₄⁺.`,
   'scenario.hiverBassin.winter.why':
     'Avec une petite ration, mangée en entier, l’eau reste saine et les koïs passent l’hiver au ralenti, en bonne santé. Avec la ration de l’été, la nourriture non mangée ferait monter l’ammoniaque (approximation de jeu).',
+  'scenario.courantRiviere.title': 'Le courant de la rivière',
+  'scenario.courantRiviere.goal':
+    'Voir qu’un poisson de rivière vit face au courant : il se tourne vers l’amont pour garder sa place, et le courant emporte ce qui flotte vers l’aval.',
+  'scenario.courantRiviere.conclusion':
+    'Dans une rivière, l’eau ne s’arrête jamais : les poissons qui y vivent nagent face au courant pour garder leur place, et le courant leur apporte leur nourriture. Un poisson d’eau calme, lui, se laisserait emporter.',
+  'scenario.courantRiviere.calm.title': 'Regarder l’eau calme',
+  'scenario.courantRiviere.calm.action':
+    'Regardez nager les danios et l’ancistrus, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.courantRiviere.calm.why':
+    'Sans courant, les danios nagent dans tous les sens et l’ancistrus se tient où il veut. Dans la nature, le danio zébré vit dans des ruisseaux et des canaux, l’ancistrus dans des rivières : des eaux qui coulent (FishBase, Seriously Fish).',
+  'scenario.courantRiviere.gentle.title': 'Mettre le courant',
+  'scenario.courantRiviere.gentle.action':
+    'Réglages, Eau et matériel : bouton « Courant : coupé », une fois : le courant passe à doux. Des chevrons sur le sable montrent le sens de l’eau.',
+  'scenario.courantRiviere.gentle.why': `Au courant doux, l’eau avance de ${GENTLE_CURRENT_CM} cm par seconde (approximation de jeu) : c’est la pompe du bac qui la fait tourner, comme le courant d’une rivière.`,
+  'scenario.courantRiviere.strong.title': 'Voir les poissons face au courant',
+  'scenario.courantRiviere.strong.action':
+    'Appuyez de nouveau sur le bouton : le courant passe à fort. Regardez les danios remonter vers l’amont, à l’opposé des chevrons, et s’y tenir.',
+  'scenario.courantRiviere.strong.why': `Un poisson de rivière nage face au courant pour garder sa place sans être emporté : c’est la rhéotaxie. Au courant fort (${STRONG_CURRENT_CM} cm par seconde), les danios gagnent un peu vers l’amont et se massent de ce côté du bac (approximation de jeu).`,
+  'scenario.courantRiviere.food.title': 'Nourrir dans le courant',
+  'scenario.courantRiviere.food.action':
+    'Bouton « Nourrir » ou touche G, en amont du bac : regardez les granulés dériver vers l’aval en coulant.',
+  'scenario.courantRiviere.food.why':
+    'Le courant emporte ce qui flotte ou coule : les granulés finissent leur chute plus loin, vers l’aval, où ils se posent. En rivière, les poissons attendent face au courant ce qu’il leur apporte (approximation de jeu pour la dérive).',
 } as const;

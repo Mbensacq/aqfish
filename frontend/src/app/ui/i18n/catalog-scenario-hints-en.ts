@@ -118,4 +118,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'A single click on “Feed”, then wait for the next game day before doing it again.',
   'scenario.hiverBassin.winter.hint':
     'Speed up time and give only one click of food per day, or none at all.',
+  'scenario.courantRiviere.calm.hint':
+    'Take time to watch, then click “Done” on the “Water test” row of the Maintenance panel.',
+  'scenario.courantRiviere.gentle.hint':
+    'The current button is in Settings, on the title line of the Water section.',
+  'scenario.courantRiviere.strong.hint':
+    'The same button changes the current strength at each click; watch which side of the tank the fish keep to.',
+  'scenario.courantRiviere.food.hint':
+    'One click on “Feed” is enough; follow the pellets with your eyes.',
 };

@@ -973,6 +973,12 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Courant : le cap des poissons de rivière ne se tourne pas vers l'amont en moyenne** (cycle
+  457, #1192) : `applyCurrentInPlace` vire le poisson de rivière vers l'amont d'au plus
+  `RHEOTAXIS_TURN` rad/s, mais l'errance, le banc et l'évitement des parois du pas de nage
+  suivant le font tourner davantage : sur 2 000 pas au courant fort, le cosinus moyen entre cap et
+  amont des danios reste proche de 0. Un test ou un texte qui promet « tête vers l'amont » est
+  faux ; mesurer l'abscisse moyenne (le banc remonte et se masse côté amont). (2026-12-15)
 - **Scénario parti à une autre saison : `seasonStartDay` n'est jamais enregistré** (cycle 456,
   #1191) : `World.seasonStartDay` (paramètre de capture `saison=`) place bien le calendrier du
   bassin, mais un bac exporté puis réimporté repartirait au 19 mai. Pour changer la saison d'un

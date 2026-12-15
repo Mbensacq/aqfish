@@ -1,6 +1,5 @@
 import {
   ALGAE_PATCH_COUNT,
-  ALGAE_VISIBLE_COVERAGE,
   MAX_LIGHTING_HOURS,
   MIN_LIGHTING_HOURS,
   algaeCoverage,
@@ -14,8 +13,9 @@ import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { catchesIch, isIchAge, isIchContagious } from './disease';
 import { filterMaturityPercent, startFilterCyclingInPlace } from './filter-maturation';
 import { spongeDirt } from './filter-rinse';
+import { countAlgaeVisible, countIch, countPlants } from './scenario-fact-counts';
 import type { MaintenanceLogEntry, MaintenanceTask } from './maintenance';
-import { cloneWorld, createDefaultWorld } from './world';
+import { cloneWorld, createDefaultWorld, worldCurrentLevel } from './world';
 import {
   MAX_HEATER_TEMPERATURE,
   MAX_WATER_TEMPERATURE,
@@ -32,6 +32,7 @@ import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { invalidStart } from './scenario-start-check';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
+import type { CurrentLevel } from './water-current';
 import { MAX_CONCENTRATIONS } from './water-units';
 import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
@@ -143,7 +144,13 @@ export type ScenarioCondition =
    * Nourri depuis le début du scénario, au plus `pellets` granulés par jour de jeu entamé, en
    * moyenne (#1191 : ration réduite des koïs en hiver, `sim/scenario-care-conditions.ts`).
    */
-  | { readonly kind: 'ration-at-most'; readonly pellets: number };
+  | { readonly kind: 'ration-at-most'; readonly pellets: number }
+  /**
+   * Courant du bac réglé au moins à la force `level`, `doux` ou `fort` (`World.current`,
+   * `sim/water-current.ts`, #1192) : vraie seulement après le réglage, le temps ne la valide
+   * jamais.
+   */
+  | { readonly kind: 'current-at-least'; readonly level: CurrentLevel };
 
 /** Jours de jeu qu'une condition « jours écoulés » peut viser, au plus (#1176). */
 export const MAX_SCENARIO_DAYS = 30;
@@ -363,6 +370,8 @@ export interface ScenarioFacts {
   readonly quarantineTreatment: boolean;
   /** Granulés de nourriture encore dans le bac, non mangés (`World.food`, #1178). */
   readonly leftoverFood: number;
+  /** Force du courant du bac (`worldCurrentLevel`, #1192). */
+  readonly current: CurrentLevel;
 }
 
 /** Avancement d'un scénario. */
@@ -423,43 +432,8 @@ export function scenarioFacts(
     quarantined: quarantine.quarantined,
     quarantineTreatment: quarantine.quarantineTreatment,
     leftoverFood: world.food.length,
+    current: worldCurrentLevel(world),
   };
-}
-
-/** Plantes du décor de `world`, sans tableau intermédiaire (appelé à chaque relevé). */
-function countPlants(world: World): number {
-  let count = 0;
-  for (const item of world.decor) {
-    if (item.kind === 'plant') {
-      count++;
-    }
-  }
-  return count;
-}
-
-/** Plaques d'algues visibles, sans tableau intermédiaire (appelé à chaque relevé). */
-function countAlgaeVisible(algae: readonly number[] | undefined): number {
-  let count = 0;
-  for (const cover of algae ?? []) {
-    if (cover >= ALGAE_VISIBLE_COVERAGE) {
-      count++;
-    }
-  }
-  return count;
-}
-
-/**
- * Animaux dont l'âge des points blancs vérifie `test` : visibles (`isIchContagious`) ou atteints,
- * incubation comprise (`isIchAge`). Sans tableau intermédiaire (appelé à chaque relevé).
- */
-function countIch(world: World, test: (ich: number | undefined) => boolean): number {
-  let count = 0;
-  for (const entity of world.entities) {
-    if (test(entity.ich)) {
-      count++;
-    }
-  }
-  return count;
 }
 
 /**

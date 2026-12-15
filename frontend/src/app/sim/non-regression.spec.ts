@@ -7,6 +7,7 @@ import { ROCK_SCENARIO } from './classroom-scenario-rock';
 import { addDecorItem, scaleDecorItem, setDecorInPlace } from './decor-edit';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { WINTER_SCENARIO } from './classroom-scenario-winter';
+import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -14,6 +15,7 @@ import {
   advanceToWithFeedings,
   createDefaultWorld,
   doseWorldBacteriaStarterInPlace,
+  setWorldCurrentInPlace,
   setWorldFeederInPlace,
 } from './world';
 import type { World } from './world-types';
@@ -81,7 +83,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * trois fois comme dans la consigne ; couvre la dissolution du calcaire (KH, GH et pH).
  * « L'hiver au bassin » (#1191) : bassin de trois koïs parti le 27 novembre, eau d'un redoux,
  * nourri ; instants relevés comptés depuis son départ (`runFromStart`) ; couvre le refroidissement
- * de l'eau vers l'air de fin d'automne et le repos dû au froid.
+ * de l'eau vers l'air de fin d'automne et le repos dû au froid. « Le courant de la rivière »
+ * (#1192) : danios et ancistrus, courant fort réglé comme dans la consigne, nourri ; couvre la
+ * remontée des poissons de rivière et la dérive des granulés.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -90,6 +94,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'trop-a-manger': ['043a09cc649d0e', '010a6db7227ab7', '084962c1400e15'],
   'roche-calcaire': ['03119bdd9472f7', '15c70bdf7b9dba', '0ede6c317d8d1c'],
   'hiver-bassin': ['09900a4d1253aa', '1b96fbac2444c6', '148d3485716af2'],
+  'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '182a6e6d85b7ba'],
 };
 
 /**
@@ -277,6 +282,21 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « hiver-bassin » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['hiver-bassin']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le courant de la rivière », courant fort, nourri : remontée et dérive (#1192)',
+    () => {
+      const start = scenarioStartWorld(CURRENT_SCENARIO);
+      setWorldCurrentInPlace(start, 'fort');
+      const actual = runFrom(start, true);
+      expect(
+        actual,
+        `Empreintes du scénario « courant-riviere » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['courant-riviere']);
     },
     TIMEOUT_MS,
   );
