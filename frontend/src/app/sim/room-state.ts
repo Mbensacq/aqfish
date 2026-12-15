@@ -3,18 +3,26 @@ import {
   ENVIRONMENT_IDS,
   environmentById,
   isTankResizable,
-  placeDimensions,
   type EnvironmentId,
 } from './environment';
 import type { RoomQuarter } from './room';
+import { isCentimetric } from './room-cm-box';
 import {
-  cm,
-  cmBoxesOverlap as overlaps,
-  insideRoomFloor as insideFloor,
-  isCentimetric,
-  type CmBox,
-} from './room-cm-box';
-import type { TankDimensions } from './tank';
+  isQuarter,
+  supportRefusal,
+  tankPlacementRefusal,
+  type RoomLayoutRefusal,
+} from './room-placement';
+import {
+  MAX_ROOM_SUPPORTS,
+  SUPPORT_KINDS,
+  TANK_SIZE_IDS,
+  TANK_SIZES,
+  type RoomSupport,
+  type SupportKind,
+  type TankPlacement,
+  type TankSizeId,
+} from './room-support-catalog';
 import { startFilterCyclingInPlace } from './filter-maturation';
 import type { MutableWaterState } from './water';
 import { withTankDimensions } from './tank-resize';
@@ -293,359 +301,42 @@ function newTank(id: number, world: World): RoomTank {
 }
 
 // ─── Lot 2 : bacs et meubles (ADR 0073) ──────────────────────────────────────────────────
+// Catalogue : `room-support-catalog.ts` ; règles de pose : `room-placement.ts` (#1214).
 
-/** Nombre maximal de meubles supports dans la pièce (borne provisoire, comme `MAX_ROOM_ITEMS`). */
-export const MAX_ROOM_SUPPORTS = 24;
-
-/** Tailles de bac du catalogue, pour les environnements aux dimensions réglables. */
-export const TANK_SIZE_IDS = ['petit', 'moyen', 'grand'] as const;
-export type TankSizeId = (typeof TANK_SIZE_IDS)[number];
-
-/** Taille de bac du catalogue : nom affiché et dimensions intérieures (dans `TANK_LIMITS`). */
-export interface TankSize {
-  readonly name: string;
-  readonly dimensions: TankDimensions;
-}
-
-/**
- * Catalogue des tailles de bac (ADR 0073). Toutes dans `TANK_LIMITS` (60 à 200 cm de long) ;
- * le nano-bac, sous ces limites, attend leur élargissement.
- */
-export const TANK_SIZES: Readonly<Record<TankSizeId, TankSize>> = {
-  petit: { name: 'Petit bac (60 cm)', dimensions: { width: 0.6, height: 0.5, depth: 0.3 } },
-  moyen: { name: 'Bac moyen (100 cm)', dimensions: { width: 1, height: 0.5, depth: 0.4 } },
-  grand: { name: 'Grand bac (150 cm)', dimensions: { width: 1.5, height: 0.6, depth: 0.5 } },
-};
-
-/** Types de meubles supports. */
-export const SUPPORT_KINDS = ['commode', 'etagere-bacs', 'etagere-animalerie'] as const;
-export type SupportKind = (typeof SUPPORT_KINDS)[number];
-
-/**
- * Hauteur sous plafond retenue pour la pose (cm) : aucun bac ne dépasse ce niveau. Sous le
- * plus bas plafond de la pièce graphique (meuble implicite de 60 cm, bac de 45 cm, murs de
- * 1,2 m au-dessus du bac : 2,25 m ; ADR 0102).
- */
-export const ROOM_CEILING_CM = 220;
-
-/**
- * Niveau d'un meuble support (ADR 0102) : hauteur de sa tablette depuis le parquet, plateau
- * utilisable (emprise du meuble moins ses montants, avant le quart de tour) et hauteur libre
- * au-dessus (`null` : jusqu'au plafond, `ROOM_CEILING_CM`), en centimètres entiers.
- */
-export interface SupportLevel {
-  readonly height: number;
-  readonly width: number;
-  readonly depth: number;
-  readonly clearance: number | null;
-}
-
-/**
- * Modèle d'un meuble support : emprise et hauteur du plateau supérieur, en centimètres
- * entiers, et ses niveaux, du bas vers le haut (le dernier est le plateau supérieur).
- */
-export interface SupportModel {
-  readonly name: string;
-  readonly width: number;
-  readonly depth: number;
-  readonly height: number;
-  readonly levels: readonly SupportLevel[];
-}
-
-/** Épaisseur des tablettes de l'étagère d'animalerie (cm). */
-export const RACK_SHELF_CM = 3;
-
-/** Largeur des montants de l'étagère d'animalerie (cm), de chaque côté. */
-export const RACK_POST_CM = 4;
-
-/**
- * Catalogue des meubles supports (ADR 0073). L'étagère d'animalerie (ADR 0102) a trois
- * niveaux : tablettes à 10, 76 et 142 cm, 63 cm libres sous les deux tablettes du haut
- * (approximation de jeu des étagères de bacs du commerce, de 1,4 à 1,8 m de haut) ; ses
- * montants réduisent le plateau des niveaux bas.
- */
-export const SUPPORT_CATALOG: Readonly<Record<SupportKind, SupportModel>> = {
-  commode: {
-    name: 'Commode',
-    width: 120,
-    depth: 50,
-    height: 75,
-    levels: [{ height: 75, width: 120, depth: 50, clearance: null }],
-  },
-  'etagere-bacs': {
-    name: 'Étagère basse',
-    width: 160,
-    depth: 45,
-    height: 40,
-    levels: [{ height: 40, width: 160, depth: 45, clearance: null }],
-  },
-  'etagere-animalerie': {
-    name: 'Étagère d’animalerie',
-    width: 130,
-    depth: 50,
-    height: 142,
-    levels: [
-      { height: 10, width: 130 - 2 * RACK_POST_CM, depth: 50, clearance: 76 - RACK_SHELF_CM - 10 },
-      {
-        height: 76,
-        width: 130 - 2 * RACK_POST_CM,
-        depth: 50,
-        clearance: 142 - RACK_SHELF_CM - 76,
-      },
-      { height: 142, width: 130, depth: 50, clearance: null },
-    ],
-  },
-};
-
-/**
- * Plus grand nombre de niveaux d'un meuble du catalogue (validation de la sauvegarde),
- * dérivé du catalogue (#421) : un meuble ajouté avec plus de niveaux le relève de lui-même.
- */
-export const MAX_SUPPORT_LEVELS = Math.max(
-  ...SUPPORT_KINDS.map((kind) => SUPPORT_CATALOG[kind].levels.length),
-);
-
-/** Niveau `level` (0 : le plus bas) du meuble `kind`, ou `undefined` s'il n'existe pas. */
-export function supportLevel(kind: SupportKind, level: number): SupportLevel | undefined {
-  return Number.isInteger(level) ? SUPPORT_CATALOG[kind].levels[level] : undefined;
-}
-
-/** Meuble support posé au sol : centre de son emprise (mètres, au centimètre) et quart de tour. */
-export interface RoomSupport {
-  readonly id: number;
-  readonly kind: SupportKind;
-  readonly x: number;
-  readonly z: number;
-  readonly quarter: RoomQuarter;
-}
-
-/**
- * Position d'un bac dans la pièce : support (`null` : le sol), centre de son emprise
- * (mètres, au centimètre, repère de la pièce), quart de tour et niveau du support (ADR 0102,
- * 0 le plus bas ; absent : 0, seul niveau des meubles à un plateau et du sol).
- */
-export interface TankPlacement {
-  readonly supportId: number | null;
-  readonly x: number;
-  readonly z: number;
-  readonly quarter: RoomQuarter;
-  readonly level?: number;
-}
-
-/** Niveau d'une position (`level` absent : 0). */
-export function placementLevel(placement: TankPlacement): number {
-  return placement.level ?? 0;
-}
-
-/** Raisons d'un refus de pose, d'ajout ou de retrait. */
-export type RoomLayoutRefusal =
-  | 'piece-pleine'
-  | 'bac-inconnu'
-  | 'meuble-inconnu'
-  | 'hors-piece'
-  | 'hors-support'
-  | 'chevauchement'
-  | 'support-occupe'
-  | 'trop-haut'
-  | 'jardin'
-  | 'dernier-bac'
-  | 'position-invalide';
+export {
+  MAX_ROOM_SUPPORTS,
+  MAX_SUPPORT_LEVELS,
+  RACK_POST_CM,
+  RACK_SHELF_CM,
+  ROOM_CEILING_CM,
+  SUPPORT_CATALOG,
+  SUPPORT_KINDS,
+  TANK_SIZE_IDS,
+  TANK_SIZES,
+  placementLevel,
+  supportLevel,
+} from './room-support-catalog';
+export type {
+  RoomSupport,
+  SupportKind,
+  SupportLevel,
+  SupportModel,
+  TankPlacement,
+  TankSize,
+  TankSizeId,
+} from './room-support-catalog';
+export {
+  supportRefusal,
+  tankDimensionsOf,
+  tankPlacementRefusal,
+  tankResizeRefusal,
+} from './room-placement';
+export type { RoomLayoutRefusal } from './room-placement';
 
 /** Résultat d'une modification de la disposition : nouvelle pièce et identifiant, ou refus. */
 export type RoomLayoutResult =
   | { readonly ok: true; readonly room: RoomState; readonly id: number }
   | { readonly ok: false; readonly reason: RoomLayoutRefusal };
-
-function isQuarter(value: unknown): value is RoomQuarter {
-  return value === 0 || value === 1 || value === 2 || value === 3;
-}
-
-/** Boîte centrée en (x, z) d'une emprise `width` × `depth` tournée de `quarter`. */
-function footprintBox(
-  x: number,
-  z: number,
-  width: number,
-  depth: number,
-  quarter: RoomQuarter,
-  minY: number,
-  maxY: number,
-): CmBox {
-  const [w, d] = quarter % 2 === 0 ? [width, depth] : [depth, width];
-  // Les demi-cotes impaires tombent au demi-centimètre : on compte en demi-centimètres.
-  const cx = cm(x) * 2;
-  const cz = cm(z) * 2;
-  return {
-    minX: cx - w,
-    maxX: cx + w,
-    minY: minY * 2,
-    maxY: maxY * 2,
-    minZ: cz - d,
-    maxZ: cz + d,
-  };
-}
-
-/** Dimensions d'un bac (les siennes, sinon celles de son environnement). */
-export function tankDimensionsOf(tank: RoomTank): TankDimensions {
-  return placeDimensions(
-    tank.world.dimensions === undefined
-      ? tank.world.environment
-      : { environment: tank.world.environment, dimensions: tank.world.dimensions },
-  );
-}
-
-function supportBox(support: RoomSupport): CmBox {
-  const model = SUPPORT_CATALOG[support.kind];
-  return footprintBox(
-    support.x,
-    support.z,
-    model.width,
-    model.depth,
-    support.quarter,
-    0,
-    model.height,
-  );
-}
-
-/** Hauteur maximale d'une colonne réservée (bac à la position historique). */
-const COLUMN_TOP = 1_000_000;
-
-/**
- * Boîte d'un bac posé, ou colonne réservée au centre pour un bac à la position historique
- * (`placement` `null` : bac et meuble implicite, jusqu'au plafond), ou `null` au jardin.
- */
-function tankBox(room: RoomState, tank: RoomTank, placement = tank.placement): CmBox | null {
-  if (tank.place === 'jardin') {
-    return null;
-  }
-  const dims = tankDimensionsOf(tank);
-  const width = cm(dims.width);
-  const depth = cm(dims.depth);
-  if (placement === null) {
-    return footprintBox(0, 0, width + 4, depth + 4, 0, 0, COLUMN_TOP);
-  }
-  const support =
-    placement.supportId === null
-      ? null
-      : room.furniture.find((item) => item.id === placement.supportId);
-  const level =
-    support === undefined || support === null
-      ? undefined
-      : supportLevel(support.kind, placementLevel(placement));
-  const base = level?.height ?? 0;
-  return footprintBox(
-    placement.x,
-    placement.z,
-    width,
-    depth,
-    placement.quarter,
-    base,
-    base + cm(dims.height),
-  );
-}
-
-/**
- * Raison du refus de poser le bac `tank` à `placement` dans `room` (le bac lui-même, s'il y
- * est déjà, est ignoré), ou `null` si la pose est permise : coordonnées au centimètre, support
- * existant et niveau de ce support (0 au sol), emprise entièrement sur le plateau du niveau
- * (ou sur le sol de la pièce), bac sous la tablette du dessus et sous le plafond
- * (`trop-haut`), aucun chevauchement avec un autre meuble ou un autre bac (se toucher est
- * permis).
- */
-export function tankPlacementRefusal(
-  room: RoomState,
-  tank: RoomTank,
-  placement: TankPlacement,
-): RoomLayoutRefusal | null {
-  if (tank.place === 'jardin') {
-    return 'jardin';
-  }
-  if (!isCentimetric(placement.x) || !isCentimetric(placement.z) || !isQuarter(placement.quarter)) {
-    return 'position-invalide';
-  }
-  const seat = placementSeat(room, placement);
-  if (typeof seat === 'string') {
-    return seat;
-  }
-  const box = tankBox(room, tank, placement) as CmBox;
-  if (!insideFloor(box)) {
-    return 'hors-piece';
-  }
-  const refusal = seat === null ? null : seatRefusal(box, seat);
-  if (refusal !== null) {
-    return refusal;
-  }
-  if (box.maxY > ROOM_CEILING_CM * 2) {
-    return 'trop-haut';
-  }
-  return collides(room, tank, box, seat?.support.id) ? 'chevauchement' : null;
-}
-
-/** Meuble et niveau qui portent un bac. */
-interface TankSeat {
-  readonly support: RoomSupport;
-  readonly level: SupportLevel;
-}
-
-/** Siège visé par `placement` (`null` : au sol), ou refus : meuble ou niveau inconnu. */
-function placementSeat(
-  room: RoomState,
-  placement: TankPlacement,
-): TankSeat | null | RoomLayoutRefusal {
-  const levelIndex = placementLevel(placement);
-  if (placement.supportId === null) {
-    return levelIndex === 0 ? null : 'position-invalide';
-  }
-  const support = room.furniture.find((item) => item.id === placement.supportId);
-  if (support === undefined) {
-    return 'meuble-inconnu';
-  }
-  const level = supportLevel(support.kind, levelIndex);
-  return level === undefined ? 'position-invalide' : { support, level };
-}
-
-/** Refus du siège : emprise hors du plateau du niveau, ou bac plus haut que sa hauteur libre. */
-function seatRefusal(box: CmBox, { support, level }: TankSeat): RoomLayoutRefusal | null {
-  const top = footprintBox(
-    support.x,
-    support.z,
-    level.width,
-    level.depth,
-    support.quarter,
-    0,
-    level.height,
-  );
-  if (box.minX < top.minX || box.maxX > top.maxX || box.minZ < top.minZ || box.maxZ > top.maxZ) {
-    return 'hors-support';
-  }
-  if (level.clearance !== null && box.maxY > (level.height + level.clearance) * 2) {
-    return 'trop-haut';
-  }
-  return null;
-}
-
-/**
- * Vrai si `box` chevauche un meuble autre que son support (`supportId`) ou un autre bac que
- * `tank` : son propre meuble ne gêne pas, plateau et hauteur libre sont vérifiés à part.
- */
-function collides(
-  room: RoomState,
-  tank: RoomTank,
-  box: CmBox,
-  supportId: number | undefined,
-): boolean {
-  for (const item of room.furniture) {
-    if (item.id !== supportId && overlaps(box, supportBox(item))) {
-      return true;
-    }
-  }
-  for (const other of room.tanks) {
-    const otherBox = other.id === tank.id ? null : tankBox(room, other);
-    if (otherBox !== null && overlaps(box, otherBox)) {
-      return true;
-    }
-  }
-  return false;
-}
 
 /**
  * Pose un meuble support au sol. Refus : pièce pleine (`MAX_ROOM_SUPPORTS`), position non
@@ -683,27 +374,6 @@ export function addSupport(
     },
     id: support.id,
   };
-}
-
-/** Raison du refus d'un meuble `support` dans `room` (lui-même ignoré), ou `null`. */
-export function supportRefusal(room: RoomState, support: RoomSupport): RoomLayoutRefusal | null {
-  const box = supportBox(support);
-  if (!insideFloor(box)) {
-    return 'hors-piece';
-  }
-  for (const item of room.furniture) {
-    if (item.id !== support.id && overlaps(box, supportBox(item))) {
-      return 'chevauchement';
-    }
-  }
-  for (const tank of room.tanks) {
-    const carried = tank.placement?.supportId === support.id;
-    const other = carried ? null : tankBox(room, tank);
-    if (other !== null && overlaps(box, other)) {
-      return 'chevauchement';
-    }
-  }
-  return null;
 }
 
 /** Retire le meuble `id`. Refus : meuble inconnu, ou un bac repose dessus (`support-occupe`). */
@@ -790,45 +460,6 @@ export function removeTank(room: RoomState, id: number): RoomLayoutResult {
     return { ok: false, reason: 'dernier-bac' };
   }
   return { ok: true, room: { ...room, tanks: room.tanks.filter((t) => t.id !== id) }, id };
-}
-
-/**
- * Raison du refus de redimensionner le bac `id` à `dimensions` (#311), ou `null` si la
- * disposition reste cohérente : un bac posé doit tenir sur son plateau sans chevaucher ; la
- * colonne d'un bac à la position historique ne doit chevaucher ni meuble ni bac posé. Sans
- * cette vérification, la sauvegarde (`serializeRoom`) refuserait la pièce. Au jardin, ou pour
- * un environnement aux dimensions fixes, toujours `null` (rien ne change dans la pièce).
- */
-export function tankResizeRefusal(
-  room: RoomState,
-  id: number,
-  dimensions: TankDimensions,
-): RoomLayoutRefusal | null {
-  const tank = findTank(room, id);
-  if (tank === undefined) {
-    return 'bac-inconnu';
-  }
-  if (tank.place === 'jardin' || !isTankResizable(tank.world.environment)) {
-    return null;
-  }
-  const resized: RoomTank = { ...tank, world: { ...tank.world, dimensions } };
-  if (resized.placement !== null) {
-    return tankPlacementRefusal(room, resized, resized.placement);
-  }
-  const column = tankBox(room, resized) as CmBox;
-  for (const item of room.furniture) {
-    if (overlaps(column, supportBox(item))) {
-      return 'chevauchement';
-    }
-  }
-  // Les bacs à la position historique partagent le centre (un seul affiché à la fois).
-  for (const other of room.tanks) {
-    const otherBox = other.id === id || other.placement === null ? null : tankBox(room, other);
-    if (otherBox !== null && overlaps(column, otherBox)) {
-      return 'chevauchement';
-    }
-  }
-  return null;
 }
 
 /**
