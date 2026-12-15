@@ -1,8 +1,6 @@
-# Captures c462
-
-- Branche : cycle/c462-export-scenario
-- PR : #1216
-- Commit : 05ed079c1199dd77e5b00507aaf841c6a1f42ddd
-- Graine : celle de `e2e/captures.spec.ts` (SEED)
-- Série : 225 images par `npm run captures` (219/219 tests verts) dont `scenario-export-three-quarter.png` (guide en anglais, boutons « Export this scenario »)
-- Écarts à la série c461 : 1 sur 224 communes. `three-quarter-salvinia.png` (11 pixels, x 921 à 925, y 13 à 79, hors bac), le même écart que celui déjà relevé au cycle 461 : sans rapport avec la PR. Les 5 angles de base sont identiques à l'octet.
+Branche : cycle/c463-apercu-scenario
+PR : #1217
+Commit : af196cdc48bd2f2e01ea20d20a06169858f81e53
+Graine : celle par défaut des captures (e2e/captures.spec.ts)
+Temps : 2026-12-15 (QA, cycle 463)
+Série : npm run captures (181 tests) ; 183 PNG identiques aux fichiers de latest/ de même nom, aucun écart ; dev/ = capture de Dev (aperçu des scénarios à 390 px).
