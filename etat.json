@@ -16684,10 +16684,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T08:44:59.013Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T08:46:45.538Z",
+          "note": "Issue #1214 : Rétro sprint 66, plan v1.55 (#1209 à #1213), dette room-state.ts (S)"
         }
       },
       "metriques": {}
