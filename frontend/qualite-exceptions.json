@@ -46,11 +46,6 @@
   "sim/room-furniture.ts": {
     "max-params": 8
   },
-  "sim/room-state.ts": {
-    "max-lines": 622,
-    "complexity": 21,
-    "max-params": 7
-  },
   "sim/species-care.ts": {
     "max-params": 7
   },
