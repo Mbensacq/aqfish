@@ -16592,6 +16592,12 @@
           "debut": "2026-12-15T03:17:03.002Z",
           "fin": "2026-12-15T03:45:59.160Z",
           "note": "Verdict OK, 0 bug, captures 5 angles identiques, CI verte (14/14), 1 test e2e ajouté (JSON invalide, fichier trop gros, téléphone), e2e complet local non rejoué"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T03:46:36.197Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
