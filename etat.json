@@ -16810,10 +16810,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (219 identiques à latest, 5 à 11-56 px dans le HUD), lint+unitaires 8628+build+e2e ciblés verts, e2e complet non rejoué (CI verte), exploration 390 px et bureau sans erreur"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T16:29:29.144Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T17:05:39.431Z",
+          "note": "PR #1219 fusionnée → v1.55.2 ; release, déploiement et CI main vertes ; #1210 close ; dette #1220 (consigne d'éclosion comptée depuis le début) ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
