@@ -14,6 +14,7 @@ import {
   isPondSeason,
   MAX_POND_TEMPERATURE,
   MIN_POND_TEMPERATURE,
+  POND_SEASONS,
   pondSeasonReadout,
   pondTemperature,
   pondTemperatureOnDay,
@@ -143,17 +144,14 @@ describe('saisons du bassin : saison et tendance (issue #858)', () => {
     expect(trendOfDay(WARMEST_DAY_OF_YEAR - DAYS_PER_YEAR / 2)).toBe('stable');
   });
 
-  it('relevé : texte en toutes lettres et température au dixième', () => {
+  it('relevé : saison, tendance et température au dixième, sans texte (#1199)', () => {
     const summer = pondSeasonReadout(timeOfDay(WARMEST_DAY_OF_YEAR));
-    expect(summer).toEqual({
-      season: 'ete',
-      trend: 'stable',
-      ambient: 24,
-      text: 'été, température stable',
+    expect(summer).toEqual({ season: 'ete', trend: 'stable', ambient: 24 });
+    expect(pondSeasonReadout(timeOfDay(100))).toMatchObject({
+      season: 'printemps',
+      trend: 'hausse',
     });
-    const spring = pondSeasonReadout(timeOfDay(100));
-    expect(spring.text).toBe('printemps, l’eau se réchauffe');
-    expect(pondSeasonReadout(timeOfDay(300)).text).toBe('automne, l’eau se refroidit');
+    expect(pondSeasonReadout(timeOfDay(300))).toMatchObject({ season: 'automne', trend: 'baisse' });
     expect(pondSeasonReadout(timeOfDay(10)).season).toBe('hiver');
   });
 });
@@ -164,17 +162,24 @@ describe('saisons du bassin : tableau de bord (issue #858)', () => {
     expect(dashboardSeason({ tick: NaN, ambient: 10 })).toBeNull();
   });
 
-  it('dashboardSeason : mot en capitale, phrase lue, au pas du relevé', () => {
+  it('dashboardSeason : clés de saison et de tendance au pas du relevé, sans texte (#1199)', () => {
     const winter = Math.round(timeOfDay(15) / SIM_DT);
     expect(dashboardSeason({ tick: winter, ambient: 4 })).toEqual({
       season: 'hiver',
       trend: 'stable',
-      label: 'Hiver',
-      text: 'hiver, température stable',
-      spoken: 'Saison : hiver, température stable',
     });
     const summer = Math.round(timeOfDay(170) / SIM_DT);
-    expect(dashboardSeason({ tick: summer, ambient: 20 })?.label).toBe('Été');
+    expect(dashboardSeason({ tick: summer, ambient: 20 })).toEqual({
+      season: 'ete',
+      trend: 'hausse',
+    });
+  });
+
+  it('POND_SEASONS : les quatre saisons, chacune d’un jour de capture', () => {
+    expect(POND_SEASONS).toEqual(['printemps', 'ete', 'automne', 'hiver']);
+    for (const season of POND_SEASONS) {
+      expect(seasonOfDay(SEASON_CAPTURE_DAYS[season])).toBe(season);
+    }
   });
 });
 

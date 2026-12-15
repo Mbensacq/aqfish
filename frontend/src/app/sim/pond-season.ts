@@ -93,6 +93,9 @@ export const COLD_SLOWED: Readonly<Record<SpeciesId, boolean>> = {
 /** Saison d'un jour de l'année (saisons météorologiques de l'hémisphère nord). */
 export type PondSeason = 'printemps' | 'ete' | 'automne' | 'hiver';
 
+/** Saisons, dans l'ordre du calendrier à partir du printemps. */
+export const POND_SEASONS: readonly PondSeason[] = ['printemps', 'ete', 'automne', 'hiver'];
+
 /** Sens de variation de la température ambiante. */
 export type PondTrend = 'hausse' | 'baisse' | 'stable';
 
@@ -101,20 +104,6 @@ const SPRING_START = 59;
 const SUMMER_START = 151;
 const AUTUMN_START = 243;
 const WINTER_START = 334;
-
-/** Libellés affichés (texte en plus de la couleur). */
-export const SEASON_LABELS: Readonly<Record<PondSeason, string>> = {
-  printemps: 'printemps',
-  ete: 'été',
-  automne: 'automne',
-  hiver: 'hiver',
-};
-
-export const TREND_LABELS: Readonly<Record<PondTrend, string>> = {
-  hausse: 'l’eau se réchauffe',
-  baisse: 'l’eau se refroidit',
-  stable: 'température stable',
-};
 
 /** Pulsation de la courbe, en radians par jour. */
 const ANGULAR_SPEED = (2 * Math.PI) / DAYS_PER_YEAR;
@@ -183,33 +172,25 @@ export interface PondSeasonReadout {
   readonly trend: PondTrend;
   /** Température ambiante, en °C, au dixième. */
   readonly ambient: number;
-  /** Phrase affichée : « été, l’eau se réchauffe ». */
-  readonly text: string;
 }
 
 /** Relevé de la saison du bassin au temps `time` du monde (`startDay` : `dayOfYear`). */
 export function pondSeasonReadout(time: number, startDay?: number): PondSeasonReadout {
   const day = dayOfYear(time, startDay);
-  const season = seasonOfDay(day);
-  const trend = trendOfDay(day);
   return {
-    season,
-    trend,
+    season: seasonOfDay(day),
+    trend: trendOfDay(day),
     ambient: Math.round(pondTemperatureOnDay(day) * 10) / 10,
-    text: `${SEASON_LABELS[season]}, ${TREND_LABELS[trend]}`,
   };
 }
 
-/** Saison affichée par le tableau de bord (issue #858). */
+/**
+ * Saison affichée par le tableau de bord (issue #858) : des clés seulement, le mot et les
+ * phrases sont composés dans la langue de l'interface (`ui/`, #1199).
+ */
 export interface DashboardSeason {
   readonly season: PondSeason;
   readonly trend: PondTrend;
-  /** Mot affiché, capitale initiale : « Été ». */
-  readonly label: string;
-  /** Saison et tendance en toutes lettres : « été, l’eau se réchauffe ». */
-  readonly text: string;
-  /** Phrase lue et infobulle : « Saison : été, l’eau se réchauffe ». */
-  readonly spoken: string;
 }
 
 /**
@@ -225,15 +206,8 @@ export function dashboardSeason(sample: {
   if (sample.ambient === undefined || !Number.isFinite(sample.tick)) {
     return null;
   }
-  const { season, trend, text } = pondSeasonReadout(sample.tick * SIM_DT, sample.seasonStartDay);
-  const word = SEASON_LABELS[season];
-  return {
-    season,
-    trend,
-    label: word.charAt(0).toUpperCase() + word.slice(1),
-    text,
-    spoken: `Saison : ${text}`,
-  };
+  const { season, trend } = pondSeasonReadout(sample.tick * SIM_DT, sample.seasonStartDay);
+  return { season, trend };
 }
 
 /**

@@ -76,6 +76,7 @@ export const CATALOGUES = [
   'ui/i18n/catalog-transfer-fr.ts',
   'ui/i18n/catalog-arrival-fr.ts',
   'ui/i18n/catalog-classroom-fr.ts',
+  'ui/i18n/catalog-import-fr.ts',
   'ui/i18n/catalog-scenario-hints-fr.ts',
 ];
 

@@ -10,6 +10,8 @@ import {
 } from '../../sim/water-dashboard';
 import { MAX_PH, MIN_PH, phBands } from '../../sim/water-ph';
 import { DEFAULT_WATER_READOUT, GAUGE_MAX, type WaterReadout } from '../../sim/water-quality';
+import { POND_SEASONS, SEASON_CAPTURE_DAYS } from '../../sim/pond-season';
+import { I18n } from '../i18n/i18n';
 import { contrastRatio, parseHex } from './contrast';
 import frameStyles from './dashboard-frame.scss' with { loader: 'text' };
 import statusStyles from './dashboard-status.scss' with { loader: 'text' };
@@ -159,6 +161,38 @@ describe('DashboardFrame (#256)', () => {
     expect(gauge('temperature')?.getAttribute('data-level')).toBe('vert');
     await set({ environment: 'tropical', ambient: undefined, temperature: 24 });
     expect(season()).toBeNull();
+  });
+
+  it('saison du bassin en anglais et en français, une saison par langue (#1199)', async () => {
+    const season = () => root().querySelector<HTMLElement>('[data-dashboard-season]');
+    const i18n = TestBed.inject(I18n);
+    const expected = {
+      fr: {
+        printemps: ['Printemps ↑', 'Saison : printemps, l’eau se réchauffe'],
+        ete: ['Été →', 'Saison : été, température stable'],
+        automne: ['Automne ↓', 'Saison : automne, l’eau se refroidit'],
+        hiver: ['Hiver →', 'Saison : hiver, température stable'],
+      },
+      en: {
+        printemps: ['Spring ↑', 'Season: spring, the water is warming'],
+        ete: ['Summer →', 'Season: summer, steady temperature'],
+        automne: ['Autumn ↓', 'Season: autumn, the water is cooling'],
+        hiver: ['Winter →', 'Season: winter, steady temperature'],
+      },
+    } as const;
+    for (const locale of ['en', 'fr'] as const) {
+      i18n.setLocale(locale);
+      for (const name of POND_SEASONS) {
+        const seasonStartDay = SEASON_CAPTURE_DAYS[name];
+        await set({ environment: 'bassin', tick: 0, ambient: 12, temperature: 12, seasonStartDay });
+        const [label, spoken] = expected[locale][name];
+        expect(season()?.textContent?.trim()).toBe(label);
+        expect(season()?.getAttribute('data-season')).toBe(name);
+        expect(season()?.getAttribute('title')).toBe(spoken);
+        const simTitle = root().querySelector('[data-dashboard-sim]')?.getAttribute('title');
+        expect(simTitle).toContain(spoken.slice(spoken.indexOf(':') + 1).trim());
+      }
+    }
   });
 
   it('déplié au départ : cinq jauges nommées, dans l’ordre, chacune un `meter` lu', () => {

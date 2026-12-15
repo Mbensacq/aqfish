@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  validateScenario,
-  NITROGEN_CYCLE_SCENARIO,
-  type ClassroomScenario,
-} from './classroom-scenario';
+import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import { NEWCOMER_SCENARIO } from './classroom-scenario-newcomer';
 import { OVERFEEDING_SCENARIO } from './classroom-scenario-overfeeding';
 import { ROCK_SCENARIO } from './classroom-scenario-rock';

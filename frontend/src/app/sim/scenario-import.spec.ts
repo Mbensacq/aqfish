@@ -15,6 +15,7 @@ import {
   exportScenario,
   parseScenario,
   type ScenarioImportCode,
+  type ScenarioImportDetail,
 } from './scenario-import';
 
 /** Copie modifiable du scénario de référence, en JSON brut. */
@@ -51,8 +52,25 @@ function expectRefused(
   if (path !== undefined) {
     expect(error.path).toBe(path);
   }
-  expect(error.detail.length).toBeGreaterThan(0);
+  expect(DETAIL_KINDS[code]).toContain(error.detail.kind);
 }
+
+/** Précisions possibles de chaque code de refus (#1204). */
+const DETAIL_KINDS: Readonly<Record<ScenarioImportCode, readonly ScenarioImportDetail['kind'][]>> =
+  {
+    'too-large': ['max-chars'],
+    'invalid-json': ['none'],
+    'wrong-type': ['expected', 'integer'],
+    'missing-field': ['none'],
+    'unknown-field': ['none'],
+    'empty-text': ['none'],
+    'text-too-long': ['max-chars'],
+    'invalid-id': ['none'],
+    'unknown-value': ['unknown', 'foreign-species'],
+    'unknown-condition': ['unknown-condition'],
+    'too-many-items': ['max-items'],
+    'invalid-scenario': ['scenario'],
+  };
 
 describe('parseScenario (#1194)', () => {
   it('accepte le scénario de référence', () => {
@@ -234,8 +252,43 @@ describe('parseScenario (#1194)', () => {
     const error = errorOf(
       parsePatched((s) => (s.steps[0]['condition'] = { kind: 'animals-at-least', count: 9999 })),
     );
-    expect(error.code).toBe('invalid-scenario');
-    expect(error.detail).toContain('impossible à atteindre');
+    expect(error).toEqual({
+      code: 'invalid-scenario',
+      path: '',
+      detail: {
+        kind: 'scenario',
+        problem: { kind: 'unreachable', step: 'add-fish', condition: 'animals-at-least' },
+      },
+    });
+  });
+
+  it('détails structurés, sans texte (#1204)', () => {
+    expect(errorOf(parseScenario('x'.repeat(MAX_SCENARIO_FILE_CHARS + 1))).detail).toEqual({
+      kind: 'max-chars',
+      max: MAX_SCENARIO_FILE_CHARS,
+      received: MAX_SCENARIO_FILE_CHARS + 1,
+    });
+    expect(errorOf(parsePatched((s) => (s['title'] = 3))).detail).toEqual({
+      kind: 'expected',
+      expected: 'text',
+    });
+    expect(errorOf(parsePatched((s) => (s['level'] = 'expert'))).detail).toEqual({
+      kind: 'unknown',
+      list: 'level',
+      received: 'expert',
+    });
+    const kind = 'oxygen-at-least';
+    expect(errorOf(parsePatched((s) => (s.steps[0].condition['kind'] = kind))).detail).toEqual({
+      kind: 'unknown-condition',
+      received: kind,
+    });
+    const duration = errorOf(parsePatched((s) => (s['durationMinutes'] = 500)));
+    expect(duration.detail).toEqual({
+      kind: 'scenario',
+      problem: { kind: 'duration', min: 5, max: 60, received: 500 },
+    });
+    const empty = errorOf(parsePatched((s) => (s.steps = [])));
+    expect(empty.detail).toEqual({ kind: 'scenario', problem: { kind: 'no-step' } });
   });
 
   it('refus : condition déjà vraie au départ, aucune consigne, identifiants en double', () => {

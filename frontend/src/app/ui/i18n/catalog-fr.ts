@@ -5,6 +5,7 @@ import { GAUGES_FR } from './catalog-gauges-fr';
 import { ALERTS_FR } from './catalog-alerts-fr';
 import { CONTROL_FR } from './catalog-control-fr';
 import { HOST_FR } from './catalog-host-fr';
+import { IMPORT_FR } from './catalog-import-fr';
 import { GUIDES_FR } from './catalog-guides-fr';
 import { HELP_FR } from './catalog-help-fr';
 import { SECTIONS_FR } from './catalog-sections-fr';
@@ -197,6 +198,16 @@ export const FR = {
   'dashboard.simSpoken': 'Simulation : {season}{phase}, {hour}, {speed}',
   'dashboard.paused': 'en pause',
   'dashboard.speedSpoken': 'vitesse {speed}',
+  // Saison du bassin (#858, #1199).
+  'dashboard.season.printemps': 'printemps',
+  'dashboard.season.ete': 'été',
+  'dashboard.season.automne': 'automne',
+  'dashboard.season.hiver': 'hiver',
+  'dashboard.seasonTrend.hausse': 'l’eau se réchauffe',
+  'dashboard.seasonTrend.baisse': 'l’eau se refroidit',
+  'dashboard.seasonTrend.stable': 'température stable',
+  'dashboard.seasonText': '{season}, {trend}',
+  'dashboard.seasonSpoken': 'Saison : {text}',
 
   // Tableau de bord, bandeau bas : santé, alertes, entretien, bilan (#1017).
   'status.label': 'Santé des animaux et alertes',
@@ -325,6 +336,8 @@ export const FR = {
   ...ARRIVAL_FR,
   // Scénarios guidés pour la classe (#1117).
   ...CLASSROOM_FR,
+  // Refus d’un scénario importé (#1194, #1204).
+  ...IMPORT_FR,
   // Indices des consignes des scénarios guidés (#1180).
   ...SCENARIO_HINTS_FR,
 } as const satisfies Readonly<Record<string, string>>;

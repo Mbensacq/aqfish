@@ -16,9 +16,9 @@ import {
   scenarioFacts,
   scenarioStartWorld,
   startScenario,
-  validateScenario,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import {
   ALGAE_LIGHT_POPULATION,
   ALGAE_LIGHT_SCENARIO,

@@ -11,10 +11,10 @@ import {
   scenarioFacts,
   scenarioStartWorld,
   startScenario,
-  validateScenario,
   type ClassroomScenario,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import {
   BACTERIA_STARTER_SCENARIO,
   STARTER_AMMONIA_OBSERVATION,

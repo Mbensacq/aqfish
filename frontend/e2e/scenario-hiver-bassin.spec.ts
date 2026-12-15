@@ -47,4 +47,30 @@ test.describe('en anglais', () => {
     await expect(page.locator('[data-classroom-scenario]')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
+
+  test.describe('téléphone', () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test('saison du tableau de bord en anglais (#1199)', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto('/?scenario=hiver-bassin');
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      const season = page.locator('[data-dashboard-season]');
+      await expect(season).toHaveAttribute('data-season', 'automne');
+      await expect(season).toHaveText(/^Autumn [↑↓→]$/);
+      await expect(season).toHaveAttribute('title', /^Season: autumn, /);
+      await expect(page.locator('[data-dashboard-sim]')).toHaveAttribute(
+        'title',
+        /^Simulation: autumn, /,
+      );
+      const captureDir = process.env['CAPTURE_DIR'];
+      if (captureDir) {
+        await page.locator('[data-preset="top"]').click();
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: `${captureDir}/scenario-hiver-bassin-top-en.png` });
+      }
+      expect(errors).toEqual([]);
+    });
+  });
 });

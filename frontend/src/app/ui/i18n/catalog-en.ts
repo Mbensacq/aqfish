@@ -7,6 +7,7 @@ import { GAUGES_EN } from './catalog-gauges-en';
 import { ALERTS_EN } from './catalog-alerts-en';
 import { CONTROL_EN } from './catalog-control-en';
 import { HOST_EN } from './catalog-host-en';
+import { IMPORT_EN } from './catalog-import-en';
 import { GUIDES_EN } from './catalog-guides-en';
 import { HELP_EN } from './catalog-help-en';
 import { PANELS_EN } from './catalog-panels-en';
@@ -192,6 +193,16 @@ export const EN: Catalog = {
   'dashboard.simSpoken': 'Simulation: {season}{phase}, {hour}, {speed}',
   'dashboard.paused': 'paused',
   'dashboard.speedSpoken': 'speed {speed}',
+  // Pond season (#858, #1199).
+  'dashboard.season.printemps': 'spring',
+  'dashboard.season.ete': 'summer',
+  'dashboard.season.automne': 'autumn',
+  'dashboard.season.hiver': 'winter',
+  'dashboard.seasonTrend.hausse': 'the water is warming',
+  'dashboard.seasonTrend.baisse': 'the water is cooling',
+  'dashboard.seasonTrend.stable': 'steady temperature',
+  'dashboard.seasonText': '{season}, {trend}',
+  'dashboard.seasonSpoken': 'Season: {text}',
 
   // Dashboard, bottom strip (#1017).
   'status.label': 'Animal health and alerts',
@@ -315,6 +326,8 @@ export const EN: Catalog = {
   ...ARRIVAL_EN,
   // Scénarios guidés pour la classe (#1117).
   ...CLASSROOM_EN,
+  // Rejections of an imported scenario (#1194, #1204).
+  ...IMPORT_EN,
   // Indices des consignes des scénarios guidés (#1180).
   ...SCENARIO_HINTS_EN,
 };

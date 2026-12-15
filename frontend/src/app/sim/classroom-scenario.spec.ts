@@ -9,12 +9,12 @@ import {
   scenarioStartWorld,
   scenarioView,
   startScenario,
-  validateScenario,
   type ClassroomScenario,
   type ScenarioCondition,
   type ScenarioFacts,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { isFilterCycling } from './filter-maturation';

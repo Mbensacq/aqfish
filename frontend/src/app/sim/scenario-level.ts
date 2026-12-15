@@ -1,7 +1,7 @@
 /**
  * Niveau et durée estimée d'un scénario guidé pour la classe (#1147, ADR 0214) : l'enseignant
  * choisit dans la liste du guide sans ouvrir chaque scénario. Données pures, validées par
- * `validateScenario` (`sim/classroom-scenario.ts`).
+ * `validateScenario` (`sim/scenario-validation.ts`).
  */
 
 /** Niveaux, du plus simple au plus exigeant (ordre du filtre). */
