@@ -32,6 +32,7 @@ import { scenarioLinkUrl } from '../../sim/scenario-link';
 import { fullTankUrl } from '../embed/embed-mode';
 import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenario-session';
 import { ScenarioCompletions } from '../classroom-scenario/scenario-completions';
+import { ScenarioImport } from '../classroom-scenario/scenario-import';
 import { ScenarioTeacherSheet } from '../classroom-scenario/scenario-teacher-sheet';
 import { SCENARIO_KEYS, SCENARIO_LEVEL_KEYS } from '../classroom-scenario/scenario-texts';
 import { I18n } from '../i18n/i18n';
@@ -48,8 +49,12 @@ export function whyTextId(id: WhyTopicId): string {
   return `pourquoi-${id}`;
 }
 
-/** Éléments qui peuvent recevoir le focus au clavier. */
-const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex="0"]';
+/**
+ * Éléments qui peuvent recevoir le focus au clavier, hors champ de fichier caché d'« Importer un
+ * scénario » (#1194) : son bouton porte le focus.
+ */
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([hidden]), select, textarea, [tabindex="0"]';
 
 /** Choix du filtre par niveau, dans l'ordre d'affichage (#1147). */
 const LEVEL_FILTERS: readonly ScenarioLevelFilter[] = ['tous', ...SCENARIO_LEVELS];
@@ -234,6 +239,7 @@ interface ScenarioLinkCopy {
           }
         }
       }
+      <app-scenario-import (launched)="state.hide()" />
       @if (completions.done().length > 0) {
         <button
           type="button"
@@ -250,7 +256,7 @@ interface ScenarioLinkCopy {
       <app-scenario-teacher-sheet [scenario]="scenario" (closed)="closeTeacherSheet(scenario.id)" />
     }
   }`,
-  imports: [PixelIcon, SourceText, ScenarioTeacherSheet, ScenarioProgress],
+  imports: [PixelIcon, SourceText, ScenarioTeacherSheet, ScenarioProgress, ScenarioImport],
   styleUrl: './beginner-guide.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

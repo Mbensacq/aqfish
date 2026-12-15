@@ -4,7 +4,7 @@ import type { Locale } from '../../core/i18n/i18n';
 import { I18n } from '../i18n/i18n';
 import { ClassroomScenarioSession } from './classroom-scenario-session';
 import { ScenarioReportSheet } from './scenario-report-sheet';
-import { SCENARIO_KEYS, type ScenarioStepKeys } from './scenario-texts';
+import { scenarioDisplayTexts, type ScenarioStepTexts } from './scenario-display-texts';
 
 /** Concentration en mg/L à deux décimales, avec la virgule en français. */
 export function formatMgPerLiter(value: number, locale: Locale): string {
@@ -12,10 +12,10 @@ export function formatMgPerLiter(value: number, locale: Locale): string {
   return locale === 'fr' ? text.replace('.', ',') : text;
 }
 
-/** Consigne affichée : clés de ses textes, faite ou non, en cours ou non. */
+/** Consigne affichée : ses textes, faite ou non, en cours ou non. */
 interface StepLine {
   readonly id: string;
-  readonly keys: ScenarioStepKeys;
+  readonly texts: ScenarioStepTexts;
   readonly done: boolean;
   readonly current: boolean;
 }
@@ -45,7 +45,7 @@ interface StepLine {
         [attr.aria-label]="t('scenario.region')"
       >
         <h2 class="scenario__title">
-          {{ t('scenario.label') }} {{ t(keys().title) }}
+          {{ t('scenario.label') }} {{ texts()?.title }}
           <span class="scenario__count">{{ view.done }}/{{ view.scenario.steps.length }}</span>
         </h2>
         <ol class="scenario__steps" [attr.aria-label]="t('scenario.steps')" aria-live="polite">
@@ -58,19 +58,19 @@ interface StepLine {
             >
               <label class="scenario__check">
                 <input type="checkbox" disabled [checked]="line.done" />
-                {{ t(line.keys.title) }}
+                {{ line.texts.title }}
               </label>
               @if (line.current) {
-                <p class="scenario__action">{{ t(line.keys.action) }}</p>
+                <p class="scenario__action">{{ line.texts.action }}</p>
                 <p class="scenario__why">
-                  <b>{{ t('scenario.why') }}</b> {{ t(line.keys.why) }}
+                  <b>{{ t('scenario.why') }}</b> {{ line.texts.why }}
                 </p>
                 @if (measureText(); as text) {
                   <p class="scenario__measure" data-scenario-measure>{{ text }}</p>
                 }
                 @if (session.hintShown()) {
                   <p class="scenario__hint" data-scenario-hint>
-                    <b>{{ t('scenario.hintLabel') }}</b> {{ t(line.keys.hint) }}
+                    <b>{{ t('scenario.hintLabel') }}</b> {{ line.texts.hint }}
                   </p>
                 } @else {
                   <button
@@ -88,8 +88,11 @@ interface StepLine {
         </ol>
         @if (!view.current) {
           <p class="scenario__end" data-scenario-end>
-            <b>{{ t('scenario.done') }}</b> {{ t(keys().conclusion) }}
+            <b>{{ t('scenario.done') }}</b> {{ texts()?.conclusion }}
           </p>
+        }
+        @if (session.imported()) {
+          <p class="scenario__note" data-scenario-imported>{{ t('scenario.import.running') }}</p>
         }
         @if (session.report()) {
           <button
@@ -116,7 +119,13 @@ interface StepLine {
         </button>
       </aside>
       @if (reportOpen() && session.report(); as report) {
-        <app-scenario-report-sheet [report]="report" (closed)="reportOpen.set(false)" />
+        @if (texts(); as sheetTexts) {
+          <app-scenario-report-sheet
+            [report]="report"
+            [texts]="sheetTexts"
+            (closed)="reportOpen.set(false)"
+          />
+        }
       }
     } @else if (session.unknownLinkId(); as id) {
       <aside class="scenario" data-scenario-unknown role="status">
@@ -147,18 +156,26 @@ export class ClassroomScenarioPanel {
   /** Bilan imprimable ouvert (#1134) : seulement une fois le scénario terminé. */
   protected readonly reportOpen = signal(false);
 
-  /** Clés des textes du scénario en cours. */
-  protected readonly keys = computed(() => SCENARIO_KEYS[this.session.view()?.scenario.id ?? '']);
+  /**
+   * Textes du scénario en cours : du catalogue pour un scénario proposé, du fichier pour un
+   * scénario importé (#1194), affichés par interpolation, donc jamais en HTML.
+   */
+  protected readonly texts = computed(() => {
+    const scenario = this.session.view()?.scenario;
+    return scenario
+      ? scenarioDisplayTexts(scenario, { imported: this.session.imported(), t: this.t })
+      : null;
+  });
 
   protected readonly lines = computed<readonly StepLine[]>(() => {
     const view = this.session.view();
-    const keys = this.keys();
-    if (!view || !keys) {
+    const texts = this.texts();
+    if (!view || !texts) {
       return [];
     }
     return view.scenario.steps.map((step, index) => ({
       id: step.id,
-      keys: keys.steps[step.id],
+      texts: texts.steps[step.id],
       done: index < view.done,
       current: index === view.done,
     }));

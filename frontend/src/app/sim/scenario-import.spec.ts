@@ -1,0 +1,359 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  NITROGEN_CYCLE_SCENARIO,
+  type ClassroomScenario,
+  type ScenarioCondition,
+  type ScenarioStartTank,
+} from './classroom-scenario';
+import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
+import {
+  CONDITION_KINDS,
+  MAX_IMPORTED_STEPS,
+  MAX_SCENARIO_FILE_CHARS,
+  MAX_TEXT_LENGTHS,
+  exportScenario,
+  parseScenario,
+  type ScenarioImportCode,
+} from './scenario-import';
+
+/** Copie modifiable du scénario de référence, en JSON brut. */
+type Raw = Record<string, unknown> & {
+  start: Record<string, unknown>;
+  steps: (Record<string, unknown> & { condition: Record<string, unknown> })[];
+};
+
+function raw(scenario: ClassroomScenario = NITROGEN_CYCLE_SCENARIO): Raw {
+  return JSON.parse(exportScenario(scenario)) as Raw;
+}
+
+/** Analyse le scénario de référence modifié par `patch`. */
+function parsePatched(patch: (scenario: Raw) => void) {
+  const scenario = raw();
+  patch(scenario);
+  return parseScenario(JSON.stringify(scenario));
+}
+
+function errorOf(result: ReturnType<typeof parseScenario>) {
+  if (result.ok) {
+    throw new Error('refus attendu');
+  }
+  return result.error;
+}
+
+function expectRefused(
+  patch: (scenario: Raw) => void,
+  code: ScenarioImportCode,
+  path?: string,
+): void {
+  const error = errorOf(parsePatched(patch));
+  expect(error.code).toBe(code);
+  if (path !== undefined) {
+    expect(error.path).toBe(path);
+  }
+  expect(error.detail.length).toBeGreaterThan(0);
+}
+
+describe('parseScenario (#1194)', () => {
+  it('accepte le scénario de référence', () => {
+    const result = parseScenario(exportScenario(NITROGEN_CYCLE_SCENARIO));
+    expect(result.ok).toBe(true);
+  });
+
+  it.each(CLASSROOM_SCENARIOS.map((scenario) => [scenario.id, scenario] as const))(
+    'aller-retour : « %s » exporté puis réimporté est identique',
+    (_id, scenario) => {
+      const result = parseScenario(exportScenario(scenario));
+      expect(result).toEqual({ ok: true, scenario });
+      expect(exportScenario(result.ok ? result.scenario : scenario)).toBe(exportScenario(scenario));
+    },
+  );
+
+  it('refus : fichier trop grand, sans le lire', () => {
+    const text = ' '.repeat(MAX_SCENARIO_FILE_CHARS + 1);
+    expect(errorOf(parseScenario(text)).code).toBe('too-large');
+  });
+
+  it('refus : JSON illisible', () => {
+    expect(errorOf(parseScenario('{"id": ')).code).toBe('invalid-json');
+    expect(errorOf(parseScenario('')).code).toBe('invalid-json');
+  });
+
+  it('refus : le fichier n’est pas un objet', () => {
+    for (const text of ['[]', 'null', '"scénario"', '42']) {
+      expect(errorOf(parseScenario(text))).toMatchObject({ code: 'wrong-type', path: '' });
+    }
+  });
+
+  it('refus : champ de type faux', () => {
+    expectRefused((s) => (s['title'] = 3), 'wrong-type', 'title');
+    expectRefused((s) => (s['durationMinutes'] = '20'), 'wrong-type', 'durationMinutes');
+    expectRefused((s) => (s.start['newFilter'] = 'oui'), 'wrong-type', 'start.newFilter');
+    expectRefused((s) => (s.start['heater'] = Number.NaN), 'wrong-type', 'start.heater');
+    expectRefused((s) => Object.assign(s, { steps: {} }), 'wrong-type', 'steps');
+    expectRefused(
+      (s) => Object.assign(s.steps[0], { condition: 'fed' }),
+      'wrong-type',
+      'steps[0].condition',
+    );
+    expectRefused(
+      (s) => (s.start['population'] = [{ species: 'neon', count: 2.5 }]),
+      'wrong-type',
+      'start.population[0].count',
+    );
+  });
+
+  it('refus : champ obligatoire manquant', () => {
+    expectRefused((s) => delete s['goal'], 'missing-field', 'goal');
+    expectRefused((s) => delete s.start['environment'], 'missing-field', 'start.environment');
+    expectRefused((s) => delete s.steps[1]['hint'], 'missing-field', 'steps[1].hint');
+    expectRefused(
+      (s) => delete s.steps[2].condition['mgPerLiter'],
+      'missing-field',
+      'steps[2].condition.mgPerLiter',
+    );
+  });
+
+  it('refus : champ inconnu, à chaque niveau', () => {
+    expectRefused((s) => (s['script'] = 'alert(1)'), 'unknown-field', 'script');
+    expectRefused((s) => (s.start['seed'] = 3), 'unknown-field', 'start.seed');
+    expectRefused((s) => (s.steps[0]['html'] = '<b>'), 'unknown-field', 'steps[0].html');
+    expectRefused((s) => (s.steps[1].condition['count'] = 1), 'unknown-field');
+  });
+
+  it('refus : clé « __proto__ » traitée comme un champ inconnu', () => {
+    const text = exportScenario(NITROGEN_CYCLE_SCENARIO).replace(
+      '"id":',
+      '"__proto__": {"ok": true}, "id":',
+    );
+    expect(errorOf(parseScenario(text))).toMatchObject({
+      code: 'unknown-field',
+      path: '__proto__',
+    });
+  });
+
+  it('refus : texte vide ou fait d’espaces', () => {
+    expectRefused((s) => (s['conclusion'] = '   '), 'empty-text', 'conclusion');
+    expectRefused((s) => (s.steps[3]['why'] = ''), 'empty-text', 'steps[3].why');
+  });
+
+  it('refus : texte trop long, à chaque texte', () => {
+    expectRefused(
+      (s) => (s['title'] = 'a'.repeat(MAX_TEXT_LENGTHS.title + 1)),
+      'text-too-long',
+      'title',
+    );
+    expectRefused(
+      (s) => (s['goal'] = 'a'.repeat(MAX_TEXT_LENGTHS.goal + 1)),
+      'text-too-long',
+      'goal',
+    );
+    expectRefused(
+      (s) => (s.steps[0]['action'] = 'a'.repeat(MAX_TEXT_LENGTHS.action + 1)),
+      'text-too-long',
+      'steps[0].action',
+    );
+    expectRefused(
+      (s) => (s.steps[0]['hint'] = 'a'.repeat(MAX_TEXT_LENGTHS.hint + 1)),
+      'text-too-long',
+      'steps[0].hint',
+    );
+  });
+
+  it('textes à la longueur maximale acceptés', () => {
+    const result = parsePatched((s) => (s['title'] = 'a'.repeat(MAX_TEXT_LENGTHS.title)));
+    expect(result.ok).toBe(true);
+  });
+
+  it('refus : identifiant mal formé', () => {
+    expectRefused((s) => (s['id'] = 'Mon Scénario'), 'invalid-id', 'id');
+    expectRefused((s) => (s.steps[0]['id'] = 'a--b'), 'invalid-id', 'steps[0].id');
+    expectRefused((s) => (s['id'] = 'a'.repeat(MAX_TEXT_LENGTHS.id + 1)), 'text-too-long', 'id');
+  });
+
+  it('refus : valeur hors des listes connues', () => {
+    expectRefused((s) => (s['level'] = 'expert'), 'unknown-value', 'level');
+    expectRefused((s) => (s.start['environment'] = 'lune'), 'unknown-value', 'start.environment');
+    expectRefused(
+      (s) => (s.start['population'] = [{ species: 'requin', count: 1 }]),
+      'unknown-value',
+      'start.population[0].species',
+    );
+    expectRefused(
+      (s) => (s.steps[4].condition['task'] = 'repeindre'),
+      'unknown-value',
+      'steps[4].condition.task',
+    );
+    expectRefused(
+      (s) => (s.steps[2].condition['compound'] = 'oxygen'),
+      'unknown-value',
+      'steps[2].condition.compound',
+    );
+    expectRefused(
+      (s) => (s.steps[0]['condition'] = { kind: 'current-at-least', level: 'tempête' }),
+      'unknown-value',
+      'steps[0].condition.level',
+    );
+  });
+
+  it('refus : espèce qui ne vit pas dans l’environnement du bac', () => {
+    expectRefused(
+      (s) => (s.start['population'] = [{ species: 'koi', count: 1 }]),
+      'unknown-value',
+      'start.population[0].species',
+    );
+  });
+
+  it('refus : condition inconnue', () => {
+    expectRefused(
+      (s) => (s.steps[0]['condition'] = { kind: 'oxygen-at-least', mg: 6 }),
+      'unknown-condition',
+      'steps[0].condition.kind',
+    );
+    expectRefused(
+      (s) => (s.steps[0]['condition'] = { count: 3 }),
+      'unknown-condition',
+      'steps[0].condition.kind',
+    );
+  });
+
+  it('refus : trop de consignes', () => {
+    expectRefused(
+      (s) => {
+        s.steps = Array.from({ length: MAX_IMPORTED_STEPS + 1 }, (_, i) => ({
+          ...s.steps[0],
+          id: `etape-${i}`,
+        }));
+      },
+      'too-many-items',
+      'steps',
+    );
+  });
+
+  it('refus : condition jamais atteignable (validateScenario)', () => {
+    const error = errorOf(
+      parsePatched((s) => (s.steps[0]['condition'] = { kind: 'animals-at-least', count: 9999 })),
+    );
+    expect(error.code).toBe('invalid-scenario');
+    expect(error.detail).toContain('impossible à atteindre');
+  });
+
+  it('refus : condition déjà vraie au départ, aucune consigne, identifiants en double', () => {
+    expectRefused(
+      (s) => (s.steps[0]['condition'] = { kind: 'animals-at-most', count: 10 }),
+      'invalid-scenario',
+    );
+    expectRefused((s) => (s.steps = []), 'invalid-scenario');
+    expectRefused((s) => (s.steps[1]['id'] = s.steps[0]['id']), 'invalid-scenario');
+    expectRefused((s) => (s['durationMinutes'] = 600), 'invalid-scenario');
+    expectRefused((s) => (s.start['ph'] = 14), 'invalid-scenario');
+  });
+
+  it('textes gardés tels quels : du HTML reste du texte, rien n’est décodé', () => {
+    const title = '<img src=x onerror="alert(1)"> &amp; <script>';
+    const result = parsePatched((s) => (s['title'] = title));
+    expect(result.ok && result.scenario.title).toBe(title);
+  });
+
+  it('ne lève jamais, quelle que soit l’entrée', () => {
+    const inputs = ['{', '{"steps": [null]}', '{"start": []}', 'true', '[[[]]]', '\u0000'];
+    for (const text of inputs) {
+      expect(() => parseScenario(text)).not.toThrow();
+      expect(parseScenario(text).ok).toBe(false);
+    }
+  });
+});
+
+describe('parseScenario : chaque champ du type est accepté ou refusé explicitement (#1194)', () => {
+  /** Une valeur pour chaque champ du bac de départ (`Required` : un champ oublié ne compile pas). */
+  const FULL_START: Required<ScenarioStartTank> = {
+    environment: 'tropical',
+    newFilter: true,
+    population: [{ species: 'neon', count: 2 }],
+    heater: 25,
+    temperature: 24,
+    withoutPlants: true,
+    nitrate: 10,
+    ammonia: 0,
+    nitrite: 0,
+    ph: 7,
+    ichInfected: 0,
+    lighting: 8,
+    algae: 0.2,
+    spongeDirt: 0.5,
+    leftoverFood: 3,
+    dayOfYear: 30,
+  };
+
+  /** Une condition de chaque genre (`Record` : un genre oublié ne compile pas). */
+  const ONE_OF_EACH: Readonly<Record<ScenarioCondition['kind'], ScenarioCondition>> = {
+    'animals-at-least': { kind: 'animals-at-least', count: 5 },
+    fed: { kind: 'fed' },
+    'compound-at-least': { kind: 'compound-at-least', compound: 'nitrite', mgPerLiter: 0.5 },
+    'maintenance-done': { kind: 'maintenance-done', task: 'waterTest' },
+    'animals-at-most': { kind: 'animals-at-most', count: 0 },
+    'temperature-at-most': { kind: 'temperature-at-most', celsius: 18 },
+    'temperature-at-least': { kind: 'temperature-at-least', celsius: 28 },
+    'heater-at-least': { kind: 'heater-at-least', celsius: 28 },
+    'ich-visible-at-least': { kind: 'ich-visible-at-least', count: 1 },
+    'plants-at-least': { kind: 'plants-at-least', count: 30 },
+    'compound-at-most': { kind: 'compound-at-most', compound: 'nitrate', mgPerLiter: 1 },
+    'ph-at-least': { kind: 'ph-at-least', ph: 8 },
+    'ph-at-most': { kind: 'ph-at-most', ph: 6 },
+    'kh-at-least': { kind: 'kh-at-least', kh: 15 },
+    'ich-treatment-active': { kind: 'ich-treatment-active' },
+    'ich-infected-at-most': { kind: 'ich-infected-at-most', count: 0 },
+    'lighting-at-most': { kind: 'lighting-at-most', hours: 6 },
+    'algae-visible-at-most': { kind: 'algae-visible-at-most', count: 0 },
+    'algae-coverage-at-most': { kind: 'algae-coverage-at-most', coverage: 0.1 },
+    'sponge-dirt-at-most': { kind: 'sponge-dirt-at-most', dirt: 0.1 },
+    'filter-maturity-at-least': { kind: 'filter-maturity-at-least', maturity: 0.9 },
+    'bacteria-starter-active': { kind: 'bacteria-starter-active' },
+    'feeder-installed-and-filled': { kind: 'feeder-installed-and-filled' },
+    'days-elapsed-at-least': { kind: 'days-elapsed-at-least', days: 2 },
+    'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
+    'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
+    'leftover-food-at-most': { kind: 'leftover-food-at-most', count: 0 },
+    'ration-at-most': { kind: 'ration-at-most', pellets: 3 },
+    'current-at-least': { kind: 'current-at-least', level: 'fort' },
+  };
+
+  /** Codes qui disent que la forme est fausse (champ ou genre non prévu). */
+  const SHAPE_CODES: readonly ScenarioImportCode[] = [
+    'unknown-field',
+    'missing-field',
+    'unknown-condition',
+    'wrong-type',
+  ];
+
+  it.each(Object.keys(FULL_START))('champ « start.%s » reconnu', (key) => {
+    const result = parsePatched((s) => {
+      s.start = { environment: 'tropical', newFilter: true };
+      s.start[key] = FULL_START[key as keyof ScenarioStartTank];
+    });
+    // Reconnu : accepté, ou refusé sur sa valeur (bornes, saison au bassin), jamais sur sa forme.
+    expect(result.ok || !SHAPE_CODES.includes(result.error.code)).toBe(true);
+  });
+
+  it('les genres de conditions du module couvrent exactement le type', () => {
+    expect([...CONDITION_KINDS].sort()).toEqual(Object.keys(ONE_OF_EACH).sort());
+  });
+
+  it.each(Object.values(ONE_OF_EACH).map((condition) => [condition.kind, condition] as const))(
+    'condition « %s » reconnue avec tous ses champs',
+    (_kind, condition) => {
+      const result = parsePatched((s) => (s.steps[0]['condition'] = { ...condition }));
+      expect(result.ok || !SHAPE_CODES.includes(result.error.code)).toBe(true);
+    },
+  );
+
+  it('chaque champ d’une consigne et du scénario est obligatoire', () => {
+    const scenario = raw();
+    for (const key of Object.keys(scenario)) {
+      expectRefused((s) => delete s[key], 'missing-field', key);
+    }
+    for (const key of Object.keys(scenario.steps[0])) {
+      expectRefused((s) => delete s.steps[0][key], 'missing-field', `steps[0].${key}`);
+    }
+  });
+});

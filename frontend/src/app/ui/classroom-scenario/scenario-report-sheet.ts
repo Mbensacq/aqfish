@@ -16,7 +16,7 @@ import type { MessageKey } from '../i18n/catalog-fr';
 import { I18n } from '../i18n/i18n';
 import { ScenarioReportChart } from './scenario-report-chart';
 import { formatReportNumber } from './scenario-report-format';
-import { SCENARIO_KEYS } from './scenario-texts';
+import type { ScenarioDisplayTexts } from './scenario-display-texts';
 
 /** Ligne du tableau des pics : libellé et valeur écrite. */
 interface PeakRow {
@@ -47,7 +47,7 @@ const PH_DIGITS = 2;
     (keydown.escape)="closed.emit()"
   >
     <h1 id="scenario-report-title" class="report__title">
-      {{ t('scenario.report.title', { title: t(keys().title) }) }}
+      {{ t('scenario.report.title', { title: texts().title }) }}
     </h1>
     <p class="report__meta" data-scenario-report-duration>
       {{ t('scenario.report.duration', { hours: hours() }) }}
@@ -55,7 +55,7 @@ const PH_DIGITS = 2;
     <h2 class="report__section">{{ t('scenario.report.steps') }}</h2>
     <ol class="report__steps">
       @for (step of report().steps; track step) {
-        <li data-scenario-report-step>{{ t(keys().steps[step].title) }}</li>
+        <li data-scenario-report-step>{{ texts().steps[step].title }}</li>
       }
     </ol>
     <h2 class="report__section">{{ t('scenario.report.peaks') }}</h2>
@@ -78,7 +78,7 @@ const PH_DIGITS = 2;
     <h2 class="report__section">{{ t('scenario.report.curve') }}</h2>
     <app-scenario-report-chart [curve]="report().curve" [endHours]="report().gameHours" />
     <h2 class="report__section">{{ t('scenario.report.conclusion') }}</h2>
-    <p class="report__conclusion">{{ t(keys().conclusion) }}</p>
+    <p class="report__conclusion">{{ texts().conclusion }}</p>
     <p class="report__privacy">{{ t('scenario.report.privacy') }}</p>
     <div class="report__actions">
       <button #print type="button" data-scenario-report-print (click)="printPage()">
@@ -100,12 +100,12 @@ export class ScenarioReportSheet {
 
   /** Bilan affiché (scénario terminé). */
   readonly report = input.required<ScenarioReport>();
+  /** Textes du scénario, du catalogue ou du fichier importé (#1194). */
+  readonly texts = input.required<ScenarioDisplayTexts>();
   /** « Fermer » ou Échap. */
   readonly closed = output<void>();
 
   private readonly printButton = viewChild<ElementRef<HTMLButtonElement>>('print');
-
-  protected readonly keys = computed(() => SCENARIO_KEYS[this.report().scenario]);
 
   /** Heures de jeu au dixième, sans « ,0 » pour un nombre rond. */
   protected readonly hours = computed(() => {

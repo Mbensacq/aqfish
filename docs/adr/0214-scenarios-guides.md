@@ -682,3 +682,34 @@ rivière.
 - **Taille** : `sim/classroom-scenario.ts` dépassait la limite de 600 lignes avec la condition ;
   les comptes de l'instantané passent dans `sim/scenario-fact-counts.ts`, sans changement de
   comportement.
+
+## Lot 24 : importer un scénario depuis un fichier JSON (#1194, Dev, cycle 458)
+
+Un scénario étant une donnée validée et non un script, un enseignant peut fournir le sien.
+
+- **Analyse pure** : `sim/scenario-import.ts`, `parseScenario(text)`. Ordre : taille
+  (`MAX_SCENARIO_FILE_CHARS`, 64 000 caractères), JSON, forme exacte (`ClassroomScenario`, bac de
+  départ, consignes, conditions), espèces de la population vivant dans l'environnement, puis
+  `validateScenario` (bornes, conditions atteignables et fausses au départ). Premier refus
+  rendu, avec un code (`ScenarioImportCode`), le chemin du champ (`steps[2].condition.kind`) et un
+  détail en français. Ne lève jamais.
+- **Forme exacte, vérifiée à la compilation** : les tables de règles (`SCENARIO_FIELDS`,
+  `START_FIELDS`, `STEP_FIELDS`, `CONDITION_FIELDS`) sont typées sur les clés des types du
+  modèle : un champ ou un genre de condition ajouté au modèle sans règle d'import ne compile
+  pas. Tout champ absent des tables est refusé (`unknown-field`, `__proto__` compris).
+- **Bornes propres à l'import** : textes non vides et bornés (`MAX_TEXT_LENGTHS`), identifiants
+  en minuscules, chiffres et tirets, au plus `MAX_IMPORTED_STEPS` (12) consignes. Les scénarios
+  proposés y tiennent (test d'aller-retour sur chacun).
+- **Textes non fiables** : gardés tels quels, jamais décodés ; le panneau et le bilan les
+  insèrent par interpolation Angular (`scenarioDisplayTexts`), donc en texte. Un scénario
+  proposé garde ses textes du catalogue (`SCENARIO_KEYS`), traduits ; un scénario importé
+  affiche les siens, dans la langue du fichier.
+- **Rien n'est enregistré** : `ClassroomScenarioSession.launchImported` suit le même chemin que
+  `launch` (sauvegarde automatique coupée avant d'installer le bac de départ). Le scénario n'est
+  gardé nulle part et sa réussite n'est pas notée (`ScenarioCompletions`) : son identifiant,
+  choisi par le fichier, pourrait être celui d'un scénario proposé. Il n'entre pas dans la liste
+  du guide, ni dans la fiche de l'enseignant.
+- **Interface** : « Importer un scénario (fichier JSON) » sous la liste des scénarios du guide
+  (`ui/classroom-scenario/scenario-import.ts`) ; fichier de plus de 4 × 64 000 octets refusé sans
+  être lu. Le champ de fichier caché est exclu du piège du focus du guide.
+- **Hors périmètre** : éditeur de scénario, bouton d'export dans l'interface, partage en ligne.
