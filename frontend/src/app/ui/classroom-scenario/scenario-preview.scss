@@ -1,0 +1,34 @@
+// Aperçu d'un scénario (#1213) : lignes « libellé : valeur » discrètes sous les boutons du
+// scénario, dans la liste du guide ; une valeur longue passe à la ligne, jamais hors du dialogue.
+@use '../panel-layout' as layout;
+
+:host {
+  display: block;
+  flex-basis: 100%;
+  min-width: 0;
+  // Sépare le scénario du suivant : l'aperçu se lit avec les boutons au-dessus de lui.
+  margin-bottom: 6px;
+}
+
+.preview {
+  margin: 0;
+  color: layout.$panel-ink-muted;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.preview__line {
+  display: flex;
+  gap: 4px;
+}
+
+.preview__label {
+  flex: none;
+}
+
+.preview__value {
+  min-width: 0;
+  margin: 0;
+  color: layout.$panel-ink;
+  overflow-wrap: anywhere;
+}

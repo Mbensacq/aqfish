@@ -740,3 +740,23 @@ Dette relevée aux revues des lots 22 et 23 ; format de sauvegarde inchangé.
   après le réglage », qui demanderait un état de plus). Testé sur les catalogues français et
   anglais. `RHEOTAXIS_TURN` inchangé.
 - **Empreintes** : inchangées (aucun comportement simulé ne change).
+
+## Lot 26 : aperçu d'un scénario avant lancement (#1213, Dev, cycle 463)
+
+- **Aperçu lu dans les données** : `scenarioPreview` (`sim/scenario-preview.ts`, pur) résume le
+  bac de départ (milieu, animaux, jour de l'année s'il est fixé et sa saison), le nombre de
+  consignes, le niveau et la durée. Les animaux sont ceux que `applySpeciesCountsInPlace`
+  réglera (effectif arrondi, espèce inconnue ou effectif nul écartés, une espèce donnée deux fois
+  garde son dernier effectif) ; aucun monde n'est construit, l'aperçu reste bon marché pour toute
+  la liste.
+- **Même calcul pour un scénario importé** : un scénario proposé exporté puis réimporté a le même
+  aperçu (testé pour chaque scénario, en français et en anglais). Milieu et espèces sont validés à
+  l'import ; le seul texte du fichier repris est le titre, dans le nom de la liste
+  (`aria-label`), par liaison d'attribut, donc en texte.
+- **Affichage** : `ScenarioPreview` (`ui/classroom-scenario/scenario-preview.ts`), une liste de
+  définitions sous les boutons de chaque scénario du guide. Le niveau et la durée restent sur la
+  ligne `guide.scenarioMeta` juste au-dessus, pour ne pas les écrire deux fois. Le jour de départ
+  s'écrit en date (« le 27 novembre (automne) ») par `Intl.DateTimeFormat` sur une année non
+  bissextile, comme le calendrier du bassin. Le lancement reste au bouton du scénario ; rien n'est
+  ajouté à `aquarium-host.ts`.
+- **Empreintes** : inchangées.

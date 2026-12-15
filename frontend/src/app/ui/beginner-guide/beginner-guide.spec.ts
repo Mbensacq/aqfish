@@ -302,6 +302,40 @@ describe('Guide du débutant (#240)', () => {
     expect(dialog()).toBeNull();
   });
 
+  it('aperçu avant lancement (#1213) : un par scénario, le lancement reste au même bouton', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    const session = TestBed.inject(ClassroomScenarioSession);
+    const launch = vi.spyOn(session, 'launch').mockReturnValue(true);
+    state.show();
+    await fixture.whenStable();
+    for (const scenario of CLASSROOM_SCENARIOS) {
+      const row = root()
+        .querySelector(`[data-guide-scenario="${scenario.id}"]`)
+        ?.closest('.guide__scenario');
+      const preview = row?.querySelector(`[data-scenario-preview="${scenario.id}"]`);
+      expect(preview, scenario.id).not.toBeNull();
+      expect(preview?.querySelector('[data-scenario-preview-line="steps"]')?.textContent).toContain(
+        String(scenario.steps.length),
+      );
+      expect(preview?.querySelector('button')).toBeNull();
+    }
+    expect(root().querySelectorAll('[data-scenario-preview]').length).toBe(
+      CLASSROOM_SCENARIOS.length,
+    );
+    expect(launch).not.toHaveBeenCalled();
+
+    root().querySelector<HTMLElement>('[data-scenario-preview="ph-derive"]')?.click();
+    await fixture.whenStable();
+    expect(launch).not.toHaveBeenCalled();
+    expect(dialog()).not.toBeNull();
+
+    root().querySelector<HTMLButtonElement>('[data-guide-scenario="ph-derive"]')?.click();
+    await fixture.whenStable();
+    expect(launch).toHaveBeenCalledOnce();
+    expect(launch).toHaveBeenCalledWith('ph-derive');
+    expect(dialog()).toBeNull();
+  });
+
   it('scénarios réussis (#1135) : « fait » à côté de chacun, rien sur les autres', async () => {
     await create(BEGINNER_GUIDE_SEEN, '["cycle-azote"]');
     state.show();
