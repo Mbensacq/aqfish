@@ -34,6 +34,7 @@ import { ClassroomScenarioSession } from '../classroom-scenario/classroom-scenar
 import { ScenarioCompletions } from '../classroom-scenario/scenario-completions';
 import { downloadScenario } from '../classroom-scenario/scenario-export';
 import { ScenarioImport } from '../classroom-scenario/scenario-import';
+import { ScenarioPreview } from '../classroom-scenario/scenario-preview';
 import { ScenarioTeacherSheet } from '../classroom-scenario/scenario-teacher-sheet';
 import { SCENARIO_KEYS, SCENARIO_LEVEL_KEYS } from '../classroom-scenario/scenario-texts';
 import { I18n } from '../i18n/i18n';
@@ -240,6 +241,7 @@ interface ScenarioLinkCopy {
           <span class="guide__meta" [attr.data-guide-scenario-meta]="scenario.id">{{
             scenario.meta
           }}</span>
+          <app-scenario-preview [scenario]="scenario.scenario" />
         </div>
         @if (linkCopy(); as copy) {
           @if (copy.id === scenario.id && !copy.ok) {
@@ -266,7 +268,14 @@ interface ScenarioLinkCopy {
       <app-scenario-teacher-sheet [scenario]="scenario" (closed)="closeTeacherSheet(scenario.id)" />
     }
   }`,
-  imports: [PixelIcon, SourceText, ScenarioTeacherSheet, ScenarioProgress, ScenarioImport],
+  imports: [
+    PixelIcon,
+    SourceText,
+    ScenarioTeacherSheet,
+    ScenarioProgress,
+    ScenarioImport,
+    ScenarioPreview,
+  ],
   styleUrl: './beginner-guide.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -310,7 +319,8 @@ export class BeginnerGuide {
    * Scénarios guidés pour la classe (#1117) au niveau choisi (#1147), avec le libellé de leur
    * bouton de lancement et celui, lu par les lecteurs d'écran, de leur bouton « Copier le lien »
    * (#1119), leur niveau et leur durée estimée (#1147), et la marque « fait » s'ils ont déjà été
-   * réussis (#1135), dans l'ordre du parcours conseillé, le prochain à faire mis en avant (#1179).
+   * réussis (#1135), dans l'ordre du parcours conseillé, le prochain à faire mis en avant (#1179),
+   * et le scénario lui-même pour son aperçu avant lancement (#1213).
    */
   protected readonly scenarios = computed(() => {
     const done = this.completions.done();
@@ -319,6 +329,7 @@ export class BeginnerGuide {
       const title = this.t(SCENARIO_KEYS[scenario.id].title);
       return {
         id: scenario.id,
+        scenario,
         label: this.t('guide.scenarioLaunch', { title }),
         copyLabel: this.t('guide.scenarioCopyLabel', { title }),
         sheetLabel: this.t('scenario.teacher.openLabel', { title }),
