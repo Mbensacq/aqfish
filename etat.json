@@ -16772,6 +16772,12 @@
           "debut": "2026-12-15T13:33:43.399Z",
           "fin": "2026-12-15T14:12:08.445Z",
           "note": "Verdict OK, 0 bug, captures publiées (183 identiques à latest), lint+unitaires 8615+build+e2e ciblés 12/12 verts, e2e complet non rejoué (CI verte), exploration 390 px et bureau sans débordement"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T14:12:50.970Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
