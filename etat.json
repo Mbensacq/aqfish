@@ -16720,10 +16720,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T10:29:08.967Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T10:29:30.226Z",
+          "note": "Issue #1209 : Classe, exporter un scénario proposé en JSON (S)"
         }
       },
       "metriques": {}
