@@ -573,6 +573,41 @@ describe('Guide du débutant (#240)', () => {
     }
   });
 
+  it('« Exporter ce scénario » (#1209) : un bouton par scénario, télécharge son JSON', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    state.show();
+    await fixture.whenStable();
+    const buttons = root().querySelectorAll<HTMLButtonElement>('[data-guide-scenario-export]');
+    expect(buttons.length).toBe(CLASSROOM_SCENARIOS.length);
+    const button = root().querySelector<HTMLButtonElement>(
+      '[data-guide-scenario-export="ph-derive"]',
+    )!;
+    expect(button.textContent?.trim()).toBe('Exporter ce scénario');
+    expect(button.getAttribute('aria-label')).toBe('Exporter « Le pH qui dérive » en fichier JSON');
+
+    const downloads: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloads.push(this.download);
+    });
+    const urls = window.URL as unknown as Record<string, unknown>;
+    const created = urls['createObjectURL'];
+    const revoked = urls['revokeObjectURL'];
+    urls['createObjectURL'] = () => 'blob:scenario';
+    urls['revokeObjectURL'] = () => undefined;
+    try {
+      button.click();
+      await fixture.whenStable();
+      expect(downloads).toEqual(['scenario-ph-derive.json']);
+      expect(state.open()).toBe(true);
+    } finally {
+      click.mockRestore();
+      urls['createObjectURL'] = created;
+      urls['revokeObjectURL'] = revoked;
+    }
+  });
+
   it('« Fiche de l’enseignant » (#1146) : par-dessus le guide, Échap la ferme seule et rend le focus', async () => {
     await create(BEGINNER_GUIDE_SEEN);
     state.show();

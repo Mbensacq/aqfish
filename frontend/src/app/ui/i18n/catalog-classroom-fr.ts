@@ -160,6 +160,8 @@ export const CLASSROOM_FR = {
   'scenario.import.open': 'Importer un scénario (fichier JSON)',
   'scenario.import.note':
     'Un scénario écrit par l’enseignant : il n’est pas enregistré, et votre bac non plus.',
+  'scenario.export.open': 'Exporter ce scénario',
+  'scenario.export.openLabel': 'Exporter « {title} » en fichier JSON',
   'scenario.import.running':
     'Scénario importé d’un fichier : il ne compte pas dans votre progression.',
   'scenario.cycleAzote.title': 'Le cycle de l’azote',

@@ -419,7 +419,20 @@ export function parseScenario(text: string): ScenarioImport {
   return { ok: true, scenario };
 }
 
-/** Fichier JSON de `scenario`, lisible et relu à l'identique par `parseScenario` (#1194). */
+/**
+ * Fichier JSON de `scenario`, indenté et relu à l'identique par `parseScenario` (#1194, #1209).
+ * Seuls les champs de `ClassroomScenario` y figurent, dans l'ordre de `SCENARIO_FIELDS` : un
+ * objet portant d'autres données (bac enregistré, état de session) n'en laisse rien passer.
+ */
 export function exportScenario(scenario: ClassroomScenario): string {
-  return `${JSON.stringify(scenario, null, 2)}\n`;
+  const fields: Record<string, unknown> = {};
+  for (const key of Object.keys(SCENARIO_FIELDS) as (keyof ClassroomScenario)[]) {
+    fields[key] = scenario[key];
+  }
+  return `${JSON.stringify(fields, null, 2)}\n`;
+}
+
+/** Nom du fichier exporté du scénario `id` (#1209) : `scenario-<id>.json`. */
+export function scenarioFileName(id: string): string {
+  return `scenario-${id}.json`;
 }
