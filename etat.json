@@ -16762,10 +16762,10 @@
           "note": "Issue #1213 : Classe, aperçu d'un scénario avant lancement (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T12:30:17.458Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T13:32:55.630Z",
+          "note": "PR #1217 : aperçu d'un scénario avant lancement (milieu, animaux, consignes, jour de départ), CI verte (12/12) ; 8615 unitaires, e2e ciblés 12/12, capture three-quarter 390 px regardée ; footer d'attribution réajouté au corps de PR par l'environnement"
         }
       },
       "metriques": {}
