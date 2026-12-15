@@ -16796,6 +16796,12 @@
           "debut": "2026-12-15T14:47:42.800Z",
           "fin": "2026-12-15T14:48:18.298Z",
           "note": "Issue #1210 : scénario « Les œufs du triton » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T14:49:01.618Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
