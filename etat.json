@@ -16730,6 +16730,12 @@
           "debut": "2026-12-15T10:30:08.741Z",
           "fin": "2026-12-15T11:23:04.700Z",
           "note": "PR #1216 : exporter un scénario proposé en JSON (bouton du guide, textes dans la langue courante), CI verte (12/12) ; 8578 unitaires, capture three-quarter regardée"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T11:23:51.941Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
