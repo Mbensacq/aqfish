@@ -16694,6 +16694,12 @@
           "debut": "2026-12-15T08:47:28.187Z",
           "fin": "2026-12-15T09:28:54.012Z",
           "note": "PR #1215 : room-state.ts 889 → 532 lignes, sorti des exceptions (max-lines, complexity, max-params), ROADMAP v1.54/v1.55, CI verte (12/12) ; 8540 unitaires, captures front/three-quarter/top identiques à l'octet"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T09:29:35.687Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
