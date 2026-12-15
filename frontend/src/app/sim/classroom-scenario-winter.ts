@@ -43,7 +43,9 @@ export const WINTER_DAYS = 4;
  * « L'hiver au bassin » (`docs/ECOSYSTEME.md`, saisons du bassin ; `sim/pond-season.ts`).
  * Bassin à koïs à la fin de l'automne, filtre mûr, l'eau encore douce d'un redoux. On mesure
  * l'eau, on la regarde se refroidir sous 10 °C, on voit les koïs ralentir près du fond, on réduit
- * la ration à un clic par jour au plus, puis on passe les premiers froids. Avec la ration réduite,
+ * la ration à un clic par jour au plus, puis on passe les premiers froids, la ration toujours
+ * contrôlée (`ration-kept-days`, #1200 : trop nourrir après la consigne de ration retient la
+ * dernière consigne tant que la moyenne dépasse la ration). Avec la ration réduite,
  * l'ammoniaque reste basse et les koïs en bonne santé ; avec la ration d'été, la nourriture non
  * mangée pourrit et l'ammoniaque monte (testé à gros pas).
  */
@@ -90,10 +92,10 @@ export const WINTER_SCENARIO: ClassroomScenario = {
     {
       id: 'winter',
       title: 'Passer les premiers froids',
-      action: `Laissez tourner le bac (vitesse ×4), un clic sur « Nourrir » par jour au plus, jusqu’au ${WINTER_DAYS}e jour de jeu ; suivez la courbe NH₃/NH₄⁺.`,
+      action: `Laissez tourner le bac (vitesse ×4), un clic sur « Nourrir » par jour au plus, jusqu’au ${WINTER_DAYS}e jour de jeu ; suivez la courbe NH₃/NH₄⁺. La consigne ne se coche que si la ration reste tenue, en moyenne, depuis le début.`,
       why: 'Avec une petite ration, mangée en entier, l’eau reste saine et les koïs passent l’hiver au ralenti, en bonne santé. Avec la ration de l’été, la nourriture non mangée ferait monter l’ammoniaque (approximation de jeu).',
-      hint: 'Accélérez le temps et ne donnez qu’un clic de nourriture par jour, ou rien du tout.',
-      condition: { kind: 'days-elapsed-at-least', days: WINTER_DAYS },
+      hint: 'Accélérez le temps et ne donnez qu’un clic de nourriture par jour, ou rien du tout ; après un excès, attendez que la moyenne redescende.',
+      condition: { kind: 'ration-kept-days', pellets: WINTER_RATION, days: WINTER_DAYS },
     },
   ],
   conclusion:

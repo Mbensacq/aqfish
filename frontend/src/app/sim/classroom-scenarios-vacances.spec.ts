@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { FEEDER_CAPACITY, hasFeeder, rationsDue, takeRationsInPlace } from './auto-feeder';
 import {
-  MAX_SCENARIO_DAYS,
   advanceScenario,
   conditionMet,
   scenarioFacts,
@@ -11,6 +10,7 @@ import {
   type ClassroomScenario,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { validateScenario } from './scenario-validation';
 import {
   VACATION_DAYS,

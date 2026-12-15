@@ -3,9 +3,11 @@ import { CURRENT_SPEEDS } from './water-current';
 
 /**
  * Scénario « Le courant de la rivière » (#1192, ADR 0214, épopée v1.54) : le courant du bac
- * (`sim/water-current.ts`, #460, ADR 0108) tourne les poissons de rivière face à l'eau et emporte
- * les granulés vers l'aval. À part de `sim/classroom-scenarios.ts`, qui approche de la limite de
- * taille des fichiers ; la liste des scénarios l'y reprend.
+ * (`sim/water-current.ts`, #460, ADR 0108) fait remonter le banc de poissons de rivière vers
+ * l'amont et emporte les granulés vers l'aval. Les textes promettent ce qui se voit, la remontée
+ * du banc, pas une tête tournée vers l'amont (`docs/PIEGES.md`, #1202). À part de
+ * `sim/classroom-scenarios.ts`, qui approche de la limite de taille des fichiers ; la liste des
+ * scénarios l'y reprend.
  */
 
 /**
@@ -35,7 +37,7 @@ export const CURRENT_SCENARIO: ClassroomScenario = {
   title: 'Le courant de la rivière',
   level: 'decouverte',
   durationMinutes: 20,
-  goal: 'Voir qu’un poisson de rivière vit face au courant : il se tourne vers l’amont pour garder sa place, et le courant emporte ce qui flotte vers l’aval.',
+  goal: 'Voir qu’un poisson de rivière vit dans le courant : le banc remonte vers l’amont et s’y tient pour garder sa place, et le courant emporte ce qui flotte vers l’aval.',
   start: { environment: 'tropical', newFilter: false, population: CURRENT_POPULATION },
   steps: [
     {
@@ -58,7 +60,7 @@ export const CURRENT_SCENARIO: ClassroomScenario = {
     },
     {
       id: 'strong',
-      title: 'Voir les poissons face au courant',
+      title: 'Voir le banc remonter le courant',
       action:
         'Appuyez de nouveau sur le bouton : le courant passe à fort. Regardez les danios remonter vers l’amont, à l’opposé des chevrons, et s’y tenir.',
       why: `Un poisson de rivière nage face au courant pour garder sa place sans être emporté : c’est la rhéotaxie. Au courant fort (${STRONG_CURRENT_CM} cm par seconde), les danios gagnent un peu vers l’amont et se massent de ce côté du bac (approximation de jeu).`,
@@ -69,12 +71,12 @@ export const CURRENT_SCENARIO: ClassroomScenario = {
       id: 'food',
       title: 'Nourrir dans le courant',
       action:
-        'Bouton « Nourrir » ou touche G, en amont du bac : regardez les granulés dériver vers l’aval en coulant.',
+        'Le courant réglé à fort, bouton « Nourrir » ou touche G, en amont du bac : regardez les granulés dériver vers l’aval en coulant. Un repas donné plus tôt dans la séance coche déjà la consigne.',
       why: 'Le courant emporte ce qui flotte ou coule : les granulés finissent leur chute plus loin, vers l’aval, où ils se posent. En rivière, les poissons attendent face au courant ce qu’il leur apporte (approximation de jeu pour la dérive).',
       hint: 'Un seul clic sur « Nourrir » suffit ; suivez des yeux les granulés.',
       condition: { kind: 'fed' },
     },
   ],
   conclusion:
-    'Dans une rivière, l’eau ne s’arrête jamais : les poissons qui y vivent nagent face au courant pour garder leur place, et le courant leur apporte leur nourriture. Un poisson d’eau calme, lui, se laisserait emporter.',
+    'Dans une rivière, l’eau ne s’arrête jamais : les poissons qui y vivent remontent le courant et se tiennent en amont pour garder leur place, et le courant leur apporte leur nourriture. Un poisson d’eau calme, lui, se laisserait emporter.',
 };

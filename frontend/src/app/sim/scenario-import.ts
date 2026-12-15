@@ -18,11 +18,14 @@ import { MAX_CONCENTRATIONS } from './water-units';
  * champ par champ (types, champs inconnus, longueurs, valeurs connues), puis le scénario passe
  * par `validateScenario` (conditions atteignables et fausses au départ, bac de départ dans les
  * bornes). Chaque refus porte un code, le chemin du champ fautif et un détail structuré, sans
- * texte : l'interface compose le message dans sa langue (#1204). Les textes sont gardés tels quels : l'interface les affiche en texte, jamais en HTML. Pur, ne lève
- * jamais.
+ * texte : l'interface compose le message dans sa langue (#1204). Les textes sont gardés tels
+ * quels : l'interface les affiche en texte, jamais en HTML. Pur, ne lève jamais.
  */
 
-/** Taille maximale d'un fichier de scénario, en caractères (les scénarios proposés font moins de 6 000). */
+/**
+ * Taille maximale d'un fichier de scénario, en caractères (les scénarios proposés font moins de
+ * 6 000).
+ */
 export const MAX_SCENARIO_FILE_CHARS = 64_000;
 
 /** Nombre maximal de consignes d'un scénario importé. */
@@ -241,7 +244,10 @@ const populationEntry: Check = (value, path) =>
     count: { check: integer(1, MAX_TOTAL_FISH) },
   });
 
-/** Champs du bac de départ : chaque champ de `ScenarioStartTank` a sa règle (vérifié à la compilation). */
+/**
+ * Champs du bac de départ : chaque champ de `ScenarioStartTank` a sa règle (vérifié à la
+ * compilation).
+ */
 const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   environment: { check: oneOf(isEnvironmentId, 'environment') },
   newFilter: { check: isBoolean },
@@ -301,6 +307,7 @@ const CONDITION_FIELDS: {
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },
+  'ration-kept-days': { pellets: isNumber, days: isNumber },
   'current-at-least': { level: oneOf(isCurrentLevel, 'current-level') },
 };
 
@@ -379,7 +386,8 @@ function readJson(text: string): { readonly value: unknown } | undefined {
 /**
  * Analyse le contenu `text` d'un fichier de scénario (#1194) : taille bornée
  * (`MAX_SCENARIO_FILE_CHARS`), JSON, forme exacte de `ClassroomScenario` (aucun champ inconnu,
- * textes non vides et bornés, valeurs connues), puis `scenarioProblem` (`validateScenario`). Ne lève jamais.
+ * textes non vides et bornés, valeurs connues), puis `scenarioProblem` (`validateScenario`). Ne
+ * lève jamais.
  */
 export function parseScenario(text: string): ScenarioImport {
   if (text.length > MAX_SCENARIO_FILE_CHARS) {

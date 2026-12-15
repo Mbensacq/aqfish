@@ -4,6 +4,13 @@
  * raison sinon, en français (`what` : la grandeur). Pur, sans état.
  */
 
+/**
+ * Jours de jeu qu'une condition « jours écoulés » peut viser, au plus (#1176) ; ici plutôt que
+ * dans `sim/classroom-scenario.ts` pour que les conditions de soin la lisent sans cycle d'import
+ * (#1200).
+ */
+export const MAX_SCENARIO_DAYS = 30;
+
 /** Vrai si `value` est un entier dans [`min`, `max`]. */
 function isCountIn(value: number, min: number, max: number): boolean {
   return Number.isInteger(value) && value >= min && value <= max;

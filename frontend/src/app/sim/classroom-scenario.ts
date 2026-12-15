@@ -37,7 +37,14 @@ import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
 import type { ScenarioLevel } from './scenario-level';
-import { aboveOutOf, atMostOutOf, countOutOf, outOf, strictlyInsideOutOf } from './scenario-bounds';
+import {
+  aboveOutOf,
+  atMostOutOf,
+  countOutOf,
+  MAX_SCENARIO_DAYS,
+  outOf,
+  strictlyInsideOutOf,
+} from './scenario-bounds';
 import { MAX_HARDNESS, MIN_HARDNESS, waterHardness } from './water-hardness';
 
 /**
@@ -145,14 +152,17 @@ export type ScenarioCondition =
    */
   | { readonly kind: 'ration-at-most'; readonly pellets: number }
   /**
+   * Au moins `days` jours de jeu écoulés depuis le début du scénario, la ration tenue à au plus
+   * `pellets` granulés par jour entamé, en moyenne (#1200) : une consigne de durée qui contrôle
+   * encore la ration, alors que `ration-at-most`, cochée, ne l'est plus.
+   */
+  | { readonly kind: 'ration-kept-days'; readonly pellets: number; readonly days: number }
+  /**
    * Courant du bac réglé au moins à la force `level`, `doux` ou `fort` (`World.current`,
    * `sim/water-current.ts`, #1192) : vraie seulement après le réglage, le temps ne la valide
    * jamais.
    */
   | { readonly kind: 'current-at-least'; readonly level: CurrentLevel };
-
-/** Jours de jeu qu'une condition « jours écoulés » peut viser, au plus (#1176). */
-export const MAX_SCENARIO_DAYS = 30;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {

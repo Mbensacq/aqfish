@@ -1,6 +1,9 @@
 import type { IMPORT_FR } from './catalog-import-fr';
 
-/** Catalogue anglais des refus d'un scénario importé (#1194, #1204) : mêmes clés que `catalog-import-fr.ts`. */
+/**
+ * Catalogue anglais des refus d'un scénario importé (#1194, #1204) : mêmes clés que
+ * `catalog-import-fr.ts`.
+ */
 export const IMPORT_EN: Readonly<Record<keyof typeof IMPORT_FR, string>> = {
   'scenario.import.error.tooLarge': 'File rejected: too large for a scenario.',
   'scenario.import.error.invalidJson': 'File rejected: it is not a readable JSON file.',

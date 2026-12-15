@@ -132,6 +132,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.quarantineTreatment': 'White spot treatment under way in quarantine',
   'scenario.condition.leftoverFoodAtMost': 'Uneaten pellets in the tank: at most {count}',
   'scenario.condition.rationAtMost': 'Ration: at most {count} pellets per game day, on average',
+  'scenario.condition.rationKeptDays':
+    'Game days elapsed: at least {days}, ration of at most {count} pellets per day on average',
   'scenario.condition.currentAtLeast': 'Current: at least {level}',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
@@ -480,14 +482,14 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     '“Feed” button or G key, one click per game day at most: a small ration, not the summer handful.',
   'scenario.hiverBassin.ration.why': `In cold water, the koi digests slowly and is hardly hungry: below ${WINTER_COLD} °C, it is fed little, with easily digested food, and not at all when the water nears ${COLD_DORMANT_TEMPERATURE} °C (common keepers' advice, game approximation). What it does not eat rots on the bottom and turns into ammonia.`,
   'scenario.hiverBassin.winter.title': 'Get through the first cold days',
-  'scenario.hiverBassin.winter.action': `Let the tank run (speed ×4), one click on “Feed” per day at most, until game day ${WINTER_DAYS}; follow the NH₃/NH₄⁺ curve.`,
+  'scenario.hiverBassin.winter.action': `Let the tank run (speed ×4), one click on “Feed” per day at most, until game day ${WINTER_DAYS}; follow the NH₃/NH₄⁺ curve. This step is ticked only if the ration is still kept, on average, since the start.`,
   'scenario.hiverBassin.winter.why':
     'With a small ration, eaten in full, the water stays healthy and the koi spend the winter slowed down, in good health. With the summer ration, uneaten food would make the ammonia rise (game approximation).',
   'scenario.courantRiviere.title': 'The river current',
   'scenario.courantRiviere.goal':
-    'See that a river fish lives facing the current: it turns upstream to hold its place, and the current carries whatever floats downstream.',
+    'See that a river fish lives in the current: the school moves upstream and stays there to hold its place, and the current carries whatever floats downstream.',
   'scenario.courantRiviere.conclusion':
-    'In a river, the water never stops: the fish that live there swim facing the current to hold their place, and the current brings them their food. A still-water fish would be carried away.',
+    'In a river, the water never stops: the fish that live there move up the current and keep upstream to hold their place, and the current brings them their food. A still-water fish would be carried away.',
   'scenario.courantRiviere.calm.title': 'Look at the still water',
   'scenario.courantRiviere.calm.action':
     'Watch the danios and the bristlenose pleco swim, then “Maintenance” at the bottom: “Done” on “Water test”.',
@@ -497,13 +499,13 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.courantRiviere.gentle.action':
     'Settings, Water and equipment: “Current: off” button, once: the current becomes gentle. Chevrons on the sand show which way the water flows.',
   'scenario.courantRiviere.gentle.why': `With a gentle current, the water moves ${GENTLE_CURRENT_CM} cm per second (game approximation): the tank pump drives it, like the current of a river.`,
-  'scenario.courantRiviere.strong.title': 'Watch the fish face the current',
+  'scenario.courantRiviere.strong.title': 'Watch the school move upstream',
   'scenario.courantRiviere.strong.action':
     'Press the button again: the current becomes strong. Watch the danios move upstream, opposite the chevrons, and stay there.',
   'scenario.courantRiviere.strong.why': `A river fish swims facing the current to hold its place without being carried away: this is rheotaxis. With a strong current (${STRONG_CURRENT_CM} cm per second), the danios gain a little upstream and gather on that side of the tank (game approximation).`,
   'scenario.courantRiviere.food.title': 'Feed in the current',
   'scenario.courantRiviere.food.action':
-    '“Feed” button or G key, upstream in the tank: watch the pellets drift downstream as they sink.',
+    'With the current set to strong, “Feed” button or G key, upstream in the tank: watch the pellets drift downstream as they sink. A meal given earlier in the session already ticks this step.',
   'scenario.courantRiviere.food.why':
     'The current carries whatever floats or sinks: the pellets end their fall further downstream, where they settle. In a river, fish wait facing the current for what it brings them (game approximation for the drift).',
 };

@@ -368,6 +368,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
     'leftover-food-at-most': { kind: 'leftover-food-at-most', count: 0 },
     'ration-at-most': { kind: 'ration-at-most', pellets: 3 },
+    'ration-kept-days': { kind: 'ration-kept-days', pellets: 3, days: 2 },
     'current-at-least': { kind: 'current-at-least', level: 'fort' },
   };
 
