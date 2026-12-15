@@ -6,12 +6,12 @@ import {
   NITROGEN_CYCLE_SCENARIO,
   scenarioFacts,
   scenarioStartWorld,
-  validateScenario,
   type ClassroomScenario,
   type ScenarioCondition,
   type ScenarioFacts,
   type ScenarioStartTank,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import type { MutableWaterState } from './water';
 import { cloneWorld } from './world';
 

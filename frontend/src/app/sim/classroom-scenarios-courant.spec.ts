@@ -6,12 +6,12 @@ import {
   scenarioFacts,
   scenarioStartWorld,
   startScenario,
-  validateScenario,
   type ClassroomScenario,
   type ScenarioCondition,
   type ScenarioFacts,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import {
   CURRENT_POPULATION,
   CURRENT_SCENARIO,

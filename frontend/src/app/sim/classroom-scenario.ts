@@ -29,7 +29,6 @@ import { MAX_PH, MIN_PH } from './water-ph';
 import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
-import { invalidStart } from './scenario-start-check';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
 import type { CurrentLevel } from './water-current';
@@ -37,7 +36,7 @@ import { MAX_CONCENTRATIONS } from './water-units';
 import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
-import { invalidLevelOrDuration, type ScenarioLevel } from './scenario-level';
+import type { ScenarioLevel } from './scenario-level';
 import { aboveOutOf, atMostOutOf, countOutOf, outOf, strictlyInsideOutOf } from './scenario-bounds';
 import { MAX_HARDNESS, MIN_HARDNESS, waterHardness } from './water-hardness';
 
@@ -392,10 +391,6 @@ export interface ScenarioView {
   readonly current: ScenarioStep | null;
 }
 
-/** Résultat de la validation d'un scénario. */
-export type ScenarioValidation =
-  { readonly ok: true } | { readonly ok: false; readonly error: string };
-
 /**
  * Instantané de `world`, sans le modifier ; la quarantaine de la pièce (`quarantine`, #1177) est
  * lue à part, le bac affiché ne la connaît pas (aucune par défaut).
@@ -748,7 +743,7 @@ function waterUnreachable(condition: WaterCondition): string | null {
 }
 
 /** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
-function unreachable(condition: ScenarioCondition): string | null {
+export function unreachable(condition: ScenarioCondition): string | null {
   if (isWaterCondition(condition)) {
     return waterUnreachable(condition);
   }
@@ -770,45 +765,4 @@ function unreachable(condition: ScenarioCondition): string | null {
     case 'maintenance-done':
       return null;
   }
-}
-
-/**
- * Valide `scenario` : niveau connu et durée estimée dans les bornes (#1147), au moins une consigne,
- * identifiants uniques, bac de départ dans les bornes
- * (consigne du chauffage, température de l'eau, ammoniaque, nitrites, nitrates, pH, éclairage,
- * algues, porteurs des points blancs, encrassement de l'éponge, restes de nourriture),
- * chaque condition atteignable (bornes de la simulation) et **fausse** sur le bac de départ
- * (sinon la consigne se cocherait seule). Ne lève jamais.
- */
-export function validateScenario(scenario: ClassroomScenario): ScenarioValidation {
-  const meta = invalidLevelOrDuration(scenario.level, scenario.durationMinutes);
-  if (meta !== null) {
-    return { ok: false, error: `${scenario.id} : ${meta}` };
-  }
-  if (scenario.goal.trim() === '') {
-    return { ok: false, error: `${scenario.id} : but de la fiche de l’enseignant manquant` };
-  }
-  if (scenario.steps.length === 0) {
-    return { ok: false, error: `${scenario.id} : aucune consigne` };
-  }
-  const ids = scenario.steps.map((step) => step.id);
-  if (new Set(ids).size !== ids.length) {
-    return { ok: false, error: `${scenario.id} : identifiants de consignes en double` };
-  }
-  const start = invalidStart(scenario.start);
-  if (start !== null) {
-    return { ok: false, error: `${scenario.id} : bac de départ invalide, ${start}` };
-  }
-  const facts = scenarioFacts(scenarioStartWorld(scenario));
-  const progress = startScenario(scenario, facts);
-  for (const step of scenario.steps) {
-    const reason = unreachable(step.condition);
-    if (reason !== null) {
-      return { ok: false, error: `${scenario.id}, ${step.id} : impossible à atteindre, ${reason}` };
-    }
-    if (conditionMet(step.condition, progress, facts)) {
-      return { ok: false, error: `${scenario.id}, ${step.id} : déjà vraie sur le bac de départ` };
-    }
-  }
-  return { ok: true };
 }

@@ -1,43 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 
-import {
-  MAX_SCENARIO_FILE_CHARS,
-  parseScenario,
-  type ScenarioImportCode,
-} from '../../sim/scenario-import';
-import type { MessageKey } from '../i18n/catalog-fr';
+import { MAX_SCENARIO_FILE_CHARS, parseScenario } from '../../sim/scenario-import';
 import { I18n } from '../i18n/i18n';
 import { ClassroomScenarioSession } from './classroom-scenario-session';
-
-/** Message de chaque refus (#1194) : `{path}` est le champ fautif, `{detail}` la raison précise. */
-const ERROR_KEYS: Readonly<Record<ScenarioImportCode | 'refused', MessageKey>> = {
-  'too-large': 'scenario.import.error.tooLarge',
-  'invalid-json': 'scenario.import.error.invalidJson',
-  'wrong-type': 'scenario.import.error.wrongType',
-  'missing-field': 'scenario.import.error.missingField',
-  'unknown-field': 'scenario.import.error.unknownField',
-  'empty-text': 'scenario.import.error.emptyText',
-  'text-too-long': 'scenario.import.error.textTooLong',
-  'invalid-id': 'scenario.import.error.invalidId',
-  'unknown-value': 'scenario.import.error.unknownValue',
-  'unknown-condition': 'scenario.import.error.unknownCondition',
-  'too-many-items': 'scenario.import.error.tooManyItems',
-  'invalid-scenario': 'scenario.import.error.invalidScenario',
-  refused: 'scenario.import.error.refused',
-};
+import { importFailureText, type ImportFailure } from './scenario-import-text';
 
 /**
  * Octets lus au plus : un caractère tient en 4 octets d'UTF-8 au plus. Au-delà, le fichier est
  * refusé sans être lu ; en deçà, `parseScenario` compte les caractères.
  */
 const MAX_FILE_BYTES = MAX_SCENARIO_FILE_CHARS * 4;
-
-/** Refus affiché : code, champ fautif et raison précise. */
-interface ImportFailure {
-  readonly code: ScenarioImportCode | 'refused';
-  readonly path: string;
-  readonly detail: string;
-}
 
 /**
  * « Importer un scénario » (#1194, ADR 0214) : choisit un fichier JSON, le valide
@@ -71,7 +43,7 @@ interface ImportFailure {
         data-scenario-import-error
         [attr.data-code]="failure.code"
       >
-        {{ t(errorKeys[failure.code], { path: failure.path, detail: failure.detail }) }}
+        {{ failureText(failure) }}
       </p>
     }`,
   styleUrl: './scenario-import.scss',
@@ -80,10 +52,14 @@ interface ImportFailure {
 export class ScenarioImport {
   protected readonly t = inject(I18n).t;
   private readonly session = inject(ClassroomScenarioSession);
-  protected readonly errorKeys = ERROR_KEYS;
 
   /** Dernier refus, effacé au lancement suivant. */
   protected readonly failure = signal<ImportFailure | null>(null);
+
+  /** Message de `failure` dans la langue de l'interface (#1204). */
+  protected failureText(failure: ImportFailure): string {
+    return importFailureText(this.t, failure);
+  }
 
   /** Scénario importé et lancé : le guide se ferme. */
   readonly launched = output<void>();
@@ -96,14 +72,14 @@ export class ScenarioImport {
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
-      this.failure.set({ code: 'too-large', path: '', detail: `${file.size}` });
+      this.failure.set({ code: 'too-large', path: '', detail: { kind: 'none' } });
       return;
     }
     let text: string;
     try {
       text = await file.text();
     } catch {
-      this.failure.set({ code: 'invalid-json', path: '', detail: '' });
+      this.failure.set({ code: 'invalid-json', path: '', detail: { kind: 'none' } });
       return;
     }
     this.importText(text);
@@ -117,7 +93,7 @@ export class ScenarioImport {
       return false;
     }
     if (!this.session.launchImported(result.scenario)) {
-      this.failure.set({ code: 'refused', path: '', detail: '' });
+      this.failure.set({ code: 'refused', path: '', detail: { kind: 'none' } });
       return false;
     }
     this.failure.set(null);

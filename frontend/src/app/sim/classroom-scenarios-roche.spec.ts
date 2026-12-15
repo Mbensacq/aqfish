@@ -7,12 +7,12 @@ import {
   scenarioFacts,
   scenarioStartWorld,
   startScenario,
-  validateScenario,
   type ClassroomScenario,
   type ScenarioCondition,
   type ScenarioFacts,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import { ROCK_KH, ROCK_PH, ROCK_SCENARIO, ROCK_START_KH } from './classroom-scenario-rock';
 import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
 import { addDecorItem, scaleDecorItem, setDecorInPlace } from './decor-edit';

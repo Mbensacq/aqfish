@@ -160,22 +160,6 @@ export const CLASSROOM_FR = {
     'Un scénario écrit par l’enseignant : il n’est pas enregistré, et votre bac non plus.',
   'scenario.import.running':
     'Scénario importé d’un fichier : il ne compte pas dans votre progression.',
-  'scenario.import.error.tooLarge': 'Fichier refusé : trop gros pour un scénario.',
-  'scenario.import.error.invalidJson': 'Fichier refusé : ce n’est pas un fichier JSON lisible.',
-  'scenario.import.error.wrongType': 'Fichier refusé, « {path} » : {detail}.',
-  'scenario.import.error.missingField': 'Fichier refusé : le champ « {path} » manque.',
-  'scenario.import.error.unknownField': 'Fichier refusé : le champ « {path} » est inconnu.',
-  'scenario.import.error.emptyText': 'Fichier refusé : le texte « {path} » est vide.',
-  'scenario.import.error.textTooLong':
-    'Fichier refusé : le texte « {path} » est trop long ({detail}).',
-  'scenario.import.error.invalidId':
-    'Fichier refusé : l’identifiant « {path} » ne doit contenir que des minuscules, des chiffres et des tirets.',
-  'scenario.import.error.unknownValue': 'Fichier refusé, « {path} » : {detail}.',
-  'scenario.import.error.unknownCondition': 'Fichier refusé, « {path} » : {detail}.',
-  'scenario.import.error.tooManyItems':
-    'Fichier refusé : la liste « {path} » est trop longue ({detail}).',
-  'scenario.import.error.invalidScenario': 'Scénario refusé : {detail}.',
-  'scenario.import.error.refused': 'Le bac de départ du scénario n’a pas pu être installé.',
   'scenario.cycleAzote.title': 'Le cycle de l’azote',
   'scenario.cycleAzote.goal':
     'Comprendre comment un filtre neuf apprend à éliminer les déchets des poissons : l’ammoniaque monte, puis les nitrites, puis les nitrates.',

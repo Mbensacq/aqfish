@@ -29,7 +29,7 @@ import {
   type JournalDay,
 } from '../../sim/journal-days';
 import { describedJournalEntry, JOURNAL_TEXTS } from '../../sim/journal-text';
-import { SEASON_LABELS, type PondSeason } from '../../sim/pond-season';
+import { POND_SEASONS } from '../../sim/pond-season';
 import {
   describedFreshWaterHint,
   describedFreshWaterWarnings,
@@ -140,7 +140,7 @@ const READOUTS: readonly TankCapacityReadout[] = [false, true].flatMap((decor) =
   })),
 );
 
-const SEASONS = Object.keys(SEASON_LABELS) as PondSeason[]; // clés de `SEASON_LABELS`
+const SEASONS = POND_SEASONS;
 
 describe('séance, journal et capacité traduits (#1054)', () => {
   it('le français du catalogue est mot pour mot celui de sim/, sans clé de trop', () => {
@@ -166,9 +166,9 @@ describe('séance, journal et capacité traduits (#1054)', () => {
       expect(journalViewLabel(fr, view)).toBe(JOURNAL_VIEW_LABELS[view]);
     }
     expect(journalEmptyText(fr)).toBe(JOURNAL_EMPTY_TEXT);
-    for (const season of SEASONS) {
-      expect(JOURNAL_TEXTS[`season.${season}`]).toBe(SEASON_LABELS[season]);
-    }
+    expect(Object.keys(JOURNAL_TEXTS).filter((key) => key.startsWith('season.'))).toEqual(
+      SEASONS.map((season) => `season.${season}`),
+    );
     for (const kind of TREATMENT_KINDS) {
       expect(JOURNAL_TEXTS[`treatment.${kind}`]).toBe(TREATMENTS[kind].label);
     }

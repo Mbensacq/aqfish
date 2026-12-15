@@ -1,13 +1,7 @@
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import type { JournalLine } from './journal';
 import { JOURNAL_TEXTS } from './journal-text';
-import {
-  dayOfYear,
-  SEASON_LABELS,
-  seasonOfDay,
-  START_DAY_OF_YEAR,
-  type PondSeason,
-} from './pond-season';
+import { dayOfYear, seasonOfDay, START_DAY_OF_YEAR, type PondSeason } from './pond-season';
 
 /**
  * Vue « Par jour » du journal du bac (#894) : les lignes d'un même jour de jeu regroupées sous un
@@ -56,7 +50,7 @@ export function journalDaySeason(day: number, startDay = START_DAY_OF_YEAR): Pon
  */
 export function journalDayHeading(day: number, season: PondSeason, count: number): string {
   const events = count === 1 ? '1 événement' : `${count} événements`;
-  return `Jour ${day} · ${SEASON_LABELS[season]} · ${events}`;
+  return `Jour ${day} · ${JOURNAL_TEXTS[`season.${season}`]} · ${events}`;
 }
 
 /**

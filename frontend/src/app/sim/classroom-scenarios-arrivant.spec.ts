@@ -6,10 +6,10 @@ import {
   scenarioFacts,
   scenarioStartWorld,
   startScenario,
-  validateScenario,
   type ClassroomScenario,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import {
   NEWCOMER_CARRIERS,
   NEWCOMER_INCUBATION_MINUTES,

@@ -6,10 +6,10 @@ import {
   scenarioFacts,
   scenarioStartWorld,
   startScenario,
-  validateScenario,
   type ClassroomScenario,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import {
   DIRTY_FILTER_CLEAN_SPONGE,
   DIRTY_FILTER_POPULATION,

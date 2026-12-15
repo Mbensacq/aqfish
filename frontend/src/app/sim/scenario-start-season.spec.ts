@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { scenarioStartWorld, validateScenario } from './classroom-scenario';
+import { scenarioStartWorld } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import { WINTER_SCENARIO } from './classroom-scenario-winter';
 import { SIM_DT } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';

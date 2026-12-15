@@ -6,9 +6,9 @@ import {
   scenarioFacts,
   scenarioStartWorld,
   startScenario,
-  validateScenario,
   type ScenarioProgress,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import {
   SICK_FISH_CARRIERS,
   SICK_FISH_HEAT,

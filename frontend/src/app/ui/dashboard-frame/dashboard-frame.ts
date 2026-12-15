@@ -33,6 +33,7 @@ import { I18n } from '../i18n/i18n';
 import { DAY_PHASE_KEYS, dayIconPixels, DAY_ICON_GRID } from '../day-indicator/day-indicator';
 import { CHEVRON_ICON_PIXELS, LEVEL_ICON_GRID, levelIconPixels } from './level-icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
+import { seasonTextIn } from './season-text';
 import { WaterHistoryChart } from './water-history-chart';
 import { publishHostHeight } from '../publish-host-height';
 import { DEFAULT_WATER_READOUT, GAUGE_MAX, type WaterReadout } from '../../sim/water-quality';
@@ -375,7 +376,10 @@ export class DashboardFrame {
   );
   protected readonly speedText = computed(() => speedLabel(this.speed()));
   /** Saison du bassin (#858) ; `null` pour un bac intérieur. */
-  protected readonly season = computed(() => dashboardSeason(this.sample()));
+  protected readonly season = computed(() => {
+    const season = dashboardSeason(this.sample());
+    return season === null ? null : { ...season, ...seasonTextIn(this.t, season) };
+  });
   private readonly seasonSpoken = computed(() => {
     const season = this.season();
     return season === null ? '' : `${season.text}, `;

@@ -18,7 +18,7 @@ import {
   JOURNAL_VIEWS,
 } from './journal-days';
 import { describedJournalDayHeading, frenchJournalText, rawJournalText } from './journal-text';
-import { SEASON_LABELS, type PondSeason } from './pond-season';
+import { POND_SEASONS } from './pond-season';
 
 const line = (
   day: number,
@@ -108,7 +108,7 @@ describe('journal par jour (#894)', () => {
   });
 
   it('en-tête : le chemin français direct égale le texte décrit composé en français (#1063)', () => {
-    for (const season of Object.keys(SEASON_LABELS) as PondSeason[]) {
+    for (const season of POND_SEASONS) {
       for (const [day, count] of [
         [1, 1],
         [3, 2],

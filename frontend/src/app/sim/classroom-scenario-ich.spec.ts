@@ -6,12 +6,12 @@ import {
   scenarioFacts,
   scenarioStartWorld,
   startScenario,
-  validateScenario,
   type ClassroomScenario,
   type ScenarioCondition,
   type ScenarioFacts,
   type ScenarioStartTank,
 } from './classroom-scenario';
+import { validateScenario } from './scenario-validation';
 import { MAX_TOTAL_FISH } from './constants';
 import { ICH_AGGRAVATED_AT } from './disease';
 import type { MutableWaterState } from './water';

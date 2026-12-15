@@ -160,20 +160,6 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
     'A scenario written by the teacher: it is not saved, and neither is your tank.',
   'scenario.import.running':
     'Scenario imported from a file: it does not count towards your progress.',
-  'scenario.import.error.tooLarge': 'File rejected: too large for a scenario.',
-  'scenario.import.error.invalidJson': 'File rejected: it is not a readable JSON file.',
-  'scenario.import.error.wrongType': 'File rejected, “{path}”: {detail}.',
-  'scenario.import.error.missingField': 'File rejected: the field “{path}” is missing.',
-  'scenario.import.error.unknownField': 'File rejected: the field “{path}” is unknown.',
-  'scenario.import.error.emptyText': 'File rejected: the text “{path}” is empty.',
-  'scenario.import.error.textTooLong': 'File rejected: the text “{path}” is too long ({detail}).',
-  'scenario.import.error.invalidId':
-    'File rejected: the identifier “{path}” may only contain lowercase letters, digits and hyphens.',
-  'scenario.import.error.unknownValue': 'File rejected, “{path}”: {detail}.',
-  'scenario.import.error.unknownCondition': 'File rejected, “{path}”: {detail}.',
-  'scenario.import.error.tooManyItems': 'File rejected: the list “{path}” is too long ({detail}).',
-  'scenario.import.error.invalidScenario': 'Scenario rejected: {detail}.',
-  'scenario.import.error.refused': 'The starting tank of the scenario could not be set up.',
   'scenario.cycleAzote.title': 'The nitrogen cycle',
   'scenario.cycleAzote.goal':
     'Understand how a new filter learns to remove fish waste: ammonia rises, then nitrite, then nitrate.',

@@ -1,14 +1,14 @@
-import {
-  validateScenario,
-  type ClassroomScenario,
-  type ScenarioCondition,
-  type ScenarioStartTank,
-  type ScenarioStep,
+import type {
+  ClassroomScenario,
+  ScenarioCondition,
+  ScenarioStartTank,
+  ScenarioStep,
 } from './classroom-scenario';
 import { isEnvironmentId, livesIn } from './environment';
 import { isMaintenanceTask } from './maintenance';
 import { isSpeciesId, MAX_TOTAL_FISH } from './population';
 import { isScenarioLevel } from './scenario-level';
+import { scenarioProblem, type ScenarioProblem } from './scenario-validation';
 import { isCurrentLevel } from './water-current';
 import { MAX_CONCENTRATIONS } from './water-units';
 
@@ -17,8 +17,8 @@ import { MAX_CONCENTRATIONS } from './water-units';
  * sien sans modifier le code. Le fichier est une **donnée non fiable** : sa forme est vérifiée
  * champ par champ (types, champs inconnus, longueurs, valeurs connues), puis le scénario passe
  * par `validateScenario` (conditions atteignables et fausses au départ, bac de départ dans les
- * bornes). Chaque refus porte un code, le chemin du champ fautif et un détail en français. Les
- * textes sont gardés tels quels : l'interface les affiche en texte, jamais en HTML. Pur, ne lève
+ * bornes). Chaque refus porte un code, le chemin du champ fautif et un détail structuré, sans
+ * texte : l'interface compose le message dans sa langue (#1204). Les textes sont gardés tels quels : l'interface les affiche en texte, jamais en HTML. Pur, ne lève
  * jamais.
  */
 
@@ -60,12 +60,37 @@ export type ScenarioImportCode =
   | 'too-many-items'
   | 'invalid-scenario';
 
+/** Type attendu d'une valeur. */
+export type ScenarioImportExpected = 'number' | 'boolean' | 'text' | 'object' | 'list';
+
+/** Liste fermée d'une valeur refusée car inconnue. */
+export type ScenarioImportList =
+  'species' | 'environment' | 'compound' | 'maintenance-task' | 'current-level' | 'level';
+
+/**
+ * Précision d'un refus, sans texte (#1204) : les valeurs `received` sont recopiées du fichier
+ * (40 caractères au plus) et affichées en texte.
+ */
+export type ScenarioImportDetail =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'expected'; readonly expected: ScenarioImportExpected }
+  | { readonly kind: 'integer'; readonly min: number; readonly max: number }
+  | { readonly kind: 'max-chars'; readonly max: number; readonly received: number }
+  | { readonly kind: 'max-items'; readonly max: number; readonly received: number }
+  | { readonly kind: 'unknown'; readonly list: ScenarioImportList; readonly received: string }
+  | { readonly kind: 'foreign-species'; readonly species: string; readonly environment: string }
+  | { readonly kind: 'unknown-condition'; readonly received: string }
+  | { readonly kind: 'scenario'; readonly problem: ScenarioProblem };
+
 /** Refus : code, chemin du champ (`steps[2].condition.kind`, vide pour le fichier) et détail. */
 export interface ScenarioImportError {
   readonly code: ScenarioImportCode;
   readonly path: string;
-  readonly detail: string;
+  readonly detail: ScenarioImportDetail;
 }
+
+/** Aucune précision. */
+const NONE: ScenarioImportDetail = { kind: 'none' };
 
 /** Résultat de `parseScenario`. */
 export type ScenarioImport =
@@ -81,8 +106,16 @@ interface FieldRule {
   readonly optional?: true;
 }
 
-function refuse(code: ScenarioImportCode, path: string, detail: string): ScenarioImportError {
+function refuse(
+  code: ScenarioImportCode,
+  path: string,
+  detail: ScenarioImportDetail,
+): ScenarioImportError {
   return { code, path, detail };
+}
+
+function expected(type: ScenarioImportExpected): ScenarioImportDetail {
+  return { kind: 'expected', expected: type };
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -92,35 +125,33 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 const isNumber: Check = (value, path) =>
   typeof value === 'number' && Number.isFinite(value)
     ? null
-    : refuse('wrong-type', path, 'nombre attendu');
+    : refuse('wrong-type', path, expected('number'));
 
 const isBoolean: Check = (value, path) =>
-  typeof value === 'boolean' ? null : refuse('wrong-type', path, 'booléen attendu');
+  typeof value === 'boolean' ? null : refuse('wrong-type', path, expected('boolean'));
 
 /** Texte non vide d'au plus `max` caractères. */
 function text(max: number): Check {
   return (value, path) => {
     if (typeof value !== 'string') {
-      return refuse('wrong-type', path, 'texte attendu');
+      return refuse('wrong-type', path, expected('text'));
     }
     if (value.trim() === '') {
-      return refuse('empty-text', path, 'texte vide');
+      return refuse('empty-text', path, NONE);
     }
     return value.length > max
-      ? refuse('text-too-long', path, `${max} caractères au plus (reçu : ${value.length})`)
+      ? refuse('text-too-long', path, { kind: 'max-chars', max, received: value.length })
       : null;
   };
 }
 
 const identifier: Check = (value, path) => {
   if (typeof value !== 'string') {
-    return refuse('wrong-type', path, 'texte attendu');
+    return refuse('wrong-type', path, expected('text'));
   }
   return (
     text(MAX_TEXT_LENGTHS.id)(value, path) ??
-    (ID_PATTERN.test(value)
-      ? null
-      : refuse('invalid-id', path, 'minuscules, chiffres et tirets seulement'))
+    (ID_PATTERN.test(value) ? null : refuse('invalid-id', path, NONE))
   );
 };
 
@@ -129,18 +160,18 @@ function integer(min: number, max: number): Check {
   return (value, path) =>
     typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
       ? null
-      : refuse('wrong-type', path, `entier dans [${min}, ${max}] attendu`);
+      : refuse('wrong-type', path, { kind: 'integer', min, max });
 }
 
-/** Valeur de la liste fermée décrite par `isKnown` (`what` : nom de la liste). */
-function oneOf(isKnown: (value: unknown) => boolean, what: string): Check {
+/** Valeur de la liste fermée `list` décrite par `isKnown`. */
+function oneOf(isKnown: (value: unknown) => boolean, list: ScenarioImportList): Check {
   return (value, path) => {
     if (typeof value !== 'string') {
-      return refuse('wrong-type', path, 'texte attendu');
+      return refuse('wrong-type', path, expected('text'));
     }
     return isKnown(value)
       ? null
-      : refuse('unknown-value', path, `${what} inconnu (reçu : ${value.slice(0, 40)})`);
+      : refuse('unknown-value', path, { kind: 'unknown', list, received: value.slice(0, 40) });
   };
 }
 
@@ -154,11 +185,11 @@ function checkObject(
   rules: Readonly<Record<string, FieldRule>>,
 ): ScenarioImportError | null {
   if (!isRecord(value)) {
-    return refuse('wrong-type', path, 'objet attendu');
+    return refuse('wrong-type', path, expected('object'));
   }
   const unknown = Object.keys(value).find((key) => !Object.hasOwn(rules, key));
   if (unknown !== undefined) {
-    return refuse('unknown-field', join(path, unknown.slice(0, 40)), 'champ inconnu');
+    return refuse('unknown-field', join(path, unknown.slice(0, 40)), NONE);
   }
   for (const [key, rule] of Object.entries(rules)) {
     const error = checkField(value, key, rule, join(path, key));
@@ -176,7 +207,7 @@ function checkField(
   path: string,
 ): ScenarioImportError | null {
   if (!Object.hasOwn(value, key)) {
-    return rule.optional ? null : refuse('missing-field', path, 'champ obligatoire');
+    return rule.optional ? null : refuse('missing-field', path, NONE);
   }
   return rule.check(value[key], path);
 }
@@ -189,10 +220,10 @@ function join(path: string, key: string): string {
 function list(max: number, item: Check): Check {
   return (value, path) => {
     if (!Array.isArray(value)) {
-      return refuse('wrong-type', path, 'liste attendue');
+      return refuse('wrong-type', path, expected('list'));
     }
     if (value.length > max) {
-      return refuse('too-many-items', path, `${max} éléments au plus (reçu : ${value.length})`);
+      return refuse('too-many-items', path, { kind: 'max-items', max, received: value.length });
     }
     for (const [index, element] of value.entries()) {
       const error = item(element, `${path}[${index}]`);
@@ -206,13 +237,13 @@ function list(max: number, item: Check): Check {
 
 const populationEntry: Check = (value, path) =>
   checkObject(value, path, {
-    species: { check: oneOf(isSpeciesId, 'espèce') },
+    species: { check: oneOf(isSpeciesId, 'species') },
     count: { check: integer(1, MAX_TOTAL_FISH) },
   });
 
 /** Champs du bac de départ : chaque champ de `ScenarioStartTank` a sa règle (vérifié à la compilation). */
 const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
-  environment: { check: oneOf(isEnvironmentId, 'environnement') },
+  environment: { check: oneOf(isEnvironmentId, 'environment') },
   newFilter: { check: isBoolean },
   population: { check: list(MAX_POPULATION_ENTRIES, populationEntry), optional: true },
   heater: { check: isNumber, optional: true },
@@ -244,15 +275,15 @@ const CONDITION_FIELDS: {
 } = {
   'animals-at-least': { count: isNumber },
   fed: {},
-  'compound-at-least': { compound: oneOf(isCompound, 'composé'), mgPerLiter: isNumber },
-  'maintenance-done': { task: oneOf(isMaintenanceTask, 'tâche d’entretien') },
+  'compound-at-least': { compound: oneOf(isCompound, 'compound'), mgPerLiter: isNumber },
+  'maintenance-done': { task: oneOf(isMaintenanceTask, 'maintenance-task') },
   'animals-at-most': { count: isNumber },
   'temperature-at-most': { celsius: isNumber },
   'temperature-at-least': { celsius: isNumber },
   'heater-at-least': { celsius: isNumber },
   'ich-visible-at-least': { count: isNumber },
   'plants-at-least': { count: isNumber },
-  'compound-at-most': { compound: oneOf(isCompound, 'composé'), mgPerLiter: isNumber },
+  'compound-at-most': { compound: oneOf(isCompound, 'compound'), mgPerLiter: isNumber },
   'ph-at-least': { ph: isNumber },
   'ph-at-most': { ph: isNumber },
   'kh-at-least': { kh: isNumber },
@@ -266,11 +297,11 @@ const CONDITION_FIELDS: {
   'bacteria-starter-active': {},
   'feeder-installed-and-filled': {},
   'days-elapsed-at-least': { days: isNumber },
-  'animal-in-quarantine': { species: oneOf(isSpeciesId, 'espèce') },
+  'animal-in-quarantine': { species: oneOf(isSpeciesId, 'species') },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },
-  'current-at-least': { level: oneOf(isCurrentLevel, 'force de courant') },
+  'current-at-least': { level: oneOf(isCurrentLevel, 'current-level') },
 };
 
 /** Genres de condition connus. */
@@ -282,16 +313,12 @@ function isConditionKind(value: unknown): value is ConditionKind {
 
 const condition: Check = (value, path) => {
   if (!isRecord(value)) {
-    return refuse('wrong-type', path, 'objet attendu');
+    return refuse('wrong-type', path, expected('object'));
   }
   const kind = value['kind'];
   if (!isConditionKind(kind)) {
     const received = typeof kind === 'string' ? kind.slice(0, 40) : String(kind);
-    return refuse(
-      'unknown-condition',
-      join(path, 'kind'),
-      `condition inconnue (reçu : ${received})`,
-    );
+    return refuse('unknown-condition', join(path, 'kind'), { kind: 'unknown-condition', received });
   }
   const rules: Record<string, FieldRule> = { kind: { check: () => null } };
   for (const [key, check] of Object.entries<Check>(CONDITION_FIELDS[kind])) {
@@ -314,7 +341,7 @@ const STEP_FIELDS: { readonly [K in keyof ScenarioStep]-?: FieldRule } = {
 const SCENARIO_FIELDS: { readonly [K in keyof ClassroomScenario]-?: FieldRule } = {
   id: { check: identifier },
   title: { check: text(MAX_TEXT_LENGTHS.title) },
-  level: { check: oneOf(isScenarioLevel, 'niveau') },
+  level: { check: oneOf(isScenarioLevel, 'level') },
   durationMinutes: { check: isNumber },
   goal: { check: text(MAX_TEXT_LENGTHS.goal) },
   start: { check: (value, path) => checkObject(value, path, START_FIELDS) },
@@ -335,8 +362,8 @@ function foreignSpecies(start: ScenarioStartTank): ScenarioImportError | null {
   if (index < 0) {
     return null;
   }
-  const species = start.population?.[index].species ?? '';
-  const detail = `${species} ne vit pas dans l’environnement ${start.environment}`;
+  const species = (start.population?.[index].species ?? '').slice(0, 40);
+  const detail = { kind: 'foreign-species', species, environment: start.environment } as const;
   return refuse('unknown-value', `start.population[${index}].species`, detail);
 }
 
@@ -352,16 +379,20 @@ function readJson(text: string): { readonly value: unknown } | undefined {
 /**
  * Analyse le contenu `text` d'un fichier de scénario (#1194) : taille bornée
  * (`MAX_SCENARIO_FILE_CHARS`), JSON, forme exacte de `ClassroomScenario` (aucun champ inconnu,
- * textes non vides et bornés, valeurs connues), puis `validateScenario`. Ne lève jamais.
+ * textes non vides et bornés, valeurs connues), puis `scenarioProblem` (`validateScenario`). Ne lève jamais.
  */
 export function parseScenario(text: string): ScenarioImport {
   if (text.length > MAX_SCENARIO_FILE_CHARS) {
-    const detail = `${MAX_SCENARIO_FILE_CHARS} caractères au plus (reçu : ${text.length})`;
+    const detail = {
+      kind: 'max-chars',
+      max: MAX_SCENARIO_FILE_CHARS,
+      received: text.length,
+    } as const;
     return { ok: false, error: refuse('too-large', '', detail) };
   }
   const json = readJson(text);
   if (json === undefined) {
-    return { ok: false, error: refuse('invalid-json', '', 'fichier JSON illisible') };
+    return { ok: false, error: refuse('invalid-json', '', NONE) };
   }
   const shape = checkObject(json.value, '', SCENARIO_FIELDS);
   if (shape !== null) {
@@ -373,9 +404,9 @@ export function parseScenario(text: string): ScenarioImport {
   if (stranger !== null) {
     return { ok: false, error: stranger };
   }
-  const validation = validateScenario(scenario);
-  if (!validation.ok) {
-    return { ok: false, error: refuse('invalid-scenario', '', validation.error) };
+  const problem = scenarioProblem(scenario);
+  if (problem !== null) {
+    return { ok: false, error: refuse('invalid-scenario', '', { kind: 'scenario', problem }) };
   }
   return { ok: true, scenario };
 }

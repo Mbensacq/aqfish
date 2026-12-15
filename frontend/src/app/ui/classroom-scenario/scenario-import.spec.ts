@@ -4,11 +4,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { ClassroomScenario } from '../../sim/classroom-scenario';
 import { parseWorld } from '../../sim/save';
-import { exportScenario, MAX_SCENARIO_FILE_CHARS } from '../../sim/scenario-import';
+import {
+  exportScenario,
+  MAX_SCENARIO_FILE_CHARS,
+  type ScenarioImportCode,
+} from '../../sim/scenario-import';
 import { cloneWorld } from '../../sim/world';
 import type { MutableWorld, World } from '../../sim/world-types';
 import { createFallbackStore, type KeyValueStore } from '../commands-help/commands-help-store';
-import { LOCALE_STORE } from '../i18n/i18n';
+import { I18n, LOCALE_STORE } from '../i18n/i18n';
 import { ClassroomScenarioPanel } from './classroom-scenario';
 import { ClassroomScenarioSession, type ScenarioHost } from './classroom-scenario-session';
 import { SCENARIO_COMPLETIONS_STORE, ScenarioCompletions } from './scenario-completions';
@@ -213,7 +217,52 @@ describe('ScenarioImport (#1194)', () => {
     render();
     const error = q('[data-scenario-import-error]');
     expect(error?.getAttribute('data-code')).toBe('invalid-scenario');
-    expect(error?.textContent).toContain('impossible à atteindre');
+    expect(error?.textContent).toContain('« nourrir » ne peut jamais être atteinte');
+  });
+
+  it('en anglais, chacun des 12 refus sans aucun mot français (#1204)', () => {
+    const { importer, q, render } = setup();
+    TestBed.inject(I18n).setLocale('en');
+    const patched = (patch: (scenario: Record<string, unknown>) => void) => {
+      const scenario = JSON.parse(exportScenario(TEACHER_SCENARIO)) as Record<string, unknown>;
+      patch(scenario);
+      return JSON.stringify(scenario);
+    };
+    const steps = (scenario: Record<string, unknown>) =>
+      scenario['steps'] as Record<string, unknown>[];
+    const cases: Readonly<Record<ScenarioImportCode, string>> = {
+      'too-large': 'x'.repeat(MAX_SCENARIO_FILE_CHARS + 1),
+      'invalid-json': '{"id": ',
+      'wrong-type': patched((s) => (s['title'] = 3)),
+      'missing-field': patched((s) => delete s['goal']),
+      'unknown-field': patched((s) => (s['script'] = 'x')),
+      'empty-text': patched((s) => (s['conclusion'] = '  ')),
+      'text-too-long': patched((s) => (s['title'] = 'a'.repeat(500))),
+      'invalid-id': patched((s) => (s['id'] = 'Ma Séance')),
+      'unknown-value': patched((s) => (s['level'] = 'expert')),
+      'unknown-condition': patched((s) => (steps(s)[0]['condition'] = { kind: 'oxygen' })),
+      'too-many-items': patched(
+        (s) => (s['steps'] = Array.from({ length: 13 }, () => steps(s)[0])),
+      ),
+      'invalid-scenario': patched((s) => (s['durationMinutes'] = 500)),
+    };
+    for (const [code, text] of Object.entries(cases)) {
+      expect(importer().importText(text)).toBe(false);
+      render();
+      const error = q('[data-scenario-import-error]');
+      const shown = error?.textContent?.trim() ?? '';
+      expect(error?.getAttribute('data-code'), shown).toBe(code);
+      expect(shown, code).not.toMatch(/[éèêàùç]/iu);
+      expect(shown, code).not.toMatch(/\b(le|la|les|des|une|pour|avec|reçu|attendu|inconnu)\b/iu);
+      expect(shown.length, code).toBeGreaterThan(0);
+    }
+    importer().importText(
+      patched((s) => (steps(s)[0]['condition'] = { kind: 'plants-at-least', count: 999 })),
+    );
+    render();
+    expect(q('[data-scenario-import-error]')?.textContent?.trim()).toBe(
+      'Scenario rejected: the step “nourrir” can never be reached (plants-at-least).',
+    );
   });
 
   it('fichier choisi : lu puis lancé ; trop gros : refusé sans être lu', async () => {
