@@ -16572,7 +16572,7 @@
       "debut": "2026-12-15T02:13:13.244Z",
       "type": "fonctionnalite",
       "issue": 1194,
-      "pr": null,
+      "pr": 1203,
       "version": null,
       "phases": {
         "planif": {
