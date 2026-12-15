@@ -16700,6 +16700,12 @@
           "debut": "2026-12-15T09:29:35.687Z",
           "fin": "2026-12-15T09:51:45.166Z",
           "note": "Verdict OK, 0 bug, captures publiées (223/224 identiques, 1 écart de 11 px hors PR), lint et non-régression verts, unitaires complets non rejoués (CI verte)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T09:52:25.427Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
