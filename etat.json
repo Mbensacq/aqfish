@@ -16732,10 +16732,10 @@
           "note": "PR #1216 : exporter un scénario proposé en JSON (bouton du guide, textes dans la langue courante), CI verte (12/12) ; 8578 unitaires, capture three-quarter regardée"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T11:23:51.941Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T11:49:28.232Z",
+          "note": "Verdict OK, 0 bug, captures publiées (223/224 identiques, 1 écart de 11 px hors PR), lint et e2e ciblés verts, unitaires et e2e complets non rejoués (CI verte) ; remarque : ligne d'attribution dans le corps de la PR"
         }
       },
       "metriques": {}
