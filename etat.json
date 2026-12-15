@@ -16628,6 +16628,12 @@
           "debut": "2026-12-15T05:25:04.112Z",
           "fin": "2026-12-15T05:56:32.523Z",
           "note": "Verdict OK, 0 bug, captures publiées (1 capture non déterministe hors PR), CI verte, unitaires 8527 verts, e2e ciblés rejoués, verify complet non rejoué (e2e)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-15T05:57:13.818Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
