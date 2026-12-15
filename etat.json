@@ -16558,10 +16558,10 @@
           "note": "Verdict OK, 0 bug, captures 5 angles identiques, CI verte (12/12), 1 test e2e ajouté (courant doux), e2e complet local trop long"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T01:36:31.543Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T02:12:32.086Z",
+          "note": "PR #1201 fusionnée → v1.54.2 ; release, déploiement et CI main vertes ; #1192 close ; dette #1202 créée ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
