@@ -16648,10 +16648,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T06:35:36.358Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-15T06:36:23.632Z",
+          "note": "Issue #1207 : lot scénarios guidés (#1207, #1202, #1200), dette (S)"
         }
       },
       "metriques": {}
