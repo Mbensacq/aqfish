@@ -16882,10 +16882,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (222 identiques à latest, 2 écarts : bouton du guide attendu, 48 px de bruit sur front-avant-acheter), lint+unitaires 8671+build+e2e ciblés 10/10+captures 219/219 verts, exploration 390 px, anglais et stockage hostile sans erreur"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T03:40:47.165Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T04:15:41.700Z",
+          "note": "PR #1222 fusionnée → v1.55.4 ; release, déploiement et CI main vertes ; #1212 close ; aucune dette ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
