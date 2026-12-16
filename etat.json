@@ -16895,7 +16895,7 @@
       "date": "2026-12-16",
       "debut": "2026-12-16T04:16:21.354Z",
       "type": "dette",
-      "issue": null,
+      "issue": 1220,
       "pr": null,
       "version": null,
       "phases": {
