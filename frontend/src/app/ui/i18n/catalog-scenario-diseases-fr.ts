@@ -5,11 +5,12 @@ import {
   FIN_ROT_TARGET_NITRITE,
 } from '../../sim/classroom-scenario-fin-rot';
 import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
+import { VELVET_SALT_DOSE, VELVET_WATCH_DAYS } from '../../sim/classroom-scenario-velvet';
 import { frenchNumber } from '../../sim/species-sheet';
 
 /**
  * Catalogue français des scénarios guidés de l'épopée « Classe : les maladies et leurs erreurs »
- * (v1.56, #1225, ADR 0214) : textes mot pour mot ceux de la simulation (vérifié par
+ * (v1.56, #1225, #1226, ADR 0214) : textes mot pour mot ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`), valeurs tirées des constantes du scénario. À part de
  * `catalog-classroom-fr.ts`, qui atteint la limite de taille des fichiers.
  */
@@ -34,4 +35,28 @@ export const SCENARIO_DISEASES_FR = {
     'Laissez tourner le bac (vitesse ×4) et regardez les néons de près, jusqu’à ce qu’aucun n’ait plus les nageoires effilochées.',
   'scenario.nageoiresEffilochees.heal.why':
     'L’eau corrigée, la maladie recule toute seule : les nageoires repoussent à peu près en autant de temps que la maladie a duré (approximation de jeu). Plus on corrige l’eau tôt, plus la guérison est rapide.',
+  'scenario.condition.velvetVisibleAtMost': 'Poissons au voile doré du velours : au plus {count}',
+  'scenario.veloursDore.title': 'Le velours n’est pas des points blancs',
+  'scenario.veloursDore.goal':
+    'Distinguer deux maladies qui se ressemblent, et comprendre qu’un traitement qui soigne l’une peut ne rien faire à l’autre.',
+  'scenario.veloursDore.conclusion':
+    'Deux maladies qui se ressemblent ne se soignent pas forcément pareil : le velours est un voile doré, les points blancs des grains bien séparés. Avant de traiter, on regarde de près ; le sel et la chaleur des points blancs ne font rien au velours, le médicament si.',
+  'scenario.veloursDore.observe.title': 'Observer le voile et tester l’eau',
+  'scenario.veloursDore.observe.action':
+    'Approchez la caméra des néons : certains sont couverts d’une fine poudre dorée, pas de gros points blancs bien séparés. Puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.veloursDore.observe.why':
+    'C’est le velours, un parasite (Oodinium) qui couvre la peau d’un voile doré, fin comme une poussière. Les points blancs (Ichthyophthirius) forment, eux, des grains blancs bien séparés. L’eau est bonne : ici, ce n’est pas elle qu’il faut corriger.',
+  'scenario.veloursDore.treat.title': 'Traiter au médicament',
+  'scenario.veloursDore.treat.action':
+    'Réglages, Soins et produits : « Médicament », une dose. Laissez tourner le bac (vitesse ×4) jusqu’à ce que plus aucun néon ne porte le voile.',
+  'scenario.veloursDore.treat.why': `Le sel (${frenchNumber(VELVET_SALT_DOSE)} g/L) et la chaleur soignent les points blancs dans le jeu, pas le velours : le voile reste (approximation de jeu, pour distinguer les deux maladies). Le médicament, lui, le fait reculer. En eau douce, aucun traitement propre au velours n’est vérifié : dans un vrai bac, on suit la notice du produit.`,
+  'scenario.veloursDore.watch.title': `Garder le traitement ${VELVET_WATCH_DAYS} jours de jeu`,
+  'scenario.veloursDore.watch.action': `Laissez tourner le bac (vitesse ×4) jusqu’à ${VELVET_WATCH_DAYS} jours de jeu depuis le début, sans arrêter le traitement.`,
+  'scenario.veloursDore.watch.why':
+    'Le voile parti, des néons contaminés peuvent encore couver la maladie sans signe : on garde le traitement quelques jours, sinon elle reprend (approximation de jeu).',
+  'scenario.veloursDore.check.title': 'Vérifier que le voile n’est pas revenu',
+  'scenario.veloursDore.check.action':
+    'Regardez les néons de près une dernière fois : plus aucun ne doit porter le voile doré.',
+  'scenario.veloursDore.check.why':
+    'Un traitement arrêté trop tôt laisse la maladie reprendre là où elle en était : on ne le dit fini qu’après avoir vérifié (approximation de jeu).',
 } as const;

@@ -148,4 +148,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.nageoiresEffilochees.nitrite.hint':
     'A second “Change the water” brings the nitrites below the value of this step; follow the NO₂⁻ gauge.',
   'scenario.nageoiresEffilochees.heal.hint': 'Nothing to set: speed up time and watch the fins.',
+  'scenario.veloursDore.observe.hint':
+    'The veil shows up close, under the light: zoom in on the neons. Then, in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.veloursDore.treat.hint':
+    'The “Medication” is in Settings, Care and products section. Salt and heat do not cure velvet.',
+  'scenario.veloursDore.watch.hint':
+    'Speed up time; if the medication runs out before the end, give another dose.',
+  'scenario.veloursDore.check.hint':
+    'If the veil has come back, give another dose of “Medication” and wait for it to go.',
 };

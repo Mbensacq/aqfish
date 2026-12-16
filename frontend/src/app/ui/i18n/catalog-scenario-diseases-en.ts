@@ -4,6 +4,7 @@ import {
   FIN_ROT_START_NITRITE,
   FIN_ROT_TARGET_NITRITE,
 } from '../../sim/classroom-scenario-fin-rot';
+import { VELVET_SALT_DOSE, VELVET_WATCH_DAYS } from '../../sim/classroom-scenario-velvet';
 import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
 import type { SCENARIO_DISEASES_FR } from './catalog-scenario-diseases-fr';
 
@@ -30,4 +31,28 @@ export const SCENARIO_DISEASES_EN: Readonly<Record<keyof typeof SCENARIO_DISEASE
     'Let the tank run (speed ×4) and look at the neons closely, until none has frayed fins any more.',
   'scenario.nageoiresEffilochees.heal.why':
     'Once the water is fixed, the disease recedes on its own: the fins grow back in about as long as the disease lasted (game approximation). The sooner the water is fixed, the faster the recovery.',
+  'scenario.condition.velvetVisibleAtMost': 'Fish with the golden veil of velvet: at most {count}',
+  'scenario.veloursDore.title': 'Velvet is not white spot',
+  'scenario.veloursDore.goal':
+    'Tell apart two diseases that look alike, and understand that a treatment that cures one may do nothing to the other.',
+  'scenario.veloursDore.conclusion':
+    'Two diseases that look alike are not always treated the same way: velvet is a golden veil, white spot is well-separated grains. Before treating, look closely; the salt and heat used for white spot do nothing to velvet, the medication does.',
+  'scenario.veloursDore.observe.title': 'Look at the veil and test the water',
+  'scenario.veloursDore.observe.action':
+    'Bring the camera close to the neons: some are covered with a fine golden dust, not large, well-separated white spots. Then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.veloursDore.observe.why':
+    'This is velvet, a parasite (Oodinium) that covers the skin with a golden veil, fine as dust. White spot (Ichthyophthirius) forms well-separated white grains instead. The water is fine: here, it is not what needs fixing.',
+  'scenario.veloursDore.treat.title': 'Treat with the medication',
+  'scenario.veloursDore.treat.action':
+    'Settings, Care and products: “Medication”, one dose. Let the tank run (speed ×4) until no neon carries the veil any more.',
+  'scenario.veloursDore.treat.why': `Salt (${VELVET_SALT_DOSE} g/L) and heat cure white spot in the game, not velvet: the veil stays (game approximation, to tell the two diseases apart). The medication, on the other hand, makes it recede. In fresh water, no velvet-specific treatment is verified: in a real tank, follow the product's instructions.`,
+  'scenario.veloursDore.watch.title': `Keep the treatment going for ${VELVET_WATCH_DAYS} game days`,
+  'scenario.veloursDore.watch.action': `Let the tank run (speed ×4) until ${VELVET_WATCH_DAYS} game days from the start, without stopping the treatment.`,
+  'scenario.veloursDore.watch.why':
+    'Once the veil is gone, infected neons can still be incubating the disease without signs: the treatment is kept for a few days, or the disease comes back (game approximation).',
+  'scenario.veloursDore.check.title': 'Check that the veil has not come back',
+  'scenario.veloursDore.check.action':
+    'Look closely at the neons one last time: none should carry the golden veil any more.',
+  'scenario.veloursDore.check.why':
+    'A treatment stopped too early lets the disease resume where it was: it is only called finished after checking (game approximation).',
 };

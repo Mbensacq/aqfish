@@ -121,6 +121,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
     w.t('scenario.condition.currentAtLeast', { level: w.t(currentLevelKey(c.level)) }),
   'fin-rot-visible-at-most': (c, w) =>
     w.t('scenario.condition.finRotVisibleAtMost', { count: c.count }),
+  'velvet-visible-at-most': (c, w) =>
+    w.t('scenario.condition.velvetVisibleAtMost', { count: c.count }),
 };
 
 /**

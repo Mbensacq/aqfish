@@ -887,3 +887,36 @@ pas le symptôme.
   limite de taille. Les scénarios suivants de l'épopée s'y ajoutent.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
   `nageoires-effilochees` (bac de départ nourri).
+
+## Lot 32 : « Le velours n'est pas des points blancs » (#1226, Dev, cycle 470)
+
+Deuxième scénario de l'épopée v1.56 : ne pas confondre deux maladies qui se ressemblent.
+
+- **Bac de départ** : tropical **mûr**, eau saine (ammoniaque et nitrites sous le seuil « à
+  surveiller »), huit néons dont trois au voile doré (`VELVET_VISIBLE_AT`). Aucune autre maladie :
+  le voile est le seul signe, et l'eau n'est pas à corriger (à l'inverse du lot 31).
+- **Consignes** : test de l'eau, voile parti (`velvet-visible-at-most` 0, après une dose de
+  médicament : moins d'une demi-journée de jeu), traitement gardé trois jours de jeu depuis le
+  début (`days-elapsed-at-least`), puis la même condition relue : le voile n'est pas revenu.
+  Aucun fait ne dit « médicament dans l'eau » ; la consigne du geste se coche donc sur son effet.
+  La vérification finale est une vraie relecture : les consignes sont évaluées dans l'ordre, la
+  quatrième seulement après la troisième. La règle des 4 à 6 consignes (cycle 448) écarte un
+  scénario à trois consignes sans cette vérification.
+- **Le mauvais geste** : le sel à 5 g/L (dose qui protège des points blancs) ou la chaleur sont
+  acceptés, avec la mise en garde du velours (`VELVET_WRONG_TREATMENT`), mais le voile reste et
+  gagne les huit néons ; aucun poisson ne meurt pendant la séance (testé à gros pas), la condition
+  « au plus 0 » ne peut donc pas se remplir par des morts.
+- **Condition** `velvet-visible-at-most` (`count`, entier dans [0, `MAX_TOTAL_FISH` − 1]) :
+  animaux au voile visible (`showsVelvet`), fait `ScenarioFacts.velvetVisible`. Rangée avec les
+  conditions de soin (`sim/scenario-care-conditions.ts`).
+- **Champ de départ** `velvetVisible` : les premiers animaux qui peuvent l'attraper
+  (`catchesVelvet`) commencent à `VELVET_VISIBLE_AT` (`sim/scenario-velvet.ts`), comme
+  `finRotVisible`. Borné dans [0, `MAX_TOTAL_FISH`] (`invalidStart`), connu de l'import JSON. Le
+  modèle de la maladie ne change pas.
+- **Textes** : catalogue des maladies (`catalog-scenario-diseases-fr.ts` et `-en.ts`), y compris
+  le libellé de la condition (le catalogue de la classe est à la limite de taille) ; indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Tests de position** : les scénarios précédents vérifient leur rang en partant de la fin
+  (`at(-k)`) ; chaque ajout en fin de liste les décale d'un cran.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `velours-dore` (bac
+  de départ nourri).
