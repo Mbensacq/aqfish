@@ -2,6 +2,7 @@ import type { ClassroomScenario } from './classroom-scenario';
 import { NITROGEN_CYCLE_SCENARIO } from './classroom-scenario';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
 import { WINTER_START_DAY } from './classroom-scenario-winter';
+import { HEATWAVE_START_DAY } from './classroom-scenario-heatwave';
 import { DAYS_PER_YEAR, seasonOfDay } from './pond-season';
 import { exportScenario, parseScenario } from './scenario-import';
 import { scenarioPreview } from './scenario-preview';
@@ -31,7 +32,7 @@ describe('Aperçu d’un scénario avant lancement (#1213)', () => {
     },
   );
 
-  it('chaque scénario proposé a son aperçu, un seul avec un jour de départ (fin d’automne au bassin)', () => {
+  it('chaque scénario proposé a son aperçu, deux avec un jour de départ, au bassin (fin d’automne, plein été)', () => {
     const previews = CLASSROOM_SCENARIOS.map(scenarioPreview);
     expect(previews).toHaveLength(CLASSROOM_SCENARIOS.length);
     const fixed = previews.filter((preview) => preview.startDay !== null);
@@ -39,6 +40,10 @@ describe('Aperçu d’un scénario avant lancement (#1213)', () => {
       expect.objectContaining({
         environment: 'bassin',
         startDay: { dayOfYear: WINTER_START_DAY, season: 'automne' },
+      }),
+      expect.objectContaining({
+        environment: 'bassin',
+        startDay: { dayOfYear: HEATWAVE_START_DAY, season: 'ete' },
       }),
     ]);
   });

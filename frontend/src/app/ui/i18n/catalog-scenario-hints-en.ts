@@ -134,4 +134,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Speed up time and look closely at the stem plants, on the water side; if nothing comes, feed each newt again.',
   'scenario.oeufsTriton.hatch.hint':
     'Speed up time and keep the egg in view: it disappears when it hatches.',
+  'scenario.caniculeBassin.test.hint':
+    'The season and the temperature are at the top of the dashboard; then, in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.caniculeBassin.ration.hint':
+    'A single click on “Feed”, then wait for the next game day before doing it again.',
+  'scenario.caniculeBassin.cool.hint': 'Nothing to set: speed up time and watch the thermometer.',
+  'scenario.caniculeBassin.heatwave.hint':
+    'Speed up time and give only one click of food per day; after too much, wait for the average to come back down.',
 };

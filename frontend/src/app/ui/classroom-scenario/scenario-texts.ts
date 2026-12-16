@@ -27,7 +27,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, #1192, #1210, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, #1192, #1210, #1211, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -550,6 +550,37 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.oeufsTriton.hatch.action',
         why: 'scenario.oeufsTriton.hatch.why',
         hint: 'scenario.oeufsTriton.hatch.hint',
+      },
+    },
+  },
+  'canicule-bassin': {
+    title: 'scenario.caniculeBassin.title',
+    conclusion: 'scenario.caniculeBassin.conclusion',
+    goal: 'scenario.caniculeBassin.goal',
+    steps: {
+      test: {
+        title: 'scenario.caniculeBassin.test.title',
+        action: 'scenario.caniculeBassin.test.action',
+        why: 'scenario.caniculeBassin.test.why',
+        hint: 'scenario.caniculeBassin.test.hint',
+      },
+      ration: {
+        title: 'scenario.caniculeBassin.ration.title',
+        action: 'scenario.caniculeBassin.ration.action',
+        why: 'scenario.caniculeBassin.ration.why',
+        hint: 'scenario.caniculeBassin.ration.hint',
+      },
+      cool: {
+        title: 'scenario.caniculeBassin.cool.title',
+        action: 'scenario.caniculeBassin.cool.action',
+        why: 'scenario.caniculeBassin.cool.why',
+        hint: 'scenario.caniculeBassin.cool.hint',
+      },
+      heatwave: {
+        title: 'scenario.caniculeBassin.heatwave.title',
+        action: 'scenario.caniculeBassin.heatwave.action',
+        why: 'scenario.caniculeBassin.heatwave.why',
+        hint: 'scenario.caniculeBassin.heatwave.hint',
       },
     },
   },
