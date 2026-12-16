@@ -1,0 +1,5 @@
+// Bilan de la classe (#1212) : même tableau que les pics du bilan, mais les cellules portent
+// surtout des mots (statut, date) : police du texte, chiffres toujours à chasse fixe.
+.report__class td {
+  font-family: inherit;
+}

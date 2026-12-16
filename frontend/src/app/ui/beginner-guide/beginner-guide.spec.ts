@@ -673,6 +673,59 @@ describe('Guide du débutant (#240)', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(button));
   });
 
+  it('« Bilan de la classe » (#1212) : tous les scénarios, réussites notées, Échap le ferme seul', async () => {
+    await create(BEGINNER_GUIDE_SEEN, '["cycle-azote"]');
+    state.show();
+    await fixture.whenStable();
+    const button = root().querySelector<HTMLButtonElement>('[data-guide-class-summary]')!;
+    expect(button.textContent?.trim()).toBe('Bilan de la classe');
+
+    button.click();
+    await fixture.whenStable();
+    const sheet = root().querySelector<HTMLElement>('[data-class-summary]')!;
+    expect(sheet.hasAttribute('data-scenario-report')).toBe(true);
+    expect(root().querySelector('[data-beginner-guide]')?.classList).toContain('guide--behind');
+    const rows = Array.from(sheet.querySelectorAll<HTMLElement>('[data-class-summary-row]'));
+    expect(rows.map((row) => row.getAttribute('data-class-summary-row'))).toEqual(
+      recommendedOrder(CLASSROOM_SCENARIOS).map((scenario) => scenario.id),
+    );
+    const done = rows.filter((row) => row.getAttribute('data-status') === 'termine');
+    expect(done.map((row) => row.getAttribute('data-class-summary-row'))).toEqual(['cycle-azote']);
+    // Réussi avant #1212 : ni date ni indices notés.
+    expect(done[0].textContent).toContain('non noté');
+    await vi.waitFor(() =>
+      expect(document.activeElement?.hasAttribute('data-class-summary-print')).toBe(true),
+    );
+
+    const escape = key(sheet, 'Escape');
+    await fixture.whenStable();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(root().querySelector('[data-class-summary]')).toBeNull();
+    expect(state.open()).toBe(true);
+    await vi.waitFor(() => expect(document.activeElement).toBe(button));
+  });
+
+  it('bilan de la classe ouvert, focus hors du bilan : Échap ne ferme que le bilan ; rouvrir le guide ne le montre plus', async () => {
+    await create(BEGINNER_GUIDE_SEEN);
+    state.show();
+    await fixture.whenStable();
+    root().querySelector<HTMLButtonElement>('[data-guide-class-summary]')!.click();
+    await fixture.whenStable();
+    (document.activeElement as HTMLElement | null)?.blur();
+    key(document.body, 'Escape');
+    await fixture.whenStable();
+    expect(root().querySelector('[data-class-summary]')).toBeNull();
+    expect(state.open()).toBe(true);
+
+    root().querySelector<HTMLButtonElement>('[data-guide-class-summary]')!.click();
+    await fixture.whenStable();
+    state.hide();
+    await fixture.whenStable();
+    state.show();
+    await fixture.whenStable();
+    expect(root().querySelector('[data-class-summary]')).toBeNull();
+  });
+
   it('fiche de l’enseignant ouverte, focus hors de la fiche : Échap ne ferme que la fiche', async () => {
     await create(BEGINNER_GUIDE_SEEN);
     state.show();

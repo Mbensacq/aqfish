@@ -147,6 +147,11 @@
 
 // Filtre par niveau (#1147) : boutons radio natifs (flèches du clavier), sur une ligne qui passe
 // à la suivante sur téléphone.
+// Bilan de la classe (#1212) : sous l'avancement, détaché du filtre par niveau.
+.guide__class-summary {
+  margin-bottom: layout.$space-2;
+}
+
 .guide__filter {
   display: flex;
   flex-wrap: wrap;

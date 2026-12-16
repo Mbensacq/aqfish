@@ -36,6 +36,11 @@ import { downloadScenario } from '../classroom-scenario/scenario-export';
 import { ScenarioImport } from '../classroom-scenario/scenario-import';
 import { ScenarioPreview } from '../classroom-scenario/scenario-preview';
 import { ScenarioTeacherSheet } from '../classroom-scenario/scenario-teacher-sheet';
+import { classSummary } from '../classroom-scenario/class-summary';
+import {
+  ClassSummarySheet,
+  type ClassSummaryLine,
+} from '../classroom-scenario/class-summary-sheet';
 import { SCENARIO_KEYS, SCENARIO_LEVEL_KEYS } from '../classroom-scenario/scenario-texts';
 import { I18n } from '../i18n/i18n';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
@@ -87,7 +92,7 @@ interface ScenarioLinkCopy {
     <div class="guide__backdrop" data-guide-backdrop aria-hidden="true"></div>
     <div
       class="guide"
-      [class.guide--behind]="teacherSheet() !== null"
+      [class.guide--behind]="teacherSheet() !== null || classSummaryOpen()"
       role="dialog"
       aria-modal="true"
       [attr.aria-labelledby]="titleId"
@@ -167,6 +172,14 @@ interface ScenarioLinkCopy {
           [nextTitle]="progress.nextTitle"
         />
       }
+      <button
+        type="button"
+        class="guide__button guide__class-summary"
+        data-guide-class-summary
+        (click)="classSummaryOpen.set(true)"
+      >
+        {{ t('scenario.class.open') }}
+      </button>
       <fieldset class="guide__filter" data-guide-scenario-filter>
         <legend class="guide__filter-legend">{{ t('guide.scenarioFilter') }}</legend>
         @for (option of levelOptions(); track option.value) {
@@ -267,11 +280,15 @@ interface ScenarioLinkCopy {
     @if (teacherSheet(); as scenario) {
       <app-scenario-teacher-sheet [scenario]="scenario" (closed)="closeTeacherSheet(scenario.id)" />
     }
+    @if (classSummaryOpen()) {
+      <app-class-summary-sheet [lines]="classLines()" (closed)="closeClassSummary()" />
+    }
   }`,
   imports: [
     PixelIcon,
     SourceText,
     ScenarioTeacherSheet,
+    ClassSummarySheet,
     ScenarioProgress,
     ScenarioImport,
     ScenarioPreview,
@@ -358,6 +375,26 @@ export class BeginnerGuide {
   });
   /** Fiche de l'enseignant ouverte (#1146), par-dessus le guide ; `null` : aucune. */
   protected readonly teacherSheet = signal<ClassroomScenario | null>(null);
+  /** Bilan de la classe ouvert (#1212), par-dessus le guide. */
+  protected readonly classSummaryOpen = signal(false);
+  /**
+   * Lignes du bilan de la classe (#1212) : tous les scénarios proposés dans l'ordre du parcours,
+   * d'après les réussites notées et le scénario proposé en cours (un scénario importé n'y est pas).
+   */
+  protected readonly classLines = computed<readonly ClassSummaryLine[]>(() => {
+    const view = this.scenarioSession.view();
+    const running =
+      view?.current && !this.scenarioSession.imported()
+        ? { id: view.scenario.id, hints: this.scenarioSession.hintsUsed() }
+        : null;
+    const rows = classSummary({
+      scenarios: recommendedOrder(CLASSROOM_SCENARIOS),
+      done: this.completions.done(),
+      details: this.completions.details(),
+      running,
+    });
+    return rows.map((row) => ({ ...row, title: this.t(SCENARIO_KEYS[row.id].title) }));
+  });
   /** Dernière copie du lien d'un scénario (#1119) : scénario, réussite, lien ; `null` : aucune. */
   protected readonly linkCopy = signal<ScenarioLinkCopy | null>(null);
 
@@ -367,7 +404,10 @@ export class BeginnerGuide {
   constructor() {
     effect(() => {
       if (this.state.open()) {
-        untracked(() => this.teacherSheet.set(null));
+        untracked(() => {
+          this.teacherSheet.set(null);
+          this.classSummaryOpen.set(false);
+        });
         const topic = untracked(() => this.state.topic());
         this.focusOnOpen(topic);
       }
@@ -405,6 +445,16 @@ export class BeginnerGuide {
         this.host.nativeElement
           .querySelector<HTMLElement>(`[data-guide-scenario-sheet="${id}"]`)
           ?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  /** Ferme le bilan de la classe et rend le focus à son bouton (#1212). */
+  protected closeClassSummary(): void {
+    this.classSummaryOpen.set(false);
+    afterNextRender(
+      () =>
+        this.host.nativeElement.querySelector<HTMLElement>('[data-guide-class-summary]')?.focus(),
       { injector: this.injector },
     );
   }
@@ -449,7 +499,7 @@ export class BeginnerGuide {
 
   /**
    * Échap alors que le focus a quitté le dialogue (rare : il y est gardé) : ferme aussi, ou ne
-   * ferme que la fiche de l'enseignant si elle est ouverte (#1146).
+   * ferme que la fiche de l'enseignant (#1146) ou le bilan de la classe (#1212) s'il est ouvert.
    */
   protected onDocumentEscape(event: Event): void {
     if (!this.state.open() || event.defaultPrevented) {
@@ -459,6 +509,8 @@ export class BeginnerGuide {
     const sheet = this.teacherSheet();
     if (sheet) {
       this.closeTeacherSheet(sheet.id);
+    } else if (this.classSummaryOpen()) {
+      this.closeClassSummary();
     } else {
       this.state.hide();
     }

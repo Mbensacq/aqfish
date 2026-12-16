@@ -14,6 +14,7 @@ import {
 import type { ClassroomScenario } from '../../sim/classroom-scenario';
 import { I18n } from '../i18n/i18n';
 import { expectedValueText } from './scenario-condition-text';
+import { onSheetKeydown } from './sheet-dialog-keys';
 import { SCENARIO_KEYS, SCENARIO_LEVEL_KEYS, type ScenarioStepKeys } from './scenario-texts';
 
 /** Objectif de la fiche : clés des textes de la consigne et valeur attendue écrite. */
@@ -127,28 +128,13 @@ export class ScenarioTeacherSheet {
     this.document.defaultView?.print();
   }
 
+  /** Dialogue modal posé sur le guide : Échap ferme, Tab tourne entre les deux boutons. */
   protected onKeydown(event: KeyboardEvent): void {
-    // Dialogue modal posé sur le guide : ni le guide ni les raccourcis ne reçoivent la touche.
-    event.stopPropagation();
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closed.emit();
-    } else if (event.key === 'Tab') {
-      this.trapTab(event);
-    }
-  }
-
-  /** Tab et Maj+Tab tournent entre « Imprimer » et « Fermer », seuls éléments du dialogue. */
-  private trapTab(event: KeyboardEvent): void {
-    const first = this.printButton()?.nativeElement;
-    const last = this.closeButton()?.nativeElement;
-    const active = this.document.activeElement;
-    if (event.shiftKey && active !== last) {
-      event.preventDefault();
-      last?.focus();
-    } else if (!event.shiftKey && active !== first) {
-      event.preventDefault();
-      first?.focus();
-    }
+    onSheetKeydown(event, {
+      first: this.printButton()?.nativeElement,
+      last: this.closeButton()?.nativeElement,
+      active: this.document.activeElement,
+      close: () => this.closed.emit(),
+    });
   }
 }
