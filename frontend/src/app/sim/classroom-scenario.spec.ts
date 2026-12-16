@@ -206,6 +206,35 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
       }),
     ).toBe(later);
   });
+
+  it('instantané non fini (#1224) : un nombre d’animaux ou de granulés non fini ne change rien, même bac revenu en arrière', () => {
+    const later = { ...progress, startedAt: 100, done: 2 };
+    const back: ScenarioFacts = { ...scenarioFacts(start), time: 50 };
+    expect(advanceScenario(NITROGEN_CYCLE_SCENARIO, later, { ...back, animals: Number.NaN })).toBe(
+      later,
+    );
+    expect(
+      advanceScenario(NITROGEN_CYCLE_SCENARIO, later, {
+        ...back,
+        foodDropped: Number.POSITIVE_INFINITY,
+      }),
+    ).toBe(later);
+  });
+
+  it('granulés revenus en arrière, temps qui avance (#1224) : le scénario repart de zéro', () => {
+    const later = { ...progress, startedAt: 100, foodAtStart: 10, done: 2 };
+    const back = advanceScenario(NITROGEN_CYCLE_SCENARIO, later, {
+      ...scenarioFacts(start),
+      time: 150,
+      foodDropped: 9,
+    });
+    expect(back).toEqual({
+      scenario: NITROGEN_CYCLE_SCENARIO.id,
+      startedAt: 150,
+      foodAtStart: 9,
+      done: 0,
+    });
+  });
 });
 
 describe('validation d’un scénario (#1117)', () => {
