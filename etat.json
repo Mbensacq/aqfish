@@ -17069,6 +17069,24 @@
         }
       },
       "metriques": {}
+    },
+    "472": {
+      "numero": 472,
+      "date": "2026-12-16",
+      "debut": "2026-12-16T13:46:30.546Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T13:46:30.546Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
