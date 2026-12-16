@@ -17120,6 +17120,12 @@
           "debut": "2026-12-16T23:41:43.050Z",
           "fin": "2026-12-16T23:42:09.152Z",
           "note": "Issue #1229 : Scénario « Le nid de bulles » (S) ; bug mineur #1234 non bloquant ; backlog v1.57 laissé à la rétro c475"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T23:42:53.717Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
