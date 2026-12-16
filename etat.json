@@ -17033,6 +17033,24 @@
         }
       },
       "metriques": {}
+    },
+    "471": {
+      "numero": 471,
+      "date": "2026-12-16",
+      "debut": "2026-12-16T11:47:20.845Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T11:47:20.845Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
