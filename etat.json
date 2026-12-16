@@ -16961,6 +16961,24 @@
         }
       },
       "metriques": {}
+    },
+    "469": {
+      "numero": 469,
+      "date": "2026-12-16",
+      "debut": "2026-12-16T08:28:39.405Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T08:28:39.405Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
