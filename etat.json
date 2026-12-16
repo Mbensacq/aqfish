@@ -17048,6 +17048,12 @@
           "debut": "2026-12-16T11:47:20.845Z",
           "fin": "2026-12-16T11:47:51.815Z",
           "note": "Issue #1227 : Scénario « Le coton blanc » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T11:48:26.134Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
