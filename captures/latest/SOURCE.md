@@ -1,2 +1,2 @@
-Branche cycle/c465-canicule-bassin, PR #1221, commit 444a7fa722dfdcfb5a05e4a82bc32ffc4d9b0640, graine par défaut, série produite le 2026-12-16.
-220 captures identiques à latest, 4 différentes (3 à 54-64 px dans le guide : « sur 17 » scénarios au lieu de 16 ; 1 à 11 px dans le bandeau d'interface), plus scenario-canicule-bassin-side.png (nouvelle).
+Branche cycle/c466-bilan-classe, PR #1222, commit 065cd25b08814fe58e83e6f128fcb060c67ef9be, graine par défaut, série produite le 2026-12-16 par la QA (npm run captures, 219 tests) ; les deux captures du bilan viennent du test e2e scenario-bilan-classe.
+222 captures identiques à latest ; 2 différentes : telephone-guide (nouveau bouton « Bilan de la classe » sous l'avancement, attendu) et front-avant-acheter (48 px dans une colonne de 2 px du formulaire, hors périmètre, bruit de rendu) ; plus three-quarter-guide-bilan-classe.png et three-quarter-bilan-classe.png (nouvelles).
