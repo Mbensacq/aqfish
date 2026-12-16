@@ -16853,6 +16853,24 @@
         }
       },
       "metriques": {}
+    },
+    "466": {
+      "numero": 466,
+      "date": "2026-12-16",
+      "debut": "2026-12-16T02:15:27.500Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T02:15:27.500Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
