@@ -16988,6 +16988,12 @@
           "debut": "2026-12-16T09:13:05.997Z",
           "fin": "2026-12-16T09:29:12.069Z",
           "note": "Verdict OK, 1 bug mineur (#1234), captures publiées (3 écarts attendus dans le guide), lint+format+build+500 tests unitaires ciblés+e2e ciblés verts, CI 12/12"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T09:29:53.131Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
