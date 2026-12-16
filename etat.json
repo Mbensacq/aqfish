@@ -17012,6 +17012,12 @@
           "debut": "2026-12-16T10:05:56.638Z",
           "fin": "2026-12-16T10:06:24.289Z",
           "note": "Issue #1226 : Scénario « Le velours n'est pas des points blancs » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T10:07:00.650Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
