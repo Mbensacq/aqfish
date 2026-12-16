@@ -16976,6 +16976,12 @@
           "debut": "2026-12-16T08:28:39.405Z",
           "fin": "2026-12-16T08:29:05.685Z",
           "note": "Issue #1225 : Scénario « La nageoire qui s'effiloche » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T08:29:44.869Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
