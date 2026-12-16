@@ -16946,6 +16946,12 @@
           "debut": "2026-12-16T06:42:58.394Z",
           "fin": "2026-12-16T07:13:12.231Z",
           "note": "PR #1231 : mutants de classroom-scenario (#1224, mutation ciblée 100 %, 0 survivant) + ROADMAP v1.55 livrée / v1.56 plan, CI verte (12/12) ; lint local vert, unitaires locaux trop lents (CI verte)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T07:13:54.994Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
