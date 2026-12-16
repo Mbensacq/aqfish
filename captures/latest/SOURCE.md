@@ -1,2 +1,2 @@
-Branche cycle/c464-oeufs-triton, PR #1219, commit 5e7d6dc946db09429fb3beeae5afedc10be905eb, graine par défaut, série produite le 2026-12-15.
-219 captures, 224 fichiers; 219 identiques à latest, 5 diffèrent de 11 à 56 pixels dans le bandeau d'interface (hors scène).
+Branche cycle/c465-canicule-bassin, PR #1221, commit 444a7fa722dfdcfb5a05e4a82bc32ffc4d9b0640, graine par défaut, série produite le 2026-12-16.
+220 captures identiques à latest, 4 différentes (3 à 54-64 px dans le guide : « sur 17 » scénarios au lieu de 16 ; 1 à 11 px dans le bandeau d'interface), plus scenario-canicule-bassin-side.png (nouvelle).
