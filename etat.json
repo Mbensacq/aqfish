@@ -17098,10 +17098,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (5 angles identiques), e2e ciblés et CI verts"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T14:57:24.469Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T15:35:12.194Z",
+          "note": "PR #1237 fusionnée → v1.56.3 ; release, déploiement et CI main vertes ; #1228 close ; dette #1238 (taille de classroom-scenario.ts) ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
