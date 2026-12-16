@@ -17116,10 +17116,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T23:41:43.050Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T23:42:09.152Z",
+          "note": "Issue #1229 : Scénario « Le nid de bulles » (S) ; bug mineur #1234 non bloquant ; backlog v1.57 laissé à la rétro c475"
         }
       },
       "metriques": {}
