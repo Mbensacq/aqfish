@@ -16982,6 +16982,12 @@
           "debut": "2026-12-16T08:29:44.869Z",
           "fin": "2026-12-16T09:12:25.017Z",
           "note": "PR #1233 : scénario « La nageoire qui s'effiloche », condition fin-rot-visible-at-most + départ finRotVisible, CI verte (12/12) ; médicament refusé « aucun malade » sur pourriture des nageoires signalé (hors périmètre)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T09:13:05.997Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
