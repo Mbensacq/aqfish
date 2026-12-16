@@ -1,2 +1,2 @@
-Branche cycle/c466-bilan-classe, PR #1222, commit 065cd25b08814fe58e83e6f128fcb060c67ef9be, graine par défaut, série produite le 2026-12-16 par la QA (npm run captures, 219 tests) ; les deux captures du bilan viennent du test e2e scenario-bilan-classe.
-222 captures identiques à latest ; 2 différentes : telephone-guide (nouveau bouton « Bilan de la classe » sous l'avancement, attendu) et front-avant-acheter (48 px dans une colonne de 2 px du formulaire, hors périmètre, bruit de rendu) ; plus three-quarter-guide-bilan-classe.png et three-quarter-bilan-classe.png (nouvelles).
+Cycle 467, QA. Branche cycle/c467-eclosion-triton, PR #1223, commit 20839c8a, graine par défaut des captures.
+219 captures générées en 10,5 min ; 221 fichiers identiques à latest, 3 écarts de bruit (front-avant-acheter 48 px, three-quarter-guide 12 px, three-quarter-salvinia 11 px), les deux derniers redevenus identiques à latest à la relance.
