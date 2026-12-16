@@ -17096,6 +17096,12 @@
           "debut": "2026-12-16T14:36:07.252Z",
           "fin": "2026-12-16T14:56:39.023Z",
           "note": "Verdict OK, 0 bug, captures publiées (5 angles identiques), e2e ciblés et CI verts"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T14:57:24.469Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
