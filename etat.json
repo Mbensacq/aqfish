@@ -16876,10 +16876,10 @@
           "note": "PR #1222 : bilan imprimable de la classe, CI verte (12/12) ; 8671 unitaires, lint complet, e2e ciblés 10/10, 2 captures three-quarter regardées et publiées (c466) ; détails sous aqfish.scenarios-details.v1, sauvegarde du bac inchangée ; footer d'attribution réajouté au corps de PR par l'environnement (retrait refusé)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T03:00:43.710Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T03:40:09.204Z",
+          "note": "Verdict OK, 0 bug, captures publiées (222 identiques à latest, 2 écarts : bouton du guide attendu, 48 px de bruit sur front-avant-acheter), lint+unitaires 8671+build+e2e ciblés 10/10+captures 219/219 verts, exploration 390 px, anglais et stockage hostile sans erreur"
         }
       },
       "metriques": {}
