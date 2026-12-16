@@ -16838,6 +16838,12 @@
           "debut": "2026-12-15T23:42:49.848Z",
           "fin": "2026-12-16T00:38:55.495Z",
           "note": "PR #1221 : scénario « La canicule au bassin », CI verte (12/12) ; 8640 unitaires, lint complet, e2e ciblés 4/4, capture side regardée ; conditions existantes, aucune nouvelle ; footer d'attribution réajouté au corps de PR par l'environnement (retrait refusé)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T00:39:36.203Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
