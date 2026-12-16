@@ -17084,6 +17084,12 @@
           "debut": "2026-12-16T13:46:30.546Z",
           "fin": "2026-12-16T13:47:07.340Z",
           "note": "Issue #1228 : Scénario « La mue des crevettes » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T13:47:44.939Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
