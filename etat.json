@@ -16844,6 +16844,12 @@
           "debut": "2026-12-16T00:39:36.203Z",
           "fin": "2026-12-16T01:37:39.511Z",
           "note": "Verdict OK, 0 bug, captures publiées (220 identiques à latest, 4 écarts attendus : guide « sur 17 », HUD), lint+unitaires 8640+build+e2e ciblés verts, e2e complet non rejoué (CI verte), exploration 390 px et bureau sans erreur"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T01:38:21.020Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
