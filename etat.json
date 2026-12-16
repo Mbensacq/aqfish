@@ -16972,10 +16972,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T08:28:39.405Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T08:29:05.685Z",
+          "note": "Issue #1225 : Scénario « La nageoire qui s'effiloche » (S)"
         }
       },
       "metriques": {}
