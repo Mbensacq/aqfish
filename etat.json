@@ -16880,6 +16880,12 @@
           "debut": "2026-12-16T03:00:43.710Z",
           "fin": "2026-12-16T03:40:09.204Z",
           "note": "Verdict OK, 0 bug, captures publiées (222 identiques à latest, 2 écarts : bouton du guide attendu, 48 px de bruit sur front-avant-acheter), lint+unitaires 8671+build+e2e ciblés 10/10+captures 219/219 verts, exploration 390 px, anglais et stockage hostile sans erreur"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T03:40:47.165Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
