@@ -1,9 +1,8 @@
-# Captures c471
+# Captures c472
 
-- Branche : cycle/c471-coton-blanc
-- PR : #1236
-- Commit : 2862747cc23bf7f5732b4106170f58c3b2fb9ada
-- Série : 175 captures régénérées (angles de base front, side, top, bottom, three-quarter identiques à latest au pixel près) ; les autres fichiers de la série précédente, non régénérés par `npm run captures` en local, sont repris de c470.
-- Nouvelle : scenario-coton-three-quarter (panneau du scénario « Le coton blanc »)
-- Écarts attendus : telephone-guide, three-quarter-guide, three-quarter-minuit-guide (non régénérés ici : nouvelle ligne du scénario dans la liste, voir la CI « captures sous 5 angles »)
+- Branche : cycle/c472-mue-des-crevettes
+- PR : #1237
+- Commit : 521a8792f04eec10e04d3ab8e9b3203e5547949b
+- Série : angles de base front, side, top, bottom, three-quarter identiques à latest au pixel près ; autres fichiers régénérés par `npm run captures` ; ceux que le script local ne régénère pas restent dans latest (série précédente).
+- Nouvelle : scenario-mue-three-quarter (panneau du scénario « La mue des crevettes »)
 - Graine : par défaut
