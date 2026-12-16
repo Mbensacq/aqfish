@@ -172,4 +172,12 @@ export const SCENARIO_HINTS_FR = {
     'Un deuxième « Changer l’eau » fait passer les nitrites sous la valeur de la consigne ; suivez la jauge NO₂⁻.',
   'scenario.cotonBlanc.treat.hint':
     'Le « Médicament » est dans Réglages, partie Soins et produits. S’il s’épuise avant la fin, redonnez une dose.',
+  'scenario.mueCrevettes.spot.hint':
+    'Accélérez le temps et approchez la caméra du sable : l’exuvie est pâle et transparente, sans couleur rouge.',
+  'scenario.mueCrevettes.test.hint':
+    'Dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ». « Changer l’eau » ne coche pas cette consigne.',
+  'scenario.mueCrevettes.leave.hint':
+    'Accélérez le temps et comptez les carapaces claires au sable, jusqu’au nombre de la consigne. N’en retirez aucune.',
+  'scenario.mueCrevettes.check.hint':
+    'Accélérez le temps : la consigne se coche seule au bout du délai. Recomptez les crevettes pendant ce temps.',
 } as const;

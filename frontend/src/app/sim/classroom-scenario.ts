@@ -196,7 +196,12 @@ export type ScenarioCondition =
    * #1227), entier dans [0, `MAX_TOTAL_FISH` − 1] : à 0, vraie quand plus aucun ne montre le
    * coton, c'est-à-dire sous médicament **et** dans une eau propre.
    */
-  | { readonly kind: 'fungus-visible-at-most'; readonly count: number };
+  | { readonly kind: 'fungus-visible-at-most'; readonly count: number }
+  /**
+   * Au moins `count` exuvies au sol (`World.exuviae`, `sim/shrimp-molt.ts`, #1228), entier dans
+   * [1, `MAX_EXUVIAE`] : carapaces vides laissées par les mues des crevettes.
+   */
+  | { readonly kind: 'exuviae-at-least'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -438,6 +443,8 @@ export interface ScenarioFacts {
   readonly velvetVisible: number;
   /** Animaux au coton blanc des champignons (`countFungusVisible`, #1227). */
   readonly fungusVisible: number;
+  /** Exuvies posées au sol (`World.exuviae`, #1228). */
+  readonly exuviae: number;
 }
 
 /** Avancement d'un scénario. */
@@ -504,6 +511,7 @@ export function scenarioFacts(
     finRotVisible: countFinRotVisible(world.entities),
     velvetVisible: countVelvetVisible(world.entities),
     fungusVisible: countFungusVisible(world.entities),
+    exuviae: world.exuviae?.length ?? 0,
   };
 }
 

@@ -310,6 +310,7 @@ const CONDITION_FIELDS: {
   'fin-rot-visible-at-most': { count: isNumber },
   'velvet-visible-at-most': { count: isNumber },
   'fungus-visible-at-most': { count: isNumber },
+  'exuviae-at-least': { count: isNumber },
   'egg-hatched': {},
   'animal-in-quarantine': { species: oneOf(isSpeciesId, 'species') },
   'quarantine-treatment-active': {},
