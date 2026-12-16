@@ -16868,6 +16868,12 @@
           "debut": "2026-12-16T02:15:27.500Z",
           "fin": "2026-12-16T02:15:47.095Z",
           "note": "Issue #1212 : bilan imprimable de tous les scénarios (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T02:16:25.062Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
