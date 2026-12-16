@@ -16834,10 +16834,10 @@
           "note": "Issue #1211 : scénario « La canicule au bassin » (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-15T23:42:49.848Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T00:38:55.495Z",
+          "note": "PR #1221 : scénario « La canicule au bassin », CI verte (12/12) ; 8640 unitaires, lint complet, e2e ciblés 4/4, capture side regardée ; conditions existantes, aucune nouvelle ; footer d'attribution réajouté au corps de PR par l'environnement (retrait refusé)"
         }
       },
       "metriques": {}
