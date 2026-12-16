@@ -16952,6 +16952,12 @@
           "debut": "2026-12-16T07:13:54.994Z",
           "fin": "2026-12-16T07:53:45.128Z",
           "note": "Verdict OK, 0 bug, captures publiées (210/211 identiques à latest, 1 bruit), mutation fichier 95,04 % (25 survivants hors #1224, issue #1232), lint+format+build+classroom 199 tests verts, CI 12/12"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T07:54:28.540Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
