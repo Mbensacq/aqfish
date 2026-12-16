@@ -16940,6 +16940,12 @@
           "debut": "2026-12-16T06:40:49.361Z",
           "fin": "2026-12-16T06:42:15.514Z",
           "note": "Issue #1230 : Rétro sprint 67, plan v1.56 (#1225 à #1229), dette #1224 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T06:42:58.394Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
