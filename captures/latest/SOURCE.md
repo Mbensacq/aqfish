@@ -1,2 +1,2 @@
-Cycle 467, QA. Branche cycle/c467-eclosion-triton, PR #1223, commit 20839c8a, graine par défaut des captures.
-219 captures générées en 10,5 min ; 221 fichiers identiques à latest, 3 écarts de bruit (front-avant-acheter 48 px, three-quarter-guide 12 px, three-quarter-salvinia 11 px), les deux derniers redevenus identiques à latest à la relance.
+Cycle 468, QA. Branche cycle/c468-retro-sprint-67, PR #1231, commit 9ac8d691, graine par défaut des captures.
+Lot de tests et de documentation seulement : 211 captures régénérées, 210 identiques à latest au pixel près, 1 écart de bruit connu (three-quarter-guide, 12 px, zone 993-1255 x 597-633). Les captures de latest non régénérées ce cycle (anciennes séries) sont conservées telles quelles.
