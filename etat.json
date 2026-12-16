@@ -16948,10 +16948,10 @@
           "note": "PR #1231 : mutants de classroom-scenario (#1224, mutation ciblée 100 %, 0 survivant) + ROADMAP v1.55 livrée / v1.56 plan, CI verte (12/12) ; lint local vert, unitaires locaux trop lents (CI verte)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T07:13:54.994Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T07:53:45.128Z",
+          "note": "Verdict OK, 0 bug, captures publiées (210/211 identiques à latest, 1 bruit), mutation fichier 95,04 % (25 survivants hors #1224, issue #1232), lint+format+build+classroom 199 tests verts, CI 12/12"
         }
       },
       "metriques": {}
