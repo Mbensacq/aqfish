@@ -31,6 +31,7 @@ import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
 import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
 import { countVelvetVisible, veilAtStartInPlace } from './scenario-velvet';
+import { cottonAtStartInPlace, countFungusVisible } from './scenario-fungus';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -189,7 +190,13 @@ export type ScenarioCondition =
    * entier dans [0, `MAX_TOTAL_FISH` − 1] : à 0, vraie quand plus aucun ne montre le voile,
    * c'est-à-dire après le bon traitement (le médicament ; le sel et la chaleur n'y font rien).
    */
-  | { readonly kind: 'velvet-visible-at-most'; readonly count: number };
+  | { readonly kind: 'velvet-visible-at-most'; readonly count: number }
+  /**
+   * Au plus `count` animaux au coton blanc des champignons (`showsFungus`, `sim/fungus.ts`,
+   * #1227), entier dans [0, `MAX_TOTAL_FISH` − 1] : à 0, vraie quand plus aucun ne montre le
+   * coton, c'est-à-dire sous médicament **et** dans une eau propre.
+   */
+  | { readonly kind: 'fungus-visible-at-most'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -243,6 +250,11 @@ export interface ScenarioStartTank {
    * l'attraper (`veilAtStartInPlace`) ; absent : aucun (#1226).
    */
   readonly velvetVisible?: number;
+  /**
+   * Poissons au coton blanc des champignons au départ, pris dans l'ordre parmi ceux qui peuvent
+   * l'attraper (`cottonAtStartInPlace`) ; absent : aucun (#1227).
+   */
+  readonly fungusVisible?: number;
   /** Durée d'éclairage au départ, en heures par jour ; absente : celle par défaut (#1145). */
   readonly lighting?: number;
   /**
@@ -424,6 +436,8 @@ export interface ScenarioFacts {
   readonly finRotVisible: number;
   /** Animaux au voile doré du velours (`countVelvetVisible`, #1226). */
   readonly velvetVisible: number;
+  /** Animaux au coton blanc des champignons (`countFungusVisible`, #1227). */
+  readonly fungusVisible: number;
 }
 
 /** Avancement d'un scénario. */
@@ -489,6 +503,7 @@ export function scenarioFacts(
     eggs: world.eggs?.length ?? 0,
     finRotVisible: countFinRotVisible(world.entities),
     velvetVisible: countVelvetVisible(world.entities),
+    fungusVisible: countFungusVisible(world.entities),
   };
 }
 
@@ -509,8 +524,8 @@ function infectAtStartInPlace(world: MutableWorld, count: number): void {
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, au jour de l'année
  * demandé (bassin, #1191), peuplé des seuls animaux
- * de départ (dont les porteurs des points blancs, les nageoires effilochées et le voile du
- * velours), filtre neuf, consigne du chauffage,
+ * de départ (dont les porteurs des points blancs, les nageoires effilochées, le voile du
+ * velours et le coton des champignons), filtre neuf, consigne du chauffage,
  * température de l'eau, composés azotés, pH, éclairage, algues, éponge encrassée et décor sans
  * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
@@ -530,6 +545,11 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
     world.entities as Mutable<Entity>[],
     world.environment,
     start.velvetVisible ?? 0,
+  );
+  cottonAtStartInPlace(
+    world.entities as Mutable<Entity>[],
+    world.environment,
+    start.fungusVisible ?? 0,
   );
   if (start.withoutPlants === true) {
     setDecorInPlace(

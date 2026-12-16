@@ -156,4 +156,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Speed up time; if the medication runs out before the end, give another dose.',
   'scenario.veloursDore.check.hint':
     'If the veil has come back, give another dose of “Medication” and wait for it to go.',
+  'scenario.cotonBlanc.observe.hint':
+    'The cotton shows up close: zoom in on the neons. Then, in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.cotonBlanc.change.hint':
+    'The “Change the water” button is in Settings, Water and equipment section. The medication alone will not make the cotton go.',
+  'scenario.cotonBlanc.nitrite.hint':
+    'A second “Change the water” brings the nitrites below the value of this step; follow the NO₂⁻ gauge.',
+  'scenario.cotonBlanc.treat.hint':
+    'The “Medication” is in Settings, Care and products section. If it runs out before the end, give another dose.',
 };

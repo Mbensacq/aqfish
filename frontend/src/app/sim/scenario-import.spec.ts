@@ -334,6 +334,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     ichInfected: 0,
     finRotVisible: 1,
     velvetVisible: 1,
+    fungusVisible: 1,
     lighting: 8,
     algae: 0.2,
     spongeDirt: 0.5,
@@ -370,6 +371,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'eggs-at-least': { kind: 'eggs-at-least', count: 2 },
     'fin-rot-visible-at-most': { kind: 'fin-rot-visible-at-most', count: 0 },
     'velvet-visible-at-most': { kind: 'velvet-visible-at-most', count: 0 },
+    'fungus-visible-at-most': { kind: 'fungus-visible-at-most', count: 0 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -552,5 +554,73 @@ describe('parseScenario : voile du velours (#1226)', () => {
       expectRefused(sick(count), 'invalid-scenario');
     }
     expectRefused(sick('3'), 'wrong-type', 'start.velvetVisible');
+  });
+});
+
+describe('parseScenario : coton des champignons (#1227)', () => {
+  const fungus = classroomScenarioById('coton-blanc') as ClassroomScenario;
+
+  /** Analyse « Le coton blanc » modifiée par `patch` (trois malades). */
+  function parseFungus(patch: (scenario: Raw) => void) {
+    const scenario = raw(fungus);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Quatrième consigne : `fungus-visible-at-most` avec `count`. */
+  const at = (count: unknown) => (s: Raw) =>
+    (s.steps[3]['condition'] = { kind: 'fungus-visible-at-most', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(fungus).toBeDefined();
+    expect(parseScenario(exportScenario(fungus))).toEqual({ ok: true, scenario: fungus });
+  });
+
+  it('condition « fungus-visible-at-most » : acceptée dans ses bornes, refusée au-dehors', () => {
+    expect(parseFungus(at(0)).ok).toBe(true);
+    expect(parseFungus(at(2)).ok).toBe(true);
+    // Trois malades au départ : « au plus 3 » serait déjà remplie.
+    expect(errorOf(parseFungus(at(3))).code).toBe('invalid-scenario');
+    for (const count of [-1, 0.5, MAX_TOTAL_FISH]) {
+      expect(errorOf(parseFungus(at(count))).code, String(count)).toBe('invalid-scenario');
+    }
+    for (const count of ['0', null, true]) {
+      const error = errorOf(parseFungus(at(count)));
+      expect(error.code, String(count)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.count');
+    }
+    const missing = errorOf(
+      parseFungus((s) => (s.steps[3]['condition'] = { kind: 'fungus-visible-at-most' })),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[3].condition.count']);
+    const extra = errorOf(
+      parseFungus(
+        (s) => (s.steps[3]['condition'] = { kind: 'fungus-visible-at-most', count: 0, x: 1 }),
+      ),
+    );
+    expect([extra.code, extra.path]).toEqual(['unknown-field', 'steps[3].condition.x']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const condition = raw(fungus);
+    at(MARK)(condition);
+    const text = JSON.stringify(condition).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+    const start = raw(fungus);
+    start.start['fungusVisible'] = MARK;
+    const startText = JSON.stringify(start).replace(String(MARK), '-1e999');
+    expect(errorOf(parseScenario(startText)).code).toBe('wrong-type');
+  });
+
+  it('champ « start.fungusVisible » : entier dans [0, MAX_TOTAL_FISH], sinon refusé', () => {
+    const sick = (count: unknown) => (s: Raw) => (s.start['fungusVisible'] = count);
+    expect(parsePatched(sick(0)).ok).toBe(true);
+    expect(parsePatched(sick(3)).ok).toBe(true);
+    expect(parsePatched(sick(MAX_TOTAL_FISH)).ok).toBe(true);
+    for (const count of [-1, 2.5, MAX_TOTAL_FISH + 1]) {
+      expectRefused(sick(count), 'invalid-scenario');
+    }
+    expectRefused(sick('3'), 'wrong-type', 'start.fungusVisible');
   });
 });

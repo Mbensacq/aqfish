@@ -4,8 +4,14 @@ import {
   FIN_ROT_START_NITRITE,
   FIN_ROT_TARGET_NITRITE,
 } from '../../sim/classroom-scenario-fin-rot';
+import {
+  FUNGUS_CHANGE_PERCENT,
+  FUNGUS_START_NITRITE,
+  FUNGUS_TARGET_NITRITE,
+} from '../../sim/classroom-scenario-fungus';
 import { VELVET_SALT_DOSE, VELVET_WATCH_DAYS } from '../../sim/classroom-scenario-velvet';
 import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
+import { FUNGUS_CURE_DAYS } from '../../sim/fungus';
 import type { SCENARIO_DISEASES_FR } from './catalog-scenario-diseases-fr';
 
 /** Catalogue anglais des scénarios des maladies (v1.56, #1225, ADR 0214) : mêmes clés qu'en français. */
@@ -55,4 +61,25 @@ export const SCENARIO_DISEASES_EN: Readonly<Record<keyof typeof SCENARIO_DISEASE
     'Look closely at the neons one last time: none should carry the golden veil any more.',
   'scenario.veloursDore.check.why':
     'A treatment stopped too early lets the disease resume where it was: it is only called finished after checking (game approximation).',
+  'scenario.condition.fungusVisibleAtMost': 'Fish with the white cotton of fungus: at most {count}',
+  'scenario.cotonBlanc.title': 'White cotton',
+  'scenario.cotonBlanc.goal':
+    'Understand that a medication is not always enough: some diseases only heal if the water is fixed too.',
+  'scenario.cotonBlanc.conclusion':
+    'The white cotton of fungus comes from a weakened fish: the medication alone does not make it go while the water stays loaded. Fix the cause, the water, and treat: both together.',
+  'scenario.cotonBlanc.observe.title': 'Look at the cotton and test the water',
+  'scenario.cotonBlanc.observe.action':
+    'Bring the camera close to the neons: some carry white tufts, like cotton. Read the NO₂⁻ gauge, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.cotonBlanc.observe.why': `This is fungus (Saprolegnia): it only settles on an injured or weakened fish (game approximation). Here, the filter is new and the neons arrived too early: the nitrites, at ${FUNGUS_START_NITRITE} mg/L, are above the “bad” threshold (${FIN_ROT_NITRITE} mg/L) and weaken the fish.`,
+  'scenario.cotonBlanc.change.title': 'Change part of the water',
+  'scenario.cotonBlanc.change.action': 'Settings, Water and equipment: “Change the water”.',
+  'scenario.cotonBlanc.change.why': `The game's “Medication” acts on fungus, but in loaded water it stops it without making it recede: the cotton stays (game approximation). So the water is fixed first: a change removes ${FUNGUS_CHANGE_PERCENT}% of the nitrites at once.`,
+  'scenario.cotonBlanc.nitrite.title': `Bring the nitrites below ${FUNGUS_TARGET_NITRITE} mg/L`,
+  'scenario.cotonBlanc.nitrite.action': `Watch the NO₂⁻ gauge and change the water once more if it stays above ${FUNGUS_TARGET_NITRITE} mg/L.`,
+  'scenario.cotonBlanc.nitrite.why':
+    'A single change is not enough: too many nitrites remain, above the “bad” threshold. In a real tank, a new filter takes 6 to 8 weeks to handle them alone: in the meantime, the water is changed.',
+  'scenario.cotonBlanc.treat.title': 'Treat with the medication and watch the cotton go',
+  'scenario.cotonBlanc.treat.action':
+    'Settings, Care and products: “Medication”, one dose. Let the tank run (speed ×4) until no neon carries cotton any more.',
+  'scenario.cotonBlanc.treat.why': `Clean water is not enough either: without medication, the cotton keeps spreading. With medication and clean water together, it recedes in ${FUNGUS_CURE_DAYS} game days at most (game approximation). In a real tank, follow the product's instructions.`,
 };

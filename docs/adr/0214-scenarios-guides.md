@@ -920,3 +920,32 @@ Deuxième scénario de l'épopée v1.56 : ne pas confondre deux maladies qui se 
   (`at(-k)`) ; chaque ajout en fin de liste les décale d'un cran.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `velours-dore` (bac
   de départ nourri).
+
+## Lot 33 : « Le coton blanc » (#1227, Dev, cycle 471)
+
+Troisième scénario de l'épopée v1.56 : le médicament seul ne suffit pas.
+
+- **Bac de départ** : tropical au **filtre neuf**, nitrites à 1 mg/L (au-dessus du seuil
+  « mauvaise », `FIN_ROT_NITRITE`), huit néons dont trois au coton blanc (`FUNGUS_VISIBLE_AT`).
+  Même eau que le lot 31 : chargée, elle empêche le coton de reculer (`finRotCauses` non nul).
+- **Consignes** : test de l'eau, un changement d'eau, nitrites sous 0,5 mg/L (deux changements),
+  puis coton parti (`fungus-visible-at-most` 0) sous médicament. Le geste « médicament » n'a
+  toujours aucun fait propre (cycle 470) : il se coche sur son effet, en dernier, quand l'eau est
+  propre. L'ordre des gestes importe peu : le médicament donné d'abord tient le coton en l'état,
+  et la dernière consigne se coche dès l'eau corrigée.
+- **Les mauvais gestes** : le médicament seul (redonné dès que le geste l'accepte) laisse le coton
+  sur les trois néons de toute la séance, une seule consigne faite ; l'eau corrigée sans
+  médicament laisse le coton progresser jusqu'au stade avancé, trois consignes faites. Aucun
+  poisson ne meurt dans les deux cas (testé à gros pas) : « au plus 0 » ne peut pas se remplir
+  par des morts.
+- **Condition** `fungus-visible-at-most` (`count`, entier dans [0, `MAX_TOTAL_FISH` − 1]) :
+  animaux au coton visible (`showsFungus`), fait `ScenarioFacts.fungusVisible`. Rangée avec les
+  conditions de soin (`sim/scenario-care-conditions.ts`).
+- **Champ de départ** `fungusVisible` : les premiers animaux qui peuvent l'attraper
+  (`catchesFungus`) commencent à `FUNGUS_VISIBLE_AT` (`sim/scenario-fungus.ts`). Borné dans
+  [0, `MAX_TOTAL_FISH`] (`invalidStart`), connu de l'import JSON. Le modèle de la maladie ne change
+  pas.
+- **Textes** : catalogue des maladies (`catalog-scenario-diseases-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `coton-blanc` (bac de
+  départ nourri).

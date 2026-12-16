@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : les maladies et leurs erreurs » (v1.56,
- * #1225, #1226, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la
+ * #1225, #1226, #1227, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la
  * limite de taille des fichiers.
  */
 export const DISEASE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -65,6 +65,37 @@ export const DISEASE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.veloursDore.check.action',
         why: 'scenario.veloursDore.check.why',
         hint: 'scenario.veloursDore.check.hint',
+      },
+    },
+  },
+  'coton-blanc': {
+    title: 'scenario.cotonBlanc.title',
+    conclusion: 'scenario.cotonBlanc.conclusion',
+    goal: 'scenario.cotonBlanc.goal',
+    steps: {
+      observe: {
+        title: 'scenario.cotonBlanc.observe.title',
+        action: 'scenario.cotonBlanc.observe.action',
+        why: 'scenario.cotonBlanc.observe.why',
+        hint: 'scenario.cotonBlanc.observe.hint',
+      },
+      change: {
+        title: 'scenario.cotonBlanc.change.title',
+        action: 'scenario.cotonBlanc.change.action',
+        why: 'scenario.cotonBlanc.change.why',
+        hint: 'scenario.cotonBlanc.change.hint',
+      },
+      nitrite: {
+        title: 'scenario.cotonBlanc.nitrite.title',
+        action: 'scenario.cotonBlanc.nitrite.action',
+        why: 'scenario.cotonBlanc.nitrite.why',
+        hint: 'scenario.cotonBlanc.nitrite.hint',
+      },
+      treat: {
+        title: 'scenario.cotonBlanc.treat.title',
+        action: 'scenario.cotonBlanc.treat.action',
+        why: 'scenario.cotonBlanc.treat.why',
+        hint: 'scenario.cotonBlanc.treat.hint',
       },
     },
   },

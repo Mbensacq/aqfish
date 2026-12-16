@@ -5,12 +5,18 @@ import {
   FIN_ROT_TARGET_NITRITE,
 } from '../../sim/classroom-scenario-fin-rot';
 import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
+import { FUNGUS_CURE_DAYS } from '../../sim/fungus';
+import {
+  FUNGUS_CHANGE_PERCENT,
+  FUNGUS_START_NITRITE,
+  FUNGUS_TARGET_NITRITE,
+} from '../../sim/classroom-scenario-fungus';
 import { VELVET_SALT_DOSE, VELVET_WATCH_DAYS } from '../../sim/classroom-scenario-velvet';
 import { frenchNumber } from '../../sim/species-sheet';
 
 /**
  * Catalogue français des scénarios guidés de l'épopée « Classe : les maladies et leurs erreurs »
- * (v1.56, #1225, #1226, ADR 0214) : textes mot pour mot ceux de la simulation (vérifié par
+ * (v1.56, #1225, #1226, #1227, ADR 0214) : textes mot pour mot ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`), valeurs tirées des constantes du scénario. À part de
  * `catalog-classroom-fr.ts`, qui atteint la limite de taille des fichiers.
  */
@@ -59,4 +65,26 @@ export const SCENARIO_DISEASES_FR = {
     'Regardez les néons de près une dernière fois : plus aucun ne doit porter le voile doré.',
   'scenario.veloursDore.check.why':
     'Un traitement arrêté trop tôt laisse la maladie reprendre là où elle en était : on ne le dit fini qu’après avoir vérifié (approximation de jeu).',
+  'scenario.condition.fungusVisibleAtMost':
+    'Poissons au coton blanc des champignons : au plus {count}',
+  'scenario.cotonBlanc.title': 'Le coton blanc',
+  'scenario.cotonBlanc.goal':
+    'Comprendre qu’un médicament ne suffit pas toujours : certaines maladies ne guérissent que si l’on corrige aussi l’eau.',
+  'scenario.cotonBlanc.conclusion':
+    'Le coton blanc des champignons vient d’un poisson affaibli : le médicament seul ne le fait pas partir tant que l’eau reste chargée. On corrige la cause, l’eau, et on traite : les deux ensemble.',
+  'scenario.cotonBlanc.observe.title': 'Observer le coton et tester l’eau',
+  'scenario.cotonBlanc.observe.action':
+    'Approchez la caméra des néons : certains portent des touffes blanches, comme du coton. Lisez la jauge NO₂⁻, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.cotonBlanc.observe.why': `Ce sont des champignons (Saprolegnia) : ils ne s’installent que sur un poisson blessé ou affaibli (approximation de jeu). Ici, le filtre est neuf et les néons sont arrivés trop tôt : les nitrites, à ${frenchNumber(FUNGUS_START_NITRITE)} mg/L, dépassent le seuil « mauvaise » (${frenchNumber(FIN_ROT_NITRITE)} mg/L) et affaiblissent les poissons.`,
+  'scenario.cotonBlanc.change.title': 'Changer une partie de l’eau',
+  'scenario.cotonBlanc.change.action': 'Réglages, Eau et matériel : « Changer l’eau ».',
+  'scenario.cotonBlanc.change.why': `Le « Médicament » du jeu agit sur les champignons, mais dans une eau chargée il les arrête sans les faire reculer : le coton reste (approximation de jeu). On corrige donc d’abord l’eau : un changement retire tout de suite ${FUNGUS_CHANGE_PERCENT} % des nitrites.`,
+  'scenario.cotonBlanc.nitrite.title': `Faire passer les nitrites sous ${frenchNumber(FUNGUS_TARGET_NITRITE)} mg/L`,
+  'scenario.cotonBlanc.nitrite.action': `Suivez la jauge NO₂⁻ et changez l’eau encore une fois si elle reste au-dessus de ${frenchNumber(FUNGUS_TARGET_NITRITE)} mg/L.`,
+  'scenario.cotonBlanc.nitrite.why':
+    'Un seul changement ne suffit pas : il reste encore trop de nitrites, au-dessus du seuil « mauvaise ». Dans un vrai bac, un filtre neuf met 6 à 8 semaines à s’en charger seul : en attendant, on change l’eau.',
+  'scenario.cotonBlanc.treat.title': 'Traiter au médicament et voir le coton partir',
+  'scenario.cotonBlanc.treat.action':
+    'Réglages, Soins et produits : « Médicament », une dose. Laissez tourner le bac (vitesse ×4) jusqu’à ce qu’aucun néon ne porte plus de coton.',
+  'scenario.cotonBlanc.treat.why': `L’eau propre ne suffit pas non plus : sans médicament, le coton continue de gagner du terrain. Médicament et eau propre ensemble, il recule en ${FUNGUS_CURE_DAYS} jours de jeu au plus (approximation de jeu). Dans un vrai bac, on suit la notice du produit.`,
 } as const;

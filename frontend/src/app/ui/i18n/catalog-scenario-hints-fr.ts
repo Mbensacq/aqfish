@@ -164,4 +164,12 @@ export const SCENARIO_HINTS_FR = {
     'Accélérez le temps ; si le médicament s’épuise avant la fin, redonnez une dose.',
   'scenario.veloursDore.check.hint':
     'Si le voile est revenu, redonnez une dose de « Médicament » et attendez qu’il reparte.',
+  'scenario.cotonBlanc.observe.hint':
+    'Le coton se voit de près : zoomez sur les néons. Puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.cotonBlanc.change.hint':
+    'Le bouton « Changer l’eau » est dans Réglages, partie Eau et matériel. Le médicament seul ne fera pas partir le coton.',
+  'scenario.cotonBlanc.nitrite.hint':
+    'Un deuxième « Changer l’eau » fait passer les nitrites sous la valeur de la consigne ; suivez la jauge NO₂⁻.',
+  'scenario.cotonBlanc.treat.hint':
+    'Le « Médicament » est dans Réglages, partie Soins et produits. S’il s’épuise avant la fin, redonnez une dose.',
 } as const;
