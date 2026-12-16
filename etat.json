@@ -16997,6 +16997,24 @@
         }
       },
       "metriques": {}
+    },
+    "470": {
+      "numero": 470,
+      "date": "2026-12-16",
+      "debut": "2026-12-16T10:05:56.638Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T10:05:56.638Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
