@@ -16889,6 +16889,24 @@
         }
       },
       "metriques": {}
+    },
+    "467": {
+      "numero": 467,
+      "date": "2026-12-16",
+      "debut": "2026-12-16T04:16:21.354Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T04:16:21.354Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
