@@ -17024,6 +17024,12 @@
           "debut": "2026-12-16T10:47:09.841Z",
           "fin": "2026-12-16T11:09:35.903Z",
           "note": "Verdict OK, 0 bug, captures publiées (4 écarts attendus), format+lint+tests unitaires+build+e2e ciblés verts"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T11:10:17.327Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
