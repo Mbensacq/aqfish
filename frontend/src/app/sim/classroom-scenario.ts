@@ -29,6 +29,7 @@ import {
 import { MAX_PH, MIN_PH } from './water-ph';
 import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
+import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -175,7 +176,13 @@ export type ScenarioCondition =
    * `sim/water-current.ts`, #1192) : vraie seulement après le réglage, le temps ne la valide
    * jamais.
    */
-  | { readonly kind: 'current-at-least'; readonly level: CurrentLevel };
+  | { readonly kind: 'current-at-least'; readonly level: CurrentLevel }
+  /**
+   * Au plus `count` animaux aux nageoires effilochées (`showsFinRot`, `sim/fin-rot.ts`, #1225),
+   * entier dans [0, `MAX_TOTAL_FISH` − 1] : à 0, vraie quand plus aucun ne montre la maladie,
+   * c'est-à-dire après avoir corrigé l'eau assez longtemps.
+   */
+  | { readonly kind: 'fin-rot-visible-at-most'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -219,6 +226,11 @@ export interface ScenarioStartTank {
    * l'ordre parmi ceux qui peuvent les attraper (`catchesIch`) ; absent : aucun (#1133).
    */
   readonly ichInfected?: number;
+  /**
+   * Poissons aux nageoires effilochées au départ, pris dans l'ordre parmi ceux qui peuvent les
+   * avoir (`rotFinsAtStartInPlace`) ; absent : aucun (#1225).
+   */
+  readonly finRotVisible?: number;
   /** Durée d'éclairage au départ, en heures par jour ; absente : celle par défaut (#1145). */
   readonly lighting?: number;
   /**
@@ -396,6 +408,8 @@ export interface ScenarioFacts {
   readonly current: CurrentLevel;
   /** Œufs dans le bac, toutes espèces, pas encore éclos (`World.eggs`, #1210). */
   readonly eggs: number;
+  /** Animaux aux nageoires effilochées (`countFinRotVisible`, #1225). */
+  readonly finRotVisible: number;
 }
 
 /** Avancement d'un scénario. */
@@ -459,6 +473,7 @@ export function scenarioFacts(
     leftoverFood: world.food.length,
     current: worldCurrentLevel(world),
     eggs: world.eggs?.length ?? 0,
+    finRotVisible: countFinRotVisible(world.entities),
   };
 }
 
@@ -479,7 +494,7 @@ function infectAtStartInPlace(world: MutableWorld, count: number): void {
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, au jour de l'année
  * demandé (bassin, #1191), peuplé des seuls animaux
- * de départ (dont les porteurs des points blancs), filtre neuf, consigne du chauffage,
+ * de départ (dont les porteurs des points blancs et les nageoires effilochées), filtre neuf, consigne du chauffage,
  * température de l'eau, composés azotés, pH, éclairage, algues, éponge encrassée et décor sans
  * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
@@ -490,6 +505,11 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   placeStartDayInPlace(world, start.dayOfYear);
   applySpeciesCountsInPlace(world, start.population ?? []);
   infectAtStartInPlace(world, start.ichInfected ?? 0);
+  rotFinsAtStartInPlace(
+    world.entities as Mutable<Entity>[],
+    world.environment,
+    start.finRotVisible ?? 0,
+  );
   if (start.withoutPlants === true) {
     setDecorInPlace(
       world,

@@ -148,4 +148,12 @@ export const SCENARIO_HINTS_FR = {
     'Rien à régler : accélérez le temps et regardez le thermomètre.',
   'scenario.caniculeBassin.heatwave.hint':
     'Accélérez le temps et ne donnez qu’un clic de nourriture par jour ; après un excès, attendez que la moyenne redescende.',
+  'scenario.nageoiresEffilochees.observe.hint':
+    'Les nageoires abîmées se voient de près : zoomez sur les néons. Puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.nageoiresEffilochees.change.hint':
+    'Le bouton « Changer l’eau » est dans Réglages, partie Eau et matériel. Le médicament ne soigne pas cette maladie.',
+  'scenario.nageoiresEffilochees.nitrite.hint':
+    'Un deuxième « Changer l’eau » fait passer les nitrites sous la valeur de la consigne ; suivez la jauge NO₂⁻.',
+  'scenario.nageoiresEffilochees.heal.hint':
+    'Rien à régler : accélérez le temps et regardez les nageoires.',
 } as const;

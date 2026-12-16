@@ -161,6 +161,7 @@ export const CLASSROOM_FR = {
   'scenario.condition.rationKeptDays':
     'Jours de jeu écoulés : au moins {days}, ration d’au plus {count} granulés par jour en moyenne',
   'scenario.condition.currentAtLeast': 'Courant : au moins {level}',
+  'scenario.condition.finRotVisibleAtMost': 'Poissons aux nageoires effilochées : au plus {count}',
   'guide.scenarios': 'Scénarios pour la classe',
   'guide.scenarioLaunch': 'Lancer « {title} »',
   'guide.scenarioCopy': 'Copier le lien',

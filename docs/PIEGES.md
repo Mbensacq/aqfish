@@ -2131,6 +2131,16 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   (`water-lecture-caracterisation.spec.ts`), un `toEqual` ne voit pas l'ordre des clés.
   Nommer les cas avec des guillemets pour les textes : `String('1')` et `String(1)` donnent
   le même nom et un cas en écrase un autre. (2026-11-18)
+- **Scénario de maladie : la cause doit durer, et le malade doit exister au départ** (cycle 469,
+  #1225) : un bac au filtre mûr ramène des nitrites de 1 mg/L sous le seuil « mauvaise » en une
+  heure de jeu, même éponge encrassée à 90 % : la pourriture des nageoires guérit alors sans
+  aucun geste, et le « mauvais geste » termine quand même le scénario. Tester à gros pas la
+  trajectoire **sans geste** sur toute la durée de la séance (×4) avant de fixer les valeurs ; un
+  filtre neuf garde la cause. Une maladie tirée au hasard (`stepFinRotInPlace`) rend aussi une
+  condition « au plus 0 » vraie avant le premier malade : poser les malades au départ
+  (`finRotVisible`). Le « Médicament » est refusé (`aucun-malade`) quand seuls des animaux à la
+  pourriture des nageoires ou à l'hydropisie sont malades : `treatWorldInPlace` ne les compte pas.
+  (2026-12-16)
 
 ## Rendu
 
