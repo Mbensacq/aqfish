@@ -15,7 +15,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * pendant des jours de jeu (#1200) ; et le réglage du courant (#1192), que seul le bouton
  * « Courant » change ; et les nageoires effilochées (#1225), qui ne disparaissent qu'avec l'eau
  * corrigée : aucun médicament ne les soigne ; et le voile du velours (#1226), que seul le
- * médicament fait reculer. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * médicament fait reculer ; et le coton des champignons (#1227), qui ne recule que sous
+ * médicament dans une eau propre. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -34,7 +35,8 @@ export type CareCondition = Extract<
       | 'ration-kept-days'
       | 'current-at-least'
       | 'fin-rot-visible-at-most'
-      | 'velvet-visible-at-most';
+      | 'velvet-visible-at-most'
+      | 'fungus-visible-at-most';
   }
 >;
 
@@ -50,6 +52,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'current-at-least',
   'fin-rot-visible-at-most',
   'velvet-visible-at-most',
+  'fungus-visible-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -124,6 +127,8 @@ export function careConditionMet(
       return facts.finRotVisible <= condition.count;
     case 'velvet-visible-at-most':
       return facts.velvetVisible <= condition.count;
+    case 'fungus-visible-at-most':
+      return facts.fungusVisible <= condition.count;
   }
 }
 
@@ -135,7 +140,7 @@ export function careConditionMet(
  * [1, `MAX_SCENARIO_DAYS`] (#1200), et la force du courant, `doux` ou `fort` (coupé, la condition
  * serait toujours vraie), et le nombre d'animaux aux nageoires effilochées, entier sous
  * `MAX_TOTAL_FISH` (#1225 ; au maximum, la condition serait toujours vraie), de même que le
- * nombre d'animaux au voile du velours (#1226).
+ * nombre d'animaux au voile du velours (#1226) et au coton des champignons (#1227).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if (condition.kind === 'fin-rot-visible-at-most') {
@@ -143,6 +148,9 @@ export function careUnreachable(condition: CareCondition): string | null {
   }
   if (condition.kind === 'velvet-visible-at-most') {
     return countOutOf(condition.count, 0, MAX_TOTAL_FISH - 1, 'voile du velours');
+  }
+  if (condition.kind === 'fungus-visible-at-most') {
+    return countOutOf(condition.count, 0, MAX_TOTAL_FISH - 1, 'coton des champignons');
   }
   if (condition.kind === 'current-at-least') {
     return isCurrentLevel(condition.level) && condition.level !== 'coupe'

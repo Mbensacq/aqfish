@@ -123,6 +123,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
     w.t('scenario.condition.finRotVisibleAtMost', { count: c.count }),
   'velvet-visible-at-most': (c, w) =>
     w.t('scenario.condition.velvetVisibleAtMost', { count: c.count }),
+  'fungus-visible-at-most': (c, w) =>
+    w.t('scenario.condition.fungusVisibleAtMost', { count: c.count }),
 };
 
 /**

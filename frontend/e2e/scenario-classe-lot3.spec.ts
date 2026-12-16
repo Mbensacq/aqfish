@@ -38,6 +38,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'canicule-bassin': 'Lancer « La canicule au bassin »',
   'nageoires-effilochees': 'Lancer « La nageoire qui s’effiloche »',
   'velours-dore': 'Lancer « Le velours n’est pas des points blancs »',
+  'coton-blanc': 'Lancer « Le coton blanc »',
 };
 
 /**

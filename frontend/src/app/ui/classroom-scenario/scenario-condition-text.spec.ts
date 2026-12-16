@@ -76,6 +76,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Fish with the golden veil of velvet: at most 0',
       ],
       [
+        { kind: 'fungus-visible-at-most', count: 0 },
+        'Poissons au coton blanc des champignons : au plus 0',
+        'Fish with the white cotton of fungus: at most 0',
+      ],
+      [
         { kind: 'egg-hatched' },
         'Œuf éclos : plus aucun œuf dans le bac après la ponte',
         'Egg hatched: no egg left in the tank after laying',

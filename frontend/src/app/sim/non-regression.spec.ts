@@ -10,6 +10,7 @@ import { WINTER_SCENARIO } from './classroom-scenario-winter';
 import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { FIN_ROT_SCENARIO } from './classroom-scenario-fin-rot';
 import { VELVET_SCENARIO } from './classroom-scenario-velvet';
+import { FUNGUS_SCENARIO } from './classroom-scenario-fungus';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -91,7 +92,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * (#1225) : filtre neuf, nitrites au-dessus du seuil « mauvaise », trois néons aux nageoires
  * effilochées au départ, nourri ; couvre la progression de la pourriture des nageoires. « Le
  * velours n'est pas des points blancs » (#1226) : bac mûr, trois néons au voile doré au départ,
- * nourri ; couvre la progression et la contagion lente du velours sans traitement.
+ * nourri ; couvre la progression et la contagion lente du velours sans traitement. « Le coton
+ * blanc » (#1227) : filtre neuf, nitrites au-dessus du seuil « mauvaise », trois néons au coton
+ * blanc au départ, nourri ; couvre la progression des champignons sans traitement.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -103,6 +106,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '182a6e6d85b7ba'],
   'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '1b81e9205f148a'],
   'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '18f8ac32d21e75'],
+  'coton-blanc': ['01e8f85c26142e', '0bd0ee9a5312bc', '146010d41774c7'],
 };
 
 /**
@@ -331,6 +335,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « velours-dore » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['velours-dore']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le coton blanc », nourri : champignons (#1227)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(FUNGUS_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « coton-blanc » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['coton-blanc']);
     },
     TIMEOUT_MS,
   );
