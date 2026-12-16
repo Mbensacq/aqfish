@@ -43,17 +43,15 @@ export function dayOfYearDate(day: number, locale: Locale): string {
 
 /** Options de `scenarioPreviewText`. */
 export interface ScenarioPreviewTextOptions {
-  /** Scénario importé d'un fichier (#1194) : son titre vient du fichier, non fiable. */
-  readonly imported: boolean;
   readonly t: Translate;
   readonly locale: Locale;
 }
 
 /**
- * Aperçu de `scenario` (`scenarioPreview`) écrit dans la langue de `t`. Le titre d'un scénario
- * proposé vient du catalogue, celui d'un scénario importé du fichier : c'est le seul texte non
- * fiable de l'aperçu (milieu et espèces sont validés à l'import), et le gabarit l'insère par
- * liaison d'attribut, donc en texte, jamais en HTML.
+ * Aperçu de `scenario` (`scenarioPreview`) écrit dans la langue de `t`. Le titre vient du catalogue
+ * par l'identifiant du scénario ; à défaut (identifiant inconnu), c'est `scenario.title`, que le
+ * gabarit insère par liaison d'attribut, donc en texte, jamais en HTML. Un scénario importé se
+ * lance sans aperçu (#1218) : sa note « scénario importé » le signale.
  */
 export function scenarioPreviewText(
   scenario: ClassroomScenario,
@@ -61,7 +59,7 @@ export function scenarioPreviewText(
 ): ScenarioPreviewText {
   const { t, locale } = options;
   const preview = scenarioPreview(scenario);
-  const keys = options.imported ? undefined : SCENARIO_KEYS[scenario.id];
+  const keys = SCENARIO_KEYS[scenario.id];
   const title = keys ? t(keys.title) : scenario.title;
   const animals = preview.animals.map((animal) =>
     t('scenario.preview.animal', { name: speciesNameIn(t, animal.species), count: animal.count }),

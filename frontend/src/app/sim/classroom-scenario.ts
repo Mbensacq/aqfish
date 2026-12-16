@@ -141,6 +141,13 @@ export type ScenarioCondition =
    */
   | { readonly kind: 'eggs-at-least'; readonly count: number }
   /**
+   * Un œuf vu depuis le début du scénario a éclos (#1220) : plus aucun œuf dans le bac après en
+   * avoir compté au moins un (`ScenarioProgress.eggsSeen`). Fausse au départ, même au bout de
+   * plusieurs jours sans ponte. Un œuf mangé compte aussi (approximation de jeu) ; ceux qu'une
+   * feuille cache (triton) ne le sont jamais.
+   */
+  | { readonly kind: 'egg-hatched' }
+  /**
    * Un animal de l'espèce `species` est dans un bac de quarantaine de la pièce (#1177) : vraie
    * seulement après le transfert à l'épuisette, le temps ne la valide jamais.
    */
@@ -400,6 +407,11 @@ export interface ScenarioProgress {
   readonly foodAtStart: number;
   /** Nombre de consignes faites, depuis la première. */
   readonly done: number;
+  /**
+   * Vrai dès qu'un relevé a compté au moins un œuf depuis le début (#1220, `egg-hatched`) ;
+   * absent : aucun.
+   */
+  readonly eggsSeen?: boolean;
 }
 
 /** Modèle de vue : consignes, faites ou non, et consigne en cours (`null` : terminé). */
@@ -613,7 +625,7 @@ function waterConditionMet(condition: WaterCondition, facts: ScenarioFacts): boo
 /** Vrai si `condition` est remplie par `facts`, pour un scénario commencé en `progress`. */
 export function conditionMet(
   condition: ScenarioCondition,
-  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart'>,
+  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'eggsSeen'>,
   facts: ScenarioFacts,
 ): boolean {
   if (isWaterCondition(condition)) {
@@ -643,6 +655,8 @@ export function conditionMet(
       return facts.time - progress.startedAt >= condition.days * DEFAULT_DAY_LENGTH_SECONDS;
     case 'eggs-at-least':
       return facts.eggs >= condition.count;
+    case 'egg-hatched':
+      return progress.eggsSeen === true && facts.eggs === 0;
   }
 }
 
@@ -656,7 +670,8 @@ function usable(facts: ScenarioFacts): boolean {
 
 /**
  * Avancement après lecture de `facts` : la consigne en cours, puis les suivantes tant que leur
- * condition est vraie. Le même objet si rien ne change (aucune allocation à chaque relevé). Un
+ * condition est vraie ; note aussi le premier œuf vu (`eggsSeen`, #1220). Le même objet si rien
+ * ne change (aucune allocation à chaque relevé). Un
  * instantané non fini ne change rien ; un bac revenu en arrière (temps ou granulés plus petits
  * qu'au départ) fait repartir le scénario de zéro.
  */
@@ -671,14 +686,16 @@ export function advanceScenario(
   if (facts.time < progress.startedAt || facts.foodDropped < progress.foodAtStart) {
     return startScenario(scenario, facts);
   }
-  let done = progress.done;
+  const seen =
+    progress.eggsSeen === true || facts.eggs <= 0 ? progress : { ...progress, eggsSeen: true };
+  let done = seen.done;
   while (
     done < scenario.steps.length &&
-    conditionMet(scenario.steps[done].condition, progress, facts)
+    conditionMet(scenario.steps[done].condition, seen, facts)
   ) {
     done++;
   }
-  return done === progress.done ? progress : { ...progress, done };
+  return done === seen.done ? seen : { ...seen, done };
 }
 
 /** Modèle de vue de `progress`. */
@@ -786,6 +803,7 @@ export function unreachable(condition: ScenarioCondition): string | null {
       return countOutOf(condition.count, 1, MAX_EGGS, 'nombre d’œufs');
     case 'fed':
     case 'maintenance-done':
+    case 'egg-hatched':
       return null;
   }
 }

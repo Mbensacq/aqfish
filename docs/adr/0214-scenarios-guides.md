@@ -831,3 +831,28 @@ Dette relevée aux revues des lots 22 et 23 ; format de sauvegarde inchangé.
   lui-même, #1180) quand elle a été cochée ; plusieurs consignes cochées d'un même relevé
   comptent pour une. Pour le scénario en cours, l'indice affiché maintenant compte aussi.
 - **Empreintes** : inchangées (rien dans `sim/`).
+
+## Lot 30 : éclosion réelle de l'œuf du triton, aperçu sans `imported` (#1220, #1218, Dev, cycle 467)
+
+- **Condition** `egg-hatched` (sans paramètre) : un œuf vu depuis le début du scénario a disparu
+  du bac. Remplace `days-elapsed-at-least` 1 sur « Voir l'œuf éclore » : mesuré depuis le début
+  du scénario, ce délai cochait la consigne dès l'œuf trouvé si la ponte venait après le premier
+  jour de jeu (repas tardif). Testé au pas fin : premier repas au deuxième jour, la consigne se
+  coche au relevé où l'œuf a disparu, pas avant.
+- **Mémoire dans l'avancement, pas dans `World`** : `ScenarioProgress.eggsSeen` (absent : aucun
+  œuf vu), posé par `advanceScenario` au premier relevé qui compte un œuf. Un compteur
+  d'éclosions dans `World` aurait touché la sauvegarde du bac et les empreintes ; l'avancement
+  d'un scénario n'est pas sauvegardé. Un bac revenu en arrière repart de zéro, souvenir compris.
+  « Œufs au plus 0 » ne convenait pas : vraie sur le bac de départ, refusée par
+  `validateScenario` (`already-met`).
+- **Limite** : un œuf mangé compte comme éclos (approximation de jeu). L'œuf du triton, caché dans
+  une feuille, n'est jamais mangé.
+- **Format** : `egg-hatched` connu de l'import JSON (aucun champ), du texte de la fiche (« Œuf
+  éclos : plus aucun œuf dans le bac après la ponte ») et du bilan. Le libellé en dur
+  « ${NEWT_EGGS_DAYS}er jour » disparaît avec la constante.
+- **#1218** : l'entrée `imported` de `ScenarioPreview` et l'option `imported` de
+  `scenarioPreviewText`, sans appelant, sont retirées. Le titre vient du catalogue par
+  l'identifiant, à défaut de `scenario.title` en texte. Un scénario importé se lance sans
+  aperçu, avec sa note « scénario importé » (`data-scenario-imported`) ; l'affichage des textes
+  importés (`scenario-display-texts.ts`) ne change pas.
+- **Empreintes** : inchangées (aucun comportement simulé ne change).

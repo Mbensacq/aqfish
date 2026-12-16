@@ -66,6 +66,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Eggs in the tank: at least 1',
       ],
       [
+        { kind: 'egg-hatched' },
+        'Œuf éclos : plus aucun œuf dans le bac après la ponte',
+        'Egg hatched: no egg left in the tank after laying',
+      ],
+      [
         { kind: 'ration-at-most', pellets: 5 },
         'Ration : au plus 5 granulés par jour de jeu, en moyenne',
         'Ration: at most 5 pellets per game day, on average',

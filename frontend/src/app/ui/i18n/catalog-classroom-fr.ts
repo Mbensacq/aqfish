@@ -5,7 +5,6 @@ import {
   KOI_PREFERRED,
 } from '../../sim/classroom-scenario-heatwave';
 import {
-  NEWT_EGGS_DAYS,
   NEWT_HATCH_MINUTES,
   NEWT_SPAWN_HIGH,
   NEWT_SPAWN_LOW,
@@ -152,6 +151,7 @@ export const CLASSROOM_FR = {
   'scenario.condition.feederFilled': 'Distributeur automatique posé et rempli',
   'scenario.condition.daysElapsedAtLeast': 'Jours de jeu écoulés : au moins {count}',
   'scenario.condition.eggsAtLeast': 'Œufs dans le bac : au moins {count}',
+  'scenario.condition.eggHatched': 'Œuf éclos : plus aucun œuf dans le bac après la ponte',
   'scenario.condition.animalInQuarantine': 'En quarantaine : {species}',
   'scenario.condition.quarantineTreatment':
     'Traitement contre les points blancs en cours dans la quarantaine',
@@ -570,7 +570,8 @@ export const CLASSROOM_FR = {
   'scenario.oeufsTriton.egg.why':
     'La femelle pond ses œufs un à un sur les plantes et replie une feuille sur chacun (Caudata Culture) : caché, l’œuf échappe aux adultes. Dans le jeu, un œuf replié dans une feuille n’est jamais mangé, et le couple pond au plus un œuf par demi-jour de jeu (approximation de jeu).',
   'scenario.oeufsTriton.hatch.title': 'Voir l’œuf éclore',
-  'scenario.oeufsTriton.hatch.action': `Laissez tourner le bac jusqu’à la fin du ${NEWT_EGGS_DAYS}er jour de jeu et suivez l’œuf : à l’éclosion, il disparaît de sa feuille. Nourri, le couple pond de nouveau.`,
+  'scenario.oeufsTriton.hatch.action':
+    'Laissez tourner le bac et suivez l’œuf : à l’éclosion, il disparaît de sa feuille. Nourri, le couple pond de nouveau.',
   'scenario.oeufsTriton.hatch.why': `Dans le jeu, l’œuf éclôt ${NEWT_HATCH_MINUTES} minutes de temps simulé après la ponte ; dans la nature, il faut plusieurs jours. La larve qui en sort n’est pas simulée (approximation de jeu).`,
   'scenario.caniculeBassin.title': 'La canicule au bassin',
   'scenario.caniculeBassin.goal':

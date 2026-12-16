@@ -22,15 +22,12 @@ export const NEWT_SPAWN_HIGH = NEWT_SPAWN_TEMPERATURE[1];
 /** Durée d'incubation d'un œuf dans le jeu, en minutes de temps simulé (affichée). */
 export const NEWT_HATCH_MINUTES = EGG_HATCH_TIME / 60;
 
-/** Jours de jeu à suivre la ponte depuis le début : l'éclosion du premier œuf y tient. */
-export const NEWT_EGGS_DAYS = 1;
-
 /**
  * « Les œufs du triton » (`docs/ESPECES.md`, triton à ventre de feu ; ADR 0182). Paludarium à
  * filtre mûr, eau à 20 °C, plantes côté eau, un couple de tritons. On mesure l'eau, on nourrit
  * chaque triton en cliquant sur l'eau près de lui, on trouve l'œuf posé dans une feuille, puis on
- * suit la ponte jusqu'à la fin du premier jour de jeu, le temps de voir l'œuf éclore. Sans repas,
- * le couple ne pond jamais et la consigne de l'œuf ne se coche pas (testé à gros pas).
+ * le suit jusqu'à son éclosion (`egg-hatched`, #1220), à toute heure du jeu. Sans repas, le couple
+ * ne pond jamais et ni la consigne de l'œuf ni celle de l'éclosion ne se cochent (testé au pas fin).
  */
 export const NEWT_EGGS_SCENARIO: ClassroomScenario = {
   id: 'oeufs-triton',
@@ -74,10 +71,11 @@ export const NEWT_EGGS_SCENARIO: ClassroomScenario = {
     {
       id: 'hatch',
       title: 'Voir l’œuf éclore',
-      action: `Laissez tourner le bac jusqu’à la fin du ${NEWT_EGGS_DAYS}er jour de jeu et suivez l’œuf : à l’éclosion, il disparaît de sa feuille. Nourri, le couple pond de nouveau.`,
+      action:
+        'Laissez tourner le bac et suivez l’œuf : à l’éclosion, il disparaît de sa feuille. Nourri, le couple pond de nouveau.',
       why: `Dans le jeu, l’œuf éclôt ${NEWT_HATCH_MINUTES} minutes de temps simulé après la ponte ; dans la nature, il faut plusieurs jours. La larve qui en sort n’est pas simulée (approximation de jeu).`,
       hint: 'Accélérez le temps et gardez l’œuf en vue : il disparaît quand il éclôt.',
-      condition: { kind: 'days-elapsed-at-least', days: NEWT_EGGS_DAYS },
+      condition: { kind: 'egg-hatched' },
     },
   ],
   conclusion:

@@ -11,7 +11,6 @@ import {
   type ScenarioProgress,
 } from './classroom-scenario';
 import {
-  NEWT_EGGS_DAYS,
   NEWT_EGGS_SCENARIO,
   NEWT_HATCH_MINUTES,
   NEWT_SPAWN_HIGH,
@@ -59,6 +58,8 @@ interface Run {
   hatchedAt: number | null;
   /** Œufs vus en même temps, au plus. */
   mostEggs: number;
+  /** Secondes avant que toutes les consignes soient cochées ; `null` : jamais. */
+  doneAt: number | null;
 }
 
 const newtEggs = (world: MutableWorld): readonly Egg[] =>
@@ -67,7 +68,15 @@ const newtEggs = (world: MutableWorld): readonly Egg[] =>
 function startRun(): Run {
   const world = scenarioStartWorld(NEWT_EGGS_SCENARIO);
   const progress = startScenario(NEWT_EGGS_SCENARIO, scenarioFacts(world));
-  return { world, progress, elapsed: 0, firstEggAt: null, hatchedAt: null, mostEggs: 0 };
+  return {
+    world,
+    progress,
+    elapsed: 0,
+    firstEggAt: null,
+    hatchedAt: null,
+    mostEggs: 0,
+    doneAt: null,
+  };
 }
 
 function follow(run: Run): void {
@@ -92,11 +101,14 @@ function feedEachNewt(world: MutableWorld): void {
   }
 }
 
-/** Avance `run` jusqu'à `until` secondes ; `meals` : un repas par triton chaque jour de jeu. */
-function runFor(run: Run, until: number, meals: boolean): void {
+/**
+ * Avance `run` jusqu'à `until` secondes ; `meals` : un repas par triton chaque jour de jeu, à
+ * `mealAt` secondes dans la journée (multiple de `CHUNK`).
+ */
+function runFor(run: Run, until: number, meals: boolean, mealAt = FIRST_MEAL): void {
   const steps = Math.round(CHUNK / SIM_DT);
   while (run.elapsed < until) {
-    if (meals && run.elapsed % DAY === FIRST_MEAL) {
+    if (meals && run.elapsed % DAY === mealAt) {
       feedEachNewt(run.world);
     }
     advanceInPlace(run.world, steps);
@@ -110,6 +122,9 @@ function runFor(run: Run, until: number, meals: boolean): void {
       run.hatchedAt = run.elapsed;
     }
     follow(run);
+    if (run.doneAt === null && run.progress.done === NEWT_EGGS_SCENARIO.steps.length) {
+      run.doneAt = run.elapsed;
+    }
   }
 }
 
@@ -156,10 +171,9 @@ describe('scénario « Les œufs du triton » (#1210)', () => {
       `entre ${NEWT_SPAWN_LOW} et ${NEWT_SPAWN_HIGH} °C`,
     );
     expect(NEWT_EGGS_SCENARIO.steps[3].why).toContain(`${NEWT_HATCH_MINUTES} minutes`);
-    expect(NEWT_EGGS_SCENARIO.steps[3].condition).toEqual({
-      kind: 'days-elapsed-at-least',
-      days: NEWT_EGGS_DAYS,
-    });
+    expect(NEWT_EGGS_SCENARIO.steps[3].condition).toEqual({ kind: 'egg-hatched' });
+    // Plus de durée en dur dans la consigne : l'éclosion se suit à toute heure (#1220).
+    expect(NEWT_EGGS_SCENARIO.steps[3].action).not.toMatch(/jour|\d/);
   });
 });
 
@@ -197,6 +211,54 @@ describe('condition « eggs-at-least » (#1210)', () => {
   });
 });
 
+describe('condition « egg-hatched » (#1220)', () => {
+  const start = scenarioStartWorld(NEWT_EGGS_SCENARIO);
+  const facts = scenarioFacts(start);
+  const progress = startScenario(NEWT_EGGS_SCENARIO, facts);
+  const hatched: ScenarioCondition = { kind: 'egg-hatched' };
+  const withEggs = (eggs: number) => ({ ...facts, eggs });
+
+  it('fausse au départ, même des jours plus tard sans aucun œuf vu', () => {
+    expect(progress.eggsSeen).toBeUndefined();
+    expect(conditionMet(hatched, progress, facts)).toBe(false);
+    const later = { ...facts, time: facts.time + 10 * DAY };
+    expect(conditionMet(hatched, progress, later)).toBe(false);
+  });
+
+  it('fausse tant qu’un œuf est là, vraie quand il n’y en a plus après en avoir vu un', () => {
+    const seen = { ...progress, eggsSeen: true };
+    expect(conditionMet(hatched, seen, withEggs(1))).toBe(false);
+    expect(conditionMet(hatched, seen, withEggs(MAX_EGGS))).toBe(false);
+    expect(conditionMet(hatched, seen, withEggs(0))).toBe(true);
+  });
+
+  it('toujours atteignable, sans paramètre', () => {
+    expect(unreachable(hatched)).toBeNull();
+  });
+
+  it('l’avancement note le premier œuf vu, sans nouvel objet quand rien ne change', () => {
+    expect(advanceScenario(NEWT_EGGS_SCENARIO, progress, facts)).toBe(progress);
+    const withEgg = advanceScenario(NEWT_EGGS_SCENARIO, progress, withEggs(1));
+    expect(withEgg).not.toBe(progress);
+    expect(withEgg.eggsSeen).toBe(true);
+    expect(withEgg.done).toBe(0);
+    expect(advanceScenario(NEWT_EGGS_SCENARIO, withEgg, withEggs(1))).toBe(withEgg);
+    // Le souvenir reste quand l'œuf a éclos.
+    expect(advanceScenario(NEWT_EGGS_SCENARIO, withEgg, facts).eggsSeen).toBe(true);
+    // Un bac revenu en arrière repart de zéro, sans souvenir d'œuf.
+    const back = { ...facts, time: facts.time - 1 };
+    expect(advanceScenario(NEWT_EGGS_SCENARIO, withEgg, back).eggsSeen).toBeUndefined();
+  });
+
+  it('consigne de l’œuf et de l’éclosion jamais cochées au même relevé', () => {
+    const atEgg = { ...progress, done: 2 };
+    const found = advanceScenario(NEWT_EGGS_SCENARIO, atEgg, withEggs(1));
+    expect(found.done).toBe(3);
+    const gone = advanceScenario(NEWT_EGGS_SCENARIO, found, facts);
+    expect(gone.done).toBe(NEWT_EGGS_SCENARIO.steps.length);
+  });
+});
+
 describe('« Les œufs du triton » au pas fin : le repas fait pondre (#1210)', () => {
   it(
     'nourri près de chaque triton : un œuf dans une feuille, puis éclos sans larve, toutes les consignes cochées',
@@ -214,6 +276,27 @@ describe('« Les œufs du triton » au pas fin : le repas fait pondre (#1210)', 
       expect(run.mostEggs).toBe(1);
       expect(run.world.entities).toHaveLength(2);
       expect(run.progress.done).toBe(NEWT_EGGS_SCENARIO.steps.length);
+    },
+    LONG_TEST_MS,
+  );
+
+  it(
+    'ponte tardive, après le premier jour : la dernière consigne attend l’éclosion (#1220)',
+    () => {
+      const run = startRun();
+      noteWaterTest(run);
+      // Premier repas en début de deuxième jour : œuf pondu bien après 1 jour de jeu.
+      const lateMeal = FIRST_MEAL;
+      runFor(run, DAY + lateMeal, false);
+      expect(run.firstEggAt).toBeNull();
+      runFor(run, ALLOWED, true, lateMeal);
+      expect(run.firstEggAt).not.toBeNull();
+      expect(run.firstEggAt!).toBeGreaterThan(DAY);
+      expect(run.hatchedAt).not.toBeNull();
+      expect(run.doneAt).not.toBeNull();
+      // Cochée à l'éclosion, pas à la découverte de l'œuf.
+      expect(run.doneAt!).toBeGreaterThan(run.firstEggAt!);
+      expect(run.doneAt!).toBe(run.hatchedAt!);
     },
     LONG_TEST_MS,
   );
