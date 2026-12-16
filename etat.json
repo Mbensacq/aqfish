@@ -16969,7 +16969,7 @@
       "type": "fonctionnalite",
       "issue": 1225,
       "pr": 1233,
-      "version": null,
+      "version": "v1.56.0",
       "phases": {
         "planif": {
           "statut": "termine",
