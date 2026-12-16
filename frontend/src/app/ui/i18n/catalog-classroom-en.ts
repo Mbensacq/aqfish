@@ -1,4 +1,10 @@
 import {
+  HEATWAVE_COOL,
+  HEATWAVE_DAYS,
+  HEATWAVE_START_WATER,
+  KOI_PREFERRED,
+} from '../../sim/classroom-scenario-heatwave';
+import {
   NEWT_EGGS_DAYS,
   NEWT_HATCH_MINUTES,
   NEWT_SPAWN_HIGH,
@@ -34,7 +40,7 @@ import {
 } from '../../sim/classroom-scenario-newcomer';
 import { ICH_CURE_CYCLES } from '../../sim/treatment';
 import { WINTER_COLD, WINTER_DAYS, WINTER_START_WATER } from '../../sim/classroom-scenario-winter';
-import { COLD_DORMANT_TEMPERATURE } from '../../sim/pond-season';
+import { COLD_DORMANT_TEMPERATURE, MAX_POND_TEMPERATURE } from '../../sim/pond-season';
 import { ROCK_KH, ROCK_PH, ROCK_START_KH } from '../../sim/classroom-scenario-rock';
 import {
   LIMESTONE_INACTIVE_PH,
@@ -547,4 +553,25 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.oeufsTriton.hatch.title': 'Watch the egg hatch',
   'scenario.oeufsTriton.hatch.action': `Let the tank run until the end of game day ${NEWT_EGGS_DAYS} and keep an eye on the egg: when it hatches, it disappears from its leaf. Well fed, the pair lays again.`,
   'scenario.oeufsTriton.hatch.why': `In the game, the egg hatches ${NEWT_HATCH_MINUTES} minutes of simulated time after it is laid; in the wild, it takes several days. The larva that comes out is not simulated (game approximation).`,
+  'scenario.caniculeBassin.title': 'Heatwave at the pond',
+  'scenario.caniculeBassin.goal':
+    'Understand that a pond with neither heating nor cooling takes the summer heat, and that the koi there are fed in moderation.',
+  'scenario.caniculeBassin.conclusion':
+    'In summer, a pond takes the heat of the air: with neither heating nor cooling, the temperature is watched and the fish are fed in moderation. This game does not simulate dissolved oxygen: in a real pond, shade (floating plants, a shade sail) and aeration (pump, waterfall) also help the koi get through a heatwave.',
+  'scenario.caniculeBassin.test.title': 'Measure the water',
+  'scenario.caniculeBassin.test.action':
+    'Note the season, the water temperature and the “Water too warm” alert, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.caniculeBassin.test.why': `A heatwave has just ended: the pond water is at ${HEATWAVE_START_WATER} °C, above the range where koi do best (${KOI_PREFERRED.min} to ${KOI_PREFERRED.max} °C, game approximation). The seasonal air is around ${MAX_POND_TEMPERATURE} °C. A pond has neither heating nor cooling.`,
+  'scenario.caniculeBassin.ration.title': 'Reduce the ration',
+  'scenario.caniculeBassin.ration.action':
+    '“Feed” button or G key, a single click per game day at most: a small ration, not a handful.',
+  'scenario.caniculeBassin.ration.why':
+    'Warm water holds less oxygen, and a fish that is digesting uses more of it: in hot spells, keepers feed koi less and more often (common advice, game approximation). The game does not compute oxygen; it shows the other risk: what is not eaten rots on the bottom and turns into ammonia.',
+  'scenario.caniculeBassin.cool.title': 'Watch the water cool down',
+  'scenario.caniculeBassin.cool.action': `Let the tank run (speed ×4); follow the water temperature down to ${HEATWAVE_COOL} °C.`,
+  'scenario.caniculeBassin.cool.why': `Once the heatwave is over, the water slowly returns to the seasonal air temperature (game approximation). The “Water too warm” alert goes away once the water is less than 3 °C warmer than the air; below ${HEATWAVE_COOL} °C, the water is back in the koi's preferred range.`,
+  'scenario.caniculeBassin.heatwave.title': 'Get through the end of the heatwave',
+  'scenario.caniculeBassin.heatwave.action': `Let the tank run (speed ×4), one click on “Feed” per day at most, until game day ${HEATWAVE_DAYS}; follow the NH₃/NH₄⁺ curve. This step is ticked only if the ration is still kept, on average, since the start.`,
+  'scenario.caniculeBassin.heatwave.why':
+    'With a small ration, nearly all eaten, the water stays healthy and the koi in good health. With a handful a day, uneaten food would make the ammonia rise (game approximation).',
 };

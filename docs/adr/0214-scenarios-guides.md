@@ -785,3 +785,24 @@ Dette relevée aux revues des lots 22 et 23 ; format de sauvegarde inchangé.
   qu'après l'œuf (consignes séquentielles).
 - **Empreintes** : inchangées (aucun comportement simulé ne change, la condition ne fait que lire
   `World.eggs`).
+
+## Lot 28 : « La canicule au bassin » (#1211, Dev, cycle 465)
+
+- **Scénario** `canicule-bassin` (`sim/classroom-scenario-heatwave.ts`, intermédiaire,
+  20 minutes) : pendant estival de « L'hiver au bassin ». Bassin à koïs le 25 juillet
+  (`WARMEST_DAY_OF_YEAR`, air à `MAX_POND_TEMPERATURE`, 24 °C), filtre mûr, trois koïs, eau à
+  28 °C. Consignes : « Mesurer l'eau » (`maintenance-done` waterTest), « Réduire la ration »
+  (`ration-at-most` un clic par jour), « Voir l'eau redescendre » (`temperature-at-most` 25 °C,
+  haut de la plage préférée des koïs), « Passer la fin de la canicule » (`ration-kept-days`,
+  trois jours). Aucune condition nouvelle.
+- **Canicule résumée dans l'eau de départ** : la courbe annuelle du bassin plafonne à 24 °C ; une
+  canicule plus chaude n'existe pas dans le modèle. L'eau part 4 °C au-dessus de l'air (jauge
+  « à surveiller », alerte « Eau trop chaude », écart sous le seuil « mauvaise » de 6 °C) et
+  rejoint l'air en moins d'un jour de jeu (mesuré : sous 25 °C vers 835 s).
+- **Limites du modèle écrites dans les textes** : ni oxygène dissous, ni ombre, ni aération, et
+  la chaleur n'abîme pas la santé des koïs dans le jeu. Le geste est donc la ration : avec un clic
+  par jour, l'ammoniaque plafonne vers 0,23 mg/L ; avec une poignée (`OVERFED_DROPS` clics), vers
+  0,71 mg/L, et la ration ne se coche jamais (testé à gros pas, déterministe). Le texte de fin
+  renvoie l'ombre et l'aération au vrai bassin.
+- **Courbe de l'ammoniaque** (`scenarioCurveSeries`) : la première consigne mesurée est la ration.
+- **Empreintes** : inchangées (aucun comportement simulé ne change).

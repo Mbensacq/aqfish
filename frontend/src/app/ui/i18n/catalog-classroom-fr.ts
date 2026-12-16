@@ -1,4 +1,10 @@
 import {
+  HEATWAVE_COOL,
+  HEATWAVE_DAYS,
+  HEATWAVE_START_WATER,
+  KOI_PREFERRED,
+} from '../../sim/classroom-scenario-heatwave';
+import {
   NEWT_EGGS_DAYS,
   NEWT_HATCH_MINUTES,
   NEWT_SPAWN_HIGH,
@@ -37,7 +43,7 @@ import { QUARANTINE_ACCLIMATION_REMINDER } from '../../sim/quarantine';
 import { OVERFED_DROPS, OVERFEEDING_AMMONIA } from '../../sim/classroom-scenario-overfeeding';
 import { ICH_CURE_CYCLES } from '../../sim/treatment';
 import { WINTER_COLD, WINTER_DAYS, WINTER_START_WATER } from '../../sim/classroom-scenario-winter';
-import { COLD_DORMANT_TEMPERATURE } from '../../sim/pond-season';
+import { COLD_DORMANT_TEMPERATURE, MAX_POND_TEMPERATURE } from '../../sim/pond-season';
 import { ROCK_KH, ROCK_PH, ROCK_START_KH } from '../../sim/classroom-scenario-rock';
 import {
   LIMESTONE_INACTIVE_PH,
@@ -553,4 +559,25 @@ export const CLASSROOM_FR = {
   'scenario.oeufsTriton.hatch.title': 'Voir l’œuf éclore',
   'scenario.oeufsTriton.hatch.action': `Laissez tourner le bac jusqu’à la fin du ${NEWT_EGGS_DAYS}er jour de jeu et suivez l’œuf : à l’éclosion, il disparaît de sa feuille. Nourri, le couple pond de nouveau.`,
   'scenario.oeufsTriton.hatch.why': `Dans le jeu, l’œuf éclôt ${NEWT_HATCH_MINUTES} minutes de temps simulé après la ponte ; dans la nature, il faut plusieurs jours. La larve qui en sort n’est pas simulée (approximation de jeu).`,
+  'scenario.caniculeBassin.title': 'La canicule au bassin',
+  'scenario.caniculeBassin.goal':
+    'Comprendre qu’un bassin sans chauffage ni climatisation subit la chaleur de l’été, et qu’on y nourrit les koïs avec mesure.',
+  'scenario.caniculeBassin.conclusion':
+    'En été, un bassin prend la chaleur de l’air : sans chauffage ni climatisation, on surveille la température et on nourrit avec mesure. Ce jeu ne simule pas l’oxygène dissous : dans un vrai bassin, l’ombre (plantes flottantes, voile) et l’aération (pompe, cascade) aident aussi les koïs à passer une canicule.',
+  'scenario.caniculeBassin.test.title': 'Mesurer l’eau',
+  'scenario.caniculeBassin.test.action':
+    'Notez la saison, la température de l’eau et l’alerte « Eau trop chaude », puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.caniculeBassin.test.why': `Une canicule vient de finir : l’eau du bassin est à ${HEATWAVE_START_WATER} °C, au-dessus de la plage où les koïs sont le mieux (${KOI_PREFERRED.min} à ${KOI_PREFERRED.max} °C, approximation de jeu). L’air de saison, lui, est vers ${MAX_POND_TEMPERATURE} °C. Un bassin n’a ni chauffage ni climatisation.`,
+  'scenario.caniculeBassin.ration.title': 'Réduire la ration',
+  'scenario.caniculeBassin.ration.action':
+    'Bouton « Nourrir » ou touche G, un seul clic par jour de jeu au plus : une petite ration, pas une poignée.',
+  'scenario.caniculeBassin.ration.why':
+    'Une eau chaude retient moins d’oxygène, et un poisson qui digère en consomme davantage : pendant les fortes chaleurs, les éleveurs nourrissent les koïs moins et plus souvent (consigne courante, approximation de jeu). Le jeu ne calcule pas l’oxygène ; il montre l’autre risque : ce qui n’est pas mangé pourrit au fond et devient de l’ammoniaque.',
+  'scenario.caniculeBassin.cool.title': 'Voir l’eau redescendre',
+  'scenario.caniculeBassin.cool.action': `Laissez tourner le bac (vitesse ×4) ; suivez la température de l’eau jusqu’à ${HEATWAVE_COOL} °C.`,
+  'scenario.caniculeBassin.cool.why': `La canicule finie, l’eau rejoint lentement l’air de saison (approximation de jeu). L’alerte « Eau trop chaude » disparaît quand l’eau n’a plus 3 °C d’avance sur l’air ; sous ${HEATWAVE_COOL} °C, l’eau revient dans la plage préférée des koïs.`,
+  'scenario.caniculeBassin.heatwave.title': 'Passer la fin de la canicule',
+  'scenario.caniculeBassin.heatwave.action': `Laissez tourner le bac (vitesse ×4), un clic sur « Nourrir » par jour au plus, jusqu’au ${HEATWAVE_DAYS}e jour de jeu ; suivez la courbe NH₃/NH₄⁺. La consigne ne se coche que si la ration reste tenue, en moyenne, depuis le début.`,
+  'scenario.caniculeBassin.heatwave.why':
+    'Avec une petite ration, presque toute mangée, l’eau reste saine et les koïs en bonne santé. Avec une poignée par jour, la nourriture non mangée ferait monter l’ammoniaque (approximation de jeu).',
 } as const;

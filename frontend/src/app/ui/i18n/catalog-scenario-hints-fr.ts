@@ -140,4 +140,12 @@ export const SCENARIO_HINTS_FR = {
     'Accélérez le temps et regardez de près les plantes à tige, côté eau ; si rien ne vient, nourrissez de nouveau chaque triton.',
   'scenario.oeufsTriton.hatch.hint':
     'Accélérez le temps et gardez l’œuf en vue : il disparaît quand il éclôt.',
+  'scenario.caniculeBassin.test.hint':
+    'La saison et la température sont en haut du tableau de bord ; puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.caniculeBassin.ration.hint':
+    'Un seul clic sur « Nourrir », puis attendez le lendemain de jeu avant de recommencer.',
+  'scenario.caniculeBassin.cool.hint':
+    'Rien à régler : accélérez le temps et regardez le thermomètre.',
+  'scenario.caniculeBassin.heatwave.hint':
+    'Accélérez le temps et ne donnez qu’un clic de nourriture par jour ; après un excès, attendez que la moyenne redescende.',
 } as const;
