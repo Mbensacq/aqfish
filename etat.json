@@ -16864,10 +16864,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T02:15:27.500Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T02:15:47.095Z",
+          "note": "Issue #1212 : bilan imprimable de tous les scénarios (S)"
         }
       },
       "metriques": {}
