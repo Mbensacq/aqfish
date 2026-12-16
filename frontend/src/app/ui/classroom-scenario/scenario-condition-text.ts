@@ -106,6 +106,7 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'days-elapsed-at-least': (c, w) =>
     w.t('scenario.condition.daysElapsedAtLeast', { count: c.days }),
   'eggs-at-least': (c, w) => w.t('scenario.condition.eggsAtLeast', { count: c.count }),
+  'egg-hatched': (_c, w) => w.t('scenario.condition.eggHatched'),
   'animal-in-quarantine': (c, w) =>
     w.t('scenario.condition.animalInQuarantine', {
       species: speciesLabelsIn(w.t, c.species).singular,

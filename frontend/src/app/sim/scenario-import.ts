@@ -304,6 +304,7 @@ const CONDITION_FIELDS: {
   'feeder-installed-and-filled': {},
   'days-elapsed-at-least': { days: isNumber },
   'eggs-at-least': { count: isNumber },
+  'egg-hatched': {},
   'animal-in-quarantine': { species: oneOf(isSpeciesId, 'species') },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },

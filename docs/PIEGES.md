@@ -988,6 +988,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   environ 2 s pour 4 800 s de jeu avec deux tritons). L'œuf éclôt (`EGG_HATCH_TIME`, 180 s) avant
   la ponte suivante (600 s) : jamais deux œufs de triton à la fois, `eggs-at-least` 2 est
   inatteignable pour ce couple bien que valide. (2026-12-15)
+- **Une condition ne peut pas lire « plus aucun » sans mémoire** (cycle 467, #1220) :
+  `validateScenario` refuse une consigne déjà vraie sur le bac de départ, donc « œufs au plus 0 »
+  est refusée, même placée après `eggs-at-least`. `egg-hatched` lit un souvenir de
+  l'avancement (`ScenarioProgress.eggsSeen`, posé par `advanceScenario`) : fausse au départ,
+  vraie quand le bac n'a plus d'œuf après en avoir compté un. L'avancement n'est pas sauvegardé :
+  aucune rétrocompatibilité à prévoir. Tout nouveau souvenir de ce genre passe aussi par
+  `advanceScenario` et doit garder « le même objet si rien ne change ». (2026-12-16)
 - **Consignes séquentielles : une condition cochée n'est plus vérifiée** (cycle 460, #1200) :
   `advanceScenario` n'évalue que la consigne en cours ; une ration (`ration-at-most`) cochée tôt
   ne voit pas l'excès de nourriture donné ensuite. Pour qu'une contrainte tienne jusqu'au bout,

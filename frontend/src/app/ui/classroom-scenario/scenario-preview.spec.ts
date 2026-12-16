@@ -7,10 +7,9 @@ import { I18n } from '../i18n/i18n';
 import { ScenarioPreview } from './scenario-preview';
 
 /** Aperçu rendu de `scenario`. */
-async function render(scenario: ClassroomScenario, imported = false): Promise<HTMLElement> {
+async function render(scenario: ClassroomScenario): Promise<HTMLElement> {
   const fixture = TestBed.createComponent(ScenarioPreview);
   fixture.componentRef.setInput('scenario', scenario);
-  fixture.componentRef.setInput('imported', imported);
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
@@ -54,9 +53,9 @@ describe('Aperçu d’un scénario dans le guide (#1213)', () => {
     }
   });
 
-  it('scénario importé : titre non fiable affiché en texte, aucun élément créé', async () => {
+  it('titre hors du catalogue : affiché en texte, aucun élément créé', async () => {
     const title = '<img src="x" onerror="alert(1)"><b>gras</b>';
-    const root = await render({ ...NITROGEN_CYCLE_SCENARIO, title }, true);
+    const root = await render({ ...NITROGEN_CYCLE_SCENARIO, id: 'hors-catalogue', title });
     expect(root.querySelector('dl')?.getAttribute('aria-label')).toBe(`Aperçu de « ${title} »`);
     expect(root.querySelector('img')).toBeNull();
     expect(root.querySelector('b')).toBeNull();

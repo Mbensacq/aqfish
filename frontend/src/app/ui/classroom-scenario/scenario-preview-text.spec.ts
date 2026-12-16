@@ -22,9 +22,9 @@ const LANGUAGES: readonly (readonly [Locale, Translate])[] = [
 ];
 
 /** Lignes de l'aperçu de `scenario` : « libellé valeur » par identifiant. */
-function linesOf(scenario: ClassroomScenario, locale: Locale, imported = false) {
+function linesOf(scenario: ClassroomScenario, locale: Locale) {
   const t = locale === 'fr' ? fr : en;
-  const text = scenarioPreviewText(scenario, { imported, t, locale });
+  const text = scenarioPreviewText(scenario, { t, locale });
   return Object.fromEntries(text.lines.map((line) => [line.id, `${line.label} ${line.value}`]));
 }
 
@@ -45,7 +45,7 @@ describe('Textes de l’aperçu d’un scénario (#1213)', () => {
 
   it.each(LANGUAGES)('en %s : chaque scénario proposé a un aperçu complet', (locale, t) => {
     for (const scenario of CLASSROOM_SCENARIOS) {
-      const text = scenarioPreviewText(scenario, { imported: false, t, locale });
+      const text = scenarioPreviewText(scenario, { t, locale });
       const preview = scenarioPreview(scenario);
       const ids = text.lines.map((line) => line.id);
       expect(ids, scenario.id).toEqual(
@@ -91,12 +91,12 @@ describe('Textes de l’aperçu d’un scénario (#1213)', () => {
   });
 
   it('nom de l’aperçu : titre du catalogue dans la langue choisie', () => {
-    expect(
-      scenarioPreviewText(NITROGEN_CYCLE_SCENARIO, { imported: false, t: fr, locale: 'fr' }).label,
-    ).toBe('Aperçu de « Le cycle de l’azote »');
-    expect(
-      scenarioPreviewText(NITROGEN_CYCLE_SCENARIO, { imported: false, t: en, locale: 'en' }).label,
-    ).toBe('Preview of “The nitrogen cycle”');
+    expect(scenarioPreviewText(NITROGEN_CYCLE_SCENARIO, { t: fr, locale: 'fr' }).label).toBe(
+      'Aperçu de « Le cycle de l’azote »',
+    );
+    expect(scenarioPreviewText(NITROGEN_CYCLE_SCENARIO, { t: en, locale: 'en' }).label).toBe(
+      'Preview of “The nitrogen cycle”',
+    );
   });
 
   it.each(LANGUAGES)(
@@ -106,21 +106,21 @@ describe('Textes de l’aperçu d’un scénario (#1213)', () => {
         const parsed = parseScenario(exportScenario(localizedScenario(scenario, t)));
         expect(parsed.ok, scenario.id).toBe(true);
         if (parsed.ok) {
-          expect(scenarioPreviewText(parsed.scenario, { imported: true, t, locale })).toEqual(
-            scenarioPreviewText(scenario, { imported: false, t, locale }),
+          expect(scenarioPreviewText(parsed.scenario, { t, locale })).toEqual(
+            scenarioPreviewText(scenario, { t, locale }),
           );
         }
       }
     },
   );
 
-  it('scénario importé : titre non fiable repris tel quel, en texte brut', () => {
+  it('identifiant hors du catalogue : titre repris tel quel, en texte brut', () => {
     const title = '<img src=x onerror="alert(1)"> {title}';
-    const hostile: ClassroomScenario = { ...NITROGEN_CYCLE_SCENARIO, title };
-    const text = scenarioPreviewText(hostile, { imported: true, t: fr, locale: 'fr' });
+    const hostile: ClassroomScenario = { ...NITROGEN_CYCLE_SCENARIO, id: 'hors-catalogue', title };
+    const text = scenarioPreviewText(hostile, { t: fr, locale: 'fr' });
     expect(text.label).toBe(`Aperçu de « ${title} »`);
     expect(text.lines).toEqual(
-      scenarioPreviewText(NITROGEN_CYCLE_SCENARIO, { imported: false, t: fr, locale: 'fr' }).lines,
+      scenarioPreviewText(NITROGEN_CYCLE_SCENARIO, { t: fr, locale: 'fr' }).lines,
     );
   });
 

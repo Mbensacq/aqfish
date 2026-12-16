@@ -5,7 +5,6 @@ import {
   KOI_PREFERRED,
 } from '../../sim/classroom-scenario-heatwave';
 import {
-  NEWT_EGGS_DAYS,
   NEWT_HATCH_MINUTES,
   NEWT_SPAWN_HIGH,
   NEWT_SPAWN_LOW,
@@ -154,6 +153,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.feederFilled': 'Automatic feeder installed and filled',
   'scenario.condition.daysElapsedAtLeast': 'Game days elapsed: at least {count}',
   'scenario.condition.eggsAtLeast': 'Eggs in the tank: at least {count}',
+  'scenario.condition.eggHatched': 'Egg hatched: no egg left in the tank after laying',
   'scenario.condition.animalInQuarantine': 'In quarantine: {species}',
   'scenario.condition.quarantineTreatment': 'White spot treatment under way in quarantine',
   'scenario.condition.leftoverFoodAtMost': 'Uneaten pellets in the tank: at most {count}',
@@ -564,7 +564,8 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.oeufsTriton.egg.why':
     'The female lays her eggs one by one on the plants and folds a leaf over each (Caudata Culture): hidden, the egg escapes the adults. In the game, an egg folded in a leaf is never eaten, and the pair lays at most one egg per half game day (game approximation).',
   'scenario.oeufsTriton.hatch.title': 'Watch the egg hatch',
-  'scenario.oeufsTriton.hatch.action': `Let the tank run until the end of game day ${NEWT_EGGS_DAYS} and keep an eye on the egg: when it hatches, it disappears from its leaf. Well fed, the pair lays again.`,
+  'scenario.oeufsTriton.hatch.action':
+    'Let the tank run and keep an eye on the egg: when it hatches, it disappears from its leaf. Well fed, the pair lays again.',
   'scenario.oeufsTriton.hatch.why': `In the game, the egg hatches ${NEWT_HATCH_MINUTES} minutes of simulated time after it is laid; in the wild, it takes several days. The larva that comes out is not simulated (game approximation).`,
   'scenario.caniculeBassin.title': 'Heatwave at the pond',
   'scenario.caniculeBassin.goal':
