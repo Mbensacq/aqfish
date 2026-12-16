@@ -16840,10 +16840,10 @@
           "note": "PR #1221 : scénario « La canicule au bassin », CI verte (12/12) ; 8640 unitaires, lint complet, e2e ciblés 4/4, capture side regardée ; conditions existantes, aucune nouvelle ; footer d'attribution réajouté au corps de PR par l'environnement (retrait refusé)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T00:39:36.203Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T01:37:39.511Z",
+          "note": "Verdict OK, 0 bug, captures publiées (220 identiques à latest, 4 écarts attendus : guide « sur 17 », HUD), lint+unitaires 8640+build+e2e ciblés verts, e2e complet non rejoué (CI verte), exploration 390 px et bureau sans erreur"
         }
       },
       "metriques": {}
