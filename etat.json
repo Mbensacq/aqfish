@@ -16906,10 +16906,10 @@
           "note": "Issue #1220 : éclosion réelle de la dernière consigne des œufs du triton + #1218 retrait de l'entrée imported (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T04:17:43.692Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T05:15:55.217Z",
+          "note": "PR #1223 : egg-hatched (éclosion réelle, souvenir eggsSeen dans l'avancement) + retrait imported de l'aperçu (#1218), CI verte (11/11) ; 8678 unitaires, lint complet, 12 captures three-quarter/guide identiques au pixel à latest ; e2e local interrompu (lent, CI verte) ; footer d'attribution réajouté au corps de PR par l'environnement (retrait refusé)"
         }
       },
       "metriques": {}
