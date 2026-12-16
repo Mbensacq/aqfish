@@ -333,6 +333,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     ph: 7,
     ichInfected: 0,
     finRotVisible: 1,
+    velvetVisible: 1,
     lighting: 8,
     algae: 0.2,
     spongeDirt: 0.5,
@@ -368,6 +369,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'days-elapsed-at-least': { kind: 'days-elapsed-at-least', days: 2 },
     'eggs-at-least': { kind: 'eggs-at-least', count: 2 },
     'fin-rot-visible-at-most': { kind: 'fin-rot-visible-at-most', count: 0 },
+    'velvet-visible-at-most': { kind: 'velvet-visible-at-most', count: 0 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -482,5 +484,73 @@ describe('parseScenario : nageoires effilochées (#1225)', () => {
       expectRefused(sick(count), 'invalid-scenario');
     }
     expectRefused(sick('3'), 'wrong-type', 'start.finRotVisible');
+  });
+});
+
+describe('parseScenario : voile du velours (#1226)', () => {
+  const velvet = classroomScenarioById('velours-dore') as ClassroomScenario;
+
+  /** Analyse « Le velours n'est pas des points blancs » modifiée par `patch` (trois malades). */
+  function parseVelvet(patch: (scenario: Raw) => void) {
+    const scenario = raw(velvet);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Deuxième consigne : `velvet-visible-at-most` avec `count`. */
+  const at = (count: unknown) => (s: Raw) =>
+    (s.steps[1]['condition'] = { kind: 'velvet-visible-at-most', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(velvet).toBeDefined();
+    expect(parseScenario(exportScenario(velvet))).toEqual({ ok: true, scenario: velvet });
+  });
+
+  it('condition « velvet-visible-at-most » : acceptée dans ses bornes, refusée au-dehors', () => {
+    expect(parseVelvet(at(0)).ok).toBe(true);
+    expect(parseVelvet(at(2)).ok).toBe(true);
+    // Trois malades au départ : « au plus 3 » serait déjà remplie.
+    expect(errorOf(parseVelvet(at(3))).code).toBe('invalid-scenario');
+    for (const count of [-1, 0.5, MAX_TOTAL_FISH]) {
+      expect(errorOf(parseVelvet(at(count))).code, String(count)).toBe('invalid-scenario');
+    }
+    for (const count of ['0', null, true]) {
+      const error = errorOf(parseVelvet(at(count)));
+      expect(error.code, String(count)).toBe('wrong-type');
+      expect(error.path).toBe('steps[1].condition.count');
+    }
+    const missing = errorOf(
+      parseVelvet((s) => (s.steps[1]['condition'] = { kind: 'velvet-visible-at-most' })),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[1].condition.count']);
+    const extra = errorOf(
+      parseVelvet(
+        (s) => (s.steps[1]['condition'] = { kind: 'velvet-visible-at-most', count: 0, x: 1 }),
+      ),
+    );
+    expect([extra.code, extra.path]).toEqual(['unknown-field', 'steps[1].condition.x']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const condition = raw(velvet);
+    at(MARK)(condition);
+    const text = JSON.stringify(condition).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+    const start = raw(velvet);
+    start.start['velvetVisible'] = MARK;
+    const startText = JSON.stringify(start).replace(String(MARK), '-1e999');
+    expect(errorOf(parseScenario(startText)).code).toBe('wrong-type');
+  });
+
+  it('champ « start.velvetVisible » : entier dans [0, MAX_TOTAL_FISH], sinon refusé', () => {
+    const sick = (count: unknown) => (s: Raw) => (s.start['velvetVisible'] = count);
+    expect(parsePatched(sick(0)).ok).toBe(true);
+    expect(parsePatched(sick(3)).ok).toBe(true);
+    expect(parsePatched(sick(MAX_TOTAL_FISH)).ok).toBe(true);
+    for (const count of [-1, 2.5, MAX_TOTAL_FISH + 1]) {
+      expectRefused(sick(count), 'invalid-scenario');
+    }
+    expectRefused(sick('3'), 'wrong-type', 'start.velvetVisible');
   });
 });

@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : les maladies et leurs erreurs » (v1.56,
- * #1225, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la
+ * #1225, #1226, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la
  * limite de taille des fichiers.
  */
 export const DISEASE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -34,6 +34,37 @@ export const DISEASE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.nageoiresEffilochees.heal.action',
         why: 'scenario.nageoiresEffilochees.heal.why',
         hint: 'scenario.nageoiresEffilochees.heal.hint',
+      },
+    },
+  },
+  'velours-dore': {
+    title: 'scenario.veloursDore.title',
+    conclusion: 'scenario.veloursDore.conclusion',
+    goal: 'scenario.veloursDore.goal',
+    steps: {
+      observe: {
+        title: 'scenario.veloursDore.observe.title',
+        action: 'scenario.veloursDore.observe.action',
+        why: 'scenario.veloursDore.observe.why',
+        hint: 'scenario.veloursDore.observe.hint',
+      },
+      treat: {
+        title: 'scenario.veloursDore.treat.title',
+        action: 'scenario.veloursDore.treat.action',
+        why: 'scenario.veloursDore.treat.why',
+        hint: 'scenario.veloursDore.treat.hint',
+      },
+      watch: {
+        title: 'scenario.veloursDore.watch.title',
+        action: 'scenario.veloursDore.watch.action',
+        why: 'scenario.veloursDore.watch.why',
+        hint: 'scenario.veloursDore.watch.hint',
+      },
+      check: {
+        title: 'scenario.veloursDore.check.title',
+        action: 'scenario.veloursDore.check.action',
+        why: 'scenario.veloursDore.check.why',
+        hint: 'scenario.veloursDore.check.hint',
       },
     },
   },

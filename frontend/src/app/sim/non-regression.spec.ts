@@ -9,6 +9,7 @@ import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { WINTER_SCENARIO } from './classroom-scenario-winter';
 import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { FIN_ROT_SCENARIO } from './classroom-scenario-fin-rot';
+import { VELVET_SCENARIO } from './classroom-scenario-velvet';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -88,7 +89,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * (#1192) : danios et ancistrus, courant fort réglé comme dans la consigne, nourri ; couvre la
  * remontée des poissons de rivière et la dérive des granulés. « La nageoire qui s'effiloche »
  * (#1225) : filtre neuf, nitrites au-dessus du seuil « mauvaise », trois néons aux nageoires
- * effilochées au départ, nourri ; couvre la progression de la pourriture des nageoires.
+ * effilochées au départ, nourri ; couvre la progression de la pourriture des nageoires. « Le
+ * velours n'est pas des points blancs » (#1226) : bac mûr, trois néons au voile doré au départ,
+ * nourri ; couvre la progression et la contagion lente du velours sans traitement.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -99,6 +102,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'hiver-bassin': ['09900a4d1253aa', '1b96fbac2444c6', '148d3485716af2'],
   'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '182a6e6d85b7ba'],
   'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '1b81e9205f148a'],
+  'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '18f8ac32d21e75'],
 };
 
 /**
@@ -314,6 +318,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « nageoires-effilochees » changées. Si le changement de ` +
           `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['nageoires-effilochees']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le velours n’est pas des points blancs », nourri : voile doré (#1226)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(VELVET_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « velours-dore » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['velours-dore']);
     },
     TIMEOUT_MS,
   );

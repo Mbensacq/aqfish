@@ -30,6 +30,7 @@ import { MAX_PH, MIN_PH } from './water-ph';
 import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
 import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
+import { countVelvetVisible, veilAtStartInPlace } from './scenario-velvet';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -182,7 +183,13 @@ export type ScenarioCondition =
    * entier dans [0, `MAX_TOTAL_FISH` − 1] : à 0, vraie quand plus aucun ne montre la maladie,
    * c'est-à-dire après avoir corrigé l'eau assez longtemps.
    */
-  | { readonly kind: 'fin-rot-visible-at-most'; readonly count: number };
+  | { readonly kind: 'fin-rot-visible-at-most'; readonly count: number }
+  /**
+   * Au plus `count` animaux au voile doré du velours (`showsVelvet`, `sim/velvet.ts`, #1226),
+   * entier dans [0, `MAX_TOTAL_FISH` − 1] : à 0, vraie quand plus aucun ne montre le voile,
+   * c'est-à-dire après le bon traitement (le médicament ; le sel et la chaleur n'y font rien).
+   */
+  | { readonly kind: 'velvet-visible-at-most'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -231,6 +238,11 @@ export interface ScenarioStartTank {
    * avoir (`rotFinsAtStartInPlace`) ; absent : aucun (#1225).
    */
   readonly finRotVisible?: number;
+  /**
+   * Poissons au voile doré du velours au départ, pris dans l'ordre parmi ceux qui peuvent
+   * l'attraper (`veilAtStartInPlace`) ; absent : aucun (#1226).
+   */
+  readonly velvetVisible?: number;
   /** Durée d'éclairage au départ, en heures par jour ; absente : celle par défaut (#1145). */
   readonly lighting?: number;
   /**
@@ -410,6 +422,8 @@ export interface ScenarioFacts {
   readonly eggs: number;
   /** Animaux aux nageoires effilochées (`countFinRotVisible`, #1225). */
   readonly finRotVisible: number;
+  /** Animaux au voile doré du velours (`countVelvetVisible`, #1226). */
+  readonly velvetVisible: number;
 }
 
 /** Avancement d'un scénario. */
@@ -474,6 +488,7 @@ export function scenarioFacts(
     current: worldCurrentLevel(world),
     eggs: world.eggs?.length ?? 0,
     finRotVisible: countFinRotVisible(world.entities),
+    velvetVisible: countVelvetVisible(world.entities),
   };
 }
 
@@ -494,7 +509,8 @@ function infectAtStartInPlace(world: MutableWorld, count: number): void {
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, au jour de l'année
  * demandé (bassin, #1191), peuplé des seuls animaux
- * de départ (dont les porteurs des points blancs et les nageoires effilochées), filtre neuf, consigne du chauffage,
+ * de départ (dont les porteurs des points blancs, les nageoires effilochées et le voile du
+ * velours), filtre neuf, consigne du chauffage,
  * température de l'eau, composés azotés, pH, éclairage, algues, éponge encrassée et décor sans
  * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
@@ -509,6 +525,11 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
     world.entities as Mutable<Entity>[],
     world.environment,
     start.finRotVisible ?? 0,
+  );
+  veilAtStartInPlace(
+    world.entities as Mutable<Entity>[],
+    world.environment,
+    start.velvetVisible ?? 0,
   );
   if (start.withoutPlants === true) {
     setDecorInPlace(

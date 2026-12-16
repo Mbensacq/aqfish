@@ -156,4 +156,12 @@ export const SCENARIO_HINTS_FR = {
     'Un deuxième « Changer l’eau » fait passer les nitrites sous la valeur de la consigne ; suivez la jauge NO₂⁻.',
   'scenario.nageoiresEffilochees.heal.hint':
     'Rien à régler : accélérez le temps et regardez les nageoires.',
+  'scenario.veloursDore.observe.hint':
+    'Le voile se voit de près, sous la lumière : zoomez sur les néons. Puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.veloursDore.treat.hint':
+    'Le « Médicament » est dans Réglages, partie Soins et produits. Le sel et la chaleur ne soignent pas le velours.',
+  'scenario.veloursDore.watch.hint':
+    'Accélérez le temps ; si le médicament s’épuise avant la fin, redonnez une dose.',
+  'scenario.veloursDore.check.hint':
+    'Si le voile est revenu, redonnez une dose de « Médicament » et attendez qu’il reparte.',
 } as const;

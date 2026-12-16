@@ -2141,6 +2141,12 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   (`finRotVisible`). Le « Médicament » est refusé (`aucun-malade`) quand seuls des animaux à la
   pourriture des nageoires ou à l'hydropisie sont malades : `treatWorldInPlace` ne les compte pas.
   (2026-12-16)
+- **Scénario guidé : aucun fait pour « médicament dans l'eau »** (cycle 470, #1226) : la
+  condition `ich-treatment-active` (`WaterState.ichCure`) se coche aussi avec le sel à 5 g/L,
+  elle ne prouve donc pas le médicament. Cocher le geste sur son effet
+  (`velvet-visible-at-most`) ; pour vérifier après une attente (`days-elapsed-at-least`), répéter
+  la même condition : les consignes sont relues dans l'ordre, la répétition n'est évaluée
+  qu'après l'attente. Voir aussi la règle des 4 à 6 consignes (cycle 448). (2026-12-16)
 
 ## Rendu
 
