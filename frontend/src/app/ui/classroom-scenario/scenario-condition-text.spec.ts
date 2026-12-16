@@ -66,6 +66,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Eggs in the tank: at least 1',
       ],
       [
+        { kind: 'fin-rot-visible-at-most', count: 0 },
+        'Poissons aux nageoires effilochées : au plus 0',
+        'Fish with frayed fins: at most 0',
+      ],
+      [
         { kind: 'egg-hatched' },
         'Œuf éclos : plus aucun œuf dans le bac après la ponte',
         'Egg hatched: no egg left in the tank after laying',

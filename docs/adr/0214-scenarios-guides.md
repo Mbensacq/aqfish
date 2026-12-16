@@ -856,3 +856,34 @@ Dette relevée aux revues des lots 22 et 23 ; format de sauvegarde inchangé.
   aperçu, avec sa note « scénario importé » (`data-scenario-imported`) ; l'affichage des textes
   importés (`scenario-display-texts.ts`) ne change pas.
 - **Empreintes** : inchangées (aucun comportement simulé ne change).
+
+## Lot 31 : « La nageoire qui s'effiloche » (#1225, Dev, cycle 469)
+
+Premier scénario de l'épopée v1.56 « Classe : les maladies et leurs erreurs » : traiter la cause,
+pas le symptôme.
+
+- **Bac de départ** : tropical au **filtre neuf**, huit néons dont trois aux nageoires
+  effilochées, nitrites à 1 mg/L (1,6 fois le seuil « mauvaise » de `FIN_ROT_NITRITE`). Le
+  filtre neuf garde les nitrites au-dessus du seuil toute la séance (0,82 mg/L après quatre jours
+  de jeu, testé à gros pas) ; un filtre mûr, même à l'éponge encrassée, les faisait passer sous
+  le seuil en une heure de jeu et les nageoires guérissaient sans aucun geste (essais écartés).
+- **Consignes** : test de l'eau, changement d'eau, nitrites sous 0,5 mg/L (deux changements
+  d'eau de 30 % : 1 → 0,7 → 0,49), puis plus aucune nageoire effilochée. Sans changement d'eau,
+  la consigne des nitrites ne se coche jamais ; avec un seul, non plus (testé à gros pas).
+- **Le mauvais geste** : le « Médicament » est **refusé** (`aucun-malade`) : la pourriture des
+  nageoires ne compte pas parmi les malades d'un traitement (`treatWorldInPlace` ne compte que
+  points blancs, velours et champignons). Les textes le disent, sans promettre d'effet.
+- **Condition** `fin-rot-visible-at-most` (`count`, entier dans [0, `MAX_TOTAL_FISH` − 1] : au
+  maximum, toujours vraie) : animaux aux nageoires effilochées (`showsFinRot`), fait
+  `ScenarioFacts.finRotVisible`. Rangée avec les conditions de soin
+  (`sim/scenario-care-conditions.ts`) : `conditionMet` est à la limite de complexité.
+- **Champ de départ** `finRotVisible` : les premiers animaux qui peuvent l'attraper
+  (`catchesFinRot`) commencent à `FIN_ROT_VISIBLE_AT` (`sim/scenario-fin-rot.ts`). Sans lui, il
+  aurait fallu attendre une apparition tirée au hasard, et la dernière consigne (« au plus 0 »)
+  aurait été vraie avant tout malade. Borné dans [0, `MAX_TOTAL_FISH`] comme `ichInfected`
+  (`invalidStart`), connu de l'import JSON. Le modèle de la maladie ne change pas.
+- **Textes** : catalogue à part (`catalog-scenario-diseases-fr.ts` et `-en.ts`, clés dans
+  `scenario-texts-diseases.ts`) : les catalogues de la classe et `scenario-texts.ts` sont à la
+  limite de taille. Les scénarios suivants de l'épopée s'y ajoutent.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `nageoires-effilochees` (bac de départ nourri).

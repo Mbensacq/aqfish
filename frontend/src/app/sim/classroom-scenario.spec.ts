@@ -175,6 +175,7 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
       leftoverFood: 0,
       current: 'coupe',
       eggs: 0,
+      finRotVisible: 0,
     };
     const next = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts);
     const view = scenarioView(NITROGEN_CYCLE_SCENARIO, next);

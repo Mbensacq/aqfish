@@ -8,6 +8,7 @@ import { addDecorItem, scaleDecorItem, setDecorInPlace } from './decor-edit';
 import { VACATION_SCENARIO } from './classroom-scenario-vacation';
 import { WINTER_SCENARIO } from './classroom-scenario-winter';
 import { CURRENT_SCENARIO } from './classroom-scenario-current';
+import { FIN_ROT_SCENARIO } from './classroom-scenario-fin-rot';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -85,7 +86,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * nourri ; instants relevés comptés depuis son départ (`runFromStart`) ; couvre le refroidissement
  * de l'eau vers l'air de fin d'automne et le repos dû au froid. « Le courant de la rivière »
  * (#1192) : danios et ancistrus, courant fort réglé comme dans la consigne, nourri ; couvre la
- * remontée des poissons de rivière et la dérive des granulés.
+ * remontée des poissons de rivière et la dérive des granulés. « La nageoire qui s'effiloche »
+ * (#1225) : filtre neuf, nitrites au-dessus du seuil « mauvaise », trois néons aux nageoires
+ * effilochées au départ, nourri ; couvre la progression de la pourriture des nageoires.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -95,6 +98,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'roche-calcaire': ['03119bdd9472f7', '15c70bdf7b9dba', '0ede6c317d8d1c'],
   'hiver-bassin': ['09900a4d1253aa', '1b96fbac2444c6', '148d3485716af2'],
   'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '182a6e6d85b7ba'],
+  'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '1b81e9205f148a'],
 };
 
 /**
@@ -297,6 +301,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « courant-riviere » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['courant-riviere']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « La nageoire qui s’effiloche », nourri : nageoires effilochées (#1225)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(FIN_ROT_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « nageoires-effilochees » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['nageoires-effilochees']);
     },
     TIMEOUT_MS,
   );

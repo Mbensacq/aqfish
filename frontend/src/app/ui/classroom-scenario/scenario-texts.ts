@@ -1,5 +1,6 @@
 import type { ScenarioLevel } from '../../sim/scenario-level';
 import type { MessageKey } from '../i18n/catalog-fr';
+import { DISEASE_SCENARIO_KEYS } from './scenario-texts-diseases';
 
 /** Libellé de chaque niveau de scénario (#1147) : liste du guide et fiche de l'enseignant. */
 export const SCENARIO_LEVEL_KEYS: Readonly<Record<ScenarioLevel, MessageKey>> = {
@@ -27,7 +28,7 @@ export interface ScenarioKeys {
 }
 
 /**
- * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, #1192, #1210, #1211, ADR 0214) : la simulation décrit le scénario
+ * Textes de chaque scénario guidé (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172, #1176, #1177, #1178, #1180, #1190, #1191, #1192, #1210, #1211, #1225, ADR 0214) : la simulation décrit le scénario
  * (`sim/classroom-scenario.ts`, en français), l'interface l'affiche par ces clés dans la langue
  * choisie. En français, les textes du catalogue sont ceux de la simulation (vérifié par
  * `scenario-texts.spec.ts`).
@@ -584,4 +585,5 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
       },
     },
   },
+  ...DISEASE_SCENARIO_KEYS,
 };

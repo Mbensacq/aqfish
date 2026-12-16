@@ -1,4 +1,5 @@
 import type { ScenarioCondition, ScenarioFacts, ScenarioProgress } from './classroom-scenario';
+import { MAX_TOTAL_FISH } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_FOOD } from './food';
 import { isSpeciesId } from './population';
@@ -12,7 +13,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * (#1178), que le siphon ou les poissons retirent ; laissés au fond, ils finissent aussi par
  * disparaître, en pourrissant ; la ration moyenne depuis le début (#1191), seule ou tenue
  * pendant des jours de jeu (#1200) ; et le réglage du courant (#1192), que seul le bouton
- * « Courant » change. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * « Courant » change ; et les nageoires effilochées (#1225), qui ne disparaissent qu'avec l'eau
+ * corrigée : aucun médicament ne les soigne. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -29,7 +31,8 @@ export type CareCondition = Extract<
       | 'leftover-food-at-most'
       | 'ration-at-most'
       | 'ration-kept-days'
-      | 'current-at-least';
+      | 'current-at-least'
+      | 'fin-rot-visible-at-most';
   }
 >;
 
@@ -43,6 +46,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'ration-at-most',
   'ration-kept-days',
   'current-at-least',
+  'fin-rot-visible-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -113,6 +117,8 @@ export function careConditionMet(
       return rationKeptMet(condition.pellets, condition.days, progress, facts);
     case 'current-at-least':
       return currentAtLeast(facts.current, condition.level);
+    case 'fin-rot-visible-at-most':
+      return facts.finRotVisible <= condition.count;
   }
 }
 
@@ -122,9 +128,13 @@ export function careConditionMet(
  * sous `MAX_FOOD` (au maximum, la condition serait toujours vraie), et la ration, entier dans
  * [1, `MAX_FOOD`] (à 0, aucun repas ne la remplirait), tenue pendant un nombre de jours entier dans
  * [1, `MAX_SCENARIO_DAYS`] (#1200), et la force du courant, `doux` ou `fort` (coupé, la condition
- * serait toujours vraie).
+ * serait toujours vraie), et le nombre d'animaux aux nageoires effilochées, entier sous
+ * `MAX_TOTAL_FISH` (#1225 ; au maximum, la condition serait toujours vraie).
  */
 export function careUnreachable(condition: CareCondition): string | null {
+  if (condition.kind === 'fin-rot-visible-at-most') {
+    return countOutOf(condition.count, 0, MAX_TOTAL_FISH - 1, 'nageoires effilochées');
+  }
   if (condition.kind === 'current-at-least') {
     return isCurrentLevel(condition.level) && condition.level !== 'coupe'
       ? null

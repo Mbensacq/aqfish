@@ -36,6 +36,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'courant-riviere': 'Lancer « Le courant de la rivière »',
   'oeufs-triton': 'Lancer « Les œufs du triton »',
   'canicule-bassin': 'Lancer « La canicule au bassin »',
+  'nageoires-effilochees': 'Lancer « La nageoire qui s’effiloche »',
 };
 
 /**

@@ -6,7 +6,8 @@ import {
   type ScenarioCondition,
   type ScenarioStartTank,
 } from './classroom-scenario';
-import { CLASSROOM_SCENARIOS } from './classroom-scenarios';
+import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
+import { MAX_TOTAL_FISH } from './constants';
 import {
   CONDITION_KINDS,
   MAX_IMPORTED_STEPS,
@@ -331,6 +332,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     nitrite: 0,
     ph: 7,
     ichInfected: 0,
+    finRotVisible: 1,
     lighting: 8,
     algae: 0.2,
     spongeDirt: 0.5,
@@ -365,6 +367,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'feeder-installed-and-filled': { kind: 'feeder-installed-and-filled' },
     'days-elapsed-at-least': { kind: 'days-elapsed-at-least', days: 2 },
     'eggs-at-least': { kind: 'eggs-at-least', count: 2 },
+    'fin-rot-visible-at-most': { kind: 'fin-rot-visible-at-most', count: 0 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -411,5 +414,73 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     for (const key of Object.keys(scenario.steps[0])) {
       expectRefused((s) => delete s.steps[0][key], 'missing-field', `steps[0].${key}`);
     }
+  });
+});
+
+describe('parseScenario : nageoires effilochées (#1225)', () => {
+  const finRot = classroomScenarioById('nageoires-effilochees') as ClassroomScenario;
+
+  /** Analyse « La nageoire qui s'effiloche » modifiée par `patch` (trois malades au départ). */
+  function parseFinRot(patch: (scenario: Raw) => void) {
+    const scenario = raw(finRot);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne : `fin-rot-visible-at-most` avec `count`. */
+  const at = (count: unknown) => (s: Raw) =>
+    (s.steps[3]['condition'] = { kind: 'fin-rot-visible-at-most', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(finRot).toBeDefined();
+    expect(parseScenario(exportScenario(finRot))).toEqual({ ok: true, scenario: finRot });
+  });
+
+  it('condition « fin-rot-visible-at-most » : acceptée dans ses bornes, refusée au-dehors', () => {
+    expect(parseFinRot(at(0)).ok).toBe(true);
+    expect(parseFinRot(at(2)).ok).toBe(true);
+    // Trois malades au départ : « au plus 3 » serait déjà remplie.
+    expect(errorOf(parseFinRot(at(3))).code).toBe('invalid-scenario');
+    for (const count of [-1, 0.5, MAX_TOTAL_FISH]) {
+      expect(errorOf(parseFinRot(at(count))).code, String(count)).toBe('invalid-scenario');
+    }
+    for (const count of ['0', null, true]) {
+      const error = errorOf(parseFinRot(at(count)));
+      expect(error.code, String(count)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.count');
+    }
+    const missing = errorOf(
+      parseFinRot((s) => (s.steps[3]['condition'] = { kind: 'fin-rot-visible-at-most' })),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[3].condition.count']);
+    const extra = errorOf(
+      parseFinRot(
+        (s) => (s.steps[3]['condition'] = { kind: 'fin-rot-visible-at-most', count: 0, x: 1 }),
+      ),
+    );
+    expect([extra.code, extra.path]).toEqual(['unknown-field', 'steps[3].condition.x']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const condition = raw(finRot);
+    at(MARK)(condition);
+    const text = JSON.stringify(condition).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+    const start = raw(finRot);
+    start.start['finRotVisible'] = MARK;
+    const startText = JSON.stringify(start).replace(String(MARK), '-1e999');
+    expect(errorOf(parseScenario(startText)).code).toBe('wrong-type');
+  });
+
+  it('champ « start.finRotVisible » : entier dans [0, MAX_TOTAL_FISH], sinon refusé', () => {
+    const sick = (count: unknown) => (s: Raw) => (s.start['finRotVisible'] = count);
+    expect(parsePatched(sick(0)).ok).toBe(true);
+    expect(parsePatched(sick(3)).ok).toBe(true);
+    expect(parsePatched(sick(MAX_TOTAL_FISH)).ok).toBe(true);
+    for (const count of [-1, 2.5, MAX_TOTAL_FISH + 1]) {
+      expectRefused(sick(count), 'invalid-scenario');
+    }
+    expectRefused(sick('3'), 'wrong-type', 'start.finRotVisible');
   });
 });

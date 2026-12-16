@@ -78,6 +78,7 @@ export const CATALOGUES = [
   'ui/i18n/catalog-classroom-fr.ts',
   'ui/i18n/catalog-import-fr.ts',
   'ui/i18n/catalog-scenario-hints-fr.ts',
+  'ui/i18n/catalog-scenario-diseases-fr.ts',
 ];
 
 /** Attributs HTML dont la valeur est lue ou affichée : jamais de texte statique. */

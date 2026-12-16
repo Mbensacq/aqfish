@@ -141,4 +141,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.caniculeBassin.cool.hint': 'Nothing to set: speed up time and watch the thermometer.',
   'scenario.caniculeBassin.heatwave.hint':
     'Speed up time and give only one click of food per day; after too much, wait for the average to come back down.',
+  'scenario.nageoiresEffilochees.observe.hint':
+    'Damaged fins show up close: zoom in on the neons. Then, in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.nageoiresEffilochees.change.hint':
+    'The “Change the water” button is in Settings, Water and equipment section. The medication does not cure this disease.',
+  'scenario.nageoiresEffilochees.nitrite.hint':
+    'A second “Change the water” brings the nitrites below the value of this step; follow the NO₂⁻ gauge.',
+  'scenario.nageoiresEffilochees.heal.hint': 'Nothing to set: speed up time and watch the fins.',
 };

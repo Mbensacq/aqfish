@@ -161,6 +161,7 @@ export const CLASSROOM_EN: Readonly<Record<keyof typeof CLASSROOM_FR, string>> =
   'scenario.condition.rationKeptDays':
     'Game days elapsed: at least {days}, ration of at most {count} pellets per day on average',
   'scenario.condition.currentAtLeast': 'Current: at least {level}',
+  'scenario.condition.finRotVisibleAtMost': 'Fish with frayed fins: at most {count}',
   'guide.scenarios': 'Classroom scenarios',
   'guide.scenarioLaunch': 'Start “{title}”',
   'guide.scenarioCopy': 'Copy link',
