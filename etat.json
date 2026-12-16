@@ -16874,6 +16874,12 @@
           "debut": "2026-12-16T02:16:25.062Z",
           "fin": "2026-12-16T03:00:00.356Z",
           "note": "PR #1222 : bilan imprimable de la classe, CI verte (12/12) ; 8671 unitaires, lint complet, e2e ciblés 10/10, 2 captures three-quarter regardées et publiées (c466) ; détails sous aqfish.scenarios-details.v1, sauvegarde du bac inchangée ; footer d'attribution réajouté au corps de PR par l'environnement (retrait refusé)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T03:00:43.710Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
