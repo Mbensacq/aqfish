@@ -16918,10 +16918,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (221/224 identiques à latest, 3 de bruit), lint+unitaires 8678+build+e2e ciblés 3/3, mutation ciblée 91,14 % (7 survivants antérieurs, issue #1224)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T06:00:42.912Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T06:40:05.707Z",
+          "note": "PR #1223 fusionnée → v1.55.5 ; release, déploiement et CI main vertes ; #1220 et #1218 closes ; aucune dette ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
