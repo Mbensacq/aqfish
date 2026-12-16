@@ -17008,10 +17008,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T10:05:56.638Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T10:06:24.289Z",
+          "note": "Issue #1226 : Scénario « Le velours n'est pas des points blancs » (S)"
         }
       },
       "metriques": {}
