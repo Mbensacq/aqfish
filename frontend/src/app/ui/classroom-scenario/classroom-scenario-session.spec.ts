@@ -19,7 +19,13 @@ import type { MutableWorld, World } from '../../sim/world-types';
 import type { MutableWaterState } from '../../sim/water';
 import { createFallbackStore, type KeyValueStore } from '../commands-help/commands-help-store';
 import { ClassroomScenarioSession, type ScenarioHost } from './classroom-scenario-session';
-import { SCENARIO_COMPLETIONS_STORE, ScenarioCompletions } from './scenario-completions';
+import {
+  SCENARIO_COMPLETIONS_CLOCK,
+  SCENARIO_COMPLETIONS_STORE,
+  SCENARIO_DETAILS_STORAGE_KEY,
+  ScenarioCompletions,
+} from './scenario-completions';
+import { DEFAULT_SAVE_SETTINGS } from '../../sim/save-settings';
 
 /** Hôte factice : garde le monde importé, compte les coupures de la sauvegarde. */
 class FakeHost implements ScenarioHost {
@@ -460,5 +466,89 @@ describe('ClassroomScenarioSession, indices des consignes (#1180)', () => {
     settle();
     expect(session.view()?.current).toBeNull();
     expect(session.hintShown()).toBe(false);
+  });
+});
+
+describe('ClassroomScenarioSession, indices comptés pour le bilan de la classe (#1212)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  /** Bac où toutes les consignes de « Le cycle de l'azote » sont faites d'un coup. */
+  function finishNitrogen(world: MutableWorld): void {
+    applySpeciesCountsInPlace(world, [{ species: 'guppy', count: 3 }]);
+    world.nextFoodId += 1;
+    (world.water as MutableWaterState).ammonia = 0.3;
+    (world.water as MutableWaterState).nitrite = 0.3;
+    world.time += 3 * AUTO_HINT_DELAY_SECONDS;
+    world.maintenance = {
+      lastDone: { waterChange: 0, filter: 0, waterTest: 0, prune: 0 },
+      log: [
+        { task: 'waterChange', time: world.time },
+        { task: 'waterTest', time: world.time },
+      ],
+    };
+  }
+
+  it('sans indice : zéro, noté avec la date du jour à la réussite', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: SCENARIO_COMPLETIONS_CLOCK, useValue: () => new Date(2026, 11, 16, 23, 59) },
+      ],
+    });
+    const store = createFallbackStore(null);
+    const { host, session, settle, completions } = setup(store);
+    session.launch('cycle-azote');
+    settle();
+    expect(session.hintsUsed()).toBe(0);
+    host.update(finishNitrogen);
+    settle();
+    expect(completions.details()).toEqual({ 'cycle-azote': { date: '2026-12-16', hints: 0 } });
+    expect(store.read(SCENARIO_DETAILS_STORAGE_KEY)).toBe(
+      '{"cycle-azote":{"date":"2026-12-16","hints":0}}',
+    );
+  });
+
+  it('indice demandé puis consigne cochée : compté une fois, même si plusieurs consignes passent', () => {
+    const { host, session, settle, completions } = setup();
+    session.launch('cycle-azote');
+    settle();
+    session.showHint();
+    expect(session.hintsUsed()).toBe(1);
+    host.update(finishNitrogen);
+    settle();
+    expect(session.view()?.current).toBeNull();
+    expect(session.hintsUsed()).toBe(1);
+    expect(completions.details()['cycle-azote'].hints).toBe(1);
+  });
+
+  it('indice automatique affiché : compté ; un nouveau lancement repart de zéro', () => {
+    const { host, session, settle } = setup();
+    session.launch('cycle-azote');
+    settle();
+    const start = host.world!.time;
+    host.update((world) => (world.time = start + AUTO_HINT_DELAY_SECONDS));
+    settle();
+    expect(session.hintsUsed()).toBe(1);
+    host.update((world) => applySpeciesCountsInPlace(world, [{ species: 'guppy', count: 3 }]));
+    settle();
+    expect(session.view()?.current?.id).toBe('feed');
+    expect(session.hintsUsed()).toBe(1);
+
+    session.launch('cycle-azote');
+    settle();
+    expect(session.hintsUsed()).toBe(0);
+  });
+
+  it('format de la sauvegarde du bac inchangé : aucun champ du bilan de la classe', () => {
+    const { host, session, settle, completions } = setup();
+    session.launch('cycle-azote');
+    settle();
+    session.showHint();
+    host.update(finishNitrogen);
+    const before = serializeWorld(host.world!, DEFAULT_SAVE_SETTINGS);
+    settle();
+    expect(completions.details()['cycle-azote']).toBeDefined();
+    const after = serializeWorld(host.world!, DEFAULT_SAVE_SETTINGS);
+    expect(after).toBe(before);
+    expect(after).not.toMatch(/"hints"|scenarios-details|scenarios-reussis/);
   });
 });

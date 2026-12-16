@@ -806,3 +806,28 @@ Dette relevée aux revues des lots 22 et 23 ; format de sauvegarde inchangé.
   renvoie l'ombre et l'aération au vrai bassin.
 - **Courbe de l'ammoniaque** (`scenarioCurveSeries`) : la première consigne mesurée est la ration.
 - **Empreintes** : inchangées (aucun comportement simulé ne change).
+
+## Lot 29 : bilan imprimable de la classe (#1212, Dev, cycle 466)
+
+- **Vue d'ensemble** : « Bilan de la classe », sous l'avancement du parcours dans le guide du
+  débutant, ouvre par-dessus le guide une feuille imprimable (`ClassSummarySheet`, même feuille
+  et même règle d'impression que la fiche de l'enseignant, `data-scenario-report`) : tous les
+  scénarios proposés dans l'ordre du parcours, statut (non commencé, en cours, terminé), date de
+  fin et indices utilisés.
+- **Fonction pure** `classSummary` (`ui/classroom-scenario/class-summary.ts`) : réussites notées
+  et scénario proposé en cours en entrée, une ligne par scénario en sortie, dans l'ordre donné ;
+  identifiants inconnus ignorés. « Terminé » l'emporte sur « en cours » (scénario rejoué).
+  Un scénario importé d'un fichier n'y paraît jamais.
+- **Détails des réussites** : la liste de #1135 ne garde que des identifiants. Date et indices
+  vont sous une clé à part, `aqfish.scenarios-details.v1` (`{ id: { date, hints } }`), pour ne
+  pas changer le format de `aqfish.scenarios-reussis.v1` ; réussite notée avant #1212 : « non
+  noté ». Une nouvelle réussite du même scénario remplace ses détails ; « Effacer ma
+  progression » efface les deux clés. Rien dans la sauvegarde du bac.
+- **Date de fin** : date du calendrier de l'appareil au moment de la réussite (`AAAA-MM-JJ`
+  local), la seule qui ait un sens pour l'enseignant ; le temps de jeu, propre au bac de départ de
+  chaque scénario, n'en a pas d'un scénario à l'autre. Horloge injectable
+  (`SCENARIO_COMPLETIONS_CLOCK`) pour les tests.
+- **Indices utilisés** : une consigne compte si son indice était affiché (demandé ou venu de
+  lui-même, #1180) quand elle a été cochée ; plusieurs consignes cochées d'un même relevé
+  comptent pour une. Pour le scénario en cours, l'indice affiché maintenant compte aussi.
+- **Empreintes** : inchangées (rien dans `sim/`).

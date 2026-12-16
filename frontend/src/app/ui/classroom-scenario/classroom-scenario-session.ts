@@ -84,6 +84,8 @@ export class ClassroomScenarioSession {
   private readonly progressAt = signal(0);
   /** Indice de la consigne en cours demandé par « Un indice » (#1180) ; oublié au progrès suivant. */
   private readonly hintAsked = signal(false);
+  /** Consignes cochées alors que leur indice était affiché, depuis le lancement (#1212). */
+  private readonly hintCount = signal(0);
   private readonly launches = signal(0);
   private readonly importedScenario = signal(false);
   /** Scénario demandé par le lien de la page (#1119), lancé dès que le bac est prêt. */
@@ -101,6 +103,12 @@ export class ClassroomScenarioSession {
    * sans le catalogue des scénarios proposés.
    */
   readonly imported = this.importedScenario.asReadonly();
+
+  /**
+   * Indices affichés depuis le lancement (#1212) : une consigne compte si son indice l'était
+   * (demandé ou venu de lui-même) au moment où elle a été cochée, ou l'est encore maintenant.
+   */
+  readonly hintsUsed = computed(() => this.hintCount() + (this.hintShown() ? 1 : 0));
 
   /** Nombre de scénarios lancés depuis l'ouverture de la page (l'application referme le wiki). */
   readonly launched = this.launches.asReadonly();
@@ -228,6 +236,7 @@ export class ClassroomScenarioSession {
     this.curve.set(startCurve(scenario, facts));
     this.lastTime.set(facts.time);
     this.markProgress(facts.time);
+    this.hintCount.set(0);
     this.launches.update((count) => count + 1);
     this.noteCompletion();
     return true;
@@ -271,6 +280,8 @@ export class ClassroomScenarioSession {
     if (!scenario || !progress) {
       return;
     }
+    // Avant le nouveau relevé : l'indice compte s'il était affiché quand la consigne a été faite.
+    const hinted = this.hintShown();
     const view = this.host()?.quarantine?.();
     const facts = scenarioFacts(world, view === undefined ? undefined : quarantineFacts(view));
     this.compounds.set(facts.compounds);
@@ -281,6 +292,9 @@ export class ClassroomScenarioSession {
     this.lastTime.set(facts.time);
     const next = advanceScenario(scenario, progress, facts);
     if (next !== progress) {
+      if (hinted) {
+        this.hintCount.update((count) => count + 1);
+      }
       this.progress.set(next);
       this.markProgress(facts.time);
       this.noteCompletion();
@@ -308,7 +322,7 @@ export class ClassroomScenarioSession {
   private noteCompletion(): void {
     const scenario = this.scenario();
     if (scenario && !this.importedScenario() && this.report() !== null) {
-      this.completions.markDone(scenario.id);
+      this.completions.markDone(scenario.id, this.hintCount());
     }
   }
 

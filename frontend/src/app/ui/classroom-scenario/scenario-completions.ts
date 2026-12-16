@@ -2,12 +2,25 @@ import { DOCUMENT, Injectable, InjectionToken, inject, signal } from '@angular/c
 
 import { classroomScenarioById } from '../../sim/classroom-scenarios';
 import { createFallbackStore, type KeyValueStore } from '../commands-help/commands-help-store';
+import { localIsoDate, parseCompletionDetails, type CompletionDetails } from './class-summary';
 
 /**
  * Clé des scénarios réussis (#1135), hors de la sauvegarde du bac : l'avancement d'un scénario
  * vit dans la session (ADR 0214), seule la liste des scénarios terminés survit au rechargement.
  */
 export const SCENARIO_COMPLETIONS_STORAGE_KEY = 'aqfish.scenarios-reussis.v1';
+
+/**
+ * Clé des détails des réussites (#1212, bilan de la classe) : date de fin et indices affichés,
+ * par scénario. À part de la liste des réussites, dont le format reste celui de #1135.
+ */
+export const SCENARIO_DETAILS_STORAGE_KEY = 'aqfish.scenarios-details.v1';
+
+/** Horloge du calendrier (remplaçable dans les tests) : date de fin d'un scénario réussi. */
+export const SCENARIO_COMPLETIONS_CLOCK = new InjectionToken<() => Date>(
+  'SCENARIO_COMPLETIONS_CLOCK',
+  { providedIn: 'root', factory: () => () => new Date() },
+);
 
 /**
  * Identifiants lus dans `text` : tableau JSON de chaînes, réduit aux scénarios connus, sans
@@ -62,29 +75,55 @@ export const SCENARIO_COMPLETIONS_STORE = new InjectionToken<KeyValueStore>(
 @Injectable({ providedIn: 'root' })
 export class ScenarioCompletions {
   private readonly store = inject(SCENARIO_COMPLETIONS_STORE);
+  private readonly clock = inject(SCENARIO_COMPLETIONS_CLOCK);
   private readonly ids = signal<readonly string[]>(
     parseCompletions(this.store.read(SCENARIO_COMPLETIONS_STORAGE_KEY)),
+  );
+  private readonly detailsById = signal<CompletionDetails>(
+    parseCompletionDetails(this.store.read(SCENARIO_DETAILS_STORAGE_KEY)),
   );
 
   /** Identifiants des scénarios réussis, dans l'ordre où ils l'ont été. */
   readonly done = this.ids.asReadonly();
+
+  /**
+   * Date de fin et indices de chaque réussite (#1212) ; absents pour une réussite notée avant
+   * #1212. Un scénario réussi de nouveau garde les détails de sa dernière réussite.
+   */
+  readonly details = this.detailsById.asReadonly();
 
   /** Le scénario `id` a-t-il déjà été réussi ? */
   has(id: string): boolean {
     return this.ids().includes(id);
   }
 
-  /** Note le scénario `id` comme réussi (sans effet s'il l'est déjà ou s'il est inconnu). */
-  markDone(id: string): void {
-    if (this.has(id) || classroomScenarioById(id) === undefined) {
+  /**
+   * Note le scénario `id` comme réussi aujourd'hui, avec `hints` indices affichés (sans effet s'il
+   * est inconnu). Déjà réussi : la liste ne change pas, les détails prennent cette réussite.
+   */
+  markDone(id: string, hints = 0): void {
+    if (classroomScenarioById(id) === undefined) {
       return;
     }
-    this.save([...this.ids(), id]);
+    if (!this.has(id)) {
+      this.save([...this.ids(), id]);
+    }
+    const count = Number.isInteger(hints) && hints > 0 ? hints : 0;
+    this.saveDetails({
+      ...this.detailsById(),
+      [id]: { date: localIsoDate(this.clock()), hints: count },
+    });
   }
 
-  /** « Effacer ma progression » : plus aucun scénario réussi. */
+  /** « Effacer ma progression » : plus aucun scénario réussi, plus aucun détail. */
   clear(): void {
     this.save([]);
+    this.saveDetails({});
+  }
+
+  private saveDetails(details: CompletionDetails): void {
+    this.detailsById.set(details);
+    this.store.write(SCENARIO_DETAILS_STORAGE_KEY, JSON.stringify(details));
   }
 
   private save(ids: readonly string[]): void {

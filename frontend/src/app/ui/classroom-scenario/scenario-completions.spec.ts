@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createFallbackStore, type KeyValueStore } from '../commands-help/commands-help-store';
 import {
   parseCompletions,
+  SCENARIO_COMPLETIONS_CLOCK,
   SCENARIO_COMPLETIONS_STORAGE_KEY,
+  SCENARIO_DETAILS_STORAGE_KEY,
   SCENARIO_COMPLETIONS_STORE,
   ScenarioCompletions,
 } from './scenario-completions';
@@ -28,9 +30,15 @@ class FakeStorage {
   }
 }
 
-function completions(store: KeyValueStore): ScenarioCompletions {
+function completions(
+  store: KeyValueStore,
+  clock: () => Date = () => new Date(2026, 11, 16, 9, 30),
+): ScenarioCompletions {
   TestBed.configureTestingModule({
-    providers: [{ provide: SCENARIO_COMPLETIONS_STORE, useValue: store }],
+    providers: [
+      { provide: SCENARIO_COMPLETIONS_STORE, useValue: store },
+      { provide: SCENARIO_COMPLETIONS_CLOCK, useValue: clock },
+    ],
   });
   return TestBed.inject(ScenarioCompletions);
 }
@@ -131,5 +139,72 @@ describe('ScenarioCompletions (#1135)', () => {
     expect(list.done()).toEqual([]);
     list.markDone('cycle-azote');
     expect(list.has('cycle-azote')).toBe(true);
+  });
+});
+
+describe('ScenarioCompletions, détails pour le bilan de la classe (#1212)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('réussite notée avec la date du jour et les indices, sous une clé à part', () => {
+    const storage = new FakeStorage();
+    const list = completions(createFallbackStore(storage));
+    list.markDone('cycle-azote', 2);
+    expect(list.details()).toEqual({ 'cycle-azote': { date: '2026-12-16', hints: 2 } });
+    expect(storage.values.get(SCENARIO_COMPLETIONS_STORAGE_KEY)).toBe('["cycle-azote"]');
+    expect(storage.values.get(SCENARIO_DETAILS_STORAGE_KEY)).toBe(
+      '{"cycle-azote":{"date":"2026-12-16","hints":2}}',
+    );
+  });
+
+  it('liste notée avant #1212 : relue telle quelle, sans détail', () => {
+    const storage = new FakeStorage();
+    storage.values.set(SCENARIO_COMPLETIONS_STORAGE_KEY, '["cycle-azote"]');
+    const list = completions(createFallbackStore(storage));
+    expect(list.done()).toEqual(['cycle-azote']);
+    expect(list.details()).toEqual({});
+  });
+
+  it('relit les détails enregistrés ; détails illisibles ignorés', () => {
+    const storage = new FakeStorage();
+    storage.values.set(
+      SCENARIO_DETAILS_STORAGE_KEY,
+      '{"cycle-azote":{"date":"2026-12-01","hints":1},"maree-noire":{"date":"2026-12-01","hints":0}}',
+    );
+    expect(completions(createFallbackStore(storage)).details()).toEqual({
+      'cycle-azote': { date: '2026-12-01', hints: 1 },
+    });
+    TestBed.resetTestingModule();
+    storage.values.set(SCENARIO_DETAILS_STORAGE_KEY, '{illisible');
+    expect(completions(createFallbackStore(storage)).details()).toEqual({});
+  });
+
+  it('réussi de nouveau : la liste ne change pas, les détails prennent la dernière réussite', () => {
+    let now = new Date(2026, 11, 1, 10);
+    const list = completions(createFallbackStore(new FakeStorage()), () => now);
+    list.markDone('cycle-azote', 3);
+    now = new Date(2026, 11, 16, 10);
+    list.markDone('cycle-azote', 0);
+    expect(list.done()).toEqual(['cycle-azote']);
+    expect(list.details()).toEqual({ 'cycle-azote': { date: '2026-12-16', hints: 0 } });
+  });
+
+  it('scénario inconnu ou nombre d’indices invalide : rien d’inventé', () => {
+    const list = completions(createFallbackStore(new FakeStorage()));
+    list.markDone('maree-noire', 2);
+    list.markDone('cycle-azote', Number.NaN);
+    list.markDone('plantes-nitrates', -4);
+    expect(list.details()).toEqual({
+      'cycle-azote': { date: '2026-12-16', hints: 0 },
+      'plantes-nitrates': { date: '2026-12-16', hints: 0 },
+    });
+  });
+
+  it('« Effacer ma progression » efface aussi les détails', () => {
+    const storage = new FakeStorage();
+    const list = completions(createFallbackStore(storage));
+    list.markDone('cycle-azote', 1);
+    list.clear();
+    expect(list.details()).toEqual({});
+    expect(storage.values.get(SCENARIO_DETAILS_STORAGE_KEY)).toBe('{}');
   });
 });
