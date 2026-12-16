@@ -949,3 +949,27 @@ Troisième scénario de l'épopée v1.56 : le médicament seul ne suffit pas.
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `coton-blanc` (bac de
   départ nourri).
+
+## Lot 34 : « La mue des crevettes » (#1228, Dev, cycle 472)
+
+Quatrième scénario de l'épopée v1.56 : une carapace vide n'est pas une crevette morte.
+
+- **Bac de départ** : tropical **mûr** (`newFilter: false`), six crevettes cerises adultes, eau
+  propre, aucune exuvie. Le modèle de la mue (`sim/shrimp-molt.ts`, ADR 0188) ne change pas.
+- **Consignes** : une exuvie au sol (`exuviae-at-least` 1, un peu moins d'un demi-jour de jeu),
+  test de l'eau (`maintenance-done`), trois exuvies à la fois (`exuviae-at-least` 3, un peu plus
+  d'un jour), puis recompte au bout de deux jours de jeu (`days-elapsed-at-least` 2). La séance de
+  quinze minutes couvre trois jours de jeu à la vitesse ×4.
+- **Le mauvais geste** : changer l'eau par réflexe ne coche pas le test (une seule consigne faite
+  de toute la séance) et ne retire aucune exuvie. Le jeu n'a aucun geste qui retire une exuvie :
+  elles se dissolvent seules en trois jours de jeu (`EXUVIA_LIFETIME_SECONDS`).
+- **Nourri ou non** : aucune crevette ne meurt pendant la séance ; nourrie, la colonie peut
+  donner des jeunes, d'où « au moins six » dans les textes (testé à gros pas).
+- **Condition** `exuviae-at-least` (`count`, entier dans [1, `MAX_EXUVIAE`] ; à 0 elle serait
+  toujours vraie) : fait `ScenarioFacts.exuviae`, rangée avec les conditions de soin
+  (`sim/scenario-care-conditions.ts`), connue de l'import JSON. `sim/classroom-scenario.ts` ne
+  gagne que le type, le fait et son relevé (trois lignes de code).
+- **Textes** : catalogue des maladies (`catalog-scenario-diseases-{fr,en}.ts`), indices sans
+  chiffre dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `mue-des-crevettes`
+  (bac de départ nourri).

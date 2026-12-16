@@ -164,4 +164,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'A second “Change the water” brings the nitrites below the value of this step; follow the NO₂⁻ gauge.',
   'scenario.cotonBlanc.treat.hint':
     'The “Medication” is in Settings, Care and products section. If it runs out before the end, give another dose.',
+  'scenario.mueCrevettes.spot.hint':
+    'Speed up time and bring the camera close to the sand: the molted shell is pale and see-through, with no red colour.',
+  'scenario.mueCrevettes.test.hint':
+    'In the Maintenance panel, click “Done” on the “Water test” row. “Change the water” does not tick this step.',
+  'scenario.mueCrevettes.leave.hint':
+    'Speed up time and count the pale shells on the sand, up to the number of this step. Remove none of them.',
+  'scenario.mueCrevettes.check.hint':
+    'Speed up time: the step ticks on its own once the delay is over. Count the shrimp again meanwhile.',
 };

@@ -1,4 +1,9 @@
 import {
+  MOLT_CHECK_DAYS,
+  MOLT_EXUVIA_DAYS,
+  MOLT_TARGET_EXUVIAE,
+} from '../../sim/classroom-scenario-molt';
+import {
   FIN_ROT_AFTER_ONE_CHANGE,
   FIN_ROT_CHANGE_PERCENT,
   FIN_ROT_START_NITRITE,
@@ -87,4 +92,28 @@ export const SCENARIO_DISEASES_FR = {
   'scenario.cotonBlanc.treat.action':
     'Réglages, Soins et produits : « Médicament », une dose. Laissez tourner le bac (vitesse ×4) jusqu’à ce qu’aucun néon ne porte plus de coton.',
   'scenario.cotonBlanc.treat.why': `L’eau propre ne suffit pas non plus : sans médicament, le coton continue de gagner du terrain. Médicament et eau propre ensemble, il recule en ${FUNGUS_CURE_DAYS} jours de jeu au plus (approximation de jeu). Dans un vrai bac, on suit la notice du produit.`,
+  'scenario.condition.exuviaeAtLeast': 'Exuvies au sol : au moins {count}',
+  'scenario.mueCrevettes.title': 'La mue des crevettes',
+  'scenario.mueCrevettes.goal':
+    'Distinguer une mue d’une mort : une carapace vide au sol n’est pas une crevette morte, et on la laisse dans le bac.',
+  'scenario.mueCrevettes.conclusion':
+    'Une carapace vide au sol est une mue, pas une mort : on compte les crevettes, on teste l’eau, et on laisse l’exuvie, que les crevettes et le bac recyclent seuls.',
+  'scenario.mueCrevettes.spot.title': 'Repérer une carapace vide au sol',
+  'scenario.mueCrevettes.spot.action':
+    'Laissez tourner le bac (vitesse ×4) et regardez le sable : une forme claire de crevette finit par y apparaître.',
+  'scenario.mueCrevettes.spot.why':
+    'Une crevette grandit en changeant de carapace : elle mue, et laisse au sol son exuvie, une carapace vide et claire. Juste après, elle se cache le temps que sa nouvelle carapace durcisse (approximation de jeu).',
+  'scenario.mueCrevettes.test.title': 'Compter les crevettes et tester l’eau',
+  'scenario.mueCrevettes.test.action':
+    'Comptez les crevettes cerises : aucune ne manque, elles sont au moins six. Puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.mueCrevettes.test.why':
+    'Une crevette morte garde son corps, rouge puis blanchâtre ; une exuvie est vide et transparente. Avant d’agir, on vérifie : si toutes les crevettes sont là et que l’eau est bonne, il n’y a rien à corriger. Changer l’eau par réflexe ne sert à rien ici.',
+  'scenario.mueCrevettes.leave.title': `Laisser les exuvies au sol jusqu’à en voir ${MOLT_TARGET_EXUVIAE}`,
+  'scenario.mueCrevettes.leave.action': `Ne retirez rien et laissez tourner le bac : d’autres crevettes muent à leur tour, jusqu’à ${MOLT_TARGET_EXUVIAE} carapaces vides au sable en même temps.`,
+  'scenario.mueCrevettes.leave.why': `La crevette mange souvent son exuvie, et le bac la recycle : chacune disparaît seule en ${MOLT_EXUVIA_DAYS} jours de jeu. Il n’y a pas à la retirer. Plusieurs carapaces au sol et pourtant aucune crevette en moins : ce sont bien des mues (approximation de jeu).`,
+  'scenario.mueCrevettes.check.title': `Recompter les crevettes ${MOLT_CHECK_DAYS} jours plus tard`,
+  'scenario.mueCrevettes.check.action':
+    'Laissez tourner le bac sans rien retirer, puis comptez de nouveau les crevettes cerises : aucune ne manque.',
+  'scenario.mueCrevettes.check.why':
+    'Une exuvie au sol n’enlève aucune crevette : le compte le prouve. Une crevette qui mue grandit, et les exuvies apparaissent puis disparaissent d’elles-mêmes, sans geste de notre part (approximation de jeu).',
 } as const;

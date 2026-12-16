@@ -4,6 +4,7 @@ import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_FOOD } from './food';
 import { isSpeciesId } from './population';
 import { countOutOf, MAX_SCENARIO_DAYS } from './scenario-bounds';
+import { MAX_EXUVIAE } from './shrimp-molt';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 
 /**
@@ -16,7 +17,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * « Courant » change ; et les nageoires effilochées (#1225), qui ne disparaissent qu'avec l'eau
  * corrigée : aucun médicament ne les soigne ; et le voile du velours (#1226), que seul le
  * médicament fait reculer ; et le coton des champignons (#1227), qui ne recule que sous
- * médicament dans une eau propre. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * médicament dans une eau propre ; et les exuvies des crevettes (#1228), qui n'apparaissent qu'avec
+ * le temps, une mue après l'autre. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -36,7 +38,8 @@ export type CareCondition = Extract<
       | 'current-at-least'
       | 'fin-rot-visible-at-most'
       | 'velvet-visible-at-most'
-      | 'fungus-visible-at-most';
+      | 'fungus-visible-at-most'
+      | 'exuviae-at-least';
   }
 >;
 
@@ -53,6 +56,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'fin-rot-visible-at-most',
   'velvet-visible-at-most',
   'fungus-visible-at-most',
+  'exuviae-at-least',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -129,6 +133,8 @@ export function careConditionMet(
       return facts.velvetVisible <= condition.count;
     case 'fungus-visible-at-most':
       return facts.fungusVisible <= condition.count;
+    case 'exuviae-at-least':
+      return facts.exuviae >= condition.count;
   }
 }
 
@@ -140,7 +146,8 @@ export function careConditionMet(
  * [1, `MAX_SCENARIO_DAYS`] (#1200), et la force du courant, `doux` ou `fort` (coupé, la condition
  * serait toujours vraie), et le nombre d'animaux aux nageoires effilochées, entier sous
  * `MAX_TOTAL_FISH` (#1225 ; au maximum, la condition serait toujours vraie), de même que le
- * nombre d'animaux au voile du velours (#1226) et au coton des champignons (#1227).
+ * nombre d'animaux au voile du velours (#1226) et au coton des champignons (#1227), et le nombre
+ * d'exuvies au sol, entier dans [1, `MAX_EXUVIAE`] (#1228 ; à 0, la condition serait toujours vraie).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if (condition.kind === 'fin-rot-visible-at-most') {
@@ -148,6 +155,9 @@ export function careUnreachable(condition: CareCondition): string | null {
   }
   if (condition.kind === 'velvet-visible-at-most') {
     return countOutOf(condition.count, 0, MAX_TOTAL_FISH - 1, 'voile du velours');
+  }
+  if (condition.kind === 'exuviae-at-least') {
+    return countOutOf(condition.count, 1, MAX_EXUVIAE, 'exuvies au sol');
   }
   if (condition.kind === 'fungus-visible-at-most') {
     return countOutOf(condition.count, 0, MAX_TOTAL_FISH - 1, 'coton des champignons');

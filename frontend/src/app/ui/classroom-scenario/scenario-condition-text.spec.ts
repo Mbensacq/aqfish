@@ -81,6 +81,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Fish with the white cotton of fungus: at most 0',
       ],
       [
+        { kind: 'exuviae-at-least', count: 3 },
+        'Exuvies au sol : au moins 3',
+        'Molted shells on the ground: at least 3',
+      ],
+      [
         { kind: 'egg-hatched' },
         'Œuf éclos : plus aucun œuf dans le bac après la ponte',
         'Egg hatched: no egg left in the tank after laying',

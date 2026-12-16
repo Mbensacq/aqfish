@@ -8,6 +8,7 @@ import {
 } from './classroom-scenario';
 import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
 import { MAX_TOTAL_FISH } from './constants';
+import { MAX_EXUVIAE } from './shrimp-molt';
 import {
   CONDITION_KINDS,
   MAX_IMPORTED_STEPS,
@@ -372,6 +373,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'fin-rot-visible-at-most': { kind: 'fin-rot-visible-at-most', count: 0 },
     'velvet-visible-at-most': { kind: 'velvet-visible-at-most', count: 0 },
     'fungus-visible-at-most': { kind: 'fungus-visible-at-most', count: 0 },
+    'exuviae-at-least': { kind: 'exuviae-at-least', count: 1 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -622,5 +624,57 @@ describe('parseScenario : coton des champignons (#1227)', () => {
       expectRefused(sick(count), 'invalid-scenario');
     }
     expectRefused(sick('3'), 'wrong-type', 'start.fungusVisible');
+  });
+});
+
+describe('parseScenario : exuvies des crevettes (#1228)', () => {
+  const molt = classroomScenarioById('mue-des-crevettes') as ClassroomScenario;
+
+  /** Analyse « La mue des crevettes » modifiée par `patch`. */
+  function parseMolt(patch: (scenario: Raw) => void) {
+    const scenario = raw(molt);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Troisième consigne : `exuviae-at-least` avec `count`. */
+  const at = (count: unknown) => (s: Raw) =>
+    (s.steps[2]['condition'] = { kind: 'exuviae-at-least', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(molt).toBeDefined();
+    expect(parseScenario(exportScenario(molt))).toEqual({ ok: true, scenario: molt });
+  });
+
+  it('condition « exuviae-at-least » : acceptée dans ses bornes, refusée au-dehors', () => {
+    expect(parseMolt(at(1)).ok).toBe(true);
+    expect(parseMolt(at(MAX_EXUVIAE)).ok).toBe(true);
+    // Aucune exuvie au départ : « au moins 0 » serait déjà remplie.
+    for (const count of [0, -1, 2.5, MAX_EXUVIAE + 1]) {
+      expect(errorOf(parseMolt(at(count))).code, String(count)).toBe('invalid-scenario');
+    }
+    for (const count of ['1', null, true]) {
+      const error = errorOf(parseMolt(at(count)));
+      expect(error.code, String(count)).toBe('wrong-type');
+      expect(error.path).toBe('steps[2].condition.count');
+    }
+    const missing = errorOf(
+      parseMolt((s) => (s.steps[2]['condition'] = { kind: 'exuviae-at-least' })),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[2].condition.count']);
+    const extra = errorOf(
+      parseMolt((s) => (s.steps[2]['condition'] = { kind: 'exuviae-at-least', count: 1, x: 1 })),
+    );
+    expect([extra.code, extra.path]).toEqual(['unknown-field', 'steps[2].condition.x']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(molt);
+    at(MARK)(scenario);
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+    const negative = JSON.stringify(scenario).replace(String(MARK), '-1e999');
+    expect(errorOf(parseScenario(negative)).code).toBe('wrong-type');
   });
 });

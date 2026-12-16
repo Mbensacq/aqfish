@@ -110,13 +110,13 @@ describe('scénario « Le courant de la rivière » (#1192)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(CURRENT_SCENARIO, facts);
 
-  it('valide, proposé sixième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé septième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(CURRENT_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('courant-riviere')).toBe(CURRENT_SCENARIO);
     // Proposé juste avant « Les œufs du triton » (#1210), « La canicule au bassin » (#1211) et
     // « La nageoire qui s’effiloche » (#1225), puis « Le velours n’est pas des points blancs »
     // (#1226), ajoutés après lui.
-    expect(CLASSROOM_SCENARIOS.at(-6)).toBe(CURRENT_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-7)).toBe(CURRENT_SCENARIO);
     expect(CURRENT_SCENARIO.level).toBe('decouverte');
     expect(CURRENT_SCENARIO.durationMinutes).toBe(20);
     expect(CURRENT_SCENARIO.steps.map((step) => step.id)).toEqual([

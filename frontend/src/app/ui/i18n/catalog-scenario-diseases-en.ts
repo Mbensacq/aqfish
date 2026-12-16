@@ -1,4 +1,9 @@
 import {
+  MOLT_CHECK_DAYS,
+  MOLT_EXUVIA_DAYS,
+  MOLT_TARGET_EXUVIAE,
+} from '../../sim/classroom-scenario-molt';
+import {
   FIN_ROT_AFTER_ONE_CHANGE,
   FIN_ROT_CHANGE_PERCENT,
   FIN_ROT_START_NITRITE,
@@ -82,4 +87,28 @@ export const SCENARIO_DISEASES_EN: Readonly<Record<keyof typeof SCENARIO_DISEASE
   'scenario.cotonBlanc.treat.action':
     'Settings, Care and products: “Medication”, one dose. Let the tank run (speed ×4) until no neon carries cotton any more.',
   'scenario.cotonBlanc.treat.why': `Clean water is not enough either: without medication, the cotton keeps spreading. With medication and clean water together, it recedes in ${FUNGUS_CURE_DAYS} game days at most (game approximation). In a real tank, follow the product's instructions.`,
+  'scenario.condition.exuviaeAtLeast': 'Molted shells on the ground: at least {count}',
+  'scenario.mueCrevettes.title': 'The shrimp molt',
+  'scenario.mueCrevettes.goal':
+    'Tell a molt from a death: an empty shell on the ground is not a dead shrimp, and it is left in the tank.',
+  'scenario.mueCrevettes.conclusion':
+    'An empty shell on the ground is a molt, not a death: count the shrimp, test the water, and leave the molted shell, which the shrimp and the tank recycle on their own.',
+  'scenario.mueCrevettes.spot.title': 'Spot an empty shell on the ground',
+  'scenario.mueCrevettes.spot.action':
+    'Let the tank run (speed ×4) and watch the sand: a pale shrimp shape ends up appearing there.',
+  'scenario.mueCrevettes.spot.why':
+    'A shrimp grows by changing its shell: it molts, and leaves its molted shell on the ground, empty and pale. Right after, it hides while its new shell hardens (game approximation).',
+  'scenario.mueCrevettes.test.title': 'Count the shrimp and test the water',
+  'scenario.mueCrevettes.test.action':
+    'Count the cherry shrimp: none is missing, there are at least six. Then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.mueCrevettes.test.why':
+    'A dead shrimp keeps its body, red then whitish; a molted shell is empty and see-through. Before acting, check: if all the shrimp are there and the water is good, there is nothing to fix. Changing the water out of reflex is useless here.',
+  'scenario.mueCrevettes.leave.title': `Leave the molted shells on the ground until you see ${MOLT_TARGET_EXUVIAE}`,
+  'scenario.mueCrevettes.leave.action': `Remove nothing and let the tank run: other shrimp molt in turn, until ${MOLT_TARGET_EXUVIAE} empty shells lie on the sand at the same time.`,
+  'scenario.mueCrevettes.leave.why': `The shrimp often eats its molted shell, and the tank recycles it: each one disappears on its own in ${MOLT_EXUVIA_DAYS} game days. There is no need to remove it. Several shells on the ground and yet not one shrimp missing: these really are molts (game approximation).`,
+  'scenario.mueCrevettes.check.title': `Count the shrimp again ${MOLT_CHECK_DAYS} days later`,
+  'scenario.mueCrevettes.check.action':
+    'Let the tank run without removing anything, then count the cherry shrimp again: none is missing.',
+  'scenario.mueCrevettes.check.why':
+    'A molted shell on the ground takes no shrimp away: the count proves it. A shrimp that molts is growing, and molted shells appear then disappear on their own, with nothing for us to do (game approximation).',
 };

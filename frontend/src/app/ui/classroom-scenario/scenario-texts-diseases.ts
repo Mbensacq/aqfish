@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : les maladies et leurs erreurs » (v1.56,
- * #1225, #1226, #1227, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la
+ * #1225, #1226, #1227, #1228, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la
  * limite de taille des fichiers.
  */
 export const DISEASE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -96,6 +96,37 @@ export const DISEASE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.cotonBlanc.treat.action',
         why: 'scenario.cotonBlanc.treat.why',
         hint: 'scenario.cotonBlanc.treat.hint',
+      },
+    },
+  },
+  'mue-des-crevettes': {
+    title: 'scenario.mueCrevettes.title',
+    conclusion: 'scenario.mueCrevettes.conclusion',
+    goal: 'scenario.mueCrevettes.goal',
+    steps: {
+      spot: {
+        title: 'scenario.mueCrevettes.spot.title',
+        action: 'scenario.mueCrevettes.spot.action',
+        why: 'scenario.mueCrevettes.spot.why',
+        hint: 'scenario.mueCrevettes.spot.hint',
+      },
+      test: {
+        title: 'scenario.mueCrevettes.test.title',
+        action: 'scenario.mueCrevettes.test.action',
+        why: 'scenario.mueCrevettes.test.why',
+        hint: 'scenario.mueCrevettes.test.hint',
+      },
+      leave: {
+        title: 'scenario.mueCrevettes.leave.title',
+        action: 'scenario.mueCrevettes.leave.action',
+        why: 'scenario.mueCrevettes.leave.why',
+        hint: 'scenario.mueCrevettes.leave.hint',
+      },
+      check: {
+        title: 'scenario.mueCrevettes.check.title',
+        action: 'scenario.mueCrevettes.check.action',
+        why: 'scenario.mueCrevettes.check.why',
+        hint: 'scenario.mueCrevettes.check.hint',
       },
     },
   },
