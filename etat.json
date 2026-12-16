@@ -17080,10 +17080,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-16T13:46:30.546Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-16T13:47:07.340Z",
+          "note": "Issue #1228 : Scénario « La mue des crevettes » (S)"
         }
       },
       "metriques": {}
