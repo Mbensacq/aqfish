@@ -16904,6 +16904,12 @@
           "debut": "2026-12-16T04:16:21.354Z",
           "fin": "2026-12-16T04:17:06.705Z",
           "note": "Issue #1220 : éclosion réelle de la dernière consigne des œufs du triton + #1218 retrait de l'entrée imported (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-16T04:17:43.692Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
