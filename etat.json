@@ -16933,7 +16933,7 @@
       "type": "retro",
       "issue": 1230,
       "pr": 1231,
-      "version": null,
+      "version": "v1.55.6",
       "phases": {
         "planif": {
           "statut": "termine",
