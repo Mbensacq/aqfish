@@ -2155,6 +2155,12 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   (`velvet-visible-at-most`) ; pour vérifier après une attente (`days-elapsed-at-least`), répéter
   la même condition : les consignes sont relues dans l'ordre, la répétition n'est évaluée
   qu'après l'attente. Voir aussi la règle des 4 à 6 consignes (cycle 448). (2026-12-16)
+- **Nouveau fichier de catalogue : le déclarer au lint des textes en dur** (cycle 476, #1242) :
+  `scripts/textes-en-dur.mjs` ne lit que les catalogues de sa liste `CATALOGUES` ; un nouveau
+  `catalog-<partie>-fr.ts`, même repris par `catalog-fr.ts`, fait signaler chacune de ses clés
+  « absente du catalogue ». Ajouter le fichier à la liste. Côté import JSON, un seuil « au plus »
+  au-dessus de la valeur de départ est refusé (consigne déjà vraie), pas seulement le maximum :
+  les tests d'acceptation prennent des seuils sous la valeur du bac de départ. (2026-12-17)
 
 ## Rendu
 

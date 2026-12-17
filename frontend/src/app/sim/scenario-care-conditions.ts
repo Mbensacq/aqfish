@@ -6,6 +6,7 @@ import { isSpeciesId } from './population';
 import { countOutOf, MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { isNestGoal, nestAtLeast } from './scenario-bubble-nest';
 import { MAX_EXUVIAE } from './shrimp-molt';
+import { chlorineAtMost, chlorineThresholdOutOf } from './scenario-tap-water';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 
 /**
@@ -20,7 +21,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * médicament fait reculer ; et le coton des champignons (#1227), qui ne recule que sous
  * médicament dans une eau propre ; et les exuvies des crevettes (#1228), qui n'apparaissent qu'avec
  * le temps, une mue après l'autre ; et le nid de bulles du gourami (#1229), qui ne s'achève que
- * dans une eau chaude et calme, le mâle bien nourri. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * dans une eau chaude et calme, le mâle bien nourri ; et le chlore de l'eau du robinet (#1242),
+ * que seul le conditionneur retire d'un coup. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -42,7 +44,8 @@ export type CareCondition = Extract<
       | 'velvet-visible-at-most'
       | 'fungus-visible-at-most'
       | 'exuviae-at-least'
-      | 'bubble-nest-at-least';
+      | 'bubble-nest-at-least'
+      | 'chlorine-at-most';
   }
 >;
 
@@ -61,6 +64,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'fungus-visible-at-most',
   'exuviae-at-least',
   'bubble-nest-at-least',
+  'chlorine-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -106,12 +110,35 @@ export function currentAtLeast(actual: CurrentLevel, wanted: CurrentLevel): bool
   return rank >= 0 && CURRENT_LEVELS.indexOf(actual) >= rank;
 }
 
+/** Condition de soin portée sur le nombre d'animaux montrant une maladie. */
+type SickCountCondition = Extract<
+  CareCondition,
+  { readonly kind: 'fin-rot-visible-at-most' | 'velvet-visible-at-most' | 'fungus-visible-at-most' }
+>;
+
+/** Fait compté par chaque condition sur les malades visibles (#1225, #1226, #1227). */
+const SICK_FACTS: Readonly<
+  Record<SickCountCondition['kind'], 'finRotVisible' | 'velvetVisible' | 'fungusVisible'>
+> = {
+  'fin-rot-visible-at-most': 'finRotVisible',
+  'velvet-visible-at-most': 'velvetVisible',
+  'fungus-visible-at-most': 'fungusVisible',
+};
+
+/** Vrai si `condition` porte sur le nombre d'animaux montrant une maladie. */
+function isSickCount(condition: CareCondition): condition is SickCountCondition {
+  return Object.hasOwn(SICK_FACTS, condition.kind);
+}
+
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
 export function careConditionMet(
   condition: CareCondition,
   progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart'>,
   facts: ScenarioFacts,
 ): boolean {
+  if (isSickCount(condition)) {
+    return facts[SICK_FACTS[condition.kind]] <= condition.count;
+  }
   switch (condition.kind) {
     case 'ich-treatment-active':
       return facts.ichTreatment;
@@ -131,16 +158,12 @@ export function careConditionMet(
       return rationKeptMet(condition.pellets, condition.days, progress, facts);
     case 'current-at-least':
       return currentAtLeast(facts.current, condition.level);
-    case 'fin-rot-visible-at-most':
-      return facts.finRotVisible <= condition.count;
-    case 'velvet-visible-at-most':
-      return facts.velvetVisible <= condition.count;
-    case 'fungus-visible-at-most':
-      return facts.fungusVisible <= condition.count;
     case 'exuviae-at-least':
       return facts.exuviae >= condition.count;
     case 'bubble-nest-at-least':
       return nestAtLeast(facts.bubbleNest, condition.phase);
+    case 'chlorine-at-most':
+      return chlorineAtMost(facts.chlorine, condition.mgPerLiter);
   }
 }
 
@@ -172,12 +195,16 @@ const COUNT_BOUNDS: Readonly<
  * `MAX_TOTAL_FISH` (#1225 ; au maximum, la condition serait toujours vraie), de même que le
  * nombre d'animaux au voile du velours (#1226) et au coton des champignons (#1227), et le nombre
  * d'exuvies au sol, entier dans [1, `MAX_EXUVIAE`] (#1228 ; à 0, la condition serait toujours vraie),
- * et l'état visé du nid de bulles, `construction` ou `acheve` (#1229).
+ * et l'état visé du nid de bulles, `construction` ou `acheve` (#1229), et le seuil de chlore, dans
+ * [0, `MAX_CHLORINE`[ (#1242 ; au maximum, la condition serait toujours vraie).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
     const [min, max, what] = COUNT_BOUNDS[condition.kind];
     return countOutOf(condition.count, min, max, what);
+  }
+  if (condition.kind === 'chlorine-at-most') {
+    return chlorineThresholdOutOf(condition.mgPerLiter);
   }
   if (condition.kind === 'bubble-nest-at-least') {
     return isNestGoal(condition.phase)

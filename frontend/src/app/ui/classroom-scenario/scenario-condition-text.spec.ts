@@ -96,6 +96,16 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Gourami bubble nest: at least under construction',
       ],
       [
+        { kind: 'chlorine-at-most', mgPerLiter: 0 },
+        'Chlore : au plus 0 mg/L',
+        'Chlorine: at most 0 mg/L',
+      ],
+      [
+        { kind: 'chlorine-at-most', mgPerLiter: 0.015 },
+        'Chlore : au plus 0,02 mg/L',
+        'Chlorine: at most 0.02 mg/L',
+      ],
+      [
         { kind: 'egg-hatched' },
         'Œuf éclos : plus aucun œuf dans le bac après la ponte',
         'Egg hatched: no egg left in the tank after laying',

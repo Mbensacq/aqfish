@@ -187,4 +187,12 @@ export const SCENARIO_HINTS_FR = {
     'Un seul clic sur « Nourrir » suffit ; regardez les gouramis monter manger.',
   'scenario.nidBulles.nest.hint':
     'Accélérez le temps et regardez la surface au-dessus du mâle. Ne mettez pas le courant fort.',
+  'scenario.eauRobinet.test.hint':
+    'L’alerte est en haut du tableau de bord ; le test se coche dans le panneau Entretien.',
+  'scenario.eauRobinet.dose.hint':
+    'Le conditionneur est dans Réglages, partie Soins et produits, à la ligne de l’eau du robinet.',
+  'scenario.eauRobinet.change.hint':
+    'Le bouton « Robinet » enfoncé signifie une eau non traitée : relâchez-le avant de changer l’eau.',
+  'scenario.eauRobinet.check.hint':
+    'Si l’alerte du chlore est revenue, l’eau versée n’était pas traitée.',
 } as const;

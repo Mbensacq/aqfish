@@ -1,6 +1,7 @@
 import type { ScenarioLevel } from '../../sim/scenario-level';
 import type { MessageKey } from '../i18n/catalog-fr';
 import { DISEASE_SCENARIO_KEYS } from './scenario-texts-diseases';
+import { WATER_CARE_SCENARIO_KEYS } from './scenario-texts-water-care';
 
 /** Libellé de chaque niveau de scénario (#1147) : liste du guide et fiche de l'enseignant. */
 export const SCENARIO_LEVEL_KEYS: Readonly<Record<ScenarioLevel, MessageKey>> = {
@@ -586,4 +587,5 @@ export const SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
     },
   },
   ...DISEASE_SCENARIO_KEYS,
+  ...WATER_CARE_SCENARIO_KEYS,
 };
