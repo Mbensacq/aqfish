@@ -1,6 +1,7 @@
 import { ALGAE_LIGHT_LIMIT_HOURS, ALGAE_PATCH_COUNT, ALGAE_WATCH_COVERAGE } from './algae';
 import { NITROGEN_CYCLE_SCENARIO, type ClassroomScenario } from './classroom-scenario';
 import { BACTERIA_STARTER_SCENARIO } from './classroom-scenario-starter';
+import { BUBBLE_NEST_SCENARIO } from './classroom-scenario-bubble-nest';
 import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { FIN_ROT_SCENARIO } from './classroom-scenario-fin-rot';
 import { FUNGUS_SCENARIO } from './classroom-scenario-fungus';
@@ -20,7 +21,7 @@ import { heatCeiling } from './treatment';
 
 /**
  * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172,
- * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
+ * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
  * (`docs/ECOSYSTEME.md`, `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
@@ -627,6 +628,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   VELVET_SCENARIO,
   FUNGUS_SCENARIO,
   MOLT_SCENARIO,
+  BUBBLE_NEST_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

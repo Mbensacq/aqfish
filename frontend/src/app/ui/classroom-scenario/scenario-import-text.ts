@@ -56,6 +56,7 @@ const UNKNOWN_KEYS: Readonly<Record<ScenarioImportList, MessageKey>> = {
   compound: 'scenario.import.detail.unknown.compound',
   'maintenance-task': 'scenario.import.detail.unknown.maintenanceTask',
   'current-level': 'scenario.import.detail.unknown.currentLevel',
+  'nest-phase': 'scenario.import.detail.unknown.nestPhase',
   level: 'scenario.import.detail.unknown.level',
 };
 

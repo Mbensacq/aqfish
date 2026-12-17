@@ -374,6 +374,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'velvet-visible-at-most': { kind: 'velvet-visible-at-most', count: 0 },
     'fungus-visible-at-most': { kind: 'fungus-visible-at-most', count: 0 },
     'exuviae-at-least': { kind: 'exuviae-at-least', count: 1 },
+    'bubble-nest-at-least': { kind: 'bubble-nest-at-least', phase: 'acheve' },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -676,5 +677,59 @@ describe('parseScenario : exuvies des crevettes (#1228)', () => {
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
     const negative = JSON.stringify(scenario).replace(String(MARK), '-1e999');
     expect(errorOf(parseScenario(negative)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : nid de bulles du gourami (#1229)', () => {
+  const nest = classroomScenarioById('nid-de-bulles') as ClassroomScenario;
+
+  /** Analyse « Le nid de bulles » modifiée par `patch`. */
+  function parseNest(patch: (scenario: Raw) => void) {
+    const scenario = raw(nest);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Quatrième consigne : `bubble-nest-at-least` avec `phase`. */
+  const at = (phase: unknown) => (s: Raw) =>
+    (s.steps[3]['condition'] = { kind: 'bubble-nest-at-least', phase });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(nest).toBeDefined();
+    expect(parseScenario(exportScenario(nest))).toEqual({ ok: true, scenario: nest });
+  });
+
+  it('condition « bubble-nest-at-least » : états visés acceptés, autres refusés', () => {
+    expect(parseNest(at('construction')).ok).toBe(true);
+    expect(parseNest(at('acheve')).ok).toBe(true);
+    for (const phase of ['abandonne', 'absent', 'achevé', '']) {
+      const error = errorOf(parseNest(at(phase)));
+      expect(error.code, phase).toBe('unknown-value');
+      expect(error.path).toBe('steps[3].condition.phase');
+      expect(error.detail).toEqual({ kind: 'unknown', list: 'nest-phase', received: phase });
+    }
+    for (const phase of [1, null, true, ['acheve']]) {
+      const error = errorOf(parseNest(at(phase)));
+      expect(error.code, String(phase)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.phase');
+    }
+    const missing = errorOf(
+      parseNest((s) => (s.steps[3]['condition'] = { kind: 'bubble-nest-at-least' })),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[3].condition.phase']);
+    const extra = errorOf(
+      parseNest(
+        (s) => (s.steps[3]['condition'] = { kind: 'bubble-nest-at-least', phase: 'acheve', x: 1 }),
+      ),
+    );
+    expect([extra.code, extra.path]).toEqual(['unknown-field', 'steps[3].condition.x']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(nest);
+    at(MARK)(scenario);
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });
 });

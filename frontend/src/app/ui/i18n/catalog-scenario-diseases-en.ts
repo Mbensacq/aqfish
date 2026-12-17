@@ -1,4 +1,9 @@
 import {
+  BUBBLE_NEST_COLD,
+  BUBBLE_NEST_HEATER,
+  BUBBLE_NEST_WARM,
+} from '../../sim/classroom-scenario-bubble-nest';
+import {
   MOLT_CHECK_DAYS,
   MOLT_EXUVIA_DAYS,
   MOLT_TARGET_EXUVIAE,
@@ -111,4 +116,29 @@ export const SCENARIO_DISEASES_EN: Readonly<Record<keyof typeof SCENARIO_DISEASE
     'Let the tank run without removing anything, then count the cherry shrimp again: none is missing.',
   'scenario.mueCrevettes.check.why':
     'A molted shell on the ground takes no shrimp away: the count proves it. A shrimp that molts is growing, and molted shells appear then disappear on their own, with nothing for us to do (game approximation).',
+  'scenario.condition.bubbleNestAtLeast': 'Gourami bubble nest: at least {phase}',
+  'scenario.nestPhase.construction': 'under construction',
+  'scenario.nestPhase.acheve': 'finished',
+  'scenario.nidBulles.title': 'The bubble nest',
+  'scenario.nidBulles.goal':
+    'Bring together the conditions for a natural behaviour: the male gourami only builds his bubble nest in warm, calm water, well fed and in good health.',
+  'scenario.nidBulles.conclusion':
+    'A natural behaviour needs its conditions: warm water, calm water and a well-fed animal. If just one is missing, the gourami does not build his nest.',
+  'scenario.nidBulles.test.title': 'Look at the surface and test the water',
+  'scenario.nidBulles.test.action':
+    'Look at the surface: no nest. Then “Maintenance” at the bottom: “Done” on “Water test”, and read the temperature.',
+  'scenario.nidBulles.test.why': `The male gourami blows a raft of bubbles stuck together with his saliva at the surface, where the female will lay. He only starts it in water of at least ${BUBBLE_NEST_WARM} °C; here, the water is cooler (game approximation; Seriously Fish: 26 to 28 °C).`,
+  'scenario.nidBulles.heat.title': `Set the heater to ${BUBBLE_NEST_HEATER} °C`,
+  'scenario.nidBulles.heat.action': `Settings, Water and equipment: set the heater to ${BUBBLE_NEST_HEATER} °C. The water warms up little by little.`,
+  'scenario.nidBulles.heat.why': `The dwarf gourami comes from warm, calm, plant-choked waters of South Asia (Seriously Fish). Below ${BUBBLE_NEST_COLD} °C, the male abandons even a nest he has started (game approximation).`,
+  'scenario.nidBulles.feed.title': 'Feed the pair',
+  'scenario.nidBulles.feed.action':
+    '“Feed” button or G key: the gouramis eat near the surface. A meal given earlier in the session already ticks this step.',
+  'scenario.nidBulles.feed.why':
+    'A hungry male does not build: he must be well fed and in good health. Heating without feeding gives no nest, and neither does feeding without heating (game approximation).',
+  'scenario.nidBulles.nest.title': 'See the finished bubble nest',
+  'scenario.nidBulles.nest.action':
+    'Let the tank run (speed ×4), with the current off or gentle: the male blows his bubbles at the surface, then guards his nest.',
+  'scenario.nidBulles.nest.why':
+    'In the wild, the nest floats in still water, often among plants. A strong current scatters it: the male does not build one. He guards it and lets it fall apart when conditions get worse (game approximation).',
 };

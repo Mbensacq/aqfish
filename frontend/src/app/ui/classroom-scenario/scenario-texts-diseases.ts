@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : les maladies et leurs erreurs » (v1.56,
- * #1225, #1226, #1227, #1228, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la
+ * #1225, #1226, #1227, #1228, #1229, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la
  * limite de taille des fichiers.
  */
 export const DISEASE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -127,6 +127,37 @@ export const DISEASE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.mueCrevettes.check.action',
         why: 'scenario.mueCrevettes.check.why',
         hint: 'scenario.mueCrevettes.check.hint',
+      },
+    },
+  },
+  'nid-de-bulles': {
+    title: 'scenario.nidBulles.title',
+    conclusion: 'scenario.nidBulles.conclusion',
+    goal: 'scenario.nidBulles.goal',
+    steps: {
+      test: {
+        title: 'scenario.nidBulles.test.title',
+        action: 'scenario.nidBulles.test.action',
+        why: 'scenario.nidBulles.test.why',
+        hint: 'scenario.nidBulles.test.hint',
+      },
+      heat: {
+        title: 'scenario.nidBulles.heat.title',
+        action: 'scenario.nidBulles.heat.action',
+        why: 'scenario.nidBulles.heat.why',
+        hint: 'scenario.nidBulles.heat.hint',
+      },
+      feed: {
+        title: 'scenario.nidBulles.feed.title',
+        action: 'scenario.nidBulles.feed.action',
+        why: 'scenario.nidBulles.feed.why',
+        hint: 'scenario.nidBulles.feed.hint',
+      },
+      nest: {
+        title: 'scenario.nidBulles.nest.title',
+        action: 'scenario.nidBulles.nest.action',
+        why: 'scenario.nidBulles.nest.why',
+        hint: 'scenario.nidBulles.nest.hint',
       },
     },
   },

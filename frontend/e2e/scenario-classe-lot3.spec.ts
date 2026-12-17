@@ -40,6 +40,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'velours-dore': 'Lancer « Le velours n’est pas des points blancs »',
   'coton-blanc': 'Lancer « Le coton blanc »',
   'mue-des-crevettes': 'Lancer « La mue des crevettes »',
+  'nid-de-bulles': 'Lancer « Le nid de bulles »',
 };
 
 /**
