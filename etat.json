@@ -17240,6 +17240,12 @@
           "debut": "2026-12-17T07:49:24.947Z",
           "fin": "2026-12-17T08:24:22.818Z",
           "note": "Verdict OK, 0 bug lié, captures publiées (219/224 identiques, salvinia instable)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T08:25:08.345Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
