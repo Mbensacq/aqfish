@@ -17156,6 +17156,12 @@
           "debut": "2026-12-17T02:09:11.593Z",
           "fin": "2026-12-17T02:09:38.047Z",
           "note": "Issue #1238 : alléger classroom-scenario.ts puis mutants #1232 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T02:10:20.299Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
