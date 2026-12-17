@@ -17372,6 +17372,12 @@
           "debut": "2026-12-17T15:14:47.048Z",
           "fin": "2026-12-17T15:15:47.455Z",
           "note": "Issue #1246 : Scénario « La feuille de catappa » (S) ; condition à définir sur catappaStrength ; backlog du sprint 70 laissé à la rétro c482"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T15:16:31.367Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
