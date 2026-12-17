@@ -17332,10 +17332,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T13:32:03.642Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T13:32:38.086Z",
+          "note": "Issue #1245 : Scénario « La quarantaine du nouveau » (S)"
         }
       },
       "metriques": {}
