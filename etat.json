@@ -17264,6 +17264,12 @@
           "debut": "2026-12-17T09:01:56.092Z",
           "fin": "2026-12-17T09:02:21.108Z",
           "note": "Issue #1243 : Scénario « Le ventre gonflé » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T09:03:14.648Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
