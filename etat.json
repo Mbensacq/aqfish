@@ -17363,7 +17363,7 @@
       "date": "2026-12-17",
       "debut": "2026-12-17T15:14:47.048Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1246,
       "pr": null,
       "version": null,
       "phases": {
