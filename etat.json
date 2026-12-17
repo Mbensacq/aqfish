@@ -17357,6 +17357,24 @@
         }
       },
       "metriques": {}
+    },
+    "480": {
+      "numero": 480,
+      "date": "2026-12-17",
+      "debut": "2026-12-17T15:14:47.048Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T15:14:47.048Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
