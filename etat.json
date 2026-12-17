@@ -17393,6 +17393,24 @@
         }
       },
       "metriques": {}
+    },
+    "481": {
+      "numero": 481,
+      "date": "2026-12-18",
+      "debut": "2026-12-17T23:41:39.060Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T23:41:39.060Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
