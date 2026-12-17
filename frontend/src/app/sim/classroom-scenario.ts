@@ -19,6 +19,7 @@ import { cottonAtStartInPlace, countFungusVisible } from './scenario-fungus';
 import { countDropsyVisible, swellAtStartInPlace } from './scenario-dropsy';
 import { broodAtStartInPlace, countFrySaved } from './scenario-fry';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
+import { noteQuarantine } from './scenario-quarantine-days';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -206,7 +207,17 @@ export type ScenarioCondition =
    * vivants devenus juvéniles, entier dans [1, `MAX_TOTAL_FISH`]. Seuls des plantes denses les
    * gardent en vie jusque-là ; les nouveau-nés, à l'abri quelques secondes, ne comptent pas.
    */
-  | { readonly kind: 'fry-alive-at-least'; readonly count: number };
+  | { readonly kind: 'fry-alive-at-least'; readonly count: number }
+  /**
+   * Un animal de l'espèce `species` est en quarantaine sans interruption depuis au moins `days`
+   * jours de jeu, entier dans [1, `MAX_SCENARIO_DAYS`] (`quarantineDaysMet`,
+   * `sim/scenario-quarantine-days.ts`, #1245) : le ramener trop tôt remet le compte à zéro.
+   */
+  | {
+      readonly kind: 'quarantine-days-at-least';
+      readonly species: SpeciesId;
+      readonly days: number;
+    };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -491,6 +502,11 @@ export interface ScenarioProgress {
    * absent : aucun.
    */
   readonly eggsSeen?: boolean;
+  /**
+   * Temps simulé, en secondes, du premier relevé où la quarantaine de la pièce comptait un animal,
+   * depuis qu'elle n'est plus vide (`noteQuarantine`, #1245) ; absent : quarantaine vide.
+   */
+  readonly quarantineSince?: number;
 }
 
 /** Modèle de vue : consignes, faites ou non, et consigne en cours (`null` : terminé). */
@@ -659,7 +675,7 @@ export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts)
 /** Vrai si `condition` est remplie par `facts`, pour un scénario commencé en `progress`. */
 export function conditionMet(
   condition: ScenarioCondition,
-  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'eggsSeen'>,
+  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'eggsSeen' | 'quarantineSince'>,
   facts: ScenarioFacts,
 ): boolean {
   if (isWaterCondition(condition)) {
@@ -704,7 +720,8 @@ function usable(facts: ScenarioFacts): boolean {
 
 /**
  * Avancement après lecture de `facts` : la consigne en cours, puis les suivantes tant que leur
- * condition est vraie ; note aussi le premier œuf vu (`eggsSeen`, #1220). Le même objet si rien
+ * condition est vraie ; note aussi le premier œuf vu (`eggsSeen`, #1220) et le début de la
+ * quarantaine en cours (`quarantineSince`, #1245). Le même objet si rien
  * ne change (aucune allocation à chaque relevé). Un
  * instantané non fini ne change rien ; un bac revenu en arrière (temps ou granulés plus petits
  * qu'au départ) fait repartir le scénario de zéro.
@@ -720,8 +737,9 @@ export function advanceScenario(
   if (facts.time < progress.startedAt || facts.foodDropped < progress.foodAtStart) {
     return startScenario(scenario, facts);
   }
-  const seen =
+  const eggs =
     progress.eggsSeen === true || facts.eggs <= 0 ? progress : { ...progress, eggsSeen: true };
+  const seen = noteQuarantine(eggs, facts);
   let done = seen.done;
   while (
     done < scenario.steps.length &&

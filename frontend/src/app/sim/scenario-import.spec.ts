@@ -8,6 +8,7 @@ import {
 } from './classroom-scenario';
 import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
 import { MAX_TOTAL_FISH } from './constants';
+import { MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { MAX_EXUVIAE } from './shrimp-molt';
 import {
   CONDITION_KINDS,
@@ -382,6 +383,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'chlorine-at-most': { kind: 'chlorine-at-most', mgPerLiter: 0 },
     'dropsy-visible-at-most': { kind: 'dropsy-visible-at-most', count: 0 },
     'fry-alive-at-least': { kind: 'fry-alive-at-least', count: 3 },
+    'quarantine-days-at-least': { kind: 'quarantine-days-at-least', species: 'platy', days: 3 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -933,5 +935,68 @@ describe('parseScenario : alevins cachés (#1244)', () => {
       expectRefused(brood(count), 'invalid-scenario');
     }
     expectRefused(brood('1'), 'wrong-type', 'start.fry');
+  });
+});
+
+describe('parseScenario : la quarantaine du nouveau (#1245)', () => {
+  const quarantine = classroomScenarioById('quarantaine') as ClassroomScenario;
+
+  /** Analyse « La quarantaine du nouveau » modifiée par `patch`. */
+  function parseQuarantine(patch: (scenario: Raw) => void) {
+    const scenario = raw(quarantine);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Troisième consigne : `quarantine-days-at-least` avec `species` et `days`. */
+  const at =
+    (days: unknown, species: unknown = 'platy') =>
+    (s: Raw) =>
+      (s.steps[2]['condition'] = { kind: 'quarantine-days-at-least', species, days });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(quarantine).toBeDefined();
+    expect(parseScenario(exportScenario(quarantine))).toEqual({ ok: true, scenario: quarantine });
+  });
+
+  it('condition « quarantine-days-at-least » : acceptée dans ses bornes, refusée au-dehors', () => {
+    for (const days of [1, 3, MAX_SCENARIO_DAYS]) {
+      expect(parseQuarantine(at(days)).ok, String(days)).toBe(true);
+    }
+    for (const days of [0, -1, 1.5, MAX_SCENARIO_DAYS + 1]) {
+      expect(errorOf(parseQuarantine(at(days))).code, String(days)).toBe('invalid-scenario');
+    }
+    for (const days of ['3', null, true, [3]]) {
+      const error = errorOf(parseQuarantine(at(days)));
+      expect(error.code, JSON.stringify(days)).toBe('wrong-type');
+      expect(error.path).toBe('steps[2].condition.days');
+    }
+    const missing = errorOf(
+      parseQuarantine(
+        (s) => (s.steps[2]['condition'] = { kind: 'quarantine-days-at-least', species: 'platy' }),
+      ),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[2].condition.days']);
+  });
+
+  it('espèce hors du catalogue ou mal typée refusée', () => {
+    const unknown = errorOf(parseQuarantine(at(3, 'requin')));
+    expect(unknown.path).toBe('steps[2].condition.species');
+    const typed = errorOf(parseQuarantine(at(3, 4)));
+    expect(typed.path).toBe('steps[2].condition.species');
+    const missing = errorOf(
+      parseQuarantine(
+        (s) => (s.steps[2]['condition'] = { kind: 'quarantine-days-at-least', days: 3 }),
+      ),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[2].condition.species']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(quarantine);
+    at(MARK)(scenario);
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });
 });

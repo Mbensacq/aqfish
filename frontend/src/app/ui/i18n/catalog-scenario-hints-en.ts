@@ -201,4 +201,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.alevins.feed.hint': 'The females are hungry: one click on “Feed”, as usual.',
   'scenario.alevins.check.hint':
     'Nothing to set: speed up time and look under the salvinias. If fry still vanish, add plants where they swim.',
+  'scenario.quarantaine.isolate.hint':
+    'First create the quarantine tank in Settings, Tank and setting, then move the platy with the net.',
+  'scenario.quarantaine.observe.hint':
+    'Tick “Show the room” then pull the camera back to see the quarantine next to the tank.',
+  'scenario.quarantaine.wait.hint':
+    'Nothing to set: speed up time and leave the platy in quarantine until the end.',
+  'scenario.quarantaine.test.hint':
+    'In the Maintenance panel, click “Done” on the “Water test” row.',
 };

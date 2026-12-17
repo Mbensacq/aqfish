@@ -2170,6 +2170,14 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   (`advanceEcosystemInPlace`) : tester la survie à pas fins (1 500 s de jeu tiennent en quelques
   secondes). Les touffes protègent bien moins que les salvinias flottantes (voir aussi « Plantes à
   tige : les alevins s'écartent de leur refuge »). (2026-12-17)
+- **Consigne « l'animal est revenu » : impossible tant que le bac de départ le contient** (cycle
+  479, #1245) : `validateScenario` refuse une consigne déjà vraie sur le bac de départ, même
+  placée après l'isolement ; « au moins N animaux » (effectif de départ) ne peut donc pas vérifier
+  un retour de quarantaine. Faire porter la dernière consigne sur un autre geste et demander le
+  retour dans la conclusion. Une condition qui dépend de l'historique (durée d'une quarantaine)
+  se mémorise dans `ScenarioProgress` (`advanceScenario`), jamais dans `World`. Ajouter un genre
+  de condition de soin fait vite dépasser la complexité de `careConditionMet` (15) : regrouper
+  les genres voisins derrière un garde (`isSickCount`, `isQuarantineCondition`). (2026-12-17)
 
 ## Rendu
 
