@@ -17348,6 +17348,12 @@
           "debut": "2026-12-17T14:24:07.509Z",
           "fin": "2026-12-17T14:36:13.496Z",
           "note": "Verdict OK, 0 bug, captures publiées (198/199 identiques, 1 nouvelle ; verify complet non relancé, CI verte)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T14:36:53.688Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
