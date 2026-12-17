@@ -181,6 +181,7 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
       exuviae: 0,
       bubbleNest: 'absent',
       chlorine: 0,
+      dropsyVisible: 0,
     };
     const next = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts);
     const view = scenarioView(NITROGEN_CYCLE_SCENARIO, next);

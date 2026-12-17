@@ -343,6 +343,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     dayOfYear: 30,
     chlorine: 0.15,
     untreatedTap: true,
+    dropsyVisible: 1,
   };
 
   /** Une condition de chaque genre (`Record` : un genre oublié ne compile pas). */
@@ -378,6 +379,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'exuviae-at-least': { kind: 'exuviae-at-least', count: 1 },
     'bubble-nest-at-least': { kind: 'bubble-nest-at-least', phase: 'acheve' },
     'chlorine-at-most': { kind: 'chlorine-at-most', mgPerLiter: 0 },
+    'dropsy-visible-at-most': { kind: 'dropsy-visible-at-most', count: 0 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -797,5 +799,72 @@ describe('parseScenario : chlore de l’eau du robinet (#1242)', () => {
     atMost(MARK)(scenario);
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : ventre gonflé de l’hydropisie (#1243)', () => {
+  const dropsy = classroomScenarioById('hydropisie') as ClassroomScenario;
+
+  /** Analyse « Le ventre gonflé » modifiée par `patch` (un malade au départ). */
+  function parseDropsy(patch: (scenario: Raw) => void) {
+    const scenario = raw(dropsy);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Quatrième consigne : `dropsy-visible-at-most` avec `count`. */
+  const at = (count: unknown) => (s: Raw) =>
+    (s.steps[3]['condition'] = { kind: 'dropsy-visible-at-most', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(dropsy).toBeDefined();
+    expect(parseScenario(exportScenario(dropsy))).toEqual({ ok: true, scenario: dropsy });
+  });
+
+  it('condition « dropsy-visible-at-most » : acceptée dans ses bornes, refusée au-dehors', () => {
+    expect(parseDropsy(at(0)).ok).toBe(true);
+    // Un malade au départ : « au plus 1 » serait déjà remplie.
+    expect(errorOf(parseDropsy(at(1))).code).toBe('invalid-scenario');
+    for (const count of [-1, 0.5, MAX_TOTAL_FISH]) {
+      expect(errorOf(parseDropsy(at(count))).code, String(count)).toBe('invalid-scenario');
+    }
+    for (const count of ['0', null, true, [0]]) {
+      const error = errorOf(parseDropsy(at(count)));
+      expect(error.code, JSON.stringify(count)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.count');
+    }
+    const missing = errorOf(
+      parseDropsy((s) => (s.steps[3]['condition'] = { kind: 'dropsy-visible-at-most' })),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[3].condition.count']);
+    const extra = errorOf(
+      parseDropsy(
+        (s) => (s.steps[3]['condition'] = { kind: 'dropsy-visible-at-most', count: 0, x: 1 }),
+      ),
+    );
+    expect([extra.code, extra.path]).toEqual(['unknown-field', 'steps[3].condition.x']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const condition = raw(dropsy);
+    at(MARK)(condition);
+    const text = JSON.stringify(condition).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+    const start = raw(dropsy);
+    start.start['dropsyVisible'] = MARK;
+    const startText = JSON.stringify(start).replace(String(MARK), '-1e999');
+    expect(errorOf(parseScenario(startText)).code).toBe('wrong-type');
+  });
+
+  it('champ « start.dropsyVisible » : entier dans [0, MAX_TOTAL_FISH], sinon refusé', () => {
+    const sick = (count: unknown) => (s: Raw) => (s.start['dropsyVisible'] = count);
+    expect(parsePatched(sick(0)).ok).toBe(true);
+    expect(parsePatched(sick(1)).ok).toBe(true);
+    expect(parsePatched(sick(MAX_TOTAL_FISH)).ok).toBe(true);
+    for (const count of [-1, 2.5, MAX_TOTAL_FISH + 1]) {
+      expectRefused(sick(count), 'invalid-scenario');
+    }
+    expectRefused(sick('1'), 'wrong-type', 'start.dropsyVisible');
   });
 });

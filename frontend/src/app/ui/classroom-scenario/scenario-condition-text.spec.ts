@@ -106,6 +106,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Chlorine: at most 0.02 mg/L',
       ],
       [
+        { kind: 'dropsy-visible-at-most', count: 0 },
+        'Poissons au ventre gonflé (hydropisie), quarantaine comprise : au plus 0',
+        'Fish with a swollen belly (dropsy), quarantine included: at most 0',
+      ],
+      [
         { kind: 'egg-hatched' },
         'Œuf éclos : plus aucun œuf dans le bac après la ponte',
         'Egg hatched: no egg left in the tank after laying',

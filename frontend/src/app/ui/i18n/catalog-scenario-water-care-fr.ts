@@ -1,9 +1,17 @@
+import {
+  DROPSY_CHANGE_PERCENT,
+  DROPSY_DEFLATE_MINUTES,
+  DROPSY_MARGIN_MINUTES,
+  DROPSY_START_NITRITE,
+  DROPSY_TARGET_NITRITE,
+} from '../../sim/classroom-scenario-dropsy';
 import { TAP_WATER_HARMFUL } from '../../sim/classroom-scenario-tap-water';
+import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
 import { frenchNumber } from '../../sim/species-sheet';
 
 /**
  * Textes des scénarios de l'épopée « Classe : l'eau et les soins, suite » (v1.57, #1242,
- * ADR 0214), en français : ceux de la simulation (vérifié par `scenario-texts.spec.ts`). Les
+ * #1243, ADR 0214), en français : ceux de la simulation (vérifié par `scenario-texts.spec.ts`). Les
  * indices sont dans `catalog-scenario-hints-fr.ts`.
  */
 export const SCENARIO_WATER_CARE_FR = {
@@ -32,4 +40,27 @@ export const SCENARIO_WATER_CARE_FR = {
     'Regardez le tableau de bord : plus d’alerte « Chlore dans l’eau ». S’il en reste, versez de nouveau le conditionneur.',
   'scenario.eauRobinet.check.why':
     'Chaque changement d’eau à l’eau non traitée ramène du chlore : il faut traiter l’eau à chaque fois, pas une seule fois pour toutes.',
+  'scenario.condition.dropsyVisibleAtMost':
+    'Poissons au ventre gonflé (hydropisie), quarantaine comprise : au plus {count}',
+  'scenario.hydropisie.title': 'Le ventre gonflé',
+  'scenario.hydropisie.goal':
+    'Reconnaître l’hydropisie sans la confondre avec une femelle prête à mettre bas, isoler le malade et corriger l’eau, sa cause.',
+  'scenario.hydropisie.conclusion':
+    'Un ventre gonflé n’est pas toujours une femelle prête à mettre bas : avec des écailles qui se soulèvent, c’est l’hydropisie, une maladie qui vient d’une eau mauvaise longtemps. On isole le malade dans une eau propre, on corrige l’eau du bac, et on agit tôt : au stade des écailles hérissées, il ne guérit plus.',
+  'scenario.hydropisie.observe.title': 'Observer le ventre et tester l’eau',
+  'scenario.hydropisie.observe.action':
+    'Regardez le guppy de côté puis de dessus : son ventre est gonflé. Lisez le tableau de bord (alerte « Hydropisie ») et la jauge NO₂⁻, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.hydropisie.observe.why': `Une femelle de guppy prête à mettre bas a aussi le ventre rond, mais ses écailles restent lisses et elle mange et nage normalement (repère d’aquariophile ; le jeu ne simule pas la gestation). L’hydropisie, signe d’une infection interne (Aeromonas, Merck), touche mâles et femelles affaiblis par une eau mauvaise longtemps : ici, les nitrites sont à ${frenchNumber(DROPSY_START_NITRITE)} mg/L, au-dessus du seuil « mauvaise » (${frenchNumber(FIN_ROT_NITRITE)} mg/L).`,
+  'scenario.hydropisie.isolate.title': 'Isoler le guppy',
+  'scenario.hydropisie.isolate.action': `Sans tarder : Réglages, Bac et milieu, « Isoler en quarantaine », puis « Transférer à l’épuisette » le guppy vers « Quarantaine ». Dans l’eau mauvaise, ses écailles se hérissent après ${DROPSY_MARGIN_MINUTES} minutes de jeu.`,
+  'scenario.hydropisie.isolate.why':
+    'L’eau neuve de la quarantaine est propre : elle seule fait reculer la maladie, tant que les écailles ne sont pas hérissées « en pomme de pin ». Au stade avancé, le pronostic est réservé : plus de recul (Merck, approximation de jeu pour les délais).',
+  'scenario.hydropisie.water.title': `Faire passer les nitrites sous ${frenchNumber(DROPSY_TARGET_NITRITE)} mg/L`,
+  'scenario.hydropisie.water.action':
+    'Dans le bac principal : Réglages, Eau et matériel, « Changer l’eau », deux fois, en suivant la jauge NO₂⁻.',
+  'scenario.hydropisie.water.why': `Les néons restent dans l’eau qui a rendu le guppy malade : affaiblis, ils pourraient l’attraper à leur tour. Un changement d’eau retire ${DROPSY_CHANGE_PERCENT} % des nitrites ; dans la réalité, le traitement du malade passe par un vétérinaire (antibiotique sur ordonnance, Merck).`,
+  'scenario.hydropisie.check.title': 'Voir le ventre dégonfler',
+  'scenario.hydropisie.check.action': `Laissez tourner (vitesse ×4) et regardez le guppy dans la quarantaine : son ventre dégonfle en ${frenchNumber(DROPSY_DEFLATE_MINUTES)} minutes de jeu environ. Aucun ventre gonflé ne doit rester, ni dans le bac ni en quarantaine.`,
+  'scenario.hydropisie.check.why':
+    'En eau propre, la maladie prise tôt recule lentement, sans médicament (approximation de jeu). Le guppy pourra revenir dans le bac principal une fois guéri, après une acclimatation.',
 } as const;

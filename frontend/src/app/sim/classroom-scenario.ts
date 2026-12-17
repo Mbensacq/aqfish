@@ -16,6 +16,7 @@ import { careConditionMet, careUnreachable, isCareCondition } from './scenario-c
 import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
 import { countVelvetVisible, veilAtStartInPlace } from './scenario-velvet';
 import { cottonAtStartInPlace, countFungusVisible } from './scenario-fungus';
+import { countDropsyVisible, swellAtStartInPlace } from './scenario-dropsy';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -191,7 +192,14 @@ export type ScenarioCondition =
    * Chlore de l'eau du robinet (`WaterState.chlorine`, `sim/water-conditioner.ts`, #1242) au plus
    * `mgPerLiter`, dans [0, `MAX_CHLORINE`[ : le conditionneur le ramène à 0.
    */
-  | { readonly kind: 'chlorine-at-most'; readonly mgPerLiter: number };
+  | { readonly kind: 'chlorine-at-most'; readonly mgPerLiter: number }
+  /**
+   * Au plus `count` animaux au ventre gonflé de l'hydropisie (`showsDropsy`, `sim/dropsy.ts`,
+   * #1243), bac affiché et quarantaine comptés ensemble, entier dans [0, `MAX_TOTAL_FISH` − 1] :
+   * à 0, vraie quand plus aucun ne montre le ventre gonflé, c'est-à-dire après quelque temps en
+   * eau propre (aucun traitement n'y fait rien).
+   */
+  | { readonly kind: 'dropsy-visible-at-most'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -250,6 +258,11 @@ export interface ScenarioStartTank {
    * l'attraper (`cottonAtStartInPlace`) ; absent : aucun (#1227).
    */
   readonly fungusVisible?: number;
+  /**
+   * Poissons au ventre gonflé de l'hydropisie au départ, pris dans l'ordre parmi ceux qui peuvent
+   * l'attraper (`swellAtStartInPlace`) ; absent : aucun (#1243).
+   */
+  readonly dropsyVisible?: number;
   /** Durée d'éclairage au départ, en heures par jour ; absente : celle par défaut (#1145). */
   readonly lighting?: number;
   /**
@@ -443,6 +456,11 @@ export interface ScenarioFacts {
   readonly bubbleNest: BubbleNestState;
   /** Chlore de l'eau, en mg/L, 0 sans chlore (`WaterState.chlorine`, #1242). */
   readonly chlorine: number;
+  /**
+   * Animaux au ventre gonflé de l'hydropisie (`countDropsyVisible`, #1243) : ceux du bac et ceux
+   * des bacs de quarantaine, où l'on isole le malade.
+   */
+  readonly dropsyVisible: number;
 }
 
 /** Avancement d'un scénario. */
@@ -512,6 +530,7 @@ export function scenarioFacts(
     exuviae: world.exuviae?.length ?? 0,
     bubbleNest: bubbleNestState(world.bubbleNest),
     chlorine: world.water.chlorine ?? 0,
+    dropsyVisible: countDropsyVisible(world.entities) + (quarantine.dropsyVisible ?? 0),
   };
 }
 
@@ -558,6 +577,11 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
     world.entities as Mutable<Entity>[],
     world.environment,
     start.fungusVisible ?? 0,
+  );
+  swellAtStartInPlace(
+    world.entities as Mutable<Entity>[],
+    world.environment,
+    start.dropsyVisible ?? 0,
   );
   if (start.withoutPlants === true) {
     setDecorInPlace(

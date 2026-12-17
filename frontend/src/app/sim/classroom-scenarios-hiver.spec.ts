@@ -131,7 +131,7 @@ describe('scénario « L’hiver au bassin » (#1191)', () => {
     // Proposé juste avant « Le courant de la rivière » (#1192), « Les œufs du triton » (#1210) et
     // « La canicule au bassin » (#1211), puis « La nageoire qui s’effiloche » (#1225) et « Le
     // velours n’est pas des points blancs » (#1226), ajoutés après lui.
-    expect(CLASSROOM_SCENARIOS.at(-10)).toBe(WINTER_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-11)).toBe(WINTER_SCENARIO);
     expect(WINTER_SCENARIO.level).toBe('intermediaire');
     expect(WINTER_SCENARIO.steps.map((step) => step.id)).toEqual([
       'test',

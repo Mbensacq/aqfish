@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : l'eau et les soins, suite » (v1.57, #1242,
- * ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite de
+ * #1243, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite de
  * taille des fichiers.
  */
 export const WATER_CARE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -34,6 +34,37 @@ export const WATER_CARE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = 
         action: 'scenario.eauRobinet.check.action',
         why: 'scenario.eauRobinet.check.why',
         hint: 'scenario.eauRobinet.check.hint',
+      },
+    },
+  },
+  hydropisie: {
+    title: 'scenario.hydropisie.title',
+    conclusion: 'scenario.hydropisie.conclusion',
+    goal: 'scenario.hydropisie.goal',
+    steps: {
+      observe: {
+        title: 'scenario.hydropisie.observe.title',
+        action: 'scenario.hydropisie.observe.action',
+        why: 'scenario.hydropisie.observe.why',
+        hint: 'scenario.hydropisie.observe.hint',
+      },
+      isolate: {
+        title: 'scenario.hydropisie.isolate.title',
+        action: 'scenario.hydropisie.isolate.action',
+        why: 'scenario.hydropisie.isolate.why',
+        hint: 'scenario.hydropisie.isolate.hint',
+      },
+      water: {
+        title: 'scenario.hydropisie.water.title',
+        action: 'scenario.hydropisie.water.action',
+        why: 'scenario.hydropisie.water.why',
+        hint: 'scenario.hydropisie.water.hint',
+      },
+      check: {
+        title: 'scenario.hydropisie.check.title',
+        action: 'scenario.hydropisie.check.action',
+        why: 'scenario.hydropisie.check.why',
+        hint: 'scenario.hydropisie.check.hint',
       },
     },
   },

@@ -1039,3 +1039,37 @@ changer l'eau.
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `eau-du-robinet` (bac
   de départ nourri, chlore sans conditionneur).
+
+## Lot 37 : « Le ventre gonflé » (#1243, Dev, cycle 477)
+
+Deuxième scénario de l'épopée v1.57 : reconnaître l'hydropisie (ADR 0132) sans la confondre avec
+une femelle prête à mettre bas, isoler le malade et corriger l'eau.
+
+- **Bac de départ** : tropical au **filtre neuf**, nitrites à 1 mg/L (au-dessus du seuil
+  « mauvaise » `FIN_ROT_NITRITE`, la cause de la maladie), un guppy puis huit néons. Nouveau champ
+  de départ facultatif `dropsyVisible` (entier dans [0, `MAX_TOTAL_FISH`]) : les premiers poissons
+  qui peuvent l'attraper ont l'hydropisie à `DROPSY_START_PROGRESS`, **milieu** du stade « ventre
+  gonflé » (au tout premier signe, `dropsySwelling` vaut 0 : rien ne se verrait). Il reste
+  `DROPSY_MARGIN_MINUTES` (10) minutes de jeu avant le stade avancé dans l'eau mauvaise ; en eau
+  propre, le ventre dégonfle en `DROPSY_DEFLATE_MINUTES` (20). Le modèle (`sim/dropsy.ts`) et le
+  format de sauvegarde ne changent pas.
+- **Consignes** : test de l'eau ; guppy en quarantaine (`animal-in-quarantine`) ; nitrites sous
+  0,5 mg/L (`compound-at-most`, deux changements d'eau) ; plus aucun ventre gonflé
+  (`dropsy-visible-at-most` 0). La femelle gravide n'est qu'un texte : le jeu ne simule pas la
+  gestation.
+- **Condition** `dropsy-visible-at-most` (`count`, entier dans [0, `MAX_TOTAL_FISH` − 1]) : fait
+  `ScenarioFacts.dropsyVisible` = animaux au ventre gonflé du bac affiché **plus** ceux des bacs de
+  quarantaine. Sans la quarantaine, l'isolement suffirait à rendre la dernière consigne vraie
+  aussitôt ; avec elle, il faut attendre que le ventre dégonfle dans l'eau propre de la
+  quarantaine. `QuarantineEntry` gagne un champ facultatif `dropsy` (compté par `quarantineView`,
+  comparé par `sameQuarantine` pour que le relevé suive le dégonflement) et `QuarantineFacts` un
+  champ facultatif `dropsyVisible`. Rangée avec les conditions « malades visibles au plus »
+  (`SICK_FACTS`, `COUNT_BOUNDS` de `sim/scenario-care-conditions.ts`).
+- **Les mauvais gestes** (testés) : sel, chaleur ou médicament au lieu de l'isolement ne terminent
+  rien, le guppy atteint le stade avancé ; changer l'eau sans isoler fait dégonfler le guppy dans le
+  bac, mais la consigne d'isolement reste ouverte ; isolé trop tard (écailles hérissées), il ne
+  dégonfle plus et la dernière consigne reste ouverte (pronostic réservé, limite assumée).
+- **Textes** : catalogue de l'épopée (`catalog-scenario-water-care-{fr,en}.ts`), indices sans
+  chiffre dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `hydropisie` (bac de
+  départ nourri, sans isolement).

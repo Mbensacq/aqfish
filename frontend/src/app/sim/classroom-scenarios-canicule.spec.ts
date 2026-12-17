@@ -129,7 +129,7 @@ describe('scénario « La canicule au bassin » (#1211)', () => {
     expect(classroomScenarioById('canicule-bassin')).toBe(HEATWAVE_SCENARIO);
     // Proposé juste avant « La nageoire qui s’effiloche » (#1225) et « Le velours n’est pas des
     // points blancs » (#1226), ajoutés après lui.
-    expect(CLASSROOM_SCENARIOS.at(-7)).toBe(HEATWAVE_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-8)).toBe(HEATWAVE_SCENARIO);
     expect(HEATWAVE_SCENARIO.level).toBe('intermediaire');
     expect(HEATWAVE_SCENARIO.steps.map((step) => step.id)).toEqual([
       'test',
