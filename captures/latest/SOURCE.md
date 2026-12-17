@@ -1,7 +1,7 @@
-# Captures du cycle 478
+# Captures du cycle 479
 
-- Branche : cycle/c478-alevins-caches (PR #1253)
-- Commit : 34d1d30c4d49cb2202ed2e2dd00d99ef9969e419
-- Commande : CAPTURE_DIR=.../captures/c478 npm run captures, puis e2e/scenario-alevins.spec.ts et scenario-classe-lot3.spec.ts ; les autres captures de spécifications e2e dédiées sont reprises de la série 477
+- Branche : cycle/c479-quarantaine-du-nouveau (PR #1254)
+- Commit : af162feba37a9b16acb585e4bce20cec0423e795
+- Commande : CAPTURE_DIR=.../captures/c479 npm run captures (199 images), plus e2e/scenario-quarantaine.spec.ts et scenario-classe-lot3.spec.ts
 - Graine : celle des scripts de capture (par défaut)
-- Écart avec la série précédente : 5 captures du guide changées pour le compteur « 0 scénario réussi sur 25 » (était 24), paludarium-three-quarter-oeufs (instabilité connue de la salvinia), 1 nouvelle (scenario-alevins-three-quarter)
+- Écart avec la série précédente : 198 captures identiques au pixel près (cmp) ; 1 nouvelle (scenario-quarantaine-three-quarter)
