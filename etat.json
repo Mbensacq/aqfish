@@ -17152,10 +17152,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T02:09:11.593Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T02:09:38.047Z",
+          "note": "Issue #1238 : alléger classroom-scenario.ts puis mutants #1232 (M)"
         }
       },
       "metriques": {}
