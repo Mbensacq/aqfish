@@ -17228,6 +17228,12 @@
           "debut": "2026-12-17T06:39:50.201Z",
           "fin": "2026-12-17T06:40:13.940Z",
           "note": "Issue #1242 : Scénario « L'eau du robinet » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T06:40:59.905Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
