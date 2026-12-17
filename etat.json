@@ -17276,6 +17276,12 @@
           "debut": "2026-12-17T09:56:42.629Z",
           "fin": "2026-12-17T10:41:47.364Z",
           "note": "Verdict OK, 0 bug, captures publiées (211/215 identiques)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T10:42:30.568Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
