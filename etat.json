@@ -17170,10 +17170,10 @@
           "note": "Verdict OK, 1 bug mineur (#1241 capture non déterministe), captures publiées identiques c473, mutation non rejouée (délai)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T03:53:05.009Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T04:30:17.638Z",
+          "note": "PR #1240 fusionnée → v1.56.5 ; release, déploiement et CI main vertes ; #1238 et #1232 closes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
