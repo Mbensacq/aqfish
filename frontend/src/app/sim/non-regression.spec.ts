@@ -16,6 +16,7 @@ import { BUBBLE_NEST_SCENARIO } from './classroom-scenario-bubble-nest';
 import { TAP_WATER_SCENARIO } from './classroom-scenario-tap-water';
 import { DROPSY_SCENARIO } from './classroom-scenario-dropsy';
 import { FRY_SCENARIO } from './classroom-scenario-fry';
+import { QUARANTINE_SCENARIO } from './classroom-scenario-quarantine';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -108,7 +109,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * gonflé » (#1243) : filtre neuf, nitrites « mauvais », un guppy au ventre gonflé et huit néons,
  * nourri ; couvre l'hydropisie qui progresse dans une eau mauvaise, sans isolement. « Les
  * alevins cachés » (#1244) : bac mûr sans plantes, six guppys et une portée de huit alevins,
- * nourri ; couvre la prédation des alevins sans cachette et les portées suivantes.
+ * nourri ; couvre la prédation des alevins sans cachette et les portées suivantes. « La
+ * quarantaine du nouveau » (#1245) : bac mûr, un platy et huit néons, nourri, sans isolement ;
+ * couvre un bac sain où le nouveau nage avec le banc.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -126,6 +129,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
   hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '18c3e3d9ab7d06'],
   alevins: ['0b72ea7dfd7fdf', '15329f4b2e997f', '05a16930debb40'],
+  quarantaine: ['1694038bed84f0', '1baa116cb12885', '00bea5f5f54260'],
 };
 
 /**
@@ -432,6 +436,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « alevins » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['alevins']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « La quarantaine du nouveau », nourri : nouveau mêlé au banc (#1245)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(QUARANTINE_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « quarantaine » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['quarantaine']);
     },
     TIMEOUT_MS,
   );

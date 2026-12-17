@@ -11,13 +11,18 @@ import {
   FRY_SAVED_MINUTES,
   FRY_TO_SAVE,
 } from '../../sim/classroom-scenario-fry';
+import {
+  QUARANTINE_DAY_MINUTES,
+  QUARANTINE_FIRST_LOOK_DAYS,
+  QUARANTINE_SCENARIO_DAYS,
+} from '../../sim/classroom-scenario-quarantine';
 import { TAP_WATER_HARMFUL } from '../../sim/classroom-scenario-tap-water';
 import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
 import type { SCENARIO_WATER_CARE_FR } from './catalog-scenario-water-care-fr';
 
 /**
  * Texts of the scenarios of the epic “Classroom: water and care, continued” (v1.57, #1242,
- * #1243, #1244, ADR 0214), in English. Hints are in `catalog-scenario-hints-en.ts`.
+ * #1243, #1244, #1245, ADR 0214), in English. Hints are in `catalog-scenario-hints-en.ts`.
  */
 export const SCENARIO_WATER_CARE_EN: Readonly<Record<keyof typeof SCENARIO_WATER_CARE_FR, string>> =
   {
@@ -91,4 +96,27 @@ export const SCENARIO_WATER_CARE_EN: Readonly<Record<keyof typeof SCENARIO_WATER
     'scenario.alevins.check.action': `Let it run (speed ×4): at least ${FRY_TO_SAVE} fry must become juveniles, bigger and less pale, after about ${FRY_SAVED_MINUTES} game minutes.`,
     'scenario.alevins.check.why':
       'Hidden in the plants, the fry escape the adults and grow; once adult, they are no longer prey. Breeders sometimes move the mother to a breeding tank; here, the plants are enough (game approximation).',
+    'scenario.condition.quarantineDaysAtLeast':
+      'In quarantine without a break: {species}, at least {count} game day(s)',
+    'scenario.quarantaine.title': "The newcomer's quarantine",
+    'scenario.quarantaine.goal':
+      'Learn to keep a newly bought fish apart, long enough and without a break, even if it looks healthy, before mixing it into the tank.',
+    'scenario.quarantaine.conclusion':
+      'The platy went through its whole quarantine without any sign of disease: it can join the neons. Bring it back from the “Quarantine” group, after acclimatising it, since the water of the two tanks differs.',
+    'scenario.quarantaine.isolate.title': 'Set the newcomer apart',
+    'scenario.quarantaine.isolate.action':
+      'Settings, Tank and setting: “Quarantine”, then “Move with the net” the platy to “Quarantine”.',
+    'scenario.quarantaine.isolate.why':
+      'A bought fish can carry a disease without any sign: it is kept apart before being mixed into the tank (UC Davis, Merck). The platy looks healthy, and that is exactly the trap.',
+    'scenario.quarantaine.observe.title': 'Watch it for a first day',
+    'scenario.quarantaine.observe.action': `Let it run (speed ×4) and watch the platy in quarantine: swimming, appetite, fins. The step is ticked after ${QUARANTINE_FIRST_LOOK_DAYS} game day (${QUARANTINE_DAY_MINUTES} game minutes) apart.`,
+    'scenario.quarantaine.observe.why':
+      'Every day, look for signs of disease: white spots, clamped or frayed fins, fast breathing, refusing food (UC Davis).',
+    'scenario.quarantaine.wait.title': 'Hold the whole quarantine',
+    'scenario.quarantaine.wait.action': `Keep the platy apart without bringing it back: the step is ticked after ${QUARANTINE_SCENARIO_DAYS} game days in a row in quarantine. Bringing it back earlier resets the count.`,
+    'scenario.quarantaine.wait.why': `A disease can incubate for several days before it shows: a shortened quarantine proves nothing. In reality, it lasts 30 days (UC Davis); here, time is compressed (${QUARANTINE_SCENARIO_DAYS} game days, game approximation).`,
+    'scenario.quarantaine.test.title': "Test the main tank's water",
+    'scenario.quarantaine.test.action': '“Maintenance” at the bottom: “Done” on “Water test”.',
+    'scenario.quarantaine.test.why':
+      'The platy will come back into this water: it must be good, and close to the quarantine water, for a gentle acclimatisation.',
   };

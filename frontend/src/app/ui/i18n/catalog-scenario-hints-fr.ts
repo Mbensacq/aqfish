@@ -211,4 +211,12 @@ export const SCENARIO_HINTS_FR = {
     'Les femelles ont faim : un clic sur « Nourrir », comme d’habitude.',
   'scenario.alevins.check.hint':
     'Rien à régler : accélérez le temps et regardez sous les salvinias. Si les alevins disparaissent encore, ajoutez des plantes là où ils nagent.',
+  'scenario.quarantaine.isolate.hint':
+    'Créez d’abord le bac de quarantaine dans Réglages, Bac et milieu, puis transférez le platy à l’épuisette.',
+  'scenario.quarantaine.observe.hint':
+    'Cochez « Afficher la pièce » puis reculez la caméra pour voir la quarantaine à côté du bac.',
+  'scenario.quarantaine.wait.hint':
+    'Rien à régler : accélérez le temps et laissez le platy dans la quarantaine jusqu’au bout.',
+  'scenario.quarantaine.test.hint':
+    'Dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
 } as const;

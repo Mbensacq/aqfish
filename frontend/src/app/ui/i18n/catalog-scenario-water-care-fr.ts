@@ -11,13 +11,18 @@ import {
   FRY_SAVED_MINUTES,
   FRY_TO_SAVE,
 } from '../../sim/classroom-scenario-fry';
+import {
+  QUARANTINE_DAY_MINUTES,
+  QUARANTINE_FIRST_LOOK_DAYS,
+  QUARANTINE_SCENARIO_DAYS,
+} from '../../sim/classroom-scenario-quarantine';
 import { TAP_WATER_HARMFUL } from '../../sim/classroom-scenario-tap-water';
 import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
 import { frenchNumber } from '../../sim/species-sheet';
 
 /**
  * Textes des scénarios de l'épopée « Classe : l'eau et les soins, suite » (v1.57, #1242,
- * #1243, #1244, ADR 0214), en français : ceux de la simulation (vérifié par `scenario-texts.spec.ts`). Les
+ * #1243, #1244, #1245, ADR 0214), en français : ceux de la simulation (vérifié par `scenario-texts.spec.ts`). Les
  * indices sont dans `catalog-scenario-hints-fr.ts`.
  */
 export const SCENARIO_WATER_CARE_FR = {
@@ -91,4 +96,27 @@ export const SCENARIO_WATER_CARE_FR = {
   'scenario.alevins.check.action': `Laissez tourner (vitesse ×4) : au moins ${FRY_TO_SAVE} alevins doivent devenir juvéniles, plus grands et moins pâles, après ${FRY_SAVED_MINUTES} minutes de jeu environ.`,
   'scenario.alevins.check.why':
     'Cachés dans les plantes, les alevins échappent aux adultes et grandissent ; une fois adultes, ils ne sont plus des proies. Les éleveurs isolent parfois la mère dans un bac de ponte ; ici, les plantes suffisent (approximation de jeu).',
+  'scenario.condition.quarantineDaysAtLeast':
+    'En quarantaine sans interruption : {species}, au moins {count} jour(s) de jeu',
+  'scenario.quarantaine.title': 'La quarantaine du nouveau',
+  'scenario.quarantaine.goal':
+    'Apprendre à garder un poisson qui vient d’être acheté à l’écart, assez longtemps et sans interruption, même s’il a l’air sain, avant de le mêler au bac.',
+  'scenario.quarantaine.conclusion':
+    'Le platy a passé toute sa quarantaine sans signe de maladie : il peut rejoindre les néons. Ramenez-le depuis le groupe « Quarantaine », après l’avoir acclimaté, car l’eau des deux bacs diffère.',
+  'scenario.quarantaine.isolate.title': 'Mettre le nouveau à l’écart',
+  'scenario.quarantaine.isolate.action':
+    'Réglages, Bac et milieu : « Isoler en quarantaine », puis « Transférer à l’épuisette » le platy vers « Quarantaine ».',
+  'scenario.quarantaine.isolate.why':
+    'Un poisson acheté peut porter une maladie sans aucun signe : on le garde à part avant de le mêler au bac (UC Davis, Merck). Le platy a l’air sain, c’est justement le piège.',
+  'scenario.quarantaine.observe.title': 'L’observer un premier jour',
+  'scenario.quarantaine.observe.action': `Laissez tourner (vitesse ×4) et regardez le platy dans la quarantaine : nage, appétit, nageoires. La consigne se coche après ${QUARANTINE_FIRST_LOOK_DAYS} jour de jeu (${QUARANTINE_DAY_MINUTES} minutes de jeu) à l’écart.`,
+  'scenario.quarantaine.observe.why':
+    'On cherche chaque jour les signes d’une maladie : points blancs, nageoires serrées ou effilochées, respiration rapide, refus de manger (UC Davis).',
+  'scenario.quarantaine.wait.title': 'Tenir toute la quarantaine',
+  'scenario.quarantaine.wait.action': `Gardez le platy à l’écart sans le ramener : la consigne se coche après ${QUARANTINE_SCENARIO_DAYS} jours de jeu d’affilée en quarantaine. Le ramener avant remet le compte à zéro.`,
+  'scenario.quarantaine.wait.why': `Une maladie peut couver plusieurs jours avant de se voir : une quarantaine écourtée ne prouve rien. Dans la réalité, elle dure 30 jours (UC Davis) ; ici, le temps est compressé (${QUARANTINE_SCENARIO_DAYS} jours de jeu, approximation de jeu).`,
+  'scenario.quarantaine.test.title': 'Tester l’eau du bac principal',
+  'scenario.quarantaine.test.action': '« Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.quarantaine.test.why':
+    'Le platy reviendra dans cette eau : elle doit être bonne, et proche de celle de la quarantaine, pour une acclimatation douce.',
 } as const;

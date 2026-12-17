@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : l'eau et les soins, suite » (v1.57, #1242,
- * #1243, #1244, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite de
+ * #1243, #1244, #1245, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite de
  * taille des fichiers.
  */
 export const WATER_CARE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -96,6 +96,37 @@ export const WATER_CARE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = 
         action: 'scenario.alevins.check.action',
         why: 'scenario.alevins.check.why',
         hint: 'scenario.alevins.check.hint',
+      },
+    },
+  },
+  quarantaine: {
+    title: 'scenario.quarantaine.title',
+    conclusion: 'scenario.quarantaine.conclusion',
+    goal: 'scenario.quarantaine.goal',
+    steps: {
+      isolate: {
+        title: 'scenario.quarantaine.isolate.title',
+        action: 'scenario.quarantaine.isolate.action',
+        why: 'scenario.quarantaine.isolate.why',
+        hint: 'scenario.quarantaine.isolate.hint',
+      },
+      observe: {
+        title: 'scenario.quarantaine.observe.title',
+        action: 'scenario.quarantaine.observe.action',
+        why: 'scenario.quarantaine.observe.why',
+        hint: 'scenario.quarantaine.observe.hint',
+      },
+      wait: {
+        title: 'scenario.quarantaine.wait.title',
+        action: 'scenario.quarantaine.wait.action',
+        why: 'scenario.quarantaine.wait.why',
+        hint: 'scenario.quarantaine.wait.hint',
+      },
+      test: {
+        title: 'scenario.quarantaine.test.title',
+        action: 'scenario.quarantaine.test.action',
+        why: 'scenario.quarantaine.test.why',
+        hint: 'scenario.quarantaine.test.hint',
       },
     },
   },

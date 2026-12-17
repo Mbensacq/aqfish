@@ -116,6 +116,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Fry saved, grown into juveniles: at least 3',
       ],
       [
+        { kind: 'quarantine-days-at-least', species: 'platy', days: 3 },
+        'En quarantaine sans interruption : platy, au moins 3 jour(s) de jeu',
+        'In quarantine without a break: platy, at least 3 game day(s)',
+      ],
+      [
         { kind: 'egg-hatched' },
         'Œuf éclos : plus aucun œuf dans le bac après la ponte',
         'Egg hatched: no egg left in the tank after laying',

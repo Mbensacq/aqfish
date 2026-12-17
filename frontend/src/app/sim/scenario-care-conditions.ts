@@ -6,6 +6,7 @@ import { isSpeciesId } from './population';
 import { countOutOf, MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { isNestGoal, nestAtLeast } from './scenario-bubble-nest';
 import { MAX_EXUVIAE } from './shrimp-molt';
+import { quarantineDaysMet } from './scenario-quarantine-days';
 import { chlorineAtMost, chlorineThresholdOutOf } from './scenario-tap-water';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 
@@ -24,7 +25,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * dans une eau chaude et calme, le mâle bien nourri ; et le chlore de l'eau du robinet (#1242),
  * que seul le conditionneur retire d'un coup ; et le ventre gonflé de l'hydropisie (#1243), qui
  * ne dégonfle qu'en eau propre, avant le stade avancé ; et les alevins sauvés (#1244), que seules des
- * plantes denses gardent en vie jusqu'au stade juvénile. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * plantes denses gardent en vie jusqu'au stade juvénile ; et la durée d'une quarantaine (#1245), que
+ * seul un animal gardé à part sans interruption remplit. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -49,7 +51,8 @@ export type CareCondition = Extract<
       | 'bubble-nest-at-least'
       | 'chlorine-at-most'
       | 'dropsy-visible-at-most'
-      | 'fry-alive-at-least';
+      | 'fry-alive-at-least'
+      | 'quarantine-days-at-least';
   }
 >;
 
@@ -71,6 +74,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'chlorine-at-most',
   'dropsy-visible-at-most',
   'fry-alive-at-least',
+  'quarantine-days-at-least',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -146,14 +150,41 @@ function isSickCount(condition: CareCondition): condition is SickCountCondition 
   return Object.hasOwn(SICK_FACTS, condition.kind);
 }
 
+/** Condition de soin portée sur la quarantaine de la pièce (#1177, #1245). */
+type QuarantineCondition = Extract<
+  CareCondition,
+  { readonly kind: 'animal-in-quarantine' | 'quarantine-days-at-least' }
+>;
+
+function isQuarantineCondition(condition: CareCondition): condition is QuarantineCondition {
+  return condition.kind === 'animal-in-quarantine' || condition.kind === 'quarantine-days-at-least';
+}
+
+/**
+ * Vrai si la condition de quarantaine `condition` est remplie : l'espèce est isolée et, pour la
+ * durée (#1245), depuis assez longtemps sans interruption (`quarantineDaysMet`).
+ */
+function quarantineConditionMet(
+  condition: QuarantineCondition,
+  progress: Pick<ScenarioProgress, 'quarantineSince'>,
+  facts: ScenarioFacts,
+): boolean {
+  return condition.kind === 'animal-in-quarantine'
+    ? facts.quarantined.includes(condition.species)
+    : quarantineDaysMet(condition.species, condition.days, progress, facts);
+}
+
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
 export function careConditionMet(
   condition: CareCondition,
-  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart'>,
+  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'quarantineSince'>,
   facts: ScenarioFacts,
 ): boolean {
   if (isSickCount(condition)) {
     return facts[SICK_FACTS[condition.kind]] <= condition.count;
+  }
+  if (isQuarantineCondition(condition)) {
+    return quarantineConditionMet(condition, progress, facts);
   }
   switch (condition.kind) {
     case 'ich-treatment-active':
@@ -162,8 +193,6 @@ export function careConditionMet(
       return facts.bacteriaStarter;
     case 'feeder-installed-and-filled':
       return facts.feederFilled;
-    case 'animal-in-quarantine':
-      return facts.quarantined.includes(condition.species);
     case 'quarantine-treatment-active':
       return facts.quarantineTreatment;
     case 'leftover-food-at-most':
@@ -206,6 +235,20 @@ const COUNT_BOUNDS: Readonly<
 };
 
 /**
+ * Raison pour laquelle une condition de quarantaine ne peut jamais devenir vraie, `null` si elle
+ * le peut : espèce du catalogue et, pour la durée (#1245), un nombre de jours entier dans
+ * [1, `MAX_SCENARIO_DAYS`] (à 0, la condition serait vraie dès l'isolement).
+ */
+function quarantineUnreachable(condition: QuarantineCondition): string | null {
+  if (!isSpeciesId(condition.species)) {
+    return `espèce inconnue (${String(condition.species)})`;
+  }
+  return condition.kind === 'quarantine-days-at-least'
+    ? countOutOf(condition.days, 1, MAX_SCENARIO_DAYS, 'jours de quarantaine')
+    : null;
+}
+
+/**
  * Raison pour laquelle la condition de soin `condition` ne peut jamais devenir vraie, `null` si
  * elle le peut : l'espèce de « animal en quarantaine » (catalogue), le nombre de restes, entier
  * sous `MAX_FOOD` (au maximum, la condition serait toujours vraie), et la ration, entier dans
@@ -218,7 +261,8 @@ const COUNT_BOUNDS: Readonly<
  * d'exuvies au sol, entier dans [1, `MAX_EXUVIAE`] (#1228 ; à 0, la condition serait toujours vraie),
  * de même que le nombre d'alevins sauvés, dans [1, `MAX_TOTAL_FISH`] (#1244),
  * et l'état visé du nid de bulles, `construction` ou `acheve` (#1229), et le seuil de chlore, dans
- * [0, `MAX_CHLORINE`[ (#1242 ; au maximum, la condition serait toujours vraie).
+ * [0, `MAX_CHLORINE`[ (#1242 ; au maximum, la condition serait toujours vraie), et la durée d'une
+ * quarantaine (`quarantineUnreachable`, #1245).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
@@ -245,8 +289,8 @@ export function careUnreachable(condition: CareCondition): string | null {
         : null;
     return countOutOf(condition.pellets, 1, MAX_FOOD, 'granulés par jour') ?? days;
   }
-  if (condition.kind === 'animal-in-quarantine' && !isSpeciesId(condition.species)) {
-    return `espèce inconnue (${String(condition.species)})`;
+  if (isQuarantineCondition(condition)) {
+    return quarantineUnreachable(condition);
   }
   return null;
 }

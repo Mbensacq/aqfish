@@ -1107,3 +1107,36 @@ bonne ne sont pas malades (les adultes les mangent, ADR 0107) et leur donner des
   traduit : l'indice anglais le cite tel quel.
 - **Empreintes** : celles des bacs existants inchangées (aucun scénario existant n'a de champ
   `fry`) ; nouvelle empreinte `alevins` (bac de départ nourri, sans plante).
+
+## Lot 39 : « La quarantaine du nouveau » (#1245, Dev, cycle 479)
+
+Quatrième scénario de l'épopée v1.57 : garder à part un poisson qui vient d'être acheté, **même
+sain en apparence**, assez longtemps et sans interruption. À la différence de « Un nouvel
+arrivant » (lot 19 : porteur des points blancs, soigné en quarantaine), aucun malade : la leçon
+porte sur la durée.
+
+- **Bac de départ** : tropical mûr, un platy (seul de son espèce, pour l'épuisette) et huit néons,
+  aucun champ de départ nouveau.
+- **Consignes** : isoler le platy (`animal-in-quarantine`) ; l'observer un jour en quarantaine
+  (`quarantine-days-at-least` 1) ; tenir trois jours de jeu d'affilée (`quarantine-days-at-least` 3) ; tester l'eau du bac principal avant son retour (`maintenance-done` `waterTest`). La séance
+  dure 20 minutes (trois jours de jeu à ×4 en font 15).
+- **Condition** `quarantine-days-at-least` (`species` du catalogue, `days` entier dans
+  [1, `MAX_SCENARIO_DAYS`]) : vraie quand l'espèce est en quarantaine et que la quarantaine de la
+  pièce n'a pas été vide depuis au moins `days` jours de jeu. Aucun état de simulation ne retient
+  depuis quand un animal est isolé : l'avancement du scénario note le temps du premier relevé où
+  la quarantaine compte un animal (`ScenarioProgress.quarantineSince`, `noteQuarantine`), et
+  l'oublie au premier relevé où elle est vide. L'avancement n'est pas sauvegardé : ni le modèle
+  de la quarantaine ni le format de sauvegarde ne changent. Rangée avec les conditions de soin
+  (`sim/scenario-care-conditions.ts`, regroupée avec `animal-in-quarantine` pour tenir la limite
+  de complexité de `careConditionMet`).
+- **Le mauvais geste** (testé) : ramener le platy au bout d'un jour vide la quarantaine, efface
+  le début noté ; la consigne de durée reste ouverte jusqu'à la fin de la séance, eau testée ou
+  non. Remis en quarantaine, il lui faut trois nouveaux jours d'affilée.
+- **Limites assumées** : le début est celui de la quarantaine de la pièce, toutes espèces
+  confondues (un second animal isolé hérite du début du premier) ; le retour final du platy n'est
+  pas une consigne, car « au moins neuf animaux » serait déjà vrai sur le bac de départ
+  (`validateScenario` le refuse) : la conclusion le demande, après acclimatation.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-water-care-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `quarantaine` (bac
+  de départ nourri, sans isolement).

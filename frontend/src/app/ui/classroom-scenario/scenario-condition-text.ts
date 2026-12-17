@@ -141,6 +141,11 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'dropsy-visible-at-most': (c, w) =>
     w.t('scenario.condition.dropsyVisibleAtMost', { count: c.count }),
   'fry-alive-at-least': (c, w) => w.t('scenario.condition.fryAliveAtLeast', { count: c.count }),
+  'quarantine-days-at-least': (c, w) =>
+    w.t('scenario.condition.quarantineDaysAtLeast', {
+      species: speciesLabelsIn(w.t, c.species).singular,
+      count: c.days,
+    }),
 };
 
 /**
