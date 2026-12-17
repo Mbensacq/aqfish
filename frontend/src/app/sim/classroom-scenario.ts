@@ -1,12 +1,4 @@
-import {
-  ALGAE_PATCH_COUNT,
-  MAX_LIGHTING_HOURS,
-  MIN_LIGHTING_HOURS,
-  algaeCoverage,
-  lightingOf,
-  sampleAlgae,
-  setLightingInPlace,
-} from './algae';
+import { algaeCoverage, lightingOf, sampleAlgae, setLightingInPlace } from './algae';
 import { bubbleNestState, type BubbleNestState, type NestGoal } from './bubble-nest';
 import { MAX_TOTAL_FISH } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
@@ -18,16 +10,7 @@ import { spongeDirt } from './filter-rinse';
 import { countAlgaeVisible, countIch, countPlants } from './scenario-fact-counts';
 import type { MaintenanceLogEntry, MaintenanceTask } from './maintenance';
 import { cloneWorld, createDefaultWorld, worldCurrentLevel } from './world';
-import {
-  MAX_HEATER_TEMPERATURE,
-  MAX_WATER_TEMPERATURE,
-  MIN_HEATER_TEMPERATURE,
-  MIN_WATER_TEMPERATURE,
-  setHeaterInPlace,
-  targetTemperature,
-  type MutableWaterState,
-} from './water';
-import { MAX_PH, MIN_PH } from './water-ph';
+import { setHeaterInPlace, targetTemperature, type MutableWaterState } from './water';
 import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
 import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
@@ -42,15 +25,9 @@ import type { Entity, Mutable, MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
 import type { ScenarioLevel } from './scenario-level';
-import {
-  aboveOutOf,
-  atMostOutOf,
-  countOutOf,
-  MAX_SCENARIO_DAYS,
-  outOf,
-  strictlyInsideOutOf,
-} from './scenario-bounds';
-import { MAX_HARDNESS, MIN_HARDNESS, waterHardness } from './water-hardness';
+import { countOutOf, MAX_SCENARIO_DAYS } from './scenario-bounds';
+import { isWaterCondition, waterConditionMet, waterUnreachable } from './scenario-water-conditions';
+import { waterHardness } from './water-hardness';
 
 /**
  * Scénarios guidés pour la classe (issue #1117, ADR 0214, `docs/EDITION-GRAND-PUBLIC.md` § 2) :
@@ -625,82 +602,6 @@ export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts)
   return { scenario: scenario.id, startedAt: facts.time, foodAtStart: facts.foodDropped, done: 0 };
 }
 
-/**
- * Condition portée sur l'eau : composés, température, chauffage, pH, dureté carbonatée, éclairage, algues, éponge et
- * maturité du filtre.
- */
-type WaterCondition = Extract<
-  ScenarioCondition,
-  {
-    readonly kind:
-      | 'compound-at-least'
-      | 'compound-at-most'
-      | 'temperature-at-most'
-      | 'temperature-at-least'
-      | 'heater-at-least'
-      | 'ph-at-least'
-      | 'ph-at-most'
-      | 'kh-at-least'
-      | 'lighting-at-most'
-      | 'algae-visible-at-most'
-      | 'algae-coverage-at-most'
-      | 'sponge-dirt-at-most'
-      | 'filter-maturity-at-least';
-  }
->;
-
-const WATER_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<WaterCondition['kind']>([
-  'compound-at-least',
-  'compound-at-most',
-  'temperature-at-most',
-  'temperature-at-least',
-  'heater-at-least',
-  'ph-at-least',
-  'ph-at-most',
-  'kh-at-least',
-  'lighting-at-most',
-  'algae-visible-at-most',
-  'algae-coverage-at-most',
-  'sponge-dirt-at-most',
-  'filter-maturity-at-least',
-]);
-
-function isWaterCondition(condition: ScenarioCondition): condition is WaterCondition {
-  return WATER_KINDS.has(condition.kind);
-}
-
-/** Vrai si la condition sur l'eau `condition` est remplie par `facts`. */
-function waterConditionMet(condition: WaterCondition, facts: ScenarioFacts): boolean {
-  switch (condition.kind) {
-    case 'compound-at-least':
-      return facts.compounds[condition.compound] >= condition.mgPerLiter;
-    case 'compound-at-most':
-      return facts.compounds[condition.compound] <= condition.mgPerLiter;
-    case 'temperature-at-most':
-      return facts.temperature <= condition.celsius;
-    case 'temperature-at-least':
-      return facts.temperature >= condition.celsius;
-    case 'heater-at-least':
-      return facts.heater >= condition.celsius;
-    case 'ph-at-least':
-      return facts.ph >= condition.ph;
-    case 'ph-at-most':
-      return facts.ph <= condition.ph;
-    case 'kh-at-least':
-      return facts.kh >= condition.kh;
-    case 'lighting-at-most':
-      return facts.lighting <= condition.hours;
-    case 'algae-visible-at-most':
-      return facts.algaeVisible <= condition.count;
-    case 'algae-coverage-at-most':
-      return facts.algaeCoverage <= condition.coverage;
-    case 'sponge-dirt-at-most':
-      return facts.spongeDirt <= condition.dirt;
-    case 'filter-maturity-at-least':
-      return facts.filterMaturity >= condition.maturity;
-  }
-}
-
 /** Vrai si `condition` est remplie par `facts`, pour un scénario commencé en `progress`. */
 export function conditionMet(
   condition: ScenarioCondition,
@@ -784,79 +685,6 @@ export function scenarioView(
 ): ScenarioView {
   const done = Math.min(progress.done, scenario.steps.length);
   return { scenario, done, current: scenario.steps[done] ?? null };
-}
-
-/**
- * `null` si `mgPerLiter` est une concentration de `compound` qu'une condition peut viser, la raison
- * sinon : dans ]0, max] pour « au moins » (0 serait toujours vrai), dans [0, max[ pour « au plus »
- * (le maximum serait toujours vrai).
- */
-function compoundOutOf(
-  compound: ScenarioCompound,
-  mgPerLiter: number,
-  atMost: boolean,
-): string | null {
-  const max = MAX_CONCENTRATIONS[compound];
-  const inside = atMost ? mgPerLiter >= 0 && mgPerLiter < max : mgPerLiter > 0 && mgPerLiter <= max;
-  if (Number.isFinite(mgPerLiter) && inside) {
-    return null;
-  }
-  const bounds = atMost ? `[0, ${max}[` : `]0, ${max}]`;
-  return `${compound} dans ${bounds} mg/L attendu (reçu : ${mgPerLiter})`;
-}
-
-/**
- * `null` si `ph` est un pH qu'une condition peut viser, la raison sinon : dans ]MIN_PH, MAX_PH]
- * pour « au moins » (le minimum serait toujours vrai), dans [MIN_PH, MAX_PH[ pour « au plus ».
- */
-function phOutOf(ph: number, atMost: boolean): string | null {
-  const inside = atMost ? ph >= MIN_PH && ph < MAX_PH : ph > MIN_PH && ph <= MAX_PH;
-  if (Number.isFinite(ph) && inside) {
-    return null;
-  }
-  const bounds = atMost ? `[${MIN_PH}, ${MAX_PH}[` : `]${MIN_PH}, ${MAX_PH}]`;
-  return `pH dans ${bounds} attendu (reçu : ${ph})`;
-}
-
-/** Raison pour laquelle la condition sur l'eau `condition` ne peut jamais devenir vraie, ou `null`. */
-function waterUnreachable(condition: WaterCondition): string | null {
-  switch (condition.kind) {
-    case 'temperature-at-most':
-    case 'temperature-at-least':
-      return outOf(
-        condition.celsius,
-        MIN_WATER_TEMPERATURE,
-        MAX_WATER_TEMPERATURE,
-        'température (°C)',
-      );
-    case 'heater-at-least':
-      return outOf(
-        condition.celsius,
-        MIN_HEATER_TEMPERATURE,
-        MAX_HEATER_TEMPERATURE,
-        'consigne du chauffage (°C)',
-      );
-    case 'compound-at-least':
-      return compoundOutOf(condition.compound, condition.mgPerLiter, false);
-    case 'compound-at-most':
-      return compoundOutOf(condition.compound, condition.mgPerLiter, true);
-    case 'ph-at-least':
-      return phOutOf(condition.ph, false);
-    case 'ph-at-most':
-      return phOutOf(condition.ph, true);
-    case 'kh-at-least':
-      return aboveOutOf(condition.kh, MIN_HARDNESS, MAX_HARDNESS, 'KH (°dKH)');
-    case 'lighting-at-most':
-      return atMostOutOf(condition.hours, MIN_LIGHTING_HOURS, MAX_LIGHTING_HOURS, 'éclairage (h)');
-    case 'algae-visible-at-most':
-      return countOutOf(condition.count, 0, ALGAE_PATCH_COUNT - 1, 'plaques d’algues visibles');
-    case 'algae-coverage-at-most':
-      return atMostOutOf(condition.coverage, 0, 1, 'couverture des algues');
-    case 'sponge-dirt-at-most':
-      return atMostOutOf(condition.dirt, 0, 1, 'encrassement de l’éponge');
-    case 'filter-maturity-at-least':
-      return strictlyInsideOutOf(condition.maturity, 0, 1, 'maturité du filtre');
-  }
 }
 
 /** Raison pour laquelle `condition` ne peut jamais devenir vraie, `null` si elle le peut. */
