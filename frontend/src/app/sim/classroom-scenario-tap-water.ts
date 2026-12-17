@@ -51,7 +51,7 @@ export const TAP_WATER_SCENARIO: ClassroomScenario = {
       action:
         'Regardez le tableau de bord : une alerte « Chlore dans l’eau ». Puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
       why: `On vient de changer l’eau avec l’eau du robinet, sans la traiter. Le chlore qui la rend potable gêne les poissons dès ${frenchNumber(TAP_WATER_HARMFUL)} mg/L (Merck). Le test de l’eau ne le mesure pas : ammoniaque et nitrites peuvent sembler bons (approximation de jeu).`,
-      hint: 'L’alerte est en haut du tableau de bord ; le test se coche dans le panneau Entretien.',
+      hint: 'L’alerte rouge est en bas, sous la santé des poissons ; le test se coche dans le panneau Entretien.',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
     {

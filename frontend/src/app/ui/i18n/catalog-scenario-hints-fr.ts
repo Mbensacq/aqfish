@@ -188,7 +188,7 @@ export const SCENARIO_HINTS_FR = {
   'scenario.nidBulles.nest.hint':
     'Accélérez le temps et regardez la surface au-dessus du mâle. Ne mettez pas le courant fort.',
   'scenario.eauRobinet.test.hint':
-    'L’alerte est en haut du tableau de bord ; le test se coche dans le panneau Entretien.',
+    'L’alerte rouge est en bas, sous la santé des poissons ; le test se coche dans le panneau Entretien.',
   'scenario.eauRobinet.dose.hint':
     'Le conditionneur est dans Réglages, partie Soins et produits, à la ligne de l’eau du robinet.',
   'scenario.eauRobinet.change.hint':
