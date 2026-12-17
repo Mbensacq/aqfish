@@ -17408,6 +17408,12 @@
           "debut": "2026-12-17T23:41:39.060Z",
           "fin": "2026-12-17T23:42:03.516Z",
           "note": "Issue #1247 : alléger sim/world.ts (M), dette sprint 69 ; #1256 laissé à la rétro"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T23:42:46.743Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
