@@ -17149,7 +17149,7 @@
       "type": "dette",
       "issue": 1238,
       "pr": 1240,
-      "version": null,
+      "version": "v1.56.5",
       "phases": {
         "planif": {
           "statut": "termine",
