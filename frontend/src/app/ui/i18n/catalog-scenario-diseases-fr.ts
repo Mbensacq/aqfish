@@ -1,4 +1,9 @@
 import {
+  BUBBLE_NEST_COLD,
+  BUBBLE_NEST_HEATER,
+  BUBBLE_NEST_WARM,
+} from '../../sim/classroom-scenario-bubble-nest';
+import {
   MOLT_CHECK_DAYS,
   MOLT_EXUVIA_DAYS,
   MOLT_TARGET_EXUVIAE,
@@ -116,4 +121,29 @@ export const SCENARIO_DISEASES_FR = {
     'Laissez tourner le bac sans rien retirer, puis comptez de nouveau les crevettes cerises : aucune ne manque.',
   'scenario.mueCrevettes.check.why':
     'Une exuvie au sol n’enlève aucune crevette : le compte le prouve. Une crevette qui mue grandit, et les exuvies apparaissent puis disparaissent d’elles-mêmes, sans geste de notre part (approximation de jeu).',
+  'scenario.condition.bubbleNestAtLeast': 'Nid de bulles du gourami : au moins {phase}',
+  'scenario.nestPhase.construction': 'en construction',
+  'scenario.nestPhase.acheve': 'achevé',
+  'scenario.nidBulles.title': 'Le nid de bulles',
+  'scenario.nidBulles.goal':
+    'Réunir les conditions d’un comportement naturel : le gourami mâle ne bâtit son nid de bulles que dans une eau chaude et calme, bien nourri et en bonne santé.',
+  'scenario.nidBulles.conclusion':
+    'Un comportement naturel demande ses conditions : de l’eau chaude, une eau calme et un animal bien nourri. Il suffit qu’une seule manque pour que le gourami ne bâtisse pas son nid.',
+  'scenario.nidBulles.test.title': 'Regarder la surface et tester l’eau',
+  'scenario.nidBulles.test.action':
+    'Regardez la surface : aucun nid. Puis « Entretien » en bas : « Fait » sur « Test de l’eau », et lisez la température.',
+  'scenario.nidBulles.test.why': `Le gourami mâle souffle à la surface un radeau de bulles collées par sa salive, où la femelle pondra. Il ne le commence que dans une eau d’au moins ${BUBBLE_NEST_WARM} °C ; ici, l’eau est plus fraîche (approximation de jeu ; Seriously Fish : 26 à 28 °C).`,
+  'scenario.nidBulles.heat.title': `Régler le chauffage à ${BUBBLE_NEST_HEATER} °C`,
+  'scenario.nidBulles.heat.action': `Réglages, Eau et matériel : réglez le chauffage à ${BUBBLE_NEST_HEATER} °C. L’eau se réchauffe peu à peu.`,
+  'scenario.nidBulles.heat.why': `Le gourami nain vient d’eaux chaudes, calmes et envahies de plantes d’Asie du Sud (Seriously Fish). Sous ${BUBBLE_NEST_COLD} °C, le mâle abandonne même un nid commencé (approximation de jeu).`,
+  'scenario.nidBulles.feed.title': 'Nourrir le couple',
+  'scenario.nidBulles.feed.action':
+    'Bouton « Nourrir » ou touche G : les gouramis mangent près de la surface. Un repas donné plus tôt dans la séance coche déjà la consigne.',
+  'scenario.nidBulles.feed.why':
+    'Un mâle affamé ne bâtit pas : il faut qu’il soit bien nourri et en bonne santé. Chauffer sans nourrir ne donne aucun nid, nourrir sans chauffer non plus (approximation de jeu).',
+  'scenario.nidBulles.nest.title': 'Voir le nid de bulles achevé',
+  'scenario.nidBulles.nest.action':
+    'Laissez tourner le bac (vitesse ×4), le courant coupé ou doux : le mâle souffle ses bulles à la surface, puis garde son nid.',
+  'scenario.nidBulles.nest.why':
+    'Dans la nature, le nid flotte dans une eau sans courant, souvent entre des plantes. Un courant fort le disperse : le mâle n’en bâtit pas. Il le garde et le défait quand les conditions se dégradent (approximation de jeu).',
 } as const;

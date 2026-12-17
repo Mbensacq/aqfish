@@ -47,7 +47,15 @@ const DETAILS: readonly ScenarioImportDetail[] = [
   { kind: 'max-chars', max: 120, received: 130 },
   { kind: 'max-items', max: 12, received: 13 },
   ...(
-    ['species', 'environment', 'compound', 'maintenance-task', 'current-level', 'level'] as const
+    [
+      'species',
+      'environment',
+      'compound',
+      'maintenance-task',
+      'current-level',
+      'nest-phase',
+      'level',
+    ] as const
   ).map((list) => ({ kind: 'unknown', list, received: 'shark' }) as const),
   { kind: 'foreign-species', species: 'koi', environment: 'tropical' },
   { kind: 'unknown-condition', received: 'oxygen-at-least' },

@@ -7,6 +7,7 @@ import {
   sampleAlgae,
   setLightingInPlace,
 } from './algae';
+import { bubbleNestState, type BubbleNestState, type NestGoal } from './bubble-nest';
 import { MAX_TOTAL_FISH } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
@@ -201,7 +202,13 @@ export type ScenarioCondition =
    * Au moins `count` exuvies au sol (`World.exuviae`, `sim/shrimp-molt.ts`, #1228), entier dans
    * [1, `MAX_EXUVIAE`] : carapaces vides laissées par les mues des crevettes.
    */
-  | { readonly kind: 'exuviae-at-least'; readonly count: number };
+  | { readonly kind: 'exuviae-at-least'; readonly count: number }
+  /**
+   * Nid de bulles du gourami (`World.bubbleNest`, `sim/bubble-nest.ts`, #1229) au moins à l'état
+   * `phase`, `construction` ou `acheve` : vraie seulement quand le mâle a des conditions
+   * favorables (eau chaude, calme, bien nourri, en bonne santé).
+   */
+  | { readonly kind: 'bubble-nest-at-least'; readonly phase: NestGoal };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -445,6 +452,8 @@ export interface ScenarioFacts {
   readonly fungusVisible: number;
   /** Exuvies posées au sol (`World.exuviae`, #1228). */
   readonly exuviae: number;
+  /** État du nid de bulles du gourami (`bubbleNestState`, #1229). */
+  readonly bubbleNest: BubbleNestState;
 }
 
 /** Avancement d'un scénario. */
@@ -512,6 +521,7 @@ export function scenarioFacts(
     velvetVisible: countVelvetVisible(world.entities),
     fungusVisible: countFungusVisible(world.entities),
     exuviae: world.exuviae?.length ?? 0,
+    bubbleNest: bubbleNestState(world.bubbleNest),
   };
 }
 

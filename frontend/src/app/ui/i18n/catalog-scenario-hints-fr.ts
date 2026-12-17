@@ -180,4 +180,11 @@ export const SCENARIO_HINTS_FR = {
     'Accélérez le temps et comptez les carapaces claires au sable, jusqu’au nombre de la consigne. N’en retirez aucune.',
   'scenario.mueCrevettes.check.hint':
     'Accélérez le temps : la consigne se coche seule au bout du délai. Recomptez les crevettes pendant ce temps.',
+  'scenario.nidBulles.test.hint':
+    'Dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.nidBulles.heat.hint': 'Le chauffage se règle dans Réglages, partie Eau et matériel.',
+  'scenario.nidBulles.feed.hint':
+    'Un seul clic sur « Nourrir » suffit ; regardez les gouramis monter manger.',
+  'scenario.nidBulles.nest.hint':
+    'Accélérez le temps et regardez la surface au-dessus du mâle. Ne mettez pas le courant fort.',
 } as const;

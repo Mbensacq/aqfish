@@ -172,4 +172,10 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Speed up time and count the pale shells on the sand, up to the number of this step. Remove none of them.',
   'scenario.mueCrevettes.check.hint':
     'Speed up time: the step ticks on its own once the delay is over. Count the shrimp again meanwhile.',
+  'scenario.nidBulles.test.hint': 'In the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.nidBulles.heat.hint': 'The heater is set in Settings, Water and equipment section.',
+  'scenario.nidBulles.feed.hint':
+    'A single click on “Feed” is enough; watch the gouramis come up to eat.',
+  'scenario.nidBulles.nest.hint':
+    'Speed up time and watch the surface above the male. Do not set the current to strong.',
 };

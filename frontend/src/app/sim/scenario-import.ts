@@ -10,6 +10,7 @@ import { isSpeciesId, MAX_TOTAL_FISH } from './population';
 import { isScenarioLevel } from './scenario-level';
 import { scenarioProblem, type ScenarioProblem } from './scenario-validation';
 import { isCurrentLevel } from './water-current';
+import { isNestGoal } from './scenario-bubble-nest';
 import { MAX_CONCENTRATIONS } from './water-units';
 
 /**
@@ -68,7 +69,13 @@ export type ScenarioImportExpected = 'number' | 'boolean' | 'text' | 'object' | 
 
 /** Liste fermée d'une valeur refusée car inconnue. */
 export type ScenarioImportList =
-  'species' | 'environment' | 'compound' | 'maintenance-task' | 'current-level' | 'level';
+  | 'species'
+  | 'environment'
+  | 'compound'
+  | 'maintenance-task'
+  | 'current-level'
+  | 'nest-phase'
+  | 'level';
 
 /**
  * Précision d'un refus, sans texte (#1204) : les valeurs `received` sont recopiées du fichier
@@ -311,6 +318,7 @@ const CONDITION_FIELDS: {
   'velvet-visible-at-most': { count: isNumber },
   'fungus-visible-at-most': { count: isNumber },
   'exuviae-at-least': { count: isNumber },
+  'bubble-nest-at-least': { phase: oneOf(isNestGoal, 'nest-phase') },
   'egg-hatched': {},
   'animal-in-quarantine': { species: oneOf(isSpeciesId, 'species') },
   'quarantine-treatment-active': {},

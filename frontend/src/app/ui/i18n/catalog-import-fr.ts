@@ -34,6 +34,7 @@ export const IMPORT_FR = {
   'scenario.import.detail.unknown.maintenanceTask':
     'tâche d’entretien inconnue (reçu : {received})',
   'scenario.import.detail.unknown.currentLevel': 'force de courant inconnue (reçu : {received})',
+  'scenario.import.detail.unknown.nestPhase': 'état de nid inconnu (reçu : {received})',
   'scenario.import.detail.unknown.level': 'niveau inconnu (reçu : {received})',
   'scenario.import.detail.foreignSpecies':
     '{species} ne vit pas dans l’environnement {environment}',

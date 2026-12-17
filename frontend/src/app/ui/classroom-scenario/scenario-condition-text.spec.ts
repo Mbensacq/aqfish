@@ -86,6 +86,16 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Molted shells on the ground: at least 3',
       ],
       [
+        { kind: 'bubble-nest-at-least', phase: 'acheve' },
+        'Nid de bulles du gourami : au moins achevé',
+        'Gourami bubble nest: at least finished',
+      ],
+      [
+        { kind: 'bubble-nest-at-least', phase: 'construction' },
+        'Nid de bulles du gourami : au moins en construction',
+        'Gourami bubble nest: at least under construction',
+      ],
+      [
         { kind: 'egg-hatched' },
         'Œuf éclos : plus aucun œuf dans le bac après la ponte',
         'Egg hatched: no egg left in the tank after laying',

@@ -4,6 +4,7 @@ import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_FOOD } from './food';
 import { isSpeciesId } from './population';
 import { countOutOf, MAX_SCENARIO_DAYS } from './scenario-bounds';
+import { isNestGoal, nestAtLeast } from './scenario-bubble-nest';
 import { MAX_EXUVIAE } from './shrimp-molt';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 
@@ -18,7 +19,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * corrigée : aucun médicament ne les soigne ; et le voile du velours (#1226), que seul le
  * médicament fait reculer ; et le coton des champignons (#1227), qui ne recule que sous
  * médicament dans une eau propre ; et les exuvies des crevettes (#1228), qui n'apparaissent qu'avec
- * le temps, une mue après l'autre. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * le temps, une mue après l'autre ; et le nid de bulles du gourami (#1229), qui ne s'achève que
+ * dans une eau chaude et calme, le mâle bien nourri. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -39,7 +41,8 @@ export type CareCondition = Extract<
       | 'fin-rot-visible-at-most'
       | 'velvet-visible-at-most'
       | 'fungus-visible-at-most'
-      | 'exuviae-at-least';
+      | 'exuviae-at-least'
+      | 'bubble-nest-at-least';
   }
 >;
 
@@ -57,6 +60,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'velvet-visible-at-most',
   'fungus-visible-at-most',
   'exuviae-at-least',
+  'bubble-nest-at-least',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -135,8 +139,28 @@ export function careConditionMet(
       return facts.fungusVisible <= condition.count;
     case 'exuviae-at-least':
       return facts.exuviae >= condition.count;
+    case 'bubble-nest-at-least':
+      return nestAtLeast(facts.bubbleNest, condition.phase);
   }
 }
+
+/** Condition de soin portée sur un nombre (`count`). */
+type CountCareCondition = Extract<CareCondition, { readonly count: number }>;
+
+/**
+ * Bornes entières de `count` de chaque condition de soin portée sur un nombre, et ce qu'il compte
+ * (texte des tests) : un seuil « au plus » s'arrête sous le maximum, où il serait toujours vrai ;
+ * un seuil « au moins » part de 1, où 0 le rendrait toujours vrai.
+ */
+const COUNT_BOUNDS: Readonly<
+  Record<CountCareCondition['kind'], readonly [min: number, max: number, what: string]>
+> = {
+  'leftover-food-at-most': [0, MAX_FOOD - 1, 'restes de nourriture'],
+  'fin-rot-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'nageoires effilochées'],
+  'velvet-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'voile du velours'],
+  'fungus-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'coton des champignons'],
+  'exuviae-at-least': [1, MAX_EXUVIAE, 'exuvies au sol'],
+};
 
 /**
  * Raison pour laquelle la condition de soin `condition` ne peut jamais devenir vraie, `null` si
@@ -147,20 +171,18 @@ export function careConditionMet(
  * serait toujours vraie), et le nombre d'animaux aux nageoires effilochées, entier sous
  * `MAX_TOTAL_FISH` (#1225 ; au maximum, la condition serait toujours vraie), de même que le
  * nombre d'animaux au voile du velours (#1226) et au coton des champignons (#1227), et le nombre
- * d'exuvies au sol, entier dans [1, `MAX_EXUVIAE`] (#1228 ; à 0, la condition serait toujours vraie).
+ * d'exuvies au sol, entier dans [1, `MAX_EXUVIAE`] (#1228 ; à 0, la condition serait toujours vraie),
+ * et l'état visé du nid de bulles, `construction` ou `acheve` (#1229).
  */
 export function careUnreachable(condition: CareCondition): string | null {
-  if (condition.kind === 'fin-rot-visible-at-most') {
-    return countOutOf(condition.count, 0, MAX_TOTAL_FISH - 1, 'nageoires effilochées');
+  if ('count' in condition) {
+    const [min, max, what] = COUNT_BOUNDS[condition.kind];
+    return countOutOf(condition.count, min, max, what);
   }
-  if (condition.kind === 'velvet-visible-at-most') {
-    return countOutOf(condition.count, 0, MAX_TOTAL_FISH - 1, 'voile du velours');
-  }
-  if (condition.kind === 'exuviae-at-least') {
-    return countOutOf(condition.count, 1, MAX_EXUVIAE, 'exuvies au sol');
-  }
-  if (condition.kind === 'fungus-visible-at-most') {
-    return countOutOf(condition.count, 0, MAX_TOTAL_FISH - 1, 'coton des champignons');
+  if (condition.kind === 'bubble-nest-at-least') {
+    return isNestGoal(condition.phase)
+      ? null
+      : `état de nid construction ou acheve attendu (reçu : ${String(condition.phase)})`;
   }
   if (condition.kind === 'current-at-least') {
     return isCurrentLevel(condition.level) && condition.level !== 'coupe'
@@ -173,9 +195,6 @@ export function careUnreachable(condition: CareCondition): string | null {
         ? countOutOf(condition.days, 1, MAX_SCENARIO_DAYS, 'jours de jeu')
         : null;
     return countOutOf(condition.pellets, 1, MAX_FOOD, 'granulés par jour') ?? days;
-  }
-  if (condition.kind === 'leftover-food-at-most') {
-    return countOutOf(condition.count, 0, MAX_FOOD - 1, 'restes de nourriture');
   }
   if (condition.kind === 'animal-in-quarantine' && !isSpeciesId(condition.species)) {
     return `espèce inconnue (${String(condition.species)})`;

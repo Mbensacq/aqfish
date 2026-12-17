@@ -973,3 +973,35 @@ Quatrième scénario de l'épopée v1.56 : une carapace vide n'est pas une creve
   chiffre dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `mue-des-crevettes`
   (bac de départ nourri).
+
+## Lot 35 : « Le nid de bulles » (#1229, Dev, cycle 473)
+
+Cinquième scénario de l'épopée v1.56 : un comportement naturel demande toutes ses conditions.
+
+- **Bac de départ** : tropical **mûr**, un couple de gouramis nains (le premier, d'identifiant
+  pair, est le mâle bâtisseur, `isNestBuilder`), eau à 24 °C sans chauffage réglé, courant
+  coupé. À 24 °C, le mâle garderait un nid (`NEST_ABANDON_CELSIUS`) mais n'en commence pas
+  (`NEST_WARM_CELSIUS` = 25). Aucun nouveau champ de départ : le modèle du nid
+  (`sim/bubble-nest.ts`, ADR 0199) ne change pas. Départ à 22 °C écarté : l'eau froide puis
+  réchauffée déclenche points blancs et champignons, hors sujet.
+- **Consignes** : test de l'eau (`maintenance-done`), chauffage à 26 °C (`heater-at-least`,
+  `NEST_SAMPLE_CELSIUS`), repas (`fed`), nid achevé (`bubble-nest-at-least` `acheve`). Chauffer
+  et nourrir au début : nid commencé vers 7 minutes de jeu, achevé vers 8,5 (moins d'un jour).
+- **Les mauvais gestes** (testés à gros pas sur la séance, trois jours de jeu) : chauffer sans
+  nourrir (la faim dépasse `NEST_FED_HUNGER` avant que l'eau atteigne 25 °C), nourrir sans
+  chauffer, ou chauffer et nourrir avec le courant fort (`NEST_FORBIDDEN_CURRENT`) : aucun nid
+  n'est jamais commencé. Le courant fort mis après coup défait le nid achevé.
+- **Condition** `bubble-nest-at-least` (`phase`, `construction` ou `acheve`, type `NestGoal`) :
+  fait `ScenarioFacts.bubbleNest` (`bubbleNestState`), ordre absent ou abandonné < construction <
+  achevé ; un nid abandonné ne remplit rien. Rangée avec les conditions de soin
+  (`sim/scenario-care-conditions.ts`, comparaison dans `sim/scenario-bubble-nest.ts`), connue de
+  l'import JSON avec une nouvelle liste fermée `nest-phase` (refus `unknown-value`).
+  `sim/classroom-scenario.ts` reste à la limite de 600 lignes : le type `NestGoal` vit dans
+  `sim/bubble-nest.ts` pour n'y ajouter qu'un import. `careUnreachable` passait la complexité
+  maximale : les bornes des conditions portées sur un nombre sont regroupées dans une table
+  (`COUNT_BOUNDS`), sans changer les messages.
+- **Textes** : catalogue des maladies (`catalog-scenario-diseases-{fr,en}.ts`, avec les libellés
+  d'état `scenario.nestPhase.*`), indices sans chiffre dans `catalog-scenario-hints-{fr,en}.ts`,
+  refus d'import `scenario.import.detail.unknown.nestPhase`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `nid-de-bulles` (bac
+  de départ nourri, sans chauffage : aucun nid).

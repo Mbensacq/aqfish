@@ -52,6 +52,8 @@ const NEST_SALT = 0xb0b1;
 export type BubbleNestPhase = 'construction' | 'acheve' | 'abandonne';
 /** États du nid d'un bac, `absent` compris. */
 export type BubbleNestState = 'absent' | BubbleNestPhase;
+/** État visé d'un nid (scénarios guidés, #1229) : en construction au moins, ou achevé. */
+export type NestGoal = Exclude<BubbleNestPhase, 'abandonne'>;
 
 /** Nid de bulles posé à la surface : objet de données pur, sérialisable en JSON. */
 export interface BubbleNest {

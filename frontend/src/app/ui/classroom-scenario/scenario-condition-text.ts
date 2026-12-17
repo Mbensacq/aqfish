@@ -3,8 +3,16 @@ import type { ScenarioCompound, ScenarioCondition } from '../../sim/classroom-sc
 import { speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import { maintenanceTaskLabel } from '../dashboard-texts/dashboard-texts';
 import { currentLevelKey } from '../equipment-texts/equipment-texts';
+import type { NestGoal } from '../../sim/bubble-nest';
+import type { MessageKey } from '../i18n/catalog-fr';
 import type { Translate } from '../i18n/i18n';
 import { formatReportNumber } from './scenario-report-format';
+
+/** Libellé de chaque état visé du nid de bulles (#1229). */
+const NEST_GOAL_KEYS: Readonly<Record<NestGoal, MessageKey>> = {
+  construction: 'scenario.nestPhase.construction',
+  acheve: 'scenario.nestPhase.acheve',
+};
 
 /** Chiffres après la virgule au plus : concentrations et pH au centième, le reste au dixième. */
 const MG_DIGITS = 2;
@@ -126,6 +134,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'fungus-visible-at-most': (c, w) =>
     w.t('scenario.condition.fungusVisibleAtMost', { count: c.count }),
   'exuviae-at-least': (c, w) => w.t('scenario.condition.exuviaeAtLeast', { count: c.count }),
+  'bubble-nest-at-least': (c, w) =>
+    w.t('scenario.condition.bubbleNestAtLeast', { phase: w.t(NEST_GOAL_KEYS[c.phase]) }),
 };
 
 /**
