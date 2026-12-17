@@ -17260,10 +17260,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T09:01:56.092Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T09:02:21.108Z",
+          "note": "Issue #1243 : Scénario « Le ventre gonflé » (S)"
         }
       },
       "metriques": {}
