@@ -17296,10 +17296,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T11:20:19.359Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T11:20:46.324Z",
+          "note": "Issue #1244 : Scénario « Les alevins cachés » (S)"
         }
       },
       "metriques": {}
