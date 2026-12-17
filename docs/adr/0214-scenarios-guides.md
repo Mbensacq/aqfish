@@ -1073,3 +1073,37 @@ une femelle prête à mettre bas, isoler le malade et corriger l'eau.
   chiffre dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `hydropisie` (bac de
   départ nourri, sans isolement).
+
+## Lot 38 : « Les alevins cachés » (#1244, Dev, cycle 478)
+
+Troisième scénario de l'épopée v1.57 : comprendre que des alevins qui disparaissent dans une eau
+bonne ne sont pas malades (les adultes les mangent, ADR 0107) et leur donner des cachettes
+(refuge gradué, ADR 0176).
+
+- **Bac de départ** : tropical mûr, eau bonne, **sans plantes**, six guppys (trois femelles avec la
+  graine des scénarios). Nouveau champ de départ facultatif `fry` (entier dans
+  [0, `MAX_TOTAL_FISH`]) : la première femelle vivipare met bas autant de nouveau-nés près d'elle
+  (`birthFryInPlace`, âge 0), dans la limite des plafonds ; sans mère, aucun. Ni le modèle des
+  alevins (`sim/fry.ts`) ni le format de sauvegarde ne changent.
+- **Consignes** : test de l'eau ; au moins quatre plantes (`plants-at-least`, le texte demande des
+  salvinias flottantes) ; nourrir (`fed`, pour la portée suivante toutes les cinq minutes de jeu) ;
+  au moins trois alevins sauvés (`fry-alive-at-least` 3).
+- **Condition** `fry-alive-at-least` (`count`, entier dans [1, `MAX_TOTAL_FISH`]) : fait
+  `ScenarioFacts.fryAlive` = alevins d'une espèce vivipare (jeunes crevettes exclues) d'au moins
+  `FRY_SAVED_AGE` secondes, le **stade juvénile** (400 s). Compter tous les alevins ne marchait
+  pas : un nouveau-né est à l'abri pendant `FRY_SAFE_AGE` (30 s), si bien que chaque mise bas
+  porte le compte à 8 à 14 dans le bac nu et rendrait la condition vraie sans aucun geste.
+  Relevé à pas fins sur la séance entière (4 800 s, graine des scénarios) : sans plante, aucun
+  alevin n'atteint 400 s, même nourri toutes les cinq minutes ; quatre salvinias posées à la
+  première minute en sauvent trois vers 1 000 s ; quatre touffes au même endroit en sauvent au
+  plus un (le texte ne promet donc rien des touffes). Rangée avec les conditions de soin
+  (`COUNT_BOUNDS` de `sim/scenario-care-conditions.ts`).
+- **Les mauvais gestes** (testés) : sans plantes, nourrir chaque jour et changer l'eau laissent la
+  consigne « planter » ouverte et aucun alevin ne devient juvénile ; trois salvinias seulement ne
+  cochent pas « planter ». Limite assumée : un alevin isolé en quarantaine ne compte pas (seul le
+  bac affiché est relu).
+- **Textes** : catalogue de l'épopée (`catalog-scenario-water-care-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`. L'outil « Salvinia flottante » de l'éditeur n'est pas
+  traduit : l'indice anglais le cite tel quel.
+- **Empreintes** : celles des bacs existants inchangées (aucun scénario existant n'a de champ
+  `fry`) ; nouvelle empreinte `alevins` (bac de départ nourri, sans plante).

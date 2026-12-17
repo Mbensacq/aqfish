@@ -17,6 +17,7 @@ import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
 import { countVelvetVisible, veilAtStartInPlace } from './scenario-velvet';
 import { cottonAtStartInPlace, countFungusVisible } from './scenario-fungus';
 import { countDropsyVisible, swellAtStartInPlace } from './scenario-dropsy';
+import { broodAtStartInPlace, countFrySaved } from './scenario-fry';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -199,7 +200,13 @@ export type ScenarioCondition =
    * à 0, vraie quand plus aucun ne montre le ventre gonflé, c'est-à-dire après quelque temps en
    * eau propre (aucun traitement n'y fait rien).
    */
-  | { readonly kind: 'dropsy-visible-at-most'; readonly count: number };
+  | { readonly kind: 'dropsy-visible-at-most'; readonly count: number }
+  /**
+   * Au moins `count` alevins sauvés (`countFrySaved`, `sim/scenario-fry.ts`, #1244) : alevins
+   * vivants devenus juvéniles, entier dans [1, `MAX_TOTAL_FISH`]. Seuls des plantes denses les
+   * gardent en vie jusque-là ; les nouveau-nés, à l'abri quelques secondes, ne comptent pas.
+   */
+  | { readonly kind: 'fry-alive-at-least'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -263,6 +270,11 @@ export interface ScenarioStartTank {
    * l'attraper (`swellAtStartInPlace`) ; absent : aucun (#1243).
    */
   readonly dropsyVisible?: number;
+  /**
+   * Alevins nouveau-nés au départ, nés de la première femelle vivipare de la population
+   * (`broodAtStartInPlace`) ; absent : aucun (#1244).
+   */
+  readonly fry?: number;
   /** Durée d'éclairage au départ, en heures par jour ; absente : celle par défaut (#1145). */
   readonly lighting?: number;
   /**
@@ -461,6 +473,8 @@ export interface ScenarioFacts {
    * des bacs de quarantaine, où l'on isole le malade.
    */
   readonly dropsyVisible: number;
+  /** Alevins sauvés, devenus juvéniles, du bac affiché (`countFrySaved`, #1244). */
+  readonly fryAlive: number;
 }
 
 /** Avancement d'un scénario. */
@@ -531,6 +545,7 @@ export function scenarioFacts(
     bubbleNest: bubbleNestState(world.bubbleNest),
     chlorine: world.water.chlorine ?? 0,
     dropsyVisible: countDropsyVisible(world.entities) + (quarantine.dropsyVisible ?? 0),
+    fryAlive: countFrySaved(world.entities),
   };
 }
 
@@ -583,6 +598,7 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
     world.environment,
     start.dropsyVisible ?? 0,
   );
+  broodAtStartInPlace(world, start.fry ?? 0);
   if (start.withoutPlants === true) {
     setDecorInPlace(
       world,

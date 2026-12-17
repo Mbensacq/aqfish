@@ -140,6 +140,7 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
     w.t('scenario.condition.chlorineAtMost', { value: w.number(c.mgPerLiter, MG_DIGITS) }),
   'dropsy-visible-at-most': (c, w) =>
     w.t('scenario.condition.dropsyVisibleAtMost', { count: c.count }),
+  'fry-alive-at-least': (c, w) => w.t('scenario.condition.fryAliveAtLeast', { count: c.count }),
 };
 
 /**

@@ -15,6 +15,7 @@ import { MOLT_SCENARIO } from './classroom-scenario-molt';
 import { BUBBLE_NEST_SCENARIO } from './classroom-scenario-bubble-nest';
 import { TAP_WATER_SCENARIO } from './classroom-scenario-tap-water';
 import { DROPSY_SCENARIO } from './classroom-scenario-dropsy';
+import { FRY_SCENARIO } from './classroom-scenario-fry';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -105,7 +106,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * robinet » (#1242) : bac mûr, huit néons, chlore d'un changement d'eau non traitée, nourri ;
  * couvre l'eau « mauvaise » par le seul chlore, qui ne part pas sans conditionneur. « Le ventre
  * gonflé » (#1243) : filtre neuf, nitrites « mauvais », un guppy au ventre gonflé et huit néons,
- * nourri ; couvre l'hydropisie qui progresse dans une eau mauvaise, sans isolement.
+ * nourri ; couvre l'hydropisie qui progresse dans une eau mauvaise, sans isolement. « Les
+ * alevins cachés » (#1244) : bac mûr sans plantes, six guppys et une portée de huit alevins,
+ * nourri ; couvre la prédation des alevins sans cachette et les portées suivantes.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -122,6 +125,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '0f1a2091746149'],
   'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
   hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '18c3e3d9ab7d06'],
+  alevins: ['0b72ea7dfd7fdf', '15329f4b2e997f', '05a16930debb40'],
 };
 
 /**
@@ -415,6 +419,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « hydropisie » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['hydropisie']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Les alevins cachés », nourri : alevins sans cachette (#1244)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(FRY_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « alevins » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['alevins']);
     },
     TIMEOUT_MS,
   );

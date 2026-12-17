@@ -58,7 +58,7 @@ export function invalidStart(start: ScenarioStartTank): string | null {
 
 /**
  * Raison pour laquelle les malades de départ de `start` sont hors bornes, `null` sinon : porteurs
- * des points blancs (#1133), nageoires effilochées (#1225) et voile du velours (#1226), coton des champignons (#1227) et ventre gonflé (#1243), entiers dans [0, `MAX_TOTAL_FISH`].
+ * des points blancs (#1133), nageoires effilochées (#1225) et voile du velours (#1226), coton des champignons (#1227) et ventre gonflé (#1243), et alevins nouveau-nés (#1244), entiers dans [0, `MAX_TOTAL_FISH`].
  */
 function invalidSickAtStart(start: ScenarioStartTank): string | null {
   const counts: readonly (readonly [number | undefined, string])[] = [
@@ -67,6 +67,7 @@ function invalidSickAtStart(start: ScenarioStartTank): string | null {
     [start.velvetVisible, 'voile du velours au départ'],
     [start.fungusVisible, 'coton des champignons au départ'],
     [start.dropsyVisible, 'ventre gonflé au départ'],
+    [start.fry, 'alevins au départ'],
   ];
   for (const [value, what] of counts) {
     const reason = value === undefined ? null : countOutOf(value, 0, MAX_TOTAL_FISH, what);

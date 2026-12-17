@@ -23,7 +23,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * le temps, une mue après l'autre ; et le nid de bulles du gourami (#1229), qui ne s'achève que
  * dans une eau chaude et calme, le mâle bien nourri ; et le chlore de l'eau du robinet (#1242),
  * que seul le conditionneur retire d'un coup ; et le ventre gonflé de l'hydropisie (#1243), qui
- * ne dégonfle qu'en eau propre, avant le stade avancé. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * ne dégonfle qu'en eau propre, avant le stade avancé ; et les alevins sauvés (#1244), que seules des
+ * plantes denses gardent en vie jusqu'au stade juvénile. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -47,7 +48,8 @@ export type CareCondition = Extract<
       | 'exuviae-at-least'
       | 'bubble-nest-at-least'
       | 'chlorine-at-most'
-      | 'dropsy-visible-at-most';
+      | 'dropsy-visible-at-most'
+      | 'fry-alive-at-least';
   }
 >;
 
@@ -68,6 +70,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'bubble-nest-at-least',
   'chlorine-at-most',
   'dropsy-visible-at-most',
+  'fry-alive-at-least',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -177,6 +180,8 @@ export function careConditionMet(
       return nestAtLeast(facts.bubbleNest, condition.phase);
     case 'chlorine-at-most':
       return chlorineAtMost(facts.chlorine, condition.mgPerLiter);
+    case 'fry-alive-at-least':
+      return facts.fryAlive >= condition.count;
   }
 }
 
@@ -197,6 +202,7 @@ const COUNT_BOUNDS: Readonly<
   'fungus-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'coton des champignons'],
   'dropsy-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'ventre gonflé de l’hydropisie'],
   'exuviae-at-least': [1, MAX_EXUVIAE, 'exuvies au sol'],
+  'fry-alive-at-least': [1, MAX_TOTAL_FISH, 'alevins sauvés'],
 };
 
 /**
@@ -210,6 +216,7 @@ const COUNT_BOUNDS: Readonly<
  * nombre d'animaux au voile du velours (#1226), au coton des champignons (#1227) et au ventre
  * gonflé de l'hydropisie (#1243), et le nombre
  * d'exuvies au sol, entier dans [1, `MAX_EXUVIAE`] (#1228 ; à 0, la condition serait toujours vraie),
+ * de même que le nombre d'alevins sauvés, dans [1, `MAX_TOTAL_FISH`] (#1244),
  * et l'état visé du nid de bulles, `construction` ou `acheve` (#1229), et le seuil de chlore, dans
  * [0, `MAX_CHLORINE`[ (#1242 ; au maximum, la condition serait toujours vraie).
  */

@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : l'eau et les soins, suite » (v1.57, #1242,
- * #1243, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite de
+ * #1243, #1244, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite de
  * taille des fichiers.
  */
 export const WATER_CARE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -65,6 +65,37 @@ export const WATER_CARE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = 
         action: 'scenario.hydropisie.check.action',
         why: 'scenario.hydropisie.check.why',
         hint: 'scenario.hydropisie.check.hint',
+      },
+    },
+  },
+  alevins: {
+    title: 'scenario.alevins.title',
+    conclusion: 'scenario.alevins.conclusion',
+    goal: 'scenario.alevins.goal',
+    steps: {
+      observe: {
+        title: 'scenario.alevins.observe.title',
+        action: 'scenario.alevins.observe.action',
+        why: 'scenario.alevins.observe.why',
+        hint: 'scenario.alevins.observe.hint',
+      },
+      plant: {
+        title: 'scenario.alevins.plant.title',
+        action: 'scenario.alevins.plant.action',
+        why: 'scenario.alevins.plant.why',
+        hint: 'scenario.alevins.plant.hint',
+      },
+      feed: {
+        title: 'scenario.alevins.feed.title',
+        action: 'scenario.alevins.feed.action',
+        why: 'scenario.alevins.feed.why',
+        hint: 'scenario.alevins.feed.hint',
+      },
+      check: {
+        title: 'scenario.alevins.check.title',
+        action: 'scenario.alevins.check.action',
+        why: 'scenario.alevins.check.why',
+        hint: 'scenario.alevins.check.hint',
       },
     },
   },
