@@ -17386,10 +17386,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (198/199 identiques, 1 nouvelle ; verify e2e complet non terminé, CI verte)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T16:37:06.462Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T17:23:25.810Z",
+          "note": "PR #1255 fusionnée → v1.57.4 ; release, déploiement et CI main vertes ; #1246 close ; dette #1256 ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
