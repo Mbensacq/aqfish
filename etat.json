@@ -17204,6 +17204,12 @@
           "debut": "2026-12-17T05:35:19.546Z",
           "fin": "2026-12-17T06:02:23.797Z",
           "note": "Verdict OK, 1 bug mineur (#1250 7 px), captures publiées (222/224 identiques c474), verify complet non rejoué (délai)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T06:03:01.134Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
