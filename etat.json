@@ -17213,6 +17213,24 @@
         }
       },
       "metriques": {}
+    },
+    "476": {
+      "numero": 476,
+      "date": "2026-12-17",
+      "debut": "2026-12-17T06:39:50.201Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T06:39:50.201Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
