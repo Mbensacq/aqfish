@@ -17188,10 +17188,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T04:30:56.366Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T04:32:18.696Z",
+          "note": "Issue #1248 : Rétro sprint 68, bugs #1234 et #1241, plan v1.57 (#1242 à #1246, dette #1247) (S)"
         }
       },
       "metriques": {}
