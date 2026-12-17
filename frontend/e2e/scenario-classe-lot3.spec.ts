@@ -43,6 +43,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'nid-de-bulles': 'Lancer « Le nid de bulles »',
   'eau-du-robinet': 'Lancer « L’eau du robinet »',
   hydropisie: 'Lancer « Le ventre gonflé »',
+  alevins: 'Lancer « Les alevins cachés »',
 };
 
 /**

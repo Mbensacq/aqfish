@@ -5,13 +5,19 @@ import {
   DROPSY_START_NITRITE,
   DROPSY_TARGET_NITRITE,
 } from '../../sim/classroom-scenario-dropsy';
+import {
+  FRY_BROOD_MINUTES,
+  FRY_PLANTS_TO_ADD,
+  FRY_SAVED_MINUTES,
+  FRY_TO_SAVE,
+} from '../../sim/classroom-scenario-fry';
 import { TAP_WATER_HARMFUL } from '../../sim/classroom-scenario-tap-water';
 import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
 import { frenchNumber } from '../../sim/species-sheet';
 
 /**
  * Textes des scénarios de l'épopée « Classe : l'eau et les soins, suite » (v1.57, #1242,
- * #1243, ADR 0214), en français : ceux de la simulation (vérifié par `scenario-texts.spec.ts`). Les
+ * #1243, #1244, ADR 0214), en français : ceux de la simulation (vérifié par `scenario-texts.spec.ts`). Les
  * indices sont dans `catalog-scenario-hints-fr.ts`.
  */
 export const SCENARIO_WATER_CARE_FR = {
@@ -63,4 +69,26 @@ export const SCENARIO_WATER_CARE_FR = {
   'scenario.hydropisie.check.action': `Laissez tourner (vitesse ×4) et regardez le guppy dans la quarantaine : son ventre dégonfle en ${frenchNumber(DROPSY_DEFLATE_MINUTES)} minutes de jeu environ. Aucun ventre gonflé ne doit rester, ni dans le bac ni en quarantaine.`,
   'scenario.hydropisie.check.why':
     'En eau propre, la maladie prise tôt recule lentement, sans médicament (approximation de jeu). Le guppy pourra revenir dans le bac principal une fois guéri, après une acclimatation.',
+  'scenario.condition.fryAliveAtLeast': 'Alevins sauvés, devenus juvéniles : au moins {count}',
+  'scenario.alevins.title': 'Les alevins cachés',
+  'scenario.alevins.goal':
+    'Comprendre pourquoi les alevins disparaissent dans un bac sans plantes, et leur donner des cachettes pour qu’ils grandissent.',
+  'scenario.alevins.conclusion':
+    'Des alevins qui disparaissent dans une eau bonne ne sont pas malades : les adultes les mangent. Des plantes denses, flottantes surtout, leur donnent des cachettes ; à l’abri, ils grandissent jusqu’à ne plus être des proies.',
+  'scenario.alevins.observe.title': 'Observer les alevins et tester l’eau',
+  'scenario.alevins.observe.action':
+    'Repérez les petits alevins pâles près de leur mère et regardez-les quelques minutes : ils disparaissent un à un. Puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.alevins.observe.why':
+    'L’eau est bonne : elle n’y est pour rien. Les guppys adultes, la mère comprise, mangent les alevins qu’ils attrapent, et rien ne les cache dans ce bac sans plantes (comportement connu des éleveurs ; approximation de jeu pour la vitesse).',
+  'scenario.alevins.plant.title': 'Planter des cachettes',
+  'scenario.alevins.plant.action': `Réglages, Décor : « Éditer le décor », puis posez au moins ${FRY_PLANTS_TO_ADD} salvinias flottantes, réparties dans le bac.`,
+  'scenario.alevins.plant.why':
+    'Un alevin nage vers la plante la plus proche et s’y cache : plus la végétation est dense autour de lui, plus il échappe aux adultes. Les guides d’élevage conseillent des massifs denses et des plantes flottantes (approximation de jeu pour l’efficacité).',
+  'scenario.alevins.feed.title': 'Nourrir les adultes',
+  'scenario.alevins.feed.action': 'Bouton « Nourrir » ou touche G, une fois par jour de jeu.',
+  'scenario.alevins.feed.why': `Une femelle nourrie, dans une eau bonne, met bas une nouvelle portée toutes les ${FRY_BROOD_MINUTES} minutes de jeu (approximation de jeu : la gestation réelle du guppy dure environ quatre semaines).`,
+  'scenario.alevins.check.title': 'Voir grandir les alevins',
+  'scenario.alevins.check.action': `Laissez tourner (vitesse ×4) : au moins ${FRY_TO_SAVE} alevins doivent devenir juvéniles, plus grands et moins pâles, après ${FRY_SAVED_MINUTES} minutes de jeu environ.`,
+  'scenario.alevins.check.why':
+    'Cachés dans les plantes, les alevins échappent aux adultes et grandissent ; une fois adultes, ils ne sont plus des proies. Les éleveurs isolent parfois la mère dans un bac de ponte ; ici, les plantes suffisent (approximation de jeu).',
 } as const;

@@ -344,6 +344,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     chlorine: 0.15,
     untreatedTap: true,
     dropsyVisible: 1,
+    fry: 4,
   };
 
   /** Une condition de chaque genre (`Record` : un genre oublié ne compile pas). */
@@ -380,6 +381,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'bubble-nest-at-least': { kind: 'bubble-nest-at-least', phase: 'acheve' },
     'chlorine-at-most': { kind: 'chlorine-at-most', mgPerLiter: 0 },
     'dropsy-visible-at-most': { kind: 'dropsy-visible-at-most', count: 0 },
+    'fry-alive-at-least': { kind: 'fry-alive-at-least', count: 3 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -866,5 +868,70 @@ describe('parseScenario : ventre gonflé de l’hydropisie (#1243)', () => {
       expectRefused(sick(count), 'invalid-scenario');
     }
     expectRefused(sick('1'), 'wrong-type', 'start.dropsyVisible');
+  });
+});
+
+describe('parseScenario : alevins cachés (#1244)', () => {
+  const fry = classroomScenarioById('alevins') as ClassroomScenario;
+
+  /** Analyse « Les alevins cachés » modifiée par `patch`. */
+  function parseFry(patch: (scenario: Raw) => void) {
+    const scenario = raw(fry);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Quatrième consigne : `fry-alive-at-least` avec `count`. */
+  const at = (count: unknown) => (s: Raw) =>
+    (s.steps[3]['condition'] = { kind: 'fry-alive-at-least', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(fry).toBeDefined();
+    expect(parseScenario(exportScenario(fry))).toEqual({ ok: true, scenario: fry });
+  });
+
+  it('condition « fry-alive-at-least » : acceptée dans ses bornes, refusée au-dehors', () => {
+    for (const count of [1, 3, MAX_TOTAL_FISH]) {
+      expect(parseFry(at(count)).ok, String(count)).toBe(true);
+    }
+    for (const count of [0, -1, 0.5, MAX_TOTAL_FISH + 1]) {
+      expect(errorOf(parseFry(at(count))).code, String(count)).toBe('invalid-scenario');
+    }
+    for (const count of ['3', null, true, [3]]) {
+      const error = errorOf(parseFry(at(count)));
+      expect(error.code, JSON.stringify(count)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.count');
+    }
+    const missing = errorOf(
+      parseFry((s) => (s.steps[3]['condition'] = { kind: 'fry-alive-at-least' })),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[3].condition.count']);
+    const extra = errorOf(
+      parseFry((s) => (s.steps[3]['condition'] = { kind: 'fry-alive-at-least', count: 3, x: 1 })),
+    );
+    expect([extra.code, extra.path]).toEqual(['unknown-field', 'steps[3].condition.x']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const condition = raw(fry);
+    at(MARK)(condition);
+    const text = JSON.stringify(condition).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+    const start = raw(fry);
+    start.start['fry'] = MARK;
+    const startText = JSON.stringify(start).replace(String(MARK), '-1e999');
+    expect(errorOf(parseScenario(startText)).code).toBe('wrong-type');
+  });
+
+  it('champ « start.fry » : entier dans [0, MAX_TOTAL_FISH], sinon refusé', () => {
+    const brood = (count: unknown) => (s: Raw) => (s.start['fry'] = count);
+    expect(parsePatched(brood(0)).ok).toBe(true);
+    expect(parsePatched(brood(1)).ok).toBe(true);
+    expect(parsePatched(brood(MAX_TOTAL_FISH)).ok).toBe(true);
+    for (const count of [-1, 2.5, MAX_TOTAL_FISH + 1]) {
+      expectRefused(brood(count), 'invalid-scenario');
+    }
+    expectRefused(brood('1'), 'wrong-type', 'start.fry');
   });
 });

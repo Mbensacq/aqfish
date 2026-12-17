@@ -111,6 +111,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Fish with a swollen belly (dropsy), quarantine included: at most 0',
       ],
       [
+        { kind: 'fry-alive-at-least', count: 3 },
+        'Alevins sauvés, devenus juvéniles : au moins 3',
+        'Fry saved, grown into juveniles: at least 3',
+      ],
+      [
         { kind: 'egg-hatched' },
         'Œuf éclos : plus aucun œuf dans le bac après la ponte',
         'Egg hatched: no egg left in the tank after laying',

@@ -203,4 +203,12 @@ export const SCENARIO_HINTS_FR = {
     'Un changement d’eau ne suffit pas : faites-en un deuxième et suivez la jauge NO₂⁻.',
   'scenario.hydropisie.check.hint':
     'Rien à régler : accélérez le temps et regardez le guppy de près dans la quarantaine.',
+  'scenario.alevins.observe.hint':
+    'Regardez près du fond, à côté des femelles : les alevins sont minuscules et pâles. Puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.alevins.plant.hint':
+    'Dans l’éditeur de décor, choisissez « Salvinia flottante », puis cliquez dans le bac pour la poser ; recommencez à plusieurs endroits.',
+  'scenario.alevins.feed.hint':
+    'Les femelles ont faim : un clic sur « Nourrir », comme d’habitude.',
+  'scenario.alevins.check.hint':
+    'Rien à régler : accélérez le temps et regardez sous les salvinias. Si les alevins disparaissent encore, ajoutez des plantes là où ils nagent.',
 } as const;

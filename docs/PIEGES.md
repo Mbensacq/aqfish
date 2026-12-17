@@ -2161,6 +2161,15 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   « absente du catalogue ». Ajouter le fichier à la liste. Côté import JSON, un seuil « au plus »
   au-dessus de la valeur de départ est refusé (consigne déjà vraie), pas seulement le maximum :
   les tests d'acceptation prennent des seuils sous la valeur du bac de départ. (2026-12-17)
+- **Compter des alevins dans un scénario : chaque mise bas fait un pic** (cycle 478, #1244) : un
+  nouveau-né n'est pas mangé pendant `FRY_SAFE_AGE` (30 s) ; dans un bac nu de six guppys
+  nourris, le compte des alevins monte à 8 à 14 à chaque portée (toutes les 300 s) puis retombe à
+  0 en une à deux minutes. Une condition « au moins N alevins » sur tous les alevins serait donc
+  vraie sans geste. `fry-alive-at-least` ne compte que les juvéniles (`FRY_SAVED_AGE`, 400 s).
+  La prédation n'a lieu qu'au pas de nage complet (`advanceInPlace`), pas à gros pas
+  (`advanceEcosystemInPlace`) : tester la survie à pas fins (1 500 s de jeu tiennent en quelques
+  secondes). Les touffes protègent bien moins que les salvinias flottantes (voir aussi « Plantes à
+  tige : les alevins s'écartent de leur refuge »). (2026-12-17)
 
 ## Rendu
 

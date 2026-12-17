@@ -194,4 +194,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'One water change is not enough: do a second one and watch the NO₂⁻ gauge.',
   'scenario.hydropisie.check.hint':
     'Nothing to set: speed up time and watch the guppy closely in the quarantine tank.',
+  'scenario.alevins.observe.hint':
+    'Look near the bottom, next to the females: the fry are tiny and pale. Then, in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.alevins.plant.hint':
+    'In the decor editor, choose the “Salvinia flottante” tool (floating salvinia), then click in the tank to place it; repeat in several spots.',
+  'scenario.alevins.feed.hint': 'The females are hungry: one click on “Feed”, as usual.',
+  'scenario.alevins.check.hint':
+    'Nothing to set: speed up time and look under the salvinias. If fry still vanish, add plants where they swim.',
 };

@@ -5,13 +5,19 @@ import {
   DROPSY_START_NITRITE,
   DROPSY_TARGET_NITRITE,
 } from '../../sim/classroom-scenario-dropsy';
+import {
+  FRY_BROOD_MINUTES,
+  FRY_PLANTS_TO_ADD,
+  FRY_SAVED_MINUTES,
+  FRY_TO_SAVE,
+} from '../../sim/classroom-scenario-fry';
 import { TAP_WATER_HARMFUL } from '../../sim/classroom-scenario-tap-water';
 import { FIN_ROT_NITRITE } from '../../sim/fin-rot';
 import type { SCENARIO_WATER_CARE_FR } from './catalog-scenario-water-care-fr';
 
 /**
  * Texts of the scenarios of the epic “Classroom: water and care, continued” (v1.57, #1242,
- * #1243, ADR 0214), in English. Hints are in `catalog-scenario-hints-en.ts`.
+ * #1243, #1244, ADR 0214), in English. Hints are in `catalog-scenario-hints-en.ts`.
  */
 export const SCENARIO_WATER_CARE_EN: Readonly<Record<keyof typeof SCENARIO_WATER_CARE_FR, string>> =
   {
@@ -63,4 +69,26 @@ export const SCENARIO_WATER_CARE_EN: Readonly<Record<keyof typeof SCENARIO_WATER
     'scenario.hydropisie.check.action': `Let it run (speed ×4) and watch the guppy in the quarantine tank: its belly goes down in about ${DROPSY_DEFLATE_MINUTES} game minutes. No swollen belly must remain, neither in the tank nor in quarantine.`,
     'scenario.hydropisie.check.why':
       'In clean water, the disease caught early recedes slowly, without medication (game approximation). The guppy can go back to the main tank once healed, after acclimatisation.',
+    'scenario.condition.fryAliveAtLeast': 'Fry saved, grown into juveniles: at least {count}',
+    'scenario.alevins.title': 'The hidden fry',
+    'scenario.alevins.goal':
+      'Understand why fry vanish in a tank without plants, and give them hiding places so they can grow.',
+    'scenario.alevins.conclusion':
+      'Fry that vanish in good water are not sick: the adults eat them. Dense plants, floating ones above all, give them hiding places; sheltered, they grow until they are no longer prey.',
+    'scenario.alevins.observe.title': 'Watch the fry and test the water',
+    'scenario.alevins.observe.action':
+      'Spot the tiny pale fry near their mother and watch them for a few minutes: they vanish one by one. Then “Maintenance” at the bottom: “Done” on “Water test”.',
+    'scenario.alevins.observe.why':
+      'The water is good: it is not to blame. Adult guppies, the mother included, eat the fry they catch, and nothing hides them in this tank without plants (well known to breeders; game approximation for the speed).',
+    'scenario.alevins.plant.title': 'Plant hiding places',
+    'scenario.alevins.plant.action': `Settings, Decor: “Edit decor”, then place at least ${FRY_PLANTS_TO_ADD} floating salvinias, spread across the tank.`,
+    'scenario.alevins.plant.why':
+      'A fry swims to the nearest plant and hides there: the denser the plants around it, the better it escapes the adults. Breeding guides advise dense clumps and floating plants (game approximation for how well it works).',
+    'scenario.alevins.feed.title': 'Feed the adults',
+    'scenario.alevins.feed.action': '“Feed” button or the G key, once per game day.',
+    'scenario.alevins.feed.why': `A fed female, in good water, gives birth to a new brood every ${FRY_BROOD_MINUTES} game minutes (game approximation: a real guppy pregnancy lasts about four weeks).`,
+    'scenario.alevins.check.title': 'Watch the fry grow',
+    'scenario.alevins.check.action': `Let it run (speed ×4): at least ${FRY_TO_SAVE} fry must become juveniles, bigger and less pale, after about ${FRY_SAVED_MINUTES} game minutes.`,
+    'scenario.alevins.check.why':
+      'Hidden in the plants, the fry escape the adults and grow; once adult, they are no longer prey. Breeders sometimes move the mother to a breeding tank; here, the plants are enough (game approximation).',
   };
