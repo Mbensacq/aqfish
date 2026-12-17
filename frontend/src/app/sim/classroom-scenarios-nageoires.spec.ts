@@ -196,11 +196,12 @@ describe('scénario « La nageoire qui s’effiloche » (#1225)', () => {
   it('le mauvais geste, le médicament, ne termine pas : nageoires effilochées toute la séance', () => {
     const { world, progress: begun } = fresh();
     note(world, 'waterTest');
-    // Le médicament ne vise que parasites et champignons : refusé, l'eau ne change pas.
-    expect(treatWorldInPlace(world, 'medicament', 1)).toMatchObject({
-      ok: false,
-      reason: 'aucun-malade',
-    });
+    // Le médicament ne vise que parasites et champignons : refusé pour la bonne raison (#1234),
+    // la cause est l'eau ; l'eau ne change pas.
+    const refused = treatWorldInPlace(world, 'medicament', 1);
+    expect(refused).toMatchObject({ ok: false, reason: 'cause-eau' });
+    expect(refused.message).toContain('ne soigne pas les nageoires effilochées');
+    expect(refused.message).not.toContain('Aucun animal malade');
     expect(world.water.medication).toBeUndefined();
     let current = begun;
     for (let elapsed = 0; elapsed < ALLOWED; elapsed += 600) {

@@ -91,6 +91,9 @@ const PRODUCT_OUTCOMES: readonly DescribedOutcome[] = [
 const TREATMENT_OUTCOMES: readonly TreatmentOutcome[] = [
   gesture('sel', {}, {}, 0),
   gesture('sel', { infected: 0 }),
+  gesture('sel', { infected: 0, finRot: 3 }),
+  gesture('medicament', { infected: 0, finRot: 3 }),
+  gesture('chaleur', { infected: 0, finRot: 3 }),
   gesture('sel', { species: ['axolotl', 'crevette', 'guppy'] }),
   gesture('medicament', { species: ['axolotl'] }),
   gesture('sel', {}, { salt: 5 }),

@@ -100,6 +100,25 @@ async function poserSourisAuRepos(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
 }
 
+/**
+ * Panneau `selector` caché puis réaffiché, deux images chacun, juste avant une photo (#1241) :
+ * ses tuiles sont alors toutes repeintes à leur position finale. Le verdict « avant d'acheter »
+ * est centré par `translate(-50%, -50%)` sur une hauteur fractionnaire ; quand le verdict
+ * l'agrandit, Chromium gardait parfois une tuile peinte à l'ancienne position (coins arrondis
+ * des champs de saisie, 48 pixels, environ une photo sur six).
+ */
+async function repeindre(page: Page, selector: string): Promise<void> {
+  await page.locator(selector).evaluate(async (panel: HTMLElement) => {
+    const image = (): Promise<void> => new Promise((done) => requestAnimationFrame(() => done()));
+    panel.style.visibility = 'hidden';
+    await image();
+    await image();
+    panel.style.visibility = '';
+    await image();
+    await image();
+  });
+}
+
 test.describe('Captures', () => {
   test.beforeAll(() => {
     mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -1145,6 +1164,7 @@ test.describe('Captures', () => {
     await page.locator('.buy__result').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await expect(page.locator('app-aquarium-host')).toHaveAttribute('data-aqfish-tick', '0');
     await page.mouse.move(1270, 710);
+    await repeindre(page, 'app-purchase-verdict');
     await page.screenshot({
       path: join(OUTPUT_DIR, 'front-avant-acheter.png'),
       animations: 'disabled',

@@ -973,6 +973,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Capture d'un panneau centré par `translate(-50%, -50%)` : une tuile peinte à l'ancienne
+  position** (cycle 475, #1241) : le verdict « avant d'acheter » grandit quand le pronostic
+  s'affiche ; sa hauteur est fractionnaire, donc sa position aussi. Environ une photo sur six,
+  Chromium gardait une tuile de 256 px peinte avant le déplacement : 48 pixels de coins arrondis
+  différents, à mise en page identique. Attendre des images (`requestAnimationFrame`) ne suffit
+  pas ; cacher puis réafficher le panneau (`repeindre` de `e2e/captures.spec.ts`) force une
+  peinture complète. Pour vérifier une capture d'interface, la relancer une vingtaine de fois
+  (`--repeat-each` dans une copie du test) et comparer les empreintes. (2026-12-17)
 - **Champ de fichier caché dans un dialogue à piège du focus** (cycle 458, #1194) : le guide du
   débutant boucle Tab sur `FOCUSABLE`, qui prenait tout `input` ; un `<input type="file" hidden>`
   devenait le dernier élément et Tab sautait dans le vide (test « Tab et Maj+Tab restent dans le

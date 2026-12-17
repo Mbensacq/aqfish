@@ -68,11 +68,11 @@ import {
 } from './anemones';
 import { coralLayout, coralObstacles, type CoralColony } from './corals';
 import { decorObstacles, parseDecorItems, type DecorItem } from './decor';
-import { infectAllInPlace, isIchAge } from './disease';
+import { infectAllInPlace } from './disease';
 import { rotAllFinsInPlace } from './fin-rot';
-import { isVelvetProgress, velvetAllInPlace } from './velvet';
-import { fungusAllInPlace, isFungusProgress } from './fungus';
-import { dropsyAllInPlace, isDropsyProgress } from './dropsy';
+import { velvetAllInPlace } from './velvet';
+import { fungusAllInPlace } from './fungus';
+import { dropsyAllInPlace } from './dropsy';
 import {
   DEFAULT_ENVIRONMENT_ID,
   environmentById,
@@ -179,6 +179,7 @@ import {
 } from './ph-regulator';
 import { waterQuality } from './water-quality';
 import { applyTreatmentInPlace, type TreatmentKind, type TreatmentOutcome } from './treatment';
+import { treatmentContextOf } from './treatment-context';
 import { starveInPlace } from './wellbeing';
 import {
   currentVelocity,
@@ -1399,42 +1400,15 @@ export function dropsyWorldInPlace(world: MutableWorld, progress?: number): void
  * Geste de soin contre les points blancs, le velours et les champignons
  * (`applyTreatmentInPlace`, issues #361, #532, #548), **en modifiant** l'eau de `world` s'il
  * est accepté : quantité `amount` (°C, g/L ou dose) du traitement `kind`, avec les espèces et
- * le nombre de malades du bac. Réservé au propriétaire unique du monde (`ui/aquarium-host`).
+ * les malades du bac (`treatmentContextOf`). Réservé au propriétaire unique du monde (`ui/aquarium-host`).
  */
 export function treatWorldInPlace(
   world: MutableWorld,
   kind: TreatmentKind,
   amount: number,
 ): TreatmentOutcome {
-  let infected = 0;
-  let velvet = 0;
-  let fungus = 0;
-  let dropsy = 0;
-  for (const entity of world.entities) {
-    const ich = isIchAge(entity.ich);
-    const veil = isVelvetProgress(entity.velvet);
-    const cotton = isFungusProgress(entity.fungus);
-    if (ich || veil || cotton) {
-      infected += 1;
-    }
-    if (veil) {
-      velvet += 1;
-    }
-    if (cotton) {
-      fungus += 1;
-    }
-    if (isDropsyProgress(entity.dropsy)) {
-      dropsy += 1;
-    }
-  }
-  return applyTreatmentInPlace(world.water as MutableWaterState, kind, amount, {
-    environment: world.environment,
-    species: world.entities.map((entity) => entity.species),
-    infected,
-    velvet,
-    fungus,
-    dropsy,
-  });
+  const context = treatmentContextOf(world.environment, world.entities);
+  return applyTreatmentInPlace(world.water as MutableWaterState, kind, amount, context);
 }
 
 /**
