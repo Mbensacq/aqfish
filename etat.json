@@ -17224,10 +17224,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T06:39:50.201Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T06:40:13.940Z",
+          "note": "Issue #1242 : Scénario « L'eau du robinet » (S)"
         }
       },
       "metriques": {}
