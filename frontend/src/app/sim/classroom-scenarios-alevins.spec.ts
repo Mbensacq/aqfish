@@ -135,10 +135,10 @@ describe('scénario « Les alevins cachés » (#1244)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(FRY_SCENARIO, facts);
 
-  it('valide, proposé avant-dernier, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé troisième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(FRY_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('alevins')).toBe(FRY_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(FRY_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-3)).toBe(FRY_SCENARIO);
     expect(FRY_SCENARIO.level).toBe('decouverte');
     expect(FRY_SCENARIO.durationMinutes).toBe(20);
     expect(FRY_SCENARIO.steps.map((step) => step.id)).toEqual([

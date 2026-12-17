@@ -116,6 +116,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Fry saved, grown into juveniles: at least 3',
       ],
       [
+        { kind: 'tannins-at-least', strength: 1.5 },
+        'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
+        'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',
+      ],
+      [
         { kind: 'quarantine-days-at-least', species: 'platy', days: 3 },
         'En quarantaine sans interruption : platy, au moins 3 jour(s) de jeu',
         'In quarantine without a break: platy, at least 3 game day(s)',

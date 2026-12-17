@@ -329,6 +329,7 @@ const CONDITION_FIELDS: {
   'egg-hatched': {},
   'animal-in-quarantine': { species: oneOf(isSpeciesId, 'species') },
   'quarantine-days-at-least': { species: oneOf(isSpeciesId, 'species'), days: isNumber },
+  'tannins-at-least': { strength: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

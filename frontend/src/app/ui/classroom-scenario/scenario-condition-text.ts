@@ -17,6 +17,8 @@ const NEST_GOAL_KEYS: Readonly<Record<NestGoal, MessageKey>> = {
 /** Chiffres après la virgule au plus : concentrations et pH au centième, le reste au dixième. */
 const MG_DIGITS = 2;
 const PH_DIGITS = 2;
+/** Réserve de tanins des feuilles de catappa (#1246) : au centième, comme `catappaStrength`. */
+const TANNINS_DIGITS = 2;
 const CELSIUS_DIGITS = 1;
 const HOURS_DIGITS = 1;
 const HARDNESS_DIGITS = 1;
@@ -141,6 +143,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'dropsy-visible-at-most': (c, w) =>
     w.t('scenario.condition.dropsyVisibleAtMost', { count: c.count }),
   'fry-alive-at-least': (c, w) => w.t('scenario.condition.fryAliveAtLeast', { count: c.count }),
+  'tannins-at-least': (c, w) =>
+    w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>
     w.t('scenario.condition.quarantineDaysAtLeast', {
       species: speciesLabelsIn(w.t, c.species).singular,

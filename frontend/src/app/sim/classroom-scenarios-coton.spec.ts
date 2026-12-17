@@ -138,10 +138,10 @@ describe('scénario « Le coton blanc » (#1227)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(FUNGUS_SCENARIO, facts);
 
-  it('valide, proposé septième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé huitième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(FUNGUS_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('coton-blanc')).toBe(FUNGUS_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-7)).toBe(FUNGUS_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-8)).toBe(FUNGUS_SCENARIO);
     expect(FUNGUS_SCENARIO.level).toBe('intermediaire');
     expect(FUNGUS_SCENARIO.durationMinutes).toBe(20);
     expect(FUNGUS_SCENARIO.steps.map((step) => step.id)).toEqual([

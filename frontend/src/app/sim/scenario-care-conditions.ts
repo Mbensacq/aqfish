@@ -7,7 +7,7 @@ import { countOutOf, MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { isNestGoal, nestAtLeast } from './scenario-bubble-nest';
 import { MAX_EXUVIAE } from './shrimp-molt';
 import { quarantineDaysMet } from './scenario-quarantine-days';
-import { chlorineAtMost, chlorineThresholdOutOf } from './scenario-tap-water';
+import { isProductCondition, productConditionMet, productUnreachable } from './scenario-catappa';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 
 /**
@@ -26,7 +26,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * que seul le conditionneur retire d'un coup ; et le ventre gonflé de l'hydropisie (#1243), qui
  * ne dégonfle qu'en eau propre, avant le stade avancé ; et les alevins sauvés (#1244), que seules des
  * plantes denses gardent en vie jusqu'au stade juvénile ; et la durée d'une quarantaine (#1245), que
- * seul un animal gardé à part sans interruption remplit. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * seul un animal gardé à part sans interruption remplit ; et les tanins des feuilles de catappa
+ * (#1246), que seules des feuilles posées apportent. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -52,7 +53,8 @@ export type CareCondition = Extract<
       | 'chlorine-at-most'
       | 'dropsy-visible-at-most'
       | 'fry-alive-at-least'
-      | 'quarantine-days-at-least';
+      | 'quarantine-days-at-least'
+      | 'tannins-at-least';
   }
 >;
 
@@ -75,6 +77,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'dropsy-visible-at-most',
   'fry-alive-at-least',
   'quarantine-days-at-least',
+  'tannins-at-least',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -186,6 +189,9 @@ export function careConditionMet(
   if (isQuarantineCondition(condition)) {
     return quarantineConditionMet(condition, progress, facts);
   }
+  if (isProductCondition(condition)) {
+    return productConditionMet(condition, facts);
+  }
   switch (condition.kind) {
     case 'ich-treatment-active':
       return facts.ichTreatment;
@@ -207,8 +213,6 @@ export function careConditionMet(
       return facts.exuviae >= condition.count;
     case 'bubble-nest-at-least':
       return nestAtLeast(facts.bubbleNest, condition.phase);
-    case 'chlorine-at-most':
-      return chlorineAtMost(facts.chlorine, condition.mgPerLiter);
     case 'fry-alive-at-least':
       return facts.fryAlive >= condition.count;
   }
@@ -262,15 +266,16 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * de même que le nombre d'alevins sauvés, dans [1, `MAX_TOTAL_FISH`] (#1244),
  * et l'état visé du nid de bulles, `construction` ou `acheve` (#1229), et le seuil de chlore, dans
  * [0, `MAX_CHLORINE`[ (#1242 ; au maximum, la condition serait toujours vraie), et la durée d'une
- * quarantaine (`quarantineUnreachable`, #1245).
+ * quarantaine (`quarantineUnreachable`, #1245), et la réserve de tanins, dans
+ * ]0, `MAX_CATAPPA_LEAVES`] (#1246, `productUnreachable`).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
     const [min, max, what] = COUNT_BOUNDS[condition.kind];
     return countOutOf(condition.count, min, max, what);
   }
-  if (condition.kind === 'chlorine-at-most') {
-    return chlorineThresholdOutOf(condition.mgPerLiter);
+  if (isProductCondition(condition)) {
+    return productUnreachable(condition);
   }
   if (condition.kind === 'bubble-nest-at-least') {
     return isNestGoal(condition.phase)

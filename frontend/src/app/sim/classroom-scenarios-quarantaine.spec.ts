@@ -176,10 +176,10 @@ describe('scénario « La quarantaine du nouveau » (#1245)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(QUARANTINE_SCENARIO, facts);
 
-  it('valide, proposé en dernier, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé avant-dernier, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(QUARANTINE_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('quarantaine')).toBe(QUARANTINE_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(QUARANTINE_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(QUARANTINE_SCENARIO);
     expect(QUARANTINE_SCENARIO.level).toBe('intermediaire');
     expect(QUARANTINE_SCENARIO.durationMinutes).toBe(20);
     expect(QUARANTINE_SCENARIO.steps.map((step) => step.id)).toEqual([

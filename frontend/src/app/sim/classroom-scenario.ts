@@ -1,4 +1,5 @@
 import { algaeCoverage, lightingOf, sampleAlgae, setLightingInPlace } from './algae';
+import { catappaStrength } from './catappa';
 import { bubbleNestState, type BubbleNestState, type NestGoal } from './bubble-nest';
 import { MAX_TOTAL_FISH } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
@@ -217,7 +218,13 @@ export type ScenarioCondition =
       readonly kind: 'quarantine-days-at-least';
       readonly species: SpeciesId;
       readonly days: number;
-    };
+    }
+  /**
+   * Réserve de tanins des feuilles de catappa (`catappaStrength`, `sim/catappa.ts`, #1246) au
+   * moins `strength`, dans ]0, `MAX_CATAPPA_LEAVES`] : 1 par feuille neuve, qui baisse à mesure
+   * que la feuille se décompose.
+   */
+  | { readonly kind: 'tannins-at-least'; readonly strength: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -486,6 +493,8 @@ export interface ScenarioFacts {
   readonly dropsyVisible: number;
   /** Alevins sauvés, devenus juvéniles, du bac affiché (`countFrySaved`, #1244). */
   readonly fryAlive: number;
+  /** Réserve de tanins des feuilles de catappa, 0 sans feuille (`catappaStrength`, #1246). */
+  readonly tannins: number;
 }
 
 /** Avancement d'un scénario. */
@@ -562,6 +571,7 @@ export function scenarioFacts(
     chlorine: world.water.chlorine ?? 0,
     dropsyVisible: countDropsyVisible(world.entities) + (quarantine.dropsyVisible ?? 0),
     fryAlive: countFrySaved(world.entities),
+    tannins: catappaStrength(world.water.catappa),
   };
 }
 

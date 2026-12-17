@@ -1,4 +1,12 @@
 import {
+  CATAPPA_DECAY_DAYS,
+  CATAPPA_LEAVES,
+  CATAPPA_LOW_PH,
+  CATAPPA_START_PH,
+  CATAPPA_TARGET_PH,
+} from '../../sim/classroom-scenario-catappa';
+import { CATAPPA_PH_FLOOR } from '../../sim/catappa';
+import {
   DROPSY_CHANGE_PERCENT,
   DROPSY_DEFLATE_MINUTES,
   DROPSY_MARGIN_MINUTES,
@@ -22,7 +30,7 @@ import { frenchNumber } from '../../sim/species-sheet';
 
 /**
  * Textes des scénarios de l'épopée « Classe : l'eau et les soins, suite » (v1.57, #1242,
- * #1243, #1244, #1245, ADR 0214), en français : ceux de la simulation (vérifié par `scenario-texts.spec.ts`). Les
+ * #1243, #1244, #1245, #1246, ADR 0214), en français : ceux de la simulation (vérifié par `scenario-texts.spec.ts`). Les
  * indices sont dans `catalog-scenario-hints-fr.ts`.
  */
 export const SCENARIO_WATER_CARE_FR = {
@@ -119,4 +127,26 @@ export const SCENARIO_WATER_CARE_FR = {
   'scenario.quarantaine.test.action': '« Entretien » en bas : « Fait » sur « Test de l’eau ».',
   'scenario.quarantaine.test.why':
     'Le platy reviendra dans cette eau : elle doit être bonne, et proche de celle de la quarantaine, pour une acclimatation douce.',
+  'scenario.condition.tanninsAtLeast':
+    'Tanins des feuilles de catappa : réserve d’au moins {value} (1 par feuille neuve)',
+  'scenario.catappa.title': 'La feuille de catappa',
+  'scenario.catappa.goal':
+    'Voir comment des feuilles de catappa baissent doucement le pH d’une eau trop calcaire pour les néons, et jusqu’où elles agissent.',
+  'scenario.catappa.conclusion':
+    'Les feuilles de catappa baissent le pH doucement, sans à-coup, mais leur effet s’arrête quand elles sont décomposées : il faut les remplacer. Elles ne remplacent pas un test de l’eau, et un changement d’eau ramène le pH de l’eau du robinet. Dans un vrai bac très calcaire, les carbonates (KH) amortissent leur effet (Seachem ; approximation de jeu : ici, la dureté ne change pas).',
+  'scenario.catappa.test.title': 'Mesurer le pH de départ',
+  'scenario.catappa.test.action':
+    '« Pharmacie », Tests de l’eau : kit « pH » ; puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.catappa.test.why': `L’eau du robinet de ce bac est calcaire : pH ${frenchNumber(CATAPPA_START_PH)}. Les néons la supportent, mais ils préfèrent une eau plus acide, jusqu’à ${frenchNumber(CATAPPA_TARGET_PH)} (approximation de jeu).`,
+  'scenario.catappa.leaves.title': 'Poser des feuilles de catappa',
+  'scenario.catappa.leaves.action': `Réglages, Soins et produits : « Ajouter une feuille de catappa », ${CATAPPA_LEAVES} fois.`,
+  'scenario.catappa.leaves.why':
+    'La feuille de catappa (amandier tropical) libère des tanins qui teintent l’eau de brun et l’acidifient un peu (Seachem). Une seule feuille agit trop lentement dans ce grand bac de 288 litres.',
+  'scenario.catappa.ph.title': 'Voir le pH baisser',
+  'scenario.catappa.ph.action': `Laissez tourner le bac (vitesse ×4) et suivez la jauge pH jusqu’à ${frenchNumber(CATAPPA_TARGET_PH)}.`,
+  'scenario.catappa.ph.why':
+    'Les tanins acidifient l’eau peu à peu, sans à-coup : le banc s’y habitue (approximation de jeu). L’eau brunit, ce sont les tanins.',
+  'scenario.catappa.low.title': 'Voir jusqu’où elles agissent',
+  'scenario.catappa.low.action': `Laissez encore tourner le bac : le pH continue de baisser, de moins en moins vite, jusqu’à ${frenchNumber(CATAPPA_LOW_PH)}.`,
+  'scenario.catappa.low.why': `Les tanins tirent le pH vers ${frenchNumber(CATAPPA_PH_FLOOR)}, jamais plus bas, de moins en moins vite : la feuille s’épuise en se décomposant, en ${CATAPPA_DECAY_DAYS} jours de jeu (approximation de jeu).`,
 } as const;
