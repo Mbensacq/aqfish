@@ -22,7 +22,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * médicament dans une eau propre ; et les exuvies des crevettes (#1228), qui n'apparaissent qu'avec
  * le temps, une mue après l'autre ; et le nid de bulles du gourami (#1229), qui ne s'achève que
  * dans une eau chaude et calme, le mâle bien nourri ; et le chlore de l'eau du robinet (#1242),
- * que seul le conditionneur retire d'un coup. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * que seul le conditionneur retire d'un coup ; et le ventre gonflé de l'hydropisie (#1243), qui
+ * ne dégonfle qu'en eau propre, avant le stade avancé. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -45,7 +46,8 @@ export type CareCondition = Extract<
       | 'fungus-visible-at-most'
       | 'exuviae-at-least'
       | 'bubble-nest-at-least'
-      | 'chlorine-at-most';
+      | 'chlorine-at-most'
+      | 'dropsy-visible-at-most';
   }
 >;
 
@@ -65,6 +67,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'exuviae-at-least',
   'bubble-nest-at-least',
   'chlorine-at-most',
+  'dropsy-visible-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -113,16 +116,26 @@ export function currentAtLeast(actual: CurrentLevel, wanted: CurrentLevel): bool
 /** Condition de soin portée sur le nombre d'animaux montrant une maladie. */
 type SickCountCondition = Extract<
   CareCondition,
-  { readonly kind: 'fin-rot-visible-at-most' | 'velvet-visible-at-most' | 'fungus-visible-at-most' }
+  {
+    readonly kind:
+      | 'fin-rot-visible-at-most'
+      | 'velvet-visible-at-most'
+      | 'fungus-visible-at-most'
+      | 'dropsy-visible-at-most';
+  }
 >;
 
-/** Fait compté par chaque condition sur les malades visibles (#1225, #1226, #1227). */
+/** Fait compté par chaque condition sur les malades visibles (#1225, #1226, #1227, #1243). */
 const SICK_FACTS: Readonly<
-  Record<SickCountCondition['kind'], 'finRotVisible' | 'velvetVisible' | 'fungusVisible'>
+  Record<
+    SickCountCondition['kind'],
+    'finRotVisible' | 'velvetVisible' | 'fungusVisible' | 'dropsyVisible'
+  >
 > = {
   'fin-rot-visible-at-most': 'finRotVisible',
   'velvet-visible-at-most': 'velvetVisible',
   'fungus-visible-at-most': 'fungusVisible',
+  'dropsy-visible-at-most': 'dropsyVisible',
 };
 
 /** Vrai si `condition` porte sur le nombre d'animaux montrant une maladie. */
@@ -182,6 +195,7 @@ const COUNT_BOUNDS: Readonly<
   'fin-rot-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'nageoires effilochées'],
   'velvet-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'voile du velours'],
   'fungus-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'coton des champignons'],
+  'dropsy-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'ventre gonflé de l’hydropisie'],
   'exuviae-at-least': [1, MAX_EXUVIAE, 'exuvies au sol'],
 };
 
@@ -193,7 +207,8 @@ const COUNT_BOUNDS: Readonly<
  * [1, `MAX_SCENARIO_DAYS`] (#1200), et la force du courant, `doux` ou `fort` (coupé, la condition
  * serait toujours vraie), et le nombre d'animaux aux nageoires effilochées, entier sous
  * `MAX_TOTAL_FISH` (#1225 ; au maximum, la condition serait toujours vraie), de même que le
- * nombre d'animaux au voile du velours (#1226) et au coton des champignons (#1227), et le nombre
+ * nombre d'animaux au voile du velours (#1226), au coton des champignons (#1227) et au ventre
+ * gonflé de l'hydropisie (#1243), et le nombre
  * d'exuvies au sol, entier dans [1, `MAX_EXUVIAE`] (#1228 ; à 0, la condition serait toujours vraie),
  * et l'état visé du nid de bulles, `construction` ou `acheve` (#1229), et le seuil de chlore, dans
  * [0, `MAX_CHLORINE`[ (#1242 ; au maximum, la condition serait toujours vraie).

@@ -195,4 +195,12 @@ export const SCENARIO_HINTS_FR = {
     'Le bouton « Robinet » enfoncé signifie une eau non traitée : relâchez-le avant de changer l’eau.',
   'scenario.eauRobinet.check.hint':
     'Si l’alerte du chlore est revenue, l’eau versée n’était pas traitée.',
+  'scenario.hydropisie.observe.hint':
+    'L’alerte est en bas du tableau de bord, sous la santé des poissons. Puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.hydropisie.isolate.hint':
+    'Créez d’abord le bac de quarantaine dans Réglages, Bac et milieu, puis transférez le guppy à l’épuisette. Le sel, la chaleur et le médicament ne le soignent pas.',
+  'scenario.hydropisie.water.hint':
+    'Un changement d’eau ne suffit pas : faites-en un deuxième et suivez la jauge NO₂⁻.',
+  'scenario.hydropisie.check.hint':
+    'Rien à régler : accélérez le temps et regardez le guppy de près dans la quarantaine.',
 } as const;

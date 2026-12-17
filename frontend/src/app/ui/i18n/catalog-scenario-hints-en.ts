@@ -186,4 +186,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'The “Tap” button pressed down means untreated water: release it before changing the water.',
   'scenario.eauRobinet.check.hint':
     'If the chlorine alert has come back, the water poured in was not treated.',
+  'scenario.hydropisie.observe.hint':
+    'The alert is at the bottom of the dashboard, under the fish health. Then, in the Maintenance panel, click “Done” on the “Water test” row.',
+  'scenario.hydropisie.isolate.hint':
+    'First create the quarantine tank in Settings, Tank and setting, then move the guppy with the net. Salt, heat and medication do not cure it.',
+  'scenario.hydropisie.water.hint':
+    'One water change is not enough: do a second one and watch the NO₂⁻ gauge.',
+  'scenario.hydropisie.check.hint':
+    'Nothing to set: speed up time and watch the guppy closely in the quarantine tank.',
 };

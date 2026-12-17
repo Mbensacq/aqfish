@@ -1,6 +1,7 @@
 import { isFilterMature, type BacteriaStarterOutcome } from './bacteria-starter';
 import { isDecorMode } from './care-mode';
 import { isSick } from './diseases';
+import { countDropsyVisible } from './scenario-dropsy';
 import { filterMaturityPercent } from './filter-maturation';
 import { findTank, placeOf, type RoomState, type RoomTank, type TankSizeId } from './room-state';
 import type { EnvironmentId } from './environment';
@@ -185,6 +186,8 @@ export interface QuarantineEntry {
   readonly filter: number | null;
   /** Cure des points blancs en cours dans ce bac (`WaterState.ichCure` présente, #1177). */
   readonly treating: boolean;
+  /** Animaux au ventre gonflé de l'hydropisie (`countDropsyVisible`, #1243) ; absent : aucun. */
+  readonly dropsy?: number;
 }
 
 /** Ce que la liste des bacs montre de la quarantaine (#547). */
@@ -215,9 +218,16 @@ export function quarantineView(
       sick: sickCount(tank),
       filter: immatureFilterPercent(tank),
       treating: tank.world.water.ichCure !== undefined,
+      ...dropsyEntry(tank),
     })),
     sickHere: sickCount(selected),
   };
+}
+
+/** Champ `dropsy` d'un bac de la liste : présent seulement s'il compte un ventre gonflé (#1243). */
+function dropsyEntry(tank: Pick<RoomTank, 'world'>): { readonly dropsy?: number } {
+  const dropsy = countDropsyVisible(tank.world.entities);
+  return dropsy > 0 ? { dropsy } : {};
 }
 
 /** Deux vues égales (signal de l'hôte : pas de nouvelle valeur à chaque relevé). */
@@ -233,6 +243,7 @@ export function sameQuarantine(a: QuarantineView, b: QuarantineView): boolean {
         t.sick === u.sick &&
         t.filter === u.filter &&
         t.treating === u.treating &&
+        (t.dropsy ?? 0) === (u.dropsy ?? 0) &&
         t.species.length === u.species.length &&
         t.species.every((s, j) => s === u.species[j])
       );
@@ -242,11 +253,13 @@ export function sameQuarantine(a: QuarantineView, b: QuarantineView): boolean {
 
 /**
  * Ce qu'un scénario guidé lit de la quarantaine (#1177, ADR 0214) : espèces présentes dans les
- * bacs de quarantaine, sans doublon, et cure des points blancs en cours dans l'un d'eux.
+ * bacs de quarantaine, sans doublon, cure des points blancs en cours dans l'un d'eux, et animaux
+ * au ventre gonflé de l'hydropisie, tous bacs de quarantaine confondus (#1243 ; absent : aucun).
  */
 export interface QuarantineFacts {
   readonly quarantined: readonly SpeciesId[];
   readonly quarantineTreatment: boolean;
+  readonly dropsyVisible?: number;
 }
 
 /** Aucune quarantaine : rien d'isolé, rien de soigné. */
@@ -260,5 +273,6 @@ export function quarantineFacts(view: QuarantineView): QuarantineFacts {
   return {
     quarantined: [...new Set(view.tanks.flatMap((tank) => tank.species))],
     quarantineTreatment: view.tanks.some((tank) => tank.treating),
+    dropsyVisible: view.tanks.reduce((sum, tank) => sum + (tank.dropsy ?? 0), 0),
   };
 }
