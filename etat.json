@@ -17220,7 +17220,7 @@
       "debut": "2026-12-17T06:39:50.201Z",
       "type": "fonctionnalite",
       "issue": 1242,
-      "pr": null,
+      "pr": 1251,
       "version": null,
       "phases": {
         "planif": {
