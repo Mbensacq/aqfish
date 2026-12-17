@@ -19,6 +19,12 @@ export const GESTURES_EN: Readonly<Record<keyof typeof GESTURES_FR, string>> = {
   'treatmentGesture.invalidDose': 'Invalid dose: a positive amount is expected.',
   'treatmentGesture.noPatient':
     'No sick animal: no treatment to give (a needless product wears the fish down).',
+  'treatmentGesture.finRot.medicament':
+    'Medication refused: it does not cure frayed fins; the cause is the water. Change part of the water.',
+  'treatmentGesture.finRot.sel':
+    'Salt refused: it does not cure frayed fins; the cause is the water. Change part of the water.',
+  'treatmentGesture.finRot.chaleur':
+    'Heat refused: it does not cure frayed fins; the cause is the water. Change part of the water.',
   'treatmentGesture.salt.overdose':
     'Overdose refused: {salt} g/L would exceed the 5 g/L of the treatment (Merck); see the “Products and treatments” page of the wiki.',
   'treatmentGesture.salt.dose': 'Salt: {salt} g/L.',

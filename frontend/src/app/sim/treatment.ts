@@ -172,12 +172,14 @@ export const SALT_SENSITIVE: ReadonlySet<SpeciesId> = new Set<SpeciesId>([
 ]);
 
 /**
- * Raison d'un refus : dose invalide, aucun malade, produit toxique pour un animal du bac,
- * surdosage, chaleur au plafond de l'espèce, chaleur montée trop vite.
+ * Raison d'un refus : dose invalide, aucun malade, maladie de l'eau qu'aucun produit ne soigne
+ * (nageoires effilochées, issue #1234), produit toxique pour un animal du bac, surdosage,
+ * chaleur au plafond de l'espèce, chaleur montée trop vite.
  */
 export type TreatmentRefusal =
   | 'dose-invalide'
   | 'aucun-malade'
+  | 'cause-eau'
   | 'toxique'
   | 'surdosage'
   | 'plafond-espece'
@@ -224,6 +226,11 @@ export interface TreatmentContext {
    * `infected` (aucun traitement du panneau ne la soigne) ; absent : aucun.
    */
   readonly dropsy?: number;
+  /**
+   * Animaux aux nageoires effilochées visibles (issue #1234), comptés à part : la cause est
+   * l'eau, aucun produit du panneau ne les soigne ; absent : aucun.
+   */
+  readonly finRot?: number;
 }
 
 /**
@@ -413,7 +420,8 @@ export function treatmentHazard(
 /**
  * Geste de soin `kind` de quantité `amount` (°C, g/L ou dose), **en modifiant** `water`
  * seulement s'il est accepté. Refus, sans rien modifier : quantité non finie, nulle ou
- * négative (`dose-invalide`) ; aucun malade (`aucun-malade`) ; sel ou médicament avec un
+ * négative (`dose-invalide`) ; aucun malade soignable (`cause-eau` si des nageoires sont
+ * effilochées, `aucun-malade` sinon) ; sel ou médicament avec un
  * amphibien ou un invertébré (`toxique`) ; sel au-delà de 5 g/L, médicament au-delà d'une
  * dose par geste ou redosé trop tôt (`surdosage`) ; chaleur déjà au plafond des espèces
  * (`plafond-espece`) ou ajoutée avant que l'eau ait rejoint la consigne (`montee-trop-rapide` :
@@ -438,7 +446,7 @@ export function applyTreatmentInPlace(
   return outcome.ok ? withTreatmentWarnings(outcome, water, context) : outcome;
 }
 
-/** Refus commun à tous les gestes (dose, aucun malade, toxicité), ou `null`. */
+/** Refus commun à tous les gestes (dose, aucun malade, cause dans l'eau, toxicité), ou `null`. */
 function treatmentRefusal(
   kind: TreatmentKind,
   amount: number,
@@ -448,7 +456,9 @@ function treatmentRefusal(
     return refuse(kind, 'dose-invalide', gestureText('invalidDose'));
   }
   if (!(context.infected > 0)) {
-    return refuse(kind, 'aucun-malade', gestureText('noPatient'));
+    return (context.finRot ?? 0) > 0
+      ? refuse(kind, 'cause-eau', gestureText(`finRot.${kind}`))
+      : refuse(kind, 'aucun-malade', gestureText('noPatient'));
   }
   return treatmentHazard(kind, context.species);
 }

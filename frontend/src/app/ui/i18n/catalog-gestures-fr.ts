@@ -18,6 +18,12 @@ export const GESTURES_FR = {
   'treatmentGesture.invalidDose': 'Dose invalide : une quantité positive est attendue.',
   'treatmentGesture.noPatient':
     'Aucun animal malade : pas de traitement à donner (un produit inutile use les poissons).',
+  'treatmentGesture.finRot.medicament':
+    "Médicament refusé : il ne soigne pas les nageoires effilochées ; la cause est l'eau. Changer une partie de l'eau.",
+  'treatmentGesture.finRot.sel':
+    "Sel refusé : il ne soigne pas les nageoires effilochées ; la cause est l'eau. Changer une partie de l'eau.",
+  'treatmentGesture.finRot.chaleur':
+    "Chaleur refusée : elle ne soigne pas les nageoires effilochées ; la cause est l'eau. Changer une partie de l'eau.",
   'treatmentGesture.salt.overdose':
     'Surdosage refusé : {salt} g/L dépasseraient les 5 g/L du traitement (Merck) ; voir la page « Produits et traitements » du wiki.',
   'treatmentGesture.salt.dose': 'Sel : {salt} g/L.',
