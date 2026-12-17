@@ -17168,6 +17168,12 @@
           "debut": "2026-12-17T03:14:44.702Z",
           "fin": "2026-12-17T03:52:19.471Z",
           "note": "Verdict OK, 1 bug mineur (#1241 capture non déterministe), captures publiées identiques c473, mutation non rejouée (délai)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T03:53:05.009Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
