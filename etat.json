@@ -17177,6 +17177,24 @@
         }
       },
       "metriques": {}
+    },
+    "475": {
+      "numero": 475,
+      "date": "2026-12-17",
+      "debut": "2026-12-17T04:30:56.366Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T04:30:56.366Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
