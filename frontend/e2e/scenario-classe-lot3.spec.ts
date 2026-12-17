@@ -41,6 +41,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'coton-blanc': 'Lancer « Le coton blanc »',
   'mue-des-crevettes': 'Lancer « La mue des crevettes »',
   'nid-de-bulles': 'Lancer « Le nid de bulles »',
+  'eau-du-robinet': 'Lancer « L’eau du robinet »',
 };
 
 /**

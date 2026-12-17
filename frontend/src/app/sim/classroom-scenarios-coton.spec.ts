@@ -141,7 +141,7 @@ describe('scénario « Le coton blanc » (#1227)', () => {
   it('valide, proposé antépénultième, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(FUNGUS_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('coton-blanc')).toBe(FUNGUS_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-3)).toBe(FUNGUS_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-4)).toBe(FUNGUS_SCENARIO);
     expect(FUNGUS_SCENARIO.level).toBe('intermediaire');
     expect(FUNGUS_SCENARIO.durationMinutes).toBe(20);
     expect(FUNGUS_SCENARIO.steps.map((step) => step.id)).toEqual([

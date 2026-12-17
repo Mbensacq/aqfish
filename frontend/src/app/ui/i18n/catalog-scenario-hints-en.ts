@@ -178,4 +178,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'A single click on “Feed” is enough; watch the gouramis come up to eat.',
   'scenario.nidBulles.nest.hint':
     'Speed up time and watch the surface above the male. Do not set the current to strong.',
+  'scenario.eauRobinet.test.hint':
+    'The red alert is at the bottom, under the fish health; the test is ticked in the Maintenance panel.',
+  'scenario.eauRobinet.dose.hint':
+    'The conditioner is in Settings, Care and products section, on the tap water row.',
+  'scenario.eauRobinet.change.hint':
+    'The “Tap” button pressed down means untreated water: release it before changing the water.',
+  'scenario.eauRobinet.check.hint':
+    'If the chlorine alert has come back, the water poured in was not treated.',
 };

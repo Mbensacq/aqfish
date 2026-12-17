@@ -341,6 +341,8 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     spongeDirt: 0.5,
     leftoverFood: 3,
     dayOfYear: 30,
+    chlorine: 0.15,
+    untreatedTap: true,
   };
 
   /** Une condition de chaque genre (`Record` : un genre oublié ne compile pas). */
@@ -375,6 +377,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'fungus-visible-at-most': { kind: 'fungus-visible-at-most', count: 0 },
     'exuviae-at-least': { kind: 'exuviae-at-least', count: 1 },
     'bubble-nest-at-least': { kind: 'bubble-nest-at-least', phase: 'acheve' },
+    'chlorine-at-most': { kind: 'chlorine-at-most', mgPerLiter: 0 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -729,6 +732,69 @@ describe('parseScenario : nid de bulles du gourami (#1229)', () => {
     const MARK = 987654321;
     const scenario = raw(nest);
     at(MARK)(scenario);
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : chlore de l’eau du robinet (#1242)', () => {
+  const tap = classroomScenarioById('eau-du-robinet') as ClassroomScenario;
+
+  /** Analyse « L'eau du robinet » modifiée par `patch`. */
+  function parseTap(patch: (scenario: Raw) => void) {
+    const scenario = raw(tap);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Deuxième consigne : `chlorine-at-most` avec `mgPerLiter`. */
+  const atMost = (mgPerLiter: unknown) => (s: Raw) =>
+    (s.steps[1]['condition'] = { kind: 'chlorine-at-most', mgPerLiter });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(tap).toBeDefined();
+    expect(parseScenario(exportScenario(tap))).toEqual({ ok: true, scenario: tap });
+  });
+
+  it('condition « chlorine-at-most » : seuils sous le chlore de départ acceptés, autres refusés', () => {
+    for (const value of [0, 0.019, 0.1]) {
+      expect(parseTap(atMost(value)).ok, String(value)).toBe(true);
+    }
+    // 0,15 et 1,99 : déjà vraies sur le bac de départ (0,15 mg/L) ; 2 et plus : toujours vraies.
+    for (const value of [-0.01, 0.15, 1.99, 2, 3]) {
+      expect(parseTap(atMost(value)).ok, String(value)).toBe(false);
+    }
+    for (const value of ['0', null, true, [0]]) {
+      const error = errorOf(parseTap(atMost(value)));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[1].condition.mgPerLiter');
+    }
+    const missing = errorOf(
+      parseTap((s) => (s.steps[1]['condition'] = { kind: 'chlorine-at-most' })),
+    );
+    expect([missing.code, missing.path]).toEqual([
+      'missing-field',
+      'steps[1].condition.mgPerLiter',
+    ]);
+  });
+
+  it('départ : chlore dans [0, 2] et eau non traitée booléenne, sinon refusés', () => {
+    for (const chlorine of [0.05, 2]) {
+      expect(parseTap((s) => (s.start['chlorine'] = chlorine)).ok, String(chlorine)).toBe(true);
+    }
+    for (const chlorine of [-1, 2.5]) {
+      expect(parseTap((s) => (s.start['chlorine'] = chlorine)).ok, String(chlorine)).toBe(false);
+    }
+    expect(errorOf(parseTap((s) => (s.start['chlorine'] = '0.15'))).code).toBe('wrong-type');
+    expect(parseTap((s) => (s.start['untreatedTap'] = false)).ok).toBe(true);
+    const flag = errorOf(parseTap((s) => (s.start['untreatedTap'] = 'oui')));
+    expect([flag.code, flag.path]).toEqual(['wrong-type', 'start.untreatedTap']);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(tap);
+    atMost(MARK)(scenario);
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

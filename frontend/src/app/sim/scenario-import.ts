@@ -275,6 +275,8 @@ const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   spongeDirt: { check: isNumber, optional: true },
   leftoverFood: { check: isNumber, optional: true },
   dayOfYear: { check: isNumber, optional: true },
+  chlorine: { check: isNumber, optional: true },
+  untreatedTap: { check: isBoolean, optional: true },
 };
 
 /** Genre de condition. */
@@ -319,6 +321,7 @@ const CONDITION_FIELDS: {
   'fungus-visible-at-most': { count: isNumber },
   'exuviae-at-least': { count: isNumber },
   'bubble-nest-at-least': { phase: oneOf(isNestGoal, 'nest-phase') },
+  'chlorine-at-most': { mgPerLiter: isNumber },
   'egg-hatched': {},
   'animal-in-quarantine': { species: oneOf(isSpeciesId, 'species') },
   'quarantine-treatment-active': {},

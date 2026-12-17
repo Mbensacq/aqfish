@@ -13,6 +13,7 @@ import { VELVET_SCENARIO } from './classroom-scenario-velvet';
 import { FUNGUS_SCENARIO } from './classroom-scenario-fungus';
 import { MOLT_SCENARIO } from './classroom-scenario-molt';
 import { BUBBLE_NEST_SCENARIO } from './classroom-scenario-bubble-nest';
+import { TAP_WATER_SCENARIO } from './classroom-scenario-tap-water';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -99,7 +100,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * blanc au départ, nourri ; couvre la progression des champignons sans traitement. « La mue des
  * crevettes » (#1228) : bac mûr, six crevettes cerises, nourri ; couvre les mues, les exuvies et
  * leur dissolution. « Le nid de bulles » (#1229) : bac mûr à 24 °C sans chauffage, un couple de
- * gouramis nains, nourri ; couvre la faim et l'eau du nid sans chauffage (aucun nid).
+ * gouramis nains, nourri ; couvre la faim et l'eau du nid sans chauffage (aucun nid). « L'eau du
+ * robinet » (#1242) : bac mûr, huit néons, chlore d'un changement d'eau non traitée, nourri ;
+ * couvre l'eau « mauvaise » par le seul chlore, qui ne part pas sans conditionneur.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -114,6 +117,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'coton-blanc': ['01e8f85c26142e', '0bd0ee9a5312bc', '146010d41774c7'],
   'mue-des-crevettes': ['1e9438b8f7fffe', '1af239d08fedac', '0f7af6c8007ab8'],
   'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '0f1a2091746149'],
+  'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
 };
 
 /**
@@ -381,6 +385,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « nid-de-bulles » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['nid-de-bulles']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « L’eau du robinet », nourri : chlore sans conditionneur (#1242)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(TAP_WATER_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « eau-du-robinet » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['eau-du-robinet']);
     },
     TIMEOUT_MS,
   );

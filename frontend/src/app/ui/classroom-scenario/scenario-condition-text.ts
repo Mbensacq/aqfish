@@ -136,6 +136,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'exuviae-at-least': (c, w) => w.t('scenario.condition.exuviaeAtLeast', { count: c.count }),
   'bubble-nest-at-least': (c, w) =>
     w.t('scenario.condition.bubbleNestAtLeast', { phase: w.t(NEST_GOAL_KEYS[c.phase]) }),
+  'chlorine-at-most': (c, w) =>
+    w.t('scenario.condition.chlorineAtMost', { value: w.number(c.mgPerLiter, MG_DIGITS) }),
 };
 
 /**

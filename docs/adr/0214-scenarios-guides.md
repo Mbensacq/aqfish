@@ -1005,3 +1005,37 @@ Cinquième scénario de l'épopée v1.56 : un comportement naturel demande toute
   refus d'import `scenario.import.detail.unknown.nestPhase`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `nid-de-bulles` (bac
   de départ nourri, sans chauffage : aucun nid).
+
+## Lot 36 : « L'eau du robinet » (#1242, Dev, cycle 476)
+
+Premier scénario de l'épopée v1.57 « Classe : l'eau et les soins, suite » : traiter l'eau avant de
+changer l'eau.
+
+- **Bac de départ** : tropical **mûr**, huit néons, juste après un changement d'eau à l'eau du
+  robinet non traitée. Deux nouveaux champs de départ, facultatifs : `chlorine` (mg/L, dans
+  [0, `MAX_CHLORINE`]) et `untreatedTap` (booléen, réglage « Eau du robinet non traitée »). Valeur
+  de départ `WATER_CHANGE_SHARE` × `TAP_CHLORINE` = 0,15 mg/L, celle que laisse un changement
+  d'eau non traitée dans une eau sans chlore, plusieurs fois `CHLORINE_HARMFUL` (eau « mauvaise »
+  par le seul chlore). Le modèle (`sim/water-conditioner.ts`, ADR 0121) et le format de sauvegarde
+  ne changent pas : les champs sont appliqués au bac de départ comme le modèle le ferait (sous
+  `CHLORINE_TRACE`, champ absent ; au-delà du maximum, ramené).
+- **Consignes** : test de l'eau (`maintenance-done` ; le test ne mesure pas le chlore, le tableau
+  de bord l'affiche), conditionneur (`chlorine-at-most` 0), changement d'eau
+  (`maintenance-done` `waterChange`), puis de nouveau `chlorine-at-most` 0 : le réglage « non
+  traitée » étant resté actif, un changement d'eau sans le relâcher ramène du chlore, et la
+  dernière consigne attend un nouveau conditionneur.
+- **Les mauvais gestes** (testés) : changer l'eau au lieu du conditionneur rapproche le chlore de
+  `TAP_CHLORINE` sans jamais le ramener à 0 ; changer l'eau non traitée après le conditionneur
+  laisse la dernière consigne ouverte ; sans geste, le chlore ne baisse pas.
+- **Condition** `chlorine-at-most` (`mgPerLiter`) : fait `ScenarioFacts.chlorine`
+  (`WaterState.chlorine`, 0 sans chlore), rangée avec les conditions de soin
+  (`sim/scenario-care-conditions.ts`, bornes et comparaison dans `sim/scenario-tap-water.ts`).
+  Seuil dans [0, `MAX_CHLORINE`[ (au maximum, toujours vraie) ; une valeur non finie ne remplit
+  jamais la condition. `careConditionMet` passait la complexité maximale : les trois conditions
+  « malades visibles au plus » lisent leur fait dans une table (`SICK_FACTS`), sans changer leur
+  sens.
+- **Textes** : nouveau catalogue de l'épopée (`catalog-scenario-water-care-{fr,en}.ts`, clés
+  `scenario-texts-water-care.ts`), déclaré au lint des textes en dur ; indices sans chiffre dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `eau-du-robinet` (bac
+  de départ nourri, chlore sans conditionneur).

@@ -17,6 +17,7 @@ import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
 import { countVelvetVisible, veilAtStartInPlace } from './scenario-velvet';
 import { cottonAtStartInPlace, countFungusVisible } from './scenario-fungus';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
+import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
 import type { CurrentLevel } from './water-current';
@@ -185,7 +186,12 @@ export type ScenarioCondition =
    * `phase`, `construction` ou `acheve` : vraie seulement quand le mâle a des conditions
    * favorables (eau chaude, calme, bien nourri, en bonne santé).
    */
-  | { readonly kind: 'bubble-nest-at-least'; readonly phase: NestGoal };
+  | { readonly kind: 'bubble-nest-at-least'; readonly phase: NestGoal }
+  /**
+   * Chlore de l'eau du robinet (`WaterState.chlorine`, `sim/water-conditioner.ts`, #1242) au plus
+   * `mgPerLiter`, dans [0, `MAX_CHLORINE`[ : le conditionneur le ramène à 0.
+   */
+  | { readonly kind: 'chlorine-at-most'; readonly mgPerLiter: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -263,6 +269,10 @@ export interface ScenarioStartTank {
   readonly leftoverFood?: number;
   /** Jour de l'année au départ, au bassin seulement (`sim/scenario-start-season.ts`, #1191). */
   readonly dayOfYear?: number;
+  /** Chlore au départ, en mg/L, dans [0, `MAX_CHLORINE`] ; absent : aucun (#1242). */
+  readonly chlorine?: number;
+  /** Vrai : les changements d'eau versent l'eau du robinet non traitée (`untreatedTap`, #1242). */
+  readonly untreatedTap?: boolean;
 }
 
 /** Scénario guidé. */
@@ -431,6 +441,8 @@ export interface ScenarioFacts {
   readonly exuviae: number;
   /** État du nid de bulles du gourami (`bubbleNestState`, #1229). */
   readonly bubbleNest: BubbleNestState;
+  /** Chlore de l'eau, en mg/L, 0 sans chlore (`WaterState.chlorine`, #1242). */
+  readonly chlorine: number;
 }
 
 /** Avancement d'un scénario. */
@@ -499,6 +511,7 @@ export function scenarioFacts(
     fungusVisible: countFungusVisible(world.entities),
     exuviae: world.exuviae?.length ?? 0,
     bubbleNest: bubbleNestState(world.bubbleNest),
+    chlorine: world.water.chlorine ?? 0,
   };
 }
 
@@ -558,8 +571,8 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
 }
 
 /**
- * Filtre neuf, chauffage, température, composés azotés, pH, éclairage, algues et encrassement de
- * l'éponge de départ de `start`, appliqués à `water`.
+ * Filtre neuf, chauffage, température, composés azotés, pH, éclairage, algues, encrassement de
+ * l'éponge, chlore et eau du robinet non traitée de départ de `start`, appliqués à `water`.
  */
 function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
   if (start.newFilter) {
@@ -585,6 +598,7 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
   if (start.spongeDirt !== undefined && start.spongeDirt > 0) {
     water.spongeDirt = start.spongeDirt;
   }
+  applyStartTapWaterInPlace(water, start.chlorine, start.untreatedTap);
 }
 
 /** Composés azotés de départ de `start` (ammoniaque, nitrites, nitrates), appliqués à `water`. */

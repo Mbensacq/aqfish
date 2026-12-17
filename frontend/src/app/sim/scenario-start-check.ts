@@ -10,6 +10,7 @@ import {
   MIN_HEATER_TEMPERATURE,
   MIN_WATER_TEMPERATURE,
 } from './water';
+import { MAX_CHLORINE } from './water-conditioner';
 import { MAX_PH, MIN_PH } from './water-ph';
 import { MAX_CONCENTRATIONS } from './water-units';
 
@@ -30,6 +31,7 @@ export function invalidStart(start: ScenarioStartTank): string | null {
     [start.lighting, MIN_LIGHTING_HOURS, MAX_LIGHTING_HOURS, 'éclairage (h)'],
     [start.algae, 0, 1, 'couverture des algues'],
     [start.spongeDirt, 0, 1, 'encrassement de l’éponge'],
+    [start.chlorine, 0, MAX_CHLORINE, 'chlore (mg/L)'],
   ];
   for (const [value, min, max, what] of checks) {
     const reason = value === undefined ? null : outOf(value, min, max, what);
