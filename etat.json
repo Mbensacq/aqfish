@@ -17141,6 +17141,24 @@
         }
       },
       "metriques": {}
+    },
+    "474": {
+      "numero": 474,
+      "date": "2026-12-17",
+      "debut": "2026-12-17T02:09:11.593Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T02:09:11.593Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
