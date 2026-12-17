@@ -17249,6 +17249,24 @@
         }
       },
       "metriques": {}
+    },
+    "477": {
+      "numero": 477,
+      "date": "2026-12-17",
+      "debut": "2026-12-17T09:01:56.092Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-17T09:01:56.092Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
