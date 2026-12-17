@@ -17206,10 +17206,10 @@
           "note": "Verdict OK, 1 bug mineur (#1250 7 px), captures publiées (222/224 identiques c474), verify complet non rejoué (délai)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T06:03:01.134Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T06:39:12.127Z",
+          "note": "PR #1249 fusionnée → v1.56.6 ; release, déploiement et CI main vertes ; #1248, #1234, #1241 closes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
