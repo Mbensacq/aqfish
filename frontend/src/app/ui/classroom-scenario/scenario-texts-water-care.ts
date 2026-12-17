@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : l'eau et les soins, suite » (v1.57, #1242,
- * #1243, #1244, #1245, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite de
+ * #1243, #1244, #1245, #1246, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite de
  * taille des fichiers.
  */
 export const WATER_CARE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -127,6 +127,37 @@ export const WATER_CARE_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = 
         action: 'scenario.quarantaine.test.action',
         why: 'scenario.quarantaine.test.why',
         hint: 'scenario.quarantaine.test.hint',
+      },
+    },
+  },
+  catappa: {
+    title: 'scenario.catappa.title',
+    conclusion: 'scenario.catappa.conclusion',
+    goal: 'scenario.catappa.goal',
+    steps: {
+      test: {
+        title: 'scenario.catappa.test.title',
+        action: 'scenario.catappa.test.action',
+        why: 'scenario.catappa.test.why',
+        hint: 'scenario.catappa.test.hint',
+      },
+      leaves: {
+        title: 'scenario.catappa.leaves.title',
+        action: 'scenario.catappa.leaves.action',
+        why: 'scenario.catappa.leaves.why',
+        hint: 'scenario.catappa.leaves.hint',
+      },
+      ph: {
+        title: 'scenario.catappa.ph.title',
+        action: 'scenario.catappa.ph.action',
+        why: 'scenario.catappa.ph.why',
+        hint: 'scenario.catappa.ph.hint',
+      },
+      low: {
+        title: 'scenario.catappa.low.title',
+        action: 'scenario.catappa.low.action',
+        why: 'scenario.catappa.low.why',
+        hint: 'scenario.catappa.low.hint',
       },
     },
   },

@@ -219,4 +219,11 @@ export const SCENARIO_HINTS_FR = {
     'Rien à régler : accélérez le temps et laissez le platy dans la quarantaine jusqu’au bout.',
   'scenario.quarantaine.test.hint':
     'Dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.catappa.test.hint':
+    'La pharmacie s’ouvre par son bouton à l’écran ; une fois le kit lu, cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.catappa.leaves.hint':
+    'Le bouton est dans Réglages, partie Soins et produits ; chaque clic pose une feuille neuve au fond.',
+  'scenario.catappa.ph.hint': 'Rien à régler : accélérez le temps et suivez la jauge pH.',
+  'scenario.catappa.low.hint':
+    'Rien à régler : accélérez le temps et regardez la jauge pH ralentir.',
 } as const;

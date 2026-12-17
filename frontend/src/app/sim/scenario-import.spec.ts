@@ -10,6 +10,7 @@ import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenario
 import { MAX_TOTAL_FISH } from './constants';
 import { MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { MAX_EXUVIAE } from './shrimp-molt';
+import { MAX_CATAPPA_LEAVES } from './catappa';
 import {
   CONDITION_KINDS,
   MAX_IMPORTED_STEPS,
@@ -384,6 +385,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'dropsy-visible-at-most': { kind: 'dropsy-visible-at-most', count: 0 },
     'fry-alive-at-least': { kind: 'fry-alive-at-least', count: 3 },
     'quarantine-days-at-least': { kind: 'quarantine-days-at-least', species: 'platy', days: 3 },
+    'tannins-at-least': { kind: 'tannins-at-least', strength: 1.5 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -995,6 +997,61 @@ describe('parseScenario : la quarantaine du nouveau (#1245)', () => {
   it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
     const MARK = 987654321;
     const scenario = raw(quarantine);
+    at(MARK)(scenario);
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : la feuille de catappa (#1246)', () => {
+  const catappa = classroomScenarioById('catappa') as ClassroomScenario;
+
+  /** Analyse « La feuille de catappa » modifiée par `patch`. */
+  function parseCatappa(patch: (scenario: Raw) => void) {
+    const scenario = raw(catappa);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Deuxième consigne : `tannins-at-least` avec `strength`. */
+  const at = (strength: unknown) => (s: Raw) =>
+    (s.steps[1]['condition'] = { kind: 'tannins-at-least', strength });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(catappa).toBeDefined();
+    expect(parseScenario(exportScenario(catappa))).toEqual({ ok: true, scenario: catappa });
+  });
+
+  it('condition « tannins-at-least » : acceptée dans ]0, MAX_CATAPPA_LEAVES], refusée au-dehors', () => {
+    for (const strength of [0.01, 1.5, MAX_CATAPPA_LEAVES]) {
+      expect(parseCatappa(at(strength)).ok, String(strength)).toBe(true);
+    }
+    for (const strength of [0, -1, MAX_CATAPPA_LEAVES + 0.5]) {
+      expect(errorOf(parseCatappa(at(strength))).code, String(strength)).toBe('invalid-scenario');
+    }
+    for (const strength of ['1.5', null, true, [1.5]]) {
+      const error = errorOf(parseCatappa(at(strength)));
+      expect(error.code, JSON.stringify(strength)).toBe('wrong-type');
+      expect(error.path).toBe('steps[1].condition.strength');
+    }
+    const missing = errorOf(
+      parseCatappa((s) => (s.steps[1]['condition'] = { kind: 'tannins-at-least' })),
+    );
+    expect([missing.code, missing.path]).toEqual(['missing-field', 'steps[1].condition.strength']);
+  });
+
+  it('champ en trop refusé', () => {
+    const error = errorOf(
+      parseCatappa(
+        (s) => (s.steps[1]['condition'] = { kind: 'tannins-at-least', strength: 1.5, leaves: 2 }),
+      ),
+    );
+    expect(error.path).toBe('steps[1].condition.leaves');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(catappa);
     at(MARK)(scenario);
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');

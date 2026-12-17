@@ -1140,3 +1140,37 @@ porte sur la durée.
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `quarantaine` (bac
   de départ nourri, sans isolement).
+
+## Lot 40 : « La feuille de catappa » (#1246, Dev, cycle 480)
+
+Cinquième scénario de l'épopée v1.57 : les feuilles de catappa (`sim/catappa.ts`, ADR 0071)
+baissent doucement le pH, jamais sous `CATAPPA_PH_FLOOR` (6), et s'épuisent en se décomposant
+(`CATAPPA_DECAY_SECONDS`, six jours de jeu).
+
+- **Bac de départ** : tropical mûr, huit néons, pH 7,6 (champ de départ `ph` existant) : au-dessus
+  de l'idéal du néon (7,2), dans sa plage tolérée (7,8). Aucun champ de départ nouveau.
+- **Consignes** : mesurer l'eau (`maintenance-done` `waterTest`) ; poser deux feuilles
+  (`tannins-at-least` 1,5) ; voir le pH descendre à 7,2 (`ph-at-most`), puis continuer, de moins
+  en moins vite, jusqu'à 6,8 (`ph-at-most`). Deux feuilles atteignent 7,2 en moins d'un jour de
+  jeu et 6,8 en moins de trois, dans la séance de 20 minutes à ×4 (testé à gros pas). Quatre
+  consignes : la liste des scénarios en exige de 4 à 6.
+- **Condition** `tannins-at-least` (`strength`, réel dans ]0, `MAX_CATAPPA_LEAVES`]) : vraie quand
+  la réserve des feuilles (`catappaStrength`, somme des réserves, 1 par feuille neuve) atteint le
+  seuil ; nouveau fait `ScenarioFacts.tannins`. Le modèle n'a pas de grandeur « tanins » : la
+  réserve en tient lieu, sans champ nouveau dans le monde ni dans la sauvegarde. Rangée avec le
+  chlore dans `sim/scenario-catappa.ts` (produits versés dans l'eau), derrière un seul garde dans
+  `careConditionMet` et `careUnreachable`, pour tenir la limite de complexité.
+- **Les mauvais gestes** (testés) : sans feuille, le pH perd moins de 0,05 pendant la séance ;
+  une seule feuille (réserve 1) ne coche pas la consigne, même si le pH baisse ; des changements
+  d'eau ramènent le pH vers celui de l'eau neuve (7), sous 7,2, sans cocher la consigne des
+  feuilles : le scénario ne se termine dans aucun de ces cas.
+- **Limites assumées** : la dureté ne change pas (le modèle des feuilles ne touche que le pH) et le
+  KH n'amortit pas leur effet, contrairement à la réalité (`docs/SOINS.md`, Seachem) : la
+  conclusion le dit. Le seuil de 1,5 est une réserve, pas un nombre de feuilles : deux feuilles
+  posées depuis plus d'une demi-heure de jeu ne le remplissent plus.
+- **Courbe du bilan** : le pH (première consigne sur une mesure de l'eau, `ph-at-most`) ; aucun
+  cas ajouté à `seriesOfCondition`, déjà à la limite de complexité.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-water-care-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `catappa` (bac de
+  départ nourri, sans feuille).

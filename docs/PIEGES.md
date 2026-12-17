@@ -2178,6 +2178,14 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   se mémorise dans `ScenarioProgress` (`advanceScenario`), jamais dans `World`. Ajouter un genre
   de condition de soin fait vite dépasser la complexité de `careConditionMet` (15) : regrouper
   les genres voisins derrière un garde (`isSickCount`, `isQuarantineCondition`). (2026-12-17)
+- **`catappaStrength` n'est pas dans [0, 1]** (cycle 480, #1246) : c'est la **somme** des
+  réserves des feuilles, jusqu'à `MAX_CATAPPA_LEAVES` (5) ; une feuille neuve vaut 1 et perd
+  1/7 200 par seconde. Un seuil « au moins N feuilles » doit donc rester sous N (1,5 pour deux
+  feuilles), sinon la consigne ne se coche plus dès le premier pas après la pose. La liste des
+  scénarios exige de 4 à 6 consignes (`classroom-scenarios.spec.ts`), et `seriesOfCondition`
+  (`sim/scenario-curve.ts`) est à 15 de complexité : un nouveau `case` la fait échouer au lint ;
+  vérifier d'abord si une consigne existante (`ph-at-most`…) donne déjà la bonne courbe.
+  (2026-12-17)
 
 ## Rendu
 
