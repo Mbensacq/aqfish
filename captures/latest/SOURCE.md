@@ -1,2 +1,8 @@
-Branche cycle/c475-retro-bugs, PR #1249, commit 51a9b4c3, graine par défaut des captures, 10,9 min.
-Série identique au pixel près à c474 (cmp), sauf : front-avant-acheter.png (changée : 30 pixels, la capture est maintenant déterministe, 3 exécutions identiques) ; paludarium-three-quarter-oeufs.png et three-quarter-salvinia.png (7 pixels en haut à droite, voir bug #1250).
+# Captures du cycle 476
+
+- Branche : cycle/c476-eau-du-robinet
+- PR : #1251
+- Commit : 2f47b9ae9d304b5f9527129269b3372cd64c7045
+- Graine : celle du harnais (par défaut)
+- Temps : environ 9,7 min pour 219 captures (rendu logiciel)
+- Différences avec la série précédente : guides (3 captures, nouvelle ligne du scénario) ; paludarium-three-quarter-oeufs identique entre main et la PR (non lié) ; three-quarter-salvinia instable d'une exécution à l'autre.
