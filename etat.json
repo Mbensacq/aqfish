@@ -17314,10 +17314,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (209/215 identiques ; unitaires locales trop longues, CI verte)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-17T12:53:17.746Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-17T13:31:21.484Z",
+          "note": "PR #1253 fusionnée → v1.57.2 ; release, déploiement et CI main vertes ; #1244 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
