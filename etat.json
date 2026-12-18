@@ -17444,6 +17444,12 @@
           "debut": "2026-12-18T02:04:35.838Z",
           "fin": "2026-12-18T02:06:05.195Z",
           "note": "Issue #1264 : Rétro sprint 69, dev : #1250 et #1256 (S) ; plan v1.58 : #1259 à #1263"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T02:06:40.111Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
