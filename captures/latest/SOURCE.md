@@ -1,8 +1,8 @@
-# Captures du cycle 480
+# Captures du cycle 481
 
-- Branche : cycle/c480-feuille-catappa (PR #1255)
-- Commit : 20deb353db3e19c84003d8e1c4291c0cf91feeb6
-- Commande : CAPTURE_DIR=.../captures/c480 npm run captures (219 tests), plus e2e/scenario-catappa.spec.ts et scenario-classe-lot3.spec.ts
+- Branche : cycle/c481-alleger-world (PR #1257)
+- Commit : 90bf423a4bb11855152c454bf6415a05b7069d3e
+- Commande : CAPTURE_DIR=.../captures/c481 npm run captures (interrompue par le délai après 196 images sur 199 : scenario-catappa-three-quarter, side-en, three-quarter-en non régénérées)
 - Graine : celle des scripts de capture (par défaut)
-- Écart avec la série précédente : 198 captures identiques au pixel près (cmp) ; 1 nouvelle (scenario-catappa-three-quarter, panneau du scénario, regardée)
-- Non fait : npm run verify complet (formatage, lint, 8964 tests unitaires et build passés ; e2e complet interrompu, CI 7 tranches verte)
+- Écart avec la série précédente : 195 identiques au pixel près (cmp). 1 différente : paludarium-three-quarter-oeufs (11 pixels sur le texte du bouton « Pause », anti-crénelage de police). La même capture produite sur main dans cet environnement est identique à celle de la branche : écart d'environnement, pas une régression. Les 3 manquantes sont reprises de la série précédente.
+- Non fait : npm run verify local complet (arrêté ; 3 échecs e2e dus à la charge machine, repassés seuls, CI 7 tranches verte)
