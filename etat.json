@@ -17602,10 +17602,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (c486), tests unitaires/lint/e2e ciblés verts, verify complet non relancé, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T10:53:57.021Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T11:30:00.278Z",
+          "note": "PR #1270 fusionnée → v1.58.3 ; release, déploiement et CI main vertes ; #1262 close ; dette #1271 (careConditionMet au plafond) ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
