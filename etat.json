@@ -17552,6 +17552,12 @@
           "debut": "2026-12-18T07:59:47.743Z",
           "fin": "2026-12-18T08:00:11.293Z",
           "note": "Issue #1261 : Scénario « Ne tapez pas sur la vitre » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T08:00:53.285Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
