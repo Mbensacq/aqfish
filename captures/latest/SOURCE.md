@@ -1,1 +1,6 @@
-Branche cycle/c485-ne-tapez-pas-vitre, PR #1268, commit 241a79ad, graine par défaut, cycle 485. Série complète interrompue par le délai (217 images sur 226) : les 9 images manquantes (alerte-animaux, front-tableau-de-bord-chlore, scenario-catappa/charbon/ph-dose/panne-chauffage, salvinia x3) sont reprises de la série c484 dans latest/. Nouvelle : scenario-vitre-three-quarter.png. Seuls les trois guides diffèrent (nouveau scénario dans la liste : « 0 scénario réussi sur 30 »).
+# Captures c486
+- Branche : cycle/c486-colonie-crevettes (PR #1270)
+- Commit : 5e51d30b230f874caf0ba3ebd129f2432fe7a2a9
+- Graine : celle de e2e/captures.spec.ts (par défaut)
+- Série de 216 images ; les 5 angles de base sont identiques au pixel près à latest (cmp).
+- Les images absentes de cette série (scénarios dédiés) restent dans latest, issues de cycles précédents.
