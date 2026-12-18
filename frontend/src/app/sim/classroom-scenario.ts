@@ -21,6 +21,7 @@ import { countDropsyVisible, swellAtStartInPlace } from './scenario-dropsy';
 import { broodAtStartInPlace, countFrySaved } from './scenario-fry';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { noteQuarantine } from './scenario-quarantine-days';
+import { noteRegulatorDoses } from './scenario-ph-regulator';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -229,7 +230,13 @@ export type ScenarioCondition =
    * Charbon actif retiré du filtre (`WaterState.carbon` absent, `sim/water-carbon.ts`, #1259) :
    * sans paramètre, vraie tant qu'aucun charbon n'adsorbe le médicament.
    */
-  | { readonly kind: 'carbon-absent' };
+  | { readonly kind: 'carbon-absent' }
+  /**
+   * Au moins une dose de régulateur de pH versée depuis le début du scénario, et au plus `doses`,
+   * entier dans [1, `MAX_SCENARIO_PH_DOSES`] (`sim/scenario-ph-regulator.ts`, #1260) : le compte
+   * se mémorise dans l'avancement (`ScenarioProgress.phDoses`).
+   */
+  | { readonly kind: 'ph-regulator-doses-at-most'; readonly doses: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -504,6 +511,11 @@ export interface ScenarioFacts {
   readonly tannins: number;
   /** Charbon actif dans le filtre (`WaterState.carbon`, #1259). */
   readonly carbon: boolean;
+  /**
+   * Attente avant la prochaine dose de régulateur de pH, en secondes simulées, 0 sans attente
+   * (`WaterState.phRegulatorWait`, #1260) : une dose la remet au maximum.
+   */
+  readonly phRegulatorWait: number;
 }
 
 /** Avancement d'un scénario. */
@@ -525,6 +537,13 @@ export interface ScenarioProgress {
    * depuis qu'elle n'est plus vide (`noteQuarantine`, #1245) ; absent : quarantaine vide.
    */
   readonly quarantineSince?: number;
+  /**
+   * Doses de régulateur de pH versées depuis le début (`noteRegulatorDoses`, #1260) ; absent :
+   * aucune.
+   */
+  readonly phDoses?: number;
+  /** Temps simulé, en secondes, de la dernière dose comptée dans `phDoses` (#1260). */
+  readonly phLastDoseAt?: number;
 }
 
 /** Modèle de vue : consignes, faites ou non, et consigne en cours (`null` : terminé). */
@@ -582,6 +601,7 @@ export function scenarioFacts(
     fryAlive: countFrySaved(world.entities),
     tannins: catappaStrength(world.water.catappa),
     carbon: world.water.carbon === true,
+    phRegulatorWait: world.water.phRegulatorWait ?? 0,
   };
 }
 
@@ -699,7 +719,10 @@ export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts)
 /** Vrai si `condition` est remplie par `facts`, pour un scénario commencé en `progress`. */
 export function conditionMet(
   condition: ScenarioCondition,
-  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'eggsSeen' | 'quarantineSince'>,
+  progress: Pick<
+    ScenarioProgress,
+    'startedAt' | 'foodAtStart' | 'eggsSeen' | 'quarantineSince' | 'phDoses'
+  >,
   facts: ScenarioFacts,
 ): boolean {
   if (isWaterCondition(condition)) {
@@ -745,7 +768,8 @@ function usable(facts: ScenarioFacts): boolean {
 /**
  * Avancement après lecture de `facts` : la consigne en cours, puis les suivantes tant que leur
  * condition est vraie ; note aussi le premier œuf vu (`eggsSeen`, #1220) et le début de la
- * quarantaine en cours (`quarantineSince`, #1245). Le même objet si rien
+ * quarantaine en cours (`quarantineSince`, #1245) et les doses de régulateur de pH (`phDoses`,
+ * #1260). Le même objet si rien
  * ne change (aucune allocation à chaque relevé). Un
  * instantané non fini ne change rien ; un bac revenu en arrière (temps ou granulés plus petits
  * qu'au départ) fait repartir le scénario de zéro.
@@ -763,7 +787,7 @@ export function advanceScenario(
   }
   const eggs =
     progress.eggsSeen === true || facts.eggs <= 0 ? progress : { ...progress, eggsSeen: true };
-  const seen = noteQuarantine(eggs, facts);
+  const seen = noteRegulatorDoses(noteQuarantine(eggs, facts), facts);
   let done = seen.done;
   while (
     done < scenario.steps.length &&

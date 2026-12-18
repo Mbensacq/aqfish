@@ -1230,3 +1230,42 @@ au bout de 280 s environ.
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
   `charbon-medicament` (bac de départ nourri, sans traitement).
+
+## Lot 42 : « Le pH, une dose à la fois » (#1260, Dev, cycle 484)
+
+Deuxième scénario de l'épopée v1.58 « Classe : produits et gestes » : le régulateur de pH
+(`sim/ph-regulator.ts`, ADR 0122) déplace le pH de 0,1 par dose et refuse toute dose pendant
+`PH_REGULATOR_WAIT_SECONDS` (400 s, soit 8 heures de jeu) : trois doses par jour au plus.
+
+- **Bac de départ** : tropical mûr, huit néons, eau à pH 7,4 (champ de départ `ph` existant),
+  au-dessus de l'idéal du néon (7,2) et dans sa plage tolérée (7,8). Aucun champ de départ ajouté.
+- **Consignes** (quatre) : mesurer (`maintenance-done` `waterTest`) ; une seule dose de « pH − »
+  (`ph-regulator-doses-at-most` 1) ; attendre puis verser la seconde (`ph-at-most` 7,2) ;
+  vérifier que deux doses ont suffi (`ph-regulator-doses-at-most` 2).
+- **Condition** `ph-regulator-doses-at-most` (`doses`, entier dans [1, 90], 90 = trois doses par
+  jour pendant `MAX_SCENARIO_DAYS`) : vraie quand **au moins une** dose a été versée depuis le
+  début du scénario, et au plus `doses`. Sans la borne basse, elle serait vraie au départ (0 dose)
+  et `validateScenario` refuserait toute consigne qui l'emploie. Le régulateur ne compte pas ses
+  doses : il n'expose que l'attente `WaterState.phRegulatorWait`. Le compte vit donc dans
+  l'avancement (`ScenarioProgress.phDoses`, `phLastDoseAt`), comme la durée d'une quarantaine
+  (lot 39), jamais dans le monde ; nouveau fait `ScenarioFacts.phRegulatorWait` (0 sans attente).
+  Une dose est reconnue à son heure, `time − (attente − reste)` : deux doses sont séparées d'une
+  attente entière, une heure plus tardive d'une demi-attente que la dernière comptée est une
+  nouvelle dose. Rangée avec les produits versés dans l'eau (`sim/scenario-catappa.ts`, garde
+  `isProductCondition`), `productConditionMet` recevant l'avancement en troisième paramètre
+  facultatif : la complexité de `careConditionMet` reste à 15.
+- **Le mauvais geste** (testé) : une seconde dose trop tôt est refusée par le régulateur, le pH ne
+  bouge pas et le scénario reste sur la consigne de la seconde dose. Une dose dans le mauvais
+  sens (« pH + ») oblige à en verser deux autres de plus : la dernière consigne ne se coche plus
+  (quatre doses), il faut recommencer le scénario.
+- **Dérive** (testée à gros pas, bac nourri chaque jour) : après une seule dose, l'acidification du
+  bac ne ramène pas le pH à 7,2 pendant toute la séance (15 min à ×4).
+- **Limites assumées** : le compte inclut les doses dans les deux sens ; un relevé espacé de plus
+  d'une attente (aucun dans le jeu, l'avancement suit chaque pas) pourrait manquer une dose. Le
+  compte n'est pas sauvegardé, comme le reste de l'avancement.
+- **Courbe du bilan** : la consigne `ph-at-most` donne déjà la courbe du pH ; aucun cas ajouté à
+  `seriesOfCondition`.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `ph-une-dose` (bac de
+  départ nourri, sans dose).

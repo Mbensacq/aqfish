@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -40,6 +40,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.charbonMedicament.cured.action',
         why: 'scenario.charbonMedicament.cured.why',
         hint: 'scenario.charbonMedicament.cured.hint',
+      },
+    },
+  },
+  'ph-une-dose': {
+    title: 'scenario.phUneDose.title',
+    conclusion: 'scenario.phUneDose.conclusion',
+    goal: 'scenario.phUneDose.goal',
+    steps: {
+      test: {
+        title: 'scenario.phUneDose.test.title',
+        action: 'scenario.phUneDose.test.action',
+        why: 'scenario.phUneDose.test.why',
+        hint: 'scenario.phUneDose.test.hint',
+      },
+      first: {
+        title: 'scenario.phUneDose.first.title',
+        action: 'scenario.phUneDose.first.action',
+        why: 'scenario.phUneDose.first.why',
+        hint: 'scenario.phUneDose.first.hint',
+      },
+      second: {
+        title: 'scenario.phUneDose.second.title',
+        action: 'scenario.phUneDose.second.action',
+        why: 'scenario.phUneDose.second.why',
+        hint: 'scenario.phUneDose.second.hint',
+      },
+      check: {
+        title: 'scenario.phUneDose.check.title',
+        action: 'scenario.phUneDose.check.action',
+        why: 'scenario.phUneDose.check.why',
+        hint: 'scenario.phUneDose.check.hint',
       },
     },
   },

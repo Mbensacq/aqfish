@@ -332,6 +332,7 @@ const CONDITION_FIELDS: {
   'quarantine-days-at-least': { species: oneOf(isSpeciesId, 'species'), days: isNumber },
   'tannins-at-least': { strength: isNumber },
   'carbon-absent': {},
+  'ph-regulator-doses-at-most': { doses: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

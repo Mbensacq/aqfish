@@ -2201,6 +2201,14 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   condition sans paramètre (`carbon-absent`) vraie sur le bac par défaut exige un champ de départ
   qui la rende fausse (`carbon`), sinon `validateScenario` refuse le scénario (« déjà vraie sur
   le bac de départ ») : un import sans ce champ est refusé, c'est voulu. (2026-12-18)
+- **Condition « au plus N » sur un compte parti de zéro** (cycle 484, #1260) : elle est vraie sur
+  le bac de départ, et `validateScenario` refuse alors le scénario (« déjà vraie sur le bac de
+  départ »), même si la consigne vient après d'autres. `ph-regulator-doses-at-most` exige donc au
+  moins une dose. `productConditionMet` est déjà à son nombre de cas : un genre qui lit
+  l'historique y reçoit l'avancement en paramètre facultatif plutôt qu'un nouveau garde dans
+  `careConditionMet` (complexité 15). Et 7,4 − 0,1 − 0,1 vaut 7,200000000000001 en virgule
+  flottante : une consigne `ph-at-most` 7,2 après deux doses ne tient que grâce à la dérive du bac ;
+  `frenchNumber(3 * 0.1)` affiche « 0,30000000000000004 » (arrondir au dixième). (2026-12-18)
 
 ## Rendu
 

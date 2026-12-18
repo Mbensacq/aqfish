@@ -19,6 +19,7 @@ import { FRY_SCENARIO } from './classroom-scenario-fry';
 import { QUARANTINE_SCENARIO } from './classroom-scenario-quarantine';
 import { CATAPPA_SCENARIO } from './classroom-scenario-catappa';
 import { CARBON_SCENARIO } from './classroom-scenario-carbon';
+import { PH_DOSES_SCENARIO } from './classroom-scenario-ph-doses';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -117,7 +118,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * mûr, huit néons, eau à pH 7,6, nourri, sans feuille ; couvre la lente dérive du pH d'un bac
  * peu chargé. « Le charbon qui avale le médicament » (#1259) : bac mûr, guppys et néons, un
  * porteur des points blancs, charbon actif dans le filtre, nourri, sans traitement ; couvre la
- * contagion dans un bac au charbon.
+ * contagion dans un bac au charbon. « Le pH, une dose à la fois » (#1260) : bac mûr, huit néons,
+ * eau à pH 7,4, nourri, sans dose de régulateur ; couvre la dérive du pH d'une eau un peu basique.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -138,6 +140,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   quarantaine: ['1694038bed84f0', '1baa116cb12885', '00bea5f5f54260'],
   catappa: ['1a17e5d8b80492', '11b01c93456003', '010aa393adc3b7'],
   'charbon-medicament': ['18bd64780627c5', '123e5cf95318fc', '0e74929fbf2eb0'],
+  'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
 };
 
 /**
@@ -483,6 +486,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « charbon-medicament » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['charbon-medicament']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le pH, une dose à la fois », nourri : pH 7,4, régulateur prêt (#1260)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(PH_DOSES_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « ph-une-dose » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['ph-une-dose']);
     },
     TIMEOUT_MS,
   );

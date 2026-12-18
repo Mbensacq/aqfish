@@ -225,4 +225,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'If the step does not tick, the trial dose has already run out: give a new one.',
   'scenario.charbonMedicament.cured.hint':
     'The cure takes several game days: speed up time and give another dose when the previous one runs out.',
+  'scenario.phUneDose.test.hint':
+    'Read the pH gauge, then in the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.phUneDose.first.hint':
+    'The “pH −” button is in Settings, Care and products: a single click.',
+  'scenario.phUneDose.second.hint':
+    'If the dose is refused (“wait before correcting the pH again”), the pH does not move: speed up time and try again later.',
+  'scenario.phUneDose.check.hint':
+    'The step ticks if at most two doses were given since the start; otherwise, restart the scenario.',
 };

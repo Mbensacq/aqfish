@@ -1,6 +1,14 @@
 import { CARBON_HALF_LIFE_HOURS } from '../../sim/classroom-scenario-carbon';
+import {
+  PH_DOSES_MAX_PER_DAY,
+  PH_DOSES_START,
+  PH_DOSES_TARGET,
+  PH_DOSES_WAIT_HOURS,
+} from '../../sim/classroom-scenario-ph-doses';
+import { PH_REGULATOR_DOSES_PER_DAY, PH_REGULATOR_STEP } from '../../sim/ph-regulator';
 import { frenchNumber } from '../../sim/species-sheet';
 import { WATER_TEMPERATURES } from '../../sim/water';
+import { SPECIES_PH } from '../../sim/water-ph';
 
 /**
  * Textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259, ADR 0214), en
@@ -9,6 +17,8 @@ import { WATER_TEMPERATURES } from '../../sim/water';
  */
 export const SCENARIO_PRODUCTS_FR = {
   'scenario.condition.carbonAbsent': 'Charbon actif : retiré du filtre',
+  'scenario.condition.phRegulatorDosesAtMost':
+    'Régulateur de pH : au moins une dose versée, au plus {count}',
   'scenario.charbonMedicament.title': 'Le charbon qui avale le médicament',
   'scenario.charbonMedicament.goal':
     'Comprendre pourquoi un traitement n’agit pas avec du charbon actif dans le filtre, et le retirer avant de soigner.',
@@ -37,4 +47,23 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.charbonMedicament.cured.action':
     'Laissez tourner le bac (vitesse ×4), en redosant le médicament : les points reculent, puis disparaissent.',
   'scenario.charbonMedicament.cured.why': `À ${WATER_TEMPERATURES.tropical} °C, il faut traiter au moins cinq cycles du parasite, un par jour (aquariumscience.org, source secondaire ; Texas A&M). Arrêter trop tôt, et la maladie reprend.`,
+  'scenario.phUneDose.title': 'Le pH, une dose à la fois',
+  'scenario.phUneDose.goal':
+    'Corriger un pH trop haut sans brusquer les poissons : une dose de régulateur, puis attendre avant la suivante.',
+  'scenario.phUneDose.conclusion':
+    'Un pH se corrige pas à pas : une dose, une attente, une mesure, puis la dose suivante. Le régulateur ne remplace pas les changements d’eau réguliers, qui gardent le pH stable.',
+  'scenario.phUneDose.test.title': 'Mesurer le pH',
+  'scenario.phUneDose.test.action':
+    'Notez le pH (jauge pH), puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.phUneDose.test.why': `Le pH est à ${frenchNumber(PH_DOSES_START)}, au-dessus de l’idéal des néons (${frenchNumber(SPECIES_PH.neon.ideal.min)} à ${frenchNumber(PH_DOSES_TARGET)}, approximation de jeu) : on mesure toujours avant de corriger.`,
+  'scenario.phUneDose.first.title': 'Verser une seule dose',
+  'scenario.phUneDose.first.action': 'Réglages, Soins et produits : « pH − », une seule fois.',
+  'scenario.phUneDose.first.why': `Une dose baisse le pH de ${frenchNumber(PH_REGULATOR_STEP)}, pas plus : un pH qui change brusquement fait du tort aux poissons (approximation de jeu).`,
+  'scenario.phUneDose.second.title': 'Attendre, puis la seconde dose',
+  'scenario.phUneDose.second.action': `Laissez tourner le bac (vitesse ×4) ${frenchNumber(PH_DOSES_WAIT_HOURS)} heures de jeu, puis « pH − » de nouveau, jusqu’à ${frenchNumber(PH_DOSES_TARGET)}.`,
+  'scenario.phUneDose.second.why': `Le régulateur refuse une nouvelle dose avant ${frenchNumber(PH_DOSES_WAIT_HOURS)} heures de jeu : au plus ${PH_REGULATOR_DOSES_PER_DAY} doses par jour, soit ${frenchNumber(PH_DOSES_MAX_PER_DAY)} de pH (approximation de jeu).`,
+  'scenario.phUneDose.check.title': 'Vérifier : deux doses ont suffi',
+  'scenario.phUneDose.check.action': `Lisez la jauge pH : à ${frenchNumber(PH_DOSES_TARGET)}, elle est au vert, sans dose de plus.`,
+  'scenario.phUneDose.check.why':
+    'Deux petites doses, espacées, ont corrigé le pH sans à-coup. Une dose dans le mauvais sens (« pH + ») en aurait demandé d’autres.',
 } as const;
