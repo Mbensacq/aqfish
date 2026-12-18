@@ -17584,10 +17584,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T09:52:56.373Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T09:53:20.107Z",
+          "note": "Issue #1262 : Scénario « La colonie de crevettes cerises » (S)"
         }
       },
       "metriques": {}
