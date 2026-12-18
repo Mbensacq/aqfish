@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -102,6 +102,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.vitreTapotee.health.action',
         why: 'scenario.vitreTapotee.health.why',
         hint: 'scenario.vitreTapotee.health.hint',
+      },
+    },
+  },
+  'colonie-crevettes': {
+    title: 'scenario.colonieCrevettes.title',
+    conclusion: 'scenario.colonieCrevettes.conclusion',
+    goal: 'scenario.colonieCrevettes.goal',
+    steps: {
+      shelter: {
+        title: 'scenario.colonieCrevettes.shelter.title',
+        action: 'scenario.colonieCrevettes.shelter.action',
+        why: 'scenario.colonieCrevettes.shelter.why',
+        hint: 'scenario.colonieCrevettes.shelter.hint',
+      },
+      feed: {
+        title: 'scenario.colonieCrevettes.feed.title',
+        action: 'scenario.colonieCrevettes.feed.action',
+        why: 'scenario.colonieCrevettes.feed.why',
+        hint: 'scenario.colonieCrevettes.feed.hint',
+      },
+      hatch: {
+        title: 'scenario.colonieCrevettes.hatch.title',
+        action: 'scenario.colonieCrevettes.hatch.action',
+        why: 'scenario.colonieCrevettes.hatch.why',
+        hint: 'scenario.colonieCrevettes.hatch.hint',
+      },
+      count: {
+        title: 'scenario.colonieCrevettes.count.title',
+        action: 'scenario.colonieCrevettes.count.action',
+        why: 'scenario.colonieCrevettes.count.why',
+        hint: 'scenario.colonieCrevettes.count.hint',
       },
     },
   },

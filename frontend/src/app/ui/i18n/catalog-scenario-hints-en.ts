@@ -241,4 +241,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Nothing to do: speed up time, and resist the urge to tap again.',
   'scenario.vitreTapotee.health.hint':
     'The step ticks if the taps were never too close together since the start; otherwise, restart the scenario.',
+  'scenario.colonieCrevettes.shelter.hint':
+    'In the decor editor, pick a plant, then click in the tank to place it; repeat up to the requested count.',
+  'scenario.colonieCrevettes.feed.hint': 'A click on “Feed”, as usual.',
+  'scenario.colonieCrevettes.hatch.hint':
+    'Speed up time and look at the bottom, near the females: the young are tiny and pale.',
+  'scenario.colonieCrevettes.count.hint':
+    'One meal per game day is enough: feeding more does not make them breed more. Do not add shrimp: it is the births we want to see.',
 };

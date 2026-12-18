@@ -131,6 +131,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Glass: at least one tap, never more than 5 in 10 seconds',
       ],
       [
+        { kind: 'shrimp-count-at-least', count: 18 },
+        'Crevettes de la colonie : au moins 18',
+        'Colony shrimp: at least 18',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

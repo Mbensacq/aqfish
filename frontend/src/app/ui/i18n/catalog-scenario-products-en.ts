@@ -6,11 +6,18 @@ import {
   PH_DOSES_WAIT_HOURS,
 } from '../../sim/classroom-scenario-ph-doses';
 import {
+  SHRIMP_CLUTCH_DAYS,
+  SHRIMP_COLONY_PLANTS,
+  SHRIMP_COLONY_START,
+  SHRIMP_COLONY_TARGET,
+} from '../../sim/classroom-scenario-shrimp-colony';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
   TAP_STRESS_WINDOW,
 } from '../../sim/glass-tap';
+import { MAX_CLUTCH, MIN_CLUTCH } from '../../sim/shrimp-colony';
 import { PH_REGULATOR_DOSES_PER_DAY, PH_REGULATOR_STEP } from '../../sim/ph-regulator';
 import { WATER_TEMPERATURES } from '../../sim/water';
 import { SPECIES_PH } from '../../sim/water-ph';
@@ -94,4 +101,26 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.vitreTapotee.health.title': 'Check: health spared',
   'scenario.vitreTapotee.health.action': 'Look at “Health” below the tank: it has not dropped.',
   'scenario.vitreTapotee.health.why': `More than ${TAP_STRESS_COUNT} taps in ${TAP_STRESS_WINDOW} seconds stress the fish: their health drops as long as the knocks go on (game approximation).`,
+  'scenario.condition.shrimpCountAtLeast': 'Colony shrimp: at least {count}',
+  'scenario.colonieCrevettes.title': 'The cherry shrimp colony',
+  'scenario.colonieCrevettes.goal':
+    'Understand what a cherry shrimp colony needs to settle in: plants, food, and patience.',
+  'scenario.colonieCrevettes.conclusion':
+    'A cherry shrimp colony settles in on its own given plants, one meal a day and good water: the females breed clutch after clutch, and the space in the tank sets the limit.',
+  'scenario.colonieCrevettes.shelter.title': 'Plant some shelter',
+  'scenario.colonieCrevettes.shelter.action': `Settings, Decor: “Edit decor”, then place at least ${SHRIMP_COLONY_PLANTS} plants.`,
+  'scenario.colonieCrevettes.shelter.why':
+    'Shrimp graze the thin film that covers the leaves, and the tiny young hide in the foliage: in a tank with fish, that is what saves them (shelter for the young, game approximation).',
+  'scenario.colonieCrevettes.feed.title': 'Feed the shrimp',
+  'scenario.colonieCrevettes.feed.action':
+    '“Feed” button or G key: the shrimp come and pick at the pellets on the bottom.',
+  'scenario.colonieCrevettes.feed.why':
+    'A hungry female does not breed: she must have eaten shortly before the end of the clutch (game approximation).',
+  'scenario.colonieCrevettes.hatch.title': 'Wait for the first clutch',
+  'scenario.colonieCrevettes.hatch.action': `Let the tank run (speed ×4): at the end of the game day, count the shrimp, there are more than ${SHRIMP_COLONY_START}.`,
+  'scenario.colonieCrevettes.hatch.why': `Every clutch, that is ${SHRIMP_CLUTCH_DAYS} game day, each adult female, fed, healthy and in good water hatches ${MIN_CLUTCH} to ${MAX_CLUTCH} young, small pale shrimp on the bottom. In reality, a female carries her eggs for about a month, and a clutch counts 20 to 30 young (game approximation).`,
+  'scenario.colonieCrevettes.count.title': `See the colony reach ${SHRIMP_COLONY_TARGET} shrimp`,
+  'scenario.colonieCrevettes.count.action': `Feed once per game day and let it run: the colony grows clutch after clutch, up to at least ${SHRIMP_COLONY_TARGET} shrimp.`,
+  'scenario.colonieCrevettes.count.why':
+    'Without food, no female breeds and the colony stalls; fed every day, they breed at every clutch. The space in the tank ends up limiting the colony: it regulates itself (game approximation).',
 };

@@ -21,6 +21,7 @@ import { CATAPPA_SCENARIO } from './classroom-scenario-catappa';
 import { CARBON_SCENARIO } from './classroom-scenario-carbon';
 import { PH_DOSES_SCENARIO } from './classroom-scenario-ph-doses';
 import { GLASS_TAP_SCENARIO } from './classroom-scenario-glass-tap';
+import { SHRIMP_COLONY_SCENARIO } from './classroom-scenario-shrimp-colony';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -122,7 +123,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * contagion dans un bac au charbon. « Le pH, une dose à la fois » (#1260) : bac mûr, huit néons,
  * eau à pH 7,4, nourri, sans dose de régulateur ; couvre la dérive du pH d'une eau un peu basique.
  * « Ne tapez pas sur la vitre » (#1261) : bac mûr, dix néons, nourri, sans tapotement ; couvre un
- * banc de néons seul dans un bac tropical mûr.
+ * banc de néons seul dans un bac tropical mûr. « La colonie de crevettes cerises » (#1262) : bac
+ * mûr sans plantes, six crevettes cerises, nourri ; couvre les couvées de la colonie.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -145,6 +147,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'charbon-medicament': ['18bd64780627c5', '123e5cf95318fc', '0e74929fbf2eb0'],
   'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
   'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
+  'colonie-crevettes': ['02148f20cb6ec9', '18e29c613dc8ee', '192920a6a4ae07'],
 };
 
 /**
@@ -516,6 +519,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « vitre-tapotee » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['vitre-tapotee']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « La colonie de crevettes cerises », nourri : six crevettes, sans plantes (#1262)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(SHRIMP_COLONY_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « colonie-crevettes » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['colonie-crevettes']);
     },
     TIMEOUT_MS,
   );

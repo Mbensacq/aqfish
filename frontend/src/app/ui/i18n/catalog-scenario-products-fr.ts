@@ -6,11 +6,18 @@ import {
   PH_DOSES_WAIT_HOURS,
 } from '../../sim/classroom-scenario-ph-doses';
 import {
+  SHRIMP_CLUTCH_DAYS,
+  SHRIMP_COLONY_PLANTS,
+  SHRIMP_COLONY_START,
+  SHRIMP_COLONY_TARGET,
+} from '../../sim/classroom-scenario-shrimp-colony';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
   TAP_STRESS_WINDOW,
 } from '../../sim/glass-tap';
+import { MAX_CLUTCH, MIN_CLUTCH } from '../../sim/shrimp-colony';
 import { PH_REGULATOR_DOSES_PER_DAY, PH_REGULATOR_STEP } from '../../sim/ph-regulator';
 import { frenchNumber } from '../../sim/species-sheet';
 import { WATER_TEMPERATURES } from '../../sim/water';
@@ -95,4 +102,26 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.vitreTapotee.health.title': 'Vérifier : la santé épargnée',
   'scenario.vitreTapotee.health.action': 'Regardez « Santé » sous le bac : elle n’a pas baissé.',
   'scenario.vitreTapotee.health.why': `Plus de ${TAP_STRESS_COUNT} tapotements en ${TAP_STRESS_WINDOW} secondes stressent les poissons : leur santé baisse tant que les coups continuent (approximation de jeu).`,
+  'scenario.condition.shrimpCountAtLeast': 'Crevettes de la colonie : au moins {count}',
+  'scenario.colonieCrevettes.title': 'La colonie de crevettes cerises',
+  'scenario.colonieCrevettes.goal':
+    'Comprendre ce qu’il faut à une colonie de crevettes cerises pour s’installer : des plantes, de la nourriture, et de la patience.',
+  'scenario.colonieCrevettes.conclusion':
+    'Une colonie de crevettes cerises s’installe seule si on lui donne des plantes, un repas par jour et une eau bonne : les femelles pondent couvée après couvée, et la place du bac fixe la limite.',
+  'scenario.colonieCrevettes.shelter.title': 'Planter des abris',
+  'scenario.colonieCrevettes.shelter.action': `Réglages, Décor : « Éditer le décor », puis posez au moins ${SHRIMP_COLONY_PLANTS} plantes.`,
+  'scenario.colonieCrevettes.shelter.why':
+    'Les crevettes broutent le fin dépôt qui couvre les feuilles, et les jeunes, minuscules, se cachent dans le feuillage : dans un bac avec des poissons, c’est ce qui les sauve (refuge des jeunes, approximation de jeu).',
+  'scenario.colonieCrevettes.feed.title': 'Nourrir les crevettes',
+  'scenario.colonieCrevettes.feed.action':
+    'Bouton « Nourrir » ou touche G : les crevettes viennent picorer les granulés au fond.',
+  'scenario.colonieCrevettes.feed.why':
+    'Une femelle affamée ne pond pas : il lui faut avoir mangé peu avant la fin de la couvée (approximation de jeu).',
+  'scenario.colonieCrevettes.hatch.title': 'Attendre la première couvée',
+  'scenario.colonieCrevettes.hatch.action': `Laissez tourner le bac (vitesse ×4) : à la fin du jour de jeu, comptez les crevettes, il y en a plus de ${SHRIMP_COLONY_START}.`,
+  'scenario.colonieCrevettes.hatch.why': `Toutes les couvées, soit ${SHRIMP_CLUTCH_DAYS} jour de jeu, chaque femelle adulte, nourrie, en bonne santé et dans une eau bonne fait éclore de ${MIN_CLUTCH} à ${MAX_CLUTCH} jeunes, de petites crevettes pâles posées au fond. En vrai, une femelle porte ses œufs environ un mois, et une couvée compte 20 à 30 jeunes (approximation de jeu).`,
+  'scenario.colonieCrevettes.count.title': `Voir la colonie atteindre ${SHRIMP_COLONY_TARGET} crevettes`,
+  'scenario.colonieCrevettes.count.action': `Nourrissez une fois par jour de jeu et laissez tourner : la colonie grandit couvée après couvée, jusqu’à ${SHRIMP_COLONY_TARGET} crevettes au moins.`,
+  'scenario.colonieCrevettes.count.why':
+    'Sans nourriture, aucune femelle ne pond et la colonie stagne ; nourries chaque jour, elles pondent à chaque couvée. La place du bac finit par limiter la colonie : elle se règle d’elle-même (approximation de jeu).',
 } as const;

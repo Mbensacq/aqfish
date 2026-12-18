@@ -334,6 +334,7 @@ const CONDITION_FIELDS: {
   'carbon-absent': {},
   'ph-regulator-doses-at-most': { doses: isNumber },
   'glass-tap-stress-at-most': { count: isNumber },
+  'shrimp-count-at-least': { count: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

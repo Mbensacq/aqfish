@@ -390,6 +390,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'carbon-absent': { kind: 'carbon-absent' },
     'ph-regulator-doses-at-most': { kind: 'ph-regulator-doses-at-most', doses: 2 },
     'glass-tap-stress-at-most': { kind: 'glass-tap-stress-at-most', count: 3 },
+    'shrimp-count-at-least': { kind: 'shrimp-count-at-least', count: 12 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1230,6 +1231,65 @@ describe('parseScenario : ne tapez pas sur la vitre (#1261)', () => {
     const MARK = 987654321;
     const scenario = raw(glassTap);
     scenario.steps[1]['condition'] = { kind: 'glass-tap-stress-at-most', count: MARK };
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : la colonie de crevettes cerises (#1262)', () => {
+  const colony = classroomScenarioById('colonie-crevettes') as ClassroomScenario;
+
+  /** Crevettes du bac de départ : un seuil plus bas serait vrai dès le départ (refusé). */
+  const SHRIMP_START = 6;
+
+  /** Analyse « La colonie de crevettes cerises » modifiée par `patch`. */
+  function parseColony(patch: (scenario: Raw) => void) {
+    const scenario = raw(colony);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Troisième consigne remplacée par `condition`. */
+  const third = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[2]['condition'] = condition);
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(colony).toBeDefined();
+    expect(parseScenario(exportScenario(colony))).toEqual({ ok: true, scenario: colony });
+  });
+
+  it('condition « shrimp-count-at-least » : entier au-dessus du départ, jusqu’à MAX_TOTAL_FISH, accepté', () => {
+    for (const count of [SHRIMP_START + 1, 12, MAX_TOTAL_FISH]) {
+      const parsed = parseColony(third({ kind: 'shrimp-count-at-least', count }));
+      expect(parsed.ok, String(count)).toBe(true);
+    }
+  });
+
+  it('effectif hors bornes ou non entier : scénario refusé', () => {
+    for (const count of [0, -1, 2.5, MAX_TOTAL_FISH + 1]) {
+      const error = errorOf(parseColony(third({ kind: 'shrimp-count-at-least', count })));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('effectif absent, d’un mauvais type ou champ en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseColony(third({ kind: 'shrimp-count-at-least' })));
+    expect(missing.path).toBe('steps[2].condition.count');
+    for (const value of ['7', null, true, [7], {}]) {
+      const error = errorOf(parseColony(third({ kind: 'shrimp-count-at-least', count: value })));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[2].condition.count');
+    }
+    const extra = errorOf(
+      parseColony(third({ kind: 'shrimp-count-at-least', count: 7, species: 'cerise' })),
+    );
+    expect(extra.path).toBe('steps[2].condition.species');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(colony);
+    scenario.steps[2]['condition'] = { kind: 'shrimp-count-at-least', count: MARK };
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

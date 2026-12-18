@@ -23,6 +23,7 @@ import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { noteQuarantine } from './scenario-quarantine-days';
 import { noteRegulatorDoses } from './scenario-ph-regulator';
 import { NO_GLASS_TAPS, noteGlassTaps } from './scenario-glass-tap';
+import { countColonyShrimp } from './scenario-shrimp-colony';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -243,7 +244,12 @@ export type ScenarioCondition =
    * dans la fenêtre de stress, entier dans [1, `TAP_STRESS_COUNT`] (`sim/scenario-glass-tap.ts`,
    * #1261) : le plus fort compte se mémorise dans l'avancement (`ScenarioProgress.tapPeak`).
    */
-  | { readonly kind: 'glass-tap-stress-at-most'; readonly count: number };
+  | { readonly kind: 'glass-tap-stress-at-most'; readonly count: number }
+  /**
+   * Au moins `count` crevettes en colonie dans le bac, adultes et jeunes, entier dans
+   * [1, `MAX_TOTAL_FISH`] (`sim/scenario-shrimp-colony.ts`, #1262).
+   */
+  | { readonly kind: 'shrimp-count-at-least'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -528,6 +534,8 @@ export interface ScenarioFacts {
    * #1261) ; vide sans tapotement en cours.
    */
   readonly glassTaps: readonly number[];
+  /** Crevettes en colonie du bac, adultes et jeunes (`countColonyShrimp`, #1262). */
+  readonly shrimp: number;
 }
 
 /** Avancement d'un scénario. */
@@ -620,6 +628,7 @@ export function scenarioFacts(
     carbon: world.water.carbon === true,
     phRegulatorWait: world.water.phRegulatorWait ?? 0,
     glassTaps: world.glassTap?.recent ?? NO_GLASS_TAPS,
+    shrimp: countColonyShrimp(world.entities),
   };
 }
 

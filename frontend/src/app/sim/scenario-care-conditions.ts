@@ -10,6 +10,7 @@ import { quarantineDaysMet } from './scenario-quarantine-days';
 import { isProductCondition, productConditionMet, productUnreachable } from './scenario-catappa';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 import { GLASS_TAP_COUNT_BOUNDS, glassTapStressMet } from './scenario-glass-tap';
+import { SHRIMP_COUNT_BOUNDS } from './scenario-shrimp-colony';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -30,7 +31,8 @@ import { GLASS_TAP_COUNT_BOUNDS, glassTapStressMet } from './scenario-glass-tap'
  * seul un animal gardé à part sans interruption remplit ; et les tanins des feuilles de catappa
  * (#1246), que seules des feuilles posées apportent ; et le charbon actif du filtre (#1259), qu'il
  * faut retirer pendant un traitement ; et les doses de régulateur de pH (#1260), une à la fois ; et
- * les tapotements sur la vitre (#1261), qu'il faut garder sous le seuil de stress. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * les tapotements sur la vitre (#1261), qu'il faut garder sous le seuil de stress ; et l'effectif
+ * de la colonie de crevettes (#1262), qui ne grandit que par les couvées de femelles nourries. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -60,7 +62,8 @@ export type CareCondition = Extract<
       | 'tannins-at-least'
       | 'carbon-absent'
       | 'ph-regulator-doses-at-most'
-      | 'glass-tap-stress-at-most';
+      | 'glass-tap-stress-at-most'
+      | 'shrimp-count-at-least';
   }
 >;
 
@@ -87,6 +90,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'carbon-absent',
   'ph-regulator-doses-at-most',
   'glass-tap-stress-at-most',
+  'shrimp-count-at-least',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -257,6 +261,8 @@ export function careConditionMet(
       return facts.fryAlive >= condition.count;
     case 'glass-tap-stress-at-most':
       return glassTapStressMet(condition.count, progress);
+    case 'shrimp-count-at-least':
+      return facts.shrimp >= condition.count;
   }
 }
 
@@ -282,6 +288,7 @@ const COUNT_BOUNDS: Readonly<
     ...GLASS_TAP_COUNT_BOUNDS,
     'tapotements sur la vitre dans la fenêtre de stress',
   ],
+  'shrimp-count-at-least': [...SHRIMP_COUNT_BOUNDS, 'crevettes de la colonie'],
 };
 
 /**
@@ -317,7 +324,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * paramètre, peut toujours se faire, et le nombre de doses de régulateur de pH, entier dans
  * [1, `MAX_SCENARIO_PH_DOSES`] (#1260, `productUnreachable`), et le nombre de tapotements sur la
  * vitre, entier dans [1, `TAP_STRESS_COUNT`] (#1261 ; à 0, aucun tapotement ne la remplirait ;
- * au-delà, les poissons seraient stressés).
+ * au-delà, les poissons seraient stressés), et l'effectif de la colonie de crevettes, entier dans
+ * [1, `MAX_TOTAL_FISH`] (#1262 ; à 0, la condition serait toujours vraie).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {

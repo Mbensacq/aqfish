@@ -49,6 +49,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'charbon-medicament': 'Lancer « Le charbon qui avale le médicament »',
   'ph-une-dose': 'Lancer « Le pH, une dose à la fois »',
   'vitre-tapotee': 'Lancer « Ne tapez pas sur la vitre »',
+  'colonie-crevettes': 'Lancer « La colonie de crevettes cerises »',
 };
 
 /**

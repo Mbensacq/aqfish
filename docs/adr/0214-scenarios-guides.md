@@ -1314,3 +1314,44 @@ leur santé (`TAP_HEALTH_LOSS_RATE`).
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `vitre-tapotee` (bac
   de départ nourri, sans tapotement).
+
+## Lot 44 : « La colonie de crevettes cerises » (#1262, Dev, cycle 486)
+
+Quatrième scénario de l'épopée v1.58 « Classe : produits et gestes » : les crevettes cerises se
+reproduisent par couvées (`sim/shrimp-colony.ts`, ADR 0180). À la fin de chaque couvée de
+`CLUTCH_PERIOD_SECONDS` (un jour de jeu), chaque femelle adulte (identifiant impair) en pleine
+santé, nourrie (faim sous `SHRIMP_FED_HUNGER`), dans une eau bonne au pH toléré, fait éclore de
+`MIN_CLUTCH` à `MAX_CLUTCH` jeunes, tant que le bac a la place.
+
+- **Bac de départ** : tropical mûr à l'eau bonne, **sans plantes** (`withoutPlants`), six
+  crevettes cerises adultes ; la graine des scénarios en fait trois femelles (testé). Aucun champ
+  de départ ajouté.
+- **Consignes** (quatre) : planter au moins trois plantes (`plants-at-least` 3) ; nourrir
+  (`fed`) ; attendre la première couvée (`shrimp-count-at-least` 7, une crevette de plus que le
+  départ) ; voir la colonie atteindre 18 crevettes (`shrimp-count-at-least` 18 : le départ et
+  deux couvées minimales des trois femelles, 6 + 2 × 3 × 2).
+- **Condition** `shrimp-count-at-least` (`count`, entier dans [1, `MAX_TOTAL_FISH`]) : vraie quand
+  le bac compte au moins `count` crevettes des espèces en colonie (`COLONY_SPECIES`), adultes et
+  jeunes confondus. Le module de la colonie n'expose aucun effectif : il se compte sur les animaux
+  du bac (`countColonyShrimp`, `sim/scenario-shrimp-colony.ts`), nouveau fait
+  `ScenarioFacts.shrimp`, sans champ ajouté au monde ni à l'avancement. Un effectif non fini dans
+  le relevé ne la rend jamais vraie (`NaN >= n` est faux). Rangée avec les conditions de soin ;
+  bornes dans `COUNT_BOUNDS`. `careConditionMet` passe à 15 de complexité, le plafond : la
+  prochaine condition de soin devra passer par une table, comme `FLAG_FACTS` (lot 43).
+- **Le mauvais geste** (testé) : laisser les crevettes sans nourriture. La faim des crevettes du
+  bac de départ (0,5) atteint exactement `SHRIMP_FED_HUNGER` à la fin du premier jour : aucune
+  femelle ne pond, l'effectif reste à six pendant toute la séance et le scénario ne se termine
+  pas. Une seule couvée (nourrir le premier jour seulement, à gros pas) n'atteint pas 18 non plus.
+- **Limites assumées** : ajouter des crevettes depuis le catalogue ferait aussi monter le compte ;
+  l'indice demande de ne pas le faire, la condition ne distingue pas une naissance d'un achat.
+  Sans poisson dans le bac, les plantes ne changent rien aux couvées : la consigne les fait poser
+  pour la leçon (refuge des jeunes quand il y a des prédateurs, ADR 0176), comme le dit le texte
+  (« approximation de jeu »). À pas fins, un seul repas peut suffire à la deuxième couvée (les
+  granulés se mangent au fil des pas) : la consigne demande un repas par jour, sans que le test
+  l'exige au-delà de la première couvée.
+- **Courbe du bilan** : aucune consigne sur l'eau, la courbe par défaut des nitrates ; aucun cas
+  ajouté à `seriesOfCondition`.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `colonie-crevettes`
+  (bac de départ nourri, sans plantes).
