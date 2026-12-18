@@ -17420,6 +17420,12 @@
           "debut": "2026-12-18T00:44:39.383Z",
           "fin": "2026-12-18T01:25:50.416Z",
           "note": "Verdict OK, 0 bug, captures publiées (195/196 identiques, écart d'environnement), mutation 88,68 % sur modules extraits (#1258) ; e2e local partiel, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T01:26:24.033Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
