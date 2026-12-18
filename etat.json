@@ -17624,6 +17624,12 @@
           "debut": "2026-12-18T11:30:39.837Z",
           "fin": "2026-12-18T11:31:05.044Z",
           "note": "Issue #1263 : Scénario « Le bac qui se bouche, le siphon qui sauve » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T11:31:44.115Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
