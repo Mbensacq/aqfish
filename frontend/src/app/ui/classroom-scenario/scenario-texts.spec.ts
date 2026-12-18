@@ -146,3 +146,21 @@ describe('textes de « Le courant de la rivière » (#1202)', () => {
     expect('it turns upstream').toMatch(/fac(e|es|ing) the current|turns? upstream/);
   });
 });
+
+describe('indice de « La feuille de catappa », consigne des feuilles (#1256)', () => {
+  const key = SCENARIO_KEYS['catappa'].steps['leaves'].hint;
+
+  it('dit que deux feuilles posées avant le test s’épuisent, et d’en poser une troisième', () => {
+    expect(FR[key]).toContain('avant le test de l’eau');
+    expect(FR[key]).toContain('un jour et demi de jeu');
+    expect(FR[key]).toContain('une troisième');
+    expect(EN[key]).toContain('before the water test');
+    expect(EN[key]).toContain('a day and a half of play');
+    expect(EN[key]).toContain('a third one');
+  });
+
+  it('garde le chemin du bouton, dans les deux langues', () => {
+    expect(FR[key]).toContain('Réglages, partie Soins et produits');
+    expect(EN[key]).toContain('Settings, Care and products');
+  });
+});

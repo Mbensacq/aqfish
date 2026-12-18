@@ -973,6 +973,14 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Capture après import et fermeture des réglages : coins du tableau de bord peints autrement**
+  (cycle 482, #1250) : le cadre du tableau de bord (`section.dashboard`) a une largeur qui suit
+  ses textes, donc des bords sur des pixels fractionnaires (186,23 et 924,77 px en 1280 × 720).
+  Après l'import d'une sauvegarde et la fermeture des réglages, Chromium peignait ses coins
+  arrondis de deux façons selon les séries (7 pixels, une valeur de couleur d'écart ; 2 photos
+  sur 4 en série, 16 sur 16 avec 4 navigateurs en parallèle). `repeindre(page, TABLEAU_DE_BORD)`
+  juste avant la photo rend la capture stable (20 sur 20). Une nouvelle capture du même genre
+  qui varie dans cette zone demande le même appel. (2026-12-18)
 - **Capture d'un panneau centré par `translate(-50%, -50%)` : une tuile peinte à l'ancienne
   position** (cycle 475, #1241) : le verdict « avant d'acheter » grandit quand le pronostic
   s'affiche ; sa hauteur est fractionnaire, donc sa position aussi. Environ une photo sur six,

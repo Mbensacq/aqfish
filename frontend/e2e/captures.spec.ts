@@ -101,6 +101,14 @@ async function poserSourisAuRepos(page: Page): Promise<void> {
 }
 
 /**
+ * Cadre du tableau de bord en haut de l'écran (#1250) : sa largeur suit ses textes, donc ses
+ * bords tombent sur des pixels fractionnaires (186,23 et 924,77 px en 1280 × 720). Après
+ * l'import d'une sauvegarde et la fermeture des réglages, Chromium gardait parfois des coins
+ * arrondis peints autrement (7 pixels, une valeur de couleur d'écart) : `repeindre` le fige.
+ */
+const TABLEAU_DE_BORD = 'section.dashboard';
+
+/**
  * Panneau `selector` caché puis réaffiché, deux images chacun, juste avant une photo (#1241) :
  * ses tuiles sont alors toutes repeintes à leur position finale. Le verdict « avant d'acheter »
  * est centré par `translate(-50%, -50%)` sur une hauteur fractionnaire ; quand le verdict
@@ -659,6 +667,7 @@ test.describe('Captures', () => {
     await page.keyboard.press('5');
     await expect(host).toHaveAttribute('data-aqfish-camera', pose!);
     await poserSourisAuRepos(page);
+    await repeindre(page, TABLEAU_DE_BORD);
     await page.screenshot({
       path: join(OUTPUT_DIR, 'paludarium-three-quarter-oeufs.png'),
       animations: 'disabled',
@@ -1439,6 +1448,7 @@ test.describe('Captures', () => {
       await page.keyboard.press(shot.key);
       await expect(host).toHaveAttribute('data-aqfish-camera', pose!);
       await poserSourisAuRepos(page);
+      await repeindre(page, TABLEAU_DE_BORD);
       await page.screenshot({ path: join(OUTPUT_DIR, `${shot.name}.png`), animations: 'disabled' });
       expect(errors).toEqual([]);
     });

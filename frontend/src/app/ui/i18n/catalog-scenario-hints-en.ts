@@ -212,7 +212,7 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.catappa.test.hint':
     'The pharmacy opens with its button on screen; once the kit is read, click “Done” on the “Water test” row of the Maintenance panel.',
   'scenario.catappa.leaves.hint':
-    'The button is in Settings, Care and products; each click drops a fresh leaf to the bottom.',
+    'The button is in Settings, Care and products; each click drops a fresh leaf to the bottom. Two leaves dropped before the water test wear out after a day and a half of play: then drop a third one.',
   'scenario.catappa.ph.hint': 'Nothing to set: speed up time and follow the pH gauge.',
   'scenario.catappa.low.hint': 'Nothing to set: speed up time and watch the pH gauge slow down.',
 };
