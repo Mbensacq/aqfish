@@ -17429,6 +17429,24 @@
         }
       },
       "metriques": {}
+    },
+    "482": {
+      "numero": 482,
+      "date": "2026-12-18",
+      "debut": "2026-12-18T02:04:35.838Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T02:04:35.838Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
