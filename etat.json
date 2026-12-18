@@ -17492,6 +17492,12 @@
           "debut": "2026-12-18T05:10:46.382Z",
           "fin": "2026-12-18T05:46:08.116Z",
           "note": "Verdict OK, 0 bug, captures publiées (série identique sauf guide 27→28 voulu), tests ciblés verts, test complet local non terminé (délai), CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T05:46:48.496Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
