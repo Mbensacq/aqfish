@@ -1192,3 +1192,41 @@ feuilles de catappa » : la réserve est passée sous 1,5.
 - **Testé** : deux feuilles posées avant le test gardent la réserve jusqu'à 1 800 s et la perdent
   juste après ; une troisième feuille neuve coche la consigne (et celle du pH, déjà sous 7,2).
   Empreintes inchangées : aucun comportement de la simulation ne change.
+
+## Lot 41 : « Le charbon qui avale le médicament » (#1259, Dev, cycle 483)
+
+Premier scénario de l'épopée v1.58 « Classe : produits et gestes » : le charbon actif du filtre
+(`sim/water-carbon.ts`, ADR 0122) adsorbe le médicament, dont la demi-vie tombe d'un jour de jeu
+à `CARBON_MEDICATION_HALF_LIFE` (120 s, soit 2,4 heures de jeu) ; une dose neuve ne protège plus
+au bout de 280 s environ.
+
+- **Bac de départ** : tropical mûr, six guppys et six néons, un porteur des points blancs en
+  incubation (`ichInfected`), et le charbon dans le filtre : nouveau champ de départ `carbon`
+  (booléen, absent ou faux : aucun charbon), appliqué par `applyStartWaterInPlace`, importé par
+  `START_FIELDS`. Le modèle n'avait pas d'autre moyen de poser le charbon au départ.
+- **Consignes** (cinq) : repérer les points (`ich-visible-at-least` 1) ; essayer une dose
+  (`ich-treatment-active`, vraie aussitôt, même avec le charbon : c'est le constat, l'alerte
+  « Charbon actif pendant un traitement » s'affiche et la cure s'arrête en quelques heures de
+  jeu) ; retirer le charbon (`carbon-absent`) ; traiter pour de bon (`ich-treatment-active`) ;
+  constater la guérison (`ich-infected-at-most` 0). À 24 °C, cinq jours de jeu de cure : le
+  parcours tient dans la séance de 30 minutes à ×4 (testé à gros pas).
+- **Condition** `carbon-absent` (sans paramètre) : vraie quand `WaterState.carbon` est absent ;
+  nouveau fait `ScenarioFacts.carbon`. Rangée avec le chlore et les tanins dans
+  `sim/scenario-catappa.ts` (produits dans l'eau), derrière le garde `isProductCondition`, pour
+  tenir la limite de complexité de `careConditionMet`. Toujours atteignable
+  (`productUnreachable` : `null`). Un scénario importé dont le bac de départ n'a pas de charbon
+  et qui demande `carbon-absent` est refusé par la validation existante (consigne déjà vraie au
+  départ).
+- **Le mauvais geste** (testé) : redoser chaque jour sans retirer le charbon laisse le scénario
+  sur la consigne du charbon, et les poissons restent malades.
+- **Limites assumées** : rien n'empêche, dans le modèle, de garder l'eau protégée malgré le
+  charbon en redosant toutes les deux heures de jeu (le surdosage n'est refusé qu'au-dessus de
+  `MEDICATION_REDOSE_AT`) ; la consigne du charbon reste due. Le charbon ne sature pas
+  (approximation de jeu, ADR 0122).
+- **Courbe du bilan** : aucune consigne sur une mesure de l'eau, donc la courbe par défaut, les
+  nitrates (`scenarioCurveSeries`, testé) ; aucun cas ajouté à `seriesOfCondition`.
+- **Textes** : nouveau catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`, clés dans
+  `ui/classroom-scenario/scenario-texts-products.ts`, liste de `scripts/textes-en-dur.mjs`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `charbon-medicament` (bac de départ nourri, sans traitement).

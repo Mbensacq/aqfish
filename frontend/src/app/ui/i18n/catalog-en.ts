@@ -5,6 +5,7 @@ import { CLASSROOM_EN } from './catalog-classroom-en';
 import { SCENARIO_HINTS_EN } from './catalog-scenario-hints-en';
 import { SCENARIO_DISEASES_EN } from './catalog-scenario-diseases-en';
 import { SCENARIO_WATER_CARE_EN } from './catalog-scenario-water-care-en';
+import { SCENARIO_PRODUCTS_EN } from './catalog-scenario-products-en';
 import { GAUGES_EN } from './catalog-gauges-en';
 import { ALERTS_EN } from './catalog-alerts-en';
 import { CONTROL_EN } from './catalog-control-en';
@@ -330,6 +331,7 @@ export const EN: Catalog = {
   ...CLASSROOM_EN,
   ...SCENARIO_DISEASES_EN,
   ...SCENARIO_WATER_CARE_EN,
+  ...SCENARIO_PRODUCTS_EN,
   // Rejections of an imported scenario (#1194, #1204).
   ...IMPORT_EN,
   // Indices des consignes des scénarios guidés (#1180).

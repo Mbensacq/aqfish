@@ -224,7 +224,12 @@ export type ScenarioCondition =
    * moins `strength`, dans ]0, `MAX_CATAPPA_LEAVES`] : 1 par feuille neuve, qui baisse à mesure
    * que la feuille se décompose.
    */
-  | { readonly kind: 'tannins-at-least'; readonly strength: number };
+  | { readonly kind: 'tannins-at-least'; readonly strength: number }
+  /**
+   * Charbon actif retiré du filtre (`WaterState.carbon` absent, `sim/water-carbon.ts`, #1259) :
+   * sans paramètre, vraie tant qu'aucun charbon n'adsorbe le médicament.
+   */
+  | { readonly kind: 'carbon-absent' };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -316,6 +321,8 @@ export interface ScenarioStartTank {
   readonly chlorine?: number;
   /** Vrai : les changements d'eau versent l'eau du robinet non traitée (`untreatedTap`, #1242). */
   readonly untreatedTap?: boolean;
+  /** Vrai : charbon actif dans le filtre au départ (`WaterState.carbon`, #1259) ; absent : aucun. */
+  readonly carbon?: boolean;
 }
 
 /** Scénario guidé. */
@@ -495,6 +502,8 @@ export interface ScenarioFacts {
   readonly fryAlive: number;
   /** Réserve de tanins des feuilles de catappa, 0 sans feuille (`catappaStrength`, #1246). */
   readonly tannins: number;
+  /** Charbon actif dans le filtre (`WaterState.carbon`, #1259). */
+  readonly carbon: boolean;
 }
 
 /** Avancement d'un scénario. */
@@ -572,6 +581,7 @@ export function scenarioFacts(
     dropsyVisible: countDropsyVisible(world.entities) + (quarantine.dropsyVisible ?? 0),
     fryAlive: countFrySaved(world.entities),
     tannins: catappaStrength(world.water.catappa),
+    carbon: world.water.carbon === true,
   };
 }
 
@@ -638,7 +648,8 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
 
 /**
  * Filtre neuf, chauffage, température, composés azotés, pH, éclairage, algues, encrassement de
- * l'éponge, chlore et eau du robinet non traitée de départ de `start`, appliqués à `water`.
+ * l'éponge, chlore, eau du robinet non traitée et charbon actif (#1259) de départ de `start`,
+ * appliqués à `water`.
  */
 function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
   if (start.newFilter) {
@@ -665,6 +676,9 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
     water.spongeDirt = start.spongeDirt;
   }
   applyStartTapWaterInPlace(water, start.chlorine, start.untreatedTap);
+  if (start.carbon === true) {
+    water.carbon = true;
+  }
 }
 
 /** Composés azotés de départ de `start` (ammoniaque, nitrites, nitrates), appliqués à `water`. */
