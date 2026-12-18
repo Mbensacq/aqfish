@@ -17620,10 +17620,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T11:30:39.837Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T11:31:05.044Z",
+          "note": "Issue #1263 : Scénario « Le bac qui se bouche, le siphon qui sauve » (S)"
         }
       },
       "metriques": {}
