@@ -1167,10 +1167,28 @@ baissent doucement le pH, jamais sous `CATAPPA_PH_FLOOR` (6), et s'épuisent en 
 - **Limites assumées** : la dureté ne change pas (le modèle des feuilles ne touche que le pH) et le
   KH n'amortit pas leur effet, contrairement à la réalité (`docs/SOINS.md`, Seachem) : la
   conclusion le dit. Le seuil de 1,5 est une réserve, pas un nombre de feuilles : deux feuilles
-  posées depuis plus d'une demi-heure de jeu ne le remplissent plus.
+  posées depuis plus de 1 800 s de simulation (un quart de `CATAPPA_DECAY_SECONDS`, soit un jour
+  et demi de jeu) ne le remplissent plus (formulation corrigée au cycle 482, #1256).
 - **Courbe du bilan** : le pH (première consigne sur une mesure de l'eau, `ph-at-most`) ; aucun
   cas ajouté à `seriesOfCondition`, déjà à la limite de complexité.
 - **Textes** : catalogue de l'épopée (`catalog-scenario-water-care-{fr,en}.ts`), indices dans
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `catappa` (bac de
   départ nourri, sans feuille).
+
+### Suite de la rétro du sprint 69 : feuilles posées trop tôt (#1256, Dev, cycle 482)
+
+Les consignes se cochent dans l'ordre (`advanceScenario`). Un élève qui pose les deux feuilles
+avant le test de l'eau, puis attend plus d'un jour et demi de jeu, ne coche plus « Poser des
+feuilles de catappa » : la réserve est passée sous 1,5.
+
+- **Décision (Planif, issue #1264)** : l'indice de la consigne le dit, en français et en
+  anglais : deux feuilles posées avant le test de l'eau s'épuisent en un jour et demi de jeu, il
+  faut alors en poser une troisième. L'indice s'affiche de lui-même après une demi-journée de jeu
+  sans progrès (#1180), donc avant qu'un élève bloqué ne cherche longtemps.
+- **Écartée** : une condition sur le nombre de feuilles posées depuis le départ, mémorisé dans
+  `ScenarioProgress`. Elle demandait un champ nouveau dans la progression et sa sauvegarde pour
+  un cas rare ; la consigne resterait une réserve de tanins, ce que l'élève observe.
+- **Testé** : deux feuilles posées avant le test gardent la réserve jusqu'à 1 800 s et la perdent
+  juste après ; une troisième feuille neuve coche la consigne (et celle du pH, déjà sous 7,2).
+  Empreintes inchangées : aucun comportement de la simulation ne change.
