@@ -17645,6 +17645,24 @@
         }
       },
       "metriques": {}
+    },
+    "488": {
+      "numero": 488,
+      "date": "2026-12-18",
+      "debut": "2026-12-18T13:34:08.736Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T13:34:08.736Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
