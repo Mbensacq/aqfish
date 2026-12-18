@@ -12,6 +12,12 @@ import {
   SHRIMP_COLONY_TARGET,
 } from '../../sim/classroom-scenario-shrimp-colony';
 import {
+  SLUDGE_START_AMMONIA,
+  SLUDGE_START_SPONGE,
+  SLUDGE_TAP_LOSS_PERCENT,
+  SLUDGE_TARGET_AMMONIA,
+} from '../../sim/classroom-scenario-sludge';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
@@ -103,6 +109,7 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.vitreTapotee.health.action': 'Regardez « Santé » sous le bac : elle n’a pas baissé.',
   'scenario.vitreTapotee.health.why': `Plus de ${TAP_STRESS_COUNT} tapotements en ${TAP_STRESS_WINDOW} secondes stressent les poissons : leur santé baisse tant que les coups continuent (approximation de jeu).`,
   'scenario.condition.shrimpCountAtLeast': 'Crevettes de la colonie : au moins {count}',
+  'scenario.condition.sludgeAtMost': 'Granulés déposés au fond : au plus {count}',
   'scenario.colonieCrevettes.title': 'La colonie de crevettes cerises',
   'scenario.colonieCrevettes.goal':
     'Comprendre ce qu’il faut à une colonie de crevettes cerises pour s’installer : des plantes, de la nourriture, et de la patience.',
@@ -124,4 +131,26 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.colonieCrevettes.count.action': `Nourrissez une fois par jour de jeu et laissez tourner : la colonie grandit couvée après couvée, jusqu’à ${SHRIMP_COLONY_TARGET} crevettes au moins.`,
   'scenario.colonieCrevettes.count.why':
     'Sans nourriture, aucune femelle ne pond et la colonie stagne ; nourries chaque jour, elles pondent à chaque couvée. La place du bac finit par limiter la colonie : elle se règle d’elle-même (approximation de jeu).',
+  'scenario.bacBouche.title': 'Le bac qui se bouche, le siphon qui sauve',
+  'scenario.bacBouche.goal':
+    'Apprendre l’ordre des deux gestes d’entretien : siphonner le fond d’abord, puis rincer l’éponge du filtre dans l’eau retirée.',
+  'scenario.bacBouche.conclusion':
+    'Le siphon d’abord, l’éponge ensuite : le siphon retire les dépôts avant qu’ils pourrissent et fournit l’eau du bac où rincer l’éponge sans tuer ses bactéries. Dans cet ordre, le filtre fait vite retomber l’ammoniaque.',
+  'scenario.bacBouche.test.title': 'Mesurer l’eau',
+  'scenario.bacBouche.test.action':
+    'Lisez la jauge NH₃/NH₄⁺, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.bacBouche.test.why': `Des granulés se sont déposés au fond et l’éponge du filtre est encrassée à ${Math.round(SLUDGE_START_SPONGE * 100)} % (alerte « Filtre encrassé ») : l’ammoniaque atteint ${frenchNumber(SLUDGE_START_AMMONIA)} mg/L, le seuil « à surveiller » de la jauge. On mesure avant d’agir, pour voir ensuite l’effet des gestes.`,
+  'scenario.bacBouche.siphon.title': 'Siphonner le fond d’abord',
+  'scenario.bacBouche.siphon.action':
+    '« Entretien » en bas, puis « Entretenir le bac » ; à l’étape « Le siphon », promenez le tuyau sur les granulés du fond jusqu’au dernier.',
+  'scenario.bacBouche.siphon.why':
+    'Un granulé posé au fond pourrit en une demi-minute de jeu : tout son azote passe dans l’eau en ammoniaque (approximation de jeu). Le siphon l’aspire avant, et l’eau qu’il retire remplit le seau où l’on rincera l’éponge : c’est pour cela qu’il passe en premier.',
+  'scenario.bacBouche.rinse.title': 'Rincer l’éponge dans l’eau siphonnée',
+  'scenario.bacBouche.rinse.action':
+    'Toujours dans « Entretenir le bac » : à l’étape « Le filtre », rincez l’éponge « Dans l’eau du bac ».',
+  'scenario.bacBouche.rinse.why': `L’éponge rincée laisse de nouveau passer l’eau vers ses bactéries. On la rince dans l’eau retirée par le siphon, jamais au robinet : le chlore est un désinfectant qui tue aussi les bactéries du filtre. Dans le jeu, un rinçage au robinet en tue ${SLUDGE_TAP_LOSS_PERCENT} % (approximation de jeu).`,
+  'scenario.bacBouche.check.title': 'Vérifier : l’ammoniaque retombe',
+  'scenario.bacBouche.check.action': `Laissez tourner le bac (vitesse ×4), une petite ration par jour de jeu ; suivez la courbe NH₃/NH₄⁺ jusqu’à ${frenchNumber(SLUDGE_TARGET_AMMONIA)} mg/L au plus.`,
+  'scenario.bacBouche.check.why':
+    'Plus de dépôts qui pourrissent, une éponge propre aux bactéries intactes : le filtre élimine l’ammoniaque plus vite qu’elle n’arrive. Éponge rincée au robinet, le filtre affaibli n’y arrive pas dans le temps de la séance. Seuil d’observation : approximation de jeu.',
 } as const;

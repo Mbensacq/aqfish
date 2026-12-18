@@ -12,6 +12,12 @@ import {
   SHRIMP_COLONY_TARGET,
 } from '../../sim/classroom-scenario-shrimp-colony';
 import {
+  SLUDGE_START_AMMONIA,
+  SLUDGE_START_SPONGE,
+  SLUDGE_TAP_LOSS_PERCENT,
+  SLUDGE_TARGET_AMMONIA,
+} from '../../sim/classroom-scenario-sludge';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
@@ -102,6 +108,7 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.vitreTapotee.health.action': 'Look at “Health” below the tank: it has not dropped.',
   'scenario.vitreTapotee.health.why': `More than ${TAP_STRESS_COUNT} taps in ${TAP_STRESS_WINDOW} seconds stress the fish: their health drops as long as the knocks go on (game approximation).`,
   'scenario.condition.shrimpCountAtLeast': 'Colony shrimp: at least {count}',
+  'scenario.condition.sludgeAtMost': 'Pellets settled on the bottom: at most {count}',
   'scenario.colonieCrevettes.title': 'The cherry shrimp colony',
   'scenario.colonieCrevettes.goal':
     'Understand what a cherry shrimp colony needs to settle in: plants, food, and patience.',
@@ -123,4 +130,26 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.colonieCrevettes.count.action': `Feed once per game day and let it run: the colony grows clutch after clutch, up to at least ${SHRIMP_COLONY_TARGET} shrimp.`,
   'scenario.colonieCrevettes.count.why':
     'Without food, no female breeds and the colony stalls; fed every day, they breed at every clutch. The space in the tank ends up limiting the colony: it regulates itself (game approximation).',
+  'scenario.bacBouche.title': 'The clogging tank, saved by the siphon',
+  'scenario.bacBouche.goal':
+    'Learn the order of the two maintenance gestures: siphon the bottom first, then rinse the filter sponge in the water removed.',
+  'scenario.bacBouche.conclusion':
+    'Siphon first, sponge second: the siphon removes the deposits before they rot and provides the tank water to rinse the sponge in without killing its bacteria. In this order, the filter quickly brings the ammonia back down.',
+  'scenario.bacBouche.test.title': 'Measure the water',
+  'scenario.bacBouche.test.action':
+    'Read the NH₃/NH₄⁺ gauge, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.bacBouche.test.why': `Pellets have settled on the bottom and the filter sponge is ${Math.round(SLUDGE_START_SPONGE * 100)}% clogged (“Clogged filter” alert): ammonia reaches ${SLUDGE_START_AMMONIA} mg/L, the gauge's “watch” threshold. Measure before acting, to see the effect of the gestures afterwards.`,
+  'scenario.bacBouche.siphon.title': 'Siphon the bottom first',
+  'scenario.bacBouche.siphon.action':
+    '“Maintenance” at the bottom, then “Look after the tank”; at the “The siphon” step, sweep the hose over the pellets on the bottom down to the last one.',
+  'scenario.bacBouche.siphon.why':
+    'A pellet lying on the bottom rots in half a game minute: all its nitrogen goes into the water as ammonia (game approximation). The siphon sucks it up first, and the water it removes fills the bucket the sponge will be rinsed in: that is why it comes first.',
+  'scenario.bacBouche.rinse.title': 'Rinse the sponge in the siphoned water',
+  'scenario.bacBouche.rinse.action':
+    'Still in “Look after the tank”: at the “The filter” step, rinse the sponge in the tank water.',
+  'scenario.bacBouche.rinse.why': `The rinsed sponge lets water through to its bacteria again. Rinse it in the water removed by the siphon, never under the tap: chlorine is a disinfectant that also kills the filter bacteria. In the game, a tap rinse kills ${SLUDGE_TAP_LOSS_PERCENT}% of them (game approximation).`,
+  'scenario.bacBouche.check.title': 'Check: ammonia comes down',
+  'scenario.bacBouche.check.action': `Let the tank run (speed ×4), a small ration per game day; follow the NH₃/NH₄⁺ curve down to ${SLUDGE_TARGET_AMMONIA} mg/L or less.`,
+  'scenario.bacBouche.check.why':
+    'No more rotting deposits, a clean sponge with intact bacteria: the filter removes ammonia faster than it arrives. With a sponge rinsed under the tap, the weakened filter does not get there within the session. Observation threshold: game approximation.',
 };

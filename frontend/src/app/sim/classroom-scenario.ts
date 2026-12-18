@@ -24,6 +24,7 @@ import { noteQuarantine } from './scenario-quarantine-days';
 import { noteRegulatorDoses } from './scenario-ph-regulator';
 import { NO_GLASS_TAPS, noteGlassTaps } from './scenario-glass-tap';
 import { countColonyShrimp } from './scenario-shrimp-colony';
+import { countSludge } from './scenario-sludge';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -249,7 +250,12 @@ export type ScenarioCondition =
    * Au moins `count` crevettes en colonie dans le bac, adultes et jeunes, entier dans
    * [1, `MAX_TOTAL_FISH`] (`sim/scenario-shrimp-colony.ts`, #1262).
    */
-  | { readonly kind: 'shrimp-count-at-least'; readonly count: number };
+  | { readonly kind: 'shrimp-count-at-least'; readonly count: number }
+  /**
+   * Au plus `count` granulés posés au fond (dépôts), entier dans [0, `MAX_FOOD` − 1]
+   * (`sim/scenario-sludge.ts`, #1263).
+   */
+  | { readonly kind: 'sludge-at-most'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -536,6 +542,8 @@ export interface ScenarioFacts {
   readonly glassTaps: readonly number[];
   /** Crevettes en colonie du bac, adultes et jeunes (`countColonyShrimp`, #1262). */
   readonly shrimp: number;
+  /** Granulés posés au fond, les dépôts que le siphon aspire (`countSludge`, #1263). */
+  readonly sludge: number;
 }
 
 /** Avancement d'un scénario. */
@@ -629,6 +637,7 @@ export function scenarioFacts(
     phRegulatorWait: world.water.phRegulatorWait ?? 0,
     glassTaps: world.glassTap?.recent ?? NO_GLASS_TAPS,
     shrimp: countColonyShrimp(world.entities),
+    sludge: countSludge(world.food),
   };
 }
 

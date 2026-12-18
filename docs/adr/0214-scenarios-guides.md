@@ -1355,3 +1355,45 @@ santé, nourrie (faim sous `SHRIMP_FED_HUNGER`), dans une eau bonne au pH tolér
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `colonie-crevettes`
   (bac de départ nourri, sans plantes).
+
+## Lot 45 : « Le bac qui se bouche, le siphon qui sauve » (#1263, Dev, cycle 487)
+
+Cinquième scénario de l'épopée v1.58 « Classe : produits et gestes » : les deux gestes
+d'entretien du fond et du filtre, et leur ordre. Le siphon aspire les granulés posés au fond
+(`siphonedFood`, `sim/siphon.ts`) ; l'éponge encrassée se rince dans l'eau du bac ou au robinet
+(`sim/filter-rinse.ts`, `sim/sponge-clogging.ts`). « Trop à manger » (lot 20) traite la ration,
+« Le filtre encrassé » (lot 16) l'éponge seule : ce lot relie les deux gestes.
+
+- **Bac de départ** : tropical mûr, huit néons, 40 granulés posés au fond (`leftoverFood`, huit
+  dépôts), éponge encrassée à 0,8 (`spongeDirt`), ammoniaque à 1 mg/L (seuil « à surveiller »).
+  Aucun champ de départ ajouté.
+- **Consignes** (quatre) : mesurer l'eau (`maintenance-done` `waterTest`) ; siphonner le fond
+  (`sludge-at-most` 0) ; rincer l'éponge dans l'eau siphonnée (`sponge-dirt-at-most` 0,1) ;
+  vérifier que l'ammoniaque retombe (`compound-at-most` ammoniaque 0,1 mg/L).
+- **Condition** `sludge-at-most` (`count`, entier dans [0, `MAX_FOOD` − 1]) : vraie quand il
+  reste au plus `count` granulés **posés au fond** (`isLanded`). Le siphon n'expose aucune
+  grandeur « vase » : elle se compte sur la nourriture du bac (`countSludge`,
+  `sim/scenario-sludge.ts`), nouveau fait `ScenarioFacts.sludge`, sans champ ajouté au monde ni
+  à l'avancement. Différence avec `leftover-food-at-most` : celle-ci compte aussi la nourriture
+  qui flotte ou coule encore. Un relevé non fini ne la rend jamais vraie (`NaN <= n` est faux).
+- **Complexité** : comme prévu au lot 44, `careConditionMet` était au plafond. Les conditions
+  « au plus N » lues sur un seul fait compté (malades visibles, restes de nourriture, dépôts)
+  passent par une table, `AT_MOST_FACTS` (ex-`SICK_FACTS`, élargie à `leftover-food-at-most` et
+  `sludge-at-most`) : même comportement, une branche de moins.
+- **Le mauvais geste** (testé) : rincer l'éponge d'abord, donc au robinet faute d'eau du bac
+  retirée. Le chlore tue `TAP_RINSE_LOSS` des bactéries, le filtre repart en maturation : les
+  consignes du siphon et du rinçage se cochent, mais l'ammoniaque reste au-dessus de 0,1 mg/L
+  pendant toute la séance (15 minutes à ×4, trois jours de jeu). Sans rinçage, ni le rinçage ni
+  la vérification ne se cochent.
+- **Limites assumées** : un granulé posé pourrit en 30 secondes de jeu (`FOOD_GROUND_SECONDS`) ;
+  attendre sans siphonner coche aussi la consigne du fond, mais les dépôts pourris ajoutent
+  environ 0,75 mg/L d'ammoniaque et la vérification arrive plus tard (testé, sans garantir
+  qu'elle échoue dans le temps de la séance). Rincer l'éponge dans l'eau du bac **avant** de
+  siphonner n'est pas pénalisé par la simulation (la séance ne lie pas l'eau du rinçage à l'eau
+  siphonnée) : le texte explique l'ordre, seul le rinçage au robinet est sanctionné.
+- **Courbe du bilan** : la consigne sur l'ammoniaque donne sa courbe, sans cas ajouté à
+  `seriesOfCondition`.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `bac-bouche` (bac de
+  départ nourri, dépôts et éponge encrassée).

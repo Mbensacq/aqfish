@@ -150,6 +150,7 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
     w.t('scenario.condition.glassTapStressAtMost', { count: c.count }),
   'shrimp-count-at-least': (c, w) =>
     w.t('scenario.condition.shrimpCountAtLeast', { count: c.count }),
+  'sludge-at-most': (c, w) => w.t('scenario.condition.sludgeAtMost', { count: c.count }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

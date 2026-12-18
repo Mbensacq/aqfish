@@ -11,6 +11,7 @@ import { isProductCondition, productConditionMet, productUnreachable } from './s
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 import { GLASS_TAP_COUNT_BOUNDS, glassTapStressMet } from './scenario-glass-tap';
 import { SHRIMP_COUNT_BOUNDS } from './scenario-shrimp-colony';
+import { SLUDGE_COUNT_BOUNDS } from './scenario-sludge';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -32,7 +33,8 @@ import { SHRIMP_COUNT_BOUNDS } from './scenario-shrimp-colony';
  * (#1246), que seules des feuilles posées apportent ; et le charbon actif du filtre (#1259), qu'il
  * faut retirer pendant un traitement ; et les doses de régulateur de pH (#1260), une à la fois ; et
  * les tapotements sur la vitre (#1261), qu'il faut garder sous le seuil de stress ; et l'effectif
- * de la colonie de crevettes (#1262), qui ne grandit que par les couvées de femelles nourries. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * de la colonie de crevettes (#1262), qui ne grandit que par les couvées de femelles nourries ;
+ * et les dépôts du sol (#1263), que le siphon aspire ; laissés au fond, ils pourrissent. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -63,7 +65,8 @@ export type CareCondition = Extract<
       | 'carbon-absent'
       | 'ph-regulator-doses-at-most'
       | 'glass-tap-stress-at-most'
-      | 'shrimp-count-at-least';
+      | 'shrimp-count-at-least'
+      | 'sludge-at-most';
   }
 >;
 
@@ -91,6 +94,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'ph-regulator-doses-at-most',
   'glass-tap-stress-at-most',
   'shrimp-count-at-least',
+  'sludge-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -136,34 +140,53 @@ export function currentAtLeast(actual: CurrentLevel, wanted: CurrentLevel): bool
   return rank >= 0 && CURRENT_LEVELS.indexOf(actual) >= rank;
 }
 
-/** Condition de soin portée sur le nombre d'animaux montrant une maladie. */
-type SickCountCondition = Extract<
+/**
+ * Condition de soin « au plus `count` » lue sur un seul fait compté : animaux montrant une
+ * maladie, restes de nourriture et dépôts du sol.
+ */
+type AtMostCountCondition = Extract<
   CareCondition,
   {
     readonly kind:
       | 'fin-rot-visible-at-most'
       | 'velvet-visible-at-most'
       | 'fungus-visible-at-most'
-      | 'dropsy-visible-at-most';
+      | 'dropsy-visible-at-most'
+      | 'leftover-food-at-most'
+      | 'sludge-at-most';
   }
 >;
 
-/** Fait compté par chaque condition sur les malades visibles (#1225, #1226, #1227, #1243). */
-const SICK_FACTS: Readonly<
+/**
+ * Fait compté par chaque condition « au plus » : malades visibles (#1225, #1226, #1227, #1243),
+ * restes de nourriture (#1178) et dépôts du sol (#1263). Regroupées pour tenir la limite de
+ * complexité de `careConditionMet` (#1263, comme `FLAG_FACTS`).
+ */
+const AT_MOST_FACTS: Readonly<
   Record<
-    SickCountCondition['kind'],
-    'finRotVisible' | 'velvetVisible' | 'fungusVisible' | 'dropsyVisible'
+    AtMostCountCondition['kind'],
+    | 'finRotVisible'
+    | 'velvetVisible'
+    | 'fungusVisible'
+    | 'dropsyVisible'
+    | 'leftoverFood'
+    | 'sludge'
   >
 > = {
   'fin-rot-visible-at-most': 'finRotVisible',
   'velvet-visible-at-most': 'velvetVisible',
   'fungus-visible-at-most': 'fungusVisible',
   'dropsy-visible-at-most': 'dropsyVisible',
+  'leftover-food-at-most': 'leftoverFood',
+  'sludge-at-most': 'sludge',
 };
 
-/** Vrai si `condition` porte sur le nombre d'animaux montrant une maladie. */
-function isSickCount(condition: CareCondition): condition is SickCountCondition {
-  return Object.hasOwn(SICK_FACTS, condition.kind);
+/**
+ * Vrai si `condition` est une condition « au plus » lue sur un seul fait compté. Un compte non
+ * fini dans le relevé ne la rend jamais vraie (`NaN <= n` est faux).
+ */
+function isAtMostCount(condition: CareCondition): condition is AtMostCountCondition {
+  return Object.hasOwn(AT_MOST_FACTS, condition.kind);
 }
 
 /** Condition de soin sans paramètre, lue sur un fait vrai ou faux (#1177). */
@@ -235,8 +258,8 @@ export function careConditionMet(
   if (isFlag(condition)) {
     return facts[FLAG_FACTS[condition.kind]];
   }
-  if (isSickCount(condition)) {
-    return facts[SICK_FACTS[condition.kind]] <= condition.count;
+  if (isAtMostCount(condition)) {
+    return facts[AT_MOST_FACTS[condition.kind]] <= condition.count;
   }
   if (isQuarantineCondition(condition)) {
     return quarantineConditionMet(condition, progress, facts);
@@ -245,8 +268,6 @@ export function careConditionMet(
     return productConditionMet(condition, facts, progress);
   }
   switch (condition.kind) {
-    case 'leftover-food-at-most':
-      return facts.leftoverFood <= condition.count;
     case 'ration-at-most':
       return rationMet(condition.pellets, progress, facts);
     case 'ration-kept-days':
@@ -289,6 +310,7 @@ const COUNT_BOUNDS: Readonly<
     'tapotements sur la vitre dans la fenêtre de stress',
   ],
   'shrimp-count-at-least': [...SHRIMP_COUNT_BOUNDS, 'crevettes de la colonie'],
+  'sludge-at-most': [...SLUDGE_COUNT_BOUNDS, 'dépôts au fond'],
 };
 
 /**
@@ -325,7 +347,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * [1, `MAX_SCENARIO_PH_DOSES`] (#1260, `productUnreachable`), et le nombre de tapotements sur la
  * vitre, entier dans [1, `TAP_STRESS_COUNT`] (#1261 ; à 0, aucun tapotement ne la remplirait ;
  * au-delà, les poissons seraient stressés), et l'effectif de la colonie de crevettes, entier dans
- * [1, `MAX_TOTAL_FISH`] (#1262 ; à 0, la condition serait toujours vraie).
+ * [1, `MAX_TOTAL_FISH`] (#1262 ; à 0, la condition serait toujours vraie), et le nombre de
+ * dépôts au fond, entier sous `MAX_FOOD` (#1263 ; au maximum, la condition serait toujours vraie).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
