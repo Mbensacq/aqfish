@@ -27,7 +27,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * ne dégonfle qu'en eau propre, avant le stade avancé ; et les alevins sauvés (#1244), que seules des
  * plantes denses gardent en vie jusqu'au stade juvénile ; et la durée d'une quarantaine (#1245), que
  * seul un animal gardé à part sans interruption remplit ; et les tanins des feuilles de catappa
- * (#1246), que seules des feuilles posées apportent. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * (#1246), que seules des feuilles posées apportent ; et le charbon actif du filtre (#1259), qu'il
+ * faut retirer pendant un traitement. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -54,7 +55,8 @@ export type CareCondition = Extract<
       | 'dropsy-visible-at-most'
       | 'fry-alive-at-least'
       | 'quarantine-days-at-least'
-      | 'tannins-at-least';
+      | 'tannins-at-least'
+      | 'carbon-absent';
   }
 >;
 
@@ -78,6 +80,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'fry-alive-at-least',
   'quarantine-days-at-least',
   'tannins-at-least',
+  'carbon-absent',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -267,7 +270,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * et l'état visé du nid de bulles, `construction` ou `acheve` (#1229), et le seuil de chlore, dans
  * [0, `MAX_CHLORINE`[ (#1242 ; au maximum, la condition serait toujours vraie), et la durée d'une
  * quarantaine (`quarantineUnreachable`, #1245), et la réserve de tanins, dans
- * ]0, `MAX_CATAPPA_LEAVES`] (#1246, `productUnreachable`).
+ * ]0, `MAX_CATAPPA_LEAVES`] (#1246, `productUnreachable`) ; le retrait du charbon (#1259), sans
+ * paramètre, peut toujours se faire.
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {

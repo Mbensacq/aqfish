@@ -279,6 +279,7 @@ const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   dayOfYear: { check: isNumber, optional: true },
   chlorine: { check: isNumber, optional: true },
   untreatedTap: { check: isBoolean, optional: true },
+  carbon: { check: isBoolean, optional: true },
 };
 
 /** Genre de condition. */
@@ -330,6 +331,7 @@ const CONDITION_FIELDS: {
   'animal-in-quarantine': { species: oneOf(isSpeciesId, 'species') },
   'quarantine-days-at-least': { species: oneOf(isSpeciesId, 'species'), days: isNumber },
   'tannins-at-least': { strength: isNumber },
+  'carbon-absent': {},
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

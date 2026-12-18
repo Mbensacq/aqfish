@@ -347,6 +347,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     untreatedTap: true,
     dropsyVisible: 1,
     fry: 4,
+    carbon: true,
   };
 
   /** Une condition de chaque genre (`Record` : un genre oublié ne compile pas). */
@@ -386,6 +387,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'fry-alive-at-least': { kind: 'fry-alive-at-least', count: 3 },
     'quarantine-days-at-least': { kind: 'quarantine-days-at-least', species: 'platy', days: 3 },
     'tannins-at-least': { kind: 'tannins-at-least', strength: 1.5 },
+    'carbon-absent': { kind: 'carbon-absent' },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1053,6 +1055,63 @@ describe('parseScenario : la feuille de catappa (#1246)', () => {
     const MARK = 987654321;
     const scenario = raw(catappa);
     at(MARK)(scenario);
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : le charbon qui avale le médicament (#1259)', () => {
+  const carbon = classroomScenarioById('charbon-medicament') as ClassroomScenario;
+
+  /** Analyse « Le charbon qui avale le médicament » modifiée par `patch`. */
+  function parseCarbon(patch: (scenario: Raw) => void) {
+    const scenario = raw(carbon);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Troisième consigne remplacée par `condition`. */
+  const third = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[2]['condition'] = condition);
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(carbon).toBeDefined();
+    expect(parseScenario(exportScenario(carbon))).toEqual({ ok: true, scenario: carbon });
+  });
+
+  it('condition « carbon-absent » : acceptée sans champ, refusée avec un champ en trop', () => {
+    expect(parseCarbon(third({ kind: 'carbon-absent' })).ok).toBe(true);
+    for (const extra of [{ present: false }, { count: 0 }, { carbon: null }]) {
+      const error = errorOf(parseCarbon(third({ kind: 'carbon-absent', ...extra })));
+      expect(error.path, JSON.stringify(extra)).toBe(`steps[2].condition.${Object.keys(extra)[0]}`);
+    }
+  });
+
+  it('champ de départ `carbon` : booléen accepté, tout autre type refusé', () => {
+    expect(parseCarbon((s) => (s.start['carbon'] = true)).ok).toBe(true);
+    // Sans charbon au départ, « carbon-absent » serait déjà vraie : scénario refusé.
+    for (const patch of [
+      (s: Raw) => (s.start['carbon'] = false),
+      (s: Raw) => delete s.start['carbon'],
+    ]) {
+      expect(errorOf(parseCarbon(patch)).code).toBe('invalid-scenario');
+    }
+    const withoutCarbonStep = parseCarbon((s) => {
+      s.start['carbon'] = false;
+      s.steps[2]['condition'] = { kind: 'fed' };
+    });
+    expect(withoutCarbonStep.ok && withoutCarbonStep.scenario.start.carbon).toBe(false);
+    for (const value of ['true', 1, 0, null, [true], {}]) {
+      const error = errorOf(parseCarbon((s) => (s.start['carbon'] = value)));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('start.carbon');
+    }
+  });
+
+  it('valeur non finie (1e999 en JSON) pour le champ de départ refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(carbon);
+    scenario.start['carbon'] = MARK;
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

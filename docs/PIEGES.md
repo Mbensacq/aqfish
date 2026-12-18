@@ -2194,6 +2194,13 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   (`sim/scenario-curve.ts`) est à 15 de complexité : un nouveau `case` la fait échouer au lint ;
   vérifier d'abord si une consigne existante (`ph-at-most`…) donne déjà la bonne courbe.
   (2026-12-17)
+- **Cure des points blancs : un pas de retard sur le médicament** (cycle 483, #1259) :
+  `stepTreatmentInPlace` lit la protection sur l'eau du **début** du pas ; le pas où le médicament
+  passe sous `MEDICATION_EFFECTIVE` garde donc `ichCure`, effacée au pas suivant. Un test qui
+  attend la fin de la cure doit avancer d'un gros pas de plus que le calcul de demi-vie. Et une
+  condition sans paramètre (`carbon-absent`) vraie sur le bac par défaut exige un champ de départ
+  qui la rende fausse (`carbon`), sinon `validateScenario` refuse le scénario (« déjà vraie sur
+  le bac de départ ») : un import sans ce champ est refusé, c'est voulu. (2026-12-18)
 
 ## Rendu
 

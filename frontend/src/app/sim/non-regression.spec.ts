@@ -18,6 +18,7 @@ import { DROPSY_SCENARIO } from './classroom-scenario-dropsy';
 import { FRY_SCENARIO } from './classroom-scenario-fry';
 import { QUARANTINE_SCENARIO } from './classroom-scenario-quarantine';
 import { CATAPPA_SCENARIO } from './classroom-scenario-catappa';
+import { CARBON_SCENARIO } from './classroom-scenario-carbon';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -114,7 +115,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * quarantaine du nouveau » (#1245) : bac mûr, un platy et huit néons, nourri, sans isolement ;
  * couvre un bac sain où le nouveau nage avec le banc. « La feuille de catappa » (#1246) : bac
  * mûr, huit néons, eau à pH 7,6, nourri, sans feuille ; couvre la lente dérive du pH d'un bac
- * peu chargé.
+ * peu chargé. « Le charbon qui avale le médicament » (#1259) : bac mûr, guppys et néons, un
+ * porteur des points blancs, charbon actif dans le filtre, nourri, sans traitement ; couvre la
+ * contagion dans un bac au charbon.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -134,6 +137,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   alevins: ['0b72ea7dfd7fdf', '15329f4b2e997f', '05a16930debb40'],
   quarantaine: ['1694038bed84f0', '1baa116cb12885', '00bea5f5f54260'],
   catappa: ['1a17e5d8b80492', '11b01c93456003', '010aa393adc3b7'],
+  'charbon-medicament': ['18bd64780627c5', '123e5cf95318fc', '0e74929fbf2eb0'],
 };
 
 /**
@@ -466,6 +470,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « catappa » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['catappa']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le charbon qui avale le médicament », nourri : charbon en place (#1259)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(CARBON_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « charbon-medicament » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['charbon-medicament']);
     },
     TIMEOUT_MS,
   );

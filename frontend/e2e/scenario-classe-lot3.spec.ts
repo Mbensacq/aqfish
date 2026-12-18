@@ -46,6 +46,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   alevins: 'Lancer « Les alevins cachés »',
   quarantaine: 'Lancer « La quarantaine du nouveau »',
   catappa: 'Lancer « La feuille de catappa »',
+  'charbon-medicament': 'Lancer « Le charbon qui avale le médicament »',
 };
 
 /**

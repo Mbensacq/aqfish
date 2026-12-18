@@ -143,6 +143,7 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'dropsy-visible-at-most': (c, w) =>
     w.t('scenario.condition.dropsyVisibleAtMost', { count: c.count }),
   'fry-alive-at-least': (c, w) => w.t('scenario.condition.fryAliveAtLeast', { count: c.count }),
+  'carbon-absent': (_c, w) => w.t('scenario.condition.carbonAbsent'),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

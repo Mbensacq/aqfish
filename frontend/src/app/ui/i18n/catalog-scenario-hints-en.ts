@@ -215,4 +215,14 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'The button is in Settings, Care and products; each click drops a fresh leaf to the bottom. Two leaves dropped before the water test wear out after a day and a half of play: then drop a third one.',
   'scenario.catappa.ph.hint': 'Nothing to set: speed up time and follow the pH gauge.',
   'scenario.catappa.low.hint': 'Nothing to set: speed up time and watch the pH gauge slow down.',
+  'scenario.charbonMedicament.spots.hint':
+    'White spots take a few game minutes to show: speed up time and bring the camera close to the fish.',
+  'scenario.charbonMedicament.dose.hint':
+    '“Medication” is in Settings, Care and products; the “Activated carbon during a treatment” alert shows at once.',
+  'scenario.charbonMedicament.carbon.hint':
+    'The “Carbon” button is in Settings, Care and products, next to the pH buttons.',
+  'scenario.charbonMedicament.treat.hint':
+    'If the step does not tick, the trial dose has already run out: give a new one.',
+  'scenario.charbonMedicament.cured.hint':
+    'The cure takes several game days: speed up time and give another dose when the previous one runs out.',
 };

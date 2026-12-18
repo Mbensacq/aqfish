@@ -116,6 +116,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Fry saved, grown into juveniles: at least 3',
       ],
       [
+        { kind: 'carbon-absent' },
+        'Charbon actif : retiré du filtre',
+        'Activated carbon: removed from the filter',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

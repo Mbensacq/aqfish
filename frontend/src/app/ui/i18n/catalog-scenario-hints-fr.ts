@@ -226,4 +226,14 @@ export const SCENARIO_HINTS_FR = {
   'scenario.catappa.ph.hint': 'Rien à régler : accélérez le temps et suivez la jauge pH.',
   'scenario.catappa.low.hint':
     'Rien à régler : accélérez le temps et regardez la jauge pH ralentir.',
+  'scenario.charbonMedicament.spots.hint':
+    'Les points blancs mettent quelques minutes de jeu à se voir : accélérez le temps et approchez la caméra des poissons.',
+  'scenario.charbonMedicament.dose.hint':
+    'Le « Médicament » est dans Réglages, partie Soins et produits ; l’alerte « Charbon actif pendant un traitement » s’affiche aussitôt.',
+  'scenario.charbonMedicament.carbon.hint':
+    'Le bouton « Charbon » est dans Réglages, partie Soins et produits, à côté des boutons du pH.',
+  'scenario.charbonMedicament.treat.hint':
+    'Si la consigne ne se coche pas, la dose d’essai est déjà épuisée : donnez-en une nouvelle.',
+  'scenario.charbonMedicament.cured.hint':
+    'La cure dure plusieurs jours de jeu : accélérez le temps et redonnez une dose quand la précédente s’épuise.',
 } as const;
