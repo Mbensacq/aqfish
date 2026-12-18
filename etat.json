@@ -17422,10 +17422,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (195/196 identiques, écart d'environnement), mutation 88,68 % sur modules extraits (#1258) ; e2e local partiel, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T01:26:24.033Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T02:03:56.660Z",
+          "note": "PR #1257 fusionnée → v1.57.5 ; release, déploiement et CI main vertes ; #1247 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
