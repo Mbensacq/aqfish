@@ -194,10 +194,10 @@ describe('scénario « Le ventre gonflé » (#1243)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(DROPSY_SCENARIO, facts);
 
-  it('valide, proposé septième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé huitième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(DROPSY_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('hydropisie')).toBe(DROPSY_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-7)).toBe(DROPSY_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-8)).toBe(DROPSY_SCENARIO);
     expect(DROPSY_SCENARIO.level).toBe('intermediaire');
     expect(DROPSY_SCENARIO.durationMinutes).toBe(25);
     expect(DROPSY_SCENARIO.steps.map((step) => step.id)).toEqual([

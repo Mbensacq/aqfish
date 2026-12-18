@@ -252,4 +252,11 @@ export const SCENARIO_HINTS_FR = {
     'Rien à faire : accélérez le temps, et résistez à l’envie de tapoter encore.',
   'scenario.vitreTapotee.health.hint':
     'La consigne se coche si les tapotements n’ont jamais été trop rapprochés depuis le début ; sinon, recommencez le scénario.',
+  'scenario.colonieCrevettes.shelter.hint':
+    'Dans l’éditeur de décor, choisissez une plante, puis cliquez dans le bac pour la poser ; recommencez jusqu’au compte demandé.',
+  'scenario.colonieCrevettes.feed.hint': 'Un clic sur « Nourrir », comme d’habitude.',
+  'scenario.colonieCrevettes.hatch.hint':
+    'Accélérez le temps et regardez le fond, près des femelles : les jeunes sont minuscules et pâles.',
+  'scenario.colonieCrevettes.count.hint':
+    'Un repas par jour de jeu suffit : nourrir plus ne fait pas pondre plus. N’ajoutez pas de crevettes : ce sont les naissances qu’on veut voir.',
 } as const;
