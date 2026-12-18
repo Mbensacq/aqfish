@@ -17692,10 +17692,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T23:41:39.104Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T23:43:13.888Z",
+          "note": "Issue #1279 : Rétro sprint 70, plan v1.59 (#1274 à #1278 créées), Dev : #1269 + ROADMAP (S)"
         }
       },
       "metriques": {}
