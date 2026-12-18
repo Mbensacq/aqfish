@@ -17660,6 +17660,12 @@
           "debut": "2026-12-18T13:34:08.736Z",
           "fin": "2026-12-18T13:34:37.139Z",
           "note": "Issue #1271 : careConditionMet en table de prédicats (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T13:35:14.199Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
