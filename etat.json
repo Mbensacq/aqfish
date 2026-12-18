@@ -17458,10 +17458,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (197 identiques, 1 écart voulu de 15 px), déterminisme #1250 confirmé ; verify local partiel, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T03:28:52.685Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T04:06:11.562Z",
+          "note": "PR #1265 fusionnée → v1.57.6 ; release, déploiement et CI main vertes ; #1264, #1250, #1256 closes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
