@@ -17564,6 +17564,12 @@
           "debut": "2026-12-18T09:00:17.066Z",
           "fin": "2026-12-18T09:12:54.950Z",
           "note": "Verdict OK, 0 bug, captures publiées (série partielle complétée par c484), tests ciblés verts, verify complet non relancé, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T09:13:32.165Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
