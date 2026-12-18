@@ -17653,7 +17653,7 @@
       "type": "dette",
       "issue": 1271,
       "pr": 1273,
-      "version": null,
+      "version": "v1.58.5",
       "phases": {
         "planif": {
           "statut": "termine",
