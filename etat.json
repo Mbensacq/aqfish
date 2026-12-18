@@ -17494,10 +17494,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (série identique sauf guide 27→28 voulu), tests ciblés verts, test complet local non terminé (délai), CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T05:46:48.496Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T06:23:48.973Z",
+          "note": "PR #1266 fusionnée → v1.58.0 ; release, déploiement et CI main vertes ; #1259 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
