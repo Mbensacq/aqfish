@@ -17512,10 +17512,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T06:24:30.719Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T06:24:53.206Z",
+          "note": "Issue #1260 : Scénario « Le pH, une dose à la fois » (S)"
         }
       },
       "metriques": {}
