@@ -121,10 +121,10 @@ describe('scénario « Le pH, une dose à la fois » (#1260)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(PH_DOSES_SCENARIO, facts);
 
-  it('valide, proposé en dernier, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé avant-dernier, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(PH_DOSES_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('ph-une-dose')).toBe(PH_DOSES_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(PH_DOSES_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(PH_DOSES_SCENARIO);
     expect(PH_DOSES_SCENARIO.level).toBe('decouverte');
     expect(PH_DOSES_SCENARIO.durationMinutes).toBe(15);
     expect(PH_DOSES_SCENARIO.steps.map((step) => step.id)).toEqual([

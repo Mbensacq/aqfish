@@ -112,10 +112,10 @@ describe('scénario « La feuille de catappa » (#1246)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(CATAPPA_SCENARIO, facts);
 
-  it('valide, proposé troisième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé quatrième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(CATAPPA_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('catappa')).toBe(CATAPPA_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-3)).toBe(CATAPPA_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-4)).toBe(CATAPPA_SCENARIO);
     expect(CATAPPA_SCENARIO.level).toBe('decouverte');
     expect(CATAPPA_SCENARIO.durationMinutes).toBe(20);
     expect(CATAPPA_SCENARIO.steps.map((step) => step.id)).toEqual(['test', 'leaves', 'ph', 'low']);

@@ -126,6 +126,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'pH regulator: at least one dose given, at most 2',
       ],
       [
+        { kind: 'glass-tap-stress-at-most', count: 5 },
+        'Vitre : au moins un tapotement, jamais plus de 5 en 10 secondes',
+        'Glass: at least one tap, never more than 5 in 10 seconds',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

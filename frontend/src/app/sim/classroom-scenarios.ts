@@ -9,6 +9,7 @@ import { QUARANTINE_SCENARIO } from './classroom-scenario-quarantine';
 import { CATAPPA_SCENARIO } from './classroom-scenario-catappa';
 import { CARBON_SCENARIO } from './classroom-scenario-carbon';
 import { PH_DOSES_SCENARIO } from './classroom-scenario-ph-doses';
+import { GLASS_TAP_SCENARIO } from './classroom-scenario-glass-tap';
 import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { FIN_ROT_SCENARIO } from './classroom-scenario-fin-rot';
 import { FUNGUS_SCENARIO } from './classroom-scenario-fungus';
@@ -28,7 +29,7 @@ import { heatCeiling } from './treatment';
 
 /**
  * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172,
- * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, #1242, #1243, #1244, #1245, #1246, #1259, #1260, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
+ * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, #1242, #1243, #1244, #1245, #1246, #1259, #1260, #1261, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
  * (`docs/ECOSYSTEME.md`, `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
@@ -643,6 +644,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   CATAPPA_SCENARIO,
   CARBON_SCENARIO,
   PH_DOSES_SCENARIO,
+  GLASS_TAP_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

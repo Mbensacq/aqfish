@@ -233,4 +233,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'If the dose is refused (“wait before correcting the pH again”), the pH does not move: speed up time and try again later.',
   'scenario.phUneDose.check.hint':
     'The step ticks if at most two doses were given since the start; otherwise, restart the scenario.',
+  'scenario.vitreTapotee.observe.hint':
+    'A single click on “Feed” is enough; follow the shoal with your eyes.',
+  'scenario.vitreTapotee.tap.hint':
+    'A click on the water surface feeds: aim at the glass, lower down. If the step does not tick after several clicks, restart the scenario.',
+  'scenario.vitreTapotee.calm.hint':
+    'Nothing to do: speed up time, and resist the urge to tap again.',
+  'scenario.vitreTapotee.health.hint':
+    'The step ticks if the taps were never too close together since the start; otherwise, restart the scenario.',
 };

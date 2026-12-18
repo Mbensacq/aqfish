@@ -389,6 +389,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'tannins-at-least': { kind: 'tannins-at-least', strength: 1.5 },
     'carbon-absent': { kind: 'carbon-absent' },
     'ph-regulator-doses-at-most': { kind: 'ph-regulator-doses-at-most', doses: 2 },
+    'glass-tap-stress-at-most': { kind: 'glass-tap-stress-at-most', count: 3 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1171,6 +1172,64 @@ describe('parseScenario : le pH, une dose à la fois (#1260)', () => {
     const MARK = 987654321;
     const scenario = raw(phDoses);
     scenario.steps[1]['condition'] = { kind: 'ph-regulator-doses-at-most', doses: MARK };
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : ne tapez pas sur la vitre (#1261)', () => {
+  const glassTap = classroomScenarioById('vitre-tapotee') as ClassroomScenario;
+
+  /** Analyse « Ne tapez pas sur la vitre » modifiée par `patch`. */
+  function parseGlassTap(patch: (scenario: Raw) => void) {
+    const scenario = raw(glassTap);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Deuxième consigne remplacée par `condition`. */
+  const second = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[1]['condition'] = condition);
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(glassTap).toBeDefined();
+    expect(parseScenario(exportScenario(glassTap))).toEqual({ ok: true, scenario: glassTap });
+  });
+
+  it('condition « glass-tap-stress-at-most » : entier dans [1, 5] accepté', () => {
+    for (const count of [1, 2, 5]) {
+      const parsed = parseGlassTap(second({ kind: 'glass-tap-stress-at-most', count }));
+      expect(parsed.ok, String(count)).toBe(true);
+    }
+  });
+
+  it('nombre de tapotements hors bornes ou non entier : scénario refusé', () => {
+    for (const count of [0, -1, 1.5, 6]) {
+      const error = errorOf(parseGlassTap(second({ kind: 'glass-tap-stress-at-most', count })));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('nombre absent, d’un mauvais type ou champ en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseGlassTap(second({ kind: 'glass-tap-stress-at-most' })));
+    expect(missing.path).toBe('steps[1].condition.count');
+    for (const value of ['2', null, true, [2], {}]) {
+      const error = errorOf(
+        parseGlassTap(second({ kind: 'glass-tap-stress-at-most', count: value })),
+      );
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[1].condition.count');
+    }
+    const extra = errorOf(
+      parseGlassTap(second({ kind: 'glass-tap-stress-at-most', count: 1, doses: 1 })),
+    );
+    expect(extra.path).toBe('steps[1].condition.doses');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(glassTap);
+    scenario.steps[1]['condition'] = { kind: 'glass-tap-stress-at-most', count: MARK };
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

@@ -5,6 +5,12 @@ import {
   PH_DOSES_TARGET,
   PH_DOSES_WAIT_HOURS,
 } from '../../sim/classroom-scenario-ph-doses';
+import {
+  FLEE_MAX_SECONDS,
+  FLEE_MIN_SECONDS,
+  TAP_STRESS_COUNT,
+  TAP_STRESS_WINDOW,
+} from '../../sim/glass-tap';
 import { PH_REGULATOR_DOSES_PER_DAY, PH_REGULATOR_STEP } from '../../sim/ph-regulator';
 import { WATER_TEMPERATURES } from '../../sim/water';
 import { SPECIES_PH } from '../../sim/water-ph';
@@ -18,6 +24,7 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.condition.carbonAbsent': 'Activated carbon: removed from the filter',
   'scenario.condition.phRegulatorDosesAtMost':
     'pH regulator: at least one dose given, at most {count}',
+  'scenario.condition.glassTapStressAtMost': `Glass: at least one tap, never more than {count} in ${TAP_STRESS_WINDOW} seconds`,
   'scenario.charbonMedicament.title': 'The carbon that swallows the medication',
   'scenario.charbonMedicament.goal':
     'Understand why a treatment does not work with activated carbon in the filter, and remove it before treating.',
@@ -65,4 +72,26 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.phUneDose.check.action': `Read the pH gauge: at ${PH_DOSES_TARGET}, it is green, with no extra dose.`,
   'scenario.phUneDose.check.why':
     'Two small, spaced doses corrected the pH without a jolt. A dose in the wrong direction (“pH +”) would have called for more.',
+  'scenario.vitreTapotee.title': 'Do not tap on the glass',
+  'scenario.vitreTapotee.goal':
+    'Watch the fish without disturbing them: understand that a knock on the glass frightens them, and that repeated knocks stress them.',
+  'scenario.vitreTapotee.conclusion':
+    'An aquarium is watched, not touched: a knock on the glass frightens the fish, repeated knocks stress and weaken them. To see them up close, come near slowly and wait for them to come.',
+  'scenario.vitreTapotee.observe.title': 'Watch the shoal at feeding time',
+  'scenario.vitreTapotee.observe.action':
+    '“Feed” button, once: watch the neons rise to eat, then swim together, unhurried.',
+  'scenario.vitreTapotee.observe.why':
+    'A relaxed shoal swims grouped, at a calm pace: that is the behaviour to remember before any gesture (game approximation).',
+  'scenario.vitreTapotee.tap.title': 'A single tap, to see',
+  'scenario.vitreTapotee.tap.action':
+    '“Front” view, then a single click on the glass, below the water surface, near the shoal: watch the neons.',
+  'scenario.vitreTapotee.tap.why': `Nearby fish startle and flee the glass for ${FLEE_MIN_SECONDS} to ${FLEE_MAX_SECONDS} seconds; shy neons more than curious gouramis (game approximation).`,
+  'scenario.vitreTapotee.calm.title': 'Leave the shoal in peace',
+  'scenario.vitreTapotee.calm.action':
+    'Do not touch the glass again and let the tank run (speed ×4): the step ticks after one game day.',
+  'scenario.vitreTapotee.calm.why':
+    'The flight is short: the shoal resumes swimming on its own. A fish left in peace needs nothing else.',
+  'scenario.vitreTapotee.health.title': 'Check: health spared',
+  'scenario.vitreTapotee.health.action': 'Look at “Health” below the tank: it has not dropped.',
+  'scenario.vitreTapotee.health.why': `More than ${TAP_STRESS_COUNT} taps in ${TAP_STRESS_WINDOW} seconds stress the fish: their health drops as long as the knocks go on (game approximation).`,
 };

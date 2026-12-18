@@ -48,6 +48,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   catappa: 'Lancer « La feuille de catappa »',
   'charbon-medicament': 'Lancer « Le charbon qui avale le médicament »',
   'ph-une-dose': 'Lancer « Le pH, une dose à la fois »',
+  'vitre-tapotee': 'Lancer « Ne tapez pas sur la vitre »',
 };
 
 /**
