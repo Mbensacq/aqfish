@@ -17656,10 +17656,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T13:34:08.736Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T13:34:37.139Z",
+          "note": "Issue #1271 : careConditionMet en table de prédicats (S)"
         }
       },
       "metriques": {}
