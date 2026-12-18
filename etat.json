@@ -17548,10 +17548,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T07:59:47.743Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T08:00:11.293Z",
+          "note": "Issue #1261 : Scénario « Ne tapez pas sur la vitre » (S)"
         }
       },
       "metriques": {}
