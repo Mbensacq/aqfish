@@ -17672,6 +17672,12 @@
           "debut": "2026-12-18T14:28:05.498Z",
           "fin": "2026-12-18T15:00:35.090Z",
           "note": "Verdict OK, 0 bug, 174 captures identiques à c487, lint ok, CI verte ; unitaires et mutation locaux trop longs"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T15:01:24.668Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
