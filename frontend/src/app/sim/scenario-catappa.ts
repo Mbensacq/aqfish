@@ -13,7 +13,7 @@ import { chlorineAtMost, chlorineThresholdOutOf } from './scenario-tap-water';
  * `WaterState.carbon` (`sim/water-carbon.ts`) ; celle sur le régulateur de pH
  * (`ph-regulator-doses-at-most`) compte ses doses dans l'avancement
  * (`sim/scenario-ph-regulator.ts`). Ni ces modèles ni le format de sauvegarde ne
- * changent. Regroupées pour tenir la limite de complexité de `careConditionMet`
+ * changent. Évaluées par `careConditionMet`
  * (`sim/scenario-care-conditions.ts`).
  *
  * Fonctions pures et déterministes : aucun tirage, aucune horloge.

@@ -2184,8 +2184,10 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   un retour de quarantaine. Faire porter la dernière consigne sur un autre geste et demander le
   retour dans la conclusion. Une condition qui dépend de l'historique (durée d'une quarantaine)
   se mémorise dans `ScenarioProgress` (`advanceScenario`), jamais dans `World`. Ajouter un genre
-  de condition de soin fait vite dépasser la complexité de `careConditionMet` (15) : regrouper
-  les genres voisins derrière un garde (`isSickCount`, `isQuarantineCondition`). (2026-12-17)
+  de condition de soin : depuis le cycle 488 (#1271), `careConditionMet` lit une table
+  (`CARE_PREDICATES`, type mappé exhaustif) ; un genre sans prédicat ne compile pas, et la
+  complexité ne bouge plus. Ajouter aussi son cas dans `scenario-care-conditions.spec.ts`
+  (`CASES`, même exhaustivité). (2026-12-17, mis à jour le 2026-12-18)
 - **`catappaStrength` n'est pas dans [0, 1]** (cycle 480, #1246) : c'est la **somme** des
   réserves des feuilles, jusqu'à `MAX_CATAPPA_LEAVES` (5) ; une feuille neuve vaut 1 et perd
   1/7 200 par seconde. Un seuil « au moins N feuilles » doit donc rester sous N (1,5 pour deux
