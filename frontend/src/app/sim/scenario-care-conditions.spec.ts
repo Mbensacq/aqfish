@@ -1,0 +1,194 @@
+import { describe, expect, it } from 'vitest';
+
+import { scenarioFacts, type ScenarioFacts, type ScenarioProgress } from './classroom-scenario';
+import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
+import { careConditionMet, isCareCondition, type CareCondition } from './scenario-care-conditions';
+import { createDefaultWorld } from './world';
+
+/** Avancement lu par les conditions de soin. */
+type CareProgress = Pick<
+  ScenarioProgress,
+  'startedAt' | 'foodAtStart' | 'quarantineSince' | 'phDoses' | 'tapPeak'
+>;
+
+/** Situation évaluée : avancement et relevé modifiés par rapport à ceux par défaut. */
+interface Situation {
+  readonly progress?: Partial<CareProgress>;
+  readonly facts?: Partial<ScenarioFacts>;
+}
+
+/** Cas d'un genre de condition : situations qui la remplissent, et d'autres qui ne la remplissent pas. */
+interface CareCase {
+  readonly condition: CareCondition;
+  readonly met: readonly Situation[];
+  readonly unmet: readonly Situation[];
+}
+
+const BASE_FACTS = scenarioFacts(createDefaultWorld(1, 'tropical'));
+const BASE_PROGRESS: CareProgress = { startedAt: 0, foodAtStart: 0 };
+const DAY = DEFAULT_DAY_LENGTH_SECONDS;
+
+function evaluate(condition: CareCondition, situation: Situation): boolean {
+  return careConditionMet(
+    condition,
+    { ...BASE_PROGRESS, ...situation.progress },
+    { ...BASE_FACTS, ...situation.facts },
+  );
+}
+
+/** Cas « au plus `count` » sur le fait compté `fact` : vraie au seuil exact, fausse juste dessus. */
+function atMostCase(
+  condition: Extract<CareCondition, { readonly count: number }>,
+  fact: keyof ScenarioFacts,
+): CareCase {
+  return {
+    condition,
+    met: [{ facts: { [fact]: condition.count } }, { facts: { [fact]: 0 } }],
+    unmet: [{ facts: { [fact]: condition.count + 1 } }, { facts: { [fact]: Number.NaN } }],
+  };
+}
+
+/** Cas « au moins `count » sur le fait compté `fact` : vraie au seuil exact, fausse juste dessous. */
+function atLeastCase(
+  condition: Extract<CareCondition, { readonly count: number }>,
+  fact: keyof ScenarioFacts,
+): CareCase {
+  return {
+    condition,
+    met: [{ facts: { [fact]: condition.count } }, { facts: { [fact]: condition.count + 5 } }],
+    unmet: [{ facts: { [fact]: condition.count - 1 } }, { facts: { [fact]: Number.NaN } }],
+  };
+}
+
+/** Cas d'une condition sans paramètre, lue sur le fait vrai ou faux `fact`. */
+function flagCase(condition: CareCondition, fact: keyof ScenarioFacts): CareCase {
+  return { condition, met: [{ facts: { [fact]: true } }], unmet: [{ facts: { [fact]: false } }] };
+}
+
+/**
+ * Un cas par genre de condition de soin (#1271) : un genre ajouté à `CareCondition` sans son cas
+ * ici ne compile pas.
+ */
+const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
+  'ich-treatment-active': flagCase({ kind: 'ich-treatment-active' }, 'ichTreatment'),
+  'bacteria-starter-active': flagCase({ kind: 'bacteria-starter-active' }, 'bacteriaStarter'),
+  'feeder-installed-and-filled': flagCase({ kind: 'feeder-installed-and-filled' }, 'feederFilled'),
+  'quarantine-treatment-active': flagCase(
+    { kind: 'quarantine-treatment-active' },
+    'quarantineTreatment',
+  ),
+  'animal-in-quarantine': {
+    condition: { kind: 'animal-in-quarantine', species: 'neon' },
+    met: [{ facts: { quarantined: ['neon'] } }, { facts: { quarantined: ['guppy', 'neon'] } }],
+    unmet: [{ facts: { quarantined: [] } }, { facts: { quarantined: ['guppy'] } }],
+  },
+  'quarantine-days-at-least': {
+    condition: { kind: 'quarantine-days-at-least', species: 'neon', days: 2 },
+    met: [{ progress: { quarantineSince: 0 }, facts: { time: 2 * DAY, quarantined: ['neon'] } }],
+    unmet: [
+      { progress: { quarantineSince: 0 }, facts: { time: 2 * DAY - 1, quarantined: ['neon'] } },
+      { progress: { quarantineSince: 0 }, facts: { time: 2 * DAY, quarantined: [] } },
+      { facts: { time: 2 * DAY, quarantined: ['neon'] } },
+    ],
+  },
+  'leftover-food-at-most': atMostCase({ kind: 'leftover-food-at-most', count: 2 }, 'leftoverFood'),
+  'ration-at-most': {
+    condition: { kind: 'ration-at-most', pellets: 3 },
+    met: [{ facts: { time: 0, foodDropped: 3 } }, { facts: { time: DAY, foodDropped: 6 } }],
+    unmet: [
+      { facts: { time: 0, foodDropped: 0 } },
+      { facts: { time: 0, foodDropped: 4 } },
+      { progress: { foodAtStart: 5 }, facts: { time: 0, foodDropped: 5 } },
+    ],
+  },
+  'ration-kept-days': {
+    condition: { kind: 'ration-kept-days', pellets: 2, days: 3 },
+    met: [{ facts: { time: 3 * DAY, foodDropped: 8 } }],
+    unmet: [
+      { facts: { time: 3 * DAY - 1, foodDropped: 2 } },
+      { facts: { time: 3 * DAY, foodDropped: 9 } },
+      { facts: { time: 3 * DAY, foodDropped: 0 } },
+    ],
+  },
+  'current-at-least': {
+    condition: { kind: 'current-at-least', level: 'doux' },
+    met: [{ facts: { current: 'doux' } }, { facts: { current: 'fort' } }],
+    unmet: [{ facts: { current: 'coupe' } }],
+  },
+  'fin-rot-visible-at-most': atMostCase(
+    { kind: 'fin-rot-visible-at-most', count: 1 },
+    'finRotVisible',
+  ),
+  'velvet-visible-at-most': atMostCase(
+    { kind: 'velvet-visible-at-most', count: 0 },
+    'velvetVisible',
+  ),
+  'fungus-visible-at-most': atMostCase(
+    { kind: 'fungus-visible-at-most', count: 2 },
+    'fungusVisible',
+  ),
+  'dropsy-visible-at-most': atMostCase(
+    { kind: 'dropsy-visible-at-most', count: 1 },
+    'dropsyVisible',
+  ),
+  'exuviae-at-least': atLeastCase({ kind: 'exuviae-at-least', count: 2 }, 'exuviae'),
+  'bubble-nest-at-least': {
+    condition: { kind: 'bubble-nest-at-least', phase: 'construction' },
+    met: [{ facts: { bubbleNest: 'construction' } }, { facts: { bubbleNest: 'acheve' } }],
+    unmet: [{ facts: { bubbleNest: 'absent' } }],
+  },
+  'chlorine-at-most': {
+    condition: { kind: 'chlorine-at-most', mgPerLiter: 0.5 },
+    met: [{ facts: { chlorine: 0.5 } }, { facts: { chlorine: 0 } }],
+    unmet: [{ facts: { chlorine: 0.51 } }, { facts: { chlorine: Number.NaN } }],
+  },
+  'fry-alive-at-least': atLeastCase({ kind: 'fry-alive-at-least', count: 3 }, 'fryAlive'),
+  'tannins-at-least': {
+    condition: { kind: 'tannins-at-least', strength: 0.4 },
+    met: [{ facts: { tannins: 0.4 } }, { facts: { tannins: 1 } }],
+    unmet: [{ facts: { tannins: 0.39 } }, { facts: { tannins: Number.NaN } }],
+  },
+  'carbon-absent': {
+    condition: { kind: 'carbon-absent' },
+    met: [{ facts: { carbon: false } }],
+    unmet: [{ facts: { carbon: true } }],
+  },
+  'ph-regulator-doses-at-most': {
+    condition: { kind: 'ph-regulator-doses-at-most', doses: 2 },
+    met: [{ progress: { phDoses: 1 } }, { progress: { phDoses: 2 } }],
+    unmet: [{}, { progress: { phDoses: 0 } }, { progress: { phDoses: 3 } }],
+  },
+  'glass-tap-stress-at-most': {
+    condition: { kind: 'glass-tap-stress-at-most', count: 2 },
+    met: [{ progress: { tapPeak: 1 } }, { progress: { tapPeak: 2 } }],
+    unmet: [{}, { progress: { tapPeak: 0 } }, { progress: { tapPeak: 3 } }],
+  },
+  'shrimp-count-at-least': atLeastCase({ kind: 'shrimp-count-at-least', count: 4 }, 'shrimp'),
+  'sludge-at-most': atMostCase({ kind: 'sludge-at-most', count: 3 }, 'sludge'),
+};
+
+describe('careConditionMet : chaque genre de condition de soin (#1271)', () => {
+  const entries = Object.entries(CASES);
+
+  it.each(entries)('%s est une condition de soin', (_kind, { condition }) => {
+    expect(isCareCondition(condition)).toBe(true);
+  });
+
+  it.each(entries)('%s : vraie dans les situations qui la remplissent', (_kind, careCase) => {
+    for (const situation of careCase.met) {
+      expect(evaluate(careCase.condition, situation)).toBe(true);
+    }
+  });
+
+  it.each(entries)('%s : fausse dans les autres situations', (_kind, careCase) => {
+    for (const situation of careCase.unmet) {
+      expect(evaluate(careCase.condition, situation)).toBe(false);
+    }
+  });
+
+  it('le relevé par défaut du bac tropical ne remplit aucune condition au moins', () => {
+    for (const kind of ['exuviae-at-least', 'fry-alive-at-least'] as const) {
+      expect(evaluate({ kind, count: 1 }, {})).toBe(false);
+    }
+  });
+});
