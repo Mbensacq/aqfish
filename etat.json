@@ -17456,6 +17456,12 @@
           "debut": "2026-12-18T03:04:26.931Z",
           "fin": "2026-12-18T03:28:11.243Z",
           "note": "Verdict OK, 0 bug, captures publiées (197 identiques, 1 écart voulu de 15 px), déterminisme #1250 confirmé ; verify local partiel, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T03:28:52.685Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
