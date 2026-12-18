@@ -17674,10 +17674,10 @@
           "note": "Verdict OK, 0 bug, 174 captures identiques à c487, lint ok, CI verte ; unitaires et mutation locaux trop longs"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-18T15:01:24.668Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-18T15:39:28.864Z",
+          "note": "PR #1273 fusionnée → v1.58.5 ; release, déploiement et CI main vertes ; #1271 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
