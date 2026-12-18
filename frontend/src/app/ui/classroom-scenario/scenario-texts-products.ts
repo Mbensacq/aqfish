@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -133,6 +133,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.colonieCrevettes.count.action',
         why: 'scenario.colonieCrevettes.count.why',
         hint: 'scenario.colonieCrevettes.count.hint',
+      },
+    },
+  },
+  'bac-bouche': {
+    title: 'scenario.bacBouche.title',
+    conclusion: 'scenario.bacBouche.conclusion',
+    goal: 'scenario.bacBouche.goal',
+    steps: {
+      test: {
+        title: 'scenario.bacBouche.test.title',
+        action: 'scenario.bacBouche.test.action',
+        why: 'scenario.bacBouche.test.why',
+        hint: 'scenario.bacBouche.test.hint',
+      },
+      siphon: {
+        title: 'scenario.bacBouche.siphon.title',
+        action: 'scenario.bacBouche.siphon.action',
+        why: 'scenario.bacBouche.siphon.why',
+        hint: 'scenario.bacBouche.siphon.hint',
+      },
+      rinse: {
+        title: 'scenario.bacBouche.rinse.title',
+        action: 'scenario.bacBouche.rinse.action',
+        why: 'scenario.bacBouche.rinse.why',
+        hint: 'scenario.bacBouche.rinse.hint',
+      },
+      check: {
+        title: 'scenario.bacBouche.check.title',
+        action: 'scenario.bacBouche.check.action',
+        why: 'scenario.bacBouche.check.why',
+        hint: 'scenario.bacBouche.check.hint',
       },
     },
   },

@@ -136,6 +136,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Colony shrimp: at least 18',
       ],
       [
+        { kind: 'sludge-at-most', count: 0 },
+        'Granulés déposés au fond : au plus 0',
+        'Pellets settled on the bottom: at most 0',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

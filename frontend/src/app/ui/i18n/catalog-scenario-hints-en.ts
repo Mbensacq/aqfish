@@ -248,4 +248,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Speed up time and look at the bottom, near the females: the young are tiny and pale.',
   'scenario.colonieCrevettes.count.hint':
     'One meal per game day is enough: feeding more does not make them breed more. Do not add shrimp: it is the births we want to see.',
+  'scenario.bacBouche.test.hint':
+    'In the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.bacBouche.siphon.hint':
+    'Pass the hose over each pile of pellets; the step ticks when none are left on the bottom.',
+  'scenario.bacBouche.rinse.hint': 'At the “The filter” step, choose tank water, not the tap.',
+  'scenario.bacBouche.check.hint':
+    'Speed up time and give only a small ration per day: ammonia goes down little by little.',
 };

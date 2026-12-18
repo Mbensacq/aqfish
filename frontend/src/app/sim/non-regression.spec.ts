@@ -22,6 +22,7 @@ import { CARBON_SCENARIO } from './classroom-scenario-carbon';
 import { PH_DOSES_SCENARIO } from './classroom-scenario-ph-doses';
 import { GLASS_TAP_SCENARIO } from './classroom-scenario-glass-tap';
 import { SHRIMP_COLONY_SCENARIO } from './classroom-scenario-shrimp-colony';
+import { SLUDGE_SCENARIO } from './classroom-scenario-sludge';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -124,7 +125,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * eau à pH 7,4, nourri, sans dose de régulateur ; couvre la dérive du pH d'une eau un peu basique.
  * « Ne tapez pas sur la vitre » (#1261) : bac mûr, dix néons, nourri, sans tapotement ; couvre un
  * banc de néons seul dans un bac tropical mûr. « La colonie de crevettes cerises » (#1262) : bac
- * mûr sans plantes, six crevettes cerises, nourri ; couvre les couvées de la colonie.
+ * mûr sans plantes, six crevettes cerises, nourri ; couvre les couvées de la colonie. « Le bac qui
+ * se bouche, le siphon qui sauve » (#1263) : bac mûr, huit néons, dépôts au fond, éponge encrassée,
+ * ammoniaque au seuil, nourri ; couvre les dépôts qui pourrissent sur une éponge bouchée.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -148,6 +151,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
   'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
   'colonie-crevettes': ['02148f20cb6ec9', '18e29c613dc8ee', '192920a6a4ae07'],
+  'bac-bouche': ['1a5dcafc79f4b5', '02482259acaa11', '1c6686689d602e'],
 };
 
 /**
@@ -532,6 +536,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « colonie-crevettes » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['colonie-crevettes']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le bac qui se bouche, le siphon qui sauve », nourri : dépôts et éponge encrassée (#1263)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(SLUDGE_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « bac-bouche » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['bac-bouche']);
     },
     TIMEOUT_MS,
   );

@@ -259,4 +259,12 @@ export const SCENARIO_HINTS_FR = {
     'Accélérez le temps et regardez le fond, près des femelles : les jeunes sont minuscules et pâles.',
   'scenario.colonieCrevettes.count.hint':
     'Un repas par jour de jeu suffit : nourrir plus ne fait pas pondre plus. N’ajoutez pas de crevettes : ce sont les naissances qu’on veut voir.',
+  'scenario.bacBouche.test.hint':
+    'Dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.bacBouche.siphon.hint':
+    'Passez le tuyau au-dessus de chaque tas de granulés ; la consigne se coche quand il n’en reste plus au fond.',
+  'scenario.bacBouche.rinse.hint':
+    'À l’étape « Le filtre », choisissez l’eau du bac, pas le robinet.',
+  'scenario.bacBouche.check.hint':
+    'Accélérez le temps et ne donnez qu’une petite ration par jour : l’ammoniaque baisse peu à peu.',
 } as const;

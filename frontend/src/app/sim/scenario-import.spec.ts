@@ -8,6 +8,8 @@ import {
 } from './classroom-scenario';
 import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
 import { MAX_TOTAL_FISH } from './constants';
+import { MAX_FOOD } from './food';
+import { SLUDGE_START_DEPOSITS } from './classroom-scenario-sludge';
 import { MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { MAX_EXUVIAE } from './shrimp-molt';
 import { MAX_CATAPPA_LEAVES } from './catappa';
@@ -391,6 +393,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'ph-regulator-doses-at-most': { kind: 'ph-regulator-doses-at-most', doses: 2 },
     'glass-tap-stress-at-most': { kind: 'glass-tap-stress-at-most', count: 3 },
     'shrimp-count-at-least': { kind: 'shrimp-count-at-least', count: 12 },
+    'sludge-at-most': { kind: 'sludge-at-most', count: 3 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1290,6 +1293,60 @@ describe('parseScenario : la colonie de crevettes cerises (#1262)', () => {
     const MARK = 987654321;
     const scenario = raw(colony);
     scenario.steps[2]['condition'] = { kind: 'shrimp-count-at-least', count: MARK };
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : le bac qui se bouche (#1263)', () => {
+  const sludge = classroomScenarioById('bac-bouche') as ClassroomScenario;
+
+  /** Analyse « Le bac qui se bouche, le siphon qui sauve » modifiée par `patch`. */
+  function parseSludge(patch: (scenario: Raw) => void) {
+    const scenario = raw(sludge);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Deuxième consigne (le siphon) remplacée par `condition`. */
+  const second = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[1]['condition'] = condition);
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(sludge).toBeDefined();
+    expect(parseScenario(exportScenario(sludge))).toEqual({ ok: true, scenario: sludge });
+  });
+
+  it('condition « sludge-at-most » : entier de 0 à sous les dépôts du départ, accepté', () => {
+    for (const count of [0, 1, SLUDGE_START_DEPOSITS - 1]) {
+      const parsed = parseSludge(second({ kind: 'sludge-at-most', count }));
+      expect(parsed.ok, String(count)).toBe(true);
+    }
+  });
+
+  it('seuil déjà atteint au départ, hors bornes ou non entier : scénario refusé', () => {
+    for (const count of [SLUDGE_START_DEPOSITS, MAX_FOOD - 1, MAX_FOOD, -1, 2.5]) {
+      const error = errorOf(parseSludge(second({ kind: 'sludge-at-most', count })));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('seuil absent, d’un mauvais type ou champ en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseSludge(second({ kind: 'sludge-at-most' })));
+    expect(missing.path).toBe('steps[1].condition.count');
+    for (const value of ['0', null, true, [0], {}]) {
+      const error = errorOf(parseSludge(second({ kind: 'sludge-at-most', count: value })));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[1].condition.count');
+    }
+    const extra = errorOf(parseSludge(second({ kind: 'sludge-at-most', count: 0, pellets: 0 })));
+    expect(extra.path).toBe('steps[1].condition.pellets');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(sludge);
+    scenario.steps[1]['condition'] = { kind: 'sludge-at-most', count: MARK };
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });
