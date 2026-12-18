@@ -17609,6 +17609,24 @@
         }
       },
       "metriques": {}
+    },
+    "487": {
+      "numero": 487,
+      "date": "2026-12-18",
+      "debut": "2026-12-18T11:30:39.837Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T11:30:39.837Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
