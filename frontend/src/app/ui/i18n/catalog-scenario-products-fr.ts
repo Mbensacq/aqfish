@@ -139,7 +139,7 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.bacBouche.test.title': 'Mesurer l’eau',
   'scenario.bacBouche.test.action':
     'Lisez la jauge NH₃/NH₄⁺, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
-  'scenario.bacBouche.test.why': `Des granulés se sont déposés au fond et l’éponge du filtre est encrassée à ${Math.round(SLUDGE_START_SPONGE * 100)} % (alerte « Filtre encrassé ») : l’ammoniaque atteint ${frenchNumber(SLUDGE_START_AMMONIA)} mg/L, le seuil « à surveiller » de la jauge. On mesure avant d’agir, pour voir ensuite l’effet des gestes.`,
+  'scenario.bacBouche.test.why': `Des granulés se sont déposés au fond et l’éponge du filtre est encrassée à ${Math.round(SLUDGE_START_SPONGE * 100)} % (alerte « Filtre encrassé ») : l’ammoniaque approche ${frenchNumber(SLUDGE_START_AMMONIA)} mg/L, le seuil « à surveiller » de la jauge. On mesure avant d’agir, pour voir ensuite l’effet des gestes.`,
   'scenario.bacBouche.siphon.title': 'Siphonner le fond d’abord',
   'scenario.bacBouche.siphon.action':
     '« Entretien » en bas, puis « Entretenir le bac » ; à l’étape « Le siphon », promenez le tuyau sur les granulés du fond jusqu’au dernier.',

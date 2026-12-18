@@ -138,7 +138,7 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.bacBouche.test.title': 'Measure the water',
   'scenario.bacBouche.test.action':
     'Read the NH₃/NH₄⁺ gauge, then “Maintenance” at the bottom: “Done” on “Water test”.',
-  'scenario.bacBouche.test.why': `Pellets have settled on the bottom and the filter sponge is ${Math.round(SLUDGE_START_SPONGE * 100)}% clogged (“Clogged filter” alert): ammonia reaches ${SLUDGE_START_AMMONIA} mg/L, the gauge's “watch” threshold. Measure before acting, to see the effect of the gestures afterwards.`,
+  'scenario.bacBouche.test.why': `Pellets have settled on the bottom and the filter sponge is ${Math.round(SLUDGE_START_SPONGE * 100)}% clogged (“Clogged filter” alert): ammonia is close to ${SLUDGE_START_AMMONIA} mg/L, the gauge's “watch” threshold. Measure before acting, to see the effect of the gestures afterwards.`,
   'scenario.bacBouche.siphon.title': 'Siphon the bottom first',
   'scenario.bacBouche.siphon.action':
     '“Maintenance” at the bottom, then “Look after the tank”; at the “The siphon” step, sweep the hose over the pellets on the bottom down to the last one.',

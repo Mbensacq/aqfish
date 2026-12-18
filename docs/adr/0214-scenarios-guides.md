@@ -1365,7 +1365,7 @@ d'entretien du fond et du filtre, et leur ordre. Le siphon aspire les granulés 
 « Le filtre encrassé » (lot 16) l'éponge seule : ce lot relie les deux gestes.
 
 - **Bac de départ** : tropical mûr, huit néons, 40 granulés posés au fond (`leftoverFood`, huit
-  dépôts), éponge encrassée à 0,8 (`spongeDirt`), ammoniaque à 1 mg/L (seuil « à surveiller »).
+  dépôts), éponge encrassée à 0,8 (`spongeDirt`), ammoniaque à 1 mg/L (le seuil « à surveiller », que la jauge affiche encore « Bon » juste en dessous).
   Aucun champ de départ ajouté.
 - **Consignes** (quatre) : mesurer l'eau (`maintenance-done` `waterTest`) ; siphonner le fond
   (`sludge-at-most` 0) ; rincer l'éponge dans l'eau siphonnée (`sponge-dirt-at-most` 0,1) ;

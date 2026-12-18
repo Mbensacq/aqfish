@@ -28,7 +28,7 @@ export const SLUDGE_START_DEPOSITS = 8 * FOOD_PER_DROP;
 export const SLUDGE_START_SPONGE = 0.8;
 
 /**
- * Ammoniaque au départ, en mg/L : au seuil « à surveiller » de la jauge (1 mg/L,
+ * Ammoniaque au départ, en mg/L : le seuil « à surveiller » de la jauge (1 mg/L,
  * `COMPOUND_THRESHOLDS`), celle laissée par les jours de dépôts et d'éponge bouchée.
  * Approximation de jeu.
  */
@@ -75,7 +75,7 @@ export const SLUDGE_SCENARIO: ClassroomScenario = {
       title: 'Mesurer l’eau',
       action:
         'Lisez la jauge NH₃/NH₄⁺, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
-      why: `Des granulés se sont déposés au fond et l’éponge du filtre est encrassée à ${Math.round(SLUDGE_START_SPONGE * 100)} % (alerte « Filtre encrassé ») : l’ammoniaque atteint ${frenchNumber(SLUDGE_START_AMMONIA)} mg/L, le seuil « à surveiller » de la jauge. On mesure avant d’agir, pour voir ensuite l’effet des gestes.`,
+      why: `Des granulés se sont déposés au fond et l’éponge du filtre est encrassée à ${Math.round(SLUDGE_START_SPONGE * 100)} % (alerte « Filtre encrassé ») : l’ammoniaque approche ${frenchNumber(SLUDGE_START_AMMONIA)} mg/L, le seuil « à surveiller » de la jauge. On mesure avant d’agir, pour voir ensuite l’effet des gestes.`,
       hint: 'Dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
       condition: { kind: 'maintenance-done', task: 'waterTest' },
     },
