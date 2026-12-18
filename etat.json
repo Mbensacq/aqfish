@@ -17636,6 +17636,12 @@
           "debut": "2026-12-18T12:44:04.109Z",
           "fin": "2026-12-18T12:56:14.910Z",
           "note": "Verdict OK, 0 bug, captures publiées (c487), lint/unitaires/e2e ciblés verts, verify complet non relancé, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T12:56:55.749Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
