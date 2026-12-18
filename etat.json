@@ -17543,7 +17543,7 @@
       "date": "2026-12-18",
       "debut": "2026-12-18T07:59:47.743Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1261,
       "pr": null,
       "version": null,
       "phases": {
