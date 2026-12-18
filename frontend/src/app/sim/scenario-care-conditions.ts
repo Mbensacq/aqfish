@@ -7,7 +7,12 @@ import { countOutOf, MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { isNestGoal, nestAtLeast } from './scenario-bubble-nest';
 import { MAX_EXUVIAE } from './shrimp-molt';
 import { quarantineDaysMet } from './scenario-quarantine-days';
-import { isProductCondition, productConditionMet, productUnreachable } from './scenario-catappa';
+import {
+  isProductCondition,
+  productConditionMet,
+  productUnreachable,
+  type ProductCondition,
+} from './scenario-catappa';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
 import { GLASS_TAP_COUNT_BOUNDS, glassTapStressMet } from './scenario-glass-tap';
 import { SHRIMP_COUNT_BOUNDS } from './scenario-shrimp-colony';
@@ -140,88 +145,6 @@ export function currentAtLeast(actual: CurrentLevel, wanted: CurrentLevel): bool
   return rank >= 0 && CURRENT_LEVELS.indexOf(actual) >= rank;
 }
 
-/**
- * Condition de soin « au plus `count` » lue sur un seul fait compté : animaux montrant une
- * maladie, restes de nourriture et dépôts du sol.
- */
-type AtMostCountCondition = Extract<
-  CareCondition,
-  {
-    readonly kind:
-      | 'fin-rot-visible-at-most'
-      | 'velvet-visible-at-most'
-      | 'fungus-visible-at-most'
-      | 'dropsy-visible-at-most'
-      | 'leftover-food-at-most'
-      | 'sludge-at-most';
-  }
->;
-
-/**
- * Fait compté par chaque condition « au plus » : malades visibles (#1225, #1226, #1227, #1243),
- * restes de nourriture (#1178) et dépôts du sol (#1263). Regroupées pour tenir la limite de
- * complexité de `careConditionMet` (#1263, comme `FLAG_FACTS`).
- */
-const AT_MOST_FACTS: Readonly<
-  Record<
-    AtMostCountCondition['kind'],
-    | 'finRotVisible'
-    | 'velvetVisible'
-    | 'fungusVisible'
-    | 'dropsyVisible'
-    | 'leftoverFood'
-    | 'sludge'
-  >
-> = {
-  'fin-rot-visible-at-most': 'finRotVisible',
-  'velvet-visible-at-most': 'velvetVisible',
-  'fungus-visible-at-most': 'fungusVisible',
-  'dropsy-visible-at-most': 'dropsyVisible',
-  'leftover-food-at-most': 'leftoverFood',
-  'sludge-at-most': 'sludge',
-};
-
-/**
- * Vrai si `condition` est une condition « au plus » lue sur un seul fait compté. Un compte non
- * fini dans le relevé ne la rend jamais vraie (`NaN <= n` est faux).
- */
-function isAtMostCount(condition: CareCondition): condition is AtMostCountCondition {
-  return Object.hasOwn(AT_MOST_FACTS, condition.kind);
-}
-
-/** Condition de soin sans paramètre, lue sur un fait vrai ou faux (#1177). */
-type FlagCondition = Extract<
-  CareCondition,
-  {
-    readonly kind:
-      | 'ich-treatment-active'
-      | 'bacteria-starter-active'
-      | 'feeder-installed-and-filled'
-      | 'quarantine-treatment-active';
-  }
->;
-
-/**
- * Fait lu par chaque condition sans paramètre ; regroupées pour tenir la limite de complexité de
- * `careConditionMet` (#1261).
- */
-const FLAG_FACTS: Readonly<
-  Record<
-    FlagCondition['kind'],
-    'ichTreatment' | 'bacteriaStarter' | 'feederFilled' | 'quarantineTreatment'
-  >
-> = {
-  'ich-treatment-active': 'ichTreatment',
-  'bacteria-starter-active': 'bacteriaStarter',
-  'feeder-installed-and-filled': 'feederFilled',
-  'quarantine-treatment-active': 'quarantineTreatment',
-};
-
-/** Vrai si `condition` est vraie ou fausse selon un seul fait, sans paramètre. */
-function isFlag(condition: CareCondition): condition is FlagCondition {
-  return Object.hasOwn(FLAG_FACTS, condition.kind);
-}
-
 /** Condition de soin portée sur la quarantaine de la pièce (#1177, #1245). */
 type QuarantineCondition = Extract<
   CareCondition,
@@ -232,59 +155,96 @@ function isQuarantineCondition(condition: CareCondition): condition is Quarantin
   return condition.kind === 'animal-in-quarantine' || condition.kind === 'quarantine-days-at-least';
 }
 
-/**
- * Vrai si la condition de quarantaine `condition` est remplie : l'espèce est isolée et, pour la
- * durée (#1245), depuis assez longtemps sans interruption (`quarantineDaysMet`).
- */
-function quarantineConditionMet(
-  condition: QuarantineCondition,
-  progress: Pick<ScenarioProgress, 'quarantineSince'>,
+/** Avancement du scénario lu par les conditions de soin. */
+type CareProgress = Pick<
+  ScenarioProgress,
+  'startedAt' | 'foodAtStart' | 'quarantineSince' | 'phDoses' | 'tapPeak'
+>;
+
+/** Condition de soin d'un genre donné. */
+type CareOf<K extends CareCondition['kind']> = Extract<CareCondition, { readonly kind: K }>;
+
+/** Prédicat d'un genre de condition de soin. */
+type CarePredicate<K extends CareCondition['kind']> = (
+  condition: CareOf<K>,
+  progress: CareProgress,
   facts: ScenarioFacts,
-): boolean {
-  return condition.kind === 'animal-in-quarantine'
-    ? facts.quarantined.includes(condition.species)
-    : quarantineDaysMet(condition.species, condition.days, progress, facts);
+) => boolean;
+
+/** Faits vrais ou faux du relevé. */
+type FlagFact = {
+  readonly [F in keyof ScenarioFacts]: ScenarioFacts[F] extends boolean ? F : never;
+}[keyof ScenarioFacts];
+
+/** Faits comptés du relevé. */
+type CountFact = {
+  readonly [F in keyof ScenarioFacts]: ScenarioFacts[F] extends number ? F : never;
+}[keyof ScenarioFacts];
+
+/** Prédicat d'une condition sans paramètre, vraie quand le fait `fact` l'est (#1177). */
+function flag(fact: FlagFact) {
+  return (_condition: unknown, _progress: unknown, facts: ScenarioFacts): boolean => facts[fact];
 }
+
+/**
+ * Prédicat d'une condition « au plus `count` » lue sur le fait compté `fact` : malades visibles,
+ * restes de nourriture, dépôts du sol. Un compte non fini ne la rend jamais vraie
+ * (`NaN <= n` est faux).
+ */
+function atMost(fact: CountFact) {
+  return (condition: { readonly count: number }, _progress: unknown, facts: ScenarioFacts) =>
+    facts[fact] <= condition.count;
+}
+
+/** Prédicat d'une condition « au moins `count` » lue sur le fait compté `fact`. */
+function atLeast(fact: CountFact) {
+  return (condition: { readonly count: number }, _progress: unknown, facts: ScenarioFacts) =>
+    facts[fact] >= condition.count;
+}
+
+/** Prédicat des conditions sur un produit versé dans l'eau (`sim/scenario-catappa.ts`). */
+const product = (condition: ProductCondition, progress: CareProgress, facts: ScenarioFacts) =>
+  productConditionMet(condition, facts, progress);
+
+/**
+ * Prédicat de chaque genre de condition de soin (#1271) : un genre ajouté à `CareCondition` sans
+ * son prédicat ici ne compile pas, comme `CONDITION_WRITERS` pour les textes.
+ */
+const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K> } = {
+  'ich-treatment-active': flag('ichTreatment'),
+  'bacteria-starter-active': flag('bacteriaStarter'),
+  'feeder-installed-and-filled': flag('feederFilled'),
+  'quarantine-treatment-active': flag('quarantineTreatment'),
+  'animal-in-quarantine': (c, _p, f) => f.quarantined.includes(c.species),
+  'quarantine-days-at-least': (c, p, f) => quarantineDaysMet(c.species, c.days, p, f),
+  'leftover-food-at-most': atMost('leftoverFood'),
+  'ration-at-most': (c, p, f) => rationMet(c.pellets, p, f),
+  'ration-kept-days': (c, p, f) => rationKeptMet(c.pellets, c.days, p, f),
+  'current-at-least': (c, _p, f) => currentAtLeast(f.current, c.level),
+  'fin-rot-visible-at-most': atMost('finRotVisible'),
+  'velvet-visible-at-most': atMost('velvetVisible'),
+  'fungus-visible-at-most': atMost('fungusVisible'),
+  'dropsy-visible-at-most': atMost('dropsyVisible'),
+  'exuviae-at-least': atLeast('exuviae'),
+  'bubble-nest-at-least': (c, _p, f) => nestAtLeast(f.bubbleNest, c.phase),
+  'fry-alive-at-least': atLeast('fryAlive'),
+  'chlorine-at-most': product,
+  'tannins-at-least': product,
+  'carbon-absent': product,
+  'ph-regulator-doses-at-most': product,
+  'glass-tap-stress-at-most': (c, p) => glassTapStressMet(c.count, p),
+  'shrimp-count-at-least': atLeast('shrimp'),
+  'sludge-at-most': atMost('sludge'),
+};
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
 export function careConditionMet(
   condition: CareCondition,
-  progress: Pick<
-    ScenarioProgress,
-    'startedAt' | 'foodAtStart' | 'quarantineSince' | 'phDoses' | 'tapPeak'
-  >,
+  progress: CareProgress,
   facts: ScenarioFacts,
 ): boolean {
-  if (isFlag(condition)) {
-    return facts[FLAG_FACTS[condition.kind]];
-  }
-  if (isAtMostCount(condition)) {
-    return facts[AT_MOST_FACTS[condition.kind]] <= condition.count;
-  }
-  if (isQuarantineCondition(condition)) {
-    return quarantineConditionMet(condition, progress, facts);
-  }
-  if (isProductCondition(condition)) {
-    return productConditionMet(condition, facts, progress);
-  }
-  switch (condition.kind) {
-    case 'ration-at-most':
-      return rationMet(condition.pellets, progress, facts);
-    case 'ration-kept-days':
-      return rationKeptMet(condition.pellets, condition.days, progress, facts);
-    case 'current-at-least':
-      return currentAtLeast(facts.current, condition.level);
-    case 'exuviae-at-least':
-      return facts.exuviae >= condition.count;
-    case 'bubble-nest-at-least':
-      return nestAtLeast(facts.bubbleNest, condition.phase);
-    case 'fry-alive-at-least':
-      return facts.fryAlive >= condition.count;
-    case 'glass-tap-stress-at-most':
-      return glassTapStressMet(condition.count, progress);
-    case 'shrimp-count-at-least':
-      return facts.shrimp >= condition.count;
-  }
+  const predicate = CARE_PREDICATES[condition.kind] as CarePredicate<CareCondition['kind']>;
+  return predicate(condition, progress, facts);
 }
 
 /** Condition de soin portée sur un nombre (`count`). */

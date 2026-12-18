@@ -1397,3 +1397,19 @@ d'entretien du fond et du filtre, et leur ordre. Le siphon aspire les granulés 
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `bac-bouche` (bac de
   départ nourri, dépôts et éponge encrassée).
+
+## Dette : conditions de soin par une table de prédicats (#1271, Dev, cycle 488)
+
+- **Constat** : `careConditionMet` était à 15 de complexité, le plafond du lint (lots 43 à 45) ;
+  la prochaine condition de soin n'aurait plus tenu.
+- **Décision** : une table `CARE_PREDICATES`, type mappé `{ [K in CareCondition['kind']]:
+  CarePredicate<K> }`, comme `CONDITION_WRITERS` pour les textes. Un genre ajouté à
+  `CareCondition` sans son prédicat ne compile pas. La fonction d'entrée ne fait plus que lire la
+  table (complexité 1). Les regroupements `FLAG_FACTS`, `AT_MOST_FACTS` et leurs gardes
+  disparaissent au profit de petites fabriques (`flag`, `atMost`, `atLeast`) ; les conditions sur
+  un produit passent toujours par `productConditionMet` (`sim/scenario-catappa.ts`), dont la
+  signature ne change pas.
+- **Tests** : caractérisation dans `scenario-care-conditions.spec.ts`, écrite et verte sur
+  l'ancien code avant la refactorisation, un cas par genre (seuil exact, juste au-delà, valeur
+  absente ou non finie), table elle aussi exhaustive.
+- **Empreintes** : inchangées, aucun comportement ne change.
