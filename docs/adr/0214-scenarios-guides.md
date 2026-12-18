@@ -1269,3 +1269,48 @@ Deuxième scénario de l'épopée v1.58 « Classe : produits et gestes » : le r
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `ph-une-dose` (bac de
   départ nourri, sans dose).
+
+## Lot 43 : « Ne tapez pas sur la vitre » (#1261, Dev, cycle 485)
+
+Troisième scénario de l'épopée v1.58 « Classe : produits et gestes » : un tapotement sur la vitre
+(`sim/glass-tap.ts`, ADR 0194) fait fuir les poissons proches pendant 1 à 2 s ; plus de
+`TAP_STRESS_COUNT` (5) tapotements en `TAP_STRESS_WINDOW` (10 s) les stressent et font baisser
+leur santé (`TAP_HEALTH_LOSS_RATE`).
+
+- **Bac de départ** : tropical mûr, dix néons (l'espèce la plus craintive au tapotement). Aucun
+  champ de départ ajouté : l'état du tapotement est transitoire et absent d'un bac neuf.
+- **Consignes** (quatre) : observer le banc au repas (`fed`) ; un seul tapotement, pour voir
+  (`glass-tap-stress-at-most` 1) ; laisser le banc tranquille un jour de jeu
+  (`days-elapsed-at-least` 1) ; vérifier que la santé a été épargnée
+  (`glass-tap-stress-at-most` 5, le seuil de stress).
+- **Condition** `glass-tap-stress-at-most` (`count`, entier dans [1, `TAP_STRESS_COUNT`]) : vraie
+  quand **au moins un** tapotement a eu lieu depuis le début du scénario et que jamais plus de
+  `count` ne se sont suivis dans la fenêtre de stress. La grandeur « stress » n'existe pas dans le
+  module : il n'expose que les temps des tapotements récents (`GlassTapState.recent`), retirés du
+  monde une fois la fenêtre passée. Le plus fort compte vu se mémorise donc dans l'avancement
+  (`ScenarioProgress.tapPeak`, `noteGlassTaps`), comme les doses de régulateur (lot 42), jamais
+  dans le monde ; nouveau fait `ScenarioFacts.glassTaps` (référence à `recent`, aucune copie).
+  Le compte est celui de l'instant du dernier tapotement (`recent` ne garde que la fenêtre qui le
+  précède), quel que soit le moment du relevé ; les tapotements d'avant le début du scénario ne
+  comptent pas. Au-delà de 5, la condition ne pourrait que constater un stress : borne refusée.
+  Sans la borne basse, elle serait vraie au départ (aucun tapotement) et `validateScenario`
+  refuserait toute consigne qui l'emploie.
+- **Rangement** : avec les conditions de soin (`sim/scenario-care-conditions.ts`). Pour garder la
+  complexité de `careConditionMet` à 15, les quatre conditions sans paramètre lues sur un seul
+  fait (`ich-treatment-active`, `bacteria-starter-active`, `feeder-installed-and-filled`,
+  `quarantine-treatment-active`) passent par une table (`FLAG_FACTS`, garde `isFlag`), sans
+  changement de comportement (empreintes inchangées). Les bornes passent par `COUNT_BOUNDS`.
+- **Le mauvais geste** (testé) : six tapotements en moins de dix secondes font baisser la santé
+  du banc ; le scénario s'arrête alors avant la vérification pour toute la séance (le pic ne
+  redescend jamais), il faut le relancer. Deux tapotements avant la consigne « un seul » la
+  laissent fausse de même. Sans geste, seul le repas se coche.
+- **Limites assumées** : la vérification lit le pic de tapotements, pas la santé elle-même
+  (aucun fait de santé dans l'instantané) ; les deux coïncident, la santé ne baissant que sous
+  stress de tapotement dans ce bac sain. Le pic n'est pas sauvegardé, comme le reste de
+  l'avancement.
+- **Courbe du bilan** : aucune consigne sur l'eau, la courbe par défaut des nitrates ; aucun cas
+  ajouté à `seriesOfCondition`.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `vitre-tapotee` (bac
+  de départ nourri, sans tapotement).

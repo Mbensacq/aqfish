@@ -9,6 +9,7 @@ import { MAX_EXUVIAE } from './shrimp-molt';
 import { quarantineDaysMet } from './scenario-quarantine-days';
 import { isProductCondition, productConditionMet, productUnreachable } from './scenario-catappa';
 import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-current';
+import { GLASS_TAP_COUNT_BOUNDS, glassTapStressMet } from './scenario-glass-tap';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -28,7 +29,8 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * plantes denses gardent en vie jusqu'au stade juvénile ; et la durée d'une quarantaine (#1245), que
  * seul un animal gardé à part sans interruption remplit ; et les tanins des feuilles de catappa
  * (#1246), que seules des feuilles posées apportent ; et le charbon actif du filtre (#1259), qu'il
- * faut retirer pendant un traitement ; et les doses de régulateur de pH (#1260), une à la fois. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * faut retirer pendant un traitement ; et les doses de régulateur de pH (#1260), une à la fois ; et
+ * les tapotements sur la vitre (#1261), qu'il faut garder sous le seuil de stress. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -57,7 +59,8 @@ export type CareCondition = Extract<
       | 'quarantine-days-at-least'
       | 'tannins-at-least'
       | 'carbon-absent'
-      | 'ph-regulator-doses-at-most';
+      | 'ph-regulator-doses-at-most'
+      | 'glass-tap-stress-at-most';
   }
 >;
 
@@ -83,6 +86,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'tannins-at-least',
   'carbon-absent',
   'ph-regulator-doses-at-most',
+  'glass-tap-stress-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -158,6 +162,39 @@ function isSickCount(condition: CareCondition): condition is SickCountCondition 
   return Object.hasOwn(SICK_FACTS, condition.kind);
 }
 
+/** Condition de soin sans paramètre, lue sur un fait vrai ou faux (#1177). */
+type FlagCondition = Extract<
+  CareCondition,
+  {
+    readonly kind:
+      | 'ich-treatment-active'
+      | 'bacteria-starter-active'
+      | 'feeder-installed-and-filled'
+      | 'quarantine-treatment-active';
+  }
+>;
+
+/**
+ * Fait lu par chaque condition sans paramètre ; regroupées pour tenir la limite de complexité de
+ * `careConditionMet` (#1261).
+ */
+const FLAG_FACTS: Readonly<
+  Record<
+    FlagCondition['kind'],
+    'ichTreatment' | 'bacteriaStarter' | 'feederFilled' | 'quarantineTreatment'
+  >
+> = {
+  'ich-treatment-active': 'ichTreatment',
+  'bacteria-starter-active': 'bacteriaStarter',
+  'feeder-installed-and-filled': 'feederFilled',
+  'quarantine-treatment-active': 'quarantineTreatment',
+};
+
+/** Vrai si `condition` est vraie ou fausse selon un seul fait, sans paramètre. */
+function isFlag(condition: CareCondition): condition is FlagCondition {
+  return Object.hasOwn(FLAG_FACTS, condition.kind);
+}
+
 /** Condition de soin portée sur la quarantaine de la pièce (#1177, #1245). */
 type QuarantineCondition = Extract<
   CareCondition,
@@ -185,9 +222,15 @@ function quarantineConditionMet(
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
 export function careConditionMet(
   condition: CareCondition,
-  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'quarantineSince' | 'phDoses'>,
+  progress: Pick<
+    ScenarioProgress,
+    'startedAt' | 'foodAtStart' | 'quarantineSince' | 'phDoses' | 'tapPeak'
+  >,
   facts: ScenarioFacts,
 ): boolean {
+  if (isFlag(condition)) {
+    return facts[FLAG_FACTS[condition.kind]];
+  }
   if (isSickCount(condition)) {
     return facts[SICK_FACTS[condition.kind]] <= condition.count;
   }
@@ -198,14 +241,6 @@ export function careConditionMet(
     return productConditionMet(condition, facts, progress);
   }
   switch (condition.kind) {
-    case 'ich-treatment-active':
-      return facts.ichTreatment;
-    case 'bacteria-starter-active':
-      return facts.bacteriaStarter;
-    case 'feeder-installed-and-filled':
-      return facts.feederFilled;
-    case 'quarantine-treatment-active':
-      return facts.quarantineTreatment;
     case 'leftover-food-at-most':
       return facts.leftoverFood <= condition.count;
     case 'ration-at-most':
@@ -220,6 +255,8 @@ export function careConditionMet(
       return nestAtLeast(facts.bubbleNest, condition.phase);
     case 'fry-alive-at-least':
       return facts.fryAlive >= condition.count;
+    case 'glass-tap-stress-at-most':
+      return glassTapStressMet(condition.count, progress);
   }
 }
 
@@ -241,6 +278,10 @@ const COUNT_BOUNDS: Readonly<
   'dropsy-visible-at-most': [0, MAX_TOTAL_FISH - 1, 'ventre gonflé de l’hydropisie'],
   'exuviae-at-least': [1, MAX_EXUVIAE, 'exuvies au sol'],
   'fry-alive-at-least': [1, MAX_TOTAL_FISH, 'alevins sauvés'],
+  'glass-tap-stress-at-most': [
+    ...GLASS_TAP_COUNT_BOUNDS,
+    'tapotements sur la vitre dans la fenêtre de stress',
+  ],
 };
 
 /**
@@ -274,7 +315,9 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * quarantaine (`quarantineUnreachable`, #1245), et la réserve de tanins, dans
  * ]0, `MAX_CATAPPA_LEAVES`] (#1246, `productUnreachable`) ; le retrait du charbon (#1259), sans
  * paramètre, peut toujours se faire, et le nombre de doses de régulateur de pH, entier dans
- * [1, `MAX_SCENARIO_PH_DOSES`] (#1260, `productUnreachable`).
+ * [1, `MAX_SCENARIO_PH_DOSES`] (#1260, `productUnreachable`), et le nombre de tapotements sur la
+ * vitre, entier dans [1, `TAP_STRESS_COUNT`] (#1261 ; à 0, aucun tapotement ne la remplirait ;
+ * au-delà, les poissons seraient stressés).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {

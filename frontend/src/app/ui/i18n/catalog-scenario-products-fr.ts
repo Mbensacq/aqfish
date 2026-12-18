@@ -5,6 +5,12 @@ import {
   PH_DOSES_TARGET,
   PH_DOSES_WAIT_HOURS,
 } from '../../sim/classroom-scenario-ph-doses';
+import {
+  FLEE_MAX_SECONDS,
+  FLEE_MIN_SECONDS,
+  TAP_STRESS_COUNT,
+  TAP_STRESS_WINDOW,
+} from '../../sim/glass-tap';
 import { PH_REGULATOR_DOSES_PER_DAY, PH_REGULATOR_STEP } from '../../sim/ph-regulator';
 import { frenchNumber } from '../../sim/species-sheet';
 import { WATER_TEMPERATURES } from '../../sim/water';
@@ -19,6 +25,7 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.condition.carbonAbsent': 'Charbon actif : retiré du filtre',
   'scenario.condition.phRegulatorDosesAtMost':
     'Régulateur de pH : au moins une dose versée, au plus {count}',
+  'scenario.condition.glassTapStressAtMost': `Vitre : au moins un tapotement, jamais plus de {count} en ${TAP_STRESS_WINDOW} secondes`,
   'scenario.charbonMedicament.title': 'Le charbon qui avale le médicament',
   'scenario.charbonMedicament.goal':
     'Comprendre pourquoi un traitement n’agit pas avec du charbon actif dans le filtre, et le retirer avant de soigner.',
@@ -66,4 +73,26 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.phUneDose.check.action': `Lisez la jauge pH : à ${frenchNumber(PH_DOSES_TARGET)}, elle est au vert, sans dose de plus.`,
   'scenario.phUneDose.check.why':
     'Deux petites doses, espacées, ont corrigé le pH sans à-coup. Une dose dans le mauvais sens (« pH + ») en aurait demandé d’autres.',
+  'scenario.vitreTapotee.title': 'Ne tapez pas sur la vitre',
+  'scenario.vitreTapotee.goal':
+    'Observer les poissons sans les déranger : comprendre qu’un coup sur la vitre les effraie, et que des coups répétés les stressent.',
+  'scenario.vitreTapotee.conclusion':
+    'Un aquarium s’observe sans y toucher : un coup sur la vitre effraie les poissons, des coups répétés les stressent et les affaiblissent. Pour les voir de près, on s’approche doucement et on attend qu’ils viennent.',
+  'scenario.vitreTapotee.observe.title': 'Observer le banc au repas',
+  'scenario.vitreTapotee.observe.action':
+    'Bouton « Nourrir », une fois : regardez les néons monter manger, puis nager ensemble, sans hâte.',
+  'scenario.vitreTapotee.observe.why':
+    'Un banc détendu nage groupé, à vitesse tranquille : c’est l’allure à retenir avant tout geste (approximation de jeu).',
+  'scenario.vitreTapotee.tap.title': 'Un seul tapotement, pour voir',
+  'scenario.vitreTapotee.tap.action':
+    'Vue « Face », puis un seul clic sur la vitre, sous la surface de l’eau, près du banc : regardez les néons.',
+  'scenario.vitreTapotee.tap.why': `Les poissons proches sursautent et fuient la vitre pendant ${FLEE_MIN_SECONDS} à ${FLEE_MAX_SECONDS} secondes ; les néons, craintifs, plus que les gouramis, plus curieux (approximation de jeu).`,
+  'scenario.vitreTapotee.calm.title': 'Laisser le banc tranquille',
+  'scenario.vitreTapotee.calm.action':
+    'Ne touchez plus la vitre et laissez tourner le bac (vitesse ×4) : la consigne se coche après un jour de jeu.',
+  'scenario.vitreTapotee.calm.why':
+    'La fuite est courte : le banc reprend sa nage de lui-même. Un poisson qu’on laisse en paix n’a besoin de rien d’autre.',
+  'scenario.vitreTapotee.health.title': 'Vérifier : la santé épargnée',
+  'scenario.vitreTapotee.health.action': 'Regardez « Santé » sous le bac : elle n’a pas baissé.',
+  'scenario.vitreTapotee.health.why': `Plus de ${TAP_STRESS_COUNT} tapotements en ${TAP_STRESS_WINDOW} secondes stressent les poissons : leur santé baisse tant que les coups continuent (approximation de jeu).`,
 } as const;

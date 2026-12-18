@@ -20,6 +20,7 @@ import { QUARANTINE_SCENARIO } from './classroom-scenario-quarantine';
 import { CATAPPA_SCENARIO } from './classroom-scenario-catappa';
 import { CARBON_SCENARIO } from './classroom-scenario-carbon';
 import { PH_DOSES_SCENARIO } from './classroom-scenario-ph-doses';
+import { GLASS_TAP_SCENARIO } from './classroom-scenario-glass-tap';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -120,6 +121,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * porteur des points blancs, charbon actif dans le filtre, nourri, sans traitement ; couvre la
  * contagion dans un bac au charbon. « Le pH, une dose à la fois » (#1260) : bac mûr, huit néons,
  * eau à pH 7,4, nourri, sans dose de régulateur ; couvre la dérive du pH d'une eau un peu basique.
+ * « Ne tapez pas sur la vitre » (#1261) : bac mûr, dix néons, nourri, sans tapotement ; couvre un
+ * banc de néons seul dans un bac tropical mûr.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -141,6 +144,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   catappa: ['1a17e5d8b80492', '11b01c93456003', '010aa393adc3b7'],
   'charbon-medicament': ['18bd64780627c5', '123e5cf95318fc', '0e74929fbf2eb0'],
   'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
+  'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
 };
 
 /**
@@ -499,6 +503,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « ph-une-dose » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['ph-une-dose']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Ne tapez pas sur la vitre », nourri : dix néons, aucun tapotement (#1261)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(GLASS_TAP_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « vitre-tapotee » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['vitre-tapotee']);
     },
     TIMEOUT_MS,
   );

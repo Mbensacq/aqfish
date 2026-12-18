@@ -2209,6 +2209,12 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   `careConditionMet` (complexité 15). Et 7,4 − 0,1 − 0,1 vaut 7,200000000000001 en virgule
   flottante : une consigne `ph-at-most` 7,2 après deux doses ne tient que grâce à la dérive du bac ;
   `frenchNumber(3 * 0.1)` affiche « 0,30000000000000004 » (arrondir au dixième). (2026-12-18)
+- **Texte anglais d'un catalogue : aucune apostrophe typographique** (cycle 485, #1261) :
+  `i18n.spec.ts` refuse dans les textes anglais les lettres accentuées, les guillemets « » et
+  l'apostrophe ’ : « Don’t » échoue, écrire « Do not ». Les indices (`hint`) ne contiennent aucun
+  chiffre, ni en français ni en anglais : pas de constante interpolée. Et un tapotement fait au
+  même temps simulé que le début du scénario compte (`at >= startedAt`) : pour tester une
+  relance qui oublie les tapotements d'avant, avancer le monde avant de relancer. (2026-12-18)
 
 ## Rendu
 

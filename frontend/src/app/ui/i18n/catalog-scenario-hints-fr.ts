@@ -244,4 +244,12 @@ export const SCENARIO_HINTS_FR = {
     'Si la dose est refusée (« attendre avant de corriger encore le pH »), le pH ne bouge pas : accélérez le temps et réessayez plus tard.',
   'scenario.phUneDose.check.hint':
     'La consigne se coche si deux doses au plus ont été versées depuis le début ; sinon, recommencez le scénario.',
+  'scenario.vitreTapotee.observe.hint':
+    'Un seul clic sur « Nourrir » suffit ; suivez des yeux le banc.',
+  'scenario.vitreTapotee.tap.hint':
+    'Un clic sur la surface de l’eau nourrit : visez la vitre, plus bas. Si la consigne ne se coche pas après plusieurs clics, recommencez le scénario.',
+  'scenario.vitreTapotee.calm.hint':
+    'Rien à faire : accélérez le temps, et résistez à l’envie de tapoter encore.',
+  'scenario.vitreTapotee.health.hint':
+    'La consigne se coche si les tapotements n’ont jamais été trop rapprochés depuis le début ; sinon, recommencez le scénario.',
 } as const;

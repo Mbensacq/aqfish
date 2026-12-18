@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -71,6 +71,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.phUneDose.check.action',
         why: 'scenario.phUneDose.check.why',
         hint: 'scenario.phUneDose.check.hint',
+      },
+    },
+  },
+  'vitre-tapotee': {
+    title: 'scenario.vitreTapotee.title',
+    conclusion: 'scenario.vitreTapotee.conclusion',
+    goal: 'scenario.vitreTapotee.goal',
+    steps: {
+      observe: {
+        title: 'scenario.vitreTapotee.observe.title',
+        action: 'scenario.vitreTapotee.observe.action',
+        why: 'scenario.vitreTapotee.observe.why',
+        hint: 'scenario.vitreTapotee.observe.hint',
+      },
+      tap: {
+        title: 'scenario.vitreTapotee.tap.title',
+        action: 'scenario.vitreTapotee.tap.action',
+        why: 'scenario.vitreTapotee.tap.why',
+        hint: 'scenario.vitreTapotee.tap.hint',
+      },
+      calm: {
+        title: 'scenario.vitreTapotee.calm.title',
+        action: 'scenario.vitreTapotee.calm.action',
+        why: 'scenario.vitreTapotee.calm.why',
+        hint: 'scenario.vitreTapotee.calm.hint',
+      },
+      health: {
+        title: 'scenario.vitreTapotee.health.title',
+        action: 'scenario.vitreTapotee.health.action',
+        why: 'scenario.vitreTapotee.health.why',
+        hint: 'scenario.vitreTapotee.health.hint',
       },
     },
   },
