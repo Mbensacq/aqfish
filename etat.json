@@ -17480,6 +17480,12 @@
           "debut": "2026-12-18T04:06:48.736Z",
           "fin": "2026-12-18T04:07:07.969Z",
           "note": "Issue #1259 : Scénario « Le charbon qui avale le médicament » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T04:07:44.657Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
