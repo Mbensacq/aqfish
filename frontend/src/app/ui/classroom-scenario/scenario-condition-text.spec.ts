@@ -121,6 +121,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Activated carbon: removed from the filter',
       ],
       [
+        { kind: 'ph-regulator-doses-at-most', doses: 2 },
+        'Régulateur de pH : au moins une dose versée, au plus 2',
+        'pH regulator: at least one dose given, at most 2',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

@@ -388,6 +388,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'quarantine-days-at-least': { kind: 'quarantine-days-at-least', species: 'platy', days: 3 },
     'tannins-at-least': { kind: 'tannins-at-least', strength: 1.5 },
     'carbon-absent': { kind: 'carbon-absent' },
+    'ph-regulator-doses-at-most': { kind: 'ph-regulator-doses-at-most', doses: 2 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1112,6 +1113,64 @@ describe('parseScenario : le charbon qui avale le médicament (#1259)', () => {
     const MARK = 987654321;
     const scenario = raw(carbon);
     scenario.start['carbon'] = MARK;
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : le pH, une dose à la fois (#1260)', () => {
+  const phDoses = classroomScenarioById('ph-une-dose') as ClassroomScenario;
+
+  /** Analyse « Le pH, une dose à la fois » modifiée par `patch`. */
+  function parsePhDoses(patch: (scenario: Raw) => void) {
+    const scenario = raw(phDoses);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Deuxième consigne remplacée par `condition`. */
+  const second = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[1]['condition'] = condition);
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(phDoses).toBeDefined();
+    expect(parseScenario(exportScenario(phDoses))).toEqual({ ok: true, scenario: phDoses });
+  });
+
+  it('condition « ph-regulator-doses-at-most » : entier dans [1, 90] accepté', () => {
+    for (const doses of [1, 2, 3, 90]) {
+      const parsed = parsePhDoses(second({ kind: 'ph-regulator-doses-at-most', doses }));
+      expect(parsed.ok, String(doses)).toBe(true);
+    }
+  });
+
+  it('nombre de doses hors bornes ou non entier : scénario refusé', () => {
+    for (const doses of [0, -1, 1.5, 91]) {
+      const error = errorOf(parsePhDoses(second({ kind: 'ph-regulator-doses-at-most', doses })));
+      expect(error.code, String(doses)).toBe('invalid-scenario');
+    }
+  });
+
+  it('nombre de doses absent, d’un mauvais type ou champ en trop : refusé à son chemin', () => {
+    const missing = errorOf(parsePhDoses(second({ kind: 'ph-regulator-doses-at-most' })));
+    expect(missing.path).toBe('steps[1].condition.doses');
+    for (const value of ['2', null, true, [2], {}]) {
+      const error = errorOf(
+        parsePhDoses(second({ kind: 'ph-regulator-doses-at-most', doses: value })),
+      );
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[1].condition.doses');
+    }
+    const extra = errorOf(
+      parsePhDoses(second({ kind: 'ph-regulator-doses-at-most', doses: 2, count: 1 })),
+    );
+    expect(extra.path).toBe('steps[1].condition.count');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(phDoses);
+    scenario.steps[1]['condition'] = { kind: 'ph-regulator-doses-at-most', doses: MARK };
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

@@ -236,4 +236,12 @@ export const SCENARIO_HINTS_FR = {
     'Si la consigne ne se coche pas, la dose d’essai est déjà épuisée : donnez-en une nouvelle.',
   'scenario.charbonMedicament.cured.hint':
     'La cure dure plusieurs jours de jeu : accélérez le temps et redonnez une dose quand la précédente s’épuise.',
+  'scenario.phUneDose.test.hint':
+    'Lisez la jauge pH, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.phUneDose.first.hint':
+    'Le bouton « pH − » est dans Réglages, partie Soins et produits : un seul clic.',
+  'scenario.phUneDose.second.hint':
+    'Si la dose est refusée (« attendre avant de corriger encore le pH »), le pH ne bouge pas : accélérez le temps et réessayez plus tard.',
+  'scenario.phUneDose.check.hint':
+    'La consigne se coche si deux doses au plus ont été versées depuis le début ; sinon, recommencez le scénario.',
 } as const;

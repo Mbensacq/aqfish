@@ -28,7 +28,7 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
  * plantes denses gardent en vie jusqu'au stade juvénile ; et la durée d'une quarantaine (#1245), que
  * seul un animal gardé à part sans interruption remplit ; et les tanins des feuilles de catappa
  * (#1246), que seules des feuilles posées apportent ; et le charbon actif du filtre (#1259), qu'il
- * faut retirer pendant un traitement. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * faut retirer pendant un traitement ; et les doses de régulateur de pH (#1260), une à la fois. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -56,7 +56,8 @@ export type CareCondition = Extract<
       | 'fry-alive-at-least'
       | 'quarantine-days-at-least'
       | 'tannins-at-least'
-      | 'carbon-absent';
+      | 'carbon-absent'
+      | 'ph-regulator-doses-at-most';
   }
 >;
 
@@ -81,6 +82,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'quarantine-days-at-least',
   'tannins-at-least',
   'carbon-absent',
+  'ph-regulator-doses-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -183,7 +185,7 @@ function quarantineConditionMet(
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
 export function careConditionMet(
   condition: CareCondition,
-  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'quarantineSince'>,
+  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'quarantineSince' | 'phDoses'>,
   facts: ScenarioFacts,
 ): boolean {
   if (isSickCount(condition)) {
@@ -193,7 +195,7 @@ export function careConditionMet(
     return quarantineConditionMet(condition, progress, facts);
   }
   if (isProductCondition(condition)) {
-    return productConditionMet(condition, facts);
+    return productConditionMet(condition, facts, progress);
   }
   switch (condition.kind) {
     case 'ich-treatment-active':
@@ -271,7 +273,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * [0, `MAX_CHLORINE`[ (#1242 ; au maximum, la condition serait toujours vraie), et la durée d'une
  * quarantaine (`quarantineUnreachable`, #1245), et la réserve de tanins, dans
  * ]0, `MAX_CATAPPA_LEAVES`] (#1246, `productUnreachable`) ; le retrait du charbon (#1259), sans
- * paramètre, peut toujours se faire.
+ * paramètre, peut toujours se faire, et le nombre de doses de régulateur de pH, entier dans
+ * [1, `MAX_SCENARIO_PH_DOSES`] (#1260, `productUnreachable`).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {

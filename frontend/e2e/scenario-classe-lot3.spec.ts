@@ -47,6 +47,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   quarantaine: 'Lancer « La quarantaine du nouveau »',
   catappa: 'Lancer « La feuille de catappa »',
   'charbon-medicament': 'Lancer « Le charbon qui avale le médicament »',
+  'ph-une-dose': 'Lancer « Le pH, une dose à la fois »',
 };
 
 /**
