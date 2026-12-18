@@ -1,8 +1,3 @@
-import {
-  BACTERIA_STARTER_DOSE,
-  doseBacteriaStarterInPlace,
-  type BacteriaStarterOutcome,
-} from './bacteria-starter';
 import { assertSeed } from '../core/random/prng';
 import {
   createWalker,
@@ -33,31 +28,10 @@ import {
   type ClutchGuard,
 } from './clutch-guard';
 import { addRivalSteering, enforceRivalDistance, hasRivals } from './compatibility';
-import { withCatappaCount } from './catappa';
 import { MAX_TOTAL_FISH, SIM_DT } from './constants';
 import { dayIntensityAt, hourAt, type DayClock } from './daylight';
 import { restWeight } from './day-rhythm';
-import { setLampOnInPlace } from './lamp';
 import { feederSpot, rationsDue, takeRationsInPlace } from './auto-feeder';
-import {
-  hasPlantGrowth,
-  isGrowingPlant,
-  plantCuttable,
-  plantShade,
-  prunePlantInPlace,
-  shownGrowth,
-  type MutablePlantGrowth,
-} from './plant-growth';
-import {
-  cachedAlgaePatches,
-  hasAlgae,
-  scrapeAlgaeInPlace,
-  scrapedPatch,
-  scrapedPatchesAlong,
-  type ScraperRay,
-  setLightingInPlace,
-  type AlgaePatch,
-} from './algae';
 import {
   anemoneFootprints,
   anemoneHomes,
@@ -68,11 +42,6 @@ import {
 } from './anemones';
 import { coralLayout, coralObstacles, type CoralColony } from './corals';
 import { decorObstacles, parseDecorItems, type DecorItem } from './decor';
-import { infectAllInPlace } from './disease';
-import { rotAllFinsInPlace } from './fin-rot';
-import { velvetAllInPlace } from './velvet';
-import { fungusAllInPlace } from './fungus';
-import { dropsyAllInPlace } from './dropsy';
 import {
   DEFAULT_ENVIRONMENT_ID,
   environmentById,
@@ -96,6 +65,50 @@ import { eatMassInPlace, feedingBand, foodTarget, type FeedingBand } from './fee
 import { DEFAULT_FOOD_KIND, tagLastPelletsInPlace, type FoodKind } from './food-kind';
 export { refillWorldFeederInPlace, setWorldFeederInPlace } from './world-feeder';
 export { frontGlassCenter, tapWorldGlassInPlace, worldHasGlass } from './world-glass-tap';
+export {
+  starveWorld,
+  starveWorldInPlace,
+  infectWorldInPlace,
+  rotWorldFinsInPlace,
+  velvetWorldInPlace,
+  fungusWorldInPlace,
+  dropsyWorldInPlace,
+} from './world-ailments';
+export {
+  treatWorldInPlace,
+  doseWorldBacteriaStarterInPlace,
+  doseWorldConditionerInPlace,
+  setWorldCarbonInPlace,
+  doseWorldPhRegulatorInPlace,
+  setWorldUntreatedTapInPlace,
+  changeWorldWater,
+  changeWorldWaterInPlace,
+  rinseWorldFilterInPlace,
+  siphonWorldInPlace,
+  refillWorldWaterInPlace,
+  setWorldHeater,
+  setWorldHeaterInPlace,
+  setWorldLightingInPlace,
+  setWorldLampOnInPlace,
+} from './world-water-care';
+export {
+  worldAlgaePatches,
+  scrapeWorldAlgaeInPlace,
+  scrapeWorldAlgaeAlongInPlace,
+  PLANT_CUT_AMMONIA,
+  cutWorldPlantInPlace,
+  pruneWorldPlantInPlace,
+  ensureWorldMaintenanceInPlace,
+  recordWorldMaintenanceInPlace,
+  worldHasPrunablePlants,
+  worldHasCuttablePlants,
+  worldShownPlantGrowth,
+  worldPlantShade,
+  setWorldCatappa,
+  setWorldCatappaInPlace,
+} from './world-plants';
+import { cloneWorld } from './world-clone';
+export { cloneWorld } from './world-clone';
 import {
   birthBounds,
   broodIndexAt,
@@ -137,8 +150,6 @@ import {
 } from './food';
 import { scavengeFoodInPlace } from './scavenging';
 import { stepShrimpColonyInPlace } from './shrimp-colony';
-import { siphonedFood, siphonFloorPoint, type FloorPoint } from './siphon';
-import { rinseFilterInPlace, type FilterRinseWater } from './filter-rinse';
 import { validateObstacle, type Obstacle } from './obstacles';
 import {
   DEFAULT_POND_SHAPE,
@@ -152,35 +163,9 @@ import { SPECIES, type AnemoneBondParams, type SpeciesId } from './species';
 import { createFish, stepFish, swimBounds, type SwimBounds } from './swimmer';
 import { placeTankDimensions } from './tank-limits';
 import { assertTimeStep } from './time-step';
-import {
-  initialMaintenance,
-  maintenanceDone,
-  type MaintenanceState,
-  type MaintenanceTask,
-} from './maintenance';
-import {
-  changeWaterInPlace,
-  freshWater,
-  MAX_CONCENTRATIONS,
-  setHeaterInPlace,
-  type MutableWaterState,
-} from './water';
+import { freshWater } from './water';
 import { phOutOfTolerance } from './water-ph';
-import {
-  doseConditionerInPlace,
-  type ConditionerKind,
-  type ConditionerOutcome,
-} from './water-conditioner';
-import { setCarbonInPlace, type CarbonOutcome } from './water-carbon';
-import {
-  dosePhRegulatorInPlace,
-  type PhRegulatorDirection,
-  type PhRegulatorOutcome,
-} from './ph-regulator';
 import { waterQuality } from './water-quality';
-import { applyTreatmentInPlace, type TreatmentKind, type TreatmentOutcome } from './treatment';
-import { treatmentContextOf } from './treatment-context';
-import { starveInPlace } from './wellbeing';
 import {
   currentVelocity,
   isCurrentLevel,
@@ -195,7 +180,6 @@ import type {
   MutableWorld,
   PopulationEntry,
   SimClock,
-  SiphonPass,
   World,
   WorldFeatures,
 } from './world-types';
@@ -1337,383 +1321,6 @@ function restoreHunger(fishes: Mutable<Entity>[]): void {
   }
 }
 
-/**
- * Animaux affamés de longue date (`starveInPlace`, paramètre de capture `affames=1`, issue
- * #208) : renvoie un nouvel état, `world` n'est jamais modifié.
- */
-export function starveWorld(world: World): World {
-  const next = cloneWorld(world);
-  starveWorldInPlace(next);
-  return next;
-}
-
-/** Comme `starveWorld`, **en modifiant** `world` (monde en construction, avant le rendu). */
-export function starveWorldInPlace(world: MutableWorld): void {
-  starveInPlace(world.entities as Mutable<Entity>[]);
-}
-
-/**
- * Points blancs au stade aggravé pour tous les poissons qui peuvent les attraper
- * (`infectAllInPlace`, paramètre d'URL `points-blancs=1`, issue #366), **en modifiant**
- * `world` (monde en construction, avant le rendu).
- */
-export function infectWorldInPlace(world: MutableWorld): void {
-  infectAllInPlace(world.entities as Mutable<Entity>[], world.environment);
-}
-
-/**
- * Pourriture des nageoires au stade maximal pour tous les poissons qui peuvent l'attraper
- * (`rotAllFinsInPlace`, paramètre d'URL `pourriture=1`, issue #485), **en modifiant**
- * `world` (monde en construction, avant le rendu).
- */
-export function rotWorldFinsInPlace(world: MutableWorld): void {
-  rotAllFinsInPlace(world.entities as Mutable<Entity>[], world.environment);
-}
-
-/**
- * Velours au maximum pour tous les poissons qui peuvent l'attraper (`velvetAllInPlace`,
- * paramètre d'URL `velours=1`, issue #532), **en modifiant** `world` (monde en construction).
- */
-export function velvetWorldInPlace(world: MutableWorld): void {
-  velvetAllInPlace(world.entities as Mutable<Entity>[], world.environment);
-}
-
-/**
- * Champignons au maximum pour tous les poissons qui peuvent les attraper (`fungusAllInPlace`,
- * paramètre d'URL `champignons=1`, issue #548), **en modifiant** `world` (monde en
- * construction).
- */
-export function fungusWorldInPlace(world: MutableWorld): void {
-  fungusAllInPlace(world.entities as Mutable<Entity>[], world.environment);
-}
-
-/**
- * Hydropisie pour tous les poissons qui peuvent l'attraper (`dropsyAllInPlace`, paramètre
- * d'URL `hydropisie=1`, issue #565), **en modifiant** `world` (monde en construction) :
- * `progress` donne le stade (par défaut le maximum, écailles hérissées).
- */
-export function dropsyWorldInPlace(world: MutableWorld, progress?: number): void {
-  dropsyAllInPlace(world.entities as Mutable<Entity>[], world.environment, progress);
-}
-
-/**
- * Geste de soin contre les points blancs, le velours et les champignons
- * (`applyTreatmentInPlace`, issues #361, #532, #548), **en modifiant** l'eau de `world` s'il
- * est accepté : quantité `amount` (°C, g/L ou dose) du traitement `kind`, avec les espèces et
- * les malades du bac (`treatmentContextOf`). Réservé au propriétaire unique du monde (`ui/aquarium-host`).
- */
-export function treatWorldInPlace(
-  world: MutableWorld,
-  kind: TreatmentKind,
-  amount: number,
-): TreatmentOutcome {
-  const context = treatmentContextOf(world.environment, world.entities);
-  return applyTreatmentInPlace(world.water as MutableWaterState, kind, amount, context);
-}
-
-/**
- * Dose d'amorce de bactéries (issue #529, `doseBacteriaStarterInPlace`), **en modifiant**
- * `world`. Réservé au propriétaire unique du monde (`ui/aquarium-host`).
- */
-export function doseWorldBacteriaStarterInPlace(world: MutableWorld): BacteriaStarterOutcome {
-  return doseBacteriaStarterInPlace(world.water as MutableWaterState, BACTERIA_STARTER_DOSE);
-}
-
-/**
- * Dose de conditionneur (issue #530, `doseConditionerInPlace`), **en modifiant** `world`.
- * Réservé au propriétaire unique du monde (`ui/aquarium-host`).
- */
-export function doseWorldConditionerInPlace(
-  world: MutableWorld,
-  kind: ConditionerKind,
-): ConditionerOutcome {
-  return doseConditionerInPlace(world.water as MutableWaterState, kind, 1);
-}
-
-/** Place ou retire le charbon actif (issue #531), **en modifiant** `world`. */
-export function setWorldCarbonInPlace(world: MutableWorld, present: boolean): CarbonOutcome {
-  return setCarbonInPlace(world.water as MutableWaterState, present);
-}
-
-/** Dose de régulateur de pH (issue #531), **en modifiant** `world`. */
-export function doseWorldPhRegulatorInPlace(
-  world: MutableWorld,
-  direction: PhRegulatorDirection,
-): PhRegulatorOutcome {
-  return dosePhRegulatorInPlace(world.water as MutableWaterState, direction);
-}
-
-/** Active ou non les changements d'eau à l'eau non traitée (issue #530), **en modifiant**. */
-export function setWorldUntreatedTapInPlace(world: MutableWorld, untreated: boolean): void {
-  const water = world.water as MutableWaterState;
-  if (untreated) {
-    water.untreatedTap = true;
-  } else {
-    delete water.untreatedTap;
-  }
-}
-
-/**
- * Changement d'eau (`changeWaterInPlace`, issue #206) : renvoie un nouvel état, `world`
- * n'est jamais modifié.
- */
-export function changeWorldWater(world: World): World {
-  const next = cloneWorld(world);
-  changeWorldWaterInPlace(next);
-  return next;
-}
-
-/**
- * Comme `changeWorldWater`, **en modifiant** `world`. Réservé au propriétaire unique du
- * monde (`ui/aquarium-host`), comme `advanceInPlace`.
- */
-export function changeWorldWaterInPlace(world: MutableWorld): void {
-  changeWaterInPlace(world.water as MutableWaterState, world.environment);
-}
-
-/**
- * Rinçage de l'éponge du filtre (#606), **en modifiant** `world` : dans l'eau du bac, rien ne
- * change ; au robinet, le chlore tue une part des bactéries (`rinseFilterInPlace`). Réservé au
- * propriétaire unique du monde, comme `changeWorldWaterInPlace`.
- */
-export function rinseWorldFilterInPlace(world: MutableWorld, rinse: FilterRinseWater): void {
-  rinseFilterInPlace(world.water as MutableWaterState, rinse);
-}
-
-/**
- * Passage du siphon (#605), **en modifiant** `world` : chaque rayon `rays` vise un point du
- * sol (`siphonFloorPoint`) ; les granulés posés autour sont retirés (`siphonedFood`). L'eau
- * retirée n'est pas appliquée ici : la séance la compte et l'eau neuve dilue
- * (`refillWorldWaterInPlace`).
- */
-export function siphonWorldInPlace(world: MutableWorld, rays: readonly ScraperRay[]): SiphonPass {
-  const { water } = groundFor(world);
-  const points: FloorPoint[] = [];
-  for (const ray of rays) {
-    const point = siphonFloorPoint(ray, water);
-    if (point !== null) {
-      points.push(point);
-    }
-  }
-  const touched = siphonedFood(world.food, points);
-  if (touched.length > 0) {
-    const gone = new Set(touched);
-    world.food = world.food.filter((_, index) => !gone.has(index));
-  }
-  return { points: points.length, food: touched.length };
-}
-
-/**
- * Eau neuve versée au seau (#605), **en modifiant** `world` : la part `share` est remplacée
- * (`changeWaterInPlace`) par de l'eau à `temperature` °C, avec le chlore du robinet si le
- * conditionneur a été oublié (`conditioner` faux).
- */
-export function refillWorldWaterInPlace(
-  world: MutableWorld,
-  share: number,
-  conditioner: boolean,
-  temperature: number,
-): void {
-  changeWaterInPlace(world.water as MutableWaterState, world.environment, share, {
-    untreated: !conditioner,
-    temperature,
-  });
-}
-
-/**
- * Consigne du chauffage (`setHeaterInPlace`, issue #207) : renvoie un nouvel état, `world`
- * n'est jamais modifié.
- * @throws RangeError comme `setHeaterInPlace`.
- */
-export function setWorldHeater(world: World, temperature: number): World {
-  const next = cloneWorld(world);
-  setWorldHeaterInPlace(next, temperature);
-  return next;
-}
-
-/**
- * Comme `setWorldHeater`, **en modifiant** `world` ; renvoie la consigne retenue (arrondie
- * au dixième). Réservé au propriétaire unique du monde (`ui/aquarium-host`).
- * @throws RangeError comme `setHeaterInPlace` (monde inchangé).
- */
-export function setWorldHeaterInPlace(world: MutableWorld, temperature: number): number {
-  return setHeaterInPlace(world.water as MutableWaterState, temperature);
-}
-
-/**
- * Durée d'éclairage du bac (issue #476, `setLightingInPlace`), **en modifiant** `world` :
- * heures entières par jour, valeur par défaut non écrite. Renvoie faux, sans rien changer,
- * hors de [`MIN_LIGHTING_HOURS`, `MAX_LIGHTING_HOURS`].
- */
-export function setWorldLightingInPlace(world: MutableWorld, hours: number): boolean {
-  return setLightingInPlace(world.water as MutableWaterState, hours);
-}
-
-/**
- * Heure d'allumage de la lampe du bac (issue #584, `setLampOnInPlace`), **en modifiant**
- * `world` : heure entière de 0 à 23, valeur par défaut non écrite. Renvoie faux, sans rien
- * changer, hors de ces heures.
- */
-export function setWorldLampOnInPlace(world: MutableWorld, hour: number): boolean {
-  return setLampOnInPlace(world.water as MutableWaterState, hour);
-}
-
-/** Plaques d'algues du bac de `world` (`algaePatches`), vides hors des bacs à algues. */
-export function worldAlgaePatches(world: World): readonly AlgaePatch[] {
-  return hasAlgae(world.environment)
-    ? cachedAlgaePatches(world.seed, environmentWater(world))
-    : NO_ALGAE_PATCHES;
-}
-
-const NO_ALGAE_PATCHES: readonly AlgaePatch[] = Object.freeze([]);
-
-/**
- * Raclette (issue #476), **en modifiant** `world` : retire la plaque d'algues visible
- * touchée la première par le rayon (`origin`, `direction`, repère du bac). Ne touche ni aux
- * poissons ni au reste de l'eau. Renvoie l'indice de la plaque retirée, `-1` si aucune.
- */
-export function scrapeWorldAlgaeInPlace(
-  world: MutableWorld,
-  origin: readonly [number, number, number],
-  direction: readonly [number, number, number],
-): number {
-  const index = scrapedPatch(worldAlgaePatches(world), world.water.algae, origin, direction);
-  return index >= 0 && scrapeAlgaeInPlace(world.water as MutableWaterState, index) ? index : -1;
-}
-
-/**
- * Passage de raclette le long d'une trajectoire (#604), **en modifiant** `world` : chaque
- * plaque visible touchée par l'un des rayons `rays` est retirée (`scrapedPatchesAlong`).
- * Renvoie les indices des plaques retirées, dans l'ordre du passage.
- */
-export function scrapeWorldAlgaeAlongInPlace(
-  world: MutableWorld,
-  rays: readonly ScraperRay[],
-): number[] {
-  const touched = scrapedPatchesAlong(worldAlgaePatches(world), world.water.algae, rays);
-  for (const index of touched) {
-    scrapeAlgaeInPlace(world.water as MutableWaterState, index);
-  }
-  return touched;
-}
-
-/**
- * Ammoniaque ajoutée par une coupe de la séance d'entretien (#623) : la partie coupée pourrit.
- * En mg/L ; approximation de jeu (ancienne valeur 0,05 convertie, issue #793).
- */
-export const PLANT_CUT_AMMONIA = 0.025;
-
-/**
- * Coupe de la séance d'entretien (étape « taille », #623), **en modifiant** `world` : taille la
- * plante d'indice `index` de `World.decor` (`pruneWorldPlantInPlace`, cette plante seulement)
- * et la partie coupée ajoute `PLANT_CUT_AMMONIA` d'ammoniaque (déchet organique, bornée à
- * `MAX_CONCENTRATIONS.ammonia`). Renvoie vrai si une partie a été coupée ; faux (monde
- * inchangé) pour un indice inconnu, un autre élément, une plante sans pousse visible ou un bac
- * où rien ne pousse.
- * La plante repousse ensuite selon son modèle (`stepPlantGrowthInPlace`).
- */
-export function cutWorldPlantInPlace(world: MutableWorld, index: number): boolean {
-  if (!pruneWorldPlantInPlace(world, index)) {
-    return false;
-  }
-  const water = world.water as MutableWaterState;
-  water.ammonia = Math.min(MAX_CONCENTRATIONS.ammonia, water.ammonia + PLANT_CUT_AMMONIA);
-  return true;
-}
-
-/**
- * Taille (issue #477), **en modifiant** `world` : ramène la plante à tige d'indice `index` de
- * `World.decor` à sa hauteur de repli (`prunePlantInPlace`). Renvoie vrai si elle a raccourci
- * (faux pour un autre élément, une plante sans pousse visible ou un bac où rien ne pousse).
- */
-export function pruneWorldPlantInPlace(world: MutableWorld, index: number): boolean {
-  const item = world.decor[index];
-  if (!item || !isGrowingPlant(item) || !hasPlantGrowth(world.environment)) {
-    return false;
-  }
-  return prunePlantInPlace(
-    world.water.plantGrowth as MutablePlantGrowth | undefined,
-    item,
-    environmentWater(world).maxY,
-  );
-}
-
-/**
- * Commence le suivi de l'entretien de `world` au temps courant s'il n'a pas encore de
- * calendrier (#513) : un bac neuf ou une ancienne sauvegarde ne part pas en retard.
- */
-export function ensureWorldMaintenanceInPlace(world: MutableWorld): MaintenanceState {
-  return (world.maintenance ??= initialMaintenance(world.time));
-}
-
-/** Enregistre la tâche d'entretien `task` faite maintenant, **en modifiant** `world` (#513). */
-export function recordWorldMaintenanceInPlace(world: MutableWorld, task: MaintenanceTask): void {
-  world.maintenance = maintenanceDone(ensureWorldMaintenanceInPlace(world), task, world.time);
-}
-
-/** Vrai si le bac a une plante à tige à tailler (#513). */
-export function worldHasPrunablePlants(world: World): boolean {
-  return hasPlantGrowth(world.environment) && world.decor.some(isGrowingPlant);
-}
-
-/**
- * Vrai si une plante du bac a une pousse à couper maintenant (#644) : la taille la
- * raccourcirait (`plantCuttable`). Faux quand toutes les plantes à tige sont à leur hauteur
- * d'origine (ou presque), ou dans un bac où rien ne pousse.
- */
-export function worldHasCuttablePlants(world: World): boolean {
-  if (!hasPlantGrowth(world.environment)) {
-    return false;
-  }
-  const surface = environmentWater(world).maxY;
-  return world.decor.some((item) => plantCuttable(world.water.plantGrowth, item, surface));
-}
-
-/**
- * Pousse affichée (voxels entiers, `shownGrowth`, #477) de l'élément d'indice `index` de
- * `World.decor` : 0 pour un autre élément, ou dans un bac où rien ne pousse.
- */
-export function worldShownPlantGrowth(world: World, index: number): number {
-  const item = world.decor[index];
-  return item && isGrowingPlant(item) && hasPlantGrowth(world.environment)
-    ? shownGrowth(world.water.plantGrowth, item, environmentWater(world).maxY)
-    : 0;
-}
-
-/** Lumière gardée au fond du bac de `world` sous les plantes hautes (`plantShade`, #477). */
-export function worldPlantShade(world: World): number {
-  return hasPlantGrowth(world.environment)
-    ? plantShade(world.water.plantGrowth, world.decor, environmentWater(world).maxY)
-    : 1;
-}
-
-/**
- * Nombre de feuilles de catappa (`withCatappaCount`, issue #239) : renvoie un nouvel état,
- * `world` n'est jamais modifié.
- * @throws RangeError comme `withCatappaCount`.
- */
-export function setWorldCatappa(world: World, count: number): World {
-  const next = cloneWorld(world);
-  setWorldCatappaInPlace(next, count);
-  return next;
-}
-
-/**
- * Comme `setWorldCatappa`, **en modifiant** `world` : feuilles neuves ajoutées, les plus
- * décomposées retirées d'abord ; sans feuille, le champ `catappa` disparaît de l'eau.
- * Réservé au propriétaire unique du monde (`ui/aquarium-host`).
- * @throws RangeError comme `withCatappaCount` (monde inchangé).
- */
-export function setWorldCatappaInPlace(world: MutableWorld, count: number): void {
-  const leaves = withCatappaCount(world.water.catappa, count);
-  const water = world.water as MutableWaterState;
-  if (leaves.length === 0) {
-    delete water.catappa;
-  } else {
-    water.catappa = leaves;
-  }
-}
-
 /** Point visé vers la nourriture, réutilisé d'un poisson à l'autre (aucune allocation). */
 const FOOD_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
 /** Point visé vers l'anémone, réutilisé d'un poisson à l'autre (aucune allocation). */
@@ -1855,11 +1462,6 @@ function computeBounds(species: SpeciesId, place: Place): SwimBounds {
 
 function boundsAt(species: SpeciesId, place: Place, key: string): SwimBounds {
   return cached(BOUNDS_CACHE, species, place, key, computeBounds);
-}
-
-/** Copie profonde d'un monde, modifiable (aucune donnée partagée avec `world`). */
-export function cloneWorld(world: World): MutableWorld {
-  return structuredClone(world) as MutableWorld;
 }
 
 function assertSteps(steps: number): void {
