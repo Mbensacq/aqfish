@@ -18597,6 +18597,10 @@
         "bugsOuverts": 0,
         "ciMain": "success",
         "mutation": 88.68
+      },
+      "rapport": {
+        "statut": "termine",
+        "note": "8 cycles, 3 alertes mineures"
       }
     }
   }
