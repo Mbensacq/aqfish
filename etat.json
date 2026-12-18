@@ -17537,6 +17537,24 @@
         }
       },
       "metriques": {}
+    },
+    "485": {
+      "numero": 485,
+      "date": "2026-12-18",
+      "debut": "2026-12-18T07:59:47.743Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-18T07:59:47.743Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
