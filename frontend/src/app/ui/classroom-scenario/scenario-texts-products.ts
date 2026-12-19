@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -226,6 +226,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.recifAnemones.feed.action',
         why: 'scenario.recifAnemones.feed.why',
         hint: 'scenario.recifAnemones.feed.hint',
+      },
+    },
+  },
+  'nuit-repos': {
+    title: 'scenario.nuitRepos.title',
+    conclusion: 'scenario.nuitRepos.conclusion',
+    goal: 'scenario.nuitRepos.goal',
+    steps: {
+      test: {
+        title: 'scenario.nuitRepos.test.title',
+        action: 'scenario.nuitRepos.test.action',
+        why: 'scenario.nuitRepos.test.why',
+        hint: 'scenario.nuitRepos.test.hint',
+      },
+      feed: {
+        title: 'scenario.nuitRepos.feed.title',
+        action: 'scenario.nuitRepos.feed.action',
+        why: 'scenario.nuitRepos.feed.why',
+        hint: 'scenario.nuitRepos.feed.hint',
+      },
+      dusk: {
+        title: 'scenario.nuitRepos.dusk.title',
+        action: 'scenario.nuitRepos.dusk.action',
+        why: 'scenario.nuitRepos.dusk.why',
+        hint: 'scenario.nuitRepos.dusk.hint',
+      },
+      night: {
+        title: 'scenario.nuitRepos.night.title',
+        action: 'scenario.nuitRepos.night.action',
+        why: 'scenario.nuitRepos.night.why',
+        hint: 'scenario.nuitRepos.night.hint',
       },
     },
   },

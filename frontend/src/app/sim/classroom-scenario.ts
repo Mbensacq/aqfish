@@ -27,6 +27,7 @@ import { countColonyShrimp } from './scenario-shrimp-colony';
 import { countSludge } from './scenario-sludge';
 import { countScavengers } from './scenario-scavengers';
 import { countAnemoneGuests } from './scenario-anemone-guests';
+import { nightRestFacts, type NightRestCondition } from './scenario-night-rest';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -267,7 +268,12 @@ export type ScenarioCondition =
    * Au moins `count` hôtes d'anémone dans le bac (espèces à `SpeciesDefinition.anemone` : le
    * poisson-clown), entier dans [1, `MAX_TOTAL_FISH`] (`sim/scenario-anemone-guests.ts`, #1275).
    */
-  | { readonly kind: 'anemone-guests-at-least'; readonly count: number };
+  | { readonly kind: 'anemone-guests-at-least'; readonly count: number }
+  /**
+   * Repos de nuit des poissons diurnes d'au moins `rest`, dans ]0, 1], la plus basse de leurs
+   * santés restant d'au moins `health`, dans [0, 1] (`sim/scenario-night-rest.ts`, #1276).
+   */
+  | NightRestCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -361,6 +367,8 @@ export interface ScenarioStartTank {
   readonly untreatedTap?: boolean;
   /** Vrai : charbon actif dans le filtre au départ (`WaterState.carbon`, #1259) ; absent : aucun. */
   readonly carbon?: boolean;
+  /** Heure de la journée au départ, dans [0, 24] ; absente : midi (`sim/daylight.ts`, #1276). */
+  readonly startHour?: number;
 }
 
 /** Scénario guidé. */
@@ -560,6 +568,10 @@ export interface ScenarioFacts {
   readonly scavengers: number;
   /** Hôtes des anémones du bac, les poissons-clowns (`countAnemoneGuests`, #1275). */
   readonly anemoneGuests: number;
+  /** Repos de nuit des poissons diurnes, dans [0, 1] (`nightRestFacts`, #1276). */
+  readonly nightRest: number;
+  /** Plus basse santé des poissons diurnes, 0 sans poisson diurne (`nightRestFacts`, #1276). */
+  readonly diurnalHealth: number;
 }
 
 /** Avancement d'un scénario. */
@@ -604,11 +616,13 @@ export interface ScenarioView {
 
 /**
  * Instantané de `world`, sans le modifier ; la quarantaine de la pièce (`quarantine`, #1177) est
- * lue à part, le bac affiché ne la connaît pas (aucune par défaut).
+ * lue à part, le bac affiché ne la connaît pas (aucune par défaut) ; de même l'heure de la journée
+ * (`hour`, #1276), qui appartient à l'horloge de l'hôte (`null` : plein jour).
  */
 export function scenarioFacts(
   world: World,
   quarantine: QuarantineFacts = NO_QUARANTINE_FACTS,
+  hour: number | null = null,
 ): ScenarioFacts {
   return {
     time: world.time,
@@ -656,6 +670,7 @@ export function scenarioFacts(
     sludge: countSludge(world.food),
     scavengers: countScavengers(world.entities),
     anemoneGuests: countAnemoneGuests(world.entities),
+    ...nightRestFacts(world.entities, hour),
   };
 }
 

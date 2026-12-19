@@ -154,6 +154,11 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'scavengers-at-least': (c, w) => w.t('scenario.condition.scavengersAtLeast', { count: c.count }),
   'anemone-guests-at-least': (c, w) =>
     w.t('scenario.condition.anemoneGuestsAtLeast', { count: c.count }),
+  'night-rest-observed': (c, w) =>
+    w.t('scenario.condition.nightRestObserved', {
+      rest: w.number(c.rest * 100, 0),
+      health: w.number(c.health * 100, 0),
+    }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

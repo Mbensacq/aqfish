@@ -19,6 +19,7 @@ import { SHRIMP_COUNT_BOUNDS } from './scenario-shrimp-colony';
 import { SLUDGE_COUNT_BOUNDS } from './scenario-sludge';
 import { SCAVENGER_COUNT_BOUNDS } from './scenario-scavengers';
 import { ANEMONE_GUEST_COUNT_BOUNDS } from './scenario-anemone-guests';
+import { nightRestObserved, nightRestUnreachable } from './scenario-night-rest';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -43,7 +44,8 @@ import { ANEMONE_GUEST_COUNT_BOUNDS } from './scenario-anemone-guests';
  * de la colonie de crevettes (#1262), qui ne grandit que par les couvées de femelles nourries ;
  * et les dépôts du sol (#1263), que le siphon aspire ; laissés au fond, ils pourrissent ; et les
  * nettoyeurs du fond (#1274), qu'il faut ajouter au bac ; et les hôtes des anémones du récif
- * (#1275), les poissons-clowns à y installer. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * (#1275), les poissons-clowns à y installer ; et le repos de nuit des poissons diurnes (#1276),
+ * à lire avant de croire à une maladie. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -77,7 +79,8 @@ export type CareCondition = Extract<
       | 'shrimp-count-at-least'
       | 'sludge-at-most'
       | 'scavengers-at-least'
-      | 'anemone-guests-at-least';
+      | 'anemone-guests-at-least'
+      | 'night-rest-observed';
   }
 >;
 
@@ -108,6 +111,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'sludge-at-most',
   'scavengers-at-least',
   'anemone-guests-at-least',
+  'night-rest-observed',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -245,6 +249,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'sludge-at-most': atMost('sludge'),
   'scavengers-at-least': atLeast('scavengers'),
   'anemone-guests-at-least': atLeast('anemoneGuests'),
+  'night-rest-observed': (c, _p, f) => nightRestObserved(c, f),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -323,7 +328,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * dépôts au fond, entier sous `MAX_FOOD` (#1263 ; au maximum, la condition serait toujours vraie), et
  * le nombre de nettoyeurs du fond, entier dans [1, `MAX_TOTAL_FISH`] (#1274 ; à 0, la condition
  * serait toujours vraie), et le nombre d'hôtes des anémones, entier dans [1, `MAX_TOTAL_FISH`]
- * (#1275 ; à 0, la condition serait toujours vraie).
+ * (#1275 ; à 0, la condition serait toujours vraie), et le repos de nuit, dans ]0, 1], avec une
+ * santé dans [0, 1] (#1276, `nightRestUnreachable`).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
@@ -353,5 +359,5 @@ export function careUnreachable(condition: CareCondition): string | null {
   if (isQuarantineCondition(condition)) {
     return quarantineUnreachable(condition);
   }
-  return null;
+  return condition.kind === 'night-rest-observed' ? nightRestUnreachable(condition) : null;
 }

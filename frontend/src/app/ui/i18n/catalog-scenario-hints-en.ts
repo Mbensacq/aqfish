@@ -269,4 +269,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'In Population, raise “Clownfish” by two. One more blue tang or cleaner shrimp does not settle in an anemone.',
   'scenario.recifAnemones.feed.hint':
     'A single click on “Feed”; after a handful, wait for the next game day.',
+  'scenario.nuitRepos.test.hint':
+    'The health gauge is in the dashboard; then, in the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.nuitRepos.feed.hint':
+    'A single click on “Feed”; after a handful, wait for the next game day.',
+  'scenario.nuitRepos.dusk.hint':
+    'Watch the time-of-day indicator; the simulation must run, without freezing the time in broad daylight.',
+  'scenario.nuitRepos.night.hint':
+    'Wait for the moon to replace the sun in the indicator, then hover over a neon. Corydoras still swimming are normal.',
 };

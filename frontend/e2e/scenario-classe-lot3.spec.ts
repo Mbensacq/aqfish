@@ -53,6 +53,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'bac-bouche': 'Lancer « Le bac qui se bouche, le siphon qui sauve »',
   'nettoyeurs-fond': 'Lancer « Les nettoyeurs du fond »',
   'recif-anemones': 'Lancer « Le récif et ses anémones »',
+  'nuit-repos': 'Lancer « La nuit, le bac dort »',
 };
 
 /**

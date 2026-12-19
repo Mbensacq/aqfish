@@ -282,4 +282,12 @@ export const SCENARIO_HINTS_FR = {
     'Dans Population, augmentez « Poisson-clown » de deux crans. Un chirurgien ou une crevette nettoyeuse de plus ne s’installe pas dans une anémone.',
   'scenario.recifAnemones.feed.hint':
     'Un seul clic sur « Nourrir » ; après une poignée, attendez le lendemain de jeu.',
+  'scenario.nuitRepos.test.hint':
+    'La jauge de santé est dans le tableau de bord ; puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.nuitRepos.feed.hint':
+    'Un seul clic sur « Nourrir » ; après une poignée, attendez le lendemain de jeu.',
+  'scenario.nuitRepos.dusk.hint':
+    'Regardez l’indicateur du moment de la journée ; la simulation doit tourner, sans figer l’heure en plein jour.',
+  'scenario.nuitRepos.night.hint':
+    'Attendez que la lune remplace le soleil dans l’indicateur, puis survolez un néon. Les corydoras qui nagent encore sont normaux.',
 } as const;

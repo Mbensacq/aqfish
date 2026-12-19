@@ -2814,3 +2814,10 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   `document:keydown.escape` (guide du débutant) doit donc savoir qu'une feuille est posée sur lui
   et ne fermer qu'elle. Une feuille plus haute que l'écran qui donne le focus à son bouton du bas
   s'ouvre défilée jusqu'en bas : `focus({ preventScroll: true })`. (2026-12-12)
+- **L'heure de la journée n'est pas dans le monde** (cycle 492, #1276) : l'horloge (`DayClock`)
+  appartient aux réglages de l'hôte ; `World.time` seul ne donne pas l'heure. Une consigne qui
+  dépend du jour ou de la nuit lit l'heure passée à `scenarioFacts(world, quarantine, hour)` ;
+  sans heure, c'est le plein jour (tests, `validateScenario`). Un bac de départ qui commence à une
+  autre heure le dit par `ScenarioStartTank.startHour`, que la session met dans l'horloge des
+  réglages, pas en décalant `World.time`. Dans les tests de bout en bout, l'heure affichée est
+  l'attribut `data-aqfish-hour` de `app-aquarium-host`, pas du `body`. (2026-12-19)
