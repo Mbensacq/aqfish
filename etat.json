@@ -17689,7 +17689,7 @@
       "type": "retro",
       "issue": 1279,
       "pr": 1280,
-      "version": null,
+      "version": "v1.58.6",
       "phases": {
         "planif": {
           "statut": "termine",
