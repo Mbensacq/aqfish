@@ -17903,7 +17903,7 @@
       "date": "2026-12-19",
       "debut": "2026-12-19T11:46:17.368Z",
       "type": "dette",
-      "issue": null,
+      "issue": 1258,
       "pr": null,
       "version": null,
       "phases": {
