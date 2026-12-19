@@ -1,5 +1,5 @@
-Branche : cycle/c491-recif-anemones
-PR : #1282
-Commit : 6af0bf03a2aa7a6e6e8bc397c37936ef273da671
+Branche : cycle/c492-nuit-bac-dort
+PR : #1283
+Commit : ef5f8768
 Graine : défaut des captures
-Temps : 10,8 min (219 tests de capture) + 3 e2e de scénario avec CAPTURE_DIR
+Temps : 2026-12-19T07:31:48Z
