@@ -17908,10 +17908,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T11:46:17.368Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T11:46:43.242Z",
+          "note": "Issue #1258 : mutants survivants water-care et plants (S)"
         }
       },
       "metriques": {}
