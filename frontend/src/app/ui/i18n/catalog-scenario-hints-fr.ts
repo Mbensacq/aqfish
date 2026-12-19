@@ -274,4 +274,12 @@ export const SCENARIO_HINTS_FR = {
   'scenario.nettoyeursFond.feed.hint': 'Un seul clic sur « Nourrir » : pas plus.',
   'scenario.nettoyeursFond.check.hint':
     'Laissez tourner le bac quelques instants et regardez le sol.',
+  'scenario.recifAnemones.test.hint':
+    'La température et la jauge des nitrates sont en haut du tableau de bord ; puis, dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.recifAnemones.water.hint':
+    'Un seul changement d’eau suffit ici ; suivez la jauge des nitrates.',
+  'scenario.recifAnemones.guests.hint':
+    'Dans Population, augmentez « Poisson-clown » de deux crans. Un chirurgien ou une crevette nettoyeuse de plus ne s’installe pas dans une anémone.',
+  'scenario.recifAnemones.feed.hint':
+    'Un seul clic sur « Nourrir » ; après une poignée, attendez le lendemain de jeu.',
 } as const;

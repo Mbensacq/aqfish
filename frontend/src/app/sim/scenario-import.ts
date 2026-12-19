@@ -337,6 +337,7 @@ const CONDITION_FIELDS: {
   'shrimp-count-at-least': { count: isNumber },
   'sludge-at-most': { count: isNumber },
   'scavengers-at-least': { count: isNumber },
+  'anemone-guests-at-least': { count: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

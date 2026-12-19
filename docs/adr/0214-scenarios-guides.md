@@ -1456,3 +1456,40 @@ le siphon : ici, le geste est l'ajout d'un animal.
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `nettoyeurs-fond`
   (bac de départ nourri, restes au fond, sans nettoyeur).
+
+## Lot 47 : « Le récif et ses anémones » (#1275, Dev, cycle 491)
+
+Deuxième scénario de l'épopée v1.59 : les anémones du récif (`sim/anemones.ts`, ADR 0041) et les
+poissons-clowns qui s'y attachent (`SpeciesDefinition.anemone`).
+
+- **Adaptation à la simulation** : l'issue proposait de poser une anémone dans un récif qui n'en a
+  pas. Les anémones et les coraux sont tirés de la graine du monde, en nombre fixé par
+  l'environnement (deux anémones au récif), sans état ni geste de pose ; aucun invertébré fixé ne
+  s'ajoute par le panneau Population. Changer cela toucherait le modèle et la sauvegarde, hors
+  périmètre. Le bac de départ garde donc ses anémones, **sans hôte**, et le geste est d'y installer
+  un couple de poissons-clowns.
+- **Bac de départ** : récif mûr, quatre chirurgiens bleus, aucun poisson-clown, nitrates à
+  25 mg/L (au-dessus du seuil « à surveiller » de 20 mg/L), eau à 26 °C. Aucun champ de départ
+  ajouté.
+- **Consignes** (quatre) : mesurer l'eau (`maintenance-done` `waterTest`) ; ramener les nitrates
+  sous 20 mg/L (`compound-at-most`, un changement d'eau de 30 % les ramène à 17,5 mg/L) ;
+  installer un couple de poissons-clowns (`anemone-guests-at-least` 2) ; nourrir d'un seul clic
+  (`ration-at-most` `FOOD_PER_DROP`). La vérification de l'eau précède l'ajout : une consigne ne
+  peut pas être vraie sur le bac de départ (`validateScenario`), et des nitrates de départ bas
+  auraient rendu une vérification finale vraie d'office.
+- **Condition** `anemone-guests-at-least` (`count`, entier dans [1, `MAX_TOTAL_FISH`]) : vraie
+  quand le bac compte au moins `count` animaux des espèces qui s'attachent à une anémone
+  (`countAnemoneGuests`, `sim/scenario-anemone-guests.ts`, même compte que `bondedCount` de
+  `sim/world.ts`), nouveau fait `ScenarioFacts.anemoneGuests`, sans champ ajouté au monde. L'issue
+  proposait `anemone-count-at-least` : le nombre d'anémones ne varie pas, d'où une condition sur
+  leurs hôtes. Un relevé non fini ne la rend jamais vraie.
+- **Le mauvais geste** (testé) : installer les poissons-clowns sans changer l'eau, ajouter un autre
+  animal du récif (chirurgien, chromis, gobie, gramma, crevette nettoyeuse, blennie) ou un seul
+  poisson-clown, donner une poignée de nourriture ; le scénario ne se termine pas.
+- **Comportement vérifié dans la simulation** (testé) : les poissons-clowns ajoutés restent à
+  moins de 30 cm d'une anémone ; après le changement d'eau et une petite ration, les nitrates
+  restent sous le seuil dix minutes de jeu.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.recifAnemones.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `recif-anemones`
+  (bac de départ nourri, anémones sans hôte).

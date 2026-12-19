@@ -261,4 +261,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'In Population, raise “Cherry shrimp” or “Zebra nerite snail” by one. One more neon or guppy does not clean the bottom.',
   'scenario.nettoyeursFond.feed.hint': 'A single click on “Feed”: no more.',
   'scenario.nettoyeursFond.check.hint': 'Let the tank run for a few moments and watch the ground.',
+  'scenario.recifAnemones.test.hint':
+    'The temperature and the nitrate gauge are at the top of the dashboard; then, in the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.recifAnemones.water.hint':
+    'A single water change is enough here; follow the nitrate gauge.',
+  'scenario.recifAnemones.guests.hint':
+    'In Population, raise “Clownfish” by two. One more blue tang or cleaner shrimp does not settle in an anemone.',
+  'scenario.recifAnemones.feed.hint':
+    'A single click on “Feed”; after a handful, wait for the next game day.',
 };
