@@ -17884,10 +17884,10 @@
           "note": "PR #1285 : scénario « Le brouteur et la plante fragile », condition grazer-balance, CI verte du 1er coup ; adaptation : les brouteurs d'algues ne mangent pas de plantes, le mauvais geste est la lampe au minimum (ludwigia ne pousse plus) ; champ de départ fragilePlant ; e2e complet laissé à la CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T10:56:50.404Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T11:04:41.564Z",
+          "note": "Verdict OK, 0 bug, 168 captures identiques + 1 nouvelle, lint+unitaires ciblés+e2e ciblé ok ; e2e complet laissé à la CI"
         }
       },
       "metriques": {}
