@@ -1,5 +1,2 @@
-Branche : cycle/c492-nuit-bac-dort
-PR : #1283
-Commit : ef5f8768
-Graine : défaut des captures
-Temps : 2026-12-19T07:31:48Z
+Cycle 493 : branche cycle/c493-bac-transfert, PR #1284, commit 49d61d2c, graine par défaut, captures 9,3 min.
+224 captures générées (198 identiques à la série précédente, 26 absentes de latest), plus la capture du panneau du scénario.
