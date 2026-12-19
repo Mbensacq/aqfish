@@ -35,6 +35,7 @@ export const IMPORT_EN: Readonly<Record<keyof typeof IMPORT_FR, string>> = {
   'scenario.import.detail.unknown.currentLevel': 'unknown current strength (received: {received})',
   'scenario.import.detail.unknown.nestPhase': 'unknown nest state (received: {received})',
   'scenario.import.detail.unknown.level': 'unknown level (received: {received})',
+  'scenario.import.detail.unknown.plantSpecies': 'unknown plant species (received: {received})',
   'scenario.import.detail.foreignSpecies':
     '{species} does not live in the {environment} environment',
   'scenario.import.detail.unknownCondition': 'unknown condition (received: {received})',

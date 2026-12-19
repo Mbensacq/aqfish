@@ -214,6 +214,22 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { speciesHere: ['platy'], transferGaps: [{ temperature: 0, ph: Infinity }] } },
     ],
   },
+  'grazer-balance': {
+    condition: { kind: 'grazer-balance', grazers: 1, coverage: 0.15, growth: 5 },
+    met: [
+      { facts: { grazers: 1, algaeCoverage: 0.15, fragileGrowth: 5 } },
+      { facts: { grazers: 3, algaeCoverage: 0, fragileGrowth: 13 } },
+    ],
+    unmet: [
+      { facts: { grazers: 0, algaeCoverage: 0, fragileGrowth: 13 } },
+      { facts: { grazers: 1, algaeCoverage: 0.16, fragileGrowth: 13 } },
+      { facts: { grazers: 1, algaeCoverage: 0, fragileGrowth: 4.9 } },
+      { facts: { grazers: 1, algaeCoverage: 0, fragileGrowth: -1 } },
+      { facts: { grazers: 1, algaeCoverage: Number.NaN, fragileGrowth: 13 } },
+      { facts: { grazers: 1, algaeCoverage: 0, fragileGrowth: Number.NaN } },
+      { facts: { grazers: 1, algaeCoverage: -Infinity, fragileGrowth: Infinity } },
+    ],
+  },
 };
 
 describe('careConditionMet : chaque genre de condition de soin (#1271)', () => {

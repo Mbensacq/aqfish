@@ -1566,3 +1566,39 @@ Quatrième scénario de l'épopée v1.59 : l'acclimatation d'un animal qui chang
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.bacTransfert.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `bac-transfert`.
+
+## Lot 50 : « Le brouteur et la plante fragile » (#1278, Dev, cycle 494)
+
+Cinquième scénario de l'épopée v1.59 : régler des algues sans abîmer une plante exigeante.
+
+- **Ce que la simulation fait, et ne fait pas** : les brouteurs d'algues (`sim/grazing.ts` :
+  néritine, otocinclus, ancistrus, crevette cerise) ne mangent aucune plante ; seuls le poisson
+  rouge et le koï en grignotent (`sim/plant-grazing.ts`), absents du bac tropical. Le scénario
+  s'adapte : le brouteur règle les algues sans toucher la plante, et c'est l'autre façon de les
+  « régler », baisser la lampe, qui abîme la plante fragile. Une plante à fort besoin de lumière
+  ne pousse plus à mi-lumière (4 h, minimum de la lampe) et dépérit en dessous
+  (`plantLightResponse`) ; les algues déjà posées, elles, ne partent pas. Le modèle de simulation,
+  le rendu et la sauvegarde ne changent pas.
+- **Bac de départ** : tropical mûr, huit néons, toutes les plaques d'algues à 40 % (au-dessus de
+  l'alerte à 25 %), nitrates à 10 mg/L (sous le seuil de pousse des algues : elles ne repoussent
+  pas), et une ludwigia. Nouveau champ `ScenarioStartTank.fragilePlant` : l'espèce donnée à la
+  première plante à tige du décor (même place, même graine). Il doit désigner une plante à tige,
+  dans un bac où les plantes poussent et qui garde ses plantes (`invalidFragilePlant`) ; l'import
+  JSON le lit (liste `plant-species`).
+- **Consignes** (quatre) : test de l'eau (`maintenance-done` `waterTest`) ; un brouteur ajouté
+  (`grazer-balance`, 1 brouteur, couverture 1, pousse 0) ; un jour de jeu
+  (`days-elapsed-at-least`) ; algues à 15 % au plus et ludwigia poussée d'au moins 5 voxels
+  (`grazer-balance`). Les deux plaques d'algues dures que la crevette et l'otocinclus laissent
+  pèsent 10 % : chaque brouteur termine dans la séance (testé).
+- **Condition** `grazer-balance` (`grazers` entier dans [1, `MAX_TOTAL_FISH`], `coverage` dans
+  [0, 1], `growth` dans [0, 1 000] voxels) : vraie quand le bac compte au moins `grazers`
+  brouteurs, une couverture d'algues au plus `coverage` et une plus basse pousse des plantes
+  fragiles (plantes à tige à besoin `fort`) d'au moins `growth`. Sans plante fragile, la pousse
+  vaut −1 et la condition est fausse. Faits `ScenarioFacts.grazers` et `fragileGrowth`
+  (`sim/scenario-grazer-balance.ts`), sans champ ajouté au monde.
+- **Le mauvais geste** (testé) : la lampe au minimum à la place du brouteur laisse les algues et
+  la consigne d'ajout fausse ; brouteur et lampe au minimum, les algues partent mais la ludwigia
+  ne pousse plus, la vérification reste fausse. Un néon de plus n'est pas un brouteur.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.brouteurPlante.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `brouteur-plante`.

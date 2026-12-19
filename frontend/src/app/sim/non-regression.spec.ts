@@ -27,6 +27,7 @@ import { SCAVENGERS_SCENARIO } from './classroom-scenario-scavengers';
 import { REEF_ANEMONES_SCENARIO } from './classroom-scenario-reef-anemones';
 import { NIGHT_REST_SCENARIO } from './classroom-scenario-night-rest';
 import { TRANSFER_SCENARIO } from './classroom-scenario-transfer';
+import { GRAZER_SCENARIO } from './classroom-scenario-grazer';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -139,6 +140,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * corydoras, nourri ; l'heure de départ (17 h) appartient à l'horloge de l'hôte, hors du monde.
  * « Un bac de transfert pour l'achat » (#1277) : bac mûr, huit néons et un platy, eau à 21,5 °C
  * (chauffage réglé dessus) et pH 7,4, nourri ; couvre un bac chauffé sous la référence.
+ * « Le brouteur et la plante fragile » (#1278) : bac mûr, huit néons, vitres à 40 % d'algues, nitrates
+ * à 10 mg/L, une ludwigia (plante à fort besoin de lumière), nourri ; couvre une plante exigeante.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -167,6 +170,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'recif-anemones': ['052295461a4d32', '1d361be053d567', '0088e3c2a75ef1'],
   'nuit-repos': ['0d6966cf82db54', '148ab371fb2039', '16967f7b0b0edd'],
   'bac-transfert': ['01c7d15d2afd86', '02532f73811422', '008f8e5f054668'],
+  'brouteur-plante': ['0091611e608206', '09f78e561faafc', '18fae4305ccc43'],
 };
 
 /**
@@ -616,6 +620,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « bac-transfert » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['bac-transfert']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le brouteur et la plante fragile », nourri : néons, algues, ludwigia (#1278)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(GRAZER_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « brouteur-plante » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['brouteur-plante']);
     },
     TIMEOUT_MS,
   );

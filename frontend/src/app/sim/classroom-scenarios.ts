@@ -16,6 +16,7 @@ import { SCAVENGERS_SCENARIO } from './classroom-scenario-scavengers';
 import { REEF_ANEMONES_SCENARIO } from './classroom-scenario-reef-anemones';
 import { NIGHT_REST_SCENARIO } from './classroom-scenario-night-rest';
 import { TRANSFER_SCENARIO } from './classroom-scenario-transfer';
+import { GRAZER_SCENARIO } from './classroom-scenario-grazer';
 import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { FIN_ROT_SCENARIO } from './classroom-scenario-fin-rot';
 import { FUNGUS_SCENARIO } from './classroom-scenario-fungus';
@@ -35,7 +36,7 @@ import { heatCeiling } from './treatment';
 
 /**
  * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172,
- * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, #1242, #1243, #1244, #1245, #1246, #1259, #1260, #1261, #1262, #1263, #1274, #1275, #1276, #1277, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
+ * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, #1242, #1243, #1244, #1245, #1246, #1259, #1260, #1261, #1262, #1263, #1274, #1275, #1276, #1277, #1278, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
  * (`docs/ECOSYSTEME.md`, `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
@@ -657,6 +658,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   REEF_ANEMONES_SCENARIO,
   NIGHT_REST_SCENARIO,
   TRANSFER_SCENARIO,
+  GRAZER_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

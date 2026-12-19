@@ -19,6 +19,14 @@ import {
 } from '../../sim/classroom-scenario-sludge';
 import { SCAVENGERS_ROT_SECONDS } from '../../sim/classroom-scenario-scavengers';
 import {
+  GRAZER_FRAGILE_GROWTH,
+  GRAZER_LAMP_MIN_HOURS,
+  GRAZER_START_PERCENT,
+  GRAZER_TARGET_PERCENT,
+  GRAZER_WAIT_DAYS,
+  GRAZER_WATCH_PERCENT,
+} from '../../sim/classroom-scenario-grazer';
+import {
   CLOWN_PREFERRED,
   REEF_ANEMONES_CHANGE_PERCENT,
   REEF_ANEMONES_GUESTS,
@@ -269,4 +277,27 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.bacTransfert.watch.action': `Laissez tourner (vitesse ×4) et regardez le platy dans son nouveau bac : nage, appétit, nageoires. Nourrissez d’un clic les néons restés au magasin. La consigne se coche après ${TRANSFER_WATCH_DAYS} jour de jeu dans le bac de transfert.`,
   'scenario.bacTransfert.watch.why':
     'Un poisson stressé par un transfert se cache, respire vite, serre ses nageoires ou refuse de manger. Rien de tout cela ici : l’acclimatation a été faite avant le transfert.',
+  'scenario.condition.grazerBalance':
+    'Au moins {grazers} brouteur d’algues, vitres couvertes à {coverage} % au plus, plante fragile poussée d’au moins {growth} voxels',
+  'scenario.brouteurPlante.title': 'Le brouteur et la plante fragile',
+  'scenario.brouteurPlante.goal':
+    'Régler des algues avec un brouteur, sans abîmer une plante qui a besoin de beaucoup de lumière : comparer ce geste à celui qui coupe la lumière.',
+  'scenario.brouteurPlante.conclusion':
+    'Le brouteur a réglé les algues et la plante fragile a continué de pousser. Couper la lumière aurait laissé les algues en place et arrêté la ludwigia : on choisit le geste qui traite le problème sans en créer un autre.',
+  'scenario.brouteurPlante.measure.title': 'Relever les algues',
+  'scenario.brouteurPlante.measure.action':
+    'Tournez autour du bac : comptez les taches vertes sur les vitres et repérez la ludwigia parmi les plantes. Puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.brouteurPlante.measure.why': `Les vitres sont couvertes d’algues à ${GRAZER_START_PERCENT} %, au-dessus de l’alerte « prolifération » (${GRAZER_WATCH_PERCENT} %). Les nitrates sont bas et la lampe à son réglage normal : les algues ne repoussent plus, mais celles qui sont là restent. On relève avant d’agir.`,
+  'scenario.brouteurPlante.add.title': 'Ajouter un brouteur d’algues',
+  'scenario.brouteurPlante.add.action':
+    'Réglages, Population : ajoutez une néritine, un otocinclus, un ancistrus ou une crevette cerise. Ne touchez pas à l’éclairage.',
+  'scenario.brouteurPlante.add.why': `Ces animaux râpent les algues des vitres et du décor quand ils ont faim. Couper la lumière semble plus simple, mais la ludwigia a besoin de beaucoup de lumière : à ${GRAZER_LAMP_MIN_HOURS} h par jour, elle ne pousse plus, et les algues déjà posées ne partent pas pour autant (approximation de jeu).`,
+  'scenario.brouteurPlante.wait.title': 'Laisser brouter',
+  'scenario.brouteurPlante.wait.action': `Laissez tourner le bac (vitesse ×4) pendant ${GRAZER_WAIT_DAYS} jour de jeu, une petite ration par jour ; regardez le brouteur sur les vitres.`,
+  'scenario.brouteurPlante.wait.why':
+    'Un brouteur mange par petites bouchées, réparties sur les taches qu’il peut atteindre : les algues reculent peu à peu, pas d’un coup comme sous la raclette. Les plantes, elles, continuent de pousser à la lumière.',
+  'scenario.brouteurPlante.check.title': 'Vérifier les algues et la plante',
+  'scenario.brouteurPlante.check.action': `La consigne se coche quand les vitres ne sont plus couvertes qu’à ${GRAZER_TARGET_PERCENT} % au plus et que la ludwigia a gagné ${GRAZER_FRAGILE_GROWTH} voxels de pousse.`,
+  'scenario.brouteurPlante.check.why':
+    'Le brouteur a fait reculer les algues sans toucher la ludwigia : dans ce jeu, les brouteurs d’algues ne mangent aucune plante. La crevette cerise et l’otocinclus laissent les taches dures, assez peu pour lever l’alerte (approximation de jeu).',
 } as const;

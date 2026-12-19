@@ -21,6 +21,7 @@ import { SCAVENGER_COUNT_BOUNDS } from './scenario-scavengers';
 import { ANEMONE_GUEST_COUNT_BOUNDS } from './scenario-anemone-guests';
 import { nightRestObserved, nightRestUnreachable } from './scenario-night-rest';
 import { transferAcclimated, transferUnreachable } from './scenario-transfer';
+import { grazerBalanced, grazerBalanceUnreachable } from './scenario-grazer-balance';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -47,7 +48,8 @@ import { transferAcclimated, transferUnreachable } from './scenario-transfer';
  * nettoyeurs du fond (#1274), qu'il faut ajouter au bac ; et les hôtes des anémones du récif
  * (#1275), les poissons-clowns à y installer ; et le repos de nuit des poissons diurnes (#1276),
  * à lire avant de croire à une maladie ; et l'acclimatation avant un transfert (#1277), l'eau du
- * départ rapprochée de celle d'arrivée, l'animal encore au départ. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * départ rapprochée de celle d'arrivée, l'animal encore au départ ; et le brouteur d'algues qui
+ * épargne la plante fragile (#1278). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -83,7 +85,8 @@ export type CareCondition = Extract<
       | 'scavengers-at-least'
       | 'anemone-guests-at-least'
       | 'night-rest-observed'
-      | 'transfer-acclimated';
+      | 'transfer-acclimated'
+      | 'grazer-balance';
   }
 >;
 
@@ -116,6 +119,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'anemone-guests-at-least',
   'night-rest-observed',
   'transfer-acclimated',
+  'grazer-balance',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -255,6 +259,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'anemone-guests-at-least': atLeast('anemoneGuests'),
   'night-rest-observed': (c, _p, f) => nightRestObserved(c, f),
   'transfer-acclimated': (c, _p, f) => transferAcclimated(c, f),
+  'grazer-balance': (c, _p, f) => grazerBalanced(c, f),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -336,7 +341,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * (#1275 ; à 0, la condition serait toujours vraie), et le repos de nuit, dans ]0, 1], avec une
  * santé dans [0, 1] (#1276, `nightRestUnreachable`), et l'acclimatation avant un transfert :
  * espèce du catalogue, écarts de température et de pH strictement positifs et bornés (#1277,
- * `transferUnreachable`).
+ * `transferUnreachable`), et le brouteur et la plante fragile : brouteurs entiers, couverture et
+ * pousse bornées (#1278, `grazerBalanceUnreachable`).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
@@ -369,10 +375,13 @@ export function careUnreachable(condition: CareCondition): string | null {
   return observationUnreachable(condition);
 }
 
-/** Raison des conditions d'observation (#1276, #1277), `null` pour les autres. */
+/** Raison des conditions d'observation (#1276, #1277, #1278), `null` pour les autres. */
 function observationUnreachable(condition: CareCondition): string | null {
   if (condition.kind === 'night-rest-observed') {
     return nightRestUnreachable(condition);
+  }
+  if (condition.kind === 'grazer-balance') {
+    return grazerBalanceUnreachable(condition);
   }
   return condition.kind === 'transfer-acclimated' ? transferUnreachable(condition) : null;
 }
