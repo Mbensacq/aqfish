@@ -17924,6 +17924,12 @@
           "debut": "2026-12-19T12:44:51.131Z",
           "fin": "2026-12-19T13:04:34.932Z",
           "note": "Verdict OK, 0 bug, 168 captures identiques (209 publiées), mutation world-plants 98,39 %, lint+tests ciblés ok"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T13:05:09.232Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
