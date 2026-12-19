@@ -17746,10 +17746,10 @@
           "note": "Verdict OK, 0 bug, 214/217 captures communes identiques (3 guide attendues), lint+9185 unitaires+e2e ciblés ok ; e2e complet laissé à la CI"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T02:52:13.089Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T03:30:04.067Z",
+          "note": "PR #1281 fusionnée → v1.59.0 ; release, déploiement et CI main vertes ; #1274 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
