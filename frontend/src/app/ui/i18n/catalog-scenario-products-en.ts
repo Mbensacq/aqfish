@@ -17,6 +17,7 @@ import {
   SLUDGE_TAP_LOSS_PERCENT,
   SLUDGE_TARGET_AMMONIA,
 } from '../../sim/classroom-scenario-sludge';
+import { SCAVENGERS_ROT_SECONDS } from '../../sim/classroom-scenario-scavengers';
 import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
@@ -152,4 +153,28 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.bacBouche.check.action': `Let the tank run (speed ×4), a small ration per game day; follow the NH₃/NH₄⁺ curve down to ${SLUDGE_TARGET_AMMONIA} mg/L or less.`,
   'scenario.bacBouche.check.why':
     'No more rotting deposits, a clean sponge with intact bacteria: the filter removes ammonia faster than it arrives. With a sponge rinsed under the tap, the weakened filter does not get there within the session. Observation threshold: game approximation.',
+  'scenario.condition.scavengersAtLeast':
+    'Bottom cleaners (cherry shrimp, nerite snails): at least {count}',
+  'scenario.nettoyeursFond.title': 'The bottom cleaners',
+  'scenario.nettoyeursFond.goal':
+    'See what bottom cleaners, cherry shrimp and nerite snails, do: they eat the leftovers that fall, without replacing the siphon or the right ration.',
+  'scenario.nettoyeursFond.conclusion':
+    'Cherry shrimp and nerite snails eat the leftovers on the bottom before they rot, one pellet per meal. They help keep the bottom clean, but the right ration remains the first gesture, and the siphon the second.',
+  'scenario.nettoyeursFond.look.title': 'Notice the leftovers',
+  'scenario.nettoyeursFond.look.action':
+    'Turn the view to look at the bottom: pellets are lying there. Then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.nettoyeursFond.look.why': `Too much food was given: the neons only go for pellets that float or sink, and those that reach the bottom stay there. A pellet lying on the bottom rots in ${SCAVENGERS_ROT_SECONDS} game seconds and its nitrogen goes into the water as ammonia (game approximation). Observe before acting.`,
+  'scenario.nettoyeursFond.add.title': 'Add a bottom cleaner',
+  'scenario.nettoyeursFond.add.action':
+    'Settings, Population: add a cherry shrimp or a nerite snail, two species of this tank.',
+  'scenario.nettoyeursFond.add.why':
+    'Cherry shrimp and nerite snails walk on the ground and eat fallen pellets wherever they are, without swimming after them: they are scavengers. What they eat does not rot and gives off half as much ammonia (game approximation).',
+  'scenario.nettoyeursFond.feed.title': 'Give a small ration again',
+  'scenario.nettoyeursFond.feed.action': '“Feed” button or the G key, a single click.',
+  'scenario.nettoyeursFond.feed.why':
+    'A small ration: the neons eat what floats, the cleaner what falls. Once full, a cleaner eats nothing more until it is hungry again: it does not clear the bottom of a big ration (game approximation).',
+  'scenario.nettoyeursFond.check.title': 'Check: the bottom is clean',
+  'scenario.nettoyeursFond.check.action':
+    'Watch the cleaner pick at the bottom; the step ticks when no pellet is left there.',
+  'scenario.nettoyeursFond.check.why': `The cleaner eats a fallen pellet when it is hungry; the ones it leaves rot in ${SCAVENGERS_ROT_SECONDS} game seconds. It helps, but even a colony replaces neither the small ration nor the siphon: a cleaner eats a single pellet per meal (game approximation).`,
 };

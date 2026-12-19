@@ -267,4 +267,11 @@ export const SCENARIO_HINTS_FR = {
     'À l’étape « Le filtre », choisissez l’eau du bac, pas le robinet.',
   'scenario.bacBouche.check.hint':
     'Accélérez le temps et ne donnez qu’une petite ration par jour : l’ammoniaque baisse peu à peu.',
+  'scenario.nettoyeursFond.look.hint':
+    'Faites tourner la vue vers le sol du bac, puis cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.nettoyeursFond.add.hint':
+    'Dans Population, augmentez « Crevette cerise » ou « Néritine zèbre » d’un cran. Un néon ou un guppy de plus ne nettoie pas le fond.',
+  'scenario.nettoyeursFond.feed.hint': 'Un seul clic sur « Nourrir » : pas plus.',
+  'scenario.nettoyeursFond.check.hint':
+    'Laissez tourner le bac quelques instants et regardez le sol.',
 } as const;

@@ -255,4 +255,10 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.bacBouche.rinse.hint': 'At the “The filter” step, choose tank water, not the tap.',
   'scenario.bacBouche.check.hint':
     'Speed up time and give only a small ration per day: ammonia goes down little by little.',
+  'scenario.nettoyeursFond.look.hint':
+    'Turn the view towards the tank floor, then click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.nettoyeursFond.add.hint':
+    'In Population, raise “Cherry shrimp” or “Zebra nerite snail” by one. One more neon or guppy does not clean the bottom.',
+  'scenario.nettoyeursFond.feed.hint': 'A single click on “Feed”: no more.',
+  'scenario.nettoyeursFond.check.hint': 'Let the tank run for a few moments and watch the ground.',
 };

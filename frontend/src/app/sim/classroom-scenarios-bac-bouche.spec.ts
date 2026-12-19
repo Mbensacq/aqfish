@@ -117,10 +117,10 @@ function factsWith(sludge: number): ScenarioFacts {
 const CHECK = SLUDGE_SCENARIO.steps.length - 1;
 
 describe('scénario « Le bac qui se bouche, le siphon qui sauve » (#1263)', () => {
-  it('valide, proposé en dernier, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé avant-dernier, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(SLUDGE_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('bac-bouche')).toBe(SLUDGE_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(SLUDGE_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(SLUDGE_SCENARIO);
     expect(SLUDGE_SCENARIO.level).toBe('intermediaire');
     expect(SLUDGE_SCENARIO.durationMinutes).toBe(15);
     expect(SLUDGE_SCENARIO.steps.map((step) => step.id)).toEqual([

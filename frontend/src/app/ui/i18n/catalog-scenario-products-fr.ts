@@ -17,6 +17,7 @@ import {
   SLUDGE_TAP_LOSS_PERCENT,
   SLUDGE_TARGET_AMMONIA,
 } from '../../sim/classroom-scenario-sludge';
+import { SCAVENGERS_ROT_SECONDS } from '../../sim/classroom-scenario-scavengers';
 import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
@@ -153,4 +154,28 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.bacBouche.check.action': `Laissez tourner le bac (vitesse ×4), une petite ration par jour de jeu ; suivez la courbe NH₃/NH₄⁺ jusqu’à ${frenchNumber(SLUDGE_TARGET_AMMONIA)} mg/L au plus.`,
   'scenario.bacBouche.check.why':
     'Plus de dépôts qui pourrissent, une éponge propre aux bactéries intactes : le filtre élimine l’ammoniaque plus vite qu’elle n’arrive. Éponge rincée au robinet, le filtre affaibli n’y arrive pas dans le temps de la séance. Seuil d’observation : approximation de jeu.',
+  'scenario.condition.scavengersAtLeast':
+    'Nettoyeurs du fond (crevettes cerises, néritines) : au moins {count}',
+  'scenario.nettoyeursFond.title': 'Les nettoyeurs du fond',
+  'scenario.nettoyeursFond.goal':
+    'Voir ce que font les nettoyeurs du fond, crevettes cerises et néritines : ils mangent les restes tombés, sans remplacer le siphon ni la bonne ration.',
+  'scenario.nettoyeursFond.conclusion':
+    'Les crevettes cerises et les néritines mangent les restes tombés au fond avant qu’ils pourrissent, un granulé par repas. Elles aident à garder le fond propre, mais la bonne ration reste le premier geste, et le siphon le second.',
+  'scenario.nettoyeursFond.look.title': 'Constater les restes',
+  'scenario.nettoyeursFond.look.action':
+    'Tournez la vue pour regarder le fond : des granulés y sont posés. Puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.nettoyeursFond.look.why': `Trop de nourriture a été donnée : les néons ne cherchent que les granulés qui flottent ou qui coulent, et ceux tombés au fond restent là. Un granulé posé pourrit en ${SCAVENGERS_ROT_SECONDS} secondes de jeu et son azote passe dans l’eau en ammoniaque (approximation de jeu). On observe avant d’agir.`,
+  'scenario.nettoyeursFond.add.title': 'Ajouter un nettoyeur du fond',
+  'scenario.nettoyeursFond.add.action':
+    'Réglages, Population : ajoutez une crevette cerise ou une néritine, deux espèces de ce bac.',
+  'scenario.nettoyeursFond.add.why':
+    'La crevette cerise et la néritine marchent sur le sol et mangent les granulés tombés, où qu’ils soient, sans les chercher en nageant : ce sont des charognards. Ce qu’elles mangent ne pourrit pas et rend deux fois moins d’ammoniaque (approximation de jeu).',
+  'scenario.nettoyeursFond.feed.title': 'Redonner une petite ration',
+  'scenario.nettoyeursFond.feed.action': 'Bouton « Nourrir » ou touche G, un seul clic.',
+  'scenario.nettoyeursFond.feed.why':
+    'Une petite ration : les néons mangent ce qui flotte, le nettoyeur ce qui tombe. Rassasié, un nettoyeur ne mange plus avant d’avoir de nouveau faim : il ne vide pas le fond d’une grosse ration (approximation de jeu).',
+  'scenario.nettoyeursFond.check.title': 'Vérifier : le fond est propre',
+  'scenario.nettoyeursFond.check.action':
+    'Regardez le nettoyeur picorer au fond ; la consigne se coche quand il n’y reste plus aucun granulé.',
+  'scenario.nettoyeursFond.check.why': `Le nettoyeur mange un granulé tombé quand il a faim ; ceux qu’il laisse pourrissent en ${SCAVENGERS_ROT_SECONDS} secondes de jeu. Il aide, mais même une colonie ne remplace ni la petite ration ni le siphon : un nettoyeur mange un seul granulé par repas (approximation de jeu).`,
 } as const;

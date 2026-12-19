@@ -17,6 +17,7 @@ import { CURRENT_LEVELS, isCurrentLevel, type CurrentLevel } from './water-curre
 import { GLASS_TAP_COUNT_BOUNDS, glassTapStressMet } from './scenario-glass-tap';
 import { SHRIMP_COUNT_BOUNDS } from './scenario-shrimp-colony';
 import { SLUDGE_COUNT_BOUNDS } from './scenario-sludge';
+import { SCAVENGER_COUNT_BOUNDS } from './scenario-scavengers';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -39,7 +40,8 @@ import { SLUDGE_COUNT_BOUNDS } from './scenario-sludge';
  * faut retirer pendant un traitement ; et les doses de régulateur de pH (#1260), une à la fois ; et
  * les tapotements sur la vitre (#1261), qu'il faut garder sous le seuil de stress ; et l'effectif
  * de la colonie de crevettes (#1262), qui ne grandit que par les couvées de femelles nourries ;
- * et les dépôts du sol (#1263), que le siphon aspire ; laissés au fond, ils pourrissent. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * et les dépôts du sol (#1263), que le siphon aspire ; laissés au fond, ils pourrissent ; et les
+ * nettoyeurs du fond (#1274), qu'il faut ajouter au bac. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -71,7 +73,8 @@ export type CareCondition = Extract<
       | 'ph-regulator-doses-at-most'
       | 'glass-tap-stress-at-most'
       | 'shrimp-count-at-least'
-      | 'sludge-at-most';
+      | 'sludge-at-most'
+      | 'scavengers-at-least';
   }
 >;
 
@@ -100,6 +103,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'glass-tap-stress-at-most',
   'shrimp-count-at-least',
   'sludge-at-most',
+  'scavengers-at-least',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -235,6 +239,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'glass-tap-stress-at-most': (c, p) => glassTapStressMet(c.count, p),
   'shrimp-count-at-least': atLeast('shrimp'),
   'sludge-at-most': atMost('sludge'),
+  'scavengers-at-least': atLeast('scavengers'),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -271,6 +276,7 @@ const COUNT_BOUNDS: Readonly<
   ],
   'shrimp-count-at-least': [...SHRIMP_COUNT_BOUNDS, 'crevettes de la colonie'],
   'sludge-at-most': [...SLUDGE_COUNT_BOUNDS, 'dépôts au fond'],
+  'scavengers-at-least': [...SCAVENGER_COUNT_BOUNDS, 'nettoyeurs du fond'],
 };
 
 /**
@@ -308,7 +314,9 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * vitre, entier dans [1, `TAP_STRESS_COUNT`] (#1261 ; à 0, aucun tapotement ne la remplirait ;
  * au-delà, les poissons seraient stressés), et l'effectif de la colonie de crevettes, entier dans
  * [1, `MAX_TOTAL_FISH`] (#1262 ; à 0, la condition serait toujours vraie), et le nombre de
- * dépôts au fond, entier sous `MAX_FOOD` (#1263 ; au maximum, la condition serait toujours vraie).
+ * dépôts au fond, entier sous `MAX_FOOD` (#1263 ; au maximum, la condition serait toujours vraie), et
+ * le nombre de nettoyeurs du fond, entier dans [1, `MAX_TOTAL_FISH`] (#1274 ; à 0, la condition
+ * serait toujours vraie).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {

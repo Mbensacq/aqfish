@@ -51,6 +51,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'vitre-tapotee': 'Lancer « Ne tapez pas sur la vitre »',
   'colonie-crevettes': 'Lancer « La colonie de crevettes cerises »',
   'bac-bouche': 'Lancer « Le bac qui se bouche, le siphon qui sauve »',
+  'nettoyeurs-fond': 'Lancer « Les nettoyeurs du fond »',
 };
 
 /**

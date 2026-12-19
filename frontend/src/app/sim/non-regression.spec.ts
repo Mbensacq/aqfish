@@ -23,6 +23,7 @@ import { PH_DOSES_SCENARIO } from './classroom-scenario-ph-doses';
 import { GLASS_TAP_SCENARIO } from './classroom-scenario-glass-tap';
 import { SHRIMP_COLONY_SCENARIO } from './classroom-scenario-shrimp-colony';
 import { SLUDGE_SCENARIO } from './classroom-scenario-sludge';
+import { SCAVENGERS_SCENARIO } from './classroom-scenario-scavengers';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -127,7 +128,9 @@ const EXPECTED: Record<string, readonly string[]> = {
  * banc de néons seul dans un bac tropical mûr. « La colonie de crevettes cerises » (#1262) : bac
  * mûr sans plantes, six crevettes cerises, nourri ; couvre les couvées de la colonie. « Le bac qui
  * se bouche, le siphon qui sauve » (#1263) : bac mûr, huit néons, dépôts au fond, éponge encrassée,
- * ammoniaque au seuil, nourri ; couvre les dépôts qui pourrissent sur une éponge bouchée.
+ * ammoniaque au seuil, nourri ; couvre les dépôts qui pourrissent sur une éponge bouchée. « Les
+ * nettoyeurs du fond » (#1274) : bac mûr, huit néons, restes au fond, sans nettoyeur, nourri ;
+ * couvre des restes laissés à pourrir dans un bac à l'éponge propre.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -152,6 +155,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
   'colonie-crevettes': ['02148f20cb6ec9', '18e29c613dc8ee', '192920a6a4ae07'],
   'bac-bouche': ['1a5dcafc79f4b5', '02482259acaa11', '1c6686689d602e'],
+  'nettoyeurs-fond': ['030eee523e07ee', '12a7564493ea74', '166bc87238282b'],
 };
 
 /**
@@ -549,6 +553,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « bac-bouche » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['bac-bouche']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Les nettoyeurs du fond », nourri : restes au fond, sans nettoyeur (#1274)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(SCAVENGERS_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « nettoyeurs-fond » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['nettoyeurs-fond']);
     },
     TIMEOUT_MS,
   );
