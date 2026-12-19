@@ -4,7 +4,6 @@ import {
   hasCleaningWalker,
   neighborsInto,
   stepWalker,
-  type WalkerGround,
   type WalkerNeighbor,
 } from './axolotl';
 import { createFrog, stepFrog } from './frog';
@@ -32,26 +31,17 @@ import { MAX_TOTAL_FISH, SIM_DT } from './constants';
 import { dayIntensityAt, hourAt, type DayClock } from './daylight';
 import { restWeight } from './day-rhythm';
 import { feederSpot, rationsDue, takeRationsInPlace } from './auto-feeder';
-import {
-  anemoneFootprints,
-  anemoneHomes,
-  anemoneLayout,
-  anemoneObstacles,
-  type Anemone,
-  type AnemoneHome,
-} from './anemones';
-import { coralLayout, coralObstacles, type CoralColony } from './corals';
+import { anemoneObstacles, type AnemoneHome } from './anemones';
+import { coralObstacles } from './corals';
 import { decorObstacles, parseDecorItems, type DecorItem } from './decor';
 import {
   DEFAULT_ENVIRONMENT_ID,
   environmentById,
   environmentWater,
   isPondShapeable,
-  PLACE_CACHE_LIMIT,
   placeDimensions,
   placeEnvironment,
   placeKey,
-  placeShape,
   type EnvironmentId,
   type Place,
 } from './environment';
@@ -61,7 +51,7 @@ import {
   stepHealthStageInPlace,
   stepWaterLifeInPlace,
 } from './world-step-life';
-import { eatMassInPlace, feedingBand, foodTarget, type FeedingBand } from './feeding';
+import { eatMassInPlace, foodTarget, type FeedingBand } from './feeding';
 import { DEFAULT_FOOD_KIND, tagLastPelletsInPlace, type FoodKind } from './food-kind';
 export { refillWorldFeederInPlace, setWorldFeederInPlace } from './world-feeder';
 export { frontGlassCenter, tapWorldGlassInPlace, worldHasGlass } from './world-glass-tap';
@@ -108,6 +98,25 @@ export {
   setWorldCatappaInPlace,
 } from './world-plants';
 import { cloneWorld } from './world-clone';
+import {
+  cacheFeatures,
+  homeForRank,
+  bondedCount,
+  seededFeatures,
+  worldAnemoneHomes,
+  worldFeatures,
+} from './world-features';
+export {
+  bondedCount,
+  homeForRank,
+  seededFeatures,
+  seededObstacleCount,
+  worldAnemoneHomes,
+  worldFeatureComputations,
+  worldFeatures,
+} from './world-features';
+import { bandFor, boundsAt, boundsFor, groundFor } from './world-place-tables';
+export { boundsFor } from './world-place-tables';
 export { cloneWorld } from './world-clone';
 import {
   birthBounds,
@@ -160,7 +169,7 @@ import {
   type PondShape,
 } from './pond-shape';
 import { SPECIES, type AnemoneBondParams, type SpeciesId } from './species';
-import { createFish, stepFish, swimBounds, type SwimBounds } from './swimmer';
+import { createFish, stepFish, type SwimBounds } from './swimmer';
 import { placeTankDimensions } from './tank-limits';
 import { assertTimeStep } from './time-step';
 import { freshWater } from './water';
@@ -181,7 +190,6 @@ import type {
   PopulationEntry,
   SimClock,
   World,
-  WorldFeatures,
 } from './world-types';
 
 /**
@@ -282,126 +290,6 @@ function worldShape(place: Place): PondShape | undefined {
 }
 
 /**
- * Coraux (`sim/corals.ts`, ADR 0040) et anémones (`sim/anemones.ts`, ADR 0041) d'un
- * environnement, tirés de la graine autour du décor `decor` : ce que `createWorld` ajoute aux
- * obstacles, et ce que la sauvegarde et le rendu recalculent.
- */
-export function seededFeatures(
-  seed: number,
-  place: Place,
-  decor: readonly DecorItem[],
-): { corals: CoralColony[]; anemones: Anemone[] } {
-  const env = environmentById(placeEnvironment(place));
-  const dims = placeDimensions(place);
-  // Anémones d'abord : les coraux évitent leur emprise (ADR 0041).
-  const anemones = anemoneLayout(seed, dims, env.anemones, decor);
-  const corals = coralLayout(seed, dims, env.corals, decor, anemoneFootprints(anemones));
-  return { corals, anemones };
-}
-
-/** Nombre de poissons attachés à une anémone (`SpeciesDefinition.anemone`) parmi `entities`. */
-export function bondedCount(entities: readonly Entity[]): number {
-  let n = 0;
-  for (const e of entities) {
-    if (SPECIES[e.species].anemone !== undefined) {
-      n += 1;
-    }
-  }
-  return n;
-}
-
-/**
- * Anémone du poisson attaché de rang `rank` (rang parmi les poissons attachés, dans l'ordre
- * des entités) : `perAnemone` poissons par anémone, puis on recommence à la première ;
- * `null` sans anémone ou pour une espèce sans attache.
- *
- * Le rang est stable pour les poissons qui restent : le panneau retire toujours le poisson
- * le plus récent de l'espèce (`setPopulationInPlace`), en fin de tableau, et ajoute en fin
- * de tableau ; les autres espèces n'entrent pas dans le compte (ADR 0041, cycle 54).
- */
-export function homeForRank(
-  homes: readonly AnemoneHome[],
-  bond: AnemoneBondParams | undefined,
-  rank: number,
-): AnemoneHome | null {
-  if (bond === undefined || homes.length === 0) {
-    return null;
-  }
-  return homes[Math.floor(rank / bond.perAnemone) % homes.length];
-}
-
-/**
- * Éléments tirés de la graine, mis en cache par tableau de décor (le décor d'un monde n'est
- * jamais modifié en place : un changement de décor donne un nouveau tableau).
- */
-const FEATURES_CACHE = new WeakMap<
-  readonly DecorItem[],
-  { seed: number; key: string; features: WorldFeatures }
->();
-const NO_FEATURES: WorldFeatures = Object.freeze({
-  corals: Object.freeze([]),
-  anemones: Object.freeze([]),
-  homes: Object.freeze([]),
-});
-/** Nombre de calculs de `seededFeatures` faits pour `worldFeatures` (tests : cache). */
-let featureComputations = 0;
-
-/** Nombre de dispositions calculées par `worldFeatures` depuis le chargement (tests). */
-export function worldFeatureComputations(): number {
-  return featureComputations;
-}
-
-function cacheFeatures(
-  seed: number,
-  key: string,
-  decor: readonly DecorItem[],
-  corals: readonly CoralColony[],
-  anemones: readonly Anemone[],
-): WorldFeatures {
-  const features: WorldFeatures = Object.freeze({
-    corals: Object.freeze([...corals]),
-    anemones: Object.freeze([...anemones]),
-    homes: Object.freeze(anemoneHomes(anemones)),
-  });
-  FEATURES_CACHE.set(decor, { seed, key, features });
-  return features;
-}
-
-/**
- * Coraux, anémones et points d'attache de `world` (`seededFeatures`), figés et mis en cache
- * par tableau de décor : la disposition (modèles voxels compris) n'est recalculée que si le
- * décor, la graine ou l'environnement change. `createWorld` remplit le cache.
- */
-export function worldFeatures(world: World): WorldFeatures {
-  const env = environmentById(world.environment);
-  if (env.corals === null && env.anemones === null) {
-    return NO_FEATURES;
-  }
-  const key = placeKey(world);
-  const hit = FEATURES_CACHE.get(world.decor);
-  if (hit && hit.seed === world.seed && hit.key === key) {
-    return hit.features;
-  }
-  featureComputations += 1;
-  const { corals, anemones } = seededFeatures(world.seed, world, world.decor);
-  return cacheFeatures(world.seed, key, world.decor, corals, anemones);
-}
-
-/** Points d'attache des anémones de `world` (`anemoneHomes`), mis en cache (`worldFeatures`). */
-export function worldAnemoneHomes(world: World): readonly AnemoneHome[] {
-  return worldFeatures(world).homes;
-}
-
-/**
- * Nombre d'obstacles de `world` tirés de la graine (coraux et anémones), sans recalcul quand
- * le décor n'a pas changé (`worldFeatures`).
- */
-export function seededObstacleCount(world: World): number {
-  const { corals, anemones } = worldFeatures(world);
-  return corals.length + anemones.length;
-}
-
-/**
  * Crée l'entité `id` d'une espèce dans un environnement : un poisson (`createFish`), ou, pour
  * une espèce qui marche sur le fond, un individu posé sur le fond (`createWalker`,
  * `sim/axolotl.ts`) ; pour une espèce amphibie, un individu posé sur la berge (`createFrog`,
@@ -446,29 +334,6 @@ function homeSpawn(bounds: SwimBounds, home: AnemoneHome, bond: AnemoneBondParam
   const [minY, maxY] = axis(home.hoverY, hard.minY, hard.maxY);
   const [minZ, maxZ] = axis(home.z, hard.minZ, hard.maxZ);
   return { ...bounds, spawn: { minX, maxX, minY, maxY, minZ, maxZ } };
-}
-
-/** Sol et eau de chaque lieu (`placeKey`), pour les espèces qui marchent sur le fond. */
-const GROUND_CACHE = new Map<string, WalkerGround>();
-
-function groundFor(place: Place, key: string = placeKey(place)): WalkerGround {
-  let ground = GROUND_CACHE.get(key);
-  if (!ground) {
-    ground = {
-      water: environmentWater(place),
-      terrain: environmentById(placeEnvironment(place)).terrain,
-    };
-    trimCache(GROUND_CACHE);
-    GROUND_CACHE.set(key, ground);
-  }
-  return ground;
-}
-
-/** Vide une table par lieu devenue trop grande (`PLACE_CACHE_LIMIT`). */
-function trimCache(cache: Map<string, unknown>): void {
-  if (cache.size >= PLACE_CACHE_LIMIT) {
-    cache.clear();
-  }
 }
 
 function copyObstacles(obstacles: readonly Obstacle[]): Obstacle[] {
@@ -1395,43 +1260,6 @@ function bandOfFish(fish: Entity): FeedingBand {
   return bandFor(fish.species, currentPlace, currentKey);
 }
 
-/**
- * Valeur par espèce et par lieu (`placeKey`), calculée une fois : deux tables imbriquées, pour
- * qu'une lecture n'alloue rien (pas de clé composée). `compute` est une fonction de module
- * (pas de fermeture créée à chaque lecture) ; une seule lecture des tables par appel (#97).
- */
-function cached<T>(
-  cache: Map<string, Map<SpeciesId, T>>,
-  species: SpeciesId,
-  place: Place,
-  key: string,
-  compute: (species: SpeciesId, place: Place) => T,
-): T {
-  let perSpecies = cache.get(key);
-  if (!perSpecies) {
-    perSpecies = new Map();
-    trimCache(cache);
-    cache.set(key, perSpecies);
-  }
-  let value = perSpecies.get(species);
-  if (value === undefined) {
-    value = compute(species, place);
-    perSpecies.set(species, value);
-  }
-  return value;
-}
-
-/** Tranches d'eau de l'alimentation par espèce et par lieu. */
-const BAND_CACHE = new Map<string, Map<SpeciesId, FeedingBand>>();
-
-function computeBand(species: SpeciesId, place: Place): FeedingBand {
-  return feedingBand(SPECIES[species].feeding, environmentWater(place));
-}
-
-function bandFor(species: SpeciesId, place: Place, key: string): FeedingBand {
-  return cached(BAND_CACHE, species, place, key, computeBand);
-}
-
 /** Tampon de pilotage réutilisé d'un pas à l'autre ; réalloué seulement si la population croît. */
 let steeringScratch = new Float64Array(0);
 
@@ -1440,28 +1268,6 @@ function steeringBuffer(count: number): Float64Array {
     steeringScratch = new Float64Array(count * 3);
   }
   return steeringScratch;
-}
-
-/** Bornes de nage par espèce et par lieu (aucune allocation une fois calculées). */
-const BOUNDS_CACHE = new Map<string, Map<SpeciesId, SwimBounds>>();
-
-/**
- * Bornes de nage d'une espèce dans un environnement (le bac tropical par défaut) ou dans un
- * lieu aux dimensions réglées (un monde), partagées : ne pas modifier.
- */
-export function boundsFor(
-  species: SpeciesId,
-  environment: Place = DEFAULT_ENVIRONMENT_ID,
-): SwimBounds {
-  return boundsAt(species, environment, placeKey(environment));
-}
-
-function computeBounds(species: SpeciesId, place: Place): SwimBounds {
-  return swimBounds(SPECIES[species], environmentWater(place), placeShape(place));
-}
-
-function boundsAt(species: SpeciesId, place: Place, key: string): SwimBounds {
-  return cached(BOUNDS_CACHE, species, place, key, computeBounds);
 }
 
 function assertSteps(steps: number): void {
