@@ -17939,7 +17939,7 @@
       "date": "2026-12-19",
       "debut": "2026-12-19T13:52:04.739Z",
       "type": "retro",
-      "issue": null,
+      "issue": 1292,
       "pr": null,
       "version": null,
       "phases": {
