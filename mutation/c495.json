@@ -1,0 +1,1 @@
+{"score": 98.39, "survivants": 1, "sansCouverture": 0, "portee": "sim/world-plants.ts (PR #1286, stryker --mutate world-water-care.ts + world-plants.ts ; seul world-plants apparaît dans le tableau final)"}
