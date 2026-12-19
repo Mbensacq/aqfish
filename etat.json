@@ -17872,10 +17872,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T10:11:49.243Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T10:12:08.855Z",
+          "note": "Issue #1278 : scénario « Le brouteur et la plante fragile » (S)"
         }
       },
       "metriques": {}
