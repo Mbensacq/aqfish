@@ -17948,6 +17948,12 @@
           "debut": "2026-12-19T13:52:04.739Z",
           "fin": "2026-12-19T13:53:32.172Z",
           "note": "Issue #1292 : Rétro sprint 71 + 5 issues du sprint 72 (#1287 à #1291) (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T13:54:15.919Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
