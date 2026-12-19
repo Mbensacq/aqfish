@@ -17780,6 +17780,12 @@
           "debut": "2026-12-19T05:09:11.913Z",
           "fin": "2026-12-19T05:49:52.842Z",
           "note": "Verdict OK, 0 bug, 221/224 captures communes identiques (3 guide attendues), lint+unitaires+e2e ciblés ok ; e2e complet laissé à la CI"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T05:50:27.590Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
