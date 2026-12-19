@@ -17836,10 +17836,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T08:13:19.549Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T08:13:36.729Z",
+          "note": "Issue #1277 : scénario « Un bac de transfert pour l'achat » (S)"
         }
       },
       "metriques": {}
