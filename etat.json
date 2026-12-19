@@ -17933,6 +17933,24 @@
         }
       },
       "metriques": {}
+    },
+    "496": {
+      "numero": 496,
+      "date": "2026-12-19",
+      "debut": "2026-12-19T13:52:04.739Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T13:52:04.739Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
