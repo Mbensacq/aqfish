@@ -1,8 +1,7 @@
-# Captures c495
+# Captures c496
 
-- Branche : cycle/c495-mutants-water-care-plants
-- PR : #1286
-- Commit : 217bd947
-- Graine : celle de captures.spec.ts (par défaut)
-- Date : 2026-12-19
-- Résultat : 209 captures ; les 168 communes avec la série précédente sont identiques au pixel près (cmp), 41 absentes de la série précédente (nouvelles dans la série, pas de régression)
+- Branche : cycle/c496-world-features-tables
+- PR : #1293
+- Commit : f338b7e6
+- Graine : celle des scénarios de capture (inchangée)
+- Série : 224 images ; 208 identiques à c495 au pixel près, 1 différente (three-quarter-minuit-guide, instabilité connue du survol de bouton, docs/PIEGES.md), 15 nouvelles
