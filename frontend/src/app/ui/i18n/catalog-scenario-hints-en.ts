@@ -236,7 +236,7 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.vitreTapotee.observe.hint':
     'A single click on “Feed” is enough; follow the shoal with your eyes.',
   'scenario.vitreTapotee.tap.hint':
-    'A click on the water surface feeds: aim at the glass, lower down. If the step does not tick after several clicks, restart the scenario.',
+    'A click on the water surface feeds: aim at the glass, lower down. A double click does not count as one tap too many; after more than five taps in quick succession, restart the scenario.',
   'scenario.vitreTapotee.calm.hint':
     'Nothing to do: speed up time, and resist the urge to tap again.',
   'scenario.vitreTapotee.health.hint':

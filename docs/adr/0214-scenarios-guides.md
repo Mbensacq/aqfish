@@ -1302,8 +1302,14 @@ leur santé (`TAP_HEALTH_LOSS_RATE`).
   changement de comportement (empreintes inchangées). Les bornes passent par `COUNT_BOUNDS`.
 - **Le mauvais geste** (testé) : six tapotements en moins de dix secondes font baisser la santé
   du banc ; le scénario s'arrête alors avant la vérification pour toute la séance (le pic ne
-  redescend jamais), il faut le relancer. Deux tapotements avant la consigne « un seul » la
-  laissent fausse de même. Sans geste, seul le repas se coche.
+  redescend jamais), il faut le relancer. Plus de cinq tapotements rapprochés avant la consigne
+  « pour voir » la laissent fausse de même. Sans geste, seul le repas se coche.
+- **Le double clic** (#1269, Dev, cycle 489) : la consigne « Un seul tapotement, pour voir »
+  lisait d'abord `glass-tap-stress-at-most` 1 ; un double clic involontaire (pic 2) la laissait
+  fausse pour toute la séance, sans stress du banc. Elle lit désormais le seuil de stress
+  (`GLASS_TAP_TRY` = `TAP_STRESS_COUNT`), comme la vérification finale : vraie dès le premier
+  tapotement, fausse seulement après le mauvais geste. Aucune condition nouvelle ; l'action
+  demande toujours un seul clic. Empreintes inchangées (l'avancement n'y entre pas).
 - **Limites assumées** : la vérification lit le pic de tapotements, pas la santé elle-même
   (aucun fait de santé dans l'instantané) ; les deux coïncident, la santé ne baissant que sous
   stress de tapotement dans ce bac sain. Le pic n'est pas sauvegardé, comme le reste de
@@ -1403,7 +1409,7 @@ d'entretien du fond et du filtre, et leur ordre. Le siphon aspire les granulés 
 - **Constat** : `careConditionMet` était à 15 de complexité, le plafond du lint (lots 43 à 45) ;
   la prochaine condition de soin n'aurait plus tenu.
 - **Décision** : une table `CARE_PREDICATES`, type mappé `{ [K in CareCondition['kind']]:
-  CarePredicate<K> }`, comme `CONDITION_WRITERS` pour les textes. Un genre ajouté à
+CarePredicate<K> }`, comme `CONDITION_WRITERS` pour les textes. Un genre ajouté à
   `CareCondition` sans son prédicat ne compile pas. La fonction d'entrée ne fait plus que lire la
   table (complexité 1). Les regroupements `FLAG_FACTS`, `AT_MOST_FACTS` et leurs gardes
   disparaissent au profit de petites fabriques (`flag`, `atMost`, `atLeast`) ; les conditions sur

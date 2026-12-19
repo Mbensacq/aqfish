@@ -126,8 +126,14 @@ describe('scénario « Ne tapez pas sur la vitre » (#1261)', () => {
     expect(start.glassTap).toBeUndefined();
     expect(facts.glassTaps).toBe(NO_GLASS_TAPS);
     expect(progress.tapPeak).toBeUndefined();
-    expect(GLASS_TAP_TRY).toBe(1);
     expect(GLASS_TAP_CALM_DAYS).toBe(1);
+    // « Pour voir » se coche dès le premier tapotement sans stress (#1269) : un double clic ne
+    // la bloque pas, seul le mauvais geste la laisse fausse.
+    expect(GLASS_TAP_TRY).toBe(TAP_STRESS_COUNT);
+    expect(GLASS_TAP_SCENARIO.steps[1].condition).toEqual({
+      kind: 'glass-tap-stress-at-most',
+      count: GLASS_TAP_TRY,
+    });
     // La vérification vise le seuil de stress du tapotement.
     expect(GLASS_TAP_SCENARIO.steps[3].condition).toEqual({
       kind: 'glass-tap-stress-at-most',
@@ -198,11 +204,29 @@ describe('scénario « Ne tapez pas sur la vitre » (#1261)', () => {
   );
 
   it(
-    'mauvais geste dès le départ : deux tapotements, la consigne « un seul » ne se coche jamais',
+    'double clic involontaire sur la vitre (#1269) : « pour voir » se coche, le scénario se termine',
     () => {
       const run = startRun();
-      tapTimes(run, 2);
       feed(run);
+      tapWorldGlassInPlace(run.world, frontGlassCenter(run.world));
+      tapWorldGlassInPlace(run.world, frontGlassCenter(run.world));
+      follow(run);
+      expect(run.progress.tapPeak).toBe(2);
+      expect(stepsDone(run)).toEqual(['observe', 'tap']);
+      runFor(run, DAY);
+      expect(run.progress.done).toBe(GLASS_TAP_SCENARIO.steps.length);
+      expect(run.world.time).toBeLessThan(ALLOWED);
+    },
+    LONG_TEST_MS,
+  );
+
+  it(
+    'mauvais geste dès le départ : tapotements répétés avant la consigne « pour voir », elle ne se coche jamais',
+    () => {
+      const run = startRun();
+      tapTimes(run, TAP_STRESS_COUNT + 1);
+      feed(run);
+      expect(run.progress.tapPeak).toBe(TAP_STRESS_COUNT + 1);
       expect(stepsDone(run)).toEqual(['observe']);
       runFor(run, ALLOWED);
       expect(stepsDone(run)).toEqual(['observe']);

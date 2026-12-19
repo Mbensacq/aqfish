@@ -247,7 +247,7 @@ export const SCENARIO_HINTS_FR = {
   'scenario.vitreTapotee.observe.hint':
     'Un seul clic sur « Nourrir » suffit ; suivez des yeux le banc.',
   'scenario.vitreTapotee.tap.hint':
-    'Un clic sur la surface de l’eau nourrit : visez la vitre, plus bas. Si la consigne ne se coche pas après plusieurs clics, recommencez le scénario.',
+    'Un clic sur la surface de l’eau nourrit : visez la vitre, plus bas. Un double clic ne compte pas pour un coup de trop ; après plus de cinq coups rapprochés, recommencez le scénario.',
   'scenario.vitreTapotee.calm.hint':
     'Rien à faire : accélérez le temps, et résistez à l’envie de tapoter encore.',
   'scenario.vitreTapotee.health.hint':

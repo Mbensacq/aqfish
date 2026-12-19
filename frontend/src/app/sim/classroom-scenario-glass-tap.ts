@@ -18,8 +18,13 @@ import {
 /** Animaux de départ : un banc de néons, l'espèce la plus craintive au tapotement. */
 export const GLASS_TAP_POPULATION = [{ species: 'neon', count: 10 }] as const;
 
-/** Tapotements permis à l'étape « pour voir » : un seul. */
-export const GLASS_TAP_TRY = 1;
+/**
+ * Tapotements tolérés à l'étape « pour voir » (#1269) : la consigne en demande un seul, mais se
+ * coche dès le premier tapotement tant que le banc n'est pas stressé. Un double clic involontaire
+ * (pic 2) ne la bloque donc plus ; seul le mauvais geste (plus de `TAP_STRESS_COUNT` tapotements
+ * en `TAP_STRESS_WINDOW` secondes) la laisse fausse, comme la vérification finale.
+ */
+export const GLASS_TAP_TRY = TAP_STRESS_COUNT;
 
 /** Jours de jeu à laisser le banc tranquille après le tapotement. */
 export const GLASS_TAP_CALM_DAYS = 1;
@@ -29,7 +34,8 @@ export const GLASS_TAP_CALM_DAYS = 1;
  * tapote une seule fois la vitre pour voir le sursaut, on laisse le banc tranquille un jour de
  * jeu, puis on vérifie que les poissons n'ont jamais été stressés. Tapoter plus de
  * `TAP_STRESS_COUNT` fois en `TAP_STRESS_WINDOW` secondes (le mauvais geste) laisse la
- * vérification fausse pour toute la séance : il faut relancer le scénario (testé).
+ * vérification fausse pour toute la séance : il faut relancer le scénario (testé). Un double clic
+ * sur la vitre, lui, ne bloque rien (#1269).
  */
 export const GLASS_TAP_SCENARIO: ClassroomScenario = {
   id: 'vitre-tapotee',
@@ -58,7 +64,7 @@ export const GLASS_TAP_SCENARIO: ClassroomScenario = {
       action:
         'Vue « Face », puis un seul clic sur la vitre, sous la surface de l’eau, près du banc : regardez les néons.',
       why: `Les poissons proches sursautent et fuient la vitre pendant ${FLEE_MIN_SECONDS} à ${FLEE_MAX_SECONDS} secondes ; les néons, craintifs, plus que les gouramis, plus curieux (approximation de jeu).`,
-      hint: 'Un clic sur la surface de l’eau nourrit : visez la vitre, plus bas. Si la consigne ne se coche pas après plusieurs clics, recommencez le scénario.',
+      hint: 'Un clic sur la surface de l’eau nourrit : visez la vitre, plus bas. Un double clic ne compte pas pour un coup de trop ; après plus de cinq coups rapprochés, recommencez le scénario.',
       condition: { kind: 'glass-tap-stress-at-most', count: GLASS_TAP_TRY },
     },
     {
