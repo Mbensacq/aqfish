@@ -17810,6 +17810,12 @@
           "debut": "2026-12-19T06:27:39.313Z",
           "fin": "2026-12-19T07:17:31.293Z",
           "note": "PR #1283 : scénario « La nuit, le bac dort », condition night-rest-observed + startHour, CI verte du 1er coup ; heure lue sur l'hôte (hors monde) ; traitement sans malade déjà refusé par la sim ; 4e consigne (repas) ajoutée pour le validateur ; verify main non rejoué localement (CI main verte)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T07:18:10.773Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
