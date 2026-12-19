@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -288,6 +288,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.bacTransfert.watch.action',
         why: 'scenario.bacTransfert.watch.why',
         hint: 'scenario.bacTransfert.watch.hint',
+      },
+    },
+  },
+  'brouteur-plante': {
+    title: 'scenario.brouteurPlante.title',
+    conclusion: 'scenario.brouteurPlante.conclusion',
+    goal: 'scenario.brouteurPlante.goal',
+    steps: {
+      measure: {
+        title: 'scenario.brouteurPlante.measure.title',
+        action: 'scenario.brouteurPlante.measure.action',
+        why: 'scenario.brouteurPlante.measure.why',
+        hint: 'scenario.brouteurPlante.measure.hint',
+      },
+      add: {
+        title: 'scenario.brouteurPlante.add.title',
+        action: 'scenario.brouteurPlante.add.action',
+        why: 'scenario.brouteurPlante.add.why',
+        hint: 'scenario.brouteurPlante.add.hint',
+      },
+      wait: {
+        title: 'scenario.brouteurPlante.wait.title',
+        action: 'scenario.brouteurPlante.wait.action',
+        why: 'scenario.brouteurPlante.wait.why',
+        hint: 'scenario.brouteurPlante.wait.hint',
+      },
+      check: {
+        title: 'scenario.brouteurPlante.check.title',
+        action: 'scenario.brouteurPlante.check.action',
+        why: 'scenario.brouteurPlante.check.why',
+        hint: 'scenario.brouteurPlante.check.hint',
       },
     },
   },

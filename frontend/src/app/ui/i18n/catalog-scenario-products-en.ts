@@ -19,6 +19,14 @@ import {
 } from '../../sim/classroom-scenario-sludge';
 import { SCAVENGERS_ROT_SECONDS } from '../../sim/classroom-scenario-scavengers';
 import {
+  GRAZER_FRAGILE_GROWTH,
+  GRAZER_LAMP_MIN_HOURS,
+  GRAZER_START_PERCENT,
+  GRAZER_TARGET_PERCENT,
+  GRAZER_WAIT_DAYS,
+  GRAZER_WATCH_PERCENT,
+} from '../../sim/classroom-scenario-grazer';
+import {
   CLOWN_PREFERRED,
   REEF_ANEMONES_CHANGE_PERCENT,
   REEF_ANEMONES_GUESTS,
@@ -268,4 +276,27 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.bacTransfert.watch.action': `Let it run (speed ×4) and watch the platy in its new tank: swimming, appetite, fins. Feed the neons left at the shop with one click. The step is ticked after ${TRANSFER_WATCH_DAYS} game day in the transfer tank.`,
   'scenario.bacTransfert.watch.why':
     'A fish stressed by a transfer hides, breathes fast, clamps its fins or refuses to eat. None of that here: the acclimation was done before the transfer.',
+  'scenario.condition.grazerBalance':
+    'At least {grazers} algae grazer, glass covered at most {coverage}%, fragile plant grown by at least {growth} voxels',
+  'scenario.brouteurPlante.title': 'The grazer and the fragile plant',
+  'scenario.brouteurPlante.goal':
+    'Deal with algae using a grazer, without harming a plant that needs a lot of light: compare this gesture with the one that cuts the light.',
+  'scenario.brouteurPlante.conclusion':
+    'The grazer dealt with the algae and the fragile plant kept growing. Cutting the light would have left the algae in place and stopped the ludwigia: we choose the gesture that solves the problem without creating another one.',
+  'scenario.brouteurPlante.measure.title': 'Note the algae',
+  'scenario.brouteurPlante.measure.action':
+    'Turn around the tank: count the green spots on the glass and find the ludwigia among the plants. Then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.brouteurPlante.measure.why': `The glass is covered in algae at ${GRAZER_START_PERCENT}%, above the “bloom” alert (${GRAZER_WATCH_PERCENT}%). Nitrates are low and the lamp is at its normal setting: the algae no longer grow back, but those already there stay. We take notes before acting.`,
+  'scenario.brouteurPlante.add.title': 'Add an algae grazer',
+  'scenario.brouteurPlante.add.action':
+    'Settings, Population: add a nerite snail, an otocinclus, a bristlenose pleco or a cherry shrimp. Do not touch the lighting.',
+  'scenario.brouteurPlante.add.why': `These animals rasp the algae off the glass and the decor when they are hungry. Cutting the light looks simpler, but the ludwigia needs a lot of light: at ${GRAZER_LAMP_MIN_HOURS} h a day, it stops growing, and the algae already there do not leave either (game approximation).`,
+  'scenario.brouteurPlante.wait.title': 'Let it graze',
+  'scenario.brouteurPlante.wait.action': `Let the tank run (speed ×4) for ${GRAZER_WAIT_DAYS} game day, a small ration a day; watch the grazer on the glass.`,
+  'scenario.brouteurPlante.wait.why':
+    'A grazer eats in small bites, spread over the spots it can reach: the algae recede little by little, not all at once as under the scraper. The plants keep growing in the light.',
+  'scenario.brouteurPlante.check.title': 'Check the algae and the plant',
+  'scenario.brouteurPlante.check.action': `The step is ticked when the glass is covered at most ${GRAZER_TARGET_PERCENT}% and the ludwigia has grown by ${GRAZER_FRAGILE_GROWTH} voxels.`,
+  'scenario.brouteurPlante.check.why':
+    'The grazer made the algae recede without touching the ludwigia: in this game, algae grazers eat no plant. The cherry shrimp and the otocinclus leave the hard spots, few enough to clear the alert (game approximation).',
 };

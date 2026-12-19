@@ -4,6 +4,7 @@ import { MAX_TOTAL_FISH } from './constants';
 import { HOURS_PER_DAY } from './daylight';
 import { MAX_FOOD } from './food';
 import { countOutOf, outOf } from './scenario-bounds';
+import { invalidFragilePlant } from './scenario-grazer-balance';
 import { invalidStartDay } from './scenario-start-season';
 import {
   MAX_HEATER_TEMPERATURE,
@@ -55,7 +56,7 @@ export function invalidStart(start: ScenarioStartTank): string | null {
   if (day !== null) {
     return day;
   }
-  return invalidSickAtStart(start);
+  return invalidSickAtStart(start) ?? invalidFragilePlant(start);
 }
 
 /**

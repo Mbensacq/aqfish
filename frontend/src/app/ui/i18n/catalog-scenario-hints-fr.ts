@@ -298,4 +298,12 @@ export const SCENARIO_HINTS_FR = {
     'Choisissez le platy, puis le bac « Quarantaine » comme destination.',
   'scenario.bacTransfert.watch.hint':
     'Cochez « Afficher la pièce » puis reculez la caméra pour voir le bac de transfert à côté du bac du magasin.',
+  'scenario.brouteurPlante.measure.hint':
+    'Faites tourner la vue pour voir toutes les vitres, puis cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.brouteurPlante.add.hint':
+    'Dans Population, augmentez d’un cran une espèce qui mange les algues. Un néon de plus ne broute pas.',
+  'scenario.brouteurPlante.wait.hint':
+    'Accélérez le temps et suivez le brouteur ; les taches pâlissent l’une après l’autre.',
+  'scenario.brouteurPlante.check.hint':
+    'Laissez encore tourner le bac sans changer l’éclairage ; regardez la ludwigia grandir vers la surface.',
 } as const;

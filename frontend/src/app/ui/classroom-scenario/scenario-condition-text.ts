@@ -165,6 +165,12 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
       temperature: w.number(c.temperature, CELSIUS_DIGITS),
       ph: w.number(c.ph, PH_DIGITS),
     }),
+  'grazer-balance': (c, w) =>
+    w.t('scenario.condition.grazerBalance', {
+      grazers: c.grazers,
+      coverage: w.number(c.coverage * 100, PERCENT_DIGITS),
+      growth: w.number(c.growth, 0),
+    }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

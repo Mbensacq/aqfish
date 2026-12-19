@@ -332,6 +332,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     heater: 25,
     temperature: 24,
     withoutPlants: true,
+    fragilePlant: 'ludwigia',
     nitrate: 10,
     ammonia: 0,
     nitrite: 0,
@@ -404,6 +405,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
       temperature: 1,
       ph: 0.2,
     },
+    'grazer-balance': { kind: 'grazer-balance', grazers: 1, coverage: 0.15, growth: 5 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1630,5 +1632,95 @@ describe('parseScenario : un bac de transfert pour l’achat (#1277)', () => {
     scenario.steps[1]['condition'] = acclimated({ ph: MARK });
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : le brouteur et la plante fragile (#1278)', () => {
+  const grazer = classroomScenarioById('brouteur-plante') as ClassroomScenario;
+
+  /** Analyse « Le brouteur et la plante fragile » modifiée par `patch`. */
+  function parseGrazer(patch: (scenario: Raw) => void) {
+    const scenario = raw(grazer);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (vérifier) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition d'équilibre de la consigne, modifiée par `change`. */
+  const balance = (change: Record<string, unknown>) => ({
+    kind: 'grazer-balance',
+    grazers: 1,
+    coverage: 0.15,
+    growth: 5,
+    ...change,
+  });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(grazer).toBeDefined();
+    expect(parseScenario(exportScenario(grazer))).toEqual({ ok: true, scenario: grazer });
+  });
+
+  it('condition « grazer-balance » : bornes comprises, acceptée', () => {
+    for (const change of [
+      { grazers: MAX_TOTAL_FISH },
+      { coverage: 0 },
+      { coverage: 1 },
+      { growth: 0 },
+      { growth: 13 },
+    ]) {
+      expect(parseGrazer(last(balance(change))).ok, JSON.stringify(change)).toBe(true);
+    }
+  });
+
+  it('brouteurs nuls ou fractionnaires, couverture ou pousse hors bornes : scénario refusé', () => {
+    for (const change of [
+      { grazers: 0 },
+      { grazers: 1.5 },
+      { grazers: MAX_TOTAL_FISH + 1 },
+      { coverage: -0.1 },
+      { coverage: 1.1 },
+      { growth: -1 },
+      { growth: 1001 },
+    ]) {
+      const error = errorOf(parseGrazer(last(balance(change))));
+      expect(error.code, JSON.stringify(change)).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(
+      parseGrazer(last({ kind: 'grazer-balance', grazers: 1, coverage: 0.1 })),
+    );
+    expect(missing.path).toBe('steps[3].condition.growth');
+    for (const value of ['1', null, true, [1], {}]) {
+      const error = errorOf(parseGrazer(last(balance({ coverage: value }))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.coverage');
+    }
+    const extra = errorOf(parseGrazer(last(balance({ species: 'neritine' }))));
+    expect(extra.path).toBe('steps[3].condition.species');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(grazer);
+    scenario.steps[3]['condition'] = balance({ growth: MARK });
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+
+  it('plante fragile de départ : espèce inconnue refusée à son chemin, plante non à tige refusée', () => {
+    const unknown = errorOf(parseGrazer((s) => (s.start['fragilePlant'] = 'licorne')));
+    expect(unknown.code).toBe('unknown-value');
+    expect(unknown.path).toBe('start.fragilePlant');
+    expect(unknown.detail).toEqual({ kind: 'unknown', list: 'plant-species', received: 'licorne' });
+    const wrong = errorOf(parseGrazer((s) => (s.start['fragilePlant'] = 3)));
+    expect(wrong.code).toBe('wrong-type');
+    const floating = errorOf(parseGrazer((s) => (s.start['fragilePlant'] = 'salvinia')));
+    expect(floating.code).toBe('invalid-scenario');
+    expect(parseGrazer((s) => (s.start['fragilePlant'] = 'cabomba')).ok).toBe(true);
   });
 });

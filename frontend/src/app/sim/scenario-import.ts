@@ -11,6 +11,7 @@ import { isScenarioLevel } from './scenario-level';
 import { scenarioProblem, type ScenarioProblem } from './scenario-validation';
 import { isCurrentLevel } from './water-current';
 import { isNestGoal } from './scenario-bubble-nest';
+import { isPlantSpeciesId } from './plant-species';
 import { MAX_CONCENTRATIONS } from './water-units';
 
 /**
@@ -75,7 +76,8 @@ export type ScenarioImportList =
   | 'maintenance-task'
   | 'current-level'
   | 'nest-phase'
-  | 'level';
+  | 'level'
+  | 'plant-species';
 
 /**
  * Précision d'un refus, sans texte (#1204) : les valeurs `received` sont recopiées du fichier
@@ -262,6 +264,7 @@ const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   heater: { check: isNumber, optional: true },
   temperature: { check: isNumber, optional: true },
   withoutPlants: { check: isBoolean, optional: true },
+  fragilePlant: { check: oneOf(isPlantSpeciesId, 'plant-species'), optional: true },
   nitrate: { check: isNumber, optional: true },
   ammonia: { check: isNumber, optional: true },
   nitrite: { check: isNumber, optional: true },
@@ -345,6 +348,7 @@ const CONDITION_FIELDS: {
     temperature: isNumber,
     ph: isNumber,
   },
+  'grazer-balance': { grazers: isNumber, coverage: isNumber, growth: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

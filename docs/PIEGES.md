@@ -2831,3 +2831,10 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   (`scenario-teacher-sheet.spec.ts`) refuse tout mot de la liste `le|la|les|des|une|pour|avec`,
   y compris le verbe anglais « pour » (« pour 2 doses »). Écrire « add » dans les textes anglais
   des scénarios. (2026-12-19)
+- **Les brouteurs d'algues ne mangent aucune plante** (cycle 494, #1278) : `GRAZERS`
+  (`sim/grazing.ts`) ne touche qu'aux plaques d'algues ; seuls le poisson rouge et le koï
+  grignotent des plantes (`PLANT_EATERS`), et aucun des deux ne vit dans le bac tropical. Une
+  « plante fragile » ne se lit donc que par la lumière : à 4 h (minimum de la lampe), une plante à
+  besoin `fort` ne pousse plus, elle ne dépérit que sous ce seuil. Aucune plante du décor par
+  défaut n'est exigeante (élodée partout) : un bac de départ en veut une par
+  `ScenarioStartTank.fragilePlant`. (2026-12-19)

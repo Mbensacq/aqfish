@@ -161,6 +161,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'platy still in the starting tank, water within 1 °C and 0.2 pH of a transfer tank',
       ],
       [
+        { kind: 'grazer-balance', grazers: 1, coverage: 0.15, growth: 5 },
+        'Au moins 1 brouteur d’algues, vitres couvertes à 15 % au plus, plante fragile poussée d’au moins 5 voxels',
+        'At least 1 algae grazer, glass covered at most 15%, fragile plant grown by at least 5 voxels',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

@@ -34,6 +34,13 @@ import {
   type TransferCondition,
   type TransferFacts,
 } from './scenario-transfer';
+import {
+  grazerBalanceFacts,
+  withFragilePlant,
+  type GrazerBalanceCondition,
+  type GrazerBalanceFacts,
+} from './scenario-grazer-balance';
+import type { PlantSpeciesId } from './plant-species';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -284,7 +291,12 @@ export type ScenarioCondition =
    * Eau du bac affiché rapprochée de celle d'un bac de transfert, l'animal de `species` encore au
    * départ : écarts d'au plus `temperature` °C et `ph` (`sim/scenario-transfer.ts`, #1277).
    */
-  | TransferCondition;
+  | TransferCondition
+  /**
+   * Au moins `grazers` brouteurs d'algues, vitres couvertes à `coverage` au plus, plante fragile
+   * poussée d'au moins `growth` voxels (`sim/scenario-grazer-balance.ts`, #1278).
+   */
+  | GrazerBalanceCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -315,6 +327,11 @@ export interface ScenarioStartTank {
   readonly temperature?: number;
   /** Vrai : les plantes du décor par défaut sont retirées (#1131) ; absent : décor complet. */
   readonly withoutPlants?: boolean;
+  /**
+   * Espèce donnée à la première plante à tige du décor, une plante fragile (#1278,
+   * `withFragilePlant`) ; absente : décor inchangé.
+   */
+  readonly fragilePlant?: PlantSpeciesId;
   /** Nitrates au départ, en mg/L ; absents : ceux du bac par défaut (#1131). */
   readonly nitrate?: number;
   /** Ammoniaque au départ, en mg/L ; absente : celle du bac par défaut (#1149, eau chargée). */
@@ -587,6 +604,10 @@ export interface ScenarioFacts {
   readonly speciesHere: TransferFacts['speciesHere'];
   /** Écart d'eau avec chaque bac de transfert de la pièce (`transferFacts`, #1277). */
   readonly transferGaps: TransferFacts['transferGaps'];
+  /** Brouteurs d'algues du bac (`grazerBalanceFacts`, #1278). */
+  readonly grazers: GrazerBalanceFacts['grazers'];
+  /** Pousse de la plante fragile la moins poussée, −1 sans aucune (`grazerBalanceFacts`, #1278). */
+  readonly fragileGrowth: GrazerBalanceFacts['fragileGrowth'];
 }
 
 /** Avancement d'un scénario. */
@@ -687,6 +708,7 @@ export function scenarioFacts(
     anemoneGuests: countAnemoneGuests(world.entities),
     ...nightRestFacts(world.entities, hour),
     ...transferFacts(world.entities, transferWater(world.water), quarantine.waters),
+    ...grazerBalanceFacts(world.entities, world.decor, world.water.plantGrowth),
   };
 }
 
@@ -745,6 +767,9 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
       world,
       world.decor.filter((item) => item.kind !== 'plant'),
     );
+  }
+  if (start.fragilePlant !== undefined) {
+    setDecorInPlace(world, withFragilePlant(world.decor, start.fragilePlant));
   }
   applyStartWaterInPlace(world.water as MutableWaterState, start);
   scatterLeftoversInPlace(world, start.leftoverFood ?? 0);

@@ -285,4 +285,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Choose the platy, then the “Quarantine” tank as the destination.',
   'scenario.bacTransfert.watch.hint':
     'Tick “Show the room” then pull the camera back to see the transfer tank next to the shop tank.',
+  'scenario.brouteurPlante.measure.hint':
+    'Turn the view to see all the glass, then click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.brouteurPlante.add.hint':
+    'In Population, raise by one step a species that eats algae. One more neon does not graze.',
+  'scenario.brouteurPlante.wait.hint':
+    'Speed up time and follow the grazer; the spots fade one after another.',
+  'scenario.brouteurPlante.check.hint':
+    'Let the tank run longer without changing the lighting; watch the ludwigia grow towards the surface.',
 };
