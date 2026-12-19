@@ -17954,6 +17954,12 @@
           "debut": "2026-12-19T13:54:15.919Z",
           "fin": "2026-12-19T14:33:55.007Z",
           "note": "PR #1293 : world.ts 1471→1277 lignes (world-features, world-place-tables), roadmap v1.59/v1.60, CI verte du 1er coup ; captures 208 identiques à c495, 1 instable connue"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T14:34:40.551Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
