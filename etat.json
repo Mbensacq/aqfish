@@ -17816,6 +17816,12 @@
           "debut": "2026-12-19T07:18:10.773Z",
           "fin": "2026-12-19T07:31:54.185Z",
           "note": "Verdict OK, 0 bug, 198/199 captures identiques (1 nouvelle : panneau du scénario), lint+unitaires+e2e ciblés ok ; e2e complet laissé à la CI"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T07:32:33.360Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
