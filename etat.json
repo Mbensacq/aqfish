@@ -17764,10 +17764,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T03:30:44.923Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T03:31:06.723Z",
+          "note": "Issue #1275 : scénario « Le récif et ses anémones » (S)"
         }
       },
       "metriques": {}
