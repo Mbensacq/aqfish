@@ -17732,6 +17732,12 @@
           "debut": "2026-12-19T01:16:14.038Z",
           "fin": "2026-12-19T01:16:36.035Z",
           "note": "Issue #1274 : scénario « Les nettoyeurs du fond » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T01:17:14.415Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
