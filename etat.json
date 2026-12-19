@@ -17950,10 +17950,10 @@
           "note": "Issue #1292 : Rétro sprint 71 + 5 issues du sprint 72 (#1287 à #1291) (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T13:54:15.919Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T14:33:55.007Z",
+          "note": "PR #1293 : world.ts 1471→1277 lignes (world-features, world-place-tables), roadmap v1.59/v1.60, CI verte du 1er coup ; captures 208 identiques à c495, 1 instable connue"
         }
       },
       "metriques": {}
