@@ -17710,10 +17710,10 @@
           "note": "Verdict OK, 0 bug, 175 captures communes identiques à c488 (+42 nouvelles), lint ok ; verify/e2e complets non rejoués en local"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T00:38:25.163Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T01:15:27.349Z",
+          "note": "PR #1280 fusionnée → v1.58.6 ; release, déploiement et CI main vertes ; #1269 et #1279 closes ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
