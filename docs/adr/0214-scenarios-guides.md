@@ -1534,3 +1534,35 @@ ADR 0055), qu'un débutant prend pour une maladie.
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `nuit-repos` (bac de
   départ nourri, horloge hors du monde).
+
+## Lot 49 : « Un bac de transfert pour l'achat » (#1277, Dev, cycle 493)
+
+Quatrième scénario de l'épopée v1.59 : l'acclimatation d'un animal qui change d'eau.
+
+- **Ce que la simulation fait, et ne fait pas** : le choc d'un transfert n'est pas modélisé ;
+  `transferFish` (`sim/tank-transfer.ts`) ne refuse qu'une eau hors de la plage tolérée de
+  l'espèce. Les bacs posés de la pièce sont figés (ADR 0061, lot 2) : l'eau du bac de transfert
+  (le bac posé par « Isoler en quarantaine », eau neuve à 24 °C et pH 7) ne bouge pas, et l'on ne
+  règle que l'eau du bac affiché. Le scénario s'adapte : le bac affiché joue le bac du magasin, dont
+  on amène l'eau vers celle du bac de transfert **avant** le transfert, comme on mêle peu à peu
+  l'eau d'arrivée à celle du sachet. Le modèle de simulation, le rendu et la sauvegarde ne
+  changent pas.
+- **Bac de départ** : tropical mûr, huit néons et un platy (seul de son espèce), eau à 21,5 °C,
+  chauffage réglé dessus, pH 7,4 : dans la plage tolérée des deux espèces, sans alerte de
+  température.
+- **Consignes** (quatre) : installer le bac de transfert et tester l'eau (`maintenance-done`
+  `waterTest`) ; rapprocher l'eau, le platy encore au départ (`transfer-acclimated`, 1 °C et 0,2
+  de pH : chauffage à 24 °C et deux doses de « pH − ») ; transférer (`animal-in-quarantine`) ;
+  surveiller un jour de jeu (`quarantine-days-at-least`).
+- **Condition** `transfer-acclimated` (`species` du catalogue, `temperature` dans ]0, 10] °C, `ph`
+  dans ]0, 2]) : vraie quand un animal de l'espèce est encore dans le bac affiché et qu'un bac posé
+  au moins a une eau à moins de ces écarts, sur le même bac (`sim/scenario-transfer.ts`, faits
+  `ScenarioFacts.speciesHere` et `transferGaps`). Les comparaisons tolèrent 1e-9 : 7,4 moins deux doses de
+  0,1 donnent 7,200000000000001. L'eau des bacs posés est lue sur la vue de la liste des bacs
+  (`QuarantineEntry.water`, `QuarantineFacts.waters`, facultatifs), comme la quarantaine.
+- **Le mauvais geste** (testé) : transférer tout de suite sort le platy du bac de départ ; la
+  consigne d'acclimatation reste fausse, même l'eau rapprochée après coup, tant qu'il n'y est pas
+  ramené. Régler le chauffage seul laisse l'écart de pH, la consigne reste fausse.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.bacTransfert.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `bac-transfert`.

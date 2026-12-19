@@ -182,6 +182,38 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { nightRest: Number.NaN, diurnalHealth: 1 } },
     ],
   },
+  'transfer-acclimated': {
+    condition: { kind: 'transfer-acclimated', species: 'platy', temperature: 1, ph: 0.2 },
+    met: [
+      { facts: { speciesHere: ['platy'], transferGaps: [{ temperature: 1, ph: 0.2 }] } },
+      {
+        facts: {
+          speciesHere: ['neon', 'platy'],
+          transferGaps: [
+            { temperature: 3, ph: 0 },
+            { temperature: 0, ph: 0.1 },
+          ],
+        },
+      },
+    ],
+    unmet: [
+      { facts: { speciesHere: ['platy'], transferGaps: [] } },
+      { facts: { speciesHere: ['neon'], transferGaps: [{ temperature: 0, ph: 0 }] } },
+      { facts: { speciesHere: ['platy'], transferGaps: [{ temperature: 1.01, ph: 0 }] } },
+      { facts: { speciesHere: ['platy'], transferGaps: [{ temperature: 0, ph: 0.21 }] } },
+      {
+        facts: {
+          speciesHere: ['platy'],
+          transferGaps: [
+            { temperature: 3, ph: 0 },
+            { temperature: 0, ph: 0.5 },
+          ],
+        },
+      },
+      { facts: { speciesHere: ['platy'], transferGaps: [{ temperature: Number.NaN, ph: 0 }] } },
+      { facts: { speciesHere: ['platy'], transferGaps: [{ temperature: 0, ph: Infinity }] } },
+    ],
+  },
 };
 
 describe('careConditionMet : chaque genre de condition de soin (#1271)', () => {

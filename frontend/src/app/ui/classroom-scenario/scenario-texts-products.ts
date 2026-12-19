@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -257,6 +257,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.nuitRepos.night.action',
         why: 'scenario.nuitRepos.night.why',
         hint: 'scenario.nuitRepos.night.hint',
+      },
+    },
+  },
+  'bac-transfert': {
+    title: 'scenario.bacTransfert.title',
+    conclusion: 'scenario.bacTransfert.conclusion',
+    goal: 'scenario.bacTransfert.goal',
+    steps: {
+      compare: {
+        title: 'scenario.bacTransfert.compare.title',
+        action: 'scenario.bacTransfert.compare.action',
+        why: 'scenario.bacTransfert.compare.why',
+        hint: 'scenario.bacTransfert.compare.hint',
+      },
+      match: {
+        title: 'scenario.bacTransfert.match.title',
+        action: 'scenario.bacTransfert.match.action',
+        why: 'scenario.bacTransfert.match.why',
+        hint: 'scenario.bacTransfert.match.hint',
+      },
+      transfer: {
+        title: 'scenario.bacTransfert.transfer.title',
+        action: 'scenario.bacTransfert.transfer.action',
+        why: 'scenario.bacTransfert.transfer.why',
+        hint: 'scenario.bacTransfert.transfer.hint',
+      },
+      watch: {
+        title: 'scenario.bacTransfert.watch.title',
+        action: 'scenario.bacTransfert.watch.action',
+        why: 'scenario.bacTransfert.watch.why',
+        hint: 'scenario.bacTransfert.watch.hint',
       },
     },
   },

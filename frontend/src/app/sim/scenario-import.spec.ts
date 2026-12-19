@@ -398,6 +398,12 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'scavengers-at-least': { kind: 'scavengers-at-least', count: 2 },
     'anemone-guests-at-least': { kind: 'anemone-guests-at-least', count: 2 },
     'night-rest-observed': { kind: 'night-rest-observed', rest: 1, health: 0.8 },
+    'transfer-acclimated': {
+      kind: 'transfer-acclimated',
+      species: 'platy',
+      temperature: 1,
+      ph: 0.2,
+    },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1545,6 +1551,83 @@ describe('parseScenario : la nuit, le bac dort (#1276)', () => {
     const MARK = 987654321;
     const scenario = raw(night);
     scenario.steps[2]['condition'] = { kind: 'night-rest-observed', rest: MARK, health: 0.8 };
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : un bac de transfert pour l’achat (#1277)', () => {
+  const transfer = classroomScenarioById('bac-transfert') as ClassroomScenario;
+
+  /** Analyse « Un bac de transfert pour l'achat » modifiée par `patch`. */
+  function parseTransfer(patch: (scenario: Raw) => void) {
+    const scenario = raw(transfer);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Deuxième consigne (rapprocher l'eau) remplacée par `condition`. */
+  const second = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[1]['condition'] = condition);
+
+  /** Condition d'acclimatation de la consigne, modifiée par `change`. */
+  const acclimated = (change: Record<string, unknown>) => ({
+    kind: 'transfer-acclimated',
+    species: 'platy',
+    temperature: 1,
+    ph: 0.2,
+    ...change,
+  });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(transfer).toBeDefined();
+    expect(parseScenario(exportScenario(transfer))).toEqual({ ok: true, scenario: transfer });
+  });
+
+  it('condition « transfer-acclimated » : écarts dans ]0, max], espèce du catalogue, acceptée', () => {
+    for (const change of [
+      { temperature: 0.1, ph: 0.01 },
+      { temperature: 10, ph: 2 },
+      { species: 'neon' },
+    ]) {
+      const parsed = parseTransfer(second(acclimated(change)));
+      expect(parsed.ok, JSON.stringify(change)).toBe(true);
+    }
+  });
+
+  it('écart nul, négatif ou trop grand : scénario refusé', () => {
+    for (const change of [
+      { temperature: 0 },
+      { temperature: -1 },
+      { temperature: 10.5 },
+      { ph: 0 },
+      { ph: 2.5 },
+    ]) {
+      const error = errorOf(parseTransfer(second(acclimated(change))));
+      expect(error.code, JSON.stringify(change)).toBe('invalid-scenario');
+    }
+  });
+
+  it('espèce inconnue, champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const unknown = errorOf(parseTransfer(second(acclimated({ species: 'licorne' }))));
+    expect(unknown.path).toBe('steps[1].condition.species');
+    const missing = errorOf(
+      parseTransfer(second({ kind: 'transfer-acclimated', species: 'platy', temperature: 1 })),
+    );
+    expect(missing.path).toBe('steps[1].condition.ph');
+    for (const value of ['1', null, true, [1], {}]) {
+      const error = errorOf(parseTransfer(second(acclimated({ temperature: value }))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[1].condition.temperature');
+    }
+    const extra = errorOf(parseTransfer(second(acclimated({ rest: 1 }))));
+    expect(extra.path).toBe('steps[1].condition.rest');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(transfer);
+    scenario.steps[1]['condition'] = acclimated({ ph: MARK });
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

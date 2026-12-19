@@ -31,6 +31,16 @@ import {
   NIGHT_REST_HEALTH_PERCENT,
 } from '../../sim/classroom-scenario-night-rest';
 import {
+  TRANSFER_ARRIVAL_PH,
+  TRANSFER_ARRIVAL_TEMPERATURE,
+  TRANSFER_PH_DOSES,
+  TRANSFER_PH_GAP,
+  TRANSFER_START_PH,
+  TRANSFER_START_TEMPERATURE,
+  TRANSFER_TEMPERATURE_GAP,
+  TRANSFER_WATCH_DAYS,
+} from '../../sim/classroom-scenario-transfer';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
@@ -234,4 +244,28 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.nuitRepos.night.action':
     'In the dead of night, hover over a neon resting near the bottom (or touch it): its label opens its card, which shows its health. Do not treat the tank.',
   'scenario.nuitRepos.night.why': `A sleeping fish is not sick: its health stays above ${NIGHT_REST_HEALTH_PERCENT} %, with no white spot and no damaged fin. A treatment without a patient is useless; in this game, it is refused anyway (game approximation).`,
+  'scenario.condition.transferAcclimated':
+    '{species} still in the starting tank, water within {temperature} °C and {ph} pH of a transfer tank',
+  'scenario.bacTransfert.title': 'A transfer tank for the new purchase',
+  'scenario.bacTransfert.goal':
+    'Learn to move an animal from one water to another without shock: compare the two waters and bring them closer before the transfer, not after.',
+  'scenario.bacTransfert.conclusion':
+    'The platy changed water without shock: we compared the two waters, brought the starting water closer to the arrival water, and only then made the transfer. An animal tipped at once into a different water is stressed, and a stressed fish falls ill more easily.',
+  'scenario.bacTransfert.compare.title': 'Compare the two waters',
+  'scenario.bacTransfert.compare.action':
+    'Settings, Tank and setting: “Quarantine” to set up the transfer tank. Then “Maintenance” at the bottom: “Done” on “Water test” for the shop tank.',
+  'scenario.bacTransfert.compare.why': `The shop tank is at ${TRANSFER_START_TEMPERATURE} °C and pH ${TRANSFER_START_PH}; the transfer tank, filled with fresh water, is at ${TRANSFER_ARRIVAL_TEMPERATURE} °C and pH ${TRANSFER_ARRIVAL_PH}. A fish tipped at once from one water into the other suffers a shock: first find out the gap.`,
+  'scenario.bacTransfert.match.title': 'Bring the starting water closer',
+  'scenario.bacTransfert.match.action': `With the platy still in the shop tank: set the heater to ${TRANSFER_ARRIVAL_TEMPERATURE} °C (Settings, Water and equipment), then add ${TRANSFER_PH_DOSES} spaced doses of “pH −” (Settings, Care and products). The step is ticked when the gap is under ${TRANSFER_TEMPERATURE_GAP} °C and ${TRANSFER_PH_GAP} pH.`,
+  'scenario.bacTransfert.match.why':
+    'In real life, the arrival water is mixed little by little into the water of the bag so the fish gets used to it. Here, the transfer tank does not change: we gently bring the starting water towards its water (game approximation).',
+  'scenario.bacTransfert.transfer.title': 'Transfer the platy',
+  'scenario.bacTransfert.transfer.action':
+    'Settings, Tank and setting: “Move with the net” the platy to “Quarantine”, the transfer tank.',
+  'scenario.bacTransfert.transfer.why':
+    'The two waters are now close: the platy changes tank without a shock of temperature or pH.',
+  'scenario.bacTransfert.watch.title': 'Watch the platy',
+  'scenario.bacTransfert.watch.action': `Let it run (speed ×4) and watch the platy in its new tank: swimming, appetite, fins. Feed the neons left at the shop with one click. The step is ticked after ${TRANSFER_WATCH_DAYS} game day in the transfer tank.`,
+  'scenario.bacTransfert.watch.why':
+    'A fish stressed by a transfer hides, breathes fast, clamps its fins or refuses to eat. None of that here: the acclimation was done before the transfer.',
 };

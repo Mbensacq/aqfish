@@ -15,6 +15,7 @@ import {
 } from './quarantine-text';
 import { TREATMENTS, type AcceptedTreatment, type TreatmentKind } from './treatment';
 import { cloneWorld, doseWorldBacteriaStarterInPlace, treatWorldInPlace } from './world';
+import { transferWater, type TransferWater } from './scenario-transfer';
 
 /**
  * Bac de quarantaine (issue #547, épopée v1.16, ADR 0127) : un petit bac posé dans la pièce où
@@ -188,6 +189,8 @@ export interface QuarantineEntry {
   readonly treating: boolean;
   /** Animaux au ventre gonflé de l'hydropisie (`countDropsyVisible`, #1243) ; absent : aucun. */
   readonly dropsy?: number;
+  /** Température et pH de l'eau du bac (#1277, acclimatation avant un transfert). */
+  readonly water?: TransferWater;
 }
 
 /** Ce que la liste des bacs montre de la quarantaine (#547). */
@@ -219,6 +222,7 @@ export function quarantineView(
       filter: immatureFilterPercent(tank),
       treating: tank.world.water.ichCure !== undefined,
       ...dropsyEntry(tank),
+      water: transferWater(tank.world.water),
     })),
     sickHere: sickCount(selected),
   };
@@ -228,6 +232,11 @@ export function quarantineView(
 function dropsyEntry(tank: Pick<RoomTank, 'world'>): { readonly dropsy?: number } {
   const dropsy = countDropsyVisible(tank.world.entities);
   return dropsy > 0 ? { dropsy } : {};
+}
+
+/** Deux eaux égales, ou toutes deux absentes. */
+function sameWater(a: TransferWater | undefined, b: TransferWater | undefined): boolean {
+  return a === b || (a?.temperature === b?.temperature && a?.ph === b?.ph);
 }
 
 /** Deux vues égales (signal de l'hôte : pas de nouvelle valeur à chaque relevé). */
@@ -244,6 +253,7 @@ export function sameQuarantine(a: QuarantineView, b: QuarantineView): boolean {
         t.filter === u.filter &&
         t.treating === u.treating &&
         (t.dropsy ?? 0) === (u.dropsy ?? 0) &&
+        sameWater(t.water, u.water) &&
         t.species.length === u.species.length &&
         t.species.every((s, j) => s === u.species[j])
       );
@@ -254,12 +264,14 @@ export function sameQuarantine(a: QuarantineView, b: QuarantineView): boolean {
 /**
  * Ce qu'un scénario guidé lit de la quarantaine (#1177, ADR 0214) : espèces présentes dans les
  * bacs de quarantaine, sans doublon, cure des points blancs en cours dans l'un d'eux, et animaux
- * au ventre gonflé de l'hydropisie, tous bacs de quarantaine confondus (#1243 ; absent : aucun).
+ * au ventre gonflé de l'hydropisie, tous bacs de quarantaine confondus (#1243 ; absent : aucun),
+ * et l'eau de chacun, dans l'ordre de la liste (#1277 ; absente : aucun bac).
  */
 export interface QuarantineFacts {
   readonly quarantined: readonly SpeciesId[];
   readonly quarantineTreatment: boolean;
   readonly dropsyVisible?: number;
+  readonly waters?: readonly TransferWater[];
 }
 
 /** Aucune quarantaine : rien d'isolé, rien de soigné. */
@@ -274,5 +286,6 @@ export function quarantineFacts(view: QuarantineView): QuarantineFacts {
     quarantined: [...new Set(view.tanks.flatMap((tank) => tank.species))],
     quarantineTreatment: view.tanks.some((tank) => tank.treating),
     dropsyVisible: view.tanks.reduce((sum, tank) => sum + (tank.dropsy ?? 0), 0),
+    waters: view.tanks.flatMap((tank) => (tank.water === undefined ? [] : [tank.water])),
   };
 }

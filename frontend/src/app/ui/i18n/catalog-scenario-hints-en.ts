@@ -277,4 +277,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Watch the time-of-day indicator; the simulation must run, without freezing the time in broad daylight.',
   'scenario.nuitRepos.night.hint':
     'Wait for the moon to replace the sun in the indicator, then hover over a neon. Corydoras still swimming are normal.',
+  'scenario.bacTransfert.compare.hint':
+    'The “Quarantine” button is in Settings, Tank and setting section; the temperature and pH of the displayed tank are in the dashboard.',
+  'scenario.bacTransfert.match.hint':
+    'Do not transfer yet: if the platy has already left, bring it back to the shop tank. Speed up time, the water warms up little by little; the second dose of “pH −” is only accepted after a wait.',
+  'scenario.bacTransfert.transfer.hint':
+    'Choose the platy, then the “Quarantine” tank as the destination.',
+  'scenario.bacTransfert.watch.hint':
+    'Tick “Show the room” then pull the camera back to see the transfer tank next to the shop tank.',
 };

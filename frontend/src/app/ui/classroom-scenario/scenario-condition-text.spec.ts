@@ -156,6 +156,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Night rest of day fish: at least 100 %, health at least 80 %',
       ],
       [
+        { kind: 'transfer-acclimated', species: 'platy', temperature: 1, ph: 0.2 },
+        'platy encore au départ, eau à moins de 1 °C et 0,2 de pH d’un bac de transfert',
+        'platy still in the starting tank, water within 1 °C and 0.2 pH of a transfer tank',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

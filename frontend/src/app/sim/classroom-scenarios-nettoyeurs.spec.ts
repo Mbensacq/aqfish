@@ -101,10 +101,10 @@ function factsWith(scavengers: number): ScenarioFacts {
 }
 
 describe('scénario « Les nettoyeurs du fond » (#1274)', () => {
-  it('valide, proposé troisième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé quatrième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(SCAVENGERS_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('nettoyeurs-fond')).toBe(SCAVENGERS_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-3)).toBe(SCAVENGERS_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-4)).toBe(SCAVENGERS_SCENARIO);
     expect(SCAVENGERS_SCENARIO.level).toBe('decouverte');
     expect(SCAVENGERS_SCENARIO.durationMinutes).toBe(15);
     expect(SCAVENGERS_SCENARIO.steps.map((step) => step.id)).toEqual([

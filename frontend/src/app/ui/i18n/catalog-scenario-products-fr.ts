@@ -31,6 +31,15 @@ import {
   NIGHT_REST_HEALTH_PERCENT,
 } from '../../sim/classroom-scenario-night-rest';
 import {
+  TRANSFER_ARRIVAL_TEMPERATURE,
+  TRANSFER_ARRIVAL_TEXT,
+  TRANSFER_PH_DOSES,
+  TRANSFER_PH_GAP,
+  TRANSFER_START_TEXT,
+  TRANSFER_TEMPERATURE_GAP,
+  TRANSFER_WATCH_DAYS,
+} from '../../sim/classroom-scenario-transfer';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
@@ -236,4 +245,28 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.nuitRepos.night.action':
     'En pleine nuit, survolez un néon posé près du fond (ou touchez-le) : son cartel ouvre sa fiche, qui montre sa santé. Ne traitez pas le bac.',
   'scenario.nuitRepos.night.why': `Un poisson qui dort n’est pas malade : sa santé reste au-dessus de ${NIGHT_REST_HEALTH_PERCENT} %, sans point blanc ni nageoire abîmée. Un traitement sans malade est inutile ; dans ce jeu, il est d’ailleurs refusé (approximation de jeu).`,
+  'scenario.condition.transferAcclimated':
+    '{species} encore au départ, eau à moins de {temperature} °C et {ph} de pH d’un bac de transfert',
+  'scenario.bacTransfert.title': 'Un bac de transfert pour l’achat',
+  'scenario.bacTransfert.goal':
+    'Apprendre à déplacer un animal d’une eau à une autre sans choc : comparer les deux eaux et les rapprocher avant le transfert, pas après.',
+  'scenario.bacTransfert.conclusion':
+    'Le platy a changé d’eau sans choc : on a comparé les deux eaux, rapproché celle du départ de celle d’arrivée, puis seulement transféré. Un animal versé d’un coup dans une eau différente est stressé, et un poisson stressé tombe plus facilement malade.',
+  'scenario.bacTransfert.compare.title': 'Comparer les deux eaux',
+  'scenario.bacTransfert.compare.action':
+    'Réglages, Bac et milieu : « Isoler en quarantaine » pour installer le bac de transfert. Puis « Entretien » en bas : « Fait » sur « Test de l’eau » du bac du magasin.',
+  'scenario.bacTransfert.compare.why': `Le bac du magasin est à ${TRANSFER_START_TEXT} ; le bac de transfert, rempli d’eau neuve, est à ${TRANSFER_ARRIVAL_TEXT}. Un poisson versé d’un coup d’une eau à l’autre subit un choc : il faut d’abord connaître l’écart.`,
+  'scenario.bacTransfert.match.title': 'Rapprocher l’eau du départ',
+  'scenario.bacTransfert.match.action': `Le platy encore dans le bac du magasin : réglez le chauffage à ${frenchNumber(TRANSFER_ARRIVAL_TEMPERATURE)} °C (Réglages, Eau et matériel), puis versez ${TRANSFER_PH_DOSES} doses de « pH − » espacées (Réglages, Soins et produits). La consigne se coche à moins de ${frenchNumber(TRANSFER_TEMPERATURE_GAP)} °C et ${frenchNumber(TRANSFER_PH_GAP)} de pH d’écart.`,
+  'scenario.bacTransfert.match.why':
+    'Dans la réalité, on mêle peu à peu l’eau d’arrivée à celle du sachet pour que le poisson s’habitue. Ici, le bac de transfert ne bouge pas : on amène doucement l’eau du départ vers la sienne (approximation de jeu).',
+  'scenario.bacTransfert.transfer.title': 'Transférer le platy',
+  'scenario.bacTransfert.transfer.action':
+    'Réglages, Bac et milieu : « Transférer à l’épuisette » le platy vers « Quarantaine », le bac de transfert.',
+  'scenario.bacTransfert.transfer.why':
+    'Les deux eaux sont maintenant proches : le platy change de bac sans choc de température ni de pH.',
+  'scenario.bacTransfert.watch.title': 'Surveiller le platy',
+  'scenario.bacTransfert.watch.action': `Laissez tourner (vitesse ×4) et regardez le platy dans son nouveau bac : nage, appétit, nageoires. Nourrissez d’un clic les néons restés au magasin. La consigne se coche après ${TRANSFER_WATCH_DAYS} jour de jeu dans le bac de transfert.`,
+  'scenario.bacTransfert.watch.why':
+    'Un poisson stressé par un transfert se cache, respire vite, serre ses nageoires ou refuse de manger. Rien de tout cela ici : l’acclimatation a été faite avant le transfert.',
 } as const;

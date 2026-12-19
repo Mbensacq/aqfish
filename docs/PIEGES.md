@@ -2821,3 +2821,13 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   autre heure le dit par `ScenarioStartTank.startHour`, que la session met dans l'horloge des
   réglages, pas en décalant `World.time`. Dans les tests de bout en bout, l'heure affichée est
   l'attribut `data-aqfish-hour` de `app-aquarium-host`, pas du `body`. (2026-12-19)
+- **Un bac posé de la pièce ne vit pas** (cycle 493, #1277) : seul le bac affiché avance ; un bac
+  posé (quarantaine, bac de transfert) garde son eau et ses animaux figés (ADR 0061, lot 2). Son
+  eau reste celle d'un bac neuf (24 °C et pH 7 en tropical), et un animal qui y est transféré n'y
+  a ni faim ni soins. Une consigne qui compare deux bacs règle donc l'eau du bac affiché. Un test
+  de scénario ne doit pas faire avancer le bac posé (`advanceEcosystemInPlace`), sinon il teste
+  une pièce qui n'existe pas dans l'interface. (2026-12-19)
+- **« pour » est aussi un mot anglais** (cycle 493, #1277) : la fiche de l'enseignant en anglais
+  (`scenario-teacher-sheet.spec.ts`) refuse tout mot de la liste `le|la|les|des|une|pour|avec`,
+  y compris le verbe anglais « pour » (« pour 2 doses »). Écrire « add » dans les textes anglais
+  des scénarios. (2026-12-19)
