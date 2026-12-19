@@ -17962,10 +17962,10 @@
           "note": "Verdict OK, 0 bug, 208 captures identiques à c495 (1 instable connue), 9324 tests verts, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T15:22:22.010Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T15:59:10.316Z",
+          "note": "PR #1293 fusionnée → v1.59.6 ; déplacement pur vérifié ; release, déploiement et CI main vertes ; #1292 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
