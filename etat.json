@@ -17956,10 +17956,10 @@
           "note": "PR #1293 : world.ts 1471→1277 lignes (world-features, world-place-tables), roadmap v1.59/v1.60, CI verte du 1er coup ; captures 208 identiques à c495, 1 instable connue"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T14:34:40.551Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T15:21:46.255Z",
+          "note": "Verdict OK, 0 bug, 208 captures identiques à c495 (1 instable connue), 9324 tests verts, CI verte"
         }
       },
       "metriques": {}
