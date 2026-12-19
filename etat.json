@@ -17768,6 +17768,12 @@
           "debut": "2026-12-19T03:30:44.923Z",
           "fin": "2026-12-19T03:31:06.723Z",
           "note": "Issue #1275 : scénario « Le récif et ses anémones » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T03:31:45.624Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
