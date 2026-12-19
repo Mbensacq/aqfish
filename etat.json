@@ -17800,10 +17800,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T06:26:31.835Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T06:26:54.841Z",
+          "note": "Issue #1276 : scénario « La nuit, le bac dort » (S)"
         }
       },
       "metriques": {}
