@@ -17888,6 +17888,12 @@
           "debut": "2026-12-19T10:56:50.404Z",
           "fin": "2026-12-19T11:04:41.564Z",
           "note": "Verdict OK, 0 bug, 168 captures identiques + 1 nouvelle, lint+unitaires ciblés+e2e ciblé ok ; e2e complet laissé à la CI"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T11:05:18.726Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
