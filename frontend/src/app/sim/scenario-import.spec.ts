@@ -394,6 +394,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'glass-tap-stress-at-most': { kind: 'glass-tap-stress-at-most', count: 3 },
     'shrimp-count-at-least': { kind: 'shrimp-count-at-least', count: 12 },
     'sludge-at-most': { kind: 'sludge-at-most', count: 3 },
+    'scavengers-at-least': { kind: 'scavengers-at-least', count: 2 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1347,6 +1348,62 @@ describe('parseScenario : le bac qui se bouche (#1263)', () => {
     const MARK = 987654321;
     const scenario = raw(sludge);
     scenario.steps[1]['condition'] = { kind: 'sludge-at-most', count: MARK };
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : les nettoyeurs du fond (#1274)', () => {
+  const scavengers = classroomScenarioById('nettoyeurs-fond') as ClassroomScenario;
+
+  /** Analyse « Les nettoyeurs du fond » modifiée par `patch`. */
+  function parseScavengers(patch: (scenario: Raw) => void) {
+    const scenario = raw(scavengers);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Deuxième consigne (l'ajout d'un nettoyeur) remplacée par `condition`. */
+  const second = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[1]['condition'] = condition);
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(scavengers).toBeDefined();
+    expect(parseScenario(exportScenario(scavengers))).toEqual({ ok: true, scenario: scavengers });
+  });
+
+  it('condition « scavengers-at-least » : entier de 1 à MAX_TOTAL_FISH, accepté', () => {
+    for (const count of [1, 2, MAX_TOTAL_FISH]) {
+      const parsed = parseScavengers(second({ kind: 'scavengers-at-least', count }));
+      expect(parsed.ok, String(count)).toBe(true);
+    }
+  });
+
+  it('seuil nul, hors bornes ou non entier : scénario refusé', () => {
+    for (const count of [0, -1, 1.5, MAX_TOTAL_FISH + 1]) {
+      const error = errorOf(parseScavengers(second({ kind: 'scavengers-at-least', count })));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('seuil absent, d’un mauvais type ou champ en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseScavengers(second({ kind: 'scavengers-at-least' })));
+    expect(missing.path).toBe('steps[1].condition.count');
+    for (const value of ['1', null, true, [1], {}]) {
+      const error = errorOf(parseScavengers(second({ kind: 'scavengers-at-least', count: value })));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[1].condition.count');
+    }
+    const extra = errorOf(
+      parseScavengers(second({ kind: 'scavengers-at-least', count: 1, species: 'cerise' })),
+    );
+    expect(extra.path).toBe('steps[1].condition.species');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(scavengers);
+    scenario.steps[1]['condition'] = { kind: 'scavengers-at-least', count: MARK };
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

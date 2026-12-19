@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -164,6 +164,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.bacBouche.check.action',
         why: 'scenario.bacBouche.check.why',
         hint: 'scenario.bacBouche.check.hint',
+      },
+    },
+  },
+  'nettoyeurs-fond': {
+    title: 'scenario.nettoyeursFond.title',
+    conclusion: 'scenario.nettoyeursFond.conclusion',
+    goal: 'scenario.nettoyeursFond.goal',
+    steps: {
+      look: {
+        title: 'scenario.nettoyeursFond.look.title',
+        action: 'scenario.nettoyeursFond.look.action',
+        why: 'scenario.nettoyeursFond.look.why',
+        hint: 'scenario.nettoyeursFond.look.hint',
+      },
+      add: {
+        title: 'scenario.nettoyeursFond.add.title',
+        action: 'scenario.nettoyeursFond.add.action',
+        why: 'scenario.nettoyeursFond.add.why',
+        hint: 'scenario.nettoyeursFond.add.hint',
+      },
+      feed: {
+        title: 'scenario.nettoyeursFond.feed.title',
+        action: 'scenario.nettoyeursFond.feed.action',
+        why: 'scenario.nettoyeursFond.feed.why',
+        hint: 'scenario.nettoyeursFond.feed.hint',
+      },
+      check: {
+        title: 'scenario.nettoyeursFond.check.title',
+        action: 'scenario.nettoyeursFond.check.action',
+        why: 'scenario.nettoyeursFond.check.why',
+        hint: 'scenario.nettoyeursFond.check.hint',
       },
     },
   },

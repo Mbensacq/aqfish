@@ -1419,3 +1419,40 @@ CarePredicate<K> }`, comme `CONDITION_WRITERS` pour les textes. Un genre ajouté
   l'ancien code avant la refactorisation, un cas par genre (seuil exact, juste au-delà, valeur
   absente ou non finie), table elle aussi exhaustive.
 - **Empreintes** : inchangées, aucun comportement ne change.
+
+## Lot 46 : « Les nettoyeurs du fond » (#1274, Dev, cycle 490)
+
+Premier scénario de l'épopée v1.59 « Classe : observer avant d'agir » : les charognards
+(`SCAVENGERS` de `sim/scavenging.ts`, ADR 0180 : crevette cerise et néritine) mangent les
+granulés posés au fond avant qu'ils pourrissent. « Trop à manger » (lot 20) traite la ration et
+le siphon : ici, le geste est l'ajout d'un animal.
+
+- **Bac de départ** : tropical mûr, huit néons, 20 granulés posés au fond (`leftoverFood`,
+  quatre dépôts), aucun nettoyeur. Aucun champ de départ ajouté.
+- **Consignes** (quatre) : constater les restes et mesurer l'eau (`maintenance-done`
+  `waterTest`) ; ajouter un nettoyeur (`scavengers-at-least` 1) ; redonner une petite ration
+  (`fed`) ; vérifier que le fond est propre (`sludge-at-most` 0, condition du lot 45 réutilisée).
+- **Condition** `scavengers-at-least` (`count`, entier dans [1, `MAX_TOTAL_FISH`]) : vraie quand
+  le bac compte au moins `count` animaux des espèces charognardes. Le module des charognards
+  n'expose ni effectif ni masse « nettoyée » : l'effectif se compte sur les animaux du bac
+  (`countScavengers`, `sim/scenario-scavengers.ts`), nouveau fait `ScenarioFacts.scavengers`,
+  sans champ ajouté au monde ni à l'avancement. L'issue proposait le nom
+  `scavenger-clean-at-least` : la propreté du fond étant déjà lue par `sludge-at-most`, la
+  nouvelle condition ne porte que sur l'effectif, d'où son nom. Corydoras et ancistrus, qui
+  mangent les granulés tombés en nageant (`sim/feeding.ts`), ne sont pas comptés : ils ne sont
+  pas des charognards du module. Un relevé non fini ne la rend jamais vraie (`NaN >= n` est faux).
+- **Le mauvais geste** (testé) : siphonner à la place, ou ajouter un néon, un guppy ou un
+  corydoras ; la consigne d'ajout reste fausse et le scénario ne se termine pas.
+- **Comportement vérifié dans la simulation** (testé) : chaque charognard affamé mange **un**
+  granulé posé, puis plus rien tant qu'il est rassasié ; trois crevettes ajoutées laissent 17 des
+  20 restes, qui pourrissent en 30 secondes de jeu. L'ammoniaque finale est plus basse avec les
+  nettoyeurs, d'un écart faible. Le texte le dit : ils aident sans remplacer la ration ni le siphon.
+- **Limites assumées** : un granulé posé disparaît de lui-même en pourrissant
+  (`FOOD_GROUND_SECONDS`) ; `sludge-at-most` ne distingue pas un granulé mangé d'un granulé
+  pourri. L'ordre des consignes porte la leçon : la vérification ne vient qu'après l'ajout et un
+  nouveau repas (sans nouveau repas, elle attend, testé). Mesurer ce que les nettoyeurs ont mangé
+  demanderait un champ au monde, hors périmètre.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.nettoyeursFond.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `nettoyeurs-fond`
+  (bac de départ nourri, restes au fond, sans nettoyeur).

@@ -25,6 +25,7 @@ import { noteRegulatorDoses } from './scenario-ph-regulator';
 import { NO_GLASS_TAPS, noteGlassTaps } from './scenario-glass-tap';
 import { countColonyShrimp } from './scenario-shrimp-colony';
 import { countSludge } from './scenario-sludge';
+import { countScavengers } from './scenario-scavengers';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -255,7 +256,12 @@ export type ScenarioCondition =
    * Au plus `count` granulés posés au fond (dépôts), entier dans [0, `MAX_FOOD` − 1]
    * (`sim/scenario-sludge.ts`, #1263).
    */
-  | { readonly kind: 'sludge-at-most'; readonly count: number };
+  | { readonly kind: 'sludge-at-most'; readonly count: number }
+  /**
+   * Au moins `count` nettoyeurs du fond dans le bac (espèces de `SCAVENGERS`), entier dans
+   * [1, `MAX_TOTAL_FISH`] (`sim/scenario-scavengers.ts`, #1274).
+   */
+  | { readonly kind: 'scavengers-at-least'; readonly count: number };
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -544,6 +550,8 @@ export interface ScenarioFacts {
   readonly shrimp: number;
   /** Granulés posés au fond, les dépôts que le siphon aspire (`countSludge`, #1263). */
   readonly sludge: number;
+  /** Nettoyeurs du fond du bac, crevettes cerises et néritines (`countScavengers`, #1274). */
+  readonly scavengers: number;
 }
 
 /** Avancement d'un scénario. */
@@ -638,6 +646,7 @@ export function scenarioFacts(
     glassTaps: world.glassTap?.recent ?? NO_GLASS_TAPS,
     shrimp: countColonyShrimp(world.entities),
     sludge: countSludge(world.food),
+    scavengers: countScavengers(world.entities),
   };
 }
 
