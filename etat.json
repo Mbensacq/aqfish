@@ -17960,6 +17960,12 @@
           "debut": "2026-12-19T14:34:40.551Z",
           "fin": "2026-12-19T15:21:46.255Z",
           "note": "Verdict OK, 0 bug, 208 captures identiques à c495 (1 instable connue), 9324 tests verts, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T15:22:22.010Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
