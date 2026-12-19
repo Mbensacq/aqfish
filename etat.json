@@ -17861,6 +17861,24 @@
         }
       },
       "metriques": {}
+    },
+    "494": {
+      "numero": 494,
+      "date": "2026-12-19",
+      "debut": "2026-12-19T10:11:49.243Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T10:11:49.243Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
