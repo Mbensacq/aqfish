@@ -17926,10 +17926,10 @@
           "note": "Verdict OK, 0 bug, 168 captures identiques (209 publiées), mutation world-plants 98,39 %, lint+tests ciblés ok"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T13:05:09.232Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T13:51:23.183Z",
+          "note": "PR #1286 fusionnée → v1.59.5 ; mutation rejouée (water-care 100 %, plants 98,39 %) ; release, déploiement et CI main vertes ; #1258 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
