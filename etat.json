@@ -17897,6 +17897,24 @@
         }
       },
       "metriques": {}
+    },
+    "495": {
+      "numero": 495,
+      "date": "2026-12-19",
+      "debut": "2026-12-19T11:46:17.368Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T11:46:17.368Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
