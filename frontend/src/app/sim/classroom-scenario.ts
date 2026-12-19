@@ -28,6 +28,12 @@ import { countSludge } from './scenario-sludge';
 import { countScavengers } from './scenario-scavengers';
 import { countAnemoneGuests } from './scenario-anemone-guests';
 import { nightRestFacts, type NightRestCondition } from './scenario-night-rest';
+import {
+  transferFacts,
+  transferWater,
+  type TransferCondition,
+  type TransferFacts,
+} from './scenario-transfer';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -273,7 +279,12 @@ export type ScenarioCondition =
    * Repos de nuit des poissons diurnes d'au moins `rest`, dans ]0, 1], la plus basse de leurs
    * santés restant d'au moins `health`, dans [0, 1] (`sim/scenario-night-rest.ts`, #1276).
    */
-  | NightRestCondition;
+  | NightRestCondition
+  /**
+   * Eau du bac affiché rapprochée de celle d'un bac de transfert, l'animal de `species` encore au
+   * départ : écarts d'au plus `temperature` °C et `ph` (`sim/scenario-transfer.ts`, #1277).
+   */
+  | TransferCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -572,6 +583,10 @@ export interface ScenarioFacts {
   readonly nightRest: number;
   /** Plus basse santé des poissons diurnes, 0 sans poisson diurne (`nightRestFacts`, #1276). */
   readonly diurnalHealth: number;
+  /** Espèces présentes dans le bac affiché (`transferFacts`, #1277). */
+  readonly speciesHere: TransferFacts['speciesHere'];
+  /** Écart d'eau avec chaque bac de transfert de la pièce (`transferFacts`, #1277). */
+  readonly transferGaps: TransferFacts['transferGaps'];
 }
 
 /** Avancement d'un scénario. */
@@ -671,6 +686,7 @@ export function scenarioFacts(
     scavengers: countScavengers(world.entities),
     anemoneGuests: countAnemoneGuests(world.entities),
     ...nightRestFacts(world.entities, hour),
+    ...transferFacts(world.entities, transferWater(world.water), quarantine.waters),
   };
 }
 

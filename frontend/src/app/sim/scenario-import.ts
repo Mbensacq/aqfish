@@ -340,6 +340,11 @@ const CONDITION_FIELDS: {
   'scavengers-at-least': { count: isNumber },
   'anemone-guests-at-least': { count: isNumber },
   'night-rest-observed': { rest: isNumber, health: isNumber },
+  'transfer-acclimated': {
+    species: oneOf(isSpeciesId, 'species'),
+    temperature: isNumber,
+    ph: isNumber,
+  },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

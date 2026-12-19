@@ -290,4 +290,12 @@ export const SCENARIO_HINTS_FR = {
     'Regardez l’indicateur du moment de la journée ; la simulation doit tourner, sans figer l’heure en plein jour.',
   'scenario.nuitRepos.night.hint':
     'Attendez que la lune remplace le soleil dans l’indicateur, puis survolez un néon. Les corydoras qui nagent encore sont normaux.',
+  'scenario.bacTransfert.compare.hint':
+    'Le bouton « Isoler en quarantaine » est dans Réglages, partie Bac et milieu ; la température et le pH du bac affiché sont dans le tableau de bord.',
+  'scenario.bacTransfert.match.hint':
+    'Ne transférez pas encore : si le platy est déjà parti, ramenez-le au bac du magasin. Accélérez le temps, l’eau se réchauffe peu à peu ; la seconde dose de « pH − » n’est acceptée qu’après une attente.',
+  'scenario.bacTransfert.transfer.hint':
+    'Choisissez le platy, puis le bac « Quarantaine » comme destination.',
+  'scenario.bacTransfert.watch.hint':
+    'Cochez « Afficher la pièce » puis reculez la caméra pour voir le bac de transfert à côté du bac du magasin.',
 } as const;
