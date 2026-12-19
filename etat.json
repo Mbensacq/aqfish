@@ -17918,6 +17918,12 @@
           "debut": "2026-12-19T11:47:17.057Z",
           "fin": "2026-12-19T12:44:11.280Z",
           "note": "PR #1286 : mutants water-care/plants (100 % et 98,39 %, 1 équivalent documenté), tests seuls, CI verte du 1er coup ; e2e complet laissé à la CI"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T12:44:51.131Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
