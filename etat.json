@@ -17848,10 +17848,10 @@
           "note": "PR #1284 : scénario « Un bac de transfert pour l'achat », condition transfer-acclimated, CI verte du 1er coup ; adaptation : choc non modélisé et bacs posés figés, on rapproche l'eau du départ avant transfert ; eau des bacs posés ajoutée à la vue de quarantaine (caractérisation mise à jour) ; e2e complet laissé à la CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T09:11:29.675Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T09:33:34.382Z",
+          "note": "Verdict OK, 0 bug, 198 captures identiques (26 absentes de latest, ajoutées), lint+unitaires+e2e ciblés ok ; verify complet trop long ici, e2e complet laissé à la CI"
         }
       },
       "metriques": {}
