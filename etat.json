@@ -17914,10 +17914,10 @@
           "note": "Issue #1258 : mutants survivants water-care et plants (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T11:47:17.057Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T12:44:11.280Z",
+          "note": "PR #1286 : mutants water-care/plants (100 % et 98,39 %, 1 équivalent documenté), tests seuls, CI verte du 1er coup ; e2e complet laissé à la CI"
         }
       },
       "metriques": {}
