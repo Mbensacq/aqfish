@@ -17912,6 +17912,12 @@
           "debut": "2026-12-19T11:46:17.368Z",
           "fin": "2026-12-19T11:46:43.242Z",
           "note": "Issue #1258 : mutants survivants water-care et plants (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T11:47:17.057Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
