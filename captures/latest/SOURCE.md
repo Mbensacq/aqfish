@@ -1,2 +1,5 @@
-Cycle 489, PR #1280, branche cycle/c489-vitre-double-clic, commit c6c11cb7, graine par défaut des captures.
-217 captures. Les 175 communes avec la série c488 sont identiques au pixel près (cmp) ; 42 captures (tablette, téléphone, variantes EN, panneaux) n'existaient pas dans c488 et n'ont donc pas de référence.
+Branche : cycle/c490-nettoyeurs-du-fond
+PR : #1281
+Commit : fea6eae53b91b6bfbaeb71af378c29662e11097d
+Graine : défaut des captures
+Temps : 7,2 min (219 tests de capture)
