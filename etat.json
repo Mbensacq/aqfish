@@ -17876,6 +17876,12 @@
           "debut": "2026-12-19T10:11:49.243Z",
           "fin": "2026-12-19T10:12:08.855Z",
           "note": "Issue #1278 : scénario « Le brouteur et la plante fragile » (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T10:12:47.964Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
