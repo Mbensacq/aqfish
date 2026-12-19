@@ -17854,10 +17854,10 @@
           "note": "Verdict OK, 0 bug, 198 captures identiques (26 absentes de latest, ajoutées), lint+unitaires+e2e ciblés ok ; verify complet trop long ici, e2e complet laissé à la CI"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T09:34:14.934Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-19T10:11:07.633Z",
+          "note": "PR #1284 fusionnée → v1.59.3 ; release, déploiement et CI main vertes ; #1277 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
