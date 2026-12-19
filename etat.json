@@ -17984,6 +17984,12 @@
           "debut": "2026-12-19T23:41:52.670Z",
           "fin": "2026-12-19T23:42:19.039Z",
           "note": "Issue #1287 : Le filtre qu'on ne rince pas au robinet (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T23:42:54.969Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
