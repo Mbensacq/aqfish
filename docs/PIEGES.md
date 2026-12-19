@@ -1634,6 +1634,10 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   minutes), sans la versionner. Ne pas utiliser `mergeConfig` pour cela : il **concatène** les
   tableaux `include` au lieu de remplacer celui de base ; écrire
   `defineConfig({ test: { ...base.test, include: [...] } })`. (2026-11-20)
+- **Mutation : `--mutate` répété = seul le dernier compte** (cycle 495, #1258) :
+  `npx stryker run --mutate a.ts --mutate b.ts` ne mute que `b.ts`, sans avertissement.
+  Séparer les fichiers par une virgule : `--mutate src/app/sim/a.ts,src/app/sim/b.ts`.
+  (2026-12-19)
 - **E2e de geste à la souris lent en rendu logiciel** (#38) : chaque glisser coûte plusieurs
   secondes sous SwiftShader. Pour prouver une borne, un seul glisser long par direction
   suffit s'il la dépasse sans elle ; le vérifier en retirant la borne le temps d'un essai
