@@ -19,6 +19,14 @@ import {
 } from '../../sim/classroom-scenario-sludge';
 import { SCAVENGERS_ROT_SECONDS } from '../../sim/classroom-scenario-scavengers';
 import {
+  CLOWN_PREFERRED,
+  REEF_ANEMONES_CHANGE_PERCENT,
+  REEF_ANEMONES_GUESTS,
+  REEF_ANEMONES_MAX_NITRATE,
+  REEF_ANEMONES_START_NITRATE,
+  REEF_ANEMONES_TEMPERATURE,
+} from '../../sim/classroom-scenario-reef-anemones';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
@@ -178,4 +186,25 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.nettoyeursFond.check.action':
     'Regardez le nettoyeur picorer au fond ; la consigne se coche quand il n’y reste plus aucun granulé.',
   'scenario.nettoyeursFond.check.why': `Le nettoyeur mange un granulé tombé quand il a faim ; ceux qu’il laisse pourrissent en ${SCAVENGERS_ROT_SECONDS} secondes de jeu. Il aide, mais même une colonie ne remplace ni la petite ration ni le siphon : un nettoyeur mange un seul granulé par repas (approximation de jeu).`,
+  'scenario.condition.anemoneGuestsAtLeast':
+    'Hôtes des anémones (poissons-clowns) : au moins {count}',
+  'scenario.recifAnemones.title': 'Le récif et ses anémones',
+  'scenario.recifAnemones.goal':
+    'Voir à quoi servent les anémones du récif : un abri pour les poissons-clowns, qu’on installe en gardant une eau propre.',
+  'scenario.recifAnemones.conclusion':
+    'Les anémones sont l’abri des poissons-clowns, qui ne s’en éloignent guère. On n’ajoute des animaux à un récif qu’avec une eau mesurée et dans la plage, et on les nourrit avec mesure pour qu’elle le reste. Dans ce jeu, les anémones font partie du décor : on ne peut pas en ajouter.',
+  'scenario.recifAnemones.test.title': 'Mesurer l’eau du récif',
+  'scenario.recifAnemones.test.action':
+    'Repérez les deux anémones sur le sable, notez les nitrates (jauge NO₃⁻) et la température, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.recifAnemones.test.why': `Les anémones sont des animaux fixés, cousins des coraux : elles restent à leur place et attrapent leur nourriture avec leurs tentacules. Un récif demande une eau stable : ${REEF_ANEMONES_TEMPERATURE} °C ici, et des nitrates bas. Ils sont à ${REEF_ANEMONES_START_NITRATE} mg/L : on mesure avant d’ajouter un animal.`,
+  'scenario.recifAnemones.water.title': 'Ramener l’eau dans la plage',
+  'scenario.recifAnemones.water.action': `Réglages, Eau et matériel : « Changer l’eau », puis vérifiez la jauge NO₃⁻ : sous ${REEF_ANEMONES_MAX_NITRATE} mg/L.`,
+  'scenario.recifAnemones.water.why': `Au-dessus de ${REEF_ANEMONES_MAX_NITRATE} mg/L, la jauge des nitrates est « à surveiller ». Le filtre ne les retire pas ; un changement d’eau remplace ${REEF_ANEMONES_CHANGE_PERCENT} % de l’eau et en retire autant. Seuil d’observation : approximation de jeu.`,
+  'scenario.recifAnemones.guests.title': 'Installer un couple de poissons-clowns',
+  'scenario.recifAnemones.guests.action': `Réglages, Population : ajoutez ${REEF_ANEMONES_GUESTS} poissons-clowns, puis regardez où ils vont.`,
+  'scenario.recifAnemones.guests.why': `Le poisson-clown vit dans une anémone : il reste près de ses tentacules et s’y cache au moindre danger. Les autres poissons du récif ne s’y attachent pas. Dans ce jeu, les poissons-clowns se répartissent par quatre entre les anémones ; ils sont bien entre ${CLOWN_PREFERRED.min} et ${CLOWN_PREFERRED.max} °C (approximation de jeu).`,
+  'scenario.recifAnemones.feed.title': 'Nourrir sans excès',
+  'scenario.recifAnemones.feed.action': 'Bouton « Nourrir » ou touche G, un seul clic.',
+  'scenario.recifAnemones.feed.why':
+    'Deux poissons de plus, c’est plus de déchets : ce qui n’est pas mangé pourrit et devient de l’ammoniaque, puis des nitrates. Une petite ration, presque toute mangée, garde l’eau propre (approximation de jeu).',
 } as const;

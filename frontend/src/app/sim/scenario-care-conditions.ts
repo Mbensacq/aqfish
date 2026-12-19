@@ -18,6 +18,7 @@ import { GLASS_TAP_COUNT_BOUNDS, glassTapStressMet } from './scenario-glass-tap'
 import { SHRIMP_COUNT_BOUNDS } from './scenario-shrimp-colony';
 import { SLUDGE_COUNT_BOUNDS } from './scenario-sludge';
 import { SCAVENGER_COUNT_BOUNDS } from './scenario-scavengers';
+import { ANEMONE_GUEST_COUNT_BOUNDS } from './scenario-anemone-guests';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -41,7 +42,8 @@ import { SCAVENGER_COUNT_BOUNDS } from './scenario-scavengers';
  * les tapotements sur la vitre (#1261), qu'il faut garder sous le seuil de stress ; et l'effectif
  * de la colonie de crevettes (#1262), qui ne grandit que par les couvées de femelles nourries ;
  * et les dépôts du sol (#1263), que le siphon aspire ; laissés au fond, ils pourrissent ; et les
- * nettoyeurs du fond (#1274), qu'il faut ajouter au bac. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * nettoyeurs du fond (#1274), qu'il faut ajouter au bac ; et les hôtes des anémones du récif
+ * (#1275), les poissons-clowns à y installer. À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -74,7 +76,8 @@ export type CareCondition = Extract<
       | 'glass-tap-stress-at-most'
       | 'shrimp-count-at-least'
       | 'sludge-at-most'
-      | 'scavengers-at-least';
+      | 'scavengers-at-least'
+      | 'anemone-guests-at-least';
   }
 >;
 
@@ -104,6 +107,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'shrimp-count-at-least',
   'sludge-at-most',
   'scavengers-at-least',
+  'anemone-guests-at-least',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -240,6 +244,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'shrimp-count-at-least': atLeast('shrimp'),
   'sludge-at-most': atMost('sludge'),
   'scavengers-at-least': atLeast('scavengers'),
+  'anemone-guests-at-least': atLeast('anemoneGuests'),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -277,6 +282,7 @@ const COUNT_BOUNDS: Readonly<
   'shrimp-count-at-least': [...SHRIMP_COUNT_BOUNDS, 'crevettes de la colonie'],
   'sludge-at-most': [...SLUDGE_COUNT_BOUNDS, 'dépôts au fond'],
   'scavengers-at-least': [...SCAVENGER_COUNT_BOUNDS, 'nettoyeurs du fond'],
+  'anemone-guests-at-least': [...ANEMONE_GUEST_COUNT_BOUNDS, 'hôtes des anémones'],
 };
 
 /**
@@ -316,7 +322,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * [1, `MAX_TOTAL_FISH`] (#1262 ; à 0, la condition serait toujours vraie), et le nombre de
  * dépôts au fond, entier sous `MAX_FOOD` (#1263 ; au maximum, la condition serait toujours vraie), et
  * le nombre de nettoyeurs du fond, entier dans [1, `MAX_TOTAL_FISH`] (#1274 ; à 0, la condition
- * serait toujours vraie).
+ * serait toujours vraie), et le nombre d'hôtes des anémones, entier dans [1, `MAX_TOTAL_FISH`]
+ * (#1275 ; à 0, la condition serait toujours vraie).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {

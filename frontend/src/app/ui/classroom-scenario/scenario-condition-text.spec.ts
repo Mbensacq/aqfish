@@ -146,6 +146,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Bottom cleaners (cherry shrimp, nerite snails): at least 1',
       ],
       [
+        { kind: 'anemone-guests-at-least', count: 2 },
+        'Hôtes des anémones (poissons-clowns) : au moins 2',
+        'Anemone guests (clownfish): at least 2',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

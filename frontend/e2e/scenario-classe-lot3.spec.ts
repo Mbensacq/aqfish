@@ -52,6 +52,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'colonie-crevettes': 'Lancer « La colonie de crevettes cerises »',
   'bac-bouche': 'Lancer « Le bac qui se bouche, le siphon qui sauve »',
   'nettoyeurs-fond': 'Lancer « Les nettoyeurs du fond »',
+  'recif-anemones': 'Lancer « Le récif et ses anémones »',
 };
 
 /**

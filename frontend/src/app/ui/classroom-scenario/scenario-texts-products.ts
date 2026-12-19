@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -195,6 +195,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.nettoyeursFond.check.action',
         why: 'scenario.nettoyeursFond.check.why',
         hint: 'scenario.nettoyeursFond.check.hint',
+      },
+    },
+  },
+  'recif-anemones': {
+    title: 'scenario.recifAnemones.title',
+    conclusion: 'scenario.recifAnemones.conclusion',
+    goal: 'scenario.recifAnemones.goal',
+    steps: {
+      test: {
+        title: 'scenario.recifAnemones.test.title',
+        action: 'scenario.recifAnemones.test.action',
+        why: 'scenario.recifAnemones.test.why',
+        hint: 'scenario.recifAnemones.test.hint',
+      },
+      water: {
+        title: 'scenario.recifAnemones.water.title',
+        action: 'scenario.recifAnemones.water.action',
+        why: 'scenario.recifAnemones.water.why',
+        hint: 'scenario.recifAnemones.water.hint',
+      },
+      guests: {
+        title: 'scenario.recifAnemones.guests.title',
+        action: 'scenario.recifAnemones.guests.action',
+        why: 'scenario.recifAnemones.guests.why',
+        hint: 'scenario.recifAnemones.guests.hint',
+      },
+      feed: {
+        title: 'scenario.recifAnemones.feed.title',
+        action: 'scenario.recifAnemones.feed.action',
+        why: 'scenario.recifAnemones.feed.why',
+        hint: 'scenario.recifAnemones.feed.hint',
       },
     },
   },

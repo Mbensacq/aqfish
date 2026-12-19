@@ -166,6 +166,10 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
   'shrimp-count-at-least': atLeastCase({ kind: 'shrimp-count-at-least', count: 4 }, 'shrimp'),
   'sludge-at-most': atMostCase({ kind: 'sludge-at-most', count: 3 }, 'sludge'),
   'scavengers-at-least': atLeastCase({ kind: 'scavengers-at-least', count: 2 }, 'scavengers'),
+  'anemone-guests-at-least': atLeastCase(
+    { kind: 'anemone-guests-at-least', count: 2 },
+    'anemoneGuests',
+  ),
 };
 
 describe('careConditionMet : chaque genre de condition de soin (#1271)', () => {

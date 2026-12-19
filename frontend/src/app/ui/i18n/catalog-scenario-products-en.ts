@@ -19,6 +19,14 @@ import {
 } from '../../sim/classroom-scenario-sludge';
 import { SCAVENGERS_ROT_SECONDS } from '../../sim/classroom-scenario-scavengers';
 import {
+  CLOWN_PREFERRED,
+  REEF_ANEMONES_CHANGE_PERCENT,
+  REEF_ANEMONES_GUESTS,
+  REEF_ANEMONES_MAX_NITRATE,
+  REEF_ANEMONES_START_NITRATE,
+  REEF_ANEMONES_TEMPERATURE,
+} from '../../sim/classroom-scenario-reef-anemones';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
@@ -177,4 +185,24 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.nettoyeursFond.check.action':
     'Watch the cleaner pick at the bottom; the step ticks when no pellet is left there.',
   'scenario.nettoyeursFond.check.why': `The cleaner eats a fallen pellet when it is hungry; the ones it leaves rot in ${SCAVENGERS_ROT_SECONDS} game seconds. It helps, but even a colony replaces neither the small ration nor the siphon: a cleaner eats a single pellet per meal (game approximation).`,
+  'scenario.condition.anemoneGuestsAtLeast': 'Anemone guests (clownfish): at least {count}',
+  'scenario.recifAnemones.title': 'The reef and its anemones',
+  'scenario.recifAnemones.goal':
+    'See what the reef anemones are for: a shelter for clownfish, which you settle in while keeping the water clean.',
+  'scenario.recifAnemones.conclusion':
+    'Anemones are the shelter of clownfish, which hardly stray from them. Animals are added to a reef only with measured water within range, and fed with restraint so that it stays there. In this game, anemones are part of the scenery: you cannot add any.',
+  'scenario.recifAnemones.test.title': 'Measure the reef water',
+  'scenario.recifAnemones.test.action':
+    'Spot the two anemones on the sand, note the nitrates (NO₃⁻ gauge) and the temperature, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.recifAnemones.test.why': `Anemones are attached animals, cousins of corals: they stay in place and catch their food with their tentacles. A reef needs stable water: ${REEF_ANEMONES_TEMPERATURE} °C here, and low nitrates. They are at ${REEF_ANEMONES_START_NITRATE} mg/L: measure before adding an animal.`,
+  'scenario.recifAnemones.water.title': 'Bring the water back in range',
+  'scenario.recifAnemones.water.action': `Settings, Water and equipment: “Change the water”, then check the NO₃⁻ gauge: below ${REEF_ANEMONES_MAX_NITRATE} mg/L.`,
+  'scenario.recifAnemones.water.why': `Above ${REEF_ANEMONES_MAX_NITRATE} mg/L, the nitrate gauge is “to watch”. The filter does not remove them; a water change replaces ${REEF_ANEMONES_CHANGE_PERCENT} % of the water and removes as much of them. Observation threshold: game approximation.`,
+  'scenario.recifAnemones.guests.title': 'Settle a pair of clownfish',
+  'scenario.recifAnemones.guests.action': `Settings, Population: add ${REEF_ANEMONES_GUESTS} clownfish, then watch where they go.`,
+  'scenario.recifAnemones.guests.why': `The clownfish lives in an anemone: it stays close to its tentacles and hides there at the slightest danger. The other reef fish do not attach to it. In this game, clownfish share out the anemones four at a time; they are comfortable between ${CLOWN_PREFERRED.min} and ${CLOWN_PREFERRED.max} °C (game approximation).`,
+  'scenario.recifAnemones.feed.title': 'Feed without excess',
+  'scenario.recifAnemones.feed.action': '“Feed” button or the G key, a single click.',
+  'scenario.recifAnemones.feed.why':
+    'Two more fish means more waste: what is not eaten rots and becomes ammonia, then nitrates. A small ration, almost all eaten, keeps the water clean (game approximation).',
 };
