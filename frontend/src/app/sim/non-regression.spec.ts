@@ -25,6 +25,7 @@ import { SHRIMP_COLONY_SCENARIO } from './classroom-scenario-shrimp-colony';
 import { SLUDGE_SCENARIO } from './classroom-scenario-sludge';
 import { SCAVENGERS_SCENARIO } from './classroom-scenario-scavengers';
 import { REEF_ANEMONES_SCENARIO } from './classroom-scenario-reef-anemones';
+import { NIGHT_REST_SCENARIO } from './classroom-scenario-night-rest';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -133,7 +134,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * nettoyeurs du fond » (#1274) : bac mûr, huit néons, restes au fond, sans nettoyeur, nourri ;
  * couvre des restes laissés à pourrir dans un bac à l'éponge propre. « Le récif et ses anémones »
  * (#1275) : récif mûr, quatre chirurgiens, sans poisson-clown, nitrates à 25 mg/L, nourri ; couvre un
- * récif aux anémones sans hôte.
+ * récif aux anémones sans hôte. « La nuit, le bac dort » (#1276) : bac mûr, huit néons et trois
+ * corydoras, nourri ; l'heure de départ (17 h) appartient à l'horloge de l'hôte, hors du monde.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -160,6 +162,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'bac-bouche': ['1a5dcafc79f4b5', '02482259acaa11', '1c6686689d602e'],
   'nettoyeurs-fond': ['030eee523e07ee', '12a7564493ea74', '166bc87238282b'],
   'recif-anemones': ['052295461a4d32', '1d361be053d567', '0088e3c2a75ef1'],
+  'nuit-repos': ['0d6966cf82db54', '148ab371fb2039', '16967f7b0b0edd'],
 };
 
 /**
@@ -583,6 +586,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « recif-anemones » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['recif-anemones']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « La nuit, le bac dort », nourri : néons et corydoras (#1276)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(NIGHT_REST_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « nuit-repos » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['nuit-repos']);
     },
     TIMEOUT_MS,
   );

@@ -170,6 +170,18 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
     { kind: 'anemone-guests-at-least', count: 2 },
     'anemoneGuests',
   ),
+  'night-rest-observed': {
+    condition: { kind: 'night-rest-observed', rest: 1, health: 0.8 },
+    met: [
+      { facts: { nightRest: 1, diurnalHealth: 0.8 } },
+      { facts: { nightRest: 1, diurnalHealth: 1 } },
+    ],
+    unmet: [
+      { facts: { nightRest: 0.99, diurnalHealth: 1 } },
+      { facts: { nightRest: 1, diurnalHealth: 0.79 } },
+      { facts: { nightRest: Number.NaN, diurnalHealth: 1 } },
+    ],
+  },
 };
 
 describe('careConditionMet : chaque genre de condition de soin (#1271)', () => {

@@ -280,6 +280,7 @@ const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   chlorine: { check: isNumber, optional: true },
   untreatedTap: { check: isBoolean, optional: true },
   carbon: { check: isBoolean, optional: true },
+  startHour: { check: isNumber, optional: true },
 };
 
 /** Genre de condition. */
@@ -338,6 +339,7 @@ const CONDITION_FIELDS: {
   'sludge-at-most': { count: isNumber },
   'scavengers-at-least': { count: isNumber },
   'anemone-guests-at-least': { count: isNumber },
+  'night-rest-observed': { rest: isNumber, health: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

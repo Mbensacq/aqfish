@@ -114,13 +114,13 @@ describe('scénario « Une roche qui change l’eau » (#1190)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(ROCK_SCENARIO, facts);
 
-  it('valide, proposé vingt-deuxième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingt-troisième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(ROCK_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('roche-calcaire')).toBe(ROCK_SCENARIO);
     // Proposé avant « L’hiver au bassin » (#1191), « Le courant de la rivière » (#1192) et
     // « Les œufs du triton » (#1210), puis « La canicule au bassin » (#1211) et « La nageoire qui
     // s’effiloche » (#1225), et « Le velours n’est pas des points blancs » (#1226).
-    expect(CLASSROOM_SCENARIOS.at(-22)).toBe(ROCK_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-23)).toBe(ROCK_SCENARIO);
     expect(ROCK_SCENARIO.level).toBe('intermediaire');
     expect(ROCK_SCENARIO.durationMinutes).toBe(40);
     expect(ROCK_SCENARIO.steps.map((step) => step.id)).toEqual([

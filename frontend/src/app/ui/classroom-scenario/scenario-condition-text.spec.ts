@@ -151,6 +151,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Anemone guests (clownfish): at least 2',
       ],
       [
+        { kind: 'night-rest-observed', rest: 1, health: 0.8 },
+        'Repos de nuit des poissons de jour : au moins 100 %, santé d’au moins 80 %',
+        'Night rest of day fish: at least 100 %, health at least 80 %',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

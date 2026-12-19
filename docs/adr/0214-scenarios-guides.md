@@ -1493,3 +1493,44 @@ poissons-clowns qui s'y attachent (`SpeciesDefinition.anemone`).
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `recif-anemones`
   (bac de départ nourri, anémones sans hôte).
+
+## Lot 48 : « La nuit, le bac dort » (#1276, Dev, cycle 492)
+
+Troisième scénario de l'épopée v1.59 : le repos de nuit des poissons diurnes (`sim/day-rhythm.ts`,
+ADR 0055), qu'un débutant prend pour une maladie.
+
+- **L'heure hors du monde** : l'horloge de la journée (`DayClock`) appartient aux réglages de
+  l'hôte, pas au monde. Le relevé d'un scénario la reçoit donc à part, comme la quarantaine de la
+  pièce : `scenarioFacts(world, quarantine, hour)`, `hour` lu sur l'hôte (`ScenarioHost.hour`,
+  l'heure affichée). Sans heure (tests, `validateScenario`), c'est le plein jour : une consigne de
+  nuit ne peut pas être vraie sur le bac de départ. Aucun champ ajouté au monde ni à la sauvegarde.
+- **Heure de départ** : nouveau champ facultatif `ScenarioStartTank.startHour` (dans [0, 24], midi
+  par défaut), validé (`invalidStart`) et lu à l'import JSON. La session lance le bac de départ
+  avec l'horloge en marche à cette heure (`scenarioSettings`) ; le monde ne change pas, d'où des
+  empreintes indépendantes de l'heure.
+- **Bac de départ** : tropical mûr, huit néons (diurnes) et trois corydoras (actifs la nuit),
+  17 h.
+- **Consignes** (quatre) : mesurer l'eau (`maintenance-done` `waterTest`) ; nourrir d'un seul clic
+  avant la nuit (`ration-at-most` `FOOD_PER_DROP`) ; le soir (`night-rest-observed`, repos 0,5) ;
+  la pleine nuit, fiche d'un néon ouverte (`night-rest-observed`, repos 1), la santé des néons
+  restant d'au moins `SICK_HEALTH` dans les deux cas.
+- **Condition** `night-rest-observed` (`rest` dans ]0, 1], `health` dans [0, 1]) : vraie quand le
+  repos de nuit des poissons diurnes (`nightRest`, à l'intensité du jour de l'heure relevée)
+  atteint `rest` et que la plus basse de leurs santés reste d'au moins `health`
+  (`sim/scenario-night-rest.ts`, faits `ScenarioFacts.nightRest` et `diurnalHealth`). Sans poisson
+  diurne, elle reste fausse ; un relevé non fini ne la rend jamais vraie.
+- **Adaptations à la simulation** : l'ouverture de la fiche d'un animal n'est pas un fait de la
+  simulation ; la consigne la demande et la condition lit la santé que la fiche affiche. Un
+  traitement donné à un bac sans malade est refusé par la simulation (« aucun malade »,
+  `sim/treatment.ts`) : le mauvais geste « traiter » ne change rien, et ne termine donc pas le
+  scénario, sans condition « aucun traitement » à ajouter. Le validateur impose quatre consignes
+  au moins : le repas du soir a été ajouté aux trois étapes de l'issue.
+- **Le mauvais geste** (testé) : figer l'heure en plein jour laisse les consignes de nuit fausses ;
+  chaque traitement (chaleur, sel, médicament) est refusé et laisse le scénario où il était.
+- **Comportement vérifié dans la simulation** (testé) : en pleine nuit, les néons se tiennent plus
+  bas que de jour ; les corydoras ne se reposent pas ; la santé des néons ne baisse pas entre
+  17 h et la pleine nuit.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.nuitRepos.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `nuit-repos` (bac de
+  départ nourri, horloge hors du monde).

@@ -1,6 +1,7 @@
 import { MAX_LIGHTING_HOURS, MIN_LIGHTING_HOURS, hasAlgae } from './algae';
 import type { ScenarioStartTank } from './classroom-scenario';
 import { MAX_TOTAL_FISH } from './constants';
+import { HOURS_PER_DAY } from './daylight';
 import { MAX_FOOD } from './food';
 import { countOutOf, outOf } from './scenario-bounds';
 import { invalidStartDay } from './scenario-start-season';
@@ -32,6 +33,7 @@ export function invalidStart(start: ScenarioStartTank): string | null {
     [start.algae, 0, 1, 'couverture des algues'],
     [start.spongeDirt, 0, 1, 'encrassement de l’éponge'],
     [start.chlorine, 0, MAX_CHLORINE, 'chlore (mg/L)'],
+    [start.startHour, 0, HOURS_PER_DAY, 'heure de départ (h)'],
   ];
   for (const [value, min, max, what] of checks) {
     const reason = value === undefined ? null : outOf(value, min, max, what);

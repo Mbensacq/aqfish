@@ -27,6 +27,10 @@ import {
   REEF_ANEMONES_TEMPERATURE,
 } from '../../sim/classroom-scenario-reef-anemones';
 import {
+  NIGHT_PACE_PERCENT,
+  NIGHT_REST_HEALTH_PERCENT,
+} from '../../sim/classroom-scenario-night-rest';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
@@ -207,4 +211,29 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.recifAnemones.feed.action': 'Bouton « Nourrir » ou touche G, un seul clic.',
   'scenario.recifAnemones.feed.why':
     'Deux poissons de plus, c’est plus de déchets : ce qui n’est pas mangé pourrit et devient de l’ammoniaque, puis des nitrates. Une petite ration, presque toute mangée, garde l’eau propre (approximation de jeu).',
+  'scenario.condition.nightRestObserved':
+    'Repos de nuit des poissons de jour : au moins {rest} %, santé d’au moins {health} %',
+  'scenario.nuitRepos.title': 'La nuit, le bac dort',
+  'scenario.nuitRepos.goal':
+    'Apprendre à reconnaître le repos nocturne des poissons (nage lente, près du fond) avant de croire à une maladie.',
+  'scenario.nuitRepos.conclusion':
+    'La nuit, les poissons de jour se reposent : ils nagent lentement, près du fond, et repartent au matin. Avant de soigner, on compare avec le jour et on regarde la fiche : une santé stable et aucun signe de maladie, c’est du sommeil, pas une maladie.',
+  'scenario.nuitRepos.test.title': 'Constater que tout va bien',
+  'scenario.nuitRepos.test.action':
+    'Regardez nager les néons et la jauge de santé du tableau de bord, puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.nuitRepos.test.why':
+    'Avant la nuit, on note comment le bac va de jour : une eau dans la plage et des poissons en bonne santé. C’est le point de comparaison pour la suite.',
+  'scenario.nuitRepos.feed.title': 'Nourrir avant la nuit',
+  'scenario.nuitRepos.feed.action':
+    'Bouton « Nourrir » ou touche G, un seul clic, tant qu’il fait jour.',
+  'scenario.nuitRepos.feed.why':
+    'Les néons mangent de jour, quand ils voient leur nourriture. Ce qui tombe la nuit reste au fond et pourrit : on nourrit avant le soir, en petite quantité (approximation de jeu).',
+  'scenario.nuitRepos.dusk.title': 'Regarder le soir tomber',
+  'scenario.nuitRepos.dusk.action':
+    'Laissez la journée avancer jusqu’au soir et regardez les néons : ils nagent plus lentement et descendent.',
+  'scenario.nuitRepos.dusk.why': `Les néons sont des poissons de jour : quand la lumière baisse, ils ralentissent et se rapprochent du fond. Les corydoras, eux, sont actifs au crépuscule et la nuit. En pleine nuit, un néon ne nage plus qu’à ${NIGHT_PACE_PERCENT} % de sa vitesse de jour (approximation de jeu).`,
+  'scenario.nuitRepos.night.title': 'Ouvrir la fiche d’un néon endormi',
+  'scenario.nuitRepos.night.action':
+    'En pleine nuit, survolez un néon posé près du fond (ou touchez-le) : son cartel ouvre sa fiche, qui montre sa santé. Ne traitez pas le bac.',
+  'scenario.nuitRepos.night.why': `Un poisson qui dort n’est pas malade : sa santé reste au-dessus de ${NIGHT_REST_HEALTH_PERCENT} %, sans point blanc ni nageoire abîmée. Un traitement sans malade est inutile ; dans ce jeu, il est d’ailleurs refusé (approximation de jeu).`,
 } as const;

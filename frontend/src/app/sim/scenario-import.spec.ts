@@ -350,6 +350,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     dropsyVisible: 1,
     fry: 4,
     carbon: true,
+    startHour: 17,
   };
 
   /** Une condition de chaque genre (`Record` : un genre oublié ne compile pas). */
@@ -396,6 +397,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'sludge-at-most': { kind: 'sludge-at-most', count: 3 },
     'scavengers-at-least': { kind: 'scavengers-at-least', count: 2 },
     'anemone-guests-at-least': { kind: 'anemone-guests-at-least', count: 2 },
+    'night-rest-observed': { kind: 'night-rest-observed', rest: 1, health: 0.8 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1461,6 +1463,88 @@ describe('parseScenario : le récif et ses anémones (#1275)', () => {
     const MARK = 987654321;
     const scenario = raw(reef);
     scenario.steps[2]['condition'] = { kind: 'anemone-guests-at-least', count: MARK };
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : la nuit, le bac dort (#1276)', () => {
+  const night = classroomScenarioById('nuit-repos') as ClassroomScenario;
+
+  /** Analyse « La nuit, le bac dort » modifiée par `patch`. */
+  function parseNight(patch: (scenario: Raw) => void) {
+    const scenario = raw(night);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Troisième consigne (le soir) remplacée par `condition`. */
+  const third = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[2]['condition'] = condition);
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique, heure de départ comprise', () => {
+    expect(night).toBeDefined();
+    expect(night.start.startHour).toBe(17);
+    expect(parseScenario(exportScenario(night))).toEqual({ ok: true, scenario: night });
+  });
+
+  it('condition « night-rest-observed » : repos dans ]0, 1], santé dans [0, 1], accepté', () => {
+    for (const [rest, health] of [
+      [0.01, 0],
+      [0.5, 0.8],
+      [1, 1],
+    ]) {
+      const parsed = parseNight(third({ kind: 'night-rest-observed', rest, health }));
+      expect(parsed.ok, `${rest} ${health}`).toBe(true);
+    }
+  });
+
+  it('repos nul, hors bornes ou santé hors bornes : scénario refusé', () => {
+    for (const [rest, health] of [
+      [0, 0.8],
+      [1.5, 0.8],
+      [-1, 0.8],
+      [1, -0.1],
+      [1, 2],
+    ]) {
+      const error = errorOf(parseNight(third({ kind: 'night-rest-observed', rest, health })));
+      expect(error.code, `${rest} ${health}`).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseNight(third({ kind: 'night-rest-observed', rest: 1 })));
+    expect(missing.path).toBe('steps[2].condition.health');
+    for (const value of ['1', null, true, [1], {}]) {
+      const error = errorOf(
+        parseNight(third({ kind: 'night-rest-observed', rest: value, health: 0.8 })),
+      );
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[2].condition.rest');
+    }
+    const extra = errorOf(
+      parseNight(third({ kind: 'night-rest-observed', rest: 1, health: 0.8, species: 'neon' })),
+    );
+    expect(extra.path).toBe('steps[2].condition.species');
+  });
+
+  it('heure de départ : dans [0, 24] acceptée ; hors bornes refusée ; mauvais type refusé', () => {
+    for (const hour of [0, 6.5, 24]) {
+      expect(parseNight((s) => (s.start['startHour'] = hour)).ok, String(hour)).toBe(true);
+    }
+    for (const hour of [-1, 24.5]) {
+      const error = errorOf(parseNight((s) => (s.start['startHour'] = hour)));
+      expect(error.code, String(hour)).toBe('invalid-scenario');
+    }
+    const error = errorOf(parseNight((s) => (s.start['startHour'] = '17')));
+    expect(error.code).toBe('wrong-type');
+    expect(error.path).toBe('start.startHour');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(night);
+    scenario.steps[2]['condition'] = { kind: 'night-rest-observed', rest: MARK, health: 0.8 };
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

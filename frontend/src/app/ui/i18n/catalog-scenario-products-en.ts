@@ -27,6 +27,10 @@ import {
   REEF_ANEMONES_TEMPERATURE,
 } from '../../sim/classroom-scenario-reef-anemones';
 import {
+  NIGHT_PACE_PERCENT,
+  NIGHT_REST_HEALTH_PERCENT,
+} from '../../sim/classroom-scenario-night-rest';
+import {
   FLEE_MAX_SECONDS,
   FLEE_MIN_SECONDS,
   TAP_STRESS_COUNT,
@@ -205,4 +209,29 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.recifAnemones.feed.action': '“Feed” button or the G key, a single click.',
   'scenario.recifAnemones.feed.why':
     'Two more fish means more waste: what is not eaten rots and becomes ammonia, then nitrates. A small ration, almost all eaten, keeps the water clean (game approximation).',
+  'scenario.condition.nightRestObserved':
+    'Night rest of day fish: at least {rest} %, health at least {health} %',
+  'scenario.nuitRepos.title': 'At night, the tank sleeps',
+  'scenario.nuitRepos.goal':
+    'Learn to recognise the night rest of fish (slow swimming, close to the bottom) before believing in a disease.',
+  'scenario.nuitRepos.conclusion':
+    'At night, day fish rest: they swim slowly, close to the bottom, and set off again in the morning. Before treating, compare with the daytime and look at the card: stable health and no sign of disease means sleep, not a disease.',
+  'scenario.nuitRepos.test.title': 'Check that all is well',
+  'scenario.nuitRepos.test.action':
+    'Watch the neons swim and the health gauge of the dashboard, then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.nuitRepos.test.why':
+    'Before nightfall, note how the tank does by day: water within range and fish in good health. It is the point of comparison for what follows.',
+  'scenario.nuitRepos.feed.title': 'Feed before nightfall',
+  'scenario.nuitRepos.feed.action':
+    '“Feed” button or the G key, a single click, while it is daytime.',
+  'scenario.nuitRepos.feed.why':
+    'Neons eat by day, when they see their food. What falls at night stays at the bottom and rots: feed before the evening, in small amounts (game approximation).',
+  'scenario.nuitRepos.dusk.title': 'Watch the evening fall',
+  'scenario.nuitRepos.dusk.action':
+    'Let the day move on to the evening and watch the neons: they swim more slowly and go down.',
+  'scenario.nuitRepos.dusk.why': `Neons are day fish: when the light fades, they slow down and move closer to the bottom. Corydoras, on the other hand, are active at dusk and at night. In the dead of night, a neon swims at only ${NIGHT_PACE_PERCENT} % of its daytime speed (game approximation).`,
+  'scenario.nuitRepos.night.title': 'Open the card of a sleeping neon',
+  'scenario.nuitRepos.night.action':
+    'In the dead of night, hover over a neon resting near the bottom (or touch it): its label opens its card, which shows its health. Do not treat the tank.',
+  'scenario.nuitRepos.night.why': `A sleeping fish is not sick: its health stays above ${NIGHT_REST_HEALTH_PERCENT} %, with no white spot and no damaged fin. A treatment without a patient is useless; in this game, it is refused anyway (game approximation).`,
 };
