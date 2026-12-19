@@ -17846,6 +17846,12 @@
           "debut": "2026-12-19T08:14:14.291Z",
           "fin": "2026-12-19T09:10:54.755Z",
           "note": "PR #1284 : scénario « Un bac de transfert pour l'achat », condition transfer-acclimated, CI verte du 1er coup ; adaptation : choc non modélisé et bacs posés figés, on rapproche l'eau du départ avant transfert ; eau des bacs posés ajoutée à la vue de quarantaine (caractérisation mise à jour) ; e2e complet laissé à la CI"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-19T09:11:29.675Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
