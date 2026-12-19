@@ -1,2 +1,8 @@
-Cycle 493 : branche cycle/c493-bac-transfert, PR #1284, commit 49d61d2c, graine par défaut, captures 9,3 min.
-224 captures générées (198 identiques à la série précédente, 26 absentes de latest), plus la capture du panneau du scénario.
+# Captures c494
+
+- Branche : cycle/c494-brouteur-plante-fragile
+- PR : #1285
+- Commit : 9fa4c4ab
+- Graine : celle de captures.spec.ts (par défaut)
+- Date : 2026-12-19
+- Résultat : 169 captures, 168 identiques à la série précédente, 1 nouvelle (scenario-brouteur-plante-three-quarter)
