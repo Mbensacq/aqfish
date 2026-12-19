@@ -1,5 +1,5 @@
-Branche : cycle/c490-nettoyeurs-du-fond
-PR : #1281
-Commit : fea6eae53b91b6bfbaeb71af378c29662e11097d
+Branche : cycle/c491-recif-anemones
+PR : #1282
+Commit : 6af0bf03a2aa7a6e6e8bc397c37936ef273da671
 Graine : défaut des captures
-Temps : 7,2 min (219 tests de capture)
+Temps : 10,8 min (219 tests de capture) + 3 e2e de scénario avec CAPTURE_DIR
