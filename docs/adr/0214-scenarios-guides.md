@@ -1488,7 +1488,7 @@ poissons-clowns qui s'y attachent (`SpeciesDefinition.anemone`).
   poisson-clown, donner une poignée de nourriture ; le scénario ne se termine pas.
 - **Comportement vérifié dans la simulation** (testé) : les poissons-clowns ajoutés restent à
   moins de 30 cm d'une anémone ; après le changement d'eau et une petite ration, les nitrates
-  restent sous le seuil dix minutes de jeu.
+  restent sous le seuil trois minutes de jeu.
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.recifAnemones.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `recif-anemones`

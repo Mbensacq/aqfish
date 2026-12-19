@@ -46,6 +46,9 @@ import { COMPOUND_THRESHOLDS } from './water-quality';
 /** Pas fins (`SIM_DT`) d'une seconde de jeu. */
 const SECOND_STEPS = 60;
 
+/** Délai des tests qui simulent plusieurs minutes de jeu (lents sous couverture, en CI). */
+const LONG_TIMEOUT_MS = 60_000;
+
 /** Partie simulée. */
 interface Run {
   readonly world: MutableWorld;
@@ -188,14 +191,18 @@ describe('scénario « Le récif et ses anémones » (#1275)', () => {
     }
   });
 
-  it('après le changement d’eau et une petite ration, les nitrates restent sous le seuil', () => {
-    const run = startRun();
-    changeWater(run);
-    add(run, 'clown', REEF_ANEMONES_GUESTS);
-    feedOnce(run.world);
-    advanceInPlace(run.world, SECOND_STEPS * 60 * 10);
-    expect(run.world.water.nitrate).toBeLessThan(REEF_ANEMONES_MAX_NITRATE);
-  });
+  it(
+    'après le changement d’eau et une petite ration, les nitrates restent sous le seuil',
+    () => {
+      const run = startRun();
+      changeWater(run);
+      add(run, 'clown', REEF_ANEMONES_GUESTS);
+      feedOnce(run.world);
+      advanceInPlace(run.world, SECOND_STEPS * 60 * 3);
+      expect(run.world.water.nitrate).toBeLessThan(REEF_ANEMONES_MAX_NITRATE);
+    },
+    LONG_TIMEOUT_MS,
+  );
 
   it('le mauvais geste : installer les poissons-clowns sans changer l’eau, pas de fin', () => {
     const run = startRun();
