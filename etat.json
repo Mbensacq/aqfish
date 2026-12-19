@@ -17760,7 +17760,7 @@
       "debut": "2026-12-19T03:30:44.923Z",
       "type": "fonctionnalite",
       "issue": 1275,
-      "pr": null,
+      "pr": 1282,
       "version": null,
       "phases": {
         "planif": {
