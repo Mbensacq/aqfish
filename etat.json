@@ -18056,6 +18056,12 @@
           "debut": "2026-12-20T04:17:55.321Z",
           "fin": "2026-12-20T04:18:15.979Z",
           "note": "Issue #1289 : Classe, le distributeur qui part en week-end (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T04:18:58.872Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
