@@ -17986,10 +17986,10 @@
           "note": "Issue #1287 : Le filtre qu'on ne rince pas au robinet (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-19T23:42:54.969Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T00:45:42.287Z",
+          "note": "PR #1294 : scénario « Le filtre qu'on ne rince pas au robinet », condition sponge-clean-bacteria-kept, CI verte du 1er coup ; e2e complète laissée à la CI"
         }
       },
       "metriques": {}
