@@ -18178,10 +18178,10 @@
           "note": "Verdict OK, 0 bug, captures c502 publiées (5 angles identiques, scénario), mutation 90,38 % sur classroom-scenario-hard-water ; verify e2e complet non relancé"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T12:19:00.394Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T12:54:44.772Z",
+          "note": "PR #1301 fusionnée → v1.60.5 ; release, déploiement et CI main vertes ; #1299 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
