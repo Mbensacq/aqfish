@@ -18236,6 +18236,12 @@
           "debut": "2026-12-20T15:15:13.438Z",
           "fin": "2026-12-20T15:15:35.095Z",
           "note": "Issue #1302 : Classe « Le banc qui se sent seul » (S) ; bug #1308 non bloquant, laissé au backlog"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T15:16:15.967Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
