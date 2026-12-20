@@ -18134,6 +18134,12 @@
           "debut": "2026-12-20T08:57:39.387Z",
           "fin": "2026-12-20T09:59:51.132Z",
           "note": "PR #1300 : scénario « Les plantes qui boivent les nitrates », condition nitrate-algae-at-most, CI verte ; pied de page d'attribution ajouté au corps de PR par l'environnement (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T10:00:31.389Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
