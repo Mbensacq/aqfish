@@ -1,0 +1,1 @@
+{"score": 90.38, "survivants": 5, "sansCouverture": 0, "portee": "sim/classroom-scenario-hard-water.ts (stryker --mutate ce fichier ; survivants : littéraux de texte, dont les arguments de hardWaterRangeFr dans le champ why)"}
