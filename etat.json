@@ -18140,6 +18140,12 @@
           "debut": "2026-12-20T10:00:31.389Z",
           "fin": "2026-12-20T10:49:38.609Z",
           "note": "Verdict OK, 0 bug, captures c501 publiées, CI verte ; verify e2e complet interrompu (lenteur), cible e2e verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T10:50:17.490Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
