@@ -1783,3 +1783,31 @@ algues, et voir les nitrates baisser sans que les algues s'étendent.
   `scenario.plantesBoiventNitrates.*`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
   `plantes-boivent-nitrates`.
+
+## Lot 56 : « Le banc qui se sent seul » (#1302, Dev, cycle 504)
+
+Premier scénario de l'épopée v1.61 « Classe : qui vit avec qui » : deux néons ne sont pas un
+banc ; on lit le groupe minimal sur la fiche et on complète le groupe.
+
+- **Ce que la simulation fait, et ne fait pas** : le groupe minimal de la fiche
+  (`speciesSheet(id).minGroup`) n'agit ni sur la santé (`sim/wellbeing.ts`), ni sur l'humeur
+  (`sim/mood.ts`), ni sur la nage (`sim/flocking.ts`) ; seul l'avertissement « Groupe trop petit »
+  à l'ajout le lit (`sim/add-warnings.ts`).
+- **Adaptation** : « relever le bien-être » devient « vérifier que chaque banc est complet » ; la
+  condition compare les effectifs du bac aux fiches, elle ne promet pas qu'un néon seul dépérit.
+  Aucun champ ajouté au monde ni au bac de départ.
+- **Condition** `school-complete` (`count` entier dans [1, `GROUP_SPECIES.length`]) : vraie quand
+  au moins `count` espèces de groupe (fiche à deux individus au moins) atteignent leur groupe
+  minimal et qu'aucune n'est en dessous. Faits `schoolsComplete` et `schoolsShort`, lus sur les
+  animaux du bac, jeunes compris ; rangée avec les conditions de soin (`sim/scenario-school.ts`).
+  Aucune condition existante ne convenait : `animals-at-least` compte tous les animaux, toutes
+  espèces confondues.
+- **Bac de départ** : tropical mûr, deux néons (groupe minimal 6, approximation de jeu).
+- **Consignes** (quatre) : nourrir et compter (`fed`) ; `school-complete` à 1 ; un jour de jeu ;
+  `school-complete` à 1.
+- **Le mauvais geste** (testé) : un néon de plus, un ancistrus ou six platys laissent le banc de
+  néons trop petit ; retirer les deux néons ne laisse aucun banc. Un banc trop petit d'une autre
+  espèce ajouté plus tard bloque la vérification jusqu'à ce qu'il soit complété.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.bancSeul.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `banc-seul`.

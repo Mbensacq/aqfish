@@ -6,6 +6,11 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **`npx vitest run --globals` ne vérifie pas les types** (cycle 504, #1302) : un champ ajouté à
+  `ScenarioFacts` passait les 5 942 tests de `src/app/sim` sous Vitest seul, mais `ng test`
+  refusait la compilation : `classroom-scenario.spec.ts` (« tout rempli d'un coup ») écrit un
+  `ScenarioFacts` complet, champ par champ. Après un ajout de fait, compléter ce littéral et
+  lancer `ng test` (ou `npx tsc -p tsconfig.spec.json --noEmit`) avant de pousser. (2026-12-20)
 - **Nouveau fichier e2e d'un scénario : le nom peut déjà exister** (cycle 501, #1291) : le
   scénario « Les plantes qui boivent les nitrates » allait s'écrire dans
   `e2e/scenario-plantes-nitrates.spec.ts`, qui porte déjà « Les plantes et les nitrates » (#1131) ;

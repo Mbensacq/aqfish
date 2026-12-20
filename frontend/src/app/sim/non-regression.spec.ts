@@ -33,6 +33,7 @@ import { LAMP_ALGAE_SCENARIO } from './classroom-scenario-lamp-algae';
 import { WEEKEND_FEEDER_SCENARIO } from './classroom-scenario-weekend-feeder';
 import { HARD_WATER_SCENARIO } from './classroom-scenario-hard-water';
 import { NITRATE_PLANTS_SCENARIO } from './classroom-scenario-nitrate-plants';
+import { LONELY_SCHOOL_SCENARIO } from './classroom-scenario-lonely-school';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -157,6 +158,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * 10 °dKH, nourri ; couvre une dureté de départ écrite dans l'eau.
  * « Les plantes qui boivent les nitrates » (#1291) : bac mûr sans plantes, six néons, nitrates à
  * 24 mg/L et algues à 10 %, nourri ; couvre des algues qui poussent aux seuls nitrates.
+ * « Le banc qui se sent seul » (#1302) : bac mûr, deux néons seulement, nourri ; couvre un banc
+ * sous son groupe minimal.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -192,6 +195,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'distributeur-week-end': ['1ff5c423819bf7', '107f542dd0f591', '0da1129c73a5f8'],
   'eau-dure': ['0a05372245fda3', '0b815a02285215', '0a5e68cbe1c196'],
   'plantes-boivent-nitrates': ['13a2378a090ef4', '164d1bd1a1ad6f', '0ff305c5705683'],
+  'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '1d84ab3f817053'],
 };
 
 /**
@@ -719,6 +723,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « plantes-boivent-nitrates » changées. Si le changement de ` +
           `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['plantes-boivent-nitrates']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le banc qui se sent seul », nourri : deux néons (#1302)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(LONELY_SCHOOL_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « banc-seul » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['banc-seul']);
     },
     TIMEOUT_MS,
   );

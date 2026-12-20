@@ -191,6 +191,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Nitrates at most 20 mg/L and glass covered with algae at most 20%, at the same time',
       ],
       [
+        { kind: 'school-complete', count: 2 },
+        'Espèces de groupe : chacune à son groupe minimal de fiche, au moins 2 dans le bac',
+        'Group species: each at the minimum group of its sheet, at least 2 in the tank',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

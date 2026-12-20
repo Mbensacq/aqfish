@@ -14,6 +14,7 @@ import { MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { MAX_EXUVIAE } from './shrimp-molt';
 import { MAX_CATAPPA_LEAVES } from './catappa';
 import { MAX_CONCENTRATIONS } from './water-units';
+import { GROUP_SPECIES } from './scenario-school';
 import {
   CONDITION_KINDS,
   MAX_IMPORTED_STEPS,
@@ -414,6 +415,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'feeder-rations-at-most': { kind: 'feeder-rations-at-most', rations: 2, stock: 6 },
     'hardness-compatible-species': { kind: 'hardness-compatible-species', count: 3 },
     'nitrate-algae-at-most': { kind: 'nitrate-algae-at-most', nitrate: 20, coverage: 0.2 },
+    'school-complete': { kind: 'school-complete', count: 1 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -2115,6 +2117,64 @@ describe('parseScenario : les plantes qui boivent les nitrates (#1291)', () => {
     const MARK = 987654321;
     const scenario = raw(plants);
     scenario.steps[3]['condition'] = both({ coverage: MARK });
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : le banc qui se sent seul (#1302)', () => {
+  const lonely = classroomScenarioById('banc-seul') as ClassroomScenario;
+
+  /** Analyse « Le banc qui se sent seul » modifiée par `patch`. */
+  function parseLonely(patch: (scenario: Raw) => void) {
+    const scenario = raw(lonely);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (vérifier) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition de la consigne, nombre d'espèces de groupe `count`. */
+  const school = (count: unknown) => ({ kind: 'school-complete', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(lonely).toBeDefined();
+    expect(lonely.start.population).toEqual([{ species: 'neon', count: 2 }]);
+    expect(parseScenario(exportScenario(lonely))).toEqual({ ok: true, scenario: lonely });
+  });
+
+  it('condition « school-complete » : bornes comprises, acceptée', () => {
+    // Aucune variante n'est vraie au départ : le banc de néons est trop petit.
+    for (const count of [1, 2, GROUP_SPECIES.length]) {
+      expect(parseLonely(last(school(count))).ok, String(count)).toBe(true);
+    }
+  });
+
+  it('nombre hors bornes ou non entier : scénario refusé', () => {
+    for (const count of [0, -1, 1.5, GROUP_SPECIES.length + 1]) {
+      const error = errorOf(parseLonely(last(school(count))));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseLonely(last({ kind: 'school-complete' })));
+    expect(missing.path).toBe('steps[3].condition.count');
+    for (const value of ['1', null, true, [1], {}]) {
+      const error = errorOf(parseLonely(last(school(value))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.count');
+    }
+    const extra = errorOf(parseLonely(last({ ...school(1), species: 'neon' })));
+    expect(extra.path).toBe('steps[3].condition.species');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(lonely);
+    scenario.steps[3]['condition'] = school(MARK);
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

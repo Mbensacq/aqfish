@@ -332,4 +332,10 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Speed up time and feed the neons once per game day; do not change the water, to see what the plants do on their own.',
   'scenario.plantesBoiventNitrates.check.hint':
     'If the step stays unticked, add floating plants and let the tank run longer; algae already on the glass only go with the scraper.',
+  'scenario.bancSeul.count.hint': 'One click on “Feed” is enough; count the fish while they eat.',
+  'scenario.bancSeul.complete.hint':
+    'In the wiki, “Add to the tank” is below the sheet; the Population panel (Settings) also sets the number.',
+  'scenario.bancSeul.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
+  'scenario.bancSeul.check.hint':
+    'If the step stays unticked, open in the wiki the sheet of each species in the tank and compare its “Minimum group” with the number.',
 };

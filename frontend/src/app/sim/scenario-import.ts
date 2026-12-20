@@ -356,6 +356,7 @@ const CONDITION_FIELDS: {
   'feeder-rations-at-most': { rations: isNumber, stock: isNumber },
   'hardness-compatible-species': { count: isNumber },
   'nitrate-algae-at-most': { nitrate: isNumber, coverage: isNumber },
+  'school-complete': { count: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

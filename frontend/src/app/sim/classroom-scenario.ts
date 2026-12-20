@@ -54,6 +54,7 @@ import {
   type HardnessFacts,
 } from './scenario-hardness';
 import type { NitrateAlgaeCondition } from './scenario-nitrate-algae';
+import { schoolFacts, type SchoolCompleteCondition, type SchoolFacts } from './scenario-school';
 import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -335,7 +336,12 @@ export type ScenarioCondition =
    * Nitrates à `nitrate` mg/L au plus et vitres couvertes à `coverage` au plus, sur le même relevé
    * (`sim/scenario-nitrate-algae.ts`, #1291).
    */
-  | NitrateAlgaeCondition;
+  | NitrateAlgaeCondition
+  /**
+   * Au moins `count` espèces de groupe, chacune à son groupe minimal de fiche
+   * (`sim/scenario-school.ts`, #1302).
+   */
+  | SchoolCompleteCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -659,6 +665,10 @@ export interface ScenarioFacts {
   readonly hardnessFit: HardnessFacts['hardnessFit'];
   /** Animaux hors de la plage de dureté de leur fiche (#1290). */
   readonly hardnessMisfit: HardnessFacts['hardnessMisfit'];
+  /** Espèces de groupe à leur groupe minimal de fiche (`schoolFacts`, #1302). */
+  readonly schoolsComplete: SchoolFacts['schoolsComplete'];
+  /** Espèces de groupe sous leur groupe minimal de fiche (#1302). */
+  readonly schoolsShort: SchoolFacts['schoolsShort'];
 }
 
 /** Avancement d'un scénario. */
@@ -762,6 +772,7 @@ export function scenarioFacts(
     ...grazerBalanceFacts(world.entities, world.decor, world.water.plantGrowth),
     ...feederRationsFacts(world.feeder),
     ...hardnessFacts(world.entities, waterHardness(world.water, world.environment)),
+    ...schoolFacts(world.entities),
   };
 }
 

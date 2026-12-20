@@ -195,6 +195,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
       nitrate: w.number(c.nitrate, MG_DIGITS),
       coverage: w.number(c.coverage * 100, PERCENT_DIGITS),
     }),
+  'school-complete': (c, w) =>
+    w.t('scenario.condition.schoolComplete', { count: w.number(c.count, 0) }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

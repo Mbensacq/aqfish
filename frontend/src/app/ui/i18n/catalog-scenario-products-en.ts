@@ -1,4 +1,8 @@
 import {
+  LONELY_SCHOOL_MIN_GROUP,
+  LONELY_SCHOOL_START,
+} from '../../sim/classroom-scenario-lonely-school';
+import {
   NITRATE_PLANTS_START_NITRATE,
   NITRATE_PLANTS_START_PERCENT,
   NITRATE_PLANTS_TARGET_NITRATE,
@@ -457,4 +461,28 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.plantesBoiventNitrates.check.title': 'Check the nitrates and the algae',
   'scenario.plantesBoiventNitrates.check.action': `The step is ticked when nitrates are at most ${NITRATE_PLANTS_TARGET_NITRATE} mg/L and the glass is at most ${NITRATE_PLANTS_TARGET_PERCENT} % covered, at the same time.`,
   'scenario.plantesBoiventNitrates.check.why': `Below ${NITRATE_PLANTS_TARGET_NITRATE} mg/L, nitrates no longer feed the algae: they stop spreading. With slow tufts only, nitrates keep rising and the algae go past the “bloom” alert (${NITRATE_PLANTS_WATCH_PERCENT} %).`,
+  'scenario.condition.schoolComplete':
+    'Group species: each at the minimum group of its sheet, at least {count} in the tank',
+  'scenario.bancSeul.title': 'The lonely school',
+  'scenario.bancSeul.goal':
+    'Read on the sheet how many fish make a school, and complete the group instead of adding another species.',
+  'scenario.bancSeul.conclusion':
+    'A schooling fish does not live alone: read the minimum group on the sheet before buying, and complete the school with its own kind rather than with another species.',
+  'scenario.bancSeul.count.title': 'Count the fish at feeding time',
+  'scenario.bancSeul.count.action':
+    '“Feed” button, once: when the fish come up to eat, count them.',
+  'scenario.bancSeul.count.why': `At feeding time, all the fish come to the surface: the easiest moment to count them. Here, only ${LONELY_SCHOOL_START} neons.`,
+  'scenario.bancSeul.complete.title': 'Read the sheet and complete the group',
+  'scenario.bancSeul.complete.action':
+    '“Wiki” button: read the “Minimum group” line of the neon sheet, then add neons until you reach that number.',
+  'scenario.bancSeul.complete.why': `The neon lives in a school: its sheet advises at least ${LONELY_SCHOOL_MIN_GROUP} fish (game approximation). With two, it has no group to blend into; the wiki even shows “Group too small” when adding.`,
+  'scenario.bancSeul.wait.title': 'Let the school settle in',
+  'scenario.bancSeul.wait.action':
+    'Let the tank run (speed ×4): the step is ticked after one game day.',
+  'scenario.bancSeul.wait.why':
+    'The newcomers join the first ones and swim with them: a complete school moves together through the tank.',
+  'scenario.bancSeul.check.title': 'Check that every school is complete',
+  'scenario.bancSeul.check.action': `The step is ticked when every group species in the tank has at least the minimum group of its sheet, ${LONELY_SCHOOL_MIN_GROUP} for the neon.`,
+  'scenario.bancSeul.check.why':
+    'Adding another species does not replace its own kind: a schooling fish looks for its fellows, not for neighbours.',
 };
