@@ -18083,7 +18083,7 @@
       "date": "2026-12-20",
       "debut": "2026-12-20T06:41:19.160Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1290,
       "pr": null,
       "version": null,
       "phases": {
