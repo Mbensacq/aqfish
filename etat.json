@@ -18196,10 +18196,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T12:55:21.677Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T12:57:00.066Z",
+          "note": "Issue #1307 : Rétro sprint 72 (travail Dev : bug #1296 + roadmap) ; 5 issues du sprint 73 (#1302 à #1306)"
         }
       },
       "metriques": {}
