@@ -246,6 +246,24 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { spongeDirt: -Infinity, filterMaturity: Infinity } },
     ],
   },
+  'feeder-rations-at-most': {
+    condition: { kind: 'feeder-rations-at-most', rations: 2, stock: 6 },
+    met: [
+      { facts: { feederRations: 1, feederStock: 6 } },
+      { facts: { feederRations: 2, feederStock: 14 } },
+    ],
+    unmet: [
+      { facts: { feederRations: 0, feederStock: 0 } },
+      { facts: { feederRations: 0, feederStock: 14 } },
+      { facts: { feederRations: 3, feederStock: 14 } },
+      { facts: { feederRations: 4, feederStock: 14 } },
+      { facts: { feederRations: 2, feederStock: 5 } },
+      { facts: { feederRations: 1, feederStock: 0 } },
+      { facts: { feederRations: Number.NaN, feederStock: 14 } },
+      { facts: { feederRations: 1, feederStock: Number.NaN } },
+      { facts: { feederRations: -Infinity, feederStock: Infinity } },
+    ],
+  },
   'lighting-balance': {
     condition: { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
     met: [

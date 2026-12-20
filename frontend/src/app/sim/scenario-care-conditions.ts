@@ -24,6 +24,7 @@ import { transferAcclimated, transferUnreachable } from './scenario-transfer';
 import { grazerBalanced, grazerBalanceUnreachable } from './scenario-grazer-balance';
 import { spongeRinsedGently, spongeRinseUnreachable } from './scenario-sponge-rinse';
 import { lightingBalanced, lightingBalanceUnreachable } from './scenario-lighting-balance';
+import { feederRationsMet, feederRationsUnreachable } from './scenario-feeder-rations';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -53,7 +54,7 @@ import { lightingBalanced, lightingBalanceUnreachable } from './scenario-lightin
  * départ rapprochée de celle d'arrivée, l'animal encore au départ ; et le brouteur d'algues qui
  * épargne la plante fragile (#1278) ; et l'éponge rincée dans l'eau du bac, qui garde ses
  * bactéries (#1287) ; et la lampe réglée qui calme les algues sans coucher la plante fragile
- * (#1288). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * (#1288) ; et le distributeur réglé sans surdose, réserve gardée (#1289). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -92,7 +93,8 @@ export type CareCondition = Extract<
       | 'transfer-acclimated'
       | 'grazer-balance'
       | 'sponge-clean-bacteria-kept'
-      | 'lighting-balance';
+      | 'lighting-balance'
+      | 'feeder-rations-at-most';
   }
 >;
 
@@ -128,6 +130,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'grazer-balance',
   'sponge-clean-bacteria-kept',
   'lighting-balance',
+  'feeder-rations-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -270,6 +273,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'grazer-balance': (c, _p, f) => grazerBalanced(c, f),
   'sponge-clean-bacteria-kept': (c, _p, f) => spongeRinsedGently(c, f),
   'lighting-balance': (c, _p, f) => lightingBalanced(c, f),
+  'feeder-rations-at-most': (c, _p, f) => feederRationsMet(c, f),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -355,7 +359,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * pousse bornées (#1278, `grazerBalanceUnreachable`), et l'éponge rincée en douceur :
  * encrassement dans [0, 1[, maturité dans ]0, 1] (#1287, `spongeRinseUnreachable`), et la
  * lampe réglée : durées bornées et ordonnées, couverture et pousse bornées (#1288,
- * `lightingBalanceUnreachable`).
+ * `lightingBalanceUnreachable`), et le distributeur réglé : rations et réserve entières et
+ * bornées (#1289, `feederRationsUnreachable`).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
@@ -388,8 +393,11 @@ export function careUnreachable(condition: CareCondition): string | null {
   return observationUnreachable(condition);
 }
 
-/** Raison des conditions d'observation (#1276, #1277, #1278, #1287, #1288), `null` sinon. */
+/** Raison des conditions d'observation (#1276 à #1278, #1287 à #1289), `null` sinon. */
 function observationUnreachable(condition: CareCondition): string | null {
+  if (condition.kind === 'feeder-rations-at-most') {
+    return feederRationsUnreachable(condition);
+  }
   if (condition.kind === 'lighting-balance') {
     return lightingBalanceUnreachable(condition);
   }

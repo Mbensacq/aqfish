@@ -324,4 +324,12 @@ export const SCENARIO_HINTS_FR = {
     'Accélérez le temps et nourrissez les néons une fois par jour de jeu.',
   'scenario.lampeAlgues.check.hint':
     'Si la consigne reste fausse, vérifiez l’éclairage dans Réglages et raclez les taches qui restent ; laissez encore tourner le bac.',
+  'scenario.distributeurWeekEnd.feeder.hint':
+    'Ouvrez le panneau Entretien, en bas de l’écran : le bouton « Poser un distributeur » s’y trouve.',
+  'scenario.distributeurWeekEnd.rations.hint':
+    'Le réglage « Par jour » est dans le panneau Entretien, à la ligne du distributeur : choisissez une petite valeur.',
+  'scenario.distributeurWeekEnd.away.hint':
+    'Ne nourrissez pas à la main : accélérez le temps et regardez la réserve du distributeur dans le panneau Entretien.',
+  'scenario.distributeurWeekEnd.check.hint':
+    'Si la consigne reste fausse, vérifiez le réglage « Par jour » du distributeur : trop de rations ont vidé la réserve.',
 } as const;

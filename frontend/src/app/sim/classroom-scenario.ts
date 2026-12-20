@@ -42,6 +42,11 @@ import {
 } from './scenario-grazer-balance';
 import type { PlantSpeciesId } from './plant-species';
 import type { LightingBalanceCondition } from './scenario-lighting-balance';
+import {
+  feederRationsFacts,
+  type FeederRationsCondition,
+  type FeederRationsFacts,
+} from './scenario-feeder-rations';
 import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -308,7 +313,12 @@ export type ScenarioCondition =
    * Éclairage entre `min` et `max` heures par jour, vitres couvertes à `coverage` au plus, plante
    * fragile poussée d'au moins `growth` voxels (`sim/scenario-lighting-balance.ts`, #1288).
    */
-  | LightingBalanceCondition;
+  | LightingBalanceCondition
+  /**
+   * Distributeur posé, réglé sur `rations` rations par jour au plus, réserve à `stock` au moins
+   * (`sim/scenario-feeder-rations.ts`, #1289).
+   */
+  | FeederRationsCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -620,6 +630,10 @@ export interface ScenarioFacts {
   readonly grazers: GrazerBalanceFacts['grazers'];
   /** Pousse de la plante fragile la moins poussée, −1 sans aucune (`grazerBalanceFacts`, #1278). */
   readonly fragileGrowth: GrazerBalanceFacts['fragileGrowth'];
+  /** Rations par jour du distributeur, 0 sans distributeur (`feederRationsFacts`, #1289). */
+  readonly feederRations: FeederRationsFacts['feederRations'];
+  /** Rations dans la réserve du distributeur, 0 sans distributeur (#1289). */
+  readonly feederStock: FeederRationsFacts['feederStock'];
 }
 
 /** Avancement d'un scénario. */
@@ -721,6 +735,7 @@ export function scenarioFacts(
     ...nightRestFacts(world.entities, hour),
     ...transferFacts(world.entities, transferWater(world.water), quarantine.waters),
     ...grazerBalanceFacts(world.entities, world.decor, world.water.plantGrowth),
+    ...feederRationsFacts(world.feeder),
   };
 }
 

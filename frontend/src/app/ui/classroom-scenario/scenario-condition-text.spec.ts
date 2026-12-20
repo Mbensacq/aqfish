@@ -176,6 +176,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Lighting between 8 and 10 h a day, glass covered at most 15%, fragile plant grown by at least 5 voxels',
       ],
       [
+        { kind: 'feeder-rations-at-most', rations: 2, stock: 6 },
+        'Distributeur posé, 2 rations par jour au plus, au moins 6 rations en réserve',
+        'Feeder in place, at most 2 rations a day, at least 6 rations in store',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',
