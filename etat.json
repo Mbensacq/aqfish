@@ -18248,6 +18248,12 @@
           "debut": "2026-12-20T16:13:20.138Z",
           "fin": "2026-12-20T16:57:47.929Z",
           "note": "Verdict OK, 0 bug, captures c504 publiées (189 identiques à c503 + panneau scénario) ; unitaires 9511 verts, e2e ciblées vertes, CI verte, e2e complètes non relancées en local ; pied de page d'attribution présent dans le corps de PR (à retirer en Revue)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T16:58:26.658Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
