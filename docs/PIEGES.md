@@ -1769,6 +1769,16 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   (`ANTICIPATION_WALL_CLEARANCE`) : distance moyenne au point de chute sous 20 cm, contre 50 à
   65 cm sans attente. Le pilotage de banc (`schoolSteeringInPlace`) ne sert pas à attirer vers
   un point : il est ignoré pour les espèces sans banc. (2026-11-30)
+- **Rations du distributeur jamais mangées au pas fin, invisibles au gros pas** (cycle 503,
+  #1296) : le gros pas (`feedAnimalsInPlace`) fait manger chaque ration d'un coup, si bien que
+  les scénarios du distributeur passaient alors qu'au pas fin aucun granulé n'était mangé. Deux
+  causes : les granulés tombaient à 4 cm de la vitre arrière, contre la plante haute du coin,
+  hors de la zone où nagent les poissons (ramenés à 10 puis 15 cm, presque aucun n'était encore
+  mangé ; à 20 cm, tous le sont : `FEEDER_DROP_INSET`, `feederDropPoint`) ; et une ration ne
+  valait qu'un clic (5 granulés) pour 24 poissons. Une ration vaut désormais 2 granulés par
+  animal (`feederRationDrops`). Tout comportement vérifié au gros pas doit l'être aussi au pas
+  fin sur quelques jours de jeu (`world-feeder.spec.ts`). Reste : les corydoras ne reçoivent
+  rien, tout est mangé en pleine eau avant d'atteindre le fond. (2026-12-20)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et
