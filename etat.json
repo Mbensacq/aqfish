@@ -18070,10 +18070,10 @@
           "note": "Verdict OK, 0 bug nouveau (#1296 déjà ouvert), 9412 tests verts, CI verte, e2e ciblé OK, captures c499 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T06:02:22.947Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T06:40:30.374Z",
+          "note": "PR #1297 fusionnée → v1.60.2 ; release, déploiement et CI main vertes ; #1289 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
