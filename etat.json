@@ -18032,6 +18032,12 @@
           "debut": "2026-12-20T02:56:17.464Z",
           "fin": "2026-12-20T03:38:46.531Z",
           "note": "Verdict OK, 0 bug, 9381 tests verts, CI verte, e2e ciblé OK, captures c498 publiées (série locale tronquée, complétée par c497)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T03:39:30.979Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
