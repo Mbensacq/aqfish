@@ -18202,10 +18202,10 @@
           "note": "Issue #1307 : Rétro sprint 72 (travail Dev : bug #1296 + roadmap) ; 5 issues du sprint 73 (#1302 à #1306)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T12:57:31.790Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T14:07:43.225Z",
+          "note": "PR #1309 : rations du distributeur mangées au pas fin (#1296) + roadmap v1.60/v1.61, CI verte ; e2e locales ciblées seulement ; bug #1308 ouvert (corydoras sans nourriture) ; pied de page d'attribution réinjecté dans le corps de PR (piège connu)"
         }
       },
       "metriques": {}
