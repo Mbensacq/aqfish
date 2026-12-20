@@ -18242,6 +18242,12 @@
           "debut": "2026-12-20T15:16:15.967Z",
           "fin": "2026-12-20T16:12:38.890Z",
           "note": "PR #1310 : scénario « Le banc qui se sent seul », condition school-complete, CI verte (e2e complètes) ; local : lint, ng test 9511 verts, build, e2e ciblées ; minGroup sans effet sur la sim, condition sur les fiches ; pied de page d'attribution réinjecté dans le corps de PR (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T16:13:20.138Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
