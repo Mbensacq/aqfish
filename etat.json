@@ -18028,10 +18028,10 @@
           "note": "PR #1295 : scénario « La lampe et les algues », condition lighting-balance (au lieu de lighting-hours-between, justifié ADR 0214 lot 52), CI verte du 1er coup ; e2e complète laissée à la CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T02:56:17.464Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T03:38:46.531Z",
+          "note": "Verdict OK, 0 bug, 9381 tests verts, CI verte, e2e ciblé OK, captures c498 publiées (série locale tronquée, complétée par c497)"
         }
       },
       "metriques": {}
