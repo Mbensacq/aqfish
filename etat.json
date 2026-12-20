@@ -17992,10 +17992,10 @@
           "note": "PR #1294 : scénario « Le filtre qu'on ne rince pas au robinet », condition sponge-clean-bacteria-kept, CI verte du 1er coup ; e2e complète laissée à la CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T00:46:24.917Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T01:36:39.345Z",
+          "note": "Verdict OK, 0 bug, 9349 tests verts, CI verte, captures c497 publiées (3 captures du guide changent, attendu)"
         }
       },
       "metriques": {}
