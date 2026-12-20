@@ -18166,10 +18166,10 @@
           "note": "Issue #1299 : titre neutre de la consigne wait du scénario L'eau dure (XS)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T11:33:10.805Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T12:06:34.549Z",
+          "note": "PR #1301 : titre neutre de la consigne wait du scénario L'eau dure, CI verte ; e2e locale complète interrompue (lenteur), e2e ciblées vertes ; pied de page d'attribution réinjecté dans le corps de PR par l'environnement (piège connu)"
         }
       },
       "metriques": {}
