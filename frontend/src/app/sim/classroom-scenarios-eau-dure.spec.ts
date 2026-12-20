@@ -37,7 +37,7 @@ import {
 } from './scenario-hardness';
 import { invalidStart } from './scenario-start-check';
 import { validateScenario } from './scenario-validation';
-import type { SpeciesId } from './species';
+import { SPECIES, type SpeciesId } from './species';
 import { speciesSheet } from './species-sheet';
 import {
   MAX_HARDNESS,
@@ -233,6 +233,24 @@ describe('scénario « L’eau dure et les poissons d’eau douce » (#1290)', (
     expect(gh).toBe(14);
     expect(hardnessFits('platy', { gh, kh: HARD_WATER_KH })).toBe(true);
     expect(hardnessFits('neon', { gh, kh: HARD_WATER_KH })).toBe(false);
+  });
+
+  it('aucun titre de consigne ne nomme une espèce : le titre ne souffle pas la réponse (#1299)', () => {
+    const names = (Object.keys(SPECIES) as SpeciesId[]).flatMap((id) => [
+      id,
+      SPECIES[id].name.toLowerCase(),
+    ]);
+    for (const step of HARD_WATER_SCENARIO.steps) {
+      const title = step.title.toLowerCase();
+      for (const name of names) {
+        expect(title.includes(name), `${step.id} : « ${step.title} » contient « ${name} »`).toBe(
+          false,
+        );
+      }
+    }
+    expect(HARD_WATER_SCENARIO.steps.find((step) => step.id === 'wait')?.title).toBe(
+      'Laisser les poissons s’installer',
+    );
   });
 });
 

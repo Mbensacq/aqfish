@@ -22,7 +22,7 @@ test('« L’eau dure et les poissons d’eau douce » : panneau et consignes', 
   await expect(panel).toHaveAttribute('data-done', '0');
   await expect(panel).toContainText('Mesurer la dureté');
   await expect(panel).toContainText('Lire les fiches et choisir l’espèce');
-  await expect(panel).toContainText('Laisser les platys s’installer');
+  await expect(panel).toContainText('Laisser les poissons s’installer');
   await expect(panel).toContainText('Vérifier que tout le bac convient');
   const captureDir = process.env['CAPTURE_DIR'];
   if (captureDir) {
@@ -86,7 +86,7 @@ test.describe('en anglais', () => {
     await expect(panel).toHaveAttribute('data-step', ETAPES[0]);
     await expect(panel).toContainText('Measure the hardness');
     await expect(panel).toContainText('Read the sheets and choose the species');
-    await expect(panel).toContainText('Let the platies settle in');
+    await expect(panel).toContainText('Let the fish settle in');
     await expect(panel).toContainText('Check that the whole tank fits');
     expect(errors).toEqual([]);
   });

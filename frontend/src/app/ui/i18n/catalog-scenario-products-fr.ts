@@ -428,7 +428,7 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.eauDure.choose.title': 'Lire les fiches et choisir l’espèce',
   'scenario.eauDure.choose.action': `Bouton « Wiki » : comparez la ligne « Dureté (GH) » du néon, du corydoras et du platy avec la mesure, puis ajoutez ${HARD_WATER_COUNT} poissons de l’espèce dont la plage couvre ${HARD_WATER_GH} °dGH.`,
   'scenario.eauDure.choose.why': `Le néon (${hardWaterRangeFr('neon')} °dGH) et le corydoras (${hardWaterRangeFr('corydora')} °dGH) viennent d’eaux douces (Seriously Fish) ; le platy (${hardWaterRangeFr('platy')} °dGH, approximation de jeu) vit bien en eau dure. Adoucir l’eau du bac demanderait de l’eau osmosée à chaque changement d’eau.`,
-  'scenario.eauDure.wait.title': 'Laisser les platys s’installer',
+  'scenario.eauDure.wait.title': 'Laisser les poissons s’installer',
   'scenario.eauDure.wait.action':
     'Laissez tourner le bac (vitesse ×4) : la consigne se coche après un jour de jeu. N’ajoutez pas d’autres espèces.',
   'scenario.eauDure.wait.why':
