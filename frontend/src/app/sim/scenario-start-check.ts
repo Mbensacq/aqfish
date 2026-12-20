@@ -5,6 +5,7 @@ import { HOURS_PER_DAY } from './daylight';
 import { MAX_FOOD } from './food';
 import { countOutOf, outOf } from './scenario-bounds';
 import { invalidFragilePlant } from './scenario-grazer-balance';
+import { START_HARDNESS_BOUNDS } from './scenario-hardness';
 import { invalidStartDay } from './scenario-start-season';
 import {
   MAX_HEATER_TEMPERATURE,
@@ -35,6 +36,8 @@ export function invalidStart(start: ScenarioStartTank): string | null {
     [start.spongeDirt, 0, 1, 'encrassement de l’éponge'],
     [start.chlorine, 0, MAX_CHLORINE, 'chlore (mg/L)'],
     [start.startHour, 0, HOURS_PER_DAY, 'heure de départ (h)'],
+    [start.gh, ...START_HARDNESS_BOUNDS, 'dureté générale (°dGH)'],
+    [start.kh, ...START_HARDNESS_BOUNDS, 'dureté carbonatée (°dKH)'],
   ];
   for (const [value, min, max, what] of checks) {
     const reason = value === undefined ? null : outOf(value, min, max, what);

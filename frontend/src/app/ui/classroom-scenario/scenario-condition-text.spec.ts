@@ -181,6 +181,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Feeder in place, at most 2 rations a day, at least 6 rations in store',
       ],
       [
+        { kind: 'hardness-compatible-species', count: 3 },
+        'Au moins 3 animaux, tous dans la plage de dureté de leur fiche',
+        'At least 3 animals, all within the hardness range of their sheet',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

@@ -52,6 +52,12 @@ const ALLOWED = WEEKEND_FEEDER_SCENARIO.durationMinutes * 60 * 4;
 /** Délai des tests qui simulent plusieurs jours de jeu (`docs/PIEGES.md`, tests longs). */
 const LONG_TEST_MS = 60_000;
 
+/**
+ * Délai du test qui simule deux jours de jeu au pas fin (~6 s en local) : au moins dix fois la
+ * durée locale (`docs/PIEGES.md`, tests longs) ; 60 s ont été dépassées sur la CI (#1298).
+ */
+const FINE_STEP_TEST_MS = 120_000;
+
 const STEPS = WEEKEND_FEEDER_SCENARIO.steps.length;
 const CHECK = STEPS - 1;
 
@@ -108,10 +114,10 @@ function runFor(run: Run, limit: number): number {
 }
 
 describe('scénario « Le distributeur qui part en week-end » (#1289)', () => {
-  it('valide, proposé en dernier, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé deuxième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(WEEKEND_FEEDER_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('distributeur-week-end')).toBe(WEEKEND_FEEDER_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(WEEKEND_FEEDER_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(WEEKEND_FEEDER_SCENARIO);
     expect(WEEKEND_FEEDER_SCENARIO.level).toBe('decouverte');
     expect(WEEKEND_FEEDER_SCENARIO.durationMinutes).toBe(20);
     expect(WEEKEND_FEEDER_SCENARIO.steps.map((step) => step.id)).toEqual([
@@ -254,7 +260,7 @@ describe('scénario « Le distributeur qui part en week-end » (#1289)', () => {
       };
       expect(ammoniaAfterOneDay(4)).toBeGreaterThan(ammoniaAfterOneDay(2));
     },
-    LONG_TEST_MS,
+    FINE_STEP_TEST_MS,
   );
 });
 

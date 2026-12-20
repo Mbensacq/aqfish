@@ -25,6 +25,7 @@ import { grazerBalanced, grazerBalanceUnreachable } from './scenario-grazer-bala
 import { spongeRinsedGently, spongeRinseUnreachable } from './scenario-sponge-rinse';
 import { lightingBalanced, lightingBalanceUnreachable } from './scenario-lighting-balance';
 import { feederRationsMet, feederRationsUnreachable } from './scenario-feeder-rations';
+import { HARDNESS_COUNT_BOUNDS, hardnessCompatible } from './scenario-hardness';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -54,7 +55,8 @@ import { feederRationsMet, feederRationsUnreachable } from './scenario-feeder-ra
  * départ rapprochée de celle d'arrivée, l'animal encore au départ ; et le brouteur d'algues qui
  * épargne la plante fragile (#1278) ; et l'éponge rincée dans l'eau du bac, qui garde ses
  * bactéries (#1287) ; et la lampe réglée qui calme les algues sans coucher la plante fragile
- * (#1288) ; et le distributeur réglé sans surdose, réserve gardée (#1289). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * (#1288) ; et le distributeur réglé sans surdose, réserve gardée (#1289) ; et les espèces
+ * choisies selon la dureté de l'eau (#1290). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -94,7 +96,8 @@ export type CareCondition = Extract<
       | 'grazer-balance'
       | 'sponge-clean-bacteria-kept'
       | 'lighting-balance'
-      | 'feeder-rations-at-most';
+      | 'feeder-rations-at-most'
+      | 'hardness-compatible-species';
   }
 >;
 
@@ -131,6 +134,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'sponge-clean-bacteria-kept',
   'lighting-balance',
   'feeder-rations-at-most',
+  'hardness-compatible-species',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -274,6 +278,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'sponge-clean-bacteria-kept': (c, _p, f) => spongeRinsedGently(c, f),
   'lighting-balance': (c, _p, f) => lightingBalanced(c, f),
   'feeder-rations-at-most': (c, _p, f) => feederRationsMet(c, f),
+  'hardness-compatible-species': (c, _p, f) => hardnessCompatible(c.count, f),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -312,6 +317,7 @@ const COUNT_BOUNDS: Readonly<
   'sludge-at-most': [...SLUDGE_COUNT_BOUNDS, 'dépôts au fond'],
   'scavengers-at-least': [...SCAVENGER_COUNT_BOUNDS, 'nettoyeurs du fond'],
   'anemone-guests-at-least': [...ANEMONE_GUEST_COUNT_BOUNDS, 'hôtes des anémones'],
+  'hardness-compatible-species': [...HARDNESS_COUNT_BOUNDS, 'animaux adaptés à la dureté'],
 };
 
 /**
@@ -360,7 +366,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * encrassement dans [0, 1[, maturité dans ]0, 1] (#1287, `spongeRinseUnreachable`), et la
  * lampe réglée : durées bornées et ordonnées, couverture et pousse bornées (#1288,
  * `lightingBalanceUnreachable`), et le distributeur réglé : rations et réserve entières et
- * bornées (#1289, `feederRationsUnreachable`).
+ * bornées (#1289, `feederRationsUnreachable`), et le nombre d'animaux adaptés à la dureté, entier
+ * dans [1, `MAX_TOTAL_FISH`] (#1290 ; à 0, un bac vide la remplirait).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {

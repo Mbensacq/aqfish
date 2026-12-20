@@ -264,6 +264,22 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { feederRations: -Infinity, feederStock: Infinity } },
     ],
   },
+  'hardness-compatible-species': {
+    condition: { kind: 'hardness-compatible-species', count: 3 },
+    met: [
+      { facts: { hardnessFit: 3, hardnessMisfit: 0 } },
+      { facts: { hardnessFit: 12, hardnessMisfit: 0 } },
+    ],
+    unmet: [
+      { facts: { hardnessFit: 0, hardnessMisfit: 0 } },
+      { facts: { hardnessFit: 2, hardnessMisfit: 0 } },
+      { facts: { hardnessFit: 3, hardnessMisfit: 1 } },
+      { facts: { hardnessFit: 12, hardnessMisfit: 3 } },
+      { facts: { hardnessFit: Number.NaN, hardnessMisfit: 0 } },
+      { facts: { hardnessFit: Infinity, hardnessMisfit: 0 } },
+      { facts: { hardnessFit: 3, hardnessMisfit: Number.NaN } },
+    ],
+  },
   'lighting-balance': {
     condition: { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
     met: [

@@ -47,6 +47,12 @@ import {
   type FeederRationsCondition,
   type FeederRationsFacts,
 } from './scenario-feeder-rations';
+import {
+  applyStartHardnessInPlace,
+  hardnessFacts,
+  type HardnessCompatibleCondition,
+  type HardnessFacts,
+} from './scenario-hardness';
 import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -318,7 +324,12 @@ export type ScenarioCondition =
    * Distributeur posé, réglé sur `rations` rations par jour au plus, réserve à `stock` au moins
    * (`sim/scenario-feeder-rations.ts`, #1289).
    */
-  | FeederRationsCondition;
+  | FeederRationsCondition
+  /**
+   * Au moins `count` animaux, tous dans la plage de dureté de leur fiche
+   * (`sim/scenario-hardness.ts`, #1290).
+   */
+  | HardnessCompatibleCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -419,6 +430,10 @@ export interface ScenarioStartTank {
   readonly carbon?: boolean;
   /** Heure de la journée au départ, dans [0, 24] ; absente : midi (`sim/daylight.ts`, #1276). */
   readonly startHour?: number;
+  /** Dureté générale au départ, en °dGH ; absente : celle de l'eau du robinet (#1290). */
+  readonly gh?: number;
+  /** Dureté carbonatée au départ, en °dKH ; absente : celle de l'eau du robinet (#1290). */
+  readonly kh?: number;
 }
 
 /** Scénario guidé. */
@@ -634,6 +649,10 @@ export interface ScenarioFacts {
   readonly feederRations: FeederRationsFacts['feederRations'];
   /** Rations dans la réserve du distributeur, 0 sans distributeur (#1289). */
   readonly feederStock: FeederRationsFacts['feederStock'];
+  /** Animaux dans la plage de dureté de leur fiche (`hardnessFacts`, #1290). */
+  readonly hardnessFit: HardnessFacts['hardnessFit'];
+  /** Animaux hors de la plage de dureté de leur fiche (#1290). */
+  readonly hardnessMisfit: HardnessFacts['hardnessMisfit'];
 }
 
 /** Avancement d'un scénario. */
@@ -736,6 +755,7 @@ export function scenarioFacts(
     ...transferFacts(world.entities, transferWater(world.water), quarantine.waters),
     ...grazerBalanceFacts(world.entities, world.decor, world.water.plantGrowth),
     ...feederRationsFacts(world.feeder),
+    ...hardnessFacts(world.entities, waterHardness(world.water, world.environment)),
   };
 }
 
@@ -805,7 +825,7 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
 
 /**
  * Filtre neuf, chauffage, température, composés azotés, pH, éclairage, algues, encrassement de
- * l'éponge, chlore, eau du robinet non traitée et charbon actif (#1259) de départ de `start`,
+ * l'éponge, chlore, eau du robinet non traitée et charbon actif (#1259), dureté (#1290) de départ de `start`,
  * appliqués à `water`.
  */
 function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
@@ -836,6 +856,7 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
   if (start.carbon === true) {
     water.carbon = true;
   }
+  applyStartHardnessInPlace(water, start.gh, start.kh);
 }
 
 /** Composés azotés de départ de `start` (ammoniaque, nitrites, nitrates), appliqués à `water`. */

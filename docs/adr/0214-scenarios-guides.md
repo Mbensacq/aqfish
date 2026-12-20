@@ -1710,3 +1710,41 @@ d'absence sans surdoser.
   `scenario.distributeurWeekEnd.*`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
   `distributeur-week-end`.
+
+## Lot 54 : « L'eau dure et les poissons d'eau douce » (#1290, Dev, cycle 500)
+
+Quatrième scénario de l'épopée v1.60 : lire la dureté de l'eau avant d'acheter et choisir
+l'espèce dont la plage de dureté couvre l'eau, plutôt que de corriger l'eau.
+
+- **Différence avec « Une roche qui change l'eau »** (#1190) : celui-ci fait durcir l'eau par une
+  roche calcaire ; ici l'eau est dure dès le départ, et le geste est le choix de l'espèce.
+- **Ce que la simulation fait, et ne fait pas** : la dureté (`sim/water-hardness.ts`, ADR 0113)
+  est celle de l'eau du robinet de l'environnement, ou celle écrite dans l'eau (`WaterState.gh`,
+  `kh`) ; elle ne dérive pas et n'agit ni sur la santé ni sur le pH. Chaque espèce a une plage de
+  dureté sur sa fiche (`speciesSheet(id).hardness`, GH en eau douce, KH en eau de mer). Le
+  scénario ne promet donc pas qu'un néon dépérit en eau dure : la vérification compare des
+  plages.
+- **Adaptation** : l'eau du robinet du bac tropical (GH 10) est dans la plage du néon (1 à 12),
+  du corydoras (0 à 12) et du platy (10 à 25) : elle ne départage pas les espèces. Le bac de
+  départ reçoit donc une dureté choisie, par deux champs facultatifs ajoutés au bac de départ
+  (`ScenarioStartTank.gh`, `kh`, bornés à [0, 400] comme `isHardness`, acceptés par l'import
+  JSON) et écrits dans les champs de dureté existants de l'eau. Ni le monde, ni la simulation, ni
+  le format de sauvegarde ne changent. Un changement d'eau ramène la dureté vers celle du
+  robinet ; à moitié d'eau changée, 14 °dGH, le platy reste dans sa plage et le néon dehors
+  (testé).
+- **Condition** `hardness-compatible-species` (`count` entier dans [1, `MAX_TOTAL_FISH`]) : vraie
+  quand le bac compte au moins `count` animaux dans la plage de dureté de leur fiche et aucun
+  hors de sa plage. Deux faits ajoutés à `ScenarioFacts` (`hardnessFit`, `hardnessMisfit`,
+  `hardnessFacts`), lus sur les animaux et sur `waterHardness`. Rangée avec les conditions de soin
+  (`sim/scenario-hardness.ts`), ses bornes dans `COUNT_BOUNDS`.
+- **Bac de départ** : tropical mûr, sans animaux, 18 °dGH et 10 °dKH (approximation de jeu).
+- **Consignes** (quatre) : test de l'eau (`maintenance-done`, kit « Dureté ») ; trois animaux
+  adaptés (`hardness-compatible-species`, trois : le groupe minimal de la fiche du platy) ; un jour
+  de jeu ; la même condition. La lecture des fiches du wiki n'a pas de condition propre : le jeu
+  ne garde pas trace d'une fiche ouverte ; elle est dans le texte de la deuxième consigne.
+- **Les mauvais gestes** (testé) : des néons ou des corydoras laissent la deuxième consigne
+  fausse, même après un jour ; un seul néon avec les platys aussi ; un corydoras ajouté pendant
+  l'attente laisse la vérification fausse jusqu'à son retrait.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.eauDure.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `eau-dure`.

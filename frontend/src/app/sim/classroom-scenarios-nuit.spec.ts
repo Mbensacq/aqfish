@@ -100,10 +100,10 @@ function factsWith(nightRest: number, diurnalHealth: number): ScenarioFacts {
 }
 
 describe('scénario « La nuit, le bac dort » (#1276)', () => {
-  it('valide, proposé sixième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé septième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(NIGHT_REST_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('nuit-repos')).toBe(NIGHT_REST_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-6)).toBe(NIGHT_REST_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-7)).toBe(NIGHT_REST_SCENARIO);
     expect(NIGHT_REST_SCENARIO.level).toBe('decouverte');
     expect(NIGHT_REST_SCENARIO.durationMinutes).toBe(15);
     expect(NIGHT_REST_SCENARIO.steps.map((step) => step.id)).toEqual([

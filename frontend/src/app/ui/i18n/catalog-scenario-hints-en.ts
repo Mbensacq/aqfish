@@ -317,4 +317,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Do not feed by hand: speed up time and watch the feeder store in the Maintenance panel.',
   'scenario.distributeurWeekEnd.check.hint':
     'If the step stays unticked, check the “Per day” setting of the feeder: too many rations emptied the store.',
+  'scenario.eauDure.test.hint':
+    'The pharmacy opens with its on-screen button; once the kit is read, click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.eauDure.choose.hint':
+    'In the wiki, each species sheet compares its hardness range with the tank; “Add to the tank” is below the sheet.',
+  'scenario.eauDure.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
+  'scenario.eauDure.check.hint':
+    'If the step stays unticked, open the sheet of each species in the tank in the wiki: remove those whose range does not cover the measurement (Settings, Population).',
 };

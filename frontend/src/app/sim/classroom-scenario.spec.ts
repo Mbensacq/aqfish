@@ -199,6 +199,8 @@ describe('scénario « Le cycle de l’azote » (#1117)', () => {
       fragileGrowth: -1,
       feederRations: 0,
       feederStock: 0,
+      hardnessFit: 0,
+      hardnessMisfit: 0,
     };
     const next = advanceScenario(NITROGEN_CYCLE_SCENARIO, progress, facts);
     const view = scenarioView(NITROGEN_CYCLE_SCENARIO, next);

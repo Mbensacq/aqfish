@@ -68,6 +68,10 @@ haut de sa section.
   `world`, `feeding` 30 s), 23 tests sans délai portés à 30 s (union de deux balayages), et
   la boucle à trois graines de `feeding.spec.ts` découpée en `it.each` (un test par graine,
   plus court et plus lisible en cas d'échec). (2026-12-06)
+  Rechute au c500 (#1298) : « les granulés en trop pourrissent » de
+  `classroom-scenarios-distributeur-week-end.spec.ts` (6,3 s en local, deux jours au pas fin)
+  a dépassé son délai de 60 s sur la CI ; porté à 120 s. Mesurer la durée locale d'un test
+  au pas fin **avant** de lui donner le délai commun du fichier. (2026-12-20)
 - **Capture hors mode capture avec suivi d'animal : lissage exponentiel jamais atteint**
   (cycle 342, #945) : `side-suivi.png` changeait d'une exécution à l'autre (7 000 pixels, plantes
   et rochers décalés). La caméra suiveuse rejoint l'animal par `1 − e^(−dt/τ)` au temps réel

@@ -352,6 +352,8 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     fry: 4,
     carbon: true,
     startHour: 17,
+    gh: 18,
+    kh: 10,
   };
 
   /** Une condition de chaque genre (`Record` : un genre oublié ne compile pas). */
@@ -409,6 +411,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'sponge-clean-bacteria-kept': { kind: 'sponge-clean-bacteria-kept', dirt: 0.1, maturity: 0.9 },
     'lighting-balance': { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
     'feeder-rations-at-most': { kind: 'feeder-rations-at-most', rations: 2, stock: 6 },
+    'hardness-compatible-species': { kind: 'hardness-compatible-species', count: 3 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1942,6 +1945,96 @@ describe('parseScenario : le distributeur qui part en week-end (#1289)', () => {
     const MARK = 987654321;
     const scenario = raw(weekend);
     scenario.steps[3]['condition'] = rations({ stock: MARK });
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : l’eau dure et les poissons d’eau douce (#1290)', () => {
+  const hard = classroomScenarioById('eau-dure') as ClassroomScenario;
+
+  /** Analyse « L'eau dure et les poissons d'eau douce » modifiée par `patch`. */
+  function parseHard(patch: (scenario: Raw) => void) {
+    const scenario = raw(hard);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (vérifier) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition de la consigne, nombre d'animaux `count`. */
+  const compatible = (count: unknown) => ({ kind: 'hardness-compatible-species', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(hard).toBeDefined();
+    expect(hard.start.gh).toBe(18);
+    expect(hard.start.kh).toBe(10);
+    expect(parseScenario(exportScenario(hard))).toEqual({ ok: true, scenario: hard });
+  });
+
+  it('condition « hardness-compatible-species » : bornes comprises, acceptée', () => {
+    // Aucune variante n'est vraie au départ : le bac n'a pas d'animaux.
+    for (const count of [1, 3, MAX_TOTAL_FISH]) {
+      expect(parseHard(last(compatible(count))).ok, String(count)).toBe(true);
+    }
+  });
+
+  it('nombre hors bornes ou non entier : scénario refusé', () => {
+    for (const count of [0, -1, 1.5, MAX_TOTAL_FISH + 1]) {
+      const error = errorOf(parseHard(last(compatible(count))));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseHard(last({ kind: 'hardness-compatible-species' })));
+    expect(missing.path).toBe('steps[3].condition.count');
+    for (const value of ['3', null, true, [3], {}]) {
+      const error = errorOf(parseHard(last(compatible(value))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.count');
+    }
+    const extra = errorOf(parseHard(last({ ...compatible(3), species: 'platy' })));
+    expect(extra.path).toBe('steps[3].condition.species');
+  });
+
+  it('dureté de départ : bornes comprises acceptées, hors bornes refusée', () => {
+    for (const [gh, kh] of [
+      [0, 0],
+      [400, 400],
+      [12, 6],
+    ]) {
+      const parsed = parseHard((s) => {
+        s.start['gh'] = gh;
+        s.start['kh'] = kh;
+      });
+      expect(parsed.ok, `${gh}, ${kh}`).toBe(true);
+    }
+    for (const field of ['gh', 'kh']) {
+      for (const value of [-1, 401]) {
+        const error = errorOf(parseHard((s) => (s.start[field] = value)));
+        expect(error.code, `${field} ${value}`).toBe('invalid-scenario');
+      }
+      const wrong = errorOf(parseHard((s) => (s.start[field] = '18')));
+      expect(wrong.code).toBe('wrong-type');
+      expect(wrong.path).toBe(`start.${field}`);
+    }
+  });
+
+  it('dureté absente : celle de l’eau du robinet, scénario accepté', () => {
+    const parsed = parseHard((s) => {
+      delete s.start['gh'];
+      delete s.start['kh'];
+    });
+    expect(parsed.ok).toBe(true);
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(hard);
+    scenario.start['gh'] = MARK;
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });
