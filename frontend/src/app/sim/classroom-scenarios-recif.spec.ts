@@ -106,10 +106,10 @@ function factsWith(anemoneGuests: number): ScenarioFacts {
 }
 
 describe('scénario « Le récif et ses anémones » (#1275)', () => {
-  it('valide, proposé quatrième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé cinquième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(REEF_ANEMONES_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('recif-anemones')).toBe(REEF_ANEMONES_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-4)).toBe(REEF_ANEMONES_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-5)).toBe(REEF_ANEMONES_SCENARIO);
     expect(REEF_ANEMONES_SCENARIO.level).toBe('decouverte');
     expect(REEF_ANEMONES_SCENARIO.durationMinutes).toBe(15);
     expect(REEF_ANEMONES_SCENARIO.steps.map((step) => step.id)).toEqual([

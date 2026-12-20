@@ -230,6 +230,22 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { grazers: 1, algaeCoverage: -Infinity, fragileGrowth: Infinity } },
     ],
   },
+  'sponge-clean-bacteria-kept': {
+    condition: { kind: 'sponge-clean-bacteria-kept', dirt: 0.1, maturity: 0.9 },
+    met: [
+      { facts: { spongeDirt: 0.1, filterMaturity: 0.9 } },
+      { facts: { spongeDirt: 0, filterMaturity: 1 } },
+    ],
+    unmet: [
+      { facts: { spongeDirt: 0.11, filterMaturity: 1 } },
+      { facts: { spongeDirt: 0, filterMaturity: 0.89 } },
+      { facts: { spongeDirt: 0, filterMaturity: 0.5 } },
+      { facts: { spongeDirt: 0.8, filterMaturity: 1 } },
+      { facts: { spongeDirt: Number.NaN, filterMaturity: 1 } },
+      { facts: { spongeDirt: 0, filterMaturity: Number.NaN } },
+      { facts: { spongeDirt: -Infinity, filterMaturity: Infinity } },
+    ],
+  },
 };
 
 describe('careConditionMet : chaque genre de condition de soin (#1271)', () => {

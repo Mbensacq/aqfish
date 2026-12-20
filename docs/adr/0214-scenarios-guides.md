@@ -1602,3 +1602,35 @@ Cinquième scénario de l'épopée v1.59 : régler des algues sans abîmer une p
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.brouteurPlante.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `brouteur-plante`.
+
+## Lot 51 : « Le filtre qu'on ne rince pas au robinet » (#1287, Dev, cycle 497)
+
+Premier scénario de l'épopée v1.60 « Classe : les machines et le rythme du bac » : rincer une
+éponge encrassée sans perdre le filtre biologique.
+
+- **Ce que la simulation fait, et ne fait pas** : l'encrassement de l'éponge
+  (`WaterState.spongeDirt`) et la maturité du filtre (`water.filter`) existent et sont déjà
+  relevés (`ScenarioFacts.spongeDirt`, `filterMaturity`). Le rinçage de la séance d'entretien
+  remet l'éponge à zéro dans les deux eaux ; au robinet, il tue aussi la moitié des bactéries
+  (`TAP_RINSE_LOSS`, approximation de jeu) et le filtre repart en maturation, plus de deux semaines
+  de jeu pour revenir à 90 %. Le frottage de l'éponge n'est pas modélisé, et un changement d'eau
+  ne touche pas l'éponge : les mauvais gestes jouables sont le robinet et l'absence de rinçage.
+  Le modèle de simulation, le rendu et la sauvegarde ne changent pas.
+- **Différence avec « Le filtre encrassé »** (#1149) : celui-ci suit l'eau qui s'épure une fois
+  l'éponge rincée, et sa consigne `sponge-dirt-at-most` se coche aussi après un rinçage au
+  robinet. Ici, la condition exige les deux à la fois.
+- **Bac de départ** : tropical mûr (filtre à 100 %), huit néons, éponge encrassée à 80 %
+  (au-dessus de l'alerte « Filtre encrassé », 50 %).
+- **Consignes** (quatre) : test de l'eau (`maintenance-done` `waterTest`), l'alerte du tableau de
+  bord donnant l'encrassement ; éponge rincée en douceur (`sponge-clean-bacteria-kept`, 10 % et
+  90 %) ; un jour de jeu (`days-elapsed-at-least`) ; la même condition, vérifiée après ce jour.
+- **Condition** `sponge-clean-bacteria-kept` (`dirt` dans [0, 1[, `maturity` dans ]0, 1]) :
+  vraie quand l'éponge est encrassée à `dirt` au plus et que la maturité du filtre vaut au moins
+  `maturity`. Un relevé non fini ne la rend jamais vraie. Rangée avec les conditions de soin
+  (`sim/scenario-sponge-rinse.ts`, `careConditionMet`), sans fait ni champ ajouté.
+- **Les mauvais gestes** (testé) : rincer au robinet (même suivi d'un rinçage dans l'eau du bac),
+  changer toute l'eau sans rincer, ou ne rien faire, laissent la consigne de rinçage fausse
+  pendant toute la séance.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.filtreRobinet.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `filtre-robinet`.

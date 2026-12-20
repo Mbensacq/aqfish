@@ -41,6 +41,7 @@ import {
   type GrazerBalanceFacts,
 } from './scenario-grazer-balance';
 import type { PlantSpeciesId } from './plant-species';
+import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
@@ -296,7 +297,12 @@ export type ScenarioCondition =
    * Au moins `grazers` brouteurs d'algues, vitres couvertes à `coverage` au plus, plante fragile
    * poussée d'au moins `growth` voxels (`sim/scenario-grazer-balance.ts`, #1278).
    */
-  | GrazerBalanceCondition;
+  | GrazerBalanceCondition
+  /**
+   * Éponge encrassée à `dirt` au plus et filtre mûr à `maturity` au moins : rincée sans perdre
+   * ses bactéries (`sim/scenario-sponge-rinse.ts`, #1287).
+   */
+  | SpongeRinseCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {

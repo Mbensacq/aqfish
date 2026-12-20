@@ -349,6 +349,7 @@ const CONDITION_FIELDS: {
     ph: isNumber,
   },
   'grazer-balance': { grazers: isNumber, coverage: isNumber, growth: isNumber },
+  'sponge-clean-bacteria-kept': { dirt: isNumber, maturity: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

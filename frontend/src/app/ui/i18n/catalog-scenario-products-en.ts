@@ -27,6 +27,14 @@ import {
   GRAZER_WATCH_PERCENT,
 } from '../../sim/classroom-scenario-grazer';
 import {
+  TAP_RINSE_ALERT_PERCENT,
+  TAP_RINSE_CLEAN_PERCENT,
+  TAP_RINSE_KEPT_PERCENT,
+  TAP_RINSE_LOSS_PERCENT,
+  TAP_RINSE_START_PERCENT,
+  TAP_RINSE_WAIT_DAYS,
+} from '../../sim/classroom-scenario-tap-rinse';
+import {
   CLOWN_PREFERRED,
   REEF_ANEMONES_CHANGE_PERCENT,
   REEF_ANEMONES_GUESTS,
@@ -299,4 +307,27 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.brouteurPlante.check.action': `The step is ticked when the glass is covered at most ${GRAZER_TARGET_PERCENT}% and the ludwigia has grown by ${GRAZER_FRAGILE_GROWTH} voxels.`,
   'scenario.brouteurPlante.check.why':
     'The grazer made the algae recede without touching the ludwigia: in this game, algae grazers eat no plant. The cherry shrimp and the otocinclus leave the hard spots, few enough to clear the alert (game approximation).',
+  'scenario.condition.spongeRinsedGently':
+    'Sponge clogged at most {dirt}%, filter bacteria at least {maturity}%',
+  'scenario.filtreRobinet.title': 'The filter you never rinse under the tap',
+  'scenario.filtreRobinet.goal':
+    'Rinse a clogged filter sponge without killing its bacteria: understand why it is rinsed in tank water and never under the tap.',
+  'scenario.filtreRobinet.conclusion':
+    'The sponge is clean and the filter kept its bacteria. Rinse it regularly, in water taken from the tank, never under the tap: a clean sponge without bacteria no longer filters ammonia.',
+  'scenario.filtreRobinet.read.title': 'Read how clogged it is',
+  'scenario.filtreRobinet.read.action':
+    'Read the “Clogged filter” alert on the dashboard. Then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.filtreRobinet.read.why': `The filter sponge is ${TAP_RINSE_START_PERCENT}% clogged, above the alert (${TAP_RINSE_ALERT_PERCENT}%): water flows through it poorly. It also hosts the bacteria that turn the fish's ammonia into something else: this is the biological filter (UF/IFAS).`,
+  'scenario.filtreRobinet.rinse.title': 'Rinse the sponge in tank water',
+  'scenario.filtreRobinet.rinse.action':
+    '“Maintenance” at the bottom, then “Look after the tank”: at the “The filter” step, rinse the sponge “In tank water”.',
+  'scenario.filtreRobinet.rinse.why': `Water taken from the tank with a bucket cleans the sponge without touching its bacteria. The chlorine in tap water kills some of them: in the game, half (${TAP_RINSE_LOSS_PERCENT}%), and the filter takes weeks to repopulate (game approximation).`,
+  'scenario.filtreRobinet.wait.title': 'Let it run',
+  'scenario.filtreRobinet.wait.action': `Let the tank run (speed ×4) for ${TAP_RINSE_WAIT_DAYS} game day, a small ration a day.`,
+  'scenario.filtreRobinet.wait.why':
+    'The clean sponge lets water reach its bacteria again: the filter works at full strength. It clogs again little by little, with food and fish waste.',
+  'scenario.filtreRobinet.check.title': 'Check the sponge and the bacteria',
+  'scenario.filtreRobinet.check.action': `The step is ticked when the sponge is clogged at most ${TAP_RINSE_CLEAN_PERCENT}% and the filter bacteria are at least ${TAP_RINSE_KEPT_PERCENT}% (“Look after the tank”, “The filter” step).`,
+  'scenario.filtreRobinet.check.why':
+    'The dirt is gone and the bacteria stayed: the filter keeps turning ammonia into something else. Rinsed under the tap, the sponge would be just as clean, but the weakened filter would let ammonia rise in the following days.',
 };
