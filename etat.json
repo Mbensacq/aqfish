@@ -17998,10 +17998,10 @@
           "note": "Verdict OK, 0 bug, 9349 tests verts, CI verte, captures c497 publiées (3 captures du guide changent, attendu)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T01:37:26.889Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T02:15:25.799Z",
+          "note": "PR #1294 fusionnée → v1.60.0 ; release, déploiement et CI main vertes ; #1287 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
