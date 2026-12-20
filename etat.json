@@ -18212,6 +18212,12 @@
           "debut": "2026-12-20T14:08:22.166Z",
           "fin": "2026-12-20T14:37:22.724Z",
           "note": "Verdict OK, 0 bug applicatif, captures c503 publiées (5 angles + 3 distributeur, seule l'attente change) ; unitaires 9483 verts, e2e distributeur verts ; verify e2e complet non relancé ; pied de page d'attribution présent dans le corps de PR (à retirer en Revue)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T14:38:03.831Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
