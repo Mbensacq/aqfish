@@ -17996,6 +17996,12 @@
           "debut": "2026-12-20T00:46:24.917Z",
           "fin": "2026-12-20T01:36:39.345Z",
           "note": "Verdict OK, 0 bug, 9349 tests verts, CI verte, captures c497 publiées (3 captures du guide changent, attendu)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T01:37:26.889Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
