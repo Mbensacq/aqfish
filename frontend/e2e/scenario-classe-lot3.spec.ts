@@ -61,6 +61,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'distributeur-week-end': 'Lancer « Le distributeur qui part en week-end »',
   'eau-dure': 'Lancer « L’eau dure et les poissons d’eau douce »',
   'plantes-boivent-nitrates': 'Lancer « Les plantes qui boivent les nitrates »',
+  'banc-seul': 'Lancer « Le banc qui se sent seul »',
 };
 
 /**

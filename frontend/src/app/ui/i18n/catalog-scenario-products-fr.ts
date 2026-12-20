@@ -1,4 +1,8 @@
 import {
+  LONELY_SCHOOL_MIN_GROUP,
+  LONELY_SCHOOL_START,
+} from '../../sim/classroom-scenario-lonely-school';
+import {
   NITRATE_PLANTS_START_NITRATE,
   NITRATE_PLANTS_START_PERCENT,
   NITRATE_PLANTS_TARGET_NITRATE,
@@ -458,4 +462,28 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.plantesBoiventNitrates.check.title': 'Vérifier les nitrates et les algues',
   'scenario.plantesBoiventNitrates.check.action': `La consigne se coche quand les nitrates sont à ${NITRATE_PLANTS_TARGET_NITRATE} mg/L au plus et les vitres couvertes à ${NITRATE_PLANTS_TARGET_PERCENT} % au plus, en même temps.`,
   'scenario.plantesBoiventNitrates.check.why': `Sous ${NITRATE_PLANTS_TARGET_NITRATE} mg/L, les nitrates ne nourrissent plus les algues : elles cessent de s’étendre. Avec des touffes lentes seulement, les nitrates continuent de monter et les algues dépassent l’alerte « prolifération » (${NITRATE_PLANTS_WATCH_PERCENT} %).`,
+  'scenario.condition.schoolComplete':
+    'Espèces de groupe : chacune à son groupe minimal de fiche, au moins {count} dans le bac',
+  'scenario.bancSeul.title': 'Le banc qui se sent seul',
+  'scenario.bancSeul.goal':
+    'Lire sur la fiche combien de poissons forment un banc, et compléter le groupe plutôt que d’ajouter une autre espèce.',
+  'scenario.bancSeul.conclusion':
+    'Un poisson de banc ne vit pas seul : on lit le groupe minimal sur la fiche avant d’acheter, et on complète le banc avec des congénères plutôt qu’avec une autre espèce.',
+  'scenario.bancSeul.count.title': 'Compter les poissons au repas',
+  'scenario.bancSeul.count.action':
+    'Bouton « Nourrir », une fois : quand les poissons montent manger, comptez-les.',
+  'scenario.bancSeul.count.why': `Au repas, tous les poissons viennent à la surface : c’est le moment le plus simple pour les compter. Ici, ${LONELY_SCHOOL_START} néons seulement.`,
+  'scenario.bancSeul.complete.title': 'Lire la fiche et compléter le groupe',
+  'scenario.bancSeul.complete.action':
+    'Bouton « Wiki » : lisez la ligne « Groupe minimal » de la fiche du néon, puis ajoutez des néons jusqu’à atteindre ce nombre.',
+  'scenario.bancSeul.complete.why': `Le néon vit en banc : sa fiche conseille ${LONELY_SCHOOL_MIN_GROUP} individus au moins (approximation de jeu). À deux, il n’a pas de groupe où se fondre ; le wiki affiche d’ailleurs « Groupe trop petit » à l’ajout.`,
+  'scenario.bancSeul.wait.title': 'Laisser le banc s’installer',
+  'scenario.bancSeul.wait.action':
+    'Laissez tourner le bac (vitesse ×4) : la consigne se coche après un jour de jeu.',
+  'scenario.bancSeul.wait.why':
+    'Les nouveaux venus rejoignent les premiers et nagent avec eux : un banc complet se déplace groupé dans le bac.',
+  'scenario.bancSeul.check.title': 'Vérifier que chaque banc est complet',
+  'scenario.bancSeul.check.action': `La consigne se coche quand chaque espèce de groupe du bac compte au moins le groupe minimal de sa fiche, ${LONELY_SCHOOL_MIN_GROUP} pour le néon.`,
+  'scenario.bancSeul.check.why':
+    'Ajouter une autre espèce ne remplace pas les congénères : un poisson de banc cherche les siens, pas des voisins.',
 } as const;

@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290, #1291), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290, #1291) et de l'épopée v1.61 « Classe : qui vit avec qui » (#1302), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -480,6 +480,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.plantesBoiventNitrates.check.action',
         why: 'scenario.plantesBoiventNitrates.check.why',
         hint: 'scenario.plantesBoiventNitrates.check.hint',
+      },
+    },
+  },
+  'banc-seul': {
+    title: 'scenario.bancSeul.title',
+    conclusion: 'scenario.bancSeul.conclusion',
+    goal: 'scenario.bancSeul.goal',
+    steps: {
+      count: {
+        title: 'scenario.bancSeul.count.title',
+        action: 'scenario.bancSeul.count.action',
+        why: 'scenario.bancSeul.count.why',
+        hint: 'scenario.bancSeul.count.hint',
+      },
+      complete: {
+        title: 'scenario.bancSeul.complete.title',
+        action: 'scenario.bancSeul.complete.action',
+        why: 'scenario.bancSeul.complete.why',
+        hint: 'scenario.bancSeul.complete.hint',
+      },
+      wait: {
+        title: 'scenario.bancSeul.wait.title',
+        action: 'scenario.bancSeul.wait.action',
+        why: 'scenario.bancSeul.wait.why',
+        hint: 'scenario.bancSeul.wait.hint',
+      },
+      check: {
+        title: 'scenario.bancSeul.check.title',
+        action: 'scenario.bancSeul.check.action',
+        why: 'scenario.bancSeul.check.why',
+        hint: 'scenario.bancSeul.check.hint',
       },
     },
   },

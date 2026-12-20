@@ -264,6 +264,21 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { feederRations: -Infinity, feederStock: Infinity } },
     ],
   },
+  'school-complete': {
+    condition: { kind: 'school-complete', count: 1 },
+    met: [
+      { facts: { schoolsComplete: 1, schoolsShort: 0 } },
+      { facts: { schoolsComplete: 3, schoolsShort: 0 } },
+    ],
+    unmet: [
+      { facts: { schoolsComplete: 0, schoolsShort: 0 } },
+      { facts: { schoolsComplete: 0, schoolsShort: 1 } },
+      { facts: { schoolsComplete: 2, schoolsShort: 1 } },
+      { facts: { schoolsComplete: Number.NaN, schoolsShort: 0 } },
+      { facts: { schoolsComplete: Infinity, schoolsShort: 0 } },
+      { facts: { schoolsComplete: 1, schoolsShort: Number.NaN } },
+    ],
+  },
   'hardness-compatible-species': {
     condition: { kind: 'hardness-compatible-species', count: 3 },
     met: [

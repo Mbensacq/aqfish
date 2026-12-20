@@ -348,4 +348,12 @@ export const SCENARIO_HINTS_FR = {
     'Accélérez le temps et nourrissez les néons une fois par jour de jeu ; ne changez pas l’eau, pour voir ce que font les plantes seules.',
   'scenario.plantesBoiventNitrates.check.hint':
     'Si la consigne reste fausse, ajoutez des plantes flottantes et laissez encore tourner le bac ; les algues déjà posées ne partent qu’à la raclette.',
+  'scenario.bancSeul.count.hint':
+    'Un seul clic sur « Nourrir » suffit ; comptez les poissons pendant qu’ils mangent.',
+  'scenario.bancSeul.complete.hint':
+    'Dans le wiki, « Ajouter au bac » se trouve sous la fiche ; le panneau Population (Réglages) règle aussi l’effectif.',
+  'scenario.bancSeul.wait.hint':
+    'Rien à faire : accélérez le temps et laissez passer une journée de jeu.',
+  'scenario.bancSeul.check.hint':
+    'Si la consigne reste fausse, ouvrez dans le wiki la fiche de chaque espèce du bac et comparez son « Groupe minimal » avec l’effectif.',
 } as const;

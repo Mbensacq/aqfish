@@ -108,10 +108,10 @@ describe('scénario « Le charbon qui avale le médicament » (#1259)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(CARBON_SCENARIO, facts);
 
-  it('valide, proposé quinzième en partant de la fin, intermédiaire, cinq consignes toutes fausses au départ', () => {
+  it('valide, proposé seizième en partant de la fin, intermédiaire, cinq consignes toutes fausses au départ', () => {
     expect(validateScenario(CARBON_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('charbon-medicament')).toBe(CARBON_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-15)).toBe(CARBON_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-16)).toBe(CARBON_SCENARIO);
     expect(CARBON_SCENARIO.level).toBe('intermediaire');
     expect(CARBON_SCENARIO.durationMinutes).toBe(30);
     expect(CARBON_SCENARIO.steps.map((step) => step.id)).toEqual([
