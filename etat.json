@@ -18142,10 +18142,10 @@
           "note": "Verdict OK, 0 bug, captures c501 publiées, CI verte ; verify e2e complet interrompu (lenteur), cible e2e verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T10:50:17.490Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T11:31:16.477Z",
+          "note": "PR #1300 fusionnée → v1.60.4 ; release, déploiement et CI main vertes ; #1291 close ; suppression de branche refusée (connu) ; pied de page d'attribution du corps de PR revenu après PATCH (piège connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
