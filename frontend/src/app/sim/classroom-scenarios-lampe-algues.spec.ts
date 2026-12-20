@@ -125,10 +125,10 @@ function runFor(run: Run, limit: number): number {
 }
 
 describe('scénario « La lampe et les algues » (#1288)', () => {
-  it('valide, proposé en dernier, découverte, cinq consignes toutes fausses au départ', () => {
+  it('valide, proposé deuxième en partant de la fin, découverte, cinq consignes toutes fausses au départ', () => {
     expect(validateScenario(LAMP_ALGAE_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('lampe-algues')).toBe(LAMP_ALGAE_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(LAMP_ALGAE_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(LAMP_ALGAE_SCENARIO);
     expect(LAMP_ALGAE_SCENARIO.level).toBe('decouverte');
     expect(LAMP_ALGAE_SCENARIO.durationMinutes).toBe(15);
     expect(LAMP_ALGAE_SCENARIO.steps.map((step) => step.id)).toEqual([

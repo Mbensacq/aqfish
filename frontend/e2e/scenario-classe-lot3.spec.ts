@@ -58,6 +58,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'brouteur-plante': 'Lancer « Le brouteur et la plante fragile »',
   'filtre-robinet': 'Lancer « Le filtre qu’on ne rince pas au robinet »',
   'lampe-algues': 'Lancer « La lampe et les algues »',
+  'distributeur-week-end': 'Lancer « Le distributeur qui part en week-end »',
 };
 
 /**

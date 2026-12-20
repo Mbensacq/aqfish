@@ -1,3 +1,11 @@
+import {
+  WEEKEND_FEEDER_DAYS,
+  WEEKEND_FEEDER_MAX_RATIONS,
+  WEEKEND_FEEDER_OVERDOSE_DAYS,
+  WEEKEND_FEEDER_OVERDOSE_RATIONS,
+  WEEKEND_FEEDER_RESERVE,
+} from '../../sim/classroom-scenario-weekend-feeder';
+import { FEEDER_CAPACITY } from '../../sim/auto-feeder';
 import { CARBON_HALF_LIFE_HOURS } from '../../sim/classroom-scenario-carbon';
 import {
   PH_DOSES_MAX_PER_DAY,
@@ -367,4 +375,25 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.lampeAlgues.check.action': `The step is ticked when the lighting is between ${LAMP_ALGAE_MIN_HOURS} and ${LAMP_ALGAE_MAX_HOURS} h, the glass covered at most ${LAMP_ALGAE_TARGET_PERCENT}% and the ludwigia has grown by ${LAMP_ALGAE_FRAGILE_GROWTH} voxels.`,
   'scenario.lampeAlgues.check.why':
     'The algae did not grow back and the ludwigia kept growing: the lighting time suits both. With the lamp off, the algae would also have stopped growing, but so would the plant.',
+  'scenario.condition.feederRationsAtMost':
+    'Feeder in place, at most {rations} rations a day, at least {stock} rations in store',
+  'scenario.distributeurWeekEnd.title': 'The feeder for the weekend',
+  'scenario.distributeurWeekEnd.goal':
+    'Set the automatic feeder for three days away: one or two small rations a day, no more.',
+  'scenario.distributeurWeekEnd.conclusion':
+    'One or two small rations a day are enough for a weekend: the store lasts, and the water gets no leftovers to rot. When you come back, refill the feeder and test the water.',
+  'scenario.distributeurWeekEnd.feeder.title': 'Install the feeder',
+  'scenario.distributeurWeekEnd.feeder.action':
+    '“Maintenance” at the bottom, then “Install a feeder”: it is installed full, on the edge of the tank.',
+  'scenario.distributeurWeekEnd.feeder.why': `Three days away: a long weekend. A healthy adult tropical fish can go a few days without food (Aquarium Co-Op, Petco); the feeder still gives it small rations. When full, it holds ${FEEDER_CAPACITY} rations (game approximation).`,
+  'scenario.distributeurWeekEnd.rations.title': 'Set one or two rations a day',
+  'scenario.distributeurWeekEnd.rations.action': `On the feeder, “Per day”: 1 or ${WEEKEND_FEEDER_MAX_RATIONS} rations. Not ${WEEKEND_FEEDER_OVERDOSE_RATIONS}.`,
+  'scenario.distributeurWeekEnd.rations.why': `Each ration drops a pinch of pellets. At ${WEEKEND_FEEDER_OVERDOSE_RATIONS} rations a day, the store runs out in ${WEEKEND_FEEDER_OVERDOSE_DAYS} days, and the pellets nobody eats fall to the floor and rot into ammonia (game approximation).`,
+  'scenario.distributeurWeekEnd.away.title': 'Go away for three days',
+  'scenario.distributeurWeekEnd.away.action': `Let the tank run (speed ×4) without feeding by hand: the step is ticked after ${WEEKEND_FEEDER_DAYS} game days.`,
+  'scenario.distributeurWeekEnd.away.why':
+    'The feeder drops its rations at the set hours, with nobody to press “Feed”: its store goes down by one ration each time.',
+  'scenario.distributeurWeekEnd.check.title': 'Check the feeder when you come back',
+  'scenario.distributeurWeekEnd.check.action': `The step is ticked when the feeder is set to at most ${WEEKEND_FEEDER_MAX_RATIONS} rations a day and still holds at least ${WEEKEND_FEEDER_RESERVE} rations (“Maintenance”).`,
+  'scenario.distributeurWeekEnd.check.why': `Two rations a day for ${WEEKEND_FEEDER_DAYS} days leave at least half of the store: enough to last if you come back late. At ${WEEKEND_FEEDER_OVERDOSE_RATIONS} rations a day, almost none would be left, and the leftovers would have rotted on the floor.`,
 };

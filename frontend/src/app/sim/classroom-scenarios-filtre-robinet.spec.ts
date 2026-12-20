@@ -97,10 +97,10 @@ function rinseFacts(world: MutableWorld) {
 }
 
 describe('scénario « Le filtre qu’on ne rince pas au robinet » (#1287)', () => {
-  it('valide, proposé deuxième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé troisième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(TAP_RINSE_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('filtre-robinet')).toBe(TAP_RINSE_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(TAP_RINSE_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-3)).toBe(TAP_RINSE_SCENARIO);
     expect(TAP_RINSE_SCENARIO.level).toBe('decouverte');
     expect(TAP_RINSE_SCENARIO.durationMinutes).toBe(15);
     expect(TAP_RINSE_SCENARIO.steps.map((step) => step.id)).toEqual([

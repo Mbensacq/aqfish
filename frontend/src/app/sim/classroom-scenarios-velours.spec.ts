@@ -107,10 +107,10 @@ describe('scénario « Le velours n’est pas des points blancs » (#1226)', () 
   const facts = scenarioFacts(start);
   const progress = startScenario(VELVET_SCENARIO, facts);
 
-  it('valide, proposé vingt et unième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingt-deuxième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(VELVET_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('velours-dore')).toBe(VELVET_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-21)).toBe(VELVET_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-22)).toBe(VELVET_SCENARIO);
     expect(VELVET_SCENARIO.level).toBe('intermediaire');
     expect(VELVET_SCENARIO.durationMinutes).toBe(20);
     expect(VELVET_SCENARIO.steps.map((step) => step.id)).toEqual([

@@ -1,3 +1,11 @@
+import {
+  WEEKEND_FEEDER_DAYS,
+  WEEKEND_FEEDER_MAX_RATIONS,
+  WEEKEND_FEEDER_OVERDOSE_DAYS,
+  WEEKEND_FEEDER_OVERDOSE_RATIONS,
+  WEEKEND_FEEDER_RESERVE,
+} from '../../sim/classroom-scenario-weekend-feeder';
+import { FEEDER_CAPACITY } from '../../sim/auto-feeder';
 import { CARBON_HALF_LIFE_HOURS } from '../../sim/classroom-scenario-carbon';
 import {
   PH_DOSES_MAX_PER_DAY,
@@ -368,4 +376,25 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.lampeAlgues.check.action': `La consigne se coche quand l’éclairage est entre ${LAMP_ALGAE_MIN_HOURS} et ${LAMP_ALGAE_MAX_HOURS} h, les vitres couvertes à ${LAMP_ALGAE_TARGET_PERCENT} % au plus et la ludwigia poussée de ${LAMP_ALGAE_FRAGILE_GROWTH} voxels.`,
   'scenario.lampeAlgues.check.why':
     'Les algues n’ont pas repoussé et la ludwigia a continué de grandir : la durée d’éclairage convient aux deux. Lampe éteinte, les algues auraient aussi cessé de pousser, mais la plante se serait arrêtée.',
+  'scenario.condition.feederRationsAtMost':
+    'Distributeur posé, {rations} rations par jour au plus, au moins {stock} rations en réserve',
+  'scenario.distributeurWeekEnd.title': 'Le distributeur qui part en week-end',
+  'scenario.distributeurWeekEnd.goal':
+    'Régler le distributeur automatique pour trois jours d’absence : une ou deux petites rations par jour, pas plus.',
+  'scenario.distributeurWeekEnd.conclusion':
+    'Une ou deux petites rations par jour suffisent pour un week-end : la réserve tient, et l’eau ne reçoit pas de restes à faire pourrir. Au retour, on remplit le distributeur et on teste l’eau.',
+  'scenario.distributeurWeekEnd.feeder.title': 'Poser le distributeur',
+  'scenario.distributeurWeekEnd.feeder.action':
+    '« Entretien » en bas, puis « Poser un distributeur » : il est posé plein, sur le bord du bac.',
+  'scenario.distributeurWeekEnd.feeder.why': `Trois jours d’absence : un long week-end. Un poisson tropical adulte en bonne santé supporte quelques jours sans manger (Aquarium Co-Op, Petco) ; le distributeur lui donne tout de même de petites rations. Plein, il contient ${FEEDER_CAPACITY} rations (approximation de jeu).`,
+  'scenario.distributeurWeekEnd.rations.title': 'Régler une ou deux rations par jour',
+  'scenario.distributeurWeekEnd.rations.action': `Dans le distributeur, « Par jour » : 1 ou ${WEEKEND_FEEDER_MAX_RATIONS} rations. Pas ${WEEKEND_FEEDER_OVERDOSE_RATIONS}.`,
+  'scenario.distributeurWeekEnd.rations.why': `Chaque ration lâche une pincée de granulés. À ${WEEKEND_FEEDER_OVERDOSE_RATIONS} rations par jour, la réserve se vide en ${frenchNumber(WEEKEND_FEEDER_OVERDOSE_DAYS)} jours, et les granulés que personne ne mange tombent au fond et pourrissent en ammoniaque (approximation de jeu).`,
+  'scenario.distributeurWeekEnd.away.title': 'Partir trois jours',
+  'scenario.distributeurWeekEnd.away.action': `Laissez tourner le bac (vitesse ×4) sans nourrir à la main : la consigne se coche après ${WEEKEND_FEEDER_DAYS} jours de jeu.`,
+  'scenario.distributeurWeekEnd.away.why':
+    'Le distributeur lâche ses rations aux heures réglées, sans personne pour appuyer sur « Nourrir » : sa réserve baisse d’une ration à chaque fois.',
+  'scenario.distributeurWeekEnd.check.title': 'Vérifier le distributeur au retour',
+  'scenario.distributeurWeekEnd.check.action': `La consigne se coche quand le distributeur est réglé sur ${WEEKEND_FEEDER_MAX_RATIONS} rations par jour au plus et garde au moins ${WEEKEND_FEEDER_RESERVE} rations en réserve (« Entretien »).`,
+  'scenario.distributeurWeekEnd.check.why': `Deux rations par jour pendant ${WEEKEND_FEEDER_DAYS} jours laissent au moins la moitié de la réserve : de quoi tenir si le retour est retardé. À ${WEEKEND_FEEDER_OVERDOSE_RATIONS} rations par jour, il n’en resterait presque plus, et les restes auraient pourri au fond.`,
 } as const;

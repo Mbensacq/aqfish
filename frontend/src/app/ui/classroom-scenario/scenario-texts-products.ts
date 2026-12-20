@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -387,6 +387,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.lampeAlgues.check.action',
         why: 'scenario.lampeAlgues.check.why',
         hint: 'scenario.lampeAlgues.check.hint',
+      },
+    },
+  },
+  'distributeur-week-end': {
+    title: 'scenario.distributeurWeekEnd.title',
+    conclusion: 'scenario.distributeurWeekEnd.conclusion',
+    goal: 'scenario.distributeurWeekEnd.goal',
+    steps: {
+      feeder: {
+        title: 'scenario.distributeurWeekEnd.feeder.title',
+        action: 'scenario.distributeurWeekEnd.feeder.action',
+        why: 'scenario.distributeurWeekEnd.feeder.why',
+        hint: 'scenario.distributeurWeekEnd.feeder.hint',
+      },
+      rations: {
+        title: 'scenario.distributeurWeekEnd.rations.title',
+        action: 'scenario.distributeurWeekEnd.rations.action',
+        why: 'scenario.distributeurWeekEnd.rations.why',
+        hint: 'scenario.distributeurWeekEnd.rations.hint',
+      },
+      away: {
+        title: 'scenario.distributeurWeekEnd.away.title',
+        action: 'scenario.distributeurWeekEnd.away.action',
+        why: 'scenario.distributeurWeekEnd.away.why',
+        hint: 'scenario.distributeurWeekEnd.away.hint',
+      },
+      check: {
+        title: 'scenario.distributeurWeekEnd.check.title',
+        action: 'scenario.distributeurWeekEnd.check.action',
+        why: 'scenario.distributeurWeekEnd.check.why',
+        hint: 'scenario.distributeurWeekEnd.check.hint',
       },
     },
   },

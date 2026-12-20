@@ -309,4 +309,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.lampeAlgues.wait.hint': 'Speed up time and feed the neons once per game day.',
   'scenario.lampeAlgues.check.hint':
     'If the step stays unticked, check the lighting in Settings and scrape the remaining spots; let the tank run a little longer.',
+  'scenario.distributeurWeekEnd.feeder.hint':
+    'Open the Maintenance panel at the bottom of the screen: the “Install a feeder” button is there.',
+  'scenario.distributeurWeekEnd.rations.hint':
+    'The “Per day” setting is in the Maintenance panel, on the feeder line: pick a small value.',
+  'scenario.distributeurWeekEnd.away.hint':
+    'Do not feed by hand: speed up time and watch the feeder store in the Maintenance panel.',
+  'scenario.distributeurWeekEnd.check.hint':
+    'If the step stays unticked, check the “Per day” setting of the feeder: too many rations emptied the store.',
 };

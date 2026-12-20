@@ -408,6 +408,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'grazer-balance': { kind: 'grazer-balance', grazers: 1, coverage: 0.15, growth: 5 },
     'sponge-clean-bacteria-kept': { kind: 'sponge-clean-bacteria-kept', dirt: 0.1, maturity: 0.9 },
     'lighting-balance': { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
+    'feeder-rations-at-most': { kind: 'feeder-rations-at-most', rations: 2, stock: 6 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1871,6 +1872,76 @@ describe('parseScenario : la lampe et les algues (#1288)', () => {
     const MARK = 987654321;
     const scenario = raw(lampAlgae);
     scenario.steps[4]['condition'] = balance({ max: MARK });
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : le distributeur qui part en week-end (#1289)', () => {
+  const weekend = classroomScenarioById('distributeur-week-end') as ClassroomScenario;
+
+  /** Analyse « Le distributeur qui part en week-end » modifiée par `patch`. */
+  function parseWeekend(patch: (scenario: Raw) => void) {
+    const scenario = raw(weekend);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (vérifier) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition de la consigne, modifiée par `change`. */
+  const rations = (change: Record<string, unknown>) => ({
+    kind: 'feeder-rations-at-most',
+    rations: 2,
+    stock: 6,
+    ...change,
+  });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(weekend).toBeDefined();
+    expect(parseScenario(exportScenario(weekend))).toEqual({ ok: true, scenario: weekend });
+  });
+
+  it('condition « feeder-rations-at-most » : bornes comprises, acceptée', () => {
+    // Aucune variante n'est vraie au départ : le bac n'a pas de distributeur.
+    for (const change of [{ rations: 1 }, { rations: 3 }, { stock: 1 }, { stock: 14 }]) {
+      expect(parseWeekend(last(rations(change))).ok, JSON.stringify(change)).toBe(true);
+    }
+  });
+
+  it('rations ou réserve hors bornes ou non entières : scénario refusé', () => {
+    for (const change of [
+      { rations: 0 },
+      { rations: 4 },
+      { rations: 1.5 },
+      { stock: 0 },
+      { stock: 15 },
+      { stock: 2.5 },
+      { stock: -1 },
+    ]) {
+      const error = errorOf(parseWeekend(last(rations(change))));
+      expect(error.code, JSON.stringify(change)).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseWeekend(last({ kind: 'feeder-rations-at-most', rations: 2 })));
+    expect(missing.path).toBe('steps[3].condition.stock');
+    for (const value of ['2', null, true, [2], {}]) {
+      const error = errorOf(parseWeekend(last(rations({ rations: value }))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.rations');
+    }
+    const extra = errorOf(parseWeekend(last(rations({ hours: 9 }))));
+    expect(extra.path).toBe('steps[3].condition.hours');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(weekend);
+    scenario.steps[3]['condition'] = rations({ stock: MARK });
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

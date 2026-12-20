@@ -1669,3 +1669,44 @@ affamer une plante exigeante.
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.lampeAlgues.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `lampe-algues`.
+
+## Lot 53 : « Le distributeur qui part en week-end » (#1289, Dev, cycle 499)
+
+Troisième scénario de l'épopée v1.60 : régler le distributeur automatique pour trois jours
+d'absence sans surdoser.
+
+- **Différence avec « Partir en vacances »** (#1176) : celui-ci pose le distributeur pour une
+  semaine et teste l'eau au retour ; le nouveau porte sur le nombre de rations par jour et sur la
+  réserve qui doit tenir, avec quatre rations comme mauvais geste.
+- **Ce que la simulation fait, et ne fait pas** : le distributeur (`sim/auto-feeder.ts`) lâche une
+  ration aux heures réglées (1 à 4 par jour) tant que sa réserve de 14 n'est pas vide ; les
+  granulés non mangés pourrissent en ammoniaque (`sim/food-decay.ts` ; au pas fin, quatre
+  rations par jour donnent plus d'ammoniaque que deux, testé). Le jeu ne lit pas la faim d'un
+  poisson pour une consigne. Constaté au pas fin : dans le bac tropical par défaut, les rations
+  lâchées au coin sous le distributeur ne sont pas trouvées par les poissons (faim moyenne au
+  maximum en un jour de jeu, quelle que soit l'espèce essayée : néon, guppy, platy, molly),
+  alors qu'une ration au centre est mangée. Défaut signalé à part (#1296), hors du
+  périmètre de ce lot (aucun changement du modèle). Le scénario ne promet donc pas que les
+  poissons mangent : la dernière consigne lit le réglage et la réserve. Le modèle de
+  simulation, le rendu et la sauvegarde ne changent pas.
+- **Condition** `feeder-rations-at-most` (`rations` entier dans [1, 3], `stock` entier dans
+  [1, 14]) : vraie quand un distributeur est posé (au moins une ration par jour), réglé sur
+  `rations` rations par jour au plus, avec au moins `stock` rations en réserve. Sans distributeur,
+  jamais (le bac de départ n'en a pas, la consigne n'est donc pas vraie au départ). Deux faits
+  ajoutés à `ScenarioFacts` (`feederRations`, `feederStock`, `feederRationsFacts`), lus sur
+  `World.feeder`, sans champ ajouté au monde. Rangée avec les conditions de soin
+  (`sim/scenario-feeder-rations.ts`).
+- **Bac de départ** : tropical mûr, huit néons et quatre platys, aucun distributeur.
+- **Consignes** (quatre) : poser le distributeur (`feeder-installed-and-filled`) ; une ou deux
+  rations par jour (`feeder-rations-at-most`, réserve 1 au moins) ; trois jours de jeu ;
+  `feeder-rations-at-most` avec 6 rations en réserve au moins (trois jours de plus au réglage
+  conseillé). Le bouton « Poser un distributeur » règle une ration par jour : les deux premières
+  consignes se cochent ensemble, et la seconde ne fait que refuser un réglage à trois ou quatre
+  rations fait dès la pose.
+- **Les mauvais gestes** (testé) : posé puis réglé sur quatre rations, ou sur deux puis quatre,
+  la vérification reste fausse (réserve à 1 ou 2, réglage au-dessus) ; trois rations aussi.
+  Remplir la réserve ne rattrape pas un réglage à quatre.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés
+  `scenario.distributeurWeekEnd.*`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `distributeur-week-end`.
