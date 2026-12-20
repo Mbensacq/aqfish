@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { feederSpot } from './auto-feeder';
+import { feederDropPoint, feederSpot } from './auto-feeder';
 import { setCareModeInPlace } from './care-mode';
 import { createDayClock, DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { environmentWater } from './environment';
@@ -55,7 +55,7 @@ function tank(
 
 /** Distance horizontale moyenne des `species` de `world` au point de chute du distributeur. */
 function meanDistanceToSpot(world: World, species: SpeciesId): number {
-  const spot = feederSpot(environmentWater(world));
+  const spot = feederDropPoint(environmentWater(world));
   const fishes = world.entities.filter((fish) => fish.species === species);
   const total = fishes.reduce((sum, f) => sum + Math.hypot(f.x - spot.x, f.z - spot.z), 0);
   return total / fishes.length;
@@ -124,10 +124,10 @@ describe('anticipation du repas au distributeur (#906)', () => {
       expect(mealAnticipationInto(decor, clock, meal(1)).factor).toBe(0);
     });
 
-    it('juste avant la ration : facteur presque plein, point de chute du distributeur', () => {
+    it('juste avant la ration : facteur presque plein, point d’arrivée des rations (#1296)', () => {
       const world = tank([], true);
       const state = mealAnticipationInto(world, frozenAt(JUST_BEFORE_NOON), meal(0));
-      const spot = feederSpot(environmentWater(world));
+      const spot = feederDropPoint(environmentWater(world));
       expect(state.factor).toBeGreaterThan(0.99);
       expect(state.factor).toBeLessThanOrEqual(1);
       expect(state.x).toBe(spot.x);

@@ -188,6 +188,40 @@ export function feederSpot(water: Box3): { readonly x: number; readonly z: numbe
   };
 }
 
+/**
+ * Écart minimal des rations aux vitres, en mètres (issue #1296) : l'appareil est posé près du
+ * coin arrière gauche (`feederSpot`), mais sa goulotte lâche les granulés vers l'avant du bac.
+ * Lâchés à 4 cm de la vitre arrière, ils tombaient hors de la zone où nagent les poissons
+ * (l'évitement des parois l'emporte) et dans le décor du coin (plante haute du bac tropical
+ * par défaut), puis pourrissaient au fond sans être mangés ; à 10 et 15 cm, presque aucun
+ * n'était encore mangé (`docs/PIEGES.md`). **Approximation de jeu.**
+ */
+export const FEEDER_DROP_INSET = 0.2;
+
+/**
+ * Point d'arrivée des rations dans le volume d'eau `water` : le point de chute sous
+ * l'appareil (`feederSpot`), ramené à `FEEDER_DROP_INSET` des vitres (au milieu si l'eau est
+ * plus étroite que deux fois cet écart). C'est là que tombent les granulés et que les poissons
+ * attendent le repas (`sim/feeding-anticipation.ts`).
+ */
+export function feederDropPoint(water: Box3): { readonly x: number; readonly z: number } {
+  const spot = feederSpot(water);
+  return {
+    x: inset(spot.x, water.minX, water.maxX),
+    z: inset(spot.z, water.minZ, water.maxZ),
+  };
+}
+
+/** `value` ramené dans [`min`, `max`] à `FEEDER_DROP_INSET` des bords, ou au milieu. */
+function inset(value: number, min: number, max: number): number {
+  const low = min + FEEDER_DROP_INSET;
+  const high = max - FEEDER_DROP_INSET;
+  if (low > high) {
+    return (min + max) / 2;
+  }
+  return Math.min(high, Math.max(low, value));
+}
+
 /** Copie d'un distributeur (sauvegarde). */
 export function copyFeeder(feeder: FeederState): FeederState {
   return { hours: [...feeder.hours], stock: feeder.stock };

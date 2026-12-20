@@ -113,8 +113,9 @@ const EXPECTED: Record<string, readonly string[]> = {
     '7c2a5eec50671948',
   ],
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
-  // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes).
-  distributeur: ['69d3b630acd719c2', '13306b413fcd4d49', '72a24967677fe135', '2a5cb66cffa6d75e'],
+  // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes) ; rations réglées
+  // sur le bac et lâchées à 20 cm des vitres, où ils attendent désormais (#1296).
+  distributeur: ['57a85dae129238d2', 'a474932b8cc67bff', '2cfef720a29e47bc', '5adeeffcb2a702fc'],
   // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
   'courant+nourri': [
     'f4801b720c7527d4',
