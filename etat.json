@@ -18058,10 +18058,10 @@
           "note": "Issue #1289 : Classe, le distributeur qui part en week-end (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T04:18:58.872Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T05:24:12.699Z",
+          "note": "PR #1297 : scénario « Le distributeur qui part en week-end », condition feeder-rations-at-most, CI verte ; bug #1296 ouvert (rations du distributeur non mangées au pas fin)"
         }
       },
       "metriques": {}
