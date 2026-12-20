@@ -18106,10 +18106,10 @@
           "note": "Verdict OK, 0 bug, captures c500 publiées, CI verte ; flake control-panel sous charge locale (relancé seul : vert)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T08:16:22.482Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T08:55:49.307Z",
+          "note": "PR #1298 fusionnée → v1.60.3 ; release, déploiement et CI main vertes ; #1290 close ; dette #1299 ; suppression de branche refusée (connu) ; pied de page d'attribution du corps de PR revenu après PATCH (piège connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
