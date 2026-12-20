@@ -18034,10 +18034,10 @@
           "note": "Verdict OK, 0 bug, 9381 tests verts, CI verte, e2e ciblé OK, captures c498 publiées (série locale tronquée, complétée par c497)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T03:39:30.979Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T04:17:02.231Z",
+          "note": "PR #1295 fusionnée → v1.60.1 ; release, déploiement et CI main vertes ; #1288 close ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
