@@ -18176,6 +18176,12 @@
           "debut": "2026-12-20T12:07:16.450Z",
           "fin": "2026-12-20T12:18:17.274Z",
           "note": "Verdict OK, 0 bug, captures c502 publiées (5 angles identiques, scénario), mutation 90,38 % sur classroom-scenario-hard-water ; verify e2e complet non relancé"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T12:19:00.394Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
