@@ -18238,10 +18238,10 @@
           "note": "Issue #1302 : Classe « Le banc qui se sent seul » (S) ; bug #1308 non bloquant, laissé au backlog"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T15:16:15.967Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T16:12:38.890Z",
+          "note": "PR #1310 : scénario « Le banc qui se sent seul », condition school-complete, CI verte (e2e complètes) ; local : lint, ng test 9511 verts, build, e2e ciblées ; minGroup sans effet sur la sim, condition sur les fiches ; pied de page d'attribution réinjecté dans le corps de PR (piège connu)"
         }
       },
       "metriques": {}
