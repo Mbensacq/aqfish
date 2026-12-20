@@ -18119,7 +18119,7 @@
       "date": "2026-12-20",
       "debut": "2026-12-20T08:56:32.101Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1291,
       "pr": null,
       "version": null,
       "phases": {
