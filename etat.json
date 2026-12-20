@@ -18068,6 +18068,12 @@
           "debut": "2026-12-20T05:24:55.551Z",
           "fin": "2026-12-20T06:01:34.186Z",
           "note": "Verdict OK, 0 bug nouveau (#1296 déjà ouvert), 9412 tests verts, CI verte, e2e ciblé OK, captures c499 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T06:02:22.947Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
