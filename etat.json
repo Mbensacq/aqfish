@@ -18208,10 +18208,10 @@
           "note": "PR #1309 : rations du distributeur mangées au pas fin (#1296) + roadmap v1.60/v1.61, CI verte ; e2e locales ciblées seulement ; bug #1308 ouvert (corydoras sans nourriture) ; pied de page d'attribution réinjecté dans le corps de PR (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T14:08:22.166Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T14:37:22.724Z",
+          "note": "Verdict OK, 0 bug applicatif, captures c503 publiées (5 angles + 3 distributeur, seule l'attente change) ; unitaires 9483 verts, e2e distributeur verts ; verify e2e complet non relancé ; pied de page d'attribution présent dans le corps de PR (à retirer en Revue)"
         }
       },
       "metriques": {}
