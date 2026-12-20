@@ -284,6 +284,8 @@ const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   untreatedTap: { check: isBoolean, optional: true },
   carbon: { check: isBoolean, optional: true },
   startHour: { check: isNumber, optional: true },
+  gh: { check: isNumber, optional: true },
+  kh: { check: isNumber, optional: true },
 };
 
 /** Genre de condition. */
@@ -352,6 +354,7 @@ const CONDITION_FIELDS: {
   'sponge-clean-bacteria-kept': { dirt: isNumber, maturity: isNumber },
   'lighting-balance': { min: isNumber, max: isNumber, coverage: isNumber, growth: isNumber },
   'feeder-rations-at-most': { rations: isNumber, stock: isNumber },
+  'hardness-compatible-species': { count: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

@@ -332,4 +332,12 @@ export const SCENARIO_HINTS_FR = {
     'Ne nourrissez pas à la main : accélérez le temps et regardez la réserve du distributeur dans le panneau Entretien.',
   'scenario.distributeurWeekEnd.check.hint':
     'Si la consigne reste fausse, vérifiez le réglage « Par jour » du distributeur : trop de rations ont vidé la réserve.',
+  'scenario.eauDure.test.hint':
+    'La pharmacie s’ouvre par son bouton à l’écran ; une fois le kit lu, cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.eauDure.choose.hint':
+    'Dans le wiki, la fiche de chaque espèce compare sa plage de dureté avec le bac ; « Ajouter au bac » se trouve sous la fiche.',
+  'scenario.eauDure.wait.hint':
+    'Rien à faire : accélérez le temps et laissez passer une journée de jeu.',
+  'scenario.eauDure.check.hint':
+    'Si la consigne reste fausse, ouvrez la fiche de chaque espèce du bac dans le wiki : retirez celles dont la plage ne couvre pas la mesure (Réglages, Population).',
 } as const;

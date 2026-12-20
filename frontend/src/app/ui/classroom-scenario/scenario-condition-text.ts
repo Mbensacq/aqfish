@@ -188,6 +188,8 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
       rations: w.number(c.rations, 0),
       stock: w.number(c.stock, 0),
     }),
+  'hardness-compatible-species': (c, w) =>
+    w.t('scenario.condition.hardnessCompatibleSpecies', { count: w.number(c.count, 0) }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

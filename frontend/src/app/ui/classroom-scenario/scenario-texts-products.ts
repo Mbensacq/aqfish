@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -418,6 +418,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.distributeurWeekEnd.check.action',
         why: 'scenario.distributeurWeekEnd.check.why',
         hint: 'scenario.distributeurWeekEnd.check.hint',
+      },
+    },
+  },
+  'eau-dure': {
+    title: 'scenario.eauDure.title',
+    conclusion: 'scenario.eauDure.conclusion',
+    goal: 'scenario.eauDure.goal',
+    steps: {
+      test: {
+        title: 'scenario.eauDure.test.title',
+        action: 'scenario.eauDure.test.action',
+        why: 'scenario.eauDure.test.why',
+        hint: 'scenario.eauDure.test.hint',
+      },
+      choose: {
+        title: 'scenario.eauDure.choose.title',
+        action: 'scenario.eauDure.choose.action',
+        why: 'scenario.eauDure.choose.why',
+        hint: 'scenario.eauDure.choose.hint',
+      },
+      wait: {
+        title: 'scenario.eauDure.wait.title',
+        action: 'scenario.eauDure.wait.action',
+        why: 'scenario.eauDure.wait.why',
+        hint: 'scenario.eauDure.wait.hint',
+      },
+      check: {
+        title: 'scenario.eauDure.check.title',
+        action: 'scenario.eauDure.check.action',
+        why: 'scenario.eauDure.check.why',
+        hint: 'scenario.eauDure.check.hint',
       },
     },
   },

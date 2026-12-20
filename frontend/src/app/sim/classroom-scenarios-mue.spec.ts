@@ -105,10 +105,10 @@ describe('scénario « La mue des crevettes » (#1228)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(MOLT_SCENARIO, facts);
 
-  it('valide, proposé vingtième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingt et unième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(MOLT_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('mue-des-crevettes')).toBe(MOLT_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-20)).toBe(MOLT_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-21)).toBe(MOLT_SCENARIO);
     expect(MOLT_SCENARIO.level).toBe('decouverte');
     expect(MOLT_SCENARIO.durationMinutes).toBe(15);
     expect(MOLT_SCENARIO.steps.map((step) => step.id)).toEqual(['spot', 'test', 'leave', 'check']);

@@ -121,10 +121,10 @@ describe('scénario « Le nid de bulles » (#1229)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(BUBBLE_NEST_SCENARIO, facts);
 
-  it('valide, proposé dix-neuvième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingtième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(BUBBLE_NEST_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('nid-de-bulles')).toBe(BUBBLE_NEST_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-19)).toBe(BUBBLE_NEST_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-20)).toBe(BUBBLE_NEST_SCENARIO);
     expect(BUBBLE_NEST_SCENARIO.level).toBe('decouverte');
     expect(BUBBLE_NEST_SCENARIO.durationMinutes).toBe(15);
     expect(BUBBLE_NEST_SCENARIO.steps.map((step) => step.id)).toEqual([

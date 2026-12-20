@@ -1,4 +1,11 @@
 import {
+  HARD_WATER_COUNT,
+  HARD_WATER_GH,
+  HARD_WATER_KH,
+  HARD_WATER_RANGES,
+  HARD_WATER_TAP_GH,
+} from '../../sim/classroom-scenario-hard-water';
+import {
   WEEKEND_FEEDER_DAYS,
   WEEKEND_FEEDER_MAX_RATIONS,
   WEEKEND_FEEDER_OVERDOSE_DAYS,
@@ -396,4 +403,27 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.distributeurWeekEnd.check.title': 'Check the feeder when you come back',
   'scenario.distributeurWeekEnd.check.action': `The step is ticked when the feeder is set to at most ${WEEKEND_FEEDER_MAX_RATIONS} rations a day and still holds at least ${WEEKEND_FEEDER_RESERVE} rations (“Maintenance”).`,
   'scenario.distributeurWeekEnd.check.why': `Two rations a day for ${WEEKEND_FEEDER_DAYS} days leave at least half of the store: enough to last if you come back late. At ${WEEKEND_FEEDER_OVERDOSE_RATIONS} rations a day, almost none would be left, and the leftovers would have rotted on the floor.`,
+  'scenario.condition.hardnessCompatibleSpecies':
+    'At least {count} animals, all within the hardness range of their sheet',
+  'scenario.eauDure.title': 'Hard water and soft-water fish',
+  'scenario.eauDure.goal':
+    'Read the water hardness before buying, and choose fish that live well in this water instead of correcting it.',
+  'scenario.eauDure.conclusion':
+    'Read the water before buying: in hard water, choose hard-water fish such as platies instead of correcting the water. Neons and corydoras will wait for a soft-water tank.',
+  'scenario.eauDure.test.title': 'Measure the hardness',
+  'scenario.eauDure.test.action':
+    '“Pharmacy”, Water tests: “Hardness” kit (GH and KH); then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.eauDure.test.why': `This water comes from a limestone tap: GH ${HARD_WATER_GH} °dGH, KH ${HARD_WATER_KH} °dKH, much harder than the usual tap water of the game, at GH ${HARD_WATER_TAP_GH} (game approximation). GH counts dissolved calcium and magnesium, KH the carbonates; 1 degree is 17.8 mg/L of calcium carbonate.`,
+  'scenario.eauDure.choose.title': 'Read the sheets and choose the species',
+  'scenario.eauDure.choose.action': `“Wiki” button: compare the “Hardness (GH)” line of the neon, the corydoras and the platy with the measurement, then add ${HARD_WATER_COUNT} fish of the species whose range covers ${HARD_WATER_GH} °dGH.`,
+  'scenario.eauDure.choose.why': `The neon (${HARD_WATER_RANGES.neon.min} to ${HARD_WATER_RANGES.neon.max} °dGH) and the corydoras (${HARD_WATER_RANGES.corydora.min} to ${HARD_WATER_RANGES.corydora.max} °dGH) come from soft waters (Seriously Fish); the platy (${HARD_WATER_RANGES.platy.min} to ${HARD_WATER_RANGES.platy.max} °dGH, game approximation) lives well in hard water. Softening the tank water would need reverse-osmosis water at every water change.`,
+  'scenario.eauDure.wait.title': 'Let the platies settle in',
+  'scenario.eauDure.wait.action':
+    'Let the tank run (speed ×4): the step is ticked after one game day. Do not add other species.',
+  'scenario.eauDure.wait.why':
+    'A fish chosen for the water does not need the water to be changed: the hardness of this tank stays stable from one day to the next.',
+  'scenario.eauDure.check.title': 'Check that the whole tank fits',
+  'scenario.eauDure.check.action': `The step is ticked when the tank holds at least ${HARD_WATER_COUNT} animals and none is outside its hardness range.`,
+  'scenario.eauDure.check.why':
+    'A single soft-water fish in hard water is enough to make the tank a poor choice: check every species, not only the last one bought.',
 };

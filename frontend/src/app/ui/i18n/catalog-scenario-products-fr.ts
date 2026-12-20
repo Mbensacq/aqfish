@@ -1,4 +1,11 @@
 import {
+  HARD_WATER_COUNT,
+  HARD_WATER_GH,
+  HARD_WATER_KH,
+  HARD_WATER_TAP_GH,
+  hardWaterRangeFr,
+} from '../../sim/classroom-scenario-hard-water';
+import {
   WEEKEND_FEEDER_DAYS,
   WEEKEND_FEEDER_MAX_RATIONS,
   WEEKEND_FEEDER_OVERDOSE_DAYS,
@@ -397,4 +404,27 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.distributeurWeekEnd.check.title': 'Vérifier le distributeur au retour',
   'scenario.distributeurWeekEnd.check.action': `La consigne se coche quand le distributeur est réglé sur ${WEEKEND_FEEDER_MAX_RATIONS} rations par jour au plus et garde au moins ${WEEKEND_FEEDER_RESERVE} rations en réserve (« Entretien »).`,
   'scenario.distributeurWeekEnd.check.why': `Deux rations par jour pendant ${WEEKEND_FEEDER_DAYS} jours laissent au moins la moitié de la réserve : de quoi tenir si le retour est retardé. À ${WEEKEND_FEEDER_OVERDOSE_RATIONS} rations par jour, il n’en resterait presque plus, et les restes auraient pourri au fond.`,
+  'scenario.condition.hardnessCompatibleSpecies':
+    'Au moins {count} animaux, tous dans la plage de dureté de leur fiche',
+  'scenario.eauDure.title': 'L’eau dure et les poissons d’eau douce',
+  'scenario.eauDure.goal':
+    'Lire la dureté de l’eau avant d’acheter, et choisir des poissons qui vivent bien dans cette eau plutôt que de la corriger.',
+  'scenario.eauDure.conclusion':
+    'On lit l’eau avant d’acheter : dans une eau dure, on choisit des poissons d’eau dure, comme les platys, plutôt que de corriger l’eau. Les néons et les corydoras resteront pour un bac d’eau douce.',
+  'scenario.eauDure.test.title': 'Mesurer la dureté',
+  'scenario.eauDure.test.action':
+    '« Pharmacie », Tests de l’eau : kit « Dureté » (GH et KH) ; puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.eauDure.test.why': `Cette eau vient d’un robinet calcaire : GH ${HARD_WATER_GH} °dGH, KH ${HARD_WATER_KH} °dKH, bien plus dure que l’eau du robinet habituelle du jeu, à GH ${HARD_WATER_TAP_GH} (approximation de jeu). La GH compte le calcium et le magnésium dissous, la KH les carbonates ; 1 degré vaut 17,8 mg/L de carbonate de calcium.`,
+  'scenario.eauDure.choose.title': 'Lire les fiches et choisir l’espèce',
+  'scenario.eauDure.choose.action': `Bouton « Wiki » : comparez la ligne « Dureté (GH) » du néon, du corydoras et du platy avec la mesure, puis ajoutez ${HARD_WATER_COUNT} poissons de l’espèce dont la plage couvre ${HARD_WATER_GH} °dGH.`,
+  'scenario.eauDure.choose.why': `Le néon (${hardWaterRangeFr('neon')} °dGH) et le corydoras (${hardWaterRangeFr('corydora')} °dGH) viennent d’eaux douces (Seriously Fish) ; le platy (${hardWaterRangeFr('platy')} °dGH, approximation de jeu) vit bien en eau dure. Adoucir l’eau du bac demanderait de l’eau osmosée à chaque changement d’eau.`,
+  'scenario.eauDure.wait.title': 'Laisser les platys s’installer',
+  'scenario.eauDure.wait.action':
+    'Laissez tourner le bac (vitesse ×4) : la consigne se coche après un jour de jeu. N’ajoutez pas d’autres espèces.',
+  'scenario.eauDure.wait.why':
+    'Un poisson choisi selon l’eau n’a pas besoin qu’on la change : la dureté de ce bac reste stable d’un jour à l’autre.',
+  'scenario.eauDure.check.title': 'Vérifier que tout le bac convient',
+  'scenario.eauDure.check.action': `La consigne se coche quand le bac compte au moins ${HARD_WATER_COUNT} animaux et qu’aucun n’est hors de sa plage de dureté.`,
+  'scenario.eauDure.check.why':
+    'Un seul poisson d’eau douce dans une eau dure suffit à rendre le bac mal choisi : on vérifie chaque espèce, pas seulement la dernière achetée.',
 } as const;
