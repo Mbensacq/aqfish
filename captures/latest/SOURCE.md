@@ -1,7 +1,8 @@
-# Captures c496
+# Captures c497
 
-- Branche : cycle/c496-world-features-tables
-- PR : #1293
-- Commit : f338b7e6
-- Graine : celle des scénarios de capture (inchangée)
-- Série : 224 images ; 208 identiques à c495 au pixel près, 1 différente (three-quarter-minuit-guide, instabilité connue du survol de bouton, docs/PIEGES.md), 15 nouvelles
+- Branche : cycle/c497-filtre-robinet
+- PR : #1294
+- Commit : a4ebe407d1616f0130b384006f3a5795181d0aff
+- Graine : par défaut
+- Date : 2026-12-20
+- Série complète (219 tests captures) ; 3 captures du guide diffèrent de c496 (nouveau scénario, compteur 38), le reste identique ; nouvelle : scenario-filtre-robinet-three-quarter.png
