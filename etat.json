@@ -18172,10 +18172,10 @@
           "note": "PR #1301 : titre neutre de la consigne wait du scénario L'eau dure, CI verte ; e2e locale complète interrompue (lenteur), e2e ciblées vertes ; pied de page d'attribution réinjecté dans le corps de PR par l'environnement (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T12:07:16.450Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T12:18:17.274Z",
+          "note": "Verdict OK, 0 bug, captures c502 publiées (5 angles identiques, scénario), mutation 90,38 % sur classroom-scenario-hard-water ; verify e2e complet non relancé"
         }
       },
       "metriques": {}
