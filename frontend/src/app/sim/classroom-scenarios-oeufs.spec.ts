@@ -133,12 +133,12 @@ describe('scénario « Les œufs du triton » (#1210)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(NEWT_EGGS_SCENARIO, facts);
 
-  it('valide, proposé vingt-troisième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingt-quatrième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(NEWT_EGGS_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('oeufs-triton')).toBe(NEWT_EGGS_SCENARIO);
     // Proposé juste avant « La canicule au bassin » (#1211) et « La nageoire qui s’effiloche »
     // (#1225), puis « Le velours n’est pas des points blancs » (#1226), ajoutés après lui.
-    expect(CLASSROOM_SCENARIOS.at(-23)).toBe(NEWT_EGGS_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-24)).toBe(NEWT_EGGS_SCENARIO);
     expect(NEWT_EGGS_SCENARIO.level).toBe('decouverte');
     expect(NEWT_EGGS_SCENARIO.steps.map((step) => step.id)).toEqual([
       'test',

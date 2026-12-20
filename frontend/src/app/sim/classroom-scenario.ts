@@ -41,6 +41,7 @@ import {
   type GrazerBalanceFacts,
 } from './scenario-grazer-balance';
 import type { PlantSpeciesId } from './plant-species';
+import type { LightingBalanceCondition } from './scenario-lighting-balance';
 import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -302,7 +303,12 @@ export type ScenarioCondition =
    * Éponge encrassée à `dirt` au plus et filtre mûr à `maturity` au moins : rincée sans perdre
    * ses bactéries (`sim/scenario-sponge-rinse.ts`, #1287).
    */
-  | SpongeRinseCondition;
+  | SpongeRinseCondition
+  /**
+   * Éclairage entre `min` et `max` heures par jour, vitres couvertes à `coverage` au plus, plante
+   * fragile poussée d'au moins `growth` voxels (`sim/scenario-lighting-balance.ts`, #1288).
+   */
+  | LightingBalanceCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {

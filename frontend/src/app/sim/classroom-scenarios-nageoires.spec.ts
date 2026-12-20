@@ -103,11 +103,11 @@ describe('scénario « La nageoire qui s’effiloche » (#1225)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(FIN_ROT_SCENARIO, facts);
 
-  it('valide, proposé vingt et unième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingt-deuxième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(FIN_ROT_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('nageoires-effilochees')).toBe(FIN_ROT_SCENARIO);
     // Proposé juste avant « Le velours n’est pas des points blancs » (#1226), ajouté après lui.
-    expect(CLASSROOM_SCENARIOS.at(-21)).toBe(FIN_ROT_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-22)).toBe(FIN_ROT_SCENARIO);
     expect(FIN_ROT_SCENARIO.level).toBe('intermediaire');
     expect(FIN_ROT_SCENARIO.durationMinutes).toBe(20);
     expect(FIN_ROT_SCENARIO.steps.map((step) => step.id)).toEqual([

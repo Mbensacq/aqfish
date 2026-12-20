@@ -1634,3 +1634,38 @@ Premier scénario de l'épopée v1.60 « Classe : les machines et le rythme du b
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.filtreRobinet.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `filtre-robinet`.
+
+## Lot 52 : « La lampe et les algues » (#1288, Dev, cycle 498)
+
+Deuxième scénario de l'épopée v1.60 : trouver une durée d'éclairage qui calme les algues sans
+affamer une plante exigeante.
+
+- **Ce que la simulation fait, et ne fait pas** : la durée d'éclairage (`WaterState.lighting`,
+  réglage de 4 à 14 h) nourrit les algues au-delà de 10 h (`algaeGrowth`) ; une plante à fort
+  besoin de lumière pousse à plein dès 8 h, ne pousse plus à 4 h et dépérit en dessous
+  (`plantLightResponse`). Les algues déjà posées ne reculent pas quand la lampe baisse : elles
+  cessent seulement de pousser, et seuls la raclette ou un brouteur les retirent. Le scénario fait
+  donc racler les vitres après le réglage, puis vérifie qu'elles restent propres. La plante n'a
+  pas de mesure de santé : on lit sa pousse (`fragileGrowth`, #1278). Le modèle de simulation, le
+  rendu et la sauvegarde ne changent pas.
+- **Condition** `lighting-balance` (`min` et `max` dans [0, 24] h, `min` ≤ `max`, `coverage` dans
+  [0, 1], `growth` dans [0, `MAX_SAVED_PLANT_GROWTH`]) : vraie quand l'éclairage est dans
+  [`min`, `max`] (bornes incluses), les vitres couvertes à `coverage` au plus et la plante fragile
+  poussée d'au moins `growth` voxels. Un relevé non fini ne la rend jamais vraie. L'issue proposait
+  `lighting-hours-between` (éclairage seul) : une plage seule ne vérifie ni les algues ni la
+  plante, et la dernière consigne doit le faire ; la condition reprend donc la forme de
+  `grazer-balance`, sous un nom qui dit l'équilibre. Rangée avec les conditions de soin
+  (`sim/scenario-lighting-balance.ts`), sans fait ni champ ajouté.
+- **Bac de départ** : tropical mûr, huit néons, lampe à 14 h (maximum du réglage), vitres à 40 %
+  d'algues, nitrates à 10 mg/L (sous le seuil de pousse, 20 mg/L), une ludwigia
+  (`fragilePlant`).
+- **Consignes** (cinq) : test de l'eau ; éclairage entre 8 et 10 h (`lighting-balance`, sans seuil
+  d'algues ni de pousse) ; vitres raclées à 15 % au plus (`algae-coverage-at-most`) ; un jour de
+  jeu ; `lighting-balance` complète (8 à 10 h, 15 %, 5 voxels).
+- **Les mauvais gestes** (testé) : éteindre la lampe ou la mettre à 4 h laisse la consigne
+  d'éclairage fausse (la ludwigia ne pousse plus) ; racler sans baisser la lampe laisse les algues
+  repousser ; régler puis éteindre la lampe laisse la vérification fausse ; 12 h reste au-dessus
+  de la plage.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.lampeAlgues.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `lampe-algues`.

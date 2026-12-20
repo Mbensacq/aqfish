@@ -300,4 +300,13 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.filtreRobinet.wait.hint': 'Speed up time and feed the neons once per game day.',
   'scenario.filtreRobinet.check.hint':
     'If the step stays unticked, the sponge was rinsed under the tap: its bacteria will take weeks of game time to come back.',
+  'scenario.lampeAlgues.measure.hint':
+    'Rotate the view to see all the glass, then click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.lampeAlgues.light.hint':
+    'The “Lighting” setting is in Settings, Water and equipment section: lower the duration into the range of the step, without going to the minimum.',
+  'scenario.lampeAlgues.scrape.hint':
+    'Take the scraper from the bottom bar, then click each spot; walk around the tank to see all the glass.',
+  'scenario.lampeAlgues.wait.hint': 'Speed up time and feed the neons once per game day.',
+  'scenario.lampeAlgues.check.hint':
+    'If the step stays unticked, check the lighting in Settings and scrape the remaining spots; let the tank run a little longer.',
 };

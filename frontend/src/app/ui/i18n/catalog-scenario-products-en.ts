@@ -35,6 +35,18 @@ import {
   TAP_RINSE_WAIT_DAYS,
 } from '../../sim/classroom-scenario-tap-rinse';
 import {
+  LAMP_ALGAE_FRAGILE_GROWTH,
+  LAMP_ALGAE_LAMP_MIN_HOURS,
+  LAMP_ALGAE_MAX_HOURS,
+  LAMP_ALGAE_MIN_HOURS,
+  LAMP_ALGAE_START_HOURS,
+  LAMP_ALGAE_START_NITRATE,
+  LAMP_ALGAE_START_PERCENT,
+  LAMP_ALGAE_TARGET_PERCENT,
+  LAMP_ALGAE_WAIT_DAYS,
+  LAMP_ALGAE_WATCH_PERCENT,
+} from '../../sim/classroom-scenario-lamp-algae';
+import {
   CLOWN_PREFERRED,
   REEF_ANEMONES_CHANGE_PERCENT,
   REEF_ANEMONES_GUESTS,
@@ -330,4 +342,29 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.filtreRobinet.check.action': `The step is ticked when the sponge is clogged at most ${TAP_RINSE_CLEAN_PERCENT}% and the filter bacteria are at least ${TAP_RINSE_KEPT_PERCENT}% (“Look after the tank”, “The filter” step).`,
   'scenario.filtreRobinet.check.why':
     'The dirt is gone and the bacteria stayed: the filter keeps turning ammonia into something else. Rinsed under the tap, the sponge would be just as clean, but the weakened filter would let ammonia rise in the following days.',
+  'scenario.condition.lightingBalance':
+    'Lighting between {min} and {max} h a day, glass covered at most {coverage}%, fragile plant grown by at least {growth} voxels',
+  'scenario.lampeAlgues.title': 'The lamp and the algae',
+  'scenario.lampeAlgues.goal':
+    'Find a lighting time that calms the algae without starving a plant that needs a lot of light.',
+  'scenario.lampeAlgues.conclusion': `With ${LAMP_ALGAE_MIN_HOURS} to ${LAMP_ALGAE_MAX_HOURS} h of light a day, the algae stop growing and the demanding plant keeps growing. Look for the time that suits the whole tank: switching the lamp off calms the algae, but starves the plants.`,
+  'scenario.lampeAlgues.measure.title': 'Record the algae',
+  'scenario.lampeAlgues.measure.action':
+    'Walk around the tank: count the green spots on the glass and find the ludwigia. Then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.lampeAlgues.measure.why': `The lamp stays on ${LAMP_ALGAE_START_HOURS} h a day and the glass is covered with algae at ${LAMP_ALGAE_START_PERCENT}%, above the “bloom” alert (${LAMP_ALGAE_WATCH_PERCENT}%). Nitrates are low (${LAMP_ALGAE_START_NITRATE} mg/L): light is the cause (game approximation).`,
+  'scenario.lampeAlgues.light.title': 'Set the lighting time',
+  'scenario.lampeAlgues.light.action': `Settings, Water and equipment: “Lighting” between ${LAMP_ALGAE_MIN_HOURS} and ${LAMP_ALGAE_MAX_HOURS} h a day. Do not switch the lamp off.`,
+  'scenario.lampeAlgues.light.why': `Beyond ${LAMP_ALGAE_MAX_HOURS} h, the algae feed on the extra light. But the ludwigia needs a lot of light: under ${LAMP_ALGAE_MIN_HOURS} h it grows less, and at ${LAMP_ALGAE_LAMP_MIN_HOURS} h it stops growing at all (game approximation).`,
+  'scenario.lampeAlgues.scrape.title': 'Scrape the glass',
+  'scenario.lampeAlgues.scrape.action': `Bottom bar: “Scraper”, then click the algae spots until the glass is covered at most ${LAMP_ALGAE_TARGET_PERCENT}%.`,
+  'scenario.lampeAlgues.scrape.why':
+    'Less light stops the algae from growing, but does not remove those already there: the scraper does.',
+  'scenario.lampeAlgues.wait.title': 'Let a day go by',
+  'scenario.lampeAlgues.wait.action': `Let the tank run (speed ×4) for ${LAMP_ALGAE_WAIT_DAYS} game day, a small ration a day; watch the lamp switch on and off.`,
+  'scenario.lampeAlgues.wait.why':
+    'The lamp switches on every day at the same time, for the set duration. With fewer hours of light, the glass stays clean; the plants still get enough light to grow.',
+  'scenario.lampeAlgues.check.title': 'Check the algae and the plant',
+  'scenario.lampeAlgues.check.action': `The step is ticked when the lighting is between ${LAMP_ALGAE_MIN_HOURS} and ${LAMP_ALGAE_MAX_HOURS} h, the glass covered at most ${LAMP_ALGAE_TARGET_PERCENT}% and the ludwigia has grown by ${LAMP_ALGAE_FRAGILE_GROWTH} voxels.`,
+  'scenario.lampeAlgues.check.why':
+    'The algae did not grow back and the ludwigia kept growing: the lighting time suits both. With the lamp off, the algae would also have stopped growing, but so would the plant.',
 };

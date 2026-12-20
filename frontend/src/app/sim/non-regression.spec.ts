@@ -29,6 +29,7 @@ import { NIGHT_REST_SCENARIO } from './classroom-scenario-night-rest';
 import { TRANSFER_SCENARIO } from './classroom-scenario-transfer';
 import { GRAZER_SCENARIO } from './classroom-scenario-grazer';
 import { TAP_RINSE_SCENARIO } from './classroom-scenario-tap-rinse';
+import { LAMP_ALGAE_SCENARIO } from './classroom-scenario-lamp-algae';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -145,6 +146,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * à 10 mg/L, une ludwigia (plante à fort besoin de lumière), nourri ; couvre une plante exigeante.
  * « Le filtre qu'on ne rince pas au robinet » (#1287) : bac mûr, huit néons, éponge encrassée à
  * 80 %, nourri ; couvre une éponge qui se bouche au-delà de l'alerte, sans rinçage.
+ * « La lampe et les algues » (#1288) : bac mûr, huit néons, lampe à 14 h, vitres à 40 % d'algues,
+ * nitrates à 10 mg/L, une ludwigia, nourri ; couvre des algues qui poussent à la seule lumière.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -175,6 +178,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'bac-transfert': ['01c7d15d2afd86', '02532f73811422', '008f8e5f054668'],
   'brouteur-plante': ['0091611e608206', '09f78e561faafc', '18fae4305ccc43'],
   'filtre-robinet': ['0e3fb648c1409c', '126bfcf93ffcf5', '06e897b3e9bb01'],
+  'lampe-algues': ['019ee142ebade9', '165dd0849ec2cf', '130a4b5577a2c9'],
 };
 
 /**
@@ -650,6 +654,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « filtre-robinet » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['filtre-robinet']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « La lampe et les algues », nourri : lampe à 14 h, algues (#1288)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(LAMP_ALGAE_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « lampe-algues » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['lampe-algues']);
     },
     TIMEOUT_MS,
   );
