@@ -1,6 +1,5 @@
-Cycle 499
-Branche : cycle/c499-distributeur-week-end
-PR : #1297
-Commit : 03fd1210
+Branche : cycle/c500-eau-dure
+PR : #1298
+Commit : 34f79704
 Graine : par défaut des captures
-Temps : horloge par défaut des captures (figée par le projet captures)
+Captures : 2026-12-20T08:15:10Z
