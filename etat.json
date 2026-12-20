@@ -18020,6 +18020,12 @@
           "debut": "2026-12-20T02:16:07.318Z",
           "fin": "2026-12-20T02:16:35.368Z",
           "note": "Issue #1288 : Classe, la lampe et les algues (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T02:17:09.300Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
