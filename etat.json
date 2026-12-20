@@ -18005,6 +18005,24 @@
         }
       },
       "metriques": {}
+    },
+    "498": {
+      "numero": 498,
+      "date": "2026-12-20",
+      "debut": "2026-12-20T02:16:07.318Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T02:16:07.318Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
