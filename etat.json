@@ -18098,6 +18098,12 @@
           "debut": "2026-12-20T06:42:43.083Z",
           "fin": "2026-12-20T07:50:46.274Z",
           "note": "PR #1298 : scénario « L'eau dure et les poissons d'eau douce », condition hardness-compatible-species, CI verte ; délai du test lent du distributeur porté à 120 s (commit séparé)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T07:51:24.782Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
