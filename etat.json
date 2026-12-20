@@ -18244,10 +18244,10 @@
           "note": "PR #1310 : scénario « Le banc qui se sent seul », condition school-complete, CI verte (e2e complètes) ; local : lint, ng test 9511 verts, build, e2e ciblées ; minGroup sans effet sur la sim, condition sur les fiches ; pied de page d'attribution réinjecté dans le corps de PR (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T16:13:20.138Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T16:57:47.929Z",
+          "note": "Verdict OK, 0 bug, captures c504 publiées (189 identiques à c503 + panneau scénario) ; unitaires 9511 verts, e2e ciblées vertes, CI verte, e2e complètes non relancées en local ; pied de page d'attribution présent dans le corps de PR (à retirer en Revue)"
         }
       },
       "metriques": {}
