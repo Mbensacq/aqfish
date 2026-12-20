@@ -18113,6 +18113,24 @@
         }
       },
       "metriques": {}
+    },
+    "501": {
+      "numero": 501,
+      "date": "2026-12-20",
+      "debut": "2026-12-20T08:56:32.101Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T08:56:32.101Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
