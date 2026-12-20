@@ -18272,6 +18272,12 @@
           "debut": "2026-12-20T23:41:43.284Z",
           "fin": "2026-12-20T23:42:07.472Z",
           "note": "Issue #1303 : Classe « Qui mange qui » (S) ; bug #1308 non bloquant, laissé au backlog"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T23:42:45.575Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
