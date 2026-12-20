@@ -18104,6 +18104,12 @@
           "debut": "2026-12-20T07:51:24.782Z",
           "fin": "2026-12-20T08:15:24.022Z",
           "note": "Verdict OK, 0 bug, captures c500 publiées, CI verte ; flake control-panel sous charge locale (relancé seul : vert)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T08:16:22.482Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
