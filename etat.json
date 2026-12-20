@@ -18149,6 +18149,24 @@
         }
       },
       "metriques": {}
+    },
+    "502": {
+      "numero": 502,
+      "date": "2026-12-20",
+      "debut": "2026-12-20T11:32:02.577Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T11:32:02.577Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
