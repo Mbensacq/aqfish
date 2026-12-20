@@ -85,7 +85,7 @@ export const HARD_WATER_SCENARIO: ClassroomScenario = {
     },
     {
       id: 'wait',
-      title: 'Laisser les platys s’installer',
+      title: 'Laisser les poissons s’installer',
       action:
         'Laissez tourner le bac (vitesse ×4) : la consigne se coche après un jour de jeu. N’ajoutez pas d’autres espèces.',
       why: 'Un poisson choisi selon l’eau n’a pas besoin qu’on la change : la dureté de ce bac reste stable d’un jour à l’autre.',

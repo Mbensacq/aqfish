@@ -427,7 +427,7 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.eauDure.choose.title': 'Read the sheets and choose the species',
   'scenario.eauDure.choose.action': `“Wiki” button: compare the “Hardness (GH)” line of the neon, the corydoras and the platy with the measurement, then add ${HARD_WATER_COUNT} fish of the species whose range covers ${HARD_WATER_GH} °dGH.`,
   'scenario.eauDure.choose.why': `The neon (${HARD_WATER_RANGES.neon.min} to ${HARD_WATER_RANGES.neon.max} °dGH) and the corydoras (${HARD_WATER_RANGES.corydora.min} to ${HARD_WATER_RANGES.corydora.max} °dGH) come from soft waters (Seriously Fish); the platy (${HARD_WATER_RANGES.platy.min} to ${HARD_WATER_RANGES.platy.max} °dGH, game approximation) lives well in hard water. Softening the tank water would need reverse-osmosis water at every water change.`,
-  'scenario.eauDure.wait.title': 'Let the platies settle in',
+  'scenario.eauDure.wait.title': 'Let the fish settle in',
   'scenario.eauDure.wait.action':
     'Let the tank run (speed ×4): the step is ticked after one game day. Do not add other species.',
   'scenario.eauDure.wait.why':
