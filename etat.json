@@ -18214,10 +18214,10 @@
           "note": "Verdict OK, 0 bug applicatif, captures c503 publiées (5 angles + 3 distributeur, seule l'attente change) ; unitaires 9483 verts, e2e distributeur verts ; verify e2e complet non relancé ; pied de page d'attribution présent dans le corps de PR (à retirer en Revue)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T14:38:03.831Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T15:14:34.883Z",
+          "note": "PR #1309 fusionnée → v1.60.6 ; release, déploiement et CI main vertes ; #1296 et #1307 closes ; pied de page d'attribution réinjecté dans le corps de PR (fusion à corps explicite) ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
