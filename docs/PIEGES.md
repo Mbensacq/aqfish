@@ -6,6 +6,12 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Nouveau fichier e2e d'un scénario : le nom peut déjà exister** (cycle 501, #1291) : le
+  scénario « Les plantes qui boivent les nitrates » allait s'écrire dans
+  `e2e/scenario-plantes-nitrates.spec.ts`, qui porte déjà « Les plantes et les nitrates » (#1131) ;
+  `git status` l'a montré en `M` au lieu de `??`. Vérifier `ls e2e | grep <mot>` avant de créer
+  un fichier, et nommer l'e2e d'après l'identifiant complet du scénario
+  (`scenario-plantes-boivent-nitrates.spec.ts`). (2026-12-20)
 - **Champ ajouté à l'eau par le pas : ordre des clés de la sauvegarde** (cycle 442, #1163) :
   `readWater` réécrit les champs facultatifs dans l'ordre fixe `OPTIONAL_ORDER`, alors que le
   monde avancé les garde dans l'ordre où le pas les a ajoutés. Les tests d'aller-retour

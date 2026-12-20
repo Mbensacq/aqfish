@@ -190,6 +190,11 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
     }),
   'hardness-compatible-species': (c, w) =>
     w.t('scenario.condition.hardnessCompatibleSpecies', { count: w.number(c.count, 0) }),
+  'nitrate-algae-at-most': (c, w) =>
+    w.t('scenario.condition.nitrateAlgaeAtMost', {
+      nitrate: w.number(c.nitrate, MG_DIGITS),
+      coverage: w.number(c.coverage * 100, PERCENT_DIGITS),
+    }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

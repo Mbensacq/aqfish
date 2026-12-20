@@ -186,6 +186,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'At least 3 animals, all within the hardness range of their sheet',
       ],
       [
+        { kind: 'nitrate-algae-at-most', nitrate: 20, coverage: 0.2 },
+        'Nitrates à 20 mg/L au plus et vitres couvertes d’algues à 20 % au plus, en même temps',
+        'Nitrates at most 20 mg/L and glass covered with algae at most 20%, at the same time',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

@@ -340,4 +340,12 @@ export const SCENARIO_HINTS_FR = {
     'Rien à faire : accélérez le temps et laissez passer une journée de jeu.',
   'scenario.eauDure.check.hint':
     'Si la consigne reste fausse, ouvrez la fiche de chaque espèce du bac dans le wiki : retirez celles dont la plage ne couvre pas la mesure (Réglages, Population).',
+  'scenario.plantesBoiventNitrates.measure.hint':
+    'Lisez la jauge des nitrates, puis dans le panneau Entretien, cliquez sur « Fait » à la ligne « Test de l’eau ».',
+  'scenario.plantesBoiventNitrates.plant.hint':
+    'Dans l’éditeur de décor, choisissez « Salvinia flottante », puis cliquez dans le bac pour la poser ; recommencez jusqu’au compte demandé.',
+  'scenario.plantesBoiventNitrates.wait.hint':
+    'Accélérez le temps et nourrissez les néons une fois par jour de jeu ; ne changez pas l’eau, pour voir ce que font les plantes seules.',
+  'scenario.plantesBoiventNitrates.check.hint':
+    'Si la consigne reste fausse, ajoutez des plantes flottantes et laissez encore tourner le bac ; les algues déjà posées ne partent qu’à la raclette.',
 } as const;

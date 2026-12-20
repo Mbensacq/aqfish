@@ -26,6 +26,7 @@ import { spongeRinsedGently, spongeRinseUnreachable } from './scenario-sponge-ri
 import { lightingBalanced, lightingBalanceUnreachable } from './scenario-lighting-balance';
 import { feederRationsMet, feederRationsUnreachable } from './scenario-feeder-rations';
 import { HARDNESS_COUNT_BOUNDS, hardnessCompatible } from './scenario-hardness';
+import { nitrateAlgaeMet, nitrateAlgaeUnreachable } from './scenario-nitrate-algae';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -56,7 +57,8 @@ import { HARDNESS_COUNT_BOUNDS, hardnessCompatible } from './scenario-hardness';
  * épargne la plante fragile (#1278) ; et l'éponge rincée dans l'eau du bac, qui garde ses
  * bactéries (#1287) ; et la lampe réglée qui calme les algues sans coucher la plante fragile
  * (#1288) ; et le distributeur réglé sans surdose, réserve gardée (#1289) ; et les espèces
- * choisies selon la dureté de l'eau (#1290). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * choisies selon la dureté de l'eau (#1290) ; et les nitrates et les algues tenus bas ensemble
+ * par les plantes (#1291). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -97,7 +99,8 @@ export type CareCondition = Extract<
       | 'sponge-clean-bacteria-kept'
       | 'lighting-balance'
       | 'feeder-rations-at-most'
-      | 'hardness-compatible-species';
+      | 'hardness-compatible-species'
+      | 'nitrate-algae-at-most';
   }
 >;
 
@@ -135,6 +138,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'lighting-balance',
   'feeder-rations-at-most',
   'hardness-compatible-species',
+  'nitrate-algae-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -279,6 +283,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'lighting-balance': (c, _p, f) => lightingBalanced(c, f),
   'feeder-rations-at-most': (c, _p, f) => feederRationsMet(c, f),
   'hardness-compatible-species': (c, _p, f) => hardnessCompatible(c.count, f),
+  'nitrate-algae-at-most': (c, _p, f) => nitrateAlgaeMet(c, f),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -367,7 +372,9 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * lampe réglée : durées bornées et ordonnées, couverture et pousse bornées (#1288,
  * `lightingBalanceUnreachable`), et le distributeur réglé : rations et réserve entières et
  * bornées (#1289, `feederRationsUnreachable`), et le nombre d'animaux adaptés à la dureté, entier
- * dans [1, `MAX_TOTAL_FISH`] (#1290 ; à 0, un bac vide la remplirait).
+ * dans [1, `MAX_TOTAL_FISH`] (#1290 ; à 0, un bac vide la remplirait), et les nitrates et les
+ * algues tenus bas : nitrates dans [0, max[, couverture dans [0, 1] (#1291,
+ * `nitrateAlgaeUnreachable`).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
@@ -400,8 +407,11 @@ export function careUnreachable(condition: CareCondition): string | null {
   return observationUnreachable(condition);
 }
 
-/** Raison des conditions d'observation (#1276 à #1278, #1287 à #1289), `null` sinon. */
+/** Raison des conditions d'observation (#1276 à #1278, #1287 à #1289, #1291), `null` sinon. */
 function observationUnreachable(condition: CareCondition): string | null {
+  if (condition.kind === 'nitrate-algae-at-most') {
+    return nitrateAlgaeUnreachable(condition);
+  }
   if (condition.kind === 'feeder-rations-at-most') {
     return feederRationsUnreachable(condition);
   }

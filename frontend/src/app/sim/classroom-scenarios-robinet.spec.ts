@@ -78,10 +78,10 @@ describe('scénario « L’eau du robinet » (#1242)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(TAP_WATER_SCENARIO, facts);
 
-  it('valide, proposé dix-neuvième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingtième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(TAP_WATER_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('eau-du-robinet')).toBe(TAP_WATER_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-19)).toBe(TAP_WATER_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-20)).toBe(TAP_WATER_SCENARIO);
     expect(TAP_WATER_SCENARIO.level).toBe('decouverte');
     expect(TAP_WATER_SCENARIO.durationMinutes).toBe(15);
     expect(TAP_WATER_SCENARIO.steps.map((step) => step.id)).toEqual([

@@ -53,6 +53,7 @@ import {
   type HardnessCompatibleCondition,
   type HardnessFacts,
 } from './scenario-hardness';
+import type { NitrateAlgaeCondition } from './scenario-nitrate-algae';
 import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -329,7 +330,12 @@ export type ScenarioCondition =
    * Au moins `count` animaux, tous dans la plage de dureté de leur fiche
    * (`sim/scenario-hardness.ts`, #1290).
    */
-  | HardnessCompatibleCondition;
+  | HardnessCompatibleCondition
+  /**
+   * Nitrates à `nitrate` mg/L au plus et vitres couvertes à `coverage` au plus, sur le même relevé
+   * (`sim/scenario-nitrate-algae.ts`, #1291).
+   */
+  | NitrateAlgaeCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
