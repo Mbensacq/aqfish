@@ -18016,10 +18016,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T02:16:07.318Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T02:16:35.368Z",
+          "note": "Issue #1288 : Classe, la lampe et les algues (S)"
         }
       },
       "metriques": {}
