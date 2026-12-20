@@ -18041,6 +18041,24 @@
         }
       },
       "metriques": {}
+    },
+    "499": {
+      "numero": 499,
+      "date": "2026-12-20",
+      "debut": "2026-12-20T04:17:55.321Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T04:17:55.321Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
