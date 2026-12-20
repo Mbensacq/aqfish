@@ -280,6 +280,22 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { hardnessFit: 3, hardnessMisfit: Number.NaN } },
     ],
   },
+  'nitrate-algae-at-most': {
+    condition: { kind: 'nitrate-algae-at-most', nitrate: 20, coverage: 0.2 },
+    met: [
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: 20 }, algaeCoverage: 0.2 } },
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: 0 }, algaeCoverage: 0 } },
+    ],
+    unmet: [
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: 20.1 }, algaeCoverage: 0 } },
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: 0 }, algaeCoverage: 0.21 } },
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: 24 }, algaeCoverage: 0.4 } },
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: Number.NaN }, algaeCoverage: 0 } },
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: -Infinity }, algaeCoverage: 0 } },
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: 10 }, algaeCoverage: Number.NaN } },
+      { facts: { compounds: { ...BASE_FACTS.compounds, nitrate: 10 }, algaeCoverage: -Infinity } },
+    ],
+  },
   'lighting-balance': {
     condition: { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
     met: [

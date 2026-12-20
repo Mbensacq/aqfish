@@ -324,4 +324,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.eauDure.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
   'scenario.eauDure.check.hint':
     'If the step stays unticked, open the sheet of each species in the tank in the wiki: remove those whose range does not cover the measurement (Settings, Population).',
+  'scenario.plantesBoiventNitrates.measure.hint':
+    'Read the nitrate gauge, then in the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.plantesBoiventNitrates.plant.hint':
+    'In the decor editor, choose “Floating salvinia”, then click in the tank to place it; repeat until the requested count.',
+  'scenario.plantesBoiventNitrates.wait.hint':
+    'Speed up time and feed the neons once per game day; do not change the water, to see what the plants do on their own.',
+  'scenario.plantesBoiventNitrates.check.hint':
+    'If the step stays unticked, add floating plants and let the tank run longer; algae already on the glass only go with the scraper.',
 };

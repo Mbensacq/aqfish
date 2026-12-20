@@ -1,4 +1,14 @@
 import {
+  NITRATE_PLANTS_START_NITRATE,
+  NITRATE_PLANTS_START_PERCENT,
+  NITRATE_PLANTS_TARGET_NITRATE,
+  NITRATE_PLANTS_TARGET_PERCENT,
+  NITRATE_PLANTS_TO_ADD,
+  NITRATE_PLANTS_UPTAKE,
+  NITRATE_PLANTS_WAIT_DAYS,
+  NITRATE_PLANTS_WATCH_PERCENT,
+} from '../../sim/classroom-scenario-nitrate-plants';
+import {
   HARD_WATER_COUNT,
   HARD_WATER_GH,
   HARD_WATER_KH,
@@ -426,4 +436,25 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.eauDure.check.action': `The step is ticked when the tank holds at least ${HARD_WATER_COUNT} animals and none is outside its hardness range.`,
   'scenario.eauDure.check.why':
     'A single soft-water fish in hard water is enough to make the tank a poor choice: check every species, not only the last one bought.',
+  'scenario.condition.nitrateAlgaeAtMost':
+    'Nitrates at most {nitrate} mg/L and glass covered with algae at most {coverage}%, at the same time',
+  'scenario.plantesBoiventNitrates.title': 'The plants that drink nitrates',
+  'scenario.plantesBoiventNitrates.goal':
+    'Choose plants that take nitrogen from the water before the algae do, and watch nitrates drop without the algae spreading.',
+  'scenario.plantesBoiventNitrates.conclusion':
+    'Hungry plants, floating ones above all, take nitrogen before the algae: nitrates drop and the algae stop spreading. Slow plants are not enough, and no plant fully replaces water changes.',
+  'scenario.plantesBoiventNitrates.measure.title': 'Measure the nitrates',
+  'scenario.plantesBoiventNitrates.measure.action':
+    'Note the nitrates (NO₃⁻ gauge) and spot the green patches on the glass; then “Maintenance” at the bottom: “Done” on “Water test”.',
+  'scenario.plantesBoiventNitrates.measure.why': `Nitrates are at ${NITRATE_PLANTS_START_NITRATE} mg/L: above ${NITRATE_PLANTS_TARGET_NITRATE} mg/L, they feed the algae, already covering ${NITRATE_PLANTS_START_PERCENT} % of the glass (game approximation). The filter does not remove nitrates; plants and water changes do.`,
+  'scenario.plantesBoiventNitrates.plant.title': 'Plant hungry plants',
+  'scenario.plantesBoiventNitrates.plant.action': `Settings, Decor: “Edit decor”, then place at least ${NITRATE_PLANTS_TO_ADD} plants. Choose the “Floating salvinia”: it drinks the most.`,
+  'scenario.plantesBoiventNitrates.plant.why': `Not all plants drink as much: a cover of floating salvinia takes ${NITRATE_PLANTS_UPTAKE.flottante} mg of nitrogen per m² per day, a fast stem plant such as egeria ${NITRATE_PLANTS_UPTAKE.rapide} (Reddy and De Busk 1985), a slow tuft much less (${NITRATE_PLANTS_UPTAKE.lente}, game approximation).`,
+  'scenario.plantesBoiventNitrates.wait.title': 'Let the plants drink',
+  'scenario.plantesBoiventNitrates.wait.action': `Let the tank run (speed ×4) for at least ${NITRATE_PLANTS_WAIT_DAYS} game days, a small ration a day; follow the NO₃⁻ curve.`,
+  'scenario.plantesBoiventNitrates.wait.why':
+    'Fast and floating plants take nitrogen as soon as it arrives, before the algae: these grow less, even before the nitrates have dropped (Walstad method).',
+  'scenario.plantesBoiventNitrates.check.title': 'Check the nitrates and the algae',
+  'scenario.plantesBoiventNitrates.check.action': `The step is ticked when nitrates are at most ${NITRATE_PLANTS_TARGET_NITRATE} mg/L and the glass is at most ${NITRATE_PLANTS_TARGET_PERCENT} % covered, at the same time.`,
+  'scenario.plantesBoiventNitrates.check.why': `Below ${NITRATE_PLANTS_TARGET_NITRATE} mg/L, nitrates no longer feed the algae: they stop spreading. With slow tufts only, nitrates keep rising and the algae go past the “bloom” alert (${NITRATE_PLANTS_WATCH_PERCENT} %).`,
 };

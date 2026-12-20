@@ -1748,3 +1748,38 @@ l'espèce dont la plage de dureté couvre l'eau, plutôt que de corriger l'eau.
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.eauDure.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `eau-dure`.
+
+## Lot 55 : « Les plantes qui boivent les nitrates » (#1291, Dev, cycle 501)
+
+Cinquième scénario de l'épopée v1.60 : choisir des plantes qui prennent l'azote avant les
+algues, et voir les nitrates baisser sans que les algues s'étendent.
+
+- **Différence avec « Les plantes et les nitrates »** (#1118) : celui-ci montre que des plantes,
+  quelles qu'elles soient, font baisser les nitrates ; ici le type de plante est le geste, et les
+  algues le témoin.
+- **Ce que la simulation fait, et ne fait pas** : les plantes absorbent l'azote selon leur masse
+  et leur type (`sim/plant-uptake.ts`, ADR 0175 : flottante 406, rapide 125, lente 31,25 mg N/m²/j) ;
+  les plantes rapides et flottantes freinent en plus la pousse des algues
+  (`sim/algae-competition.ts`, ADR 0197). Les algues poussent au-dessus de 20 mg/L de nitrates
+  (`ALGAE_NITRATE_LIMIT`) ou de 10 h de lumière. Elles ne reculent jamais d'elles-mêmes : seuls
+  la raclette et les brouteurs les retirent.
+- **Adaptation** : « vérifier que les nitrates et les algues baissent » devient « les nitrates
+  passent sous le seuil des algues et les vitres restent sous 20 % », lus sur le même relevé.
+  Dix radeaux de salvinia terminent le scénario en cinq jours de jeu ; dix grandes plantes
+  (égéria) ne suffisent pas en sept jours ; le texte conseille donc la salvinia.
+- **Condition** `nitrate-algae-at-most` (`nitrate` dans [0, `MAX_CONCENTRATIONS.nitrate`[,
+  `coverage` dans [0, 1]) : vraie quand les nitrates et la couverture des algues sont sous leur
+  seuil en même temps. `compound-at-most` puis `algae-coverage-at-most` en deux consignes se
+  cocheraient à des moments différents. Aucun fait ajouté (`compounds.nitrate`, `algaeCoverage`
+  existent) ; rangée avec les conditions de soin (`sim/scenario-nitrate-algae.ts`).
+- **Bac de départ** : tropical mûr, sans plantes (`withoutPlants`), six néons, nitrates à 24 mg/L,
+  algues à 10 % (approximation de jeu). Aucun champ de départ ajouté.
+- **Consignes** (quatre) : test de l'eau ; dix plantes posées (`plants-at-least`) ; trois jours de
+  jeu depuis le départ ; `nitrate-algae-at-most` à 20 mg/L et 20 %.
+- **Le mauvais geste** (testé) : douze touffes (cryptocoryne, plante lente) cochent « planter »
+  mais pas la vérification en sept jours : les nitrates montent, les algues dépassent l'alerte
+  « prolifération ». Sans plante, les algues dépassent 20 % en trois jours.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés
+  `scenario.plantesBoiventNitrates.*`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `plantes-boivent-nitrates`.

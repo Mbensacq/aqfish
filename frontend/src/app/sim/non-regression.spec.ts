@@ -32,6 +32,7 @@ import { TAP_RINSE_SCENARIO } from './classroom-scenario-tap-rinse';
 import { LAMP_ALGAE_SCENARIO } from './classroom-scenario-lamp-algae';
 import { WEEKEND_FEEDER_SCENARIO } from './classroom-scenario-weekend-feeder';
 import { HARD_WATER_SCENARIO } from './classroom-scenario-hard-water';
+import { NITRATE_PLANTS_SCENARIO } from './classroom-scenario-nitrate-plants';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -154,6 +155,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * distributeur, nourri ; couvre un bac peuplé de platys.
  * « L'eau dure et les poissons d'eau douce » (#1290) : bac mûr sans animaux, eau à 18 °dGH et
  * 10 °dKH, nourri ; couvre une dureté de départ écrite dans l'eau.
+ * « Les plantes qui boivent les nitrates » (#1291) : bac mûr sans plantes, six néons, nitrates à
+ * 24 mg/L et algues à 10 %, nourri ; couvre des algues qui poussent aux seuls nitrates.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -187,6 +190,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'lampe-algues': ['019ee142ebade9', '165dd0849ec2cf', '130a4b5577a2c9'],
   'distributeur-week-end': ['1ff5c423819bf7', '107f542dd0f591', '0da1129c73a5f8'],
   'eau-dure': ['0a05372245fda3', '0b815a02285215', '0a5e68cbe1c196'],
+  'plantes-boivent-nitrates': ['13a2378a090ef4', '164d1bd1a1ad6f', '0ff305c5705683'],
 };
 
 /**
@@ -701,6 +705,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « eau-dure » changées. Si le changement de ` +
           `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['eau-dure']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Les plantes qui boivent les nitrates », nourri : algues aux nitrates (#1291)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(NITRATE_PLANTS_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « plantes-boivent-nitrates » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['plantes-boivent-nitrates']);
     },
     TIMEOUT_MS,
   );

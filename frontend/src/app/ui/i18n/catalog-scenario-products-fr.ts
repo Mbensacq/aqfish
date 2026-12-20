@@ -1,4 +1,14 @@
 import {
+  NITRATE_PLANTS_START_NITRATE,
+  NITRATE_PLANTS_START_PERCENT,
+  NITRATE_PLANTS_TARGET_NITRATE,
+  NITRATE_PLANTS_TARGET_PERCENT,
+  NITRATE_PLANTS_TO_ADD,
+  NITRATE_PLANTS_UPTAKE,
+  NITRATE_PLANTS_WAIT_DAYS,
+  NITRATE_PLANTS_WATCH_PERCENT,
+} from '../../sim/classroom-scenario-nitrate-plants';
+import {
   HARD_WATER_COUNT,
   HARD_WATER_GH,
   HARD_WATER_KH,
@@ -427,4 +437,25 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.eauDure.check.action': `La consigne se coche quand le bac compte au moins ${HARD_WATER_COUNT} animaux et qu’aucun n’est hors de sa plage de dureté.`,
   'scenario.eauDure.check.why':
     'Un seul poisson d’eau douce dans une eau dure suffit à rendre le bac mal choisi : on vérifie chaque espèce, pas seulement la dernière achetée.',
+  'scenario.condition.nitrateAlgaeAtMost':
+    'Nitrates à {nitrate} mg/L au plus et vitres couvertes d’algues à {coverage} % au plus, en même temps',
+  'scenario.plantesBoiventNitrates.title': 'Les plantes qui boivent les nitrates',
+  'scenario.plantesBoiventNitrates.goal':
+    'Choisir des plantes qui prennent l’azote de l’eau avant les algues, et voir baisser les nitrates sans que les algues s’étendent.',
+  'scenario.plantesBoiventNitrates.conclusion':
+    'Des plantes gourmandes, flottantes surtout, prennent l’azote avant les algues : les nitrates baissent et les algues cessent de s’étendre. Des plantes lentes ne suffisent pas, et aucune plante ne remplace tout à fait les changements d’eau.',
+  'scenario.plantesBoiventNitrates.measure.title': 'Mesurer les nitrates',
+  'scenario.plantesBoiventNitrates.measure.action':
+    'Notez les nitrates (jauge NO₃⁻) et repérez les taches vertes sur les vitres ; puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.plantesBoiventNitrates.measure.why': `Les nitrates sont à ${NITRATE_PLANTS_START_NITRATE} mg/L : au-dessus de ${NITRATE_PLANTS_TARGET_NITRATE} mg/L, ils nourrissent les algues, déjà posées à ${NITRATE_PLANTS_START_PERCENT} % sur les vitres (approximation de jeu). Le filtre ne retire pas les nitrates ; les plantes et les changements d’eau, si.`,
+  'scenario.plantesBoiventNitrates.plant.title': 'Planter des plantes gourmandes',
+  'scenario.plantesBoiventNitrates.plant.action': `Réglages, Décor : « Éditer le décor », puis posez au moins ${NITRATE_PLANTS_TO_ADD} plantes. Choisissez la « Salvinia flottante » : c’est elle qui boit le plus.`,
+  'scenario.plantesBoiventNitrates.plant.why': `Toutes les plantes ne boivent pas autant : une couverture de salvinia flottante prend ${NITRATE_PLANTS_UPTAKE.flottante} mg d’azote par m² et par jour, une plante à tige rapide comme l’égéria ${NITRATE_PLANTS_UPTAKE.rapide} (Reddy et De Busk 1985), une touffe lente bien moins (${frenchNumber(NITRATE_PLANTS_UPTAKE.lente)}, approximation de jeu).`,
+  'scenario.plantesBoiventNitrates.wait.title': 'Laisser les plantes boire',
+  'scenario.plantesBoiventNitrates.wait.action': `Laissez tourner le bac (vitesse ×4) pendant ${NITRATE_PLANTS_WAIT_DAYS} jours de jeu au moins, une petite ration par jour ; suivez la courbe NO₃⁻.`,
+  'scenario.plantesBoiventNitrates.wait.why':
+    'Les plantes rapides et flottantes prennent l’azote au moment où il arrive, avant les algues : celles-ci poussent moins, même avant que les nitrates aient baissé (méthode Walstad).',
+  'scenario.plantesBoiventNitrates.check.title': 'Vérifier les nitrates et les algues',
+  'scenario.plantesBoiventNitrates.check.action': `La consigne se coche quand les nitrates sont à ${NITRATE_PLANTS_TARGET_NITRATE} mg/L au plus et les vitres couvertes à ${NITRATE_PLANTS_TARGET_PERCENT} % au plus, en même temps.`,
+  'scenario.plantesBoiventNitrates.check.why': `Sous ${NITRATE_PLANTS_TARGET_NITRATE} mg/L, les nitrates ne nourrissent plus les algues : elles cessent de s’étendre. Avec des touffes lentes seulement, les nitrates continuent de monter et les algues dépassent l’alerte « prolifération » (${NITRATE_PLANTS_WATCH_PERCENT} %).`,
 } as const;

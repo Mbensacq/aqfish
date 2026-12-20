@@ -13,6 +13,7 @@ import { SLUDGE_START_DEPOSITS } from './classroom-scenario-sludge';
 import { MAX_SCENARIO_DAYS } from './scenario-bounds';
 import { MAX_EXUVIAE } from './shrimp-molt';
 import { MAX_CATAPPA_LEAVES } from './catappa';
+import { MAX_CONCENTRATIONS } from './water-units';
 import {
   CONDITION_KINDS,
   MAX_IMPORTED_STEPS,
@@ -412,6 +413,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'lighting-balance': { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
     'feeder-rations-at-most': { kind: 'feeder-rations-at-most', rations: 2, stock: 6 },
     'hardness-compatible-species': { kind: 'hardness-compatible-species', count: 3 },
+    'nitrate-algae-at-most': { kind: 'nitrate-algae-at-most', nitrate: 20, coverage: 0.2 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -2035,6 +2037,84 @@ describe('parseScenario : l’eau dure et les poissons d’eau douce (#1290)', (
     const MARK = 987654321;
     const scenario = raw(hard);
     scenario.start['gh'] = MARK;
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : les plantes qui boivent les nitrates (#1291)', () => {
+  const plants = classroomScenarioById('plantes-boivent-nitrates') as ClassroomScenario;
+
+  /** Analyse « Les plantes qui boivent les nitrates » modifiée par `patch`. */
+  function parsePlants(patch: (scenario: Raw) => void) {
+    const scenario = raw(plants);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (vérifier) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition de la consigne, champs remplacés par `fields`. */
+  const both = (fields: Record<string, unknown> = {}) => ({
+    kind: 'nitrate-algae-at-most',
+    nitrate: 20,
+    coverage: 0.2,
+    ...fields,
+  });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(plants).toBeDefined();
+    expect(plants.start.nitrate).toBe(24);
+    expect(plants.start.withoutPlants).toBe(true);
+    expect(parseScenario(exportScenario(plants))).toEqual({ ok: true, scenario: plants });
+  });
+
+  it('condition « nitrate-algae-at-most » : bornes comprises, acceptée', () => {
+    // Aucune variante n'est vraie au départ : nitrates à 24 mg/L, algues à 10 %.
+    for (const fields of [
+      { nitrate: 0, coverage: 0 },
+      { nitrate: 20, coverage: 1 },
+      { nitrate: MAX_CONCENTRATIONS.nitrate - 1, coverage: 0 },
+    ]) {
+      expect(parsePlants(last(both(fields))).ok, JSON.stringify(fields)).toBe(true);
+    }
+  });
+
+  it('nitrates ou couverture hors bornes : scénario refusé', () => {
+    for (const fields of [
+      { nitrate: -1 },
+      { nitrate: MAX_CONCENTRATIONS.nitrate },
+      { nitrate: MAX_CONCENTRATIONS.nitrate + 1 },
+      { coverage: -0.01 },
+      { coverage: 1.01 },
+    ]) {
+      const error = errorOf(parsePlants(last(both(fields))));
+      expect(error.code, JSON.stringify(fields)).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    for (const field of ['nitrate', 'coverage']) {
+      const condition: Record<string, unknown> = both();
+      delete condition[field];
+      const missing = errorOf(parsePlants(last(condition)));
+      expect(missing.path, field).toBe(`steps[3].condition.${field}`);
+      for (const value of ['20', null, true, [20], {}]) {
+        const error = errorOf(parsePlants(last(both({ [field]: value }))));
+        expect(error.code, `${field} ${JSON.stringify(value)}`).toBe('wrong-type');
+        expect(error.path).toBe(`steps[3].condition.${field}`);
+      }
+    }
+    const extra = errorOf(parsePlants(last(both({ compound: 'nitrate' }))));
+    expect(extra.path).toBe('steps[3].condition.compound');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(plants);
+    scenario.steps[3]['condition'] = both({ coverage: MARK });
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

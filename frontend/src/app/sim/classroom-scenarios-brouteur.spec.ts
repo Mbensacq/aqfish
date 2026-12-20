@@ -127,10 +127,10 @@ function fragileOf(world: MutableWorld): DecorItem {
 }
 
 describe('scénario « Le brouteur et la plante fragile » (#1278)', () => {
-  it('valide, proposé cinquième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé sixième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(GRAZER_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('brouteur-plante')).toBe(GRAZER_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-5)).toBe(GRAZER_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-6)).toBe(GRAZER_SCENARIO);
     expect(GRAZER_SCENARIO.level).toBe('decouverte');
     expect(GRAZER_SCENARIO.durationMinutes).toBe(15);
     expect(GRAZER_SCENARIO.steps.map((step) => step.id)).toEqual([

@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290, #1291), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -449,6 +449,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.eauDure.check.action',
         why: 'scenario.eauDure.check.why',
         hint: 'scenario.eauDure.check.hint',
+      },
+    },
+  },
+  'plantes-boivent-nitrates': {
+    title: 'scenario.plantesBoiventNitrates.title',
+    conclusion: 'scenario.plantesBoiventNitrates.conclusion',
+    goal: 'scenario.plantesBoiventNitrates.goal',
+    steps: {
+      measure: {
+        title: 'scenario.plantesBoiventNitrates.measure.title',
+        action: 'scenario.plantesBoiventNitrates.measure.action',
+        why: 'scenario.plantesBoiventNitrates.measure.why',
+        hint: 'scenario.plantesBoiventNitrates.measure.hint',
+      },
+      plant: {
+        title: 'scenario.plantesBoiventNitrates.plant.title',
+        action: 'scenario.plantesBoiventNitrates.plant.action',
+        why: 'scenario.plantesBoiventNitrates.plant.why',
+        hint: 'scenario.plantesBoiventNitrates.plant.hint',
+      },
+      wait: {
+        title: 'scenario.plantesBoiventNitrates.wait.title',
+        action: 'scenario.plantesBoiventNitrates.wait.action',
+        why: 'scenario.plantesBoiventNitrates.wait.why',
+        hint: 'scenario.plantesBoiventNitrates.wait.hint',
+      },
+      check: {
+        title: 'scenario.plantesBoiventNitrates.check.title',
+        action: 'scenario.plantesBoiventNitrates.check.action',
+        why: 'scenario.plantesBoiventNitrates.check.why',
+        hint: 'scenario.plantesBoiventNitrates.check.hint',
       },
     },
   },
