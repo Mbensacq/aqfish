@@ -18092,6 +18092,12 @@
           "debut": "2026-12-20T06:41:19.160Z",
           "fin": "2026-12-20T06:41:55.416Z",
           "note": "Issue #1290 : Classe, l'eau dure et les poissons d'eau douce (S) ; bug #1296 non bloquant, reporté c502/c503"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T06:42:43.083Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
