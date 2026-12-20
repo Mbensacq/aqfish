@@ -18124,10 +18124,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-20T08:56:32.101Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-20T08:56:57.190Z",
+          "note": "Issue #1291 : Classe, les plantes qui boivent les nitrates (S) ; bug #1296 non bloquant, reporté"
         }
       },
       "metriques": {}
