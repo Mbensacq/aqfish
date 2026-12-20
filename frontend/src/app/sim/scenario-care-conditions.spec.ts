@@ -246,6 +246,23 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { spongeDirt: -Infinity, filterMaturity: Infinity } },
     ],
   },
+  'lighting-balance': {
+    condition: { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
+    met: [
+      { facts: { lighting: 8, algaeCoverage: 0.15, fragileGrowth: 5 } },
+      { facts: { lighting: 10, algaeCoverage: 0, fragileGrowth: 13 } },
+    ],
+    unmet: [
+      { facts: { lighting: 7, algaeCoverage: 0, fragileGrowth: 13 } },
+      { facts: { lighting: 11, algaeCoverage: 0, fragileGrowth: 13 } },
+      { facts: { lighting: 9, algaeCoverage: 0.16, fragileGrowth: 13 } },
+      { facts: { lighting: 9, algaeCoverage: 0, fragileGrowth: 4.9 } },
+      { facts: { lighting: 9, algaeCoverage: 0, fragileGrowth: -1 } },
+      { facts: { lighting: Number.NaN, algaeCoverage: 0, fragileGrowth: 13 } },
+      { facts: { lighting: 9, algaeCoverage: Number.NaN, fragileGrowth: 13 } },
+      { facts: { lighting: 9, algaeCoverage: -Infinity, fragileGrowth: Infinity } },
+    ],
+  },
 };
 
 describe('careConditionMet : chaque genre de condition de soin (#1271)', () => {

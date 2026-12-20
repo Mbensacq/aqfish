@@ -176,6 +176,13 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
       dirt: w.number(c.dirt * 100, PERCENT_DIGITS),
       maturity: w.number(c.maturity * 100, PERCENT_DIGITS),
     }),
+  'lighting-balance': (c, w) =>
+    w.t('scenario.condition.lightingBalance', {
+      min: w.number(c.min, HOURS_DIGITS),
+      max: w.number(c.max, HOURS_DIGITS),
+      coverage: w.number(c.coverage * 100, PERCENT_DIGITS),
+      growth: w.number(c.growth, 0),
+    }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -350,6 +350,43 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.filtreRobinet.check.action',
         why: 'scenario.filtreRobinet.check.why',
         hint: 'scenario.filtreRobinet.check.hint',
+      },
+    },
+  },
+  'lampe-algues': {
+    title: 'scenario.lampeAlgues.title',
+    conclusion: 'scenario.lampeAlgues.conclusion',
+    goal: 'scenario.lampeAlgues.goal',
+    steps: {
+      measure: {
+        title: 'scenario.lampeAlgues.measure.title',
+        action: 'scenario.lampeAlgues.measure.action',
+        why: 'scenario.lampeAlgues.measure.why',
+        hint: 'scenario.lampeAlgues.measure.hint',
+      },
+      light: {
+        title: 'scenario.lampeAlgues.light.title',
+        action: 'scenario.lampeAlgues.light.action',
+        why: 'scenario.lampeAlgues.light.why',
+        hint: 'scenario.lampeAlgues.light.hint',
+      },
+      scrape: {
+        title: 'scenario.lampeAlgues.scrape.title',
+        action: 'scenario.lampeAlgues.scrape.action',
+        why: 'scenario.lampeAlgues.scrape.why',
+        hint: 'scenario.lampeAlgues.scrape.hint',
+      },
+      wait: {
+        title: 'scenario.lampeAlgues.wait.title',
+        action: 'scenario.lampeAlgues.wait.action',
+        why: 'scenario.lampeAlgues.wait.why',
+        hint: 'scenario.lampeAlgues.wait.hint',
+      },
+      check: {
+        title: 'scenario.lampeAlgues.check.title',
+        action: 'scenario.lampeAlgues.check.action',
+        why: 'scenario.lampeAlgues.check.why',
+        hint: 'scenario.lampeAlgues.check.hint',
       },
     },
   },

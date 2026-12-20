@@ -314,4 +314,14 @@ export const SCENARIO_HINTS_FR = {
     'Accélérez le temps et nourrissez les néons une fois par jour de jeu.',
   'scenario.filtreRobinet.check.hint':
     'Si la consigne reste fausse, l’éponge a été rincée au robinet : ses bactéries mettront des semaines de jeu à revenir.',
+  'scenario.lampeAlgues.measure.hint':
+    'Faites tourner la vue pour voir toutes les vitres, puis cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.lampeAlgues.light.hint':
+    'Le réglage « Éclairage » est dans Réglages, partie Eau et matériel : baissez la durée jusque dans la plage de la consigne, sans aller au minimum.',
+  'scenario.lampeAlgues.scrape.hint':
+    'Prenez la raclette dans la barre du bas, puis cliquez sur chaque tache ; tournez autour du bac pour voir toutes les vitres.',
+  'scenario.lampeAlgues.wait.hint':
+    'Accélérez le temps et nourrissez les néons une fois par jour de jeu.',
+  'scenario.lampeAlgues.check.hint':
+    'Si la consigne reste fausse, vérifiez l’éclairage dans Réglages et raclez les taches qui restent ; laissez encore tourner le bac.',
 } as const;

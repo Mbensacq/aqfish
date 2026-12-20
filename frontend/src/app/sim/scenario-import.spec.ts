@@ -407,6 +407,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     },
     'grazer-balance': { kind: 'grazer-balance', grazers: 1, coverage: 0.15, growth: 5 },
     'sponge-clean-bacteria-kept': { kind: 'sponge-clean-bacteria-kept', dirt: 0.1, maturity: 0.9 },
+    'lighting-balance': { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1790,6 +1791,86 @@ describe('parseScenario : le filtre qu’on ne rince pas au robinet (#1287)', ()
     const MARK = 987654321;
     const scenario = raw(tapRinse);
     scenario.steps[3]['condition'] = gentle({ maturity: MARK });
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : la lampe et les algues (#1288)', () => {
+  const lampAlgae = classroomScenarioById('lampe-algues') as ClassroomScenario;
+
+  /** Analyse « La lampe et les algues » modifiée par `patch`. */
+  function parseLampAlgae(patch: (scenario: Raw) => void) {
+    const scenario = raw(lampAlgae);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (vérifier) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[4]['condition'] = condition);
+
+  /** Condition de la consigne, modifiée par `change`. */
+  const balance = (change: Record<string, unknown>) => ({
+    kind: 'lighting-balance',
+    min: 8,
+    max: 10,
+    coverage: 0.15,
+    growth: 5,
+    ...change,
+  });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(lampAlgae).toBeDefined();
+    expect(parseScenario(exportScenario(lampAlgae))).toEqual({ ok: true, scenario: lampAlgae });
+  });
+
+  it('condition « lighting-balance » : bornes comprises, acceptée', () => {
+    // Aucune variante n'est vraie au départ (lampe à 14 h, algues à 40 %, pousse nulle).
+    for (const change of [
+      { min: 0 },
+      { max: 24 },
+      { min: 10, max: 10 },
+      { coverage: 0 },
+      { coverage: 1 },
+      { growth: 0.5 },
+    ]) {
+      expect(parseLampAlgae(last(balance(change))).ok, JSON.stringify(change)).toBe(true);
+    }
+  });
+
+  it('durées, couverture ou pousse hors bornes, durées inversées : scénario refusé', () => {
+    for (const change of [
+      { min: -1 },
+      { max: 25 },
+      { min: 11, max: 10 },
+      { coverage: -0.1 },
+      { coverage: 1.5 },
+      { growth: -1 },
+    ]) {
+      const error = errorOf(parseLampAlgae(last(balance(change))));
+      expect(error.code, JSON.stringify(change)).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(
+      parseLampAlgae(last({ kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15 })),
+    );
+    expect(missing.path).toBe('steps[4].condition.growth');
+    for (const value of ['8', null, true, [8], {}]) {
+      const error = errorOf(parseLampAlgae(last(balance({ min: value }))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[4].condition.min');
+    }
+    const extra = errorOf(parseLampAlgae(last(balance({ hours: 9 }))));
+    expect(extra.path).toBe('steps[4].condition.hours');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(lampAlgae);
+    scenario.steps[4]['condition'] = balance({ max: MARK });
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });
