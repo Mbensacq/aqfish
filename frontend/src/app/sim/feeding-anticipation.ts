@@ -1,4 +1,4 @@
-import { feederSpot } from './auto-feeder';
+import { feederDropPoint } from './auto-feeder';
 import { DIURNAL } from './day-rhythm';
 import { HOURS_PER_DAY, hourAt, type DayClock } from './daylight';
 import { environmentWater } from './environment';
@@ -53,7 +53,7 @@ const GOLDEN = 0.618_033_988_749_895;
 const SPREAD_FACTOR = 0.754_877_666_246_693;
 const LAYER_FACTOR = 0.569_840_290_998_053;
 
-/** Attente d'un repas dans le bac : facteur, et point de chute des rations (x, z). */
+/** Attente d'un repas dans le bac : facteur, et point d'arrivée des rations (x, z). */
 export interface MealAnticipation {
   factor: number;
   x: number;
@@ -107,7 +107,7 @@ export function secondsToNextRation(
 /**
  * Attente du repas dans `world` sur l'horloge `clock`, écrite dans `out` : facteur nul sans
  * distributeur, sans horloge ou en mode décor ; sinon `feedingAnticipation` de la prochaine
- * distribution, et point de chute (`feederSpot`).
+ * distribution, et point d'arrivée des rations (`feederDropPoint`, #1296).
  */
 export function mealAnticipationInto(
   world: World,
@@ -122,7 +122,7 @@ export function mealAnticipationInto(
   const wait = secondsToNextRation(clock, world.time, feeder.hours);
   out.factor = feedingAnticipation(world.time, world.time + wait);
   if (out.factor > 0) {
-    const spot = feederSpot(environmentWater(world));
+    const spot = feederDropPoint(environmentWater(world));
     out.x = spot.x;
     out.z = spot.z;
   }
