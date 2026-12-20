@@ -18164,6 +18164,12 @@
           "debut": "2026-12-20T11:32:02.577Z",
           "fin": "2026-12-20T11:32:27.250Z",
           "note": "Issue #1299 : titre neutre de la consigne wait du scénario L'eau dure (XS)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T11:33:10.805Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
