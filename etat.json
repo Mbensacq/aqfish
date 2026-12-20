@@ -18062,6 +18062,12 @@
           "debut": "2026-12-20T04:18:58.872Z",
           "fin": "2026-12-20T05:24:12.699Z",
           "note": "PR #1297 : scénario « Le distributeur qui part en week-end », condition feeder-rations-at-most, CI verte ; bug #1296 ouvert (rations du distributeur non mangées au pas fin)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T05:24:55.551Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
