@@ -18206,6 +18206,12 @@
           "debut": "2026-12-20T12:57:31.790Z",
           "fin": "2026-12-20T14:07:43.225Z",
           "note": "PR #1309 : rations du distributeur mangées au pas fin (#1296) + roadmap v1.60/v1.61, CI verte ; e2e locales ciblées seulement ; bug #1308 ouvert (corydoras sans nourriture) ; pied de page d'attribution réinjecté dans le corps de PR (piège connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-20T14:08:22.166Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
