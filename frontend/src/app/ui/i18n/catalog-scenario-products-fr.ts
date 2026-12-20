@@ -27,6 +27,14 @@ import {
   GRAZER_WATCH_PERCENT,
 } from '../../sim/classroom-scenario-grazer';
 import {
+  TAP_RINSE_ALERT_PERCENT,
+  TAP_RINSE_CLEAN_PERCENT,
+  TAP_RINSE_KEPT_PERCENT,
+  TAP_RINSE_LOSS_PERCENT,
+  TAP_RINSE_START_PERCENT,
+  TAP_RINSE_WAIT_DAYS,
+} from '../../sim/classroom-scenario-tap-rinse';
+import {
   CLOWN_PREFERRED,
   REEF_ANEMONES_CHANGE_PERCENT,
   REEF_ANEMONES_GUESTS,
@@ -300,4 +308,27 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.brouteurPlante.check.action': `La consigne se coche quand les vitres ne sont plus couvertes qu’à ${GRAZER_TARGET_PERCENT} % au plus et que la ludwigia a gagné ${GRAZER_FRAGILE_GROWTH} voxels de pousse.`,
   'scenario.brouteurPlante.check.why':
     'Le brouteur a fait reculer les algues sans toucher la ludwigia : dans ce jeu, les brouteurs d’algues ne mangent aucune plante. La crevette cerise et l’otocinclus laissent les taches dures, assez peu pour lever l’alerte (approximation de jeu).',
+  'scenario.condition.spongeRinsedGently':
+    'Éponge encrassée à {dirt} % au plus, bactéries du filtre à {maturity} % au moins',
+  'scenario.filtreRobinet.title': 'Le filtre qu’on ne rince pas au robinet',
+  'scenario.filtreRobinet.goal':
+    'Rincer une éponge de filtre encrassée sans tuer ses bactéries : comprendre pourquoi on la rince dans l’eau du bac et jamais au robinet.',
+  'scenario.filtreRobinet.conclusion':
+    'L’éponge est propre et le filtre a gardé ses bactéries. On la rince régulièrement, dans de l’eau retirée du bac, jamais au robinet : une éponge propre sans bactéries ne filtre plus l’ammoniaque.',
+  'scenario.filtreRobinet.read.title': 'Lire l’encrassement',
+  'scenario.filtreRobinet.read.action':
+    'Lisez l’alerte « Filtre encrassé » du tableau de bord. Puis « Entretien » en bas : « Fait » sur « Test de l’eau ».',
+  'scenario.filtreRobinet.read.why': `L’éponge du filtre est encrassée à ${TAP_RINSE_START_PERCENT} %, au-dessus de l’alerte (${TAP_RINSE_ALERT_PERCENT} %) : l’eau la traverse mal. Elle abrite aussi les bactéries qui transforment l’ammoniaque des poissons : c’est le filtre biologique (UF/IFAS).`,
+  'scenario.filtreRobinet.rinse.title': 'Rincer l’éponge dans l’eau du bac',
+  'scenario.filtreRobinet.rinse.action':
+    '« Entretien » en bas, puis « Entretenir le bac » : à l’étape « Le filtre », rincez l’éponge « Dans l’eau du bac ».',
+  'scenario.filtreRobinet.rinse.why': `L’eau retirée du bac au seau nettoie l’éponge sans toucher ses bactéries. Le chlore de l’eau du robinet en tue une partie : dans le jeu, la moitié (${TAP_RINSE_LOSS_PERCENT} %), et le filtre met des semaines à se repeupler (approximation de jeu).`,
+  'scenario.filtreRobinet.wait.title': 'Laisser tourner',
+  'scenario.filtreRobinet.wait.action': `Laissez tourner le bac (vitesse ×4) pendant ${TAP_RINSE_WAIT_DAYS} jour de jeu, une petite ration par jour.`,
+  'scenario.filtreRobinet.wait.why':
+    'L’éponge propre laisse de nouveau passer l’eau vers ses bactéries : le filtre épure à plein. Elle se réencrasse peu à peu, avec la nourriture et les déchets des poissons.',
+  'scenario.filtreRobinet.check.title': 'Vérifier l’éponge et les bactéries',
+  'scenario.filtreRobinet.check.action': `La consigne se coche quand l’éponge est encrassée à ${TAP_RINSE_CLEAN_PERCENT} % au plus et que les bactéries du filtre sont à ${TAP_RINSE_KEPT_PERCENT} % au moins (« Entretenir le bac », étape « Le filtre »).`,
+  'scenario.filtreRobinet.check.why':
+    'La saleté est partie et les bactéries sont restées : le filtre continue de transformer l’ammoniaque. Rincée au robinet, l’éponge serait aussi propre, mais le filtre affaibli laisserait monter l’ammoniaque les jours suivants.',
 } as const;

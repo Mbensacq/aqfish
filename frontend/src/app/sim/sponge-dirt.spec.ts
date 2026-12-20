@@ -10,6 +10,7 @@ import { changeWaterInPlace, copyWater, freshWater, readWater } from './water';
 import { createDefaultWorld, rinseWorldFilterInPlace } from './world';
 import type { MutableWorld } from './world-types';
 import { SLUDGE_START_SPONGE } from './classroom-scenario-sludge';
+import { TAP_RINSE_START_SPONGE } from './classroom-scenario-tap-rinse';
 
 /** Bac tropical par défaut dont l'éponge est encrassée à `dirt`. */
 function dirtyWorld(dirt: number): MutableWorld {
@@ -59,11 +60,12 @@ describe('encrassement de l’éponge : état de départ (#1162)', () => {
     expect('spongeDirt' in added!.world.water).toBe(false);
   });
 
-  it('vaut 0 au départ de chaque scénario guidé, sauf « Le filtre encrassé » (#1165) et « Le bac qui se bouche » (#1263)', () => {
+  it('vaut 0 au départ de chaque scénario guidé, sauf « Le filtre encrassé » (#1165), « Le bac qui se bouche » (#1263) et « Le filtre qu’on ne rince pas au robinet » (#1287)', () => {
     expect(CLASSROOM_SCENARIOS.length).toBeGreaterThan(0);
     const dirty: Readonly<Record<string, number>> = {
       'filtre-encrasse': DIRTY_FILTER_START_SPONGE,
       'bac-bouche': SLUDGE_START_SPONGE,
+      'filtre-robinet': TAP_RINSE_START_SPONGE,
     };
     for (const scenario of CLASSROOM_SCENARIOS) {
       const start = scenarioStartWorld(scenario);

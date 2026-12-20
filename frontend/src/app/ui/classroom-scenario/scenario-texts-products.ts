@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -319,6 +319,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.brouteurPlante.check.action',
         why: 'scenario.brouteurPlante.check.why',
         hint: 'scenario.brouteurPlante.check.hint',
+      },
+    },
+  },
+  'filtre-robinet': {
+    title: 'scenario.filtreRobinet.title',
+    conclusion: 'scenario.filtreRobinet.conclusion',
+    goal: 'scenario.filtreRobinet.goal',
+    steps: {
+      read: {
+        title: 'scenario.filtreRobinet.read.title',
+        action: 'scenario.filtreRobinet.read.action',
+        why: 'scenario.filtreRobinet.read.why',
+        hint: 'scenario.filtreRobinet.read.hint',
+      },
+      rinse: {
+        title: 'scenario.filtreRobinet.rinse.title',
+        action: 'scenario.filtreRobinet.rinse.action',
+        why: 'scenario.filtreRobinet.rinse.why',
+        hint: 'scenario.filtreRobinet.rinse.hint',
+      },
+      wait: {
+        title: 'scenario.filtreRobinet.wait.title',
+        action: 'scenario.filtreRobinet.wait.action',
+        why: 'scenario.filtreRobinet.wait.why',
+        hint: 'scenario.filtreRobinet.wait.hint',
+      },
+      check: {
+        title: 'scenario.filtreRobinet.check.title',
+        action: 'scenario.filtreRobinet.check.action',
+        why: 'scenario.filtreRobinet.check.why',
+        hint: 'scenario.filtreRobinet.check.hint',
       },
     },
   },

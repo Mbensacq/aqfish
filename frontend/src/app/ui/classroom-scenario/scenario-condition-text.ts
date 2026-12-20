@@ -171,6 +171,11 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
       coverage: w.number(c.coverage * 100, PERCENT_DIGITS),
       growth: w.number(c.growth, 0),
     }),
+  'sponge-clean-bacteria-kept': (c, w) =>
+    w.t('scenario.condition.spongeRinsedGently', {
+      dirt: w.number(c.dirt * 100, PERCENT_DIGITS),
+      maturity: w.number(c.maturity * 100, PERCENT_DIGITS),
+    }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

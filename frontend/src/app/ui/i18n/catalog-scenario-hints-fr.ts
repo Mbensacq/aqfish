@@ -306,4 +306,12 @@ export const SCENARIO_HINTS_FR = {
     'Accélérez le temps et suivez le brouteur ; les taches pâlissent l’une après l’autre.',
   'scenario.brouteurPlante.check.hint':
     'Laissez encore tourner le bac sans changer l’éclairage ; regardez la ludwigia grandir vers la surface.',
+  'scenario.filtreRobinet.read.hint':
+    'Repérez l’alerte « Filtre encrassé » dans le tableau de bord, puis cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.filtreRobinet.rinse.hint':
+    'Lancez « Entretenir le bac » et passez les étapes jusqu’au filtre : choisissez « Dans l’eau du bac », pas « À l’eau du robinet ».',
+  'scenario.filtreRobinet.wait.hint':
+    'Accélérez le temps et nourrissez les néons une fois par jour de jeu.',
+  'scenario.filtreRobinet.check.hint':
+    'Si la consigne reste fausse, l’éponge a été rincée au robinet : ses bactéries mettront des semaines de jeu à revenir.',
 } as const;

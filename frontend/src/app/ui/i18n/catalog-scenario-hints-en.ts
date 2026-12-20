@@ -293,4 +293,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
     'Speed up time and follow the grazer; the spots fade one after another.',
   'scenario.brouteurPlante.check.hint':
     'Let the tank run longer without changing the lighting; watch the ludwigia grow towards the surface.',
+  'scenario.filtreRobinet.read.hint':
+    'Find the “Clogged filter” alert on the dashboard, then click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.filtreRobinet.rinse.hint':
+    'Start “Look after the tank” and go through the steps up to the filter: choose “In tank water”, not “Under the tap”.',
+  'scenario.filtreRobinet.wait.hint': 'Speed up time and feed the neons once per game day.',
+  'scenario.filtreRobinet.check.hint':
+    'If the step stays unticked, the sponge was rinsed under the tap: its bacteria will take weeks of game time to come back.',
 };

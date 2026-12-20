@@ -406,6 +406,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
       ph: 0.2,
     },
     'grazer-balance': { kind: 'grazer-balance', grazers: 1, coverage: 0.15, growth: 5 },
+    'sponge-clean-bacteria-kept': { kind: 'sponge-clean-bacteria-kept', dirt: 0.1, maturity: 0.9 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -1722,5 +1723,74 @@ describe('parseScenario : le brouteur et la plante fragile (#1278)', () => {
     const floating = errorOf(parseGrazer((s) => (s.start['fragilePlant'] = 'salvinia')));
     expect(floating.code).toBe('invalid-scenario');
     expect(parseGrazer((s) => (s.start['fragilePlant'] = 'cabomba')).ok).toBe(true);
+  });
+});
+
+describe('parseScenario : le filtre qu’on ne rince pas au robinet (#1287)', () => {
+  const tapRinse = classroomScenarioById('filtre-robinet') as ClassroomScenario;
+
+  /** Analyse « Le filtre qu'on ne rince pas au robinet » modifiée par `patch`. */
+  function parseTapRinse(patch: (scenario: Raw) => void) {
+    const scenario = raw(tapRinse);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (vérifier) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition de la consigne, modifiée par `change`. */
+  const gentle = (change: Record<string, unknown>) => ({
+    kind: 'sponge-clean-bacteria-kept',
+    dirt: 0.1,
+    maturity: 0.9,
+    ...change,
+  });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(tapRinse).toBeDefined();
+    expect(parseScenario(exportScenario(tapRinse))).toEqual({ ok: true, scenario: tapRinse });
+  });
+
+  it('condition « sponge-clean-bacteria-kept » : bornes comprises, acceptée', () => {
+    // Sous l'encrassement de départ (80 %) : une consigne déjà vraie au départ serait refusée.
+    for (const change of [{ dirt: 0 }, { dirt: 0.79 }, { maturity: 0.01 }, { maturity: 1 }]) {
+      expect(parseTapRinse(last(gentle(change))).ok, JSON.stringify(change)).toBe(true);
+    }
+  });
+
+  it('encrassement ou maturité hors bornes : scénario refusé', () => {
+    for (const change of [
+      { dirt: -0.1 },
+      { dirt: 1 },
+      { dirt: 1.5 },
+      { maturity: 0 },
+      { maturity: -0.5 },
+      { maturity: 1.1 },
+    ]) {
+      const error = errorOf(parseTapRinse(last(gentle(change))));
+      expect(error.code, JSON.stringify(change)).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseTapRinse(last({ kind: 'sponge-clean-bacteria-kept', dirt: 0.1 })));
+    expect(missing.path).toBe('steps[3].condition.maturity');
+    for (const value of ['0.1', null, true, [0.1], {}]) {
+      const error = errorOf(parseTapRinse(last(gentle({ dirt: value }))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.dirt');
+    }
+    const extra = errorOf(parseTapRinse(last(gentle({ rinse: 'bac' }))));
+    expect(extra.path).toBe('steps[3].condition.rinse');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(tapRinse);
+    scenario.steps[3]['condition'] = gentle({ maturity: MARK });
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });
 });
