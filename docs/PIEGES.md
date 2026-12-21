@@ -26,8 +26,8 @@ haut de sa section.
   (tests 11 min 19 s au lieu de 13 min 35 s, job 12 min 42 s). La somme des durées monte
   (2 239 s au lieu de 2 013 s) : quatre processus se gênent un peu plus. Encore au-dessus des
   12 min visées ; pistes suivantes : environnement `node` au lieu de jsdom pour `sim/` (371 s
-  d'« environment » cumulées) et les tests au pas fin de `classroom-scenarios-*` (`distributeur-
-  week-end`, `chacun-son-regime`, 70 et 46 s en CI). (2026-12-21)
+  d'« environment » cumulées) et les tests au pas fin des scénarios de classe
+  (`distributeur-week-end`, `chacun-son-regime` : 70 et 46 s en CI). (2026-12-21)
 - **`world-feeder.spec.ts` dépasse son délai de 180 s en CI** (cycle 505, PR #1311) : le test
   « pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours »
   (#1296, `FINE_STEP_TEST_MS`) a pris 192 s sur le runner et fait échouer le job unitaire, alors
