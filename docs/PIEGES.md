@@ -6,28 +6,28 @@ haut de sa section.
 
 ## Environnement des agents
 
-- **Job unitaire de la CI au bord de ses 20 min : trois processus sur quatre cœurs** (cycle
-  509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s (job
-  annulé sur `bb88334`). Cause : environ 2 000 s de tests cumulés (rapport du runner,
-  `tests 2012.91s` pour 786 s de mur) répartis sur `nombre de cœurs - 1` processus, le défaut
-  de Vitest, soit trois sur le runner à quatre cœurs ; et quelques tests qui simulaient
-  plusieurs fois la même chose. Remède : `maxWorkers: '100%'` dans `vitest-base.config.ts`
-  (option `runnerConfig` du constructeur dans `angular.json` ; le constructeur garde la main
-  sur l'environnement, les fichiers et la couverture) ; les quatre « bac par défaut, 10 minutes,
-  aucun cas » de `disease`, `velvet`, `dropsy`, `fin-rot` regroupés dans
-  `default-tank-diseases.spec.ts` (une simulation partagée par `beforeAll`) ; `world-feeder`
-  ramené à deux jours au pas fin ; 12 néons au lieu de 24 dans « eau chargée longtemps »
-  (`dropsy`). Pour trouver les fichiers lourds sans relancer 20 min en local : le journal du job
-  (`gh api repos/<dépôt>/actions/jobs/<id>/logs`) donne la durée de chaque fichier et des tests
-  de plus de 300 ms. En local (2 cœurs), `ng test` complet avec couverture prend 20 à 40 min :
-  mesurer par fichier avec `npx vitest run --globals --maxWorkers=1 --reporter=json` (specs de
-  `sim/` seulement). Avant d'ajouter un test lourd, chercher si un autre fichier ne simule pas
-  déjà le même monde. Effet mesuré sur la CI de la PR #1322 : 652 s de mur au lieu de 786 s
-  (tests 11 min 19 s au lieu de 13 min 35 s, job 12 min 42 s). La somme des durées monte
-  (2 239 s au lieu de 2 013 s) : quatre processus se gênent un peu plus. Encore au-dessus des
-  12 min visées ; pistes suivantes : environnement `node` au lieu de jsdom pour `sim/` (371 s
-  d'« environment » cumulées) et les tests au pas fin des scénarios de classe
-  (`distributeur-week-end`, `chacun-son-regime` : 70 et 46 s en CI). (2026-12-21)
+- **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
+  (cycle 509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s
+  (job annulé sur `bb88334`). Le journal du runner (`tests 2012.91s` pour 786 s de mur) montre
+  la somme répartie sur `nombre de cœurs - 1` processus, le défaut de Vitest (trois sur le
+  runner à quatre cœurs), et quelques tests qui simulaient plusieurs fois la même chose.
+  **Fausse piste : un processus par cœur.** `maxWorkers: '100%'` (fichier passé par l'option
+  `runnerConfig` du constructeur dans `angular.json`, qui s'applique bien) a donné 652 s de mur
+  à la première exécution, puis 874 s à la seconde, avec un test à 65 s pour un délai de 60 s :
+  la somme des durées enfle (2 239 puis 3 056 s), le gain n'est pas fiable et les délais en
+  souffrent. Retiré. Fait : les quatre « bac par défaut, 10 minutes, aucun cas » de `disease`,
+  `velvet`, `dropsy`, `fin-rot` regroupés dans `default-tank-diseases.spec.ts` (une simulation
+  partagée par `beforeAll`) ; `world-feeder` ramené à deux jours au pas fin ; 12 néons au lieu
+  de 24 dans « eau chargée longtemps » (`dropsy`) ; délai de « Chacun son régime » à 180 s
+  (31 à 65 s en CI). Trouver les fichiers lourds sans relancer 20 min en local : le journal du
+  job (`gh api repos/<dépôt>/actions/jobs/<id>/logs`) donne la durée de chaque fichier et des
+  tests de plus de 300 ms. En local (2 cœurs, un seul processus), `ng test` complet avec
+  couverture dépasse 40 min : mesurer par fichier avec
+  `npx vitest run --globals --maxWorkers=1 --reporter=json` (specs de `sim/`). Pistes
+  suivantes : environnement `node` au lieu de jsdom pour `sim/` (371 s d'« environment »
+  cumulées en CI) ; tests au pas fin des scénarios de classe (`distributeur-week-end` 70 s,
+  `chacun-son-regime` 46 s). Avant d'ajouter un test lourd, chercher si un autre fichier ne
+  simule pas déjà le même monde. (2026-12-21)
 - **`world-feeder.spec.ts` dépasse son délai de 180 s en CI** (cycle 505, PR #1311) : le test
   « pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours »
   (#1296, `FINE_STEP_TEST_MS`) a pris 192 s sur le runner et fait échouer le job unitaire, alors

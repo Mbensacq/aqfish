@@ -968,9 +968,6 @@ en bout et les captures. Une aide commune à plusieurs specs va dans un dossier 
 aucun test), exclue du build de l'application (`tsconfig.app.json`) et des mutants. Les
 outils Node des tests (`scripts/*.mjs`, `e2e/outils-pixels.ts`) ont leurs tests unitaires
 dans `scripts/*.test.mjs` (`npm run test:outils`, Node lit le TypeScript sans compilation). Cible de couverture : **≥ 80 % des lignes de `src/app/sim`**.
-Réglages Vitest propres au projet : `vitest-base.config.ts` (option `runnerConfig` de
-`angular.json`), un processus de test par cœur (`maxWorkers`, #1313) ; le constructeur Angular
-garde la main sur les fichiers, l'environnement et la couverture.
 
 En CI (`.github/workflows/ci.yml`), les tests de bout en bout sont répartis sur 7 machines
 en parallèle (`npm run e2e -- --shard=N/7`, délai de 45 min par part, #248, #384), à côté d'un job pour formatage, lint, tests
