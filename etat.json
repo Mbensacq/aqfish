@@ -18460,10 +18460,10 @@
           "note": "PR #1322 corrigée et déclarée partielle (Refs #1313) : env node pour sim essayé puis retiré (CI 18 min 23 s, pire), piste couverture v8 consignée ; PR #1329 ROADMAP v1.61/v1.62 (CI relancée : délai world-feeder 3 j connu, corrigé par #1322) ; PR #1330 fix #1320 (≥ 101 %), CI verte ; #1323 reporté (temps) ; pied d'attribution réinjecté dans les corps de PR (connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T14:05:54.414Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T15:09:31.963Z",
+          "note": "Verdict RÉSERVES : #1330 OK (e2e ajouté, CI verte), #1322 partiel fondé (Refs #1313), #1329 CI relancée (job unitaire annulé à 20 min, fusionner #1322 d'abord) ; commits signés « Claude », squash sans Co-authored-by ; 1 bug #1331 ; captures publiées"
         }
       },
       "metriques": {}
