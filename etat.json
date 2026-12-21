@@ -18479,7 +18479,7 @@
       "date": "2026-12-21",
       "debut": "2026-12-21T16:32:30.886Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1308,
       "pr": null,
       "version": null,
       "phases": {
