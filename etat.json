@@ -18412,10 +18412,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T11:16:52.276Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T11:17:58.383Z",
+          "note": "Issue #1313 : marge du job unitaire de la CI (M), préférée à la suite du découpage de world.ts (reportée) ; bugs #1320, #1308, #1315 restent ouverts"
         }
       },
       "metriques": {}
