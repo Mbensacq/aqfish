@@ -18356,6 +18356,12 @@
           "debut": "2026-12-21T06:56:56.252Z",
           "fin": "2026-12-21T07:48:37.440Z",
           "note": "Verdict RÉSERVES, 2 bugs antérieurs à la PR (#1319 majeur : capacité affichée non rafraîchie après redimensionnement, à prioriser ; #1320 mineur), 2 parcours e2e ajoutés (CI verte), captures publiées (5 angles identiques) ; commits Dev au mauvais auteur : auteur explicite à la fusion"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T07:49:22.352Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
