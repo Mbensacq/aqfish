@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { algaeGrowth, ALGAE_LIGHT_LIMIT_HOURS, DEFAULT_LIGHTING_HOURS } from './algae';
 import { createDayLight, lightAt, lightAtInto } from './daylight';
 import {

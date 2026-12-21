@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { DEFAULT_DECOR } from './decor';
 import { obstacleDistance } from './obstacles';
 import {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { ALGAE_NITRATE_FULL, ALGAE_NITRATE_LIMIT } from './algae';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import {

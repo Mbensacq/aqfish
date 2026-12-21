@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   catchesIch,
   ICH_AGGRAVATED_AT,

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { compatibility, eaterOf, mixWarnings, TEMPERAMENTS, WATER_CLASSES } from './compatibility';

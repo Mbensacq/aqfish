@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { SIM_DT } from './constants';
 import { DEFAULT_DECOR, rockSpheres, type DecorItem } from './decor';
 import {

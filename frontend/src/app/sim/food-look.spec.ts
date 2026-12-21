@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   FOOD_SHADE_COUNT,
   FOOD_SHAPES,

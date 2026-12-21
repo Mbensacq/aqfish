@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { DecorItem } from './decor';
 import { ENVIRONMENT_IDS, environmentById } from './environment';
 import { copyFirstTankPath, createFirstTankPath, firstTankFacts } from './first-tank-path';

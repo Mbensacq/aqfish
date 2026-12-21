@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { SIM_DT } from './constants';
 import { assertTimeStep } from './time-step';
 

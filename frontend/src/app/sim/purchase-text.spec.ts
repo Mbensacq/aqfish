@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { GAME_APPROXIMATION_LABEL } from './purchase-line';

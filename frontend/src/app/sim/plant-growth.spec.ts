@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { PLANT_MIN_NITROGEN_GROWTH } from './plant-uptake';
 import { SIM_DT } from './constants';
 import { setCareModeInPlace } from './care-mode';

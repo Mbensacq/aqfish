@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   ANEMONE_EDGE_MARGIN,
   ANEMONE_GAP,

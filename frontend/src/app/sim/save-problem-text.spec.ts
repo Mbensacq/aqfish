@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { composeDescribed, frenchOf } from './described-text';
 import {
   describedValue,

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createDayLight, DEFAULT_DAY_LENGTH_SECONDS, lightAtInto } from './daylight';
 import {
   gameDayAt,

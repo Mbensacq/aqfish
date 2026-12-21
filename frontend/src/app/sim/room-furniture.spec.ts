@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   MAX_ROOM_ITEMS,
   readRoom,

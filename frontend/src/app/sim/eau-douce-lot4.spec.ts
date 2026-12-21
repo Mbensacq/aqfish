@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { compatibility, EXTRA_PREDATORS, mixWarnings, TEMPERAMENTS } from './compatibility';
 import { SIM_DT } from './constants';
 import { DIURNAL } from './day-rhythm';

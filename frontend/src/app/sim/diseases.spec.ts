@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { catchesIch, ICH_AGGRAVATED_AT } from './disease';
 import { DISEASES, diseasesOf, isSick, type DiseaseField } from './diseases';
 import { catchesDropsy, DROPSY_MAX } from './dropsy';

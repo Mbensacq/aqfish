@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { MAX_SEED } from '../core/random/prng';
 import { SIM_DT } from './constants';
 import {

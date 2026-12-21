@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import type { Egg } from './eggs';
 import {

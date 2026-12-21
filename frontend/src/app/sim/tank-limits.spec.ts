@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   COLD_TANK_DIMENSIONS,
   ENVIRONMENT_IDS,

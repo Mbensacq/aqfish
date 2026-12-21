@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { ClassroomScenario } from './classroom-scenario';
 import { NITROGEN_CYCLE_SCENARIO } from './classroom-scenario';
 import { CLASSROOM_SCENARIOS } from './classroom-scenarios';

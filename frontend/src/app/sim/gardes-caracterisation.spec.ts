@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { CARE_SESSION_STEPS, MAX_CARE_CUTS, readCareSession } from './care-session';
 import { validateDecorItem } from './decor';
 import type { Egg } from './eggs';

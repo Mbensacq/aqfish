@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createDefaultWorld } from './world';
 import { lightAt } from './daylight';
 import {

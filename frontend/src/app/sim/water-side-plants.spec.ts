@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { SIM_DT } from './constants';
 import { decorBaseY, floatingPlantElevation, type DecorItem } from './decor';
 import { isDecorEditable } from './decor-edit';

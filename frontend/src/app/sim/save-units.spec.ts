@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createRoom, stepRoom } from './room-state';
 import { parseSave, serializeRoom } from './room-save';
 import { parseWorld, SAVE_SCHEMA, SAVE_SCHEMA_2, serializeWorld } from './save';

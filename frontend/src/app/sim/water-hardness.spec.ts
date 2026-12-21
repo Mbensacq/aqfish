@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { ENVIRONMENT_IDS, environmentById } from './environment';
 import { SPECIES_LABELS } from './species-catalog';
 import { speciesSheet } from './species-sheet';

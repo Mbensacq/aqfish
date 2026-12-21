@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { saveProblem, type SaveProblem } from './save-problem-text';
 import {
   field,

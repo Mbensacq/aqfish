@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { setCareModeInPlace } from './care-mode';
 import {
   returnToCareInPlace,

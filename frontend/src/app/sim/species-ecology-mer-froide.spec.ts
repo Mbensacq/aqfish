@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { setPopulation } from './population';
 import { parseWorld, serializeWorld } from './save';

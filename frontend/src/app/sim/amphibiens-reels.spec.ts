@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { livesIn } from './environment';
 import { speciesCatalog } from './species-catalog';
 import { exclusionOf, isExcluded, legalStatus, legalText } from './species-legal';

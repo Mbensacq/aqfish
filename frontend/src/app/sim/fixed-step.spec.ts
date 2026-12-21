@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { MAX_STEPS_PER_FRAME, SIM_DT } from './constants';
 import {
   createFixedStepState,

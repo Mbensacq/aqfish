@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { SIM_DT } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { ichDraw } from './disease';

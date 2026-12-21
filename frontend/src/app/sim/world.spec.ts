@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { DEFAULT_DECOR } from './decor';
 import { MAX_CAPTURE_TIME_SECONDS } from '../core/capture/capture-params';
 import { MAX_SEED } from '../core/random/prng';

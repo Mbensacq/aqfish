@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { environmentById } from './environment';
 import {
   MAX_TOTAL_FISH,

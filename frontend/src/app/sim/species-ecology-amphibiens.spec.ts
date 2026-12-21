@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { SPECIES, type SpeciesId } from './species';
 import { DENSITY_LITERS_PER_CM, SPECIES_ECOLOGY } from './species-ecology';

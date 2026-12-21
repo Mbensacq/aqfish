@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { ENVIRONMENT_IDS, environmentById, type EnvironmentId } from './environment';
 import { MAX_TOTAL_FISH, populationCounts, setPopulation, SPECIES_IDS } from './population';
 import { parseWorld, serializeWorld } from './save';

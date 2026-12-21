@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   CATAPPA_DECAY_SECONDS,
   CATAPPA_PH_FLOOR,

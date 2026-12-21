@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createPrng, type Prng } from '../core/random/prng';
 import { ROOM_ITEM_KINDS, type RoomItem, type RoomQuarter } from './room';
 import {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { setCareModeInPlace } from './care-mode';
 import { ICH_AGGRAVATED_AT, ICH_VISIBLE_AT, ichStress, stepIchInPlace } from './disease';
 import { setPopulation } from './population';

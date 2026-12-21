@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { setPopulation } from './population';
 import { createRoom, type RoomState, type RoomTank } from './room-state';
 import {

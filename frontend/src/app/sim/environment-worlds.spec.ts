@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { stashedList, stashFromList, switchEnvironment } from './environment-worlds';
 import { capTotalPopulation, setPopulation } from './population';
 import { serializeWorld } from './save';

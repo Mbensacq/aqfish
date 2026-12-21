@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   ALGAE_BAD_COVERAGE,
   ALGAE_FULL_DAYS,

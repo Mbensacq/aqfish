@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {
   NEST_ABANDON_HUNGER,
   NEST_DISSOLVE_SECONDS,

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { alertText } from './alert-text';
 import { describe, expect, it } from 'vitest';
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { ENVIRONMENT_IDS, environmentById } from './environment';
 import { SPECIES, type SpeciesId } from './species';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { SIM_DT } from './constants';
 import { ENVIRONMENT_IDS, environmentById, environmentWater } from './environment';
 import { SPECIES_IDS } from './population';

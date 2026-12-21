@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { freshWater, type WaterState } from './water';
 import {
   WATER_HISTORY_INTERVAL_TICKS as INTERVAL,

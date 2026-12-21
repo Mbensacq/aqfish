@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createPrng, deriveSeed, MAX_SEED } from '../core/random/prng';
 import {
   BUBBLE_EMIT_PERIOD,

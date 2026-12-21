@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { setLightingInPlace } from './algae';
 import { BACTERIA_STARTER_DOSE, doseBacteriaStarterInPlace } from './bacteria-starter';
 import { rinseFilterInPlace } from './filter-rinse';

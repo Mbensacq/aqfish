@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { plantCartelLine } from './plant-cartel';
 import { PLANT_SPECIES, plantSpecies } from './plant-species';
 

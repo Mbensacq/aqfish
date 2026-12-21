@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { frenchTransferText, tenthValue, transferText, transferTextSubject } from './transfer-text';
 
 /** Valeur composée en français (texte décrit ou valeur insérée telle quelle). */

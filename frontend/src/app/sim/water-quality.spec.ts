@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { ENVIRONMENT_IDS } from './environment';
 import { freshWater, MAX_CONCENTRATIONS, WATER_TEMPERATURES, type WaterState } from './water';
 import {
