@@ -18320,6 +18320,12 @@
           "debut": "2026-12-21T03:54:10.456Z",
           "fin": "2026-12-21T04:52:59.546Z",
           "note": "Verdict RÉSERVES (3 mineures), 1 issue bug (#1315), 2 e2e ajoutés (CI verte), captures publiées (5 angles identiques)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T04:53:43.732Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
