@@ -18350,6 +18350,12 @@
           "debut": "2026-12-21T05:54:07.606Z",
           "fin": "2026-12-21T06:56:19.171Z",
           "note": "PR #1318 : scénario « Les poissons rouges à l'étroit », condition capacity-respected-with-animals, CI verte au 1er passage ; volume gardé par tableau de décor (WeakMap) ; main : format, lint, unitaires et build verts (e2e laissés à la CI) ; pied de page d'attribution réinjecté dans le corps de PR (connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T06:56:56.252Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
