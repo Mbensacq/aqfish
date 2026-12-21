@@ -30,6 +30,11 @@ import { SCHOOL_COUNT_BOUNDS, schoolComplete } from './scenario-school';
 import { NEIGHBOURS_COUNT_BOUNDS, neighboursCompatible } from './scenario-neighbours';
 import { nitrateAlgaeMet, nitrateAlgaeUnreachable } from './scenario-nitrate-algae';
 import { deficiencyAtMost, deficiencyUnreachable } from './scenario-deficiency';
+import {
+  CAPACITY_COUNT_BOUNDS,
+  capacityRespectedWithAnimals,
+  capacitySpeciesUnreachable,
+} from './scenario-capacity';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -63,7 +68,8 @@ import { deficiencyAtMost, deficiencyUnreachable } from './scenario-deficiency';
  * choisies selon la dureté de l'eau (#1290) ; et les nitrates et les algues tenus bas ensemble
  * par les plantes (#1291) ; et chaque banc complété jusqu'au groupe minimal de sa fiche
  * (#1302) ; et des voisins choisis sans paire déconseillée (#1303) ; et la carence des herbivores
- * résorbée par une nourriture adaptée (#1304). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * résorbée par une nourriture adaptée (#1304) ; et le bac agrandi jusqu'à respecter sa capacité,
+ * les poissons gardés (#1306). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -108,7 +114,8 @@ export type CareCondition = Extract<
       | 'nitrate-algae-at-most'
       | 'school-complete'
       | 'neighbours-compatible'
-      | 'deficiency-at-most';
+      | 'deficiency-at-most'
+      | 'capacity-respected-with-animals';
   }
 >;
 
@@ -150,6 +157,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'school-complete',
   'neighbours-compatible',
   'deficiency-at-most',
+  'capacity-respected-with-animals',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -298,6 +306,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'school-complete': (c, _p, f) => schoolComplete(c.count, f),
   'neighbours-compatible': (c, _p, f) => neighboursCompatible(c.count, f),
   'deficiency-at-most': (c, _p, f) => deficiencyAtMost(c.deficiency, f),
+  'capacity-respected-with-animals': (c, _p, f) => capacityRespectedWithAnimals(c, f),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -339,6 +348,7 @@ const COUNT_BOUNDS: Readonly<
   'hardness-compatible-species': [...HARDNESS_COUNT_BOUNDS, 'animaux adaptés à la dureté'],
   'school-complete': [...SCHOOL_COUNT_BOUNDS, 'espèces de groupe complètes'],
   'neighbours-compatible': [...NEIGHBOURS_COUNT_BOUNDS, 'espèces sans voisin déconseillé'],
+  'capacity-respected-with-animals': [...CAPACITY_COUNT_BOUNDS, 'animaux de l’espèce gardés'],
 };
 
 /**
@@ -394,12 +404,15 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * [1, `GROUP_SPECIES.length`] (#1302 ; à 0, un bac sans banc la remplirait), et le nombre
  * d'espèces sans voisin déconseillé, entier dans [1, `SPECIES_IDS.length`] (#1303 ; à 0, un bac
  * vide la remplirait), et la carence des herbivores au plus, dans [0, 1[ (#1304,
- * `deficiencyUnreachable` ; à 1, toute carence la remplirait).
+ * `deficiencyUnreachable` ; à 1, toute carence la remplirait), et la capacité respectée : espèce
+ * du catalogue, animaux gardés entiers dans [1, `MAX_TOTAL_FISH`] (#1306 ; à 0, vider le bac la
+ * remplirait).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
     const [min, max, what] = COUNT_BOUNDS[condition.kind];
-    return countOutOf(condition.count, min, max, what);
+    const species = 'species' in condition ? capacitySpeciesUnreachable(condition.species) : null;
+    return species ?? countOutOf(condition.count, min, max, what);
   }
   if (isProductCondition(condition)) {
     return productUnreachable(condition);

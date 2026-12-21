@@ -352,4 +352,12 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.chacunSonRegime.keep.hint': 'Nothing new: keep the same food and the same meal rhythm.',
   'scenario.chacunSonRegime.check.hint':
     'If the step stays unticked, feed near the otocinclus that keep apart. Do not add other fish: they would take the wafers.',
+  'scenario.poissonsRougesEtroit.read.hint':
+    'The capacity line shows the share in use: when it goes over the capacity, the tank is too small for its adult inhabitants.',
+  'scenario.poissonsRougesEtroit.resize.hint':
+    'Removing fish does not tick the step: a bigger tank is needed. Lengthening it a little is not enough: the decor takes room too.',
+  'scenario.poissonsRougesEtroit.test.hint':
+    'Click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.poissonsRougesEtroit.check.hint':
+    'If the step stays unticked, open “Tank size” again and make the tank longer, or put back the goldfish removed.',
 };

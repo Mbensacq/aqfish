@@ -1746,6 +1746,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Ne jamais modifier `world.decor` en place** (cycle 507, #1306) : le relevé de capacité des
+  scénarios (`sim/scenario-capacity.ts`) garde le volume réel par tableau de décor
+  (`WeakMap`), avec l'environnement, les dimensions et le nombre d'obstacles pour clé. Un
+  `push` ou une retouche d'un élément du même tableau laisserait un volume périmé. Remplacer le
+  tableau, comme `setDecorInPlace` et `setTankDimensionsInPlace`. Autre détail utile pour les
+  tests de scénario : `advanceScenario` enchaîne toutes les consignes déjà vraies en un appel,
+  une consigne qui reprend la condition d'une précédente se coche donc dans le même relevé que
+  la consigne qui la précède. (2026-12-21)
 - **Seuil « au plus » d'une carence : l'arrondi de 0,6 − 0,2 dépasse 0,4** (cycle 506, #1304) :
   la carence avance par pas de `DEFICIENCY_STEP` (0,2) ; partie de `3 × 0,2`
   (0,6000000000000001), elle vaut 0,4000000000000001 après un granulé végétal, et

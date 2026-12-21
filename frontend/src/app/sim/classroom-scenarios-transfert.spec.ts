@@ -170,10 +170,10 @@ function stepId(run: Run): string | null {
 }
 
 describe('scénario « Un bac de transfert pour l’achat » (#1277)', () => {
-  it('valide, proposé dixième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé onzième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(TRANSFER_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('bac-transfert')).toBe(TRANSFER_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-10)).toBe(TRANSFER_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-11)).toBe(TRANSFER_SCENARIO);
     expect(TRANSFER_SCENARIO.level).toBe('intermediaire');
     expect(TRANSFER_SCENARIO.durationMinutes).toBe(20);
     expect(TRANSFER_SCENARIO.steps.map((step) => step.id)).toEqual([

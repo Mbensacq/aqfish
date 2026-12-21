@@ -1887,3 +1887,38 @@ choisir une nourriture adaptée et voir une carence alimentaire se résorber.
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.chacunSonRegime.*`,
   `scenario.condition.deficiencyAtMost`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `chacun-son-regime`.
+
+## Lot 59 : « Les poissons rouges à l'étroit » (#1306, Dev, cycle 507)
+
+Quatrième scénario de l'épopée v1.61 « Classe : qui vit avec qui » : lire la taille adulte et le
+volume conseillé sur la fiche, constater un bac surpeuplé et l'agrandir.
+
+- **Ce que la simulation fait** (`sim/tank-capacity.ts`, ADR 0171 et 0172, inchangé) : la
+  capacité compte chaque animal à sa taille adulte, quel que soit son âge, sur le volume d'eau
+  réel (décor déduit). Un poisson rouge demande 100 L pour le premier et 50 L par adulte en plus
+  (OATA). La croissance (`sim/fish-growth.ts`) ne change que le rendu : l'issue a été recadrée en
+  ce sens, aucun texte ne parle d'un poisson qui grandit dans le bac pendant la séance.
+- **Bac de départ** : eau froide par défaut (1 m × 45 cm × 45 cm), filtre mûr, trois poissons
+  rouges : 200 L demandés pour environ 154 L d'eau réelle, occupation 130 %. Aucun champ de
+  départ ajouté.
+- **Condition** `capacity-respected-with-animals` (`species` du catalogue, `count` entier dans
+  [1, `MAX_TOTAL_FISH`] ; à 0, vider le bac la remplirait) : vraie quand l'occupation
+  (`capacityStatus`, celle de la ligne de capacité) est à 100 % au plus **et** que le bac compte
+  au moins `count` animaux de `species`. Retirer des poissons ne la remplit donc pas ; « Trop de
+  poissons » (#1118) traite déjà ce geste. L'occupation est lue même en mode décor. Faits
+  `capacityOccupation` et `speciesCounts` (`sim/scenario-capacity.ts`).
+- **Performance** : le volume réel construit les voxels du décor (0,4 ms mesurées) et les relevés
+  d'un scénario sont pris à chaque pas affiché. Il est gardé par tableau de décor dans une
+  `WeakMap`, avec l'environnement, les dimensions et le nombre d'obstacles pour clé : le décor
+  n'est jamais modifié en place (l'édition et le réglage des dimensions remplacent le tableau).
+- **Consignes** (quatre) : nourrir (`fed`) en lisant la fiche et la ligne de capacité ; agrandir
+  (`capacity-respected-with-animals`, rouge, 3), 150 cm de long conseillés (231 L, 87 %) ; tester
+  l'eau (`maintenance-done`) ; relever la capacité (même condition).
+- **Mesures** (testées) : 1,2 × 0,5 × 0,4 m donne 185 L (108 %, consigne fausse) ; 1,3 × 0,45 ×
+  0,45 m tombe à 99,9 %, trop juste pour être conseillé.
+- **Textes** : nouveau fichier de clés `scenario-texts-cohabitation.ts` (`scenario-texts-products.ts`
+  atteignait la limite de taille), catalogue `catalog-scenario-products-{fr,en}.ts` (clés
+  `scenario.poissonsRougesEtroit.*`, `scenario.condition.capacityRespected`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `poissons-rouges-etroit`.

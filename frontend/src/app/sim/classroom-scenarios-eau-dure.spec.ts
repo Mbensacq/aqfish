@@ -101,10 +101,10 @@ function runFor(run: Run, seconds: number): void {
 }
 
 describe('scénario « L’eau dure et les poissons d’eau douce » (#1290)', () => {
-  it('valide, proposé cinquième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé sixième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(HARD_WATER_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('eau-dure')).toBe(HARD_WATER_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-5)).toBe(HARD_WATER_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-6)).toBe(HARD_WATER_SCENARIO);
     expect(HARD_WATER_SCENARIO.level).toBe('decouverte');
     expect(HARD_WATER_SCENARIO.durationMinutes).toBe(15);
     expect(HARD_WATER_SCENARIO.steps.map((step) => step.id)).toEqual([

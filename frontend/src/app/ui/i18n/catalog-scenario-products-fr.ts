@@ -1,4 +1,13 @@
 import {
+  CRAMPED_ADULT_CM,
+  CRAMPED_ADVISED_WIDTH_CM,
+  CRAMPED_COUNT,
+  CRAMPED_EXTRA_LITERS,
+  CRAMPED_FIRST_LITERS,
+  CRAMPED_NEED_LITERS,
+  CRAMPED_START_LITERS,
+} from '../../sim/classroom-scenario-cramped-goldfish';
+import {
   DIET_DAYS,
   DIET_PREY_MEALS,
   DIET_RELIEF_PERCENT,
@@ -546,4 +555,28 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.chacunSonRegime.check.action': `La consigne se coche quand la carence la plus forte des otocinclus est redescendue à ${DIET_TARGET_PERCENT} % au plus, sous le seuil de souffrance de ${DIET_THRESHOLD_PERCENT} %. Continuez les repas végétaux tant qu’elle ne l’est pas.`,
   'scenario.chacunSonRegime.check.why':
     'Un seul otocinclus encore carencé suffit à laisser la consigne fausse : on soigne tout le groupe, pas seulement ceux qui mangent les premiers.',
+  'scenario.condition.capacityRespected':
+    'Capacité du bac : 100 % au plus, en gardant au moins {count} {species}',
+  'scenario.poissonsRougesEtroit.title': 'Les poissons rouges à l’étroit',
+  'scenario.poissonsRougesEtroit.goal':
+    'Lire sur la fiche la taille adulte et le volume conseillé d’un poisson, constater qu’un bac est surpeuplé, et l’agrandir plutôt que d’entasser les poissons.',
+  'scenario.poissonsRougesEtroit.conclusion':
+    'Un poisson se compte à sa taille adulte : on lit la fiche avant d’acheter et on choisit un bac assez grand pour les adultes. Quand le bac est trop petit, on l’agrandit plutôt que d’entasser les poissons.',
+  'scenario.poissonsRougesEtroit.read.title': 'Nourrir et lire la fiche',
+  'scenario.poissonsRougesEtroit.read.action':
+    'Bouton « Nourrir », une fois. Puis bouton « Wiki » : sur la fiche du poisson rouge, lisez les lignes « Taille adulte » et « Volume conseillé ». Dans Réglages, partie Population, lisez la ligne de capacité.',
+  'scenario.poissonsRougesEtroit.read.why': `Un poisson rouge adulte mesure jusqu’à ${CRAMPED_ADULT_CM} cm en aquarium. Il lui faut ${CRAMPED_FIRST_LITERS} litres, puis ${CRAMPED_EXTRA_LITERS} litres par adulte en plus (OATA) : ${CRAMPED_NEED_LITERS} litres pour ${CRAMPED_COUNT}. Ce bac n’en offre qu’environ ${CRAMPED_START_LITERS} : il est surpeuplé.`,
+  'scenario.poissonsRougesEtroit.resize.title': 'Agrandir le bac',
+  'scenario.poissonsRougesEtroit.resize.action': `Réglages, partie Décor : « Éditer le décor », puis « Dimensions du bac ». Allongez le bac, par exemple à ${CRAMPED_ADVISED_WIDTH_CM} cm, et gardez les ${CRAMPED_COUNT} poissons rouges. La consigne se coche quand la capacité est à 100 % au plus.`,
+  'scenario.poissonsRougesEtroit.resize.why':
+    'Le calcul compte chaque poisson à sa taille adulte, même jeune : un poisson rouge acheté petit grandit. On choisit le bac pour les adultes, pas pour les poissons achetés petits.',
+  'scenario.poissonsRougesEtroit.test.title': 'Vérifier l’eau',
+  'scenario.poissonsRougesEtroit.test.action':
+    '« Entretien » en bas : « Fait » sur la ligne « Test de l’eau ».',
+  'scenario.poissonsRougesEtroit.test.why':
+    'Un bac plus grand dilue mieux les déchets : l’ammoniaque et les nitrites montent moins vite qu’avec la même population dans peu d’eau (approximation de jeu).',
+  'scenario.poissonsRougesEtroit.check.title': 'Relever la capacité',
+  'scenario.poissonsRougesEtroit.check.action': `La consigne se coche quand le bac respecte sa capacité, ${CRAMPED_NEED_LITERS} litres demandés au plus pour son eau réelle, avec ses ${CRAMPED_COUNT} poissons rouges.`,
+  'scenario.poissonsRougesEtroit.check.why':
+    'Un bac juste assez grand le reste tant que la population ne change pas : chaque poisson ajouté plus tard demande encore de la place.',
 } as const;

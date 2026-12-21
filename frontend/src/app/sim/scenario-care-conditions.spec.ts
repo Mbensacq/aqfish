@@ -310,6 +310,22 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { herbivores: Infinity, worstDeficiency: 0 } },
     ],
   },
+  'capacity-respected-with-animals': {
+    condition: { kind: 'capacity-respected-with-animals', species: 'rouge', count: 3 },
+    met: [
+      { facts: { capacityOccupation: 1, speciesCounts: { rouge: 3 } } },
+      { facts: { capacityOccupation: 0.4, speciesCounts: { rouge: 5, neon: 2 } } },
+    ],
+    unmet: [
+      { facts: { capacityOccupation: 1.0001, speciesCounts: { rouge: 3 } } },
+      { facts: { capacityOccupation: 0.5, speciesCounts: { rouge: 2 } } },
+      { facts: { capacityOccupation: 0.5, speciesCounts: { neon: 3 } } },
+      { facts: { capacityOccupation: 0.5, speciesCounts: {} } },
+      { facts: { capacityOccupation: Number.NaN, speciesCounts: { rouge: 3 } } },
+      { facts: { capacityOccupation: Infinity, speciesCounts: { rouge: 3 } } },
+      { facts: { capacityOccupation: 0.5, speciesCounts: { rouge: Number.NaN } } },
+    ],
+  },
   'hardness-compatible-species': {
     condition: { kind: 'hardness-compatible-species', count: 3 },
     met: [

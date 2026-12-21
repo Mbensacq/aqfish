@@ -360,6 +360,7 @@ const CONDITION_FIELDS: {
   'school-complete': { count: isNumber },
   'neighbours-compatible': { count: isNumber },
   'deficiency-at-most': { deficiency: isNumber },
+  'capacity-respected-with-animals': { species: oneOf(isSpeciesId, 'species'), count: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },
