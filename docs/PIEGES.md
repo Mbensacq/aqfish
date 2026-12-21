@@ -6,6 +6,13 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **`world-feeder.spec.ts` dépasse son délai de 180 s en CI** (cycle 505, PR #1311) : le test
+  « pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours »
+  (#1296, `FINE_STEP_TEST_MS`) a pris 192 s sur le runner et fait échouer le job unitaire, alors
+  qu'il passe en local et sur `main` (job unitaire de 20 min). Les tests ajoutés par la PR
+  duraient moins de 0,3 s chacun : charge du runner, pas régression. Relancer la CI une fois ;
+  s'il recommence, raccourcir ce test (moins de jours au pas fin) dans un lot de dette plutôt
+  que d'allonger le délai sans fin. (2026-12-21)
 - **`npx vitest run --globals` ne vérifie pas les types** (cycle 504, #1302) : un champ ajouté à
   `ScenarioFacts` passait les 5 942 tests de `src/app/sim` sous Vitest seul, mais `ng test`
   refusait la compilation : `classroom-scenario.spec.ts` (« tout rempli d'un coup ») écrit un
