@@ -18522,8 +18522,8 @@
         "planif": {
           "statut": "termine",
           "debut": "2026-12-21T18:34:03.497Z",
-          "fin": "2026-12-21T18:35:39.710Z",
-          "note": "Issue #1324 : le corydora monte avaler de l'air jusqu'à la surface (S) ; remontée existante à achever (sommet max 79 % aujourd'hui) ; #1332 a-corriger à solder d'abord"
+          "fin": "2026-12-21T18:35:48.783Z",
+          "note": "Issue #1324 : le corydora monte avaler de l'air jusqu'à la surface (S) ; remontée existante à achever (max 79 % aujourd'hui) ; #1332 à solder d'abord ; pied d'attribution réinjecté sur le corps et le commentaire de #1324 (connu)"
         }
       },
       "metriques": {}
