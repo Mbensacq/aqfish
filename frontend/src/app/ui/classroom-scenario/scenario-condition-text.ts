@@ -199,6 +199,10 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
     w.t('scenario.condition.schoolComplete', { count: w.number(c.count, 0) }),
   'neighbours-compatible': (c, w) =>
     w.t('scenario.condition.neighboursCompatible', { count: w.number(c.count, 0) }),
+  'deficiency-at-most': (c, w) =>
+    w.t('scenario.condition.deficiencyAtMost', {
+      value: w.number(c.deficiency * 100, PERCENT_DIGITS),
+    }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>

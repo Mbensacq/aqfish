@@ -29,6 +29,7 @@ import { HARDNESS_COUNT_BOUNDS, hardnessCompatible } from './scenario-hardness';
 import { SCHOOL_COUNT_BOUNDS, schoolComplete } from './scenario-school';
 import { NEIGHBOURS_COUNT_BOUNDS, neighboursCompatible } from './scenario-neighbours';
 import { nitrateAlgaeMet, nitrateAlgaeUnreachable } from './scenario-nitrate-algae';
+import { deficiencyAtMost, deficiencyUnreachable } from './scenario-deficiency';
 
 /**
  * Conditions des scénarios guidés portées sur un geste de soin (#1177, ADR 0214) : traitement des
@@ -61,7 +62,8 @@ import { nitrateAlgaeMet, nitrateAlgaeUnreachable } from './scenario-nitrate-alg
  * (#1288) ; et le distributeur réglé sans surdose, réserve gardée (#1289) ; et les espèces
  * choisies selon la dureté de l'eau (#1290) ; et les nitrates et les algues tenus bas ensemble
  * par les plantes (#1291) ; et chaque banc complété jusqu'au groupe minimal de sa fiche
- * (#1302) ; et des voisins choisis sans paire déconseillée (#1303). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * (#1302) ; et des voisins choisis sans paire déconseillée (#1303) ; et la carence des herbivores
+ * résorbée par une nourriture adaptée (#1304). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -105,7 +107,8 @@ export type CareCondition = Extract<
       | 'hardness-compatible-species'
       | 'nitrate-algae-at-most'
       | 'school-complete'
-      | 'neighbours-compatible';
+      | 'neighbours-compatible'
+      | 'deficiency-at-most';
   }
 >;
 
@@ -146,6 +149,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'nitrate-algae-at-most',
   'school-complete',
   'neighbours-compatible',
+  'deficiency-at-most',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -293,6 +297,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'nitrate-algae-at-most': (c, _p, f) => nitrateAlgaeMet(c, f),
   'school-complete': (c, _p, f) => schoolComplete(c.count, f),
   'neighbours-compatible': (c, _p, f) => neighboursCompatible(c.count, f),
+  'deficiency-at-most': (c, _p, f) => deficiencyAtMost(c.deficiency, f),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -388,7 +393,8 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * `nitrateAlgaeUnreachable`), et le nombre d'espèces de groupe complètes, entier dans
  * [1, `GROUP_SPECIES.length`] (#1302 ; à 0, un bac sans banc la remplirait), et le nombre
  * d'espèces sans voisin déconseillé, entier dans [1, `SPECIES_IDS.length`] (#1303 ; à 0, un bac
- * vide la remplirait).
+ * vide la remplirait), et la carence des herbivores au plus, dans [0, 1[ (#1304,
+ * `deficiencyUnreachable` ; à 1, toute carence la remplirait).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {
@@ -421,8 +427,14 @@ export function careUnreachable(condition: CareCondition): string | null {
   return observationUnreachable(condition);
 }
 
-/** Raison des conditions d'observation (#1276 à #1278, #1287 à #1289, #1291), `null` sinon. */
+/**
+ * Raison des conditions d'observation (#1276 à #1278, #1287 à #1289, #1291, #1304), `null`
+ * sinon.
+ */
 function observationUnreachable(condition: CareCondition): string | null {
+  if (condition.kind === 'deficiency-at-most') {
+    return deficiencyUnreachable(condition);
+  }
   if (condition.kind === 'nitrate-algae-at-most') {
     return nitrateAlgaeUnreachable(condition);
   }

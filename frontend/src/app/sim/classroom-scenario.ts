@@ -5,7 +5,7 @@ import { MAX_TOTAL_FISH } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { MAX_EGGS } from './eggs';
-import { catchesIch, isIchAge, isIchContagious } from './disease';
+import { isIchAge, isIchContagious } from './disease';
 import { filterMaturityPercent, startFilterCyclingInPlace } from './filter-maturation';
 import { spongeDirt } from './filter-rinse';
 import { countAlgaeVisible, countIch, countPlants } from './scenario-fact-counts';
@@ -14,11 +14,12 @@ import { cloneWorld, createDefaultWorld, worldCurrentLevel } from './world';
 import { setHeaterInPlace, targetTemperature, type MutableWaterState } from './water';
 import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
-import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
-import { countVelvetVisible, veilAtStartInPlace } from './scenario-velvet';
-import { cottonAtStartInPlace, countFungusVisible } from './scenario-fungus';
-import { countDropsyVisible, swellAtStartInPlace } from './scenario-dropsy';
-import { broodAtStartInPlace, countFrySaved } from './scenario-fry';
+import { countFinRotVisible } from './scenario-fin-rot';
+import { countVelvetVisible } from './scenario-velvet';
+import { countFungusVisible } from './scenario-fungus';
+import { countDropsyVisible } from './scenario-dropsy';
+import { countFrySaved } from './scenario-fry';
+import { applyStartAnimalsInPlace } from './scenario-start-animals';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { noteQuarantine } from './scenario-quarantine-days';
 import { noteRegulatorDoses } from './scenario-ph-regulator';
@@ -60,13 +61,18 @@ import {
   type NeighbourFacts,
   type NeighboursCompatibleCondition,
 } from './scenario-neighbours';
+import {
+  deficiencyFacts,
+  type DeficiencyAtMostCondition,
+  type DeficiencyFacts,
+} from './scenario-deficiency';
 import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
 import type { CurrentLevel } from './water-current';
 import { MAX_CONCENTRATIONS } from './water-units';
-import type { Entity, Mutable, MutableWorld, World } from './world-types';
+import type { MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
 import type { ScenarioLevel } from './scenario-level';
@@ -351,7 +357,9 @@ export type ScenarioCondition =
    * Au moins `count` espèces présentes, sans paire déconseillée (`sim/scenario-neighbours.ts`,
    * #1303).
    */
-  | NeighboursCompatibleCondition;
+  | NeighboursCompatibleCondition
+  /** Carence la plus forte des herbivores au plus (`sim/scenario-deficiency.ts`, #1304). */
+  | DeficiencyAtMostCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -456,6 +464,11 @@ export interface ScenarioStartTank {
   readonly gh?: number;
   /** Dureté carbonatée au départ, en °dKH ; absente : celle de l'eau du robinet (#1290). */
   readonly kh?: number;
+  /**
+   * Carence alimentaire de chaque herbivore au départ, dans [0, 1] (`deficiencyAtStartInPlace`) ;
+   * absente : aucune (#1304).
+   */
+  readonly herbivoreDeficiency?: number;
 }
 
 /** Scénario guidé. */
@@ -685,6 +698,10 @@ export interface ScenarioFacts {
   readonly incompatiblePairs: NeighbourFacts['incompatiblePairs'];
   /** Paires d'espèces présentes où l'une mange l'autre (#1303). */
   readonly predatorPairs: NeighbourFacts['predatorPairs'];
+  /** Herbivores dans le bac (`deficiencyFacts`, #1304). */
+  readonly herbivores: DeficiencyFacts['herbivores'];
+  /** Carence la plus forte parmi les herbivores (#1304). */
+  readonly worstDeficiency: DeficiencyFacts['worstDeficiency'];
 }
 
 /** Avancement d'un scénario. */
@@ -790,28 +807,15 @@ export function scenarioFacts(
     ...hardnessFacts(world.entities, waterHardness(world.water, world.environment)),
     ...schoolFacts(world.entities),
     ...neighbourFacts(world.entities),
+    ...deficiencyFacts(world.entities),
   };
-}
-
-/**
- * Les `count` premiers poissons de `world` qui peuvent attraper les points blancs les portent,
- * en incubation (#1133). Aucun tirage.
- */
-function infectAtStartInPlace(world: MutableWorld, count: number): void {
-  let left = count;
-  for (const animal of world.entities as Mutable<Entity>[]) {
-    if (left > 0 && catchesIch(animal.species, world.environment)) {
-      animal.ich = 0;
-      left--;
-    }
-  }
 }
 
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, au jour de l'année
  * demandé (bassin, #1191), peuplé des seuls animaux
- * de départ (dont les porteurs des points blancs, les nageoires effilochées, le voile du
- * velours et le coton des champignons), filtre neuf, consigne du chauffage,
+ * de départ (dont les malades, les alevins et les herbivores carencés,
+ * `applyStartAnimalsInPlace`), filtre neuf, consigne du chauffage,
  * température de l'eau, composés azotés, pH, éclairage, algues, éponge encrassée et décor sans
  * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
@@ -821,28 +825,7 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   world.entities = [];
   placeStartDayInPlace(world, start.dayOfYear);
   applySpeciesCountsInPlace(world, start.population ?? []);
-  infectAtStartInPlace(world, start.ichInfected ?? 0);
-  rotFinsAtStartInPlace(
-    world.entities as Mutable<Entity>[],
-    world.environment,
-    start.finRotVisible ?? 0,
-  );
-  veilAtStartInPlace(
-    world.entities as Mutable<Entity>[],
-    world.environment,
-    start.velvetVisible ?? 0,
-  );
-  cottonAtStartInPlace(
-    world.entities as Mutable<Entity>[],
-    world.environment,
-    start.fungusVisible ?? 0,
-  );
-  swellAtStartInPlace(
-    world.entities as Mutable<Entity>[],
-    world.environment,
-    start.dropsyVisible ?? 0,
-  );
-  broodAtStartInPlace(world, start.fry ?? 0);
+  applyStartAnimalsInPlace(world, start);
   if (start.withoutPlants === true) {
     setDecorInPlace(
       world,

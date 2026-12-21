@@ -201,6 +201,16 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Neighbours: at least 3 species in the tank, with no pair not advised together',
       ],
       [
+        { kind: 'deficiency-at-most', deficiency: 0.3 },
+        'Carence la plus forte des herbivores : au plus 30 %, au moins un herbivore dans le bac',
+        'Worst deficiency among herbivores: at most 30%, with at least one herbivore in the tank',
+      ],
+      [
+        { kind: 'deficiency-at-most', deficiency: 0.45 },
+        'Carence la plus forte des herbivores : au plus 45 %, au moins un herbivore dans le bac',
+        'Worst deficiency among herbivores: at most 45%, with at least one herbivore in the tank',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

@@ -345,4 +345,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.quiMangeQui.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
   'scenario.quiMangeQui.check.hint':
     'If the step stays unticked, open the sheet of each species in the tank in the wiki and remove the one that eats another (Settings, Population).',
+  'scenario.chacunSonRegime.read.hint':
+    'The food type is chosen with the button next to “Feed”; the plant family suits a herbivore.',
+  'scenario.chacunSonRegime.relief.hint':
+    'No prey: each animal pellet raises the deficiency again. Flakes, a mixed food, do not raise it.',
+  'scenario.chacunSonRegime.keep.hint': 'Nothing new: keep the same food and the same meal rhythm.',
+  'scenario.chacunSonRegime.check.hint':
+    'If the step stays unticked, feed near the otocinclus that keep apart. Do not add other fish: they would take the wafers.',
 };

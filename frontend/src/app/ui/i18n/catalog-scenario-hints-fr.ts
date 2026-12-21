@@ -364,4 +364,12 @@ export const SCENARIO_HINTS_FR = {
     'Rien à faire : accélérez le temps et laissez passer une journée de jeu.',
   'scenario.quiMangeQui.check.hint':
     'Si la consigne reste fausse, ouvrez la fiche de chaque espèce du bac dans le wiki et retirez celle qui en mange une autre (Réglages, Population).',
+  'scenario.chacunSonRegime.read.hint':
+    'Le type de nourriture se choisit avec le bouton placé à côté de « Nourrir » ; la famille végétale convient à un herbivore.',
+  'scenario.chacunSonRegime.relief.hint':
+    'Pas de proies : chaque granulé animal fait remonter la carence. Les paillettes, mixtes, ne la font pas remonter.',
+  'scenario.chacunSonRegime.keep.hint':
+    'Rien de nouveau : gardez la même nourriture et le même rythme de repas.',
+  'scenario.chacunSonRegime.check.hint':
+    'Si la consigne reste fausse, nourrissez près des otocinclus restés à l’écart. N’ajoutez pas d’autres poissons : ils prendraient les pastilles.',
 } as const;

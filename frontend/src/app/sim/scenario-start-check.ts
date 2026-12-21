@@ -38,6 +38,7 @@ export function invalidStart(start: ScenarioStartTank): string | null {
     [start.startHour, 0, HOURS_PER_DAY, 'heure de départ (h)'],
     [start.gh, ...START_HARDNESS_BOUNDS, 'dureté générale (°dGH)'],
     [start.kh, ...START_HARDNESS_BOUNDS, 'dureté carbonatée (°dKH)'],
+    [start.herbivoreDeficiency, 0, 1, 'carence des herbivores au départ'],
   ];
   for (const [value, min, max, what] of checks) {
     const reason = value === undefined ? null : outOf(value, min, max, what);

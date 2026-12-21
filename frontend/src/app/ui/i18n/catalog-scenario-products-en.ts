@@ -1,4 +1,11 @@
 import {
+  DIET_DAYS,
+  DIET_PREY_MEALS,
+  DIET_RELIEF_PERCENT,
+  DIET_TARGET_PERCENT,
+  DIET_THRESHOLD_PERCENT,
+} from '../../sim/classroom-scenario-diet';
+import {
   WHO_EATS_FISH_START,
   WHO_EATS_NEIGHBOUR_COUNT,
   WHO_EATS_PREY_START,
@@ -515,4 +522,27 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.quiMangeQui.check.action': `The step is ticked when the tank holds at least ${WHO_EATS_SPECIES} species and no pair is advised against: no predator with its prey, no two territorial species, no cold water with tropical water.`,
   'scenario.quiMangeQui.check.why':
     'A single bad neighbour is enough: read again the sheet of every species in the tank, not only that of the last one bought.',
+  'scenario.condition.deficiencyAtMost':
+    'Worst deficiency among herbivores: at most {value}%, with at least one herbivore in the tank',
+  'scenario.chacunSonRegime.title': 'To each its diet',
+  'scenario.chacunSonRegime.goal':
+    "Read an animal's diet on its sheet, choose a food that suits it, and watch a dietary deficiency fade.",
+  'scenario.chacunSonRegime.conclusion':
+    "Food is chosen from the diet on the sheet: prey weakens a herbivore, while plant food brings it back to health. Read the animal's sheet before buying its food.",
+  'scenario.chacunSonRegime.read.title': 'Read the diet and choose the food',
+  'scenario.chacunSonRegime.read.action':
+    '“Wiki” button: on the otocinclus sheet, read the “Diet” line. Then choose a plant food next to “Feed” (algae wafers, spirulina flakes or blanched vegetables), and feed once.',
+  'scenario.chacunSonRegime.read.why': `The otocinclus is a herbivore (Seriously Fish). Fed frozen prey ${DIET_PREY_MEALS} meals in a row, it suffers from a deficiency: it swims more slowly and its colours fade. Only animal food gives this deficiency to a herbivore.`,
+  'scenario.chacunSonRegime.relief.title': 'Watch the deficiency recede',
+  'scenario.chacunSonRegime.relief.action': `Let the tank run (speed ×4) and give the same plant food morning and evening, two clicks per meal. The step is ticked when no otocinclus suffers any more: worst deficiency at ${DIET_RELIEF_PERCENT}% at most, below the threshold of ${DIET_THRESHOLD_PERCENT}%.`,
+  'scenario.chacunSonRegime.relief.why':
+    'Each plant pellet eaten clears a little of the deficiency. A fish only eats when hungry: regular meals feed the whole group, a big ration ends up on the bottom (game approximation).',
+  'scenario.chacunSonRegime.keep.title': 'Keep up the plant diet',
+  'scenario.chacunSonRegime.keep.action': `Keep up the plant meals, morning and evening: the step is ticked after ${DIET_DAYS} game days since the scenario began.`,
+  'scenario.chacunSonRegime.keep.why':
+    'An animal that no longer suffers is not yet recovered: its deficiency only goes down one notch per suitable pellet (game approximation).',
+  'scenario.chacunSonRegime.check.title': 'Check the deficiency',
+  'scenario.chacunSonRegime.check.action': `The step is ticked when the worst deficiency among the otocinclus is back down to ${DIET_TARGET_PERCENT}% at most, below the suffering threshold of ${DIET_THRESHOLD_PERCENT}%. Keep up the plant meals until it is.`,
+  'scenario.chacunSonRegime.check.why':
+    'A single otocinclus still deficient is enough to leave the step unticked: care for the whole group, not only those that eat first.',
 };

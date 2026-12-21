@@ -286,6 +286,7 @@ const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   startHour: { check: isNumber, optional: true },
   gh: { check: isNumber, optional: true },
   kh: { check: isNumber, optional: true },
+  herbivoreDeficiency: { check: isNumber, optional: true },
 };
 
 /** Genre de condition. */
@@ -358,6 +359,7 @@ const CONDITION_FIELDS: {
   'nitrate-algae-at-most': { nitrate: isNumber, coverage: isNumber },
   'school-complete': { count: isNumber },
   'neighbours-compatible': { count: isNumber },
+  'deficiency-at-most': { deficiency: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

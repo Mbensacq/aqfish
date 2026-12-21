@@ -357,6 +357,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     startHour: 17,
     gh: 18,
     kh: 10,
+    herbivoreDeficiency: 0.6,
   };
 
   /** Une condition de chaque genre (`Record` : un genre oublié ne compile pas). */
@@ -418,6 +419,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'nitrate-algae-at-most': { kind: 'nitrate-algae-at-most', nitrate: 20, coverage: 0.2 },
     'school-complete': { kind: 'school-complete', count: 1 },
     'neighbours-compatible': { kind: 'neighbours-compatible', count: 3 },
+    'deficiency-at-most': { kind: 'deficiency-at-most', deficiency: 0.3 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -2246,5 +2248,91 @@ describe('parseScenario : qui mange qui (#1303)', () => {
     scenario.steps[3]['condition'] = neighbours(MARK);
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : chacun son régime (#1304)', () => {
+  const diet = classroomScenarioById('chacun-son-regime') as ClassroomScenario;
+
+  /** Analyse « Chacun son régime » modifiée par `patch`. */
+  function parseDiet(patch: (scenario: Raw) => void) {
+    const scenario = raw(diet);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (relever la carence) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition de la consigne, carence `deficiency`. */
+  const atMost = (deficiency: unknown) => ({ kind: 'deficiency-at-most', deficiency });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(diet).toBeDefined();
+    expect(diet.start.population).toEqual([{ species: 'otocinclus', count: 6 }]);
+    expect(diet.start.herbivoreDeficiency).toBeGreaterThan(0.5);
+    expect(parseScenario(exportScenario(diet))).toEqual({ ok: true, scenario: diet });
+  });
+
+  it('condition « deficiency-at-most » : bornes comprises, acceptée', () => {
+    for (const deficiency of [0, 0.3, 0.5]) {
+      expect(parseDiet(last(atMost(deficiency))).ok, String(deficiency)).toBe(true);
+    }
+  });
+
+  it('seuil au-dessus de la carence de départ : déjà vraie, refusée', () => {
+    for (const deficiency of [0.61, 0.9, 0.999]) {
+      const error = errorOf(parseDiet(last(atMost(deficiency))));
+      expect(error.code, String(deficiency)).toBe('invalid-scenario');
+    }
+  });
+
+  it('seuil hors de [0, 1[ : scénario refusé', () => {
+    for (const deficiency of [-0.1, 1, 1.5]) {
+      const error = errorOf(parseDiet(last(atMost(deficiency))));
+      expect(error.code, String(deficiency)).toBe('invalid-scenario');
+    }
+  });
+
+  it('valeur non finie : refusée (1e999 se lit Infinity)', () => {
+    const text = JSON.stringify(raw(diet)).replace(/"deficiency":0\.[0-9]+/, '"deficiency":1e999');
+    expect(text).toContain('1e999');
+    expect(parseScenario(text).ok).toBe(false);
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseDiet(last({ kind: 'deficiency-at-most' })));
+    expect(missing.path).toBe('steps[3].condition.deficiency');
+    for (const value of ['0.3', null, true, [0.3], {}]) {
+      const error = errorOf(parseDiet(last(atMost(value))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.deficiency');
+    }
+    const extra = errorOf(parseDiet(last({ ...atMost(0.3), species: 'otocinclus' })));
+    expect(extra.path).toBe('steps[3].condition.species');
+  });
+
+  it('carence de départ : dans [0, 1], sinon refusée ; d’un mauvais type, refusée à son chemin', () => {
+    for (const value of [0.51, 1]) {
+      const ok = parseDiet((s) => (s.start['herbivoreDeficiency'] = value));
+      expect(ok.ok, String(value)).toBe(true);
+    }
+    for (const value of [-0.1, 1.2]) {
+      const error = errorOf(parseDiet((s) => (s.start['herbivoreDeficiency'] = value)));
+      expect(error.code, String(value)).toBe('invalid-scenario');
+    }
+    const wrong = errorOf(parseDiet((s) => (s.start['herbivoreDeficiency'] = '0.6')));
+    expect(wrong.code).toBe('wrong-type');
+    expect(wrong.path).toBe('start.herbivoreDeficiency');
+  });
+
+  it('sans carence de départ : la consigne de relevé est déjà vraie, refusée', () => {
+    for (const value of [0, 0.2]) {
+      const error = errorOf(parseDiet((s) => (s.start['herbivoreDeficiency'] = value)));
+      expect(error.code, String(value)).toBe('invalid-scenario');
+    }
+    const absent = errorOf(parseDiet((s) => delete s.start['herbivoreDeficiency']));
+    expect(absent.code).toBe('invalid-scenario');
   });
 });
