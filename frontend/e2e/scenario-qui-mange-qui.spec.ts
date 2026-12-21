@@ -72,6 +72,57 @@ test('guide : bouton de lancement, aperçu et ligne du bilan de la classe', asyn
   expect(errors).toEqual([]);
 });
 
+test('parcours : le xipho ne coche pas la consigne, des platys la cochent', async ({
+  page,
+}, testInfo) => {
+  testInfo.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/?scenario=qui-mange-qui&camera=three-quarter&vitesse=0');
+  await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+  const panel = page.locator('[data-classroom-scenario]');
+  await page.getByRole('button', { name: /Nourrir.*touche G/ }).click();
+  await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+
+  await page.locator('[data-wiki-toggle]').click();
+  const add = page.getByRole('button', { name: 'Ajouter au bac' });
+  const back = page.getByRole('button', { name: 'Retour à la liste' });
+  await page.locator('[data-wiki-entry="xipho"], [data-wiki-species="xipho"]').first().click();
+  await add.click();
+  await expect(
+    page
+      .locator('[data-wiki-add-warning]')
+      .filter({ hasText: 'déconseillés avec les crevettes cerises (prédateur)' }),
+  ).toBeVisible();
+  await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+  await expect(panel).toHaveAttribute('data-done', '1');
+
+  // Le mauvais voisin reste dans le bac : des platys seuls ne suffisent pas.
+  await back.click();
+  await page.locator('[data-wiki-entry="platy"], [data-wiki-species="platy"]').first().click();
+  await add.click();
+  await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+  await expect(panel).toHaveAttribute('data-done', '1');
+  expect(errors).toEqual([]);
+});
+
+test('parcours : des platys, voisins compatibles, cochent la consigne', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/?scenario=qui-mange-qui&camera=three-quarter&vitesse=0');
+  await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+  const panel = page.locator('[data-classroom-scenario]');
+  await page.getByRole('button', { name: /Nourrir.*touche G/ }).click();
+  await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+
+  await page.locator('[data-wiki-toggle]').click();
+  await page.locator('[data-wiki-entry="platy"], [data-wiki-species="platy"]').first().click();
+  await page.getByRole('button', { name: 'Ajouter au bac' }).click();
+  await expect(panel).toHaveAttribute('data-step', ETAPES[2]);
+  await expect(panel).toHaveAttribute('data-done', '2');
+  expect(errors).toEqual([]);
+});
+
 test.describe('en anglais', () => {
   test.use({ locale: 'en-US' });
 
