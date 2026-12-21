@@ -18358,10 +18358,10 @@
           "note": "Verdict RÉSERVES, 2 bugs antérieurs à la PR (#1319 majeur : capacité affichée non rafraîchie après redimensionnement, à prioriser ; #1320 mineur), 2 parcours e2e ajoutés (CI verte), captures publiées (5 angles identiques) ; commits Dev au mauvais auteur : auteur explicite à la fusion"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T07:49:22.352Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T08:30:17.728Z",
+          "note": "PR #1318 fusionnée → v1.61.3 ; release, déploiement et CI main verts ; réserves QA déjà suivies (#1319 majeur, #1320) ; revue écrite sur #1317 (validation-mathis) ; suppression de branche refusée (connu)"
         }
       },
       "metriques": {}
