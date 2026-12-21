@@ -163,7 +163,7 @@ besoin (voir `docs/adr/0004-backend-nestjs.md`) : ne pas créer `backend/` avant
 | Commande | Rôle |
 |---|---|
 | `npm ci` | Installer (toujours `ci`, jamais `install` sans argument) |
-| `npm run verify` | Formatage + lint + tests unitaires + build + e2e : **doit passer avant toute PR** |
+| `npm run verify` | Formatage + lint + tests unitaires + build + e2e : vérification complète (avant une PR, voir « Définition de « terminé » ») |
 | `npm run test:coverage` | Tests unitaires avec couverture |
 | `npm run captures` | Captures sous 5 angles (variable `CAPTURE_DIR` pour la destination) |
 | `npm run qualite:bilan` | Exceptions de qualité restantes (`-- --ecrire` pour abaisser celles qui peuvent l'être) |
@@ -261,7 +261,9 @@ Pages, collaborateurs, webhooks, limites d'interaction), même si leurs droits l
 Une fonctionnalité est terminée quand :
 
 1. Les critères d'acceptation de l'issue sont tous satisfaits.
-2. `npm run verify` passe localement et la CI est verte.
+2. En local, `npm run format:check`, `npm run lint`, `npm run test`, `npm run build` et les e2e
+   ciblant le changement passent ; la suite e2e complète est prouvée par la CI verte. Un
+   `npm run verify` entier n'est pas exigé en session (trop long).
 3. La logique de simulation nouvelle est couverte par des tests unitaires (cas limites
    compris) ; la couverture de `src/app/sim` reste ≥ 80 % des lignes.
 4. Le contrat de capture est respecté (`docs/ARCHITECTURE.md`) et les captures ont été
