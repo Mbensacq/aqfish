@@ -18538,10 +18538,10 @@
           "note": "Verdict KO (seul critère 4 de #1308 : 15/19/14 pourris sur ~135 ; réserves : paillettes sur le décor en eau froide, graine 42 à 0,908, paillettes à 20-30 cm de l'appareil), 0 issue bug, revue sur #1332, captures publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T21:18:40.400Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T21:19:27.890Z",
+          "note": "Corrections demandées sur #1332 (2e passage, KO QA fondé : critère 4 de #1308, 11-14 % pourris ; régression eau froide feeder-landing.ts:131 ; description d'apparence), a-corriger ; #1317 et #939 en validation-mathis, inchangées"
         }
       },
       "metriques": {}
