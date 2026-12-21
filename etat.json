@@ -18310,10 +18310,10 @@
           "note": "Issue #1304 : Classe « Chacun son régime » (S), prémisse corrigée (les flocons ne donnent pas de carence) ; bug #1308 non bloquant et dette CI #1313 au backlog"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T02:57:19.756Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T03:53:29.506Z",
+          "note": "PR #1314 : scénario « Chacun son régime », condition deficiency-at-most, CI verte au 1er passage (job unitaire 19 min 52 s, au ras du délai de 20 min, #1313) ; guérison prouvée au pas fin (2 repas/jour) ; pied de page d'attribution réinjecté dans le corps de PR (connu)"
         }
       },
       "metriques": {}
