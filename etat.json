@@ -18386,6 +18386,12 @@
           "debut": "2026-12-21T08:33:11.502Z",
           "fin": "2026-12-21T09:19:00.059Z",
           "note": "PR #1321 : capacité rafraîchie après redimensionnement/forme (refreshPopulation dans reshaped), CI verte au 1er passage ; e2e #1319 échoue sans le correctif ; axolotl au lieu du poisson rouge dans l'e2e (1er rouge reste refusé à 231 L) ; « Espèces encore possibles 0 sur 3 » alors que white cloud ajoutable, signalé à QA ; pied de page d'attribution réinjecté dans le corps de PR (connu)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T09:19:38.832Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
