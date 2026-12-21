@@ -18490,10 +18490,10 @@
           "note": "Issue #1308 : les corydoras reçoivent leur part au distributeur (S) ; #1331 (mineur) reste au backlog"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T16:34:09.487Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T17:54:34.395Z",
+          "note": "PR #1332 partielle (Refs #1308) : corydoras nourris (granulés coulants au milieu, ration selon la faim du jour), CI verte ; reste : ~10 granulés pourris par ration (paillettes sur la roche du point de chute), graines 2-3 testées sur 2 jours (#1313) ; pied d'attribution réinjecté dans le corps de PR (connu)"
         }
       },
       "metriques": {}
