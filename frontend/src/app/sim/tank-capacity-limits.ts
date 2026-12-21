@@ -112,11 +112,17 @@ function litersText(liters: number): CapacityText {
   return capacityText('liters', { value: frenchNumber(Math.round(liters * 10) / 10) });
 }
 
-/** Occupation en pourcentage entier ; « ∞ % » pour un besoin dans un bac sans eau. */
+/**
+ * Occupation en pourcentage entier ; « ∞ % » pour un besoin dans un bac sans eau. Au-delà de la
+ * capacité (`over`, occupation > 1), jamais moins de 101 % : 100,04 % arrondi au plus proche
+ * afficherait « 100 % » pour un bac compté trop plein (#1320).
+ */
 function percentText(occupation: number): CapacityText {
-  return Number.isFinite(occupation)
-    ? capacityText('percent', { value: Math.round(occupation * 100) })
-    : capacityText('percent.infinite');
+  if (!Number.isFinite(occupation)) {
+    return capacityText('percent.infinite');
+  }
+  const rounded = Math.round(occupation * 100);
+  return capacityText('percent', { value: occupation > 1 ? Math.max(101, rounded) : rounded });
 }
 
 /**
