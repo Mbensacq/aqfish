@@ -1,4 +1,10 @@
 import {
+  WHO_EATS_FISH_START,
+  WHO_EATS_NEIGHBOUR_COUNT,
+  WHO_EATS_PREY_START,
+  WHO_EATS_SPECIES,
+} from '../../sim/classroom-scenario-who-eats-whom';
+import {
   LONELY_SCHOOL_MIN_GROUP,
   LONELY_SCHOOL_START,
 } from '../../sim/classroom-scenario-lonely-school';
@@ -486,4 +492,28 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.bancSeul.check.action': `La consigne se coche quand chaque espèce de groupe du bac compte au moins le groupe minimal de sa fiche, ${LONELY_SCHOOL_MIN_GROUP} pour le néon.`,
   'scenario.bancSeul.check.why':
     'Ajouter une autre espèce ne remplace pas les congénères : un poisson de banc cherche les siens, pas des voisins.',
+  'scenario.condition.neighboursCompatible':
+    'Voisins : au moins {count} espèces dans le bac, sans paire déconseillée',
+  'scenario.quiMangeQui.title': 'Qui mange qui',
+  'scenario.quiMangeQui.goal':
+    'Lire l’avertissement d’ajout avant d’acheter un poisson, comprendre qui mange qui, et choisir des voisins compatibles avec les habitants du bac.',
+  'scenario.quiMangeQui.conclusion':
+    'Avant d’acheter, on lit qui mange qui : un grand poisson prend les petites crevettes pour un en-cas. On choisit des voisins compatibles avec tous les habitants du bac, plutôt que de compter sur la chance.',
+  'scenario.quiMangeQui.observe.title': 'Observer qui vit où',
+  'scenario.quiMangeQui.observe.action':
+    'Bouton « Nourrir », une fois : regardez qui monte manger en pleine eau et qui reste au fond.',
+  'scenario.quiMangeQui.observe.why': `Les ${WHO_EATS_FISH_START} néons mangent en pleine eau ; les ${WHO_EATS_PREY_START} crevettes cerises, petites, fouillent le fond. Tout nouveau venu devra vivre avec les deux.`,
+  'scenario.quiMangeQui.choose.title': 'Lire l’avertissement et choisir les voisins',
+  'scenario.quiMangeQui.choose.action': `Bouton « Wiki » : sur la fiche du xipho, lisez la ligne « À éviter avec ». Renoncez-y, et ajoutez plutôt ${WHO_EATS_NEIGHBOUR_COUNT} poissons d’une espèce dont la ligne ne cite ni les néons, ni les crevettes cerises.`,
+  'scenario.quiMangeQui.choose.why':
+    'Le xipho, grand nageur, prend la crevette cerise pour un en-cas (FishKeeper) : le wiki l’avertit à l’ajout, « déconseillés avec les crevettes cerises (prédateur) ». Un voisin se choisit d’après ceux qui sont déjà dans le bac.',
+  'scenario.quiMangeQui.wait.title': 'Laisser les nouveaux venus s’installer',
+  'scenario.quiMangeQui.wait.action':
+    'Laissez tourner le bac (vitesse ×4) : la consigne se coche après un jour de jeu. N’ajoutez pas d’autres espèces.',
+  'scenario.quiMangeQui.wait.why':
+    'Des voisins compatibles partagent le bac sans se chasser : chacun garde sa place, en pleine eau ou au fond.',
+  'scenario.quiMangeQui.check.title': 'Vérifier qu’aucun voisin n’en mange un autre',
+  'scenario.quiMangeQui.check.action': `La consigne se coche quand le bac compte au moins ${WHO_EATS_SPECIES} espèces et qu’aucune paire n’est déconseillée : ni prédateur avec sa proie, ni deux territoriaux, ni eau froide avec eau tropicale.`,
+  'scenario.quiMangeQui.check.why':
+    'Un seul mauvais voisin suffit : on relit la fiche de chaque espèce du bac, pas seulement celle du dernier acheté.',
 } as const;

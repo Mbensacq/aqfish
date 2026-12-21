@@ -15,6 +15,7 @@ import { MAX_EXUVIAE } from './shrimp-molt';
 import { MAX_CATAPPA_LEAVES } from './catappa';
 import { MAX_CONCENTRATIONS } from './water-units';
 import { GROUP_SPECIES } from './scenario-school';
+import { SPECIES_IDS } from './population';
 import {
   CONDITION_KINDS,
   MAX_IMPORTED_STEPS,
@@ -416,6 +417,7 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'hardness-compatible-species': { kind: 'hardness-compatible-species', count: 3 },
     'nitrate-algae-at-most': { kind: 'nitrate-algae-at-most', nitrate: 20, coverage: 0.2 },
     'school-complete': { kind: 'school-complete', count: 1 },
+    'neighbours-compatible': { kind: 'neighbours-compatible', count: 3 },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -2175,6 +2177,73 @@ describe('parseScenario : le banc qui se sent seul (#1302)', () => {
     const MARK = 987654321;
     const scenario = raw(lonely);
     scenario.steps[3]['condition'] = school(MARK);
+    const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
+    expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
+  });
+});
+
+describe('parseScenario : qui mange qui (#1303)', () => {
+  const whoEats = classroomScenarioById('qui-mange-qui') as ClassroomScenario;
+
+  /** Analyse « Qui mange qui » modifiée par `patch`. */
+  function parseWhoEats(patch: (scenario: Raw) => void) {
+    const scenario = raw(whoEats);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (vérifier) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition de la consigne, nombre d'espèces `count`. */
+  const neighbours = (count: unknown) => ({ kind: 'neighbours-compatible', count });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(whoEats).toBeDefined();
+    expect(whoEats.start.population).toEqual([
+      { species: 'neon', count: 6 },
+      { species: 'cerise', count: 6 },
+    ]);
+    expect(parseScenario(exportScenario(whoEats))).toEqual({ ok: true, scenario: whoEats });
+  });
+
+  it('condition « neighbours-compatible » : bornes comprises, acceptée', () => {
+    for (const count of [3, 4, SPECIES_IDS.length]) {
+      expect(parseWhoEats(last(neighbours(count))).ok, String(count)).toBe(true);
+    }
+  });
+
+  it('une ou deux espèces : déjà vraie sur le bac de départ (néons et crevettes), refusée', () => {
+    for (const count of [1, 2]) {
+      const error = errorOf(parseWhoEats(last(neighbours(count))));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('nombre hors bornes ou non entier : scénario refusé', () => {
+    for (const count of [0, -1, 2.5, SPECIES_IDS.length + 1]) {
+      const error = errorOf(parseWhoEats(last(neighbours(count))));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const missing = errorOf(parseWhoEats(last({ kind: 'neighbours-compatible' })));
+    expect(missing.path).toBe('steps[3].condition.count');
+    for (const value of ['3', null, true, [3], {}]) {
+      const error = errorOf(parseWhoEats(last(neighbours(value))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.count');
+    }
+    const extra = errorOf(parseWhoEats(last({ ...neighbours(3), species: 'xipho' })));
+    expect(extra.path).toBe('steps[3].condition.species');
+  });
+
+  it('valeur non finie (1e999 en JSON) refusée comme un mauvais type', () => {
+    const MARK = 987654321;
+    const scenario = raw(whoEats);
+    scenario.steps[3]['condition'] = neighbours(MARK);
     const text = JSON.stringify(scenario).replace(String(MARK), '1e999');
     expect(errorOf(parseScenario(text)).code).toBe('wrong-type');
   });

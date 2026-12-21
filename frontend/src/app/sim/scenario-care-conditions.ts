@@ -27,6 +27,7 @@ import { lightingBalanced, lightingBalanceUnreachable } from './scenario-lightin
 import { feederRationsMet, feederRationsUnreachable } from './scenario-feeder-rations';
 import { HARDNESS_COUNT_BOUNDS, hardnessCompatible } from './scenario-hardness';
 import { SCHOOL_COUNT_BOUNDS, schoolComplete } from './scenario-school';
+import { NEIGHBOURS_COUNT_BOUNDS, neighboursCompatible } from './scenario-neighbours';
 import { nitrateAlgaeMet, nitrateAlgaeUnreachable } from './scenario-nitrate-algae';
 
 /**
@@ -60,7 +61,7 @@ import { nitrateAlgaeMet, nitrateAlgaeUnreachable } from './scenario-nitrate-alg
  * (#1288) ; et le distributeur réglé sans surdose, réserve gardée (#1289) ; et les espèces
  * choisies selon la dureté de l'eau (#1290) ; et les nitrates et les algues tenus bas ensemble
  * par les plantes (#1291) ; et chaque banc complété jusqu'au groupe minimal de sa fiche
- * (#1302). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
+ * (#1302) ; et des voisins choisis sans paire déconseillée (#1303). À part de `sim/classroom-scenario.ts`, qui atteint la limite de taille des
  * fichiers, comme les conditions sur l'eau y sont à part.
  */
 
@@ -103,7 +104,8 @@ export type CareCondition = Extract<
       | 'feeder-rations-at-most'
       | 'hardness-compatible-species'
       | 'nitrate-algae-at-most'
-      | 'school-complete';
+      | 'school-complete'
+      | 'neighbours-compatible';
   }
 >;
 
@@ -143,6 +145,7 @@ const CARE_KINDS: ReadonlySet<ScenarioCondition['kind']> = new Set<CareCondition
   'hardness-compatible-species',
   'nitrate-algae-at-most',
   'school-complete',
+  'neighbours-compatible',
 ]);
 
 export function isCareCondition(condition: ScenarioCondition): condition is CareCondition {
@@ -289,6 +292,7 @@ const CARE_PREDICATES: { readonly [K in CareCondition['kind']]: CarePredicate<K>
   'hardness-compatible-species': (c, _p, f) => hardnessCompatible(c.count, f),
   'nitrate-algae-at-most': (c, _p, f) => nitrateAlgaeMet(c, f),
   'school-complete': (c, _p, f) => schoolComplete(c.count, f),
+  'neighbours-compatible': (c, _p, f) => neighboursCompatible(c.count, f),
 };
 
 /** Vrai si la condition de soin `condition` est remplie par `facts`, pour `progress`. */
@@ -329,6 +333,7 @@ const COUNT_BOUNDS: Readonly<
   'anemone-guests-at-least': [...ANEMONE_GUEST_COUNT_BOUNDS, 'hôtes des anémones'],
   'hardness-compatible-species': [...HARDNESS_COUNT_BOUNDS, 'animaux adaptés à la dureté'],
   'school-complete': [...SCHOOL_COUNT_BOUNDS, 'espèces de groupe complètes'],
+  'neighbours-compatible': [...NEIGHBOURS_COUNT_BOUNDS, 'espèces sans voisin déconseillé'],
 };
 
 /**
@@ -381,7 +386,9 @@ function quarantineUnreachable(condition: QuarantineCondition): string | null {
  * dans [1, `MAX_TOTAL_FISH`] (#1290 ; à 0, un bac vide la remplirait), et les nitrates et les
  * algues tenus bas : nitrates dans [0, max[, couverture dans [0, 1] (#1291,
  * `nitrateAlgaeUnreachable`), et le nombre d'espèces de groupe complètes, entier dans
- * [1, `GROUP_SPECIES.length`] (#1302 ; à 0, un bac sans banc la remplirait).
+ * [1, `GROUP_SPECIES.length`] (#1302 ; à 0, un bac sans banc la remplirait), et le nombre
+ * d'espèces sans voisin déconseillé, entier dans [1, `SPECIES_IDS.length`] (#1303 ; à 0, un bac
+ * vide la remplirait).
  */
 export function careUnreachable(condition: CareCondition): string | null {
   if ('count' in condition) {

@@ -62,6 +62,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'eau-dure': 'Lancer « L’eau dure et les poissons d’eau douce »',
   'plantes-boivent-nitrates': 'Lancer « Les plantes qui boivent les nitrates »',
   'banc-seul': 'Lancer « Le banc qui se sent seul »',
+  'qui-mange-qui': 'Lancer « Qui mange qui »',
 };
 
 /**

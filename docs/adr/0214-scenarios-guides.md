@@ -1811,3 +1811,38 @@ banc ; on lit le groupe minimal sur la fiche et on complète le groupe.
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.bancSeul.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `banc-seul`.
+
+## Lot 57 : « Qui mange qui » (#1303, Dev, cycle 505)
+
+Deuxième scénario de l'épopée v1.61 « Classe : qui vit avec qui » : lire l'avertissement d'ajout
+et la ligne « À éviter avec » de la fiche avant d'acheter, renoncer au prédateur et choisir des
+voisins compatibles.
+
+- **Ce que la simulation fait, et ne fait pas** : aucune proie n'est mangée. La compatibilité
+  (`sim/compatibility.ts`) ne nourrit que l'avertissement d'ajout (`sim/add-warnings.ts`), la ligne
+  « À éviter avec » des fiches, les alertes du tableau de bord et l'écart entre nageurs rivaux
+  (`enforceRivalDistance`). Aucune perte n'est exigée ni promise.
+- **Adaptation** : la koï et l'axolotl, seuls de tempérament `predateur`, vivent en eau froide et
+  n'apparaissent pas dans le panneau du bac tropical. Les seules paires prédateur et proie du bac
+  tropical viennent de `EXTRA_PREDATORS` : le xipho et le molly mangent la crevette cerise. Le bac
+  de départ porte donc un banc de néons et une colonie de crevettes cerises ; le prédateur proposé
+  est le xipho. Aucun champ ajouté au monde ni au bac de départ.
+- **Condition** `neighbours-compatible` (`count` entier dans [1, `SPECIES_IDS.length`]) : vraie
+  quand au moins `count` espèces sont présentes et qu'aucune paire n'est déconseillée
+  (`compatibility`, toutes raisons). Plus large que `no-predator-with-prey` proposé par l'issue :
+  deux territoriaux ou un poisson d'eau froide laisseraient sinon la consigne vraie alors que le
+  wiki les avertit. Faits `speciesPresent`, `incompatiblePairs` et `predatorPairs` (pour les tests),
+  lus sur les animaux du bac ; rangée avec les conditions de soin (`sim/scenario-neighbours.ts`).
+  `animals-at-least` ne convenait pas : il ne voit pas les paires.
+- **Bac de départ** : tropical mûr, six néons et six crevettes cerises (groupes minimaux des
+  fiches), compatibles entre eux.
+- **Consignes** (quatre) : nourrir et observer qui vit où (`fed`) ; `neighbours-compatible` à 3 ;
+  un jour de jeu ; `neighbours-compatible` à 3. À 1 ou 2, la condition serait vraie dès le départ
+  (refusée par la validation, testé à l'import).
+- **Le mauvais geste** (testé) : trois xiphos ou trois mollys laissent la consigne fausse, même
+  après un jour, et aucune crevette ne disparaît ; xiphos puis platys bloquent jusqu'au retrait
+  des xiphos ; un gourami miel ajouté après un gourami nain bloque la vérification. Retirer les
+  crevettes ne suffit pas : il faut une troisième espèce.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.quiMangeQui.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `qui-mange-qui`.

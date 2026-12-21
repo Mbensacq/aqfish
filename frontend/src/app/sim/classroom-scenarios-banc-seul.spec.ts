@@ -89,10 +89,10 @@ function countOf(run: Run, species: SpeciesId): number {
 }
 
 describe('scénario « Le banc qui se sent seul » (#1302)', () => {
-  it('valide, proposé en dernier, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé deuxième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(LONELY_SCHOOL_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('banc-seul')).toBe(LONELY_SCHOOL_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(LONELY_SCHOOL_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(LONELY_SCHOOL_SCENARIO);
     expect(LONELY_SCHOOL_SCENARIO.level).toBe('decouverte');
     expect(LONELY_SCHOOL_SCENARIO.durationMinutes).toBe(15);
     expect(LONELY_SCHOOL_SCENARIO.steps.map((step) => step.id)).toEqual([

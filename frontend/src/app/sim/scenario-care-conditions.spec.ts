@@ -279,6 +279,22 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { schoolsComplete: 1, schoolsShort: Number.NaN } },
     ],
   },
+  'neighbours-compatible': {
+    condition: { kind: 'neighbours-compatible', count: 3 },
+    met: [
+      { facts: { speciesPresent: 3, incompatiblePairs: 0 } },
+      { facts: { speciesPresent: 5, incompatiblePairs: 0 } },
+    ],
+    unmet: [
+      { facts: { speciesPresent: 2, incompatiblePairs: 0 } },
+      { facts: { speciesPresent: 0, incompatiblePairs: 0 } },
+      { facts: { speciesPresent: 3, incompatiblePairs: 1 } },
+      { facts: { speciesPresent: 4, incompatiblePairs: 1 } },
+      { facts: { speciesPresent: Number.NaN, incompatiblePairs: 0 } },
+      { facts: { speciesPresent: Infinity, incompatiblePairs: 0 } },
+      { facts: { speciesPresent: 3, incompatiblePairs: Number.NaN } },
+    ],
+  },
   'hardness-compatible-species': {
     condition: { kind: 'hardness-compatible-species', count: 3 },
     met: [

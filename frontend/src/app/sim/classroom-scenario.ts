@@ -55,6 +55,11 @@ import {
 } from './scenario-hardness';
 import type { NitrateAlgaeCondition } from './scenario-nitrate-algae';
 import { schoolFacts, type SchoolCompleteCondition, type SchoolFacts } from './scenario-school';
+import {
+  neighbourFacts,
+  type NeighbourFacts,
+  type NeighboursCompatibleCondition,
+} from './scenario-neighbours';
 import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -341,7 +346,12 @@ export type ScenarioCondition =
    * Au moins `count` espèces de groupe, chacune à son groupe minimal de fiche
    * (`sim/scenario-school.ts`, #1302).
    */
-  | SchoolCompleteCondition;
+  | SchoolCompleteCondition
+  /**
+   * Au moins `count` espèces présentes, sans paire déconseillée (`sim/scenario-neighbours.ts`,
+   * #1303).
+   */
+  | NeighboursCompatibleCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -669,6 +679,12 @@ export interface ScenarioFacts {
   readonly schoolsComplete: SchoolFacts['schoolsComplete'];
   /** Espèces de groupe sous leur groupe minimal de fiche (#1302). */
   readonly schoolsShort: SchoolFacts['schoolsShort'];
+  /** Espèces présentes dans le bac (`neighbourFacts`, #1303). */
+  readonly speciesPresent: NeighbourFacts['speciesPresent'];
+  /** Paires d'espèces présentes déconseillées ensemble (#1303). */
+  readonly incompatiblePairs: NeighbourFacts['incompatiblePairs'];
+  /** Paires d'espèces présentes où l'une mange l'autre (#1303). */
+  readonly predatorPairs: NeighbourFacts['predatorPairs'];
 }
 
 /** Avancement d'un scénario. */
@@ -773,6 +789,7 @@ export function scenarioFacts(
     ...feederRationsFacts(world.feeder),
     ...hardnessFacts(world.entities, waterHardness(world.water, world.environment)),
     ...schoolFacts(world.entities),
+    ...neighbourFacts(world.entities),
   };
 }
 

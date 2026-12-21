@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290, #1291) et de l'épopée v1.61 « Classe : qui vit avec qui » (#1302), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290, #1291) et de l'épopée v1.61 « Classe : qui vit avec qui » (#1302, #1303), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -511,6 +511,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.bancSeul.check.action',
         why: 'scenario.bancSeul.check.why',
         hint: 'scenario.bancSeul.check.hint',
+      },
+    },
+  },
+  'qui-mange-qui': {
+    title: 'scenario.quiMangeQui.title',
+    conclusion: 'scenario.quiMangeQui.conclusion',
+    goal: 'scenario.quiMangeQui.goal',
+    steps: {
+      observe: {
+        title: 'scenario.quiMangeQui.observe.title',
+        action: 'scenario.quiMangeQui.observe.action',
+        why: 'scenario.quiMangeQui.observe.why',
+        hint: 'scenario.quiMangeQui.observe.hint',
+      },
+      choose: {
+        title: 'scenario.quiMangeQui.choose.title',
+        action: 'scenario.quiMangeQui.choose.action',
+        why: 'scenario.quiMangeQui.choose.why',
+        hint: 'scenario.quiMangeQui.choose.hint',
+      },
+      wait: {
+        title: 'scenario.quiMangeQui.wait.title',
+        action: 'scenario.quiMangeQui.wait.action',
+        why: 'scenario.quiMangeQui.wait.why',
+        hint: 'scenario.quiMangeQui.wait.hint',
+      },
+      check: {
+        title: 'scenario.quiMangeQui.check.title',
+        action: 'scenario.quiMangeQui.check.action',
+        why: 'scenario.quiMangeQui.check.why',
+        hint: 'scenario.quiMangeQui.check.hint',
       },
     },
   },

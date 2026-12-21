@@ -122,10 +122,10 @@ describe('scénario « La colonie de crevettes cerises » (#1262)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(SHRIMP_COLONY_SCENARIO, facts);
 
-  it('valide, proposé treizième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé quatorzième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(SHRIMP_COLONY_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('colonie-crevettes')).toBe(SHRIMP_COLONY_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-13)).toBe(SHRIMP_COLONY_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-14)).toBe(SHRIMP_COLONY_SCENARIO);
     expect(SHRIMP_COLONY_SCENARIO.level).toBe('decouverte');
     expect(SHRIMP_COLONY_SCENARIO.durationMinutes).toBe(15);
     expect(SHRIMP_COLONY_SCENARIO.steps.map((step) => step.id)).toEqual([
