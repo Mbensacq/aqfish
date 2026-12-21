@@ -210,6 +210,11 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
       species: speciesLabelsIn(w.t, c.species).singular,
       count: c.days,
     }),
+  'capacity-respected-with-animals': (c, w) =>
+    w.t('scenario.condition.capacityRespected', {
+      count: w.number(c.count, 0),
+      species: speciesLabelsIn(w.t, c.species).plural,
+    }),
 };
 
 /**

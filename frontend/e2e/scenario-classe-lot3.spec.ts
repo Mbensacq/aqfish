@@ -64,6 +64,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'banc-seul': 'Lancer « Le banc qui se sent seul »',
   'qui-mange-qui': 'Lancer « Qui mange qui »',
   'chacun-son-regime': 'Lancer « Chacun son régime »',
+  'poissons-rouges-etroit': 'Lancer « Les poissons rouges à l’étroit »',
 };
 
 /**

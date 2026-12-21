@@ -36,6 +36,7 @@ import { NITRATE_PLANTS_SCENARIO } from './classroom-scenario-nitrate-plants';
 import { LONELY_SCHOOL_SCENARIO } from './classroom-scenario-lonely-school';
 import { WHO_EATS_SCENARIO } from './classroom-scenario-who-eats-whom';
 import { DIET_SCENARIO } from './classroom-scenario-diet';
+import { CRAMPED_GOLDFISH_SCENARIO } from './classroom-scenario-cramped-goldfish';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -166,6 +167,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * colonie de crevettes avec un banc de poissons.
  * « Chacun son régime » (#1304) : bac mûr, six otocinclus déjà carencés, nourri ; couvre une
  * carence alimentaire portée dès le départ.
+ * « Les poissons rouges à l’étroit » (#1306) : bac d’eau froide mûr, trois poissons rouges au-delà
+ * de la capacité, nourri ; couvre un bac surpeuplé d’eau froide.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -204,6 +207,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '1d84ab3f817053'],
   'qui-mange-qui': ['06b11fbb9a9674', '0a68737a54c99a', '05407f96410c98'],
   'chacun-son-regime': ['0223b2936e08fc', '1cddd7c7896eba', '0ca3a9fb3386be'],
+  'poissons-rouges-etroit': ['1e6da9071e3fce', '0c87666ebffdc4', '030b4875758585'],
 };
 
 /**
@@ -770,6 +774,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « chacun-son-regime » changées. Si le changement de ` +
           `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['chacun-son-regime']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Les poissons rouges à l’étroit », nourri : bac surpeuplé (#1306)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(CRAMPED_GOLDFISH_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « poissons-rouges-etroit » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['poissons-rouges-etroit']);
     },
     TIMEOUT_MS,
   );

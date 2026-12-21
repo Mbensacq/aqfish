@@ -1,4 +1,13 @@
 import {
+  CRAMPED_ADULT_CM,
+  CRAMPED_ADVISED_WIDTH_CM,
+  CRAMPED_COUNT,
+  CRAMPED_EXTRA_LITERS,
+  CRAMPED_FIRST_LITERS,
+  CRAMPED_NEED_LITERS,
+  CRAMPED_START_LITERS,
+} from '../../sim/classroom-scenario-cramped-goldfish';
+import {
   DIET_DAYS,
   DIET_PREY_MEALS,
   DIET_RELIEF_PERCENT,
@@ -545,4 +554,28 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.chacunSonRegime.check.action': `The step is ticked when the worst deficiency among the otocinclus is back down to ${DIET_TARGET_PERCENT}% at most, below the suffering threshold of ${DIET_THRESHOLD_PERCENT}%. Keep up the plant meals until it is.`,
   'scenario.chacunSonRegime.check.why':
     'A single otocinclus still deficient is enough to leave the step unticked: care for the whole group, not only those that eat first.',
+  'scenario.condition.capacityRespected':
+    'Tank capacity: 100% at most, keeping at least {count} {species}',
+  'scenario.poissonsRougesEtroit.title': 'The cramped goldfish',
+  'scenario.poissonsRougesEtroit.goal':
+    "Read a fish's adult size and advised volume on its sheet, notice that a tank is overstocked, and enlarge it rather than crowd the fish.",
+  'scenario.poissonsRougesEtroit.conclusion':
+    'A fish is counted at its adult size: read the sheet before buying and choose a tank big enough for the adults. When the tank is too small, enlarge it rather than crowd the fish.',
+  'scenario.poissonsRougesEtroit.read.title': 'Feed and read the sheet',
+  'scenario.poissonsRougesEtroit.read.action':
+    '“Feed” button, once. Then the “Wiki” button: on the goldfish sheet, read the “Adult size” and “Recommended volume” lines. In Settings, Population part, read the capacity line.',
+  'scenario.poissonsRougesEtroit.read.why': `An adult goldfish grows up to ${CRAMPED_ADULT_CM} cm in an aquarium. It needs ${CRAMPED_FIRST_LITERS} litres, then ${CRAMPED_EXTRA_LITERS} more litres per extra adult (OATA): ${CRAMPED_NEED_LITERS} litres for ${CRAMPED_COUNT}. This tank only offers about ${CRAMPED_START_LITERS}: it is overstocked.`,
+  'scenario.poissonsRougesEtroit.resize.title': 'Enlarge the tank',
+  'scenario.poissonsRougesEtroit.resize.action': `Settings, Decor part: “Edit decor”, then “Tank size”. Make the tank longer, for instance ${CRAMPED_ADVISED_WIDTH_CM} cm, and keep the ${CRAMPED_COUNT} goldfish. The step is ticked when the capacity is at 100% at most.`,
+  'scenario.poissonsRougesEtroit.resize.why':
+    'The calculation counts each fish at its adult size, even when young: a goldfish bought small grows. Choose the tank for the adults, not for the fish bought small.',
+  'scenario.poissonsRougesEtroit.test.title': 'Check the water',
+  'scenario.poissonsRougesEtroit.test.action':
+    '“Maintenance” at the bottom: “Done” on the “Water test” line.',
+  'scenario.poissonsRougesEtroit.test.why':
+    'A bigger tank dilutes waste better: ammonia and nitrite rise more slowly than with the same population in little water (game approximation).',
+  'scenario.poissonsRougesEtroit.check.title': 'Check the capacity',
+  'scenario.poissonsRougesEtroit.check.action': `The step is ticked when the tank respects its capacity, ${CRAMPED_NEED_LITERS} litres needed at most for its real water, with its ${CRAMPED_COUNT} goldfish.`,
+  'scenario.poissonsRougesEtroit.check.why':
+    'A tank just big enough stays so as long as the population does not change: every fish added later needs more room.',
 };

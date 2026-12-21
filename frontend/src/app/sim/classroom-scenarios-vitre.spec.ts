@@ -101,10 +101,10 @@ describe('scénario « Ne tapez pas sur la vitre » (#1261)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(GLASS_TAP_SCENARIO, facts);
 
-  it('valide, proposé seizième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé dix-septième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(GLASS_TAP_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('vitre-tapotee')).toBe(GLASS_TAP_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-16)).toBe(GLASS_TAP_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-17)).toBe(GLASS_TAP_SCENARIO);
     expect(GLASS_TAP_SCENARIO.level).toBe('decouverte');
     expect(GLASS_TAP_SCENARIO.durationMinutes).toBe(15);
     expect(GLASS_TAP_SCENARIO.steps.map((step) => step.id)).toEqual([

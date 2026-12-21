@@ -114,10 +114,10 @@ function runFor(run: Run, limit: number): number {
 }
 
 describe('scénario « Le distributeur qui part en week-end » (#1289)', () => {
-  it('valide, proposé sixième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé septième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(WEEKEND_FEEDER_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('distributeur-week-end')).toBe(WEEKEND_FEEDER_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-6)).toBe(WEEKEND_FEEDER_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-7)).toBe(WEEKEND_FEEDER_SCENARIO);
     expect(WEEKEND_FEEDER_SCENARIO.level).toBe('decouverte');
     expect(WEEKEND_FEEDER_SCENARIO.durationMinutes).toBe(20);
     expect(WEEKEND_FEEDER_SCENARIO.steps.map((step) => step.id)).toEqual([

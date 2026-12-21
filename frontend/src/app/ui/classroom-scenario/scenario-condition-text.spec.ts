@@ -206,6 +206,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Worst deficiency among herbivores: at most 30%, with at least one herbivore in the tank',
       ],
       [
+        { kind: 'capacity-respected-with-animals', species: 'rouge', count: 3 },
+        'Capacité du bac : 100 % au plus, en gardant au moins 3 poissons rouges',
+        'Tank capacity: 100% at most, keeping at least 3 goldfish',
+      ],
+      [
         { kind: 'deficiency-at-most', deficiency: 0.45 },
         'Carence la plus forte des herbivores : au plus 45 %, au moins un herbivore dans le bac',
         'Worst deficiency among herbivores: at most 45%, with at least one herbivore in the tank',

@@ -93,10 +93,10 @@ function countOf(run: Run, species: SpeciesId): number {
 }
 
 describe('scénario « Qui mange qui » (#1303)', () => {
-  it('valide, proposé deuxième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé troisième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(WHO_EATS_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('qui-mange-qui')).toBe(WHO_EATS_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(WHO_EATS_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-3)).toBe(WHO_EATS_SCENARIO);
     expect(WHO_EATS_SCENARIO.level).toBe('decouverte');
     expect(WHO_EATS_SCENARIO.durationMinutes).toBe(15);
     expect(WHO_EATS_SCENARIO.steps.map((step) => step.id)).toEqual([

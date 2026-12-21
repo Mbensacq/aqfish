@@ -372,4 +372,12 @@ export const SCENARIO_HINTS_FR = {
     'Rien de nouveau : gardez la même nourriture et le même rythme de repas.',
   'scenario.chacunSonRegime.check.hint':
     'Si la consigne reste fausse, nourrissez près des otocinclus restés à l’écart. N’ajoutez pas d’autres poissons : ils prendraient les pastilles.',
+  'scenario.poissonsRougesEtroit.read.hint':
+    'La ligne de capacité indique le pourcentage occupé : au-delà de 100 %, le bac est trop petit pour ses habitants adultes.',
+  'scenario.poissonsRougesEtroit.resize.hint':
+    'Retirer des poissons ne coche pas la consigne : il faut un bac plus grand. Une longueur de 120 cm ne suffit pas encore : le décor prend aussi de la place.',
+  'scenario.poissonsRougesEtroit.test.hint':
+    'Cliquez sur « Fait » à la ligne « Test de l’eau » du panneau Entretien.',
+  'scenario.poissonsRougesEtroit.check.hint':
+    'Si la consigne reste fausse, rouvrez « Dimensions du bac » et allongez encore, ou remettez les poissons rouges retirés.',
 } as const;

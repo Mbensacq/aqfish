@@ -420,6 +420,11 @@ describe('parseScenario : chaque champ du type est accepté ou refusé explicite
     'school-complete': { kind: 'school-complete', count: 1 },
     'neighbours-compatible': { kind: 'neighbours-compatible', count: 3 },
     'deficiency-at-most': { kind: 'deficiency-at-most', deficiency: 0.3 },
+    'capacity-respected-with-animals': {
+      kind: 'capacity-respected-with-animals',
+      species: 'rouge',
+      count: 3,
+    },
     'egg-hatched': { kind: 'egg-hatched' },
     'animal-in-quarantine': { kind: 'animal-in-quarantine', species: 'neon' },
     'quarantine-treatment-active': { kind: 'quarantine-treatment-active' },
@@ -2334,5 +2339,82 @@ describe('parseScenario : chacun son régime (#1304)', () => {
     }
     const absent = errorOf(parseDiet((s) => delete s.start['herbivoreDeficiency']));
     expect(absent.code).toBe('invalid-scenario');
+  });
+});
+
+describe('parseScenario : les poissons rouges à l’étroit (#1306)', () => {
+  const cramped = classroomScenarioById('poissons-rouges-etroit') as ClassroomScenario;
+
+  /** Analyse « Les poissons rouges à l’étroit » modifiée par `patch`. */
+  function parseCramped(patch: (scenario: Raw) => void) {
+    const scenario = raw(cramped);
+    patch(scenario);
+    return parseScenario(JSON.stringify(scenario));
+  }
+
+  /** Dernière consigne (relever la capacité) remplacée par `condition`. */
+  const last = (condition: Record<string, unknown>) => (s: Raw) =>
+    (s.steps[3]['condition'] = condition);
+
+  /** Condition de la consigne, `count` animaux de `species`. */
+  const respected = (species: unknown, count: unknown) => ({
+    kind: 'capacity-respected-with-animals',
+    species,
+    count,
+  });
+
+  it('accepte le scénario proposé, exporté puis relu à l’identique', () => {
+    expect(cramped).toBeDefined();
+    expect(cramped.start.population).toEqual([{ species: 'rouge', count: 3 }]);
+    expect(parseScenario(exportScenario(cramped))).toEqual({ ok: true, scenario: cramped });
+  });
+
+  it('condition acceptée : bornes comprises, autre espèce du bac d’eau froide', () => {
+    for (const count of [1, 3, MAX_TOTAL_FISH]) {
+      expect(parseCramped(last(respected('rouge', count))).ok, String(count)).toBe(true);
+    }
+    expect(parseCramped(last(respected('axolotl', 1))).ok).toBe(true);
+  });
+
+  it('nombre hors de [1, MAX_TOTAL_FISH] ou non entier : scénario refusé', () => {
+    for (const count of [0, -1, 1.5, MAX_TOTAL_FISH + 1]) {
+      const error = errorOf(parseCramped(last(respected('rouge', count))));
+      expect(error.code, String(count)).toBe('invalid-scenario');
+    }
+  });
+
+  it('valeur non finie : refusée (1e999 se lit Infinity)', () => {
+    const text = JSON.stringify(raw(cramped)).replace(/"count":3}}]/, '"count":1e999}}]');
+    expect(text).toContain('1e999');
+    expect(parseScenario(text).ok).toBe(false);
+  });
+
+  it('espèce inconnue, champ absent, d’un mauvais type ou en trop : refusé à son chemin', () => {
+    const unknown = errorOf(parseCramped(last(respected('licorne', 3))));
+    expect(unknown.path).toBe('steps[3].condition.species');
+    const missing = errorOf(
+      parseCramped(last({ kind: 'capacity-respected-with-animals', species: 'rouge' })),
+    );
+    expect(missing.path).toBe('steps[3].condition.count');
+    for (const value of ['3', null, true, [3], {}]) {
+      const error = errorOf(parseCramped(last(respected('rouge', value))));
+      expect(error.code, JSON.stringify(value)).toBe('wrong-type');
+      expect(error.path).toBe('steps[3].condition.count');
+    }
+    const extra = errorOf(parseCramped(last({ ...respected('rouge', 3), deficiency: 0.3 })));
+    expect(extra.path).toBe('steps[3].condition.deficiency');
+  });
+
+  it('un seul poisson rouge à garder dans un bac assez grand pour lui : déjà vraie, refusée', () => {
+    expect(parseCramped((s) => (s.start['population'] = [{ species: 'rouge', count: 1 }])).ok).toBe(
+      true,
+    );
+    const error = errorOf(
+      parseCramped((s) => {
+        s.start['population'] = [{ species: 'rouge', count: 1 }];
+        last(respected('rouge', 1))(s);
+      }),
+    );
+    expect(error.code).toBe('invalid-scenario');
   });
 });

@@ -103,10 +103,10 @@ function deficienciesOf(run: Run, species: SpeciesId): number[] {
 }
 
 describe('scénario « Chacun son régime » (#1304)', () => {
-  it('valide, proposé en dernier, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé deuxième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(DIET_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('chacun-son-regime')).toBe(DIET_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(DIET_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-2)).toBe(DIET_SCENARIO);
     expect(DIET_SCENARIO.level).toBe('decouverte');
     expect(DIET_SCENARIO.durationMinutes).toBe(20);
     expect(DIET_SCENARIO.steps.map((step) => step.id)).toEqual(['read', 'relief', 'keep', 'check']);

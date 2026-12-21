@@ -66,6 +66,11 @@ import {
   type DeficiencyAtMostCondition,
   type DeficiencyFacts,
 } from './scenario-deficiency';
+import {
+  capacityFacts,
+  type CapacityFacts,
+  type CapacityRespectedCondition,
+} from './scenario-capacity';
 import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
@@ -359,7 +364,9 @@ export type ScenarioCondition =
    */
   | NeighboursCompatibleCondition
   /** Carence la plus forte des herbivores au plus (`sim/scenario-deficiency.ts`, #1304). */
-  | DeficiencyAtMostCondition;
+  | DeficiencyAtMostCondition
+  /** Capacité respectée, l'espèce gardée (`sim/scenario-capacity.ts`, #1306). */
+  | CapacityRespectedCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -702,6 +709,10 @@ export interface ScenarioFacts {
   readonly herbivores: DeficiencyFacts['herbivores'];
   /** Carence la plus forte parmi les herbivores (#1304). */
   readonly worstDeficiency: DeficiencyFacts['worstDeficiency'];
+  /** Occupation du bac, 1 = 100 % (`capacityFacts`, #1306). */
+  readonly capacityOccupation: CapacityFacts['capacityOccupation'];
+  /** Animaux de chaque espèce présente (#1306). */
+  readonly speciesCounts: CapacityFacts['speciesCounts'];
 }
 
 /** Avancement d'un scénario. */
@@ -808,6 +819,7 @@ export function scenarioFacts(
     ...schoolFacts(world.entities),
     ...neighbourFacts(world.entities),
     ...deficiencyFacts(world.entities),
+    ...capacityFacts(world),
   };
 }
 
