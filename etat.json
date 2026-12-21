@@ -18304,10 +18304,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T02:55:48.583Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T02:56:50.062Z",
+          "note": "Issue #1304 : Classe « Chacun son régime » (S), prémisse corrigée (les flocons ne donnent pas de carence) ; bug #1308 non bloquant et dette CI #1313 au backlog"
         }
       },
       "metriques": {}
