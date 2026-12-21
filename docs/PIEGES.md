@@ -23,11 +23,17 @@ haut de sa section.
   job (`gh api repos/<dépôt>/actions/jobs/<id>/logs`) donne la durée de chaque fichier et des
   tests de plus de 300 ms. En local (2 cœurs, un seul processus), `ng test` complet avec
   couverture dépasse 40 min : mesurer par fichier avec
-  `npx vitest run --globals --maxWorkers=1 --reporter=json` (specs de `sim/`). Pistes
-  suivantes : environnement `node` au lieu de jsdom pour `sim/` (371 s d'« environment »
-  cumulées en CI) ; tests au pas fin des scénarios de classe (`distributeur-week-end` 70 s,
-  `chacun-son-regime` 46 s). Avant d'ajouter un test lourd, chercher si un autre fichier ne
-  simule pas déjà le même monde. (2026-12-21)
+  `npx vitest run --globals --maxWorkers=1 --reporter=json` (specs de `sim/`). Fait au
+  cycle 510 : environnement `node` pour les 281 specs de `sim/`. Le constructeur interdit
+  `test.projects` et Vitest 4 n'a plus `environmentMatchGlobs` ; mais Vitest lit la ligne
+  `// @vitest-environment node` dans la **source** de chaque spec (les clés de `ng test` sont
+  les chemins d'origine, pas les fichiers compilés) : elle est en tête de chaque spec de `sim/`,
+  `scripts/environnement-sim.test.mjs` signale un oubli. Mesure locale (60 petites specs) :
+  28 s de tests au lieu de 36 s sans couverture, aucun gain **avec** couverture (104 s des deux
+  côtés) ; la couverture v8 triple à elle seule la durée de ces specs. Pistes suivantes : la
+  couverture (CI : `npm run test:coverage`), tests au pas fin des scénarios de classe
+  (`distributeur-week-end` 70 s, `chacun-son-regime` 46 s). Avant d'ajouter un test lourd,
+  chercher si un autre fichier ne simule pas déjà le même monde. (2026-12-21)
 - **`world-feeder.spec.ts` dépasse son délai de 180 s en CI** (cycle 505, PR #1311) : le test
   « pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours »
   (#1296, `FINE_STEP_TEST_MS`) a pris 192 s sur le runner et fait échouer le job unitaire, alors
