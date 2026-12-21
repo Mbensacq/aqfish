@@ -178,3 +178,55 @@ test.describe('Capacité : poisson rouge en bac d’eau froide (#862)', () => {
     expect(errors).toEqual([]);
   });
 });
+
+/**
+ * Capacité après un redimensionnement (#1319) : la ligne de capacité, `data-aqfish-capacity`
+ * et les refus d'ajout suivent les nouvelles dimensions sans rechargement. Deux axolotls dans
+ * environ 154 L : le troisième (225 L demandés) est refusé, puis accepté dans environ 231 L, le quatrième
+ * restant refusé.
+ */
+test.describe('Capacité : suit le redimensionnement du bac (#1319)', () => {
+  // Rendu logiciel lent : le redimensionnement recrée la vue (comme `dimensions-bac.spec.ts`).
+  test.use({ viewport: { width: 800, height: 500 } });
+  test.setTimeout(300_000);
+
+  test('bac d’eau froide allongé à 150 cm : capacité relue, axolotl de nouveau ajoutable', async ({
+    page,
+  }) => {
+    const errors = await openScene(page, '?environnement=eaufroide&vitesse=0');
+    const capacity = async () => Number(await hostEl(page).getAttribute('data-aqfish-capacity'));
+    const plus = page.getByRole('button', { name: 'Ajouter un axolotl' });
+
+    await ouvrirReglages(page, 'Population');
+    const line = section(page).locator('[data-capacity]');
+    await expect(line).toContainText('% de la capacité');
+    const lineBefore = (await line.textContent())!;
+    const before = await capacity();
+    const axolotls = await count(page, 'axolotl');
+    await expect(plus).toHaveAttribute('aria-disabled', 'true');
+    await plus.dispatchEvent('click'); // aria-disabled : Playwright refuse click() (PIEGES)
+    await expect(section(page).locator('[data-capacity-refusal="axolotl"]')).toHaveCount(1);
+    expect(await count(page, 'axolotl')).toBe(axolotls);
+    await fermerReglages(page);
+
+    await startEditing(page);
+    await page.locator('[data-dimension="width"]').fill('150');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-tank', /^1\.5:/, {
+      timeout: 120_000,
+    });
+    // Sans rechargement : l'attribut suit dès le redimensionnement.
+    await expect.poll(capacity).toBeLessThan(before);
+    await page.getByRole('button', { name: 'Terminer' }).click();
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-editing', 'false');
+
+    await ouvrirReglages(page, 'Population');
+    await expect(line).not.toHaveText(lineBefore);
+    await expect(line).toContainText('% de la capacité');
+    await expect(plus).not.toHaveAttribute('aria-disabled', 'true');
+    await plus.click();
+    await expect.poll(() => count(page, 'axolotl')).toBe(axolotls + 1);
+    // Le quatrième (300 L demandés) dépasse encore le nouveau volume.
+    await expect(plus).toHaveAttribute('aria-disabled', 'true');
+    expect(errors).toEqual([]);
+  });
+});

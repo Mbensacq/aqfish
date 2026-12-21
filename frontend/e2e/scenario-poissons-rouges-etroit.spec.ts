@@ -8,7 +8,7 @@ import { fermerReglages, ouvrirReglages } from './outils-panneau';
  * bac d'eau froide par défaut avec trois poissons rouges, au-delà de la capacité. Le panneau liste
  * les quatre consignes dans l'ordre, sans erreur de console. À la souris : nourrir, puis allonger
  * le bac à 150 cm avec le curseur « Dimensions du bac » de l'éditeur de décor coche
- * l'agrandissement, pendant le scénario. Capture de trois quarts du panneau si `CAPTURE_DIR` est
+ * l'agrandissement, pendant le scénario, et la ligne de capacité suit (#1319). Capture de trois quarts du panneau si `CAPTURE_DIR` est
  * donné. Les autres cas limites (agrandissement insuffisant)
  * sont prouvés par les tests unitaires.
  */
@@ -46,7 +46,10 @@ test.describe('parcours à la souris', () => {
 
   test('nourrir, allonger le bac à 150 cm et tester l’eau mènent au bilan', async ({ page }) => {
     test.setTimeout(300_000);
-    const errors = await openScene(page, '?scenario=poissons-rouges-etroit&vitesse=0');
+    const errors = await openScene(
+      page,
+      '?scenario=poissons-rouges-etroit&vitesse=0&camera=three-quarter',
+    );
     const panel = page.locator('[data-classroom-scenario]');
     await expect(panel).toHaveAttribute('data-step', ETAPES[0]);
     await expect(host(page)).toHaveAttribute('data-aqfish-tank', '1:0.45:0.45');
@@ -63,9 +66,22 @@ test.describe('parcours à la souris', () => {
     await expect(panel).toHaveAttribute('data-step', ETAPES[2], { timeout: 60_000 });
     await expect(panel).toHaveAttribute('data-done', '2');
 
-    // Fin du parcours : « Terminer » l'édition, test de l'eau au calendrier, bilan atteint.
+    // « Terminer » l'édition : la capacité a suivi l'agrandissement (#1319).
     await page.getByRole('button', { name: 'Terminer' }).click();
     await expect(host(page)).toHaveAttribute('data-aqfish-editing', 'false');
+    await ouvrirReglages(page, 'Population');
+    await expect(page.locator('[data-capacity]')).toContainText('% de la capacité');
+    await expect(page.locator('[data-capacity]')).not.toContainText('130 %');
+    await expect(page.locator('[data-capacity-alert]')).toHaveCount(0);
+    const captureDir = process.env['CAPTURE_DIR'];
+    if (captureDir) {
+      await page.screenshot({
+        path: `${captureDir}/scenario-poissons-rouges-etroit-agrandi-three-quarter.png`,
+      });
+    }
+    await fermerReglages(page);
+
+    // Fin du parcours : test de l'eau au calendrier, bilan atteint.
     const calendar = page.locator('[data-maintenance]');
     await calendar.click();
     await page.locator('[data-maintenance-done="waterTest"]').click();
