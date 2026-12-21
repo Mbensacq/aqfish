@@ -1,6 +1,7 @@
-# Captures du cycle 510
+# Captures du cycle 511
 
-- Branches : `main` (76ab707) avec les PR du cycle fusionnées localement (#1322 `25c3776`, #1329 `33ad586`, #1330 `46ea5b5`)
-- Commande : `npm run captures` (219 tests), puis les e2e des scénarios pour les panneaux `scenario-*.png`
+- Branche `cycle/c511-corydoras-distributeur`, PR #1332, commit `a789395f`
+- Commande : `npm run captures` (219 tests)
 - Graine et temps : ceux du contrat de capture (`docs/ARCHITECTURE.md`)
-- Comparaison avec la série 509 : images du harnais identiques au pixel près ; les panneaux de scénario photographiés animation en marche peuvent différer sur les animaux
+- Comparaison avec la série 510 : les 224 images du harnais sont identiques au fichier près
+- Les panneaux `scenario-*.png` (produits par les e2e, hors harnais) n'ont pas été repris
