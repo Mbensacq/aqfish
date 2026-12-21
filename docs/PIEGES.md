@@ -1843,6 +1843,20 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   animal (`feederRationDrops`). Tout comportement vérifié au gros pas doit l'être aussi au pas
   fin sur quelques jours de jeu (`world-feeder.spec.ts`). Reste : les corydoras ne reçoivent
   rien, tout est mangé en pleine eau avant d'atteindre le fond. (2026-12-20)
+  Suite (cycle 511, #1308) : la part des poissons du fond tombe désormais en granulés coulants
+  au milieu du bac (`feederRation`, `feederBottomDropPoint`) ; corydoras sous 0,7 aux graines
+  1 à 3. Trois constats mesurés : (1) lâchés au point de chute, les granulés coulants étaient
+  mangés à 13 sur 15 par les poissons qui y attendent le repas, et les deux restants se posaient
+  sur la roche du coin (y = 0,16), au-dessus de la tranche des corydoras (0,1 de la hauteur
+  d'eau) ; (2) autour de ce point, même posés sur le sable (x = -0,19), ni paillettes ni
+  granulés ne sont trouvés par les corydoras, alors qu'au milieu du bac ils le sont en 10 s ;
+  (3) l'ancienne ration (2 granulés par animal) laissait pourrir ~22 granulés par ration sur
+  `main`, surtout des paillettes posées sur cette roche : la ration suit maintenant la faim du
+  jour de chaque espèce (`dailyPellets`), ~10 pourrissent encore. **Reste** : les paillettes non
+  mangées en pleine eau se posent sur la roche du coin, hors de portée de tous ; déplacer le
+  point d'arrivée des rations (`feederDropPoint`, partagé avec l'attente du repas, #906) hors du
+  décor. Sonde : compter les granulés qui disparaissent à `expiryAge` pas à pas. Coût : trois
+  jours au pas fin, 25 à 40 s par graine en local (deux cœurs). (2026-12-21)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et

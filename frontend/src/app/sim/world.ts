@@ -30,7 +30,6 @@ import { addRivalSteering, enforceRivalDistance, hasRivals } from './compatibili
 import { MAX_TOTAL_FISH, SIM_DT } from './constants';
 import { dayIntensityAt, hourAt, type DayClock } from './daylight';
 import { restWeight } from './day-rhythm';
-import { feederDropPoint } from './auto-feeder';
 import { anemoneObstacles, type AnemoneHome } from './anemones';
 import { coralObstacles } from './corals';
 import { decorObstacles, parseDecorItems, type DecorItem } from './decor';
@@ -175,7 +174,7 @@ import { assertTimeStep } from './time-step';
 import { freshWater } from './water';
 import { phOutOfTolerance } from './water-ph';
 import { waterQuality } from './water-quality';
-import { feederDropsDue } from './world-feeder';
+import { feederDrops } from './world-feeder';
 import {
   currentVelocity,
   isCurrentLevel,
@@ -527,17 +526,14 @@ function dropFoodAt(world: MutableWorld, x: number, z: number): number {
 }
 
 /**
- * Lâche les granulés des rations du distributeur dues depuis `startTime` (`feederDropsDue`,
- * réglées sur le bac, #1296) au point d'arrivée des rations (`feederDropPoint`).
+ * Lâche les granulés des rations du distributeur dues depuis `startTime` (`feederDrops` :
+ * paillettes au point d'arrivée des rations, part du fond au milieu du bac, #1296, #1308).
  */
 function dropFeederRations(world: MutableWorld, clock: DayClock, startTime: number): void {
-  const drops = feederDropsDue(world, clock, startTime);
-  if (drops === 0) {
-    return;
-  }
-  const spot = feederDropPoint(environmentWater(world));
-  for (let n = 0; n < drops; n++) {
-    feedInPlace(world, spot.x, spot.z);
+  for (const drop of feederDrops(world, clock, startTime, environmentWater(world))) {
+    for (let n = 0; n < drop.count; n++) {
+      feedInPlace(world, drop.x, drop.z, drop.kind);
+    }
   }
 }
 
