@@ -6,13 +6,30 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Job unitaire de la CI au bord de ses 20 min : trois processus sur quatre cœurs** (cycle
+  509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s (job
+  annulé sur `bb88334`). Cause : environ 2 000 s de tests cumulés (rapport du runner,
+  `tests 2012.91s` pour 786 s de mur) répartis sur `nombre de cœurs - 1` processus, le défaut
+  de Vitest, soit trois sur le runner à quatre cœurs ; et quelques tests qui simulaient
+  plusieurs fois la même chose. Remède : `maxWorkers: '100%'` dans `vitest-base.config.ts`
+  (option `runnerConfig` du constructeur dans `angular.json` ; le constructeur garde la main
+  sur l'environnement, les fichiers et la couverture) ; les quatre « bac par défaut, 10 minutes,
+  aucun cas » de `disease`, `velvet`, `dropsy`, `fin-rot` regroupés dans
+  `default-tank-diseases.spec.ts` (une simulation partagée par `beforeAll`) ; `world-feeder`
+  ramené à deux jours au pas fin ; 12 néons au lieu de 24 dans « eau chargée longtemps »
+  (`dropsy`). Pour trouver les fichiers lourds sans relancer 20 min en local : le journal du job
+  (`gh api repos/<dépôt>/actions/jobs/<id>/logs`) donne la durée de chaque fichier et des tests
+  de plus de 300 ms. En local (2 cœurs), `ng test` complet avec couverture prend 20 à 40 min :
+  mesurer par fichier avec `npx vitest run --globals --maxWorkers=1 --reporter=json` (specs de
+  `sim/` seulement). Avant d'ajouter un test lourd, chercher si un autre fichier ne simule pas
+  déjà le même monde. (2026-12-21)
 - **`world-feeder.spec.ts` dépasse son délai de 180 s en CI** (cycle 505, PR #1311) : le test
   « pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours »
   (#1296, `FINE_STEP_TEST_MS`) a pris 192 s sur le runner et fait échouer le job unitaire, alors
   qu'il passe en local et sur `main` (job unitaire de 20 min). Les tests ajoutés par la PR
   duraient moins de 0,3 s chacun : charge du runner, pas régression. Relancer la CI une fois ;
   s'il recommence, raccourcir ce test (moins de jours au pas fin) dans un lot de dette plutôt
-  que d'allonger le délai sans fin. (2026-12-21)
+  que d'allonger le délai sans fin. (2026-12-21) Fait au cycle 509 (#1313) : deux jours.
 - **`npx vitest run --globals` ne vérifie pas les types** (cycle 504, #1302) : un champ ajouté à
   `ScenarioFacts` passait les 5 942 tests de `src/app/sim` sous Vitest seul, mais `ng test`
   refusait la compilation : `classroom-scenario.spec.ts` (« tout rempli d'un coup ») écrit un
