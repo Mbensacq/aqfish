@@ -18428,6 +18428,12 @@
           "debut": "2026-12-21T12:44:13.993Z",
           "fin": "2026-12-21T13:16:17.473Z",
           "note": "Verdict KO (PR #1322) : seul le critère 12 min non atteint, aucune régression ; si fusion partielle, Refs et non Closes #1313 ; 1 bug #1323 (mutation hebdo vide), captures publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T13:17:02.627Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
