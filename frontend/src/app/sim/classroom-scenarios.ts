@@ -23,6 +23,7 @@ import { WEEKEND_FEEDER_SCENARIO } from './classroom-scenario-weekend-feeder';
 import { HARD_WATER_SCENARIO } from './classroom-scenario-hard-water';
 import { NITRATE_PLANTS_SCENARIO } from './classroom-scenario-nitrate-plants';
 import { LONELY_SCHOOL_SCENARIO } from './classroom-scenario-lonely-school';
+import { WHO_EATS_SCENARIO } from './classroom-scenario-who-eats-whom';
 import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { FIN_ROT_SCENARIO } from './classroom-scenario-fin-rot';
 import { FUNGUS_SCENARIO } from './classroom-scenario-fungus';
@@ -42,7 +43,7 @@ import { heatCeiling } from './treatment';
 
 /**
  * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172,
- * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, #1242, #1243, #1244, #1245, #1246, #1259, #1260, #1261, #1262, #1263, #1274, #1275, #1276, #1277, #1278, #1287, #1288, #1289, #1290, #1291, #1302, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
+ * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, #1242, #1243, #1244, #1245, #1246, #1259, #1260, #1261, #1262, #1263, #1274, #1275, #1276, #1277, #1278, #1287, #1288, #1289, #1290, #1291, #1302, #1303, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
  * (`docs/ECOSYSTEME.md`, `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
@@ -671,6 +672,7 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   HARD_WATER_SCENARIO,
   NITRATE_PLANTS_SCENARIO,
   LONELY_SCHOOL_SCENARIO,
+  WHO_EATS_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

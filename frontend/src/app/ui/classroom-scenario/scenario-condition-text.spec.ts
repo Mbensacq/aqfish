@@ -196,6 +196,11 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Group species: each at the minimum group of its sheet, at least 2 in the tank',
       ],
       [
+        { kind: 'neighbours-compatible', count: 3 },
+        'Voisins : au moins 3 espèces dans le bac, sans paire déconseillée',
+        'Neighbours: at least 3 species in the tank, with no pair not advised together',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

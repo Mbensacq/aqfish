@@ -356,4 +356,12 @@ export const SCENARIO_HINTS_FR = {
     'Rien à faire : accélérez le temps et laissez passer une journée de jeu.',
   'scenario.bancSeul.check.hint':
     'Si la consigne reste fausse, ouvrez dans le wiki la fiche de chaque espèce du bac et comparez son « Groupe minimal » avec l’effectif.',
+  'scenario.quiMangeQui.observe.hint':
+    'Un seul clic sur « Nourrir » suffit ; regardez le fond du bac pendant le repas.',
+  'scenario.quiMangeQui.choose.hint':
+    'Dans le wiki, « Ajouter au bac » se trouve sous la fiche ; le platy convient, le xipho et le molly mangent les crevettes.',
+  'scenario.quiMangeQui.wait.hint':
+    'Rien à faire : accélérez le temps et laissez passer une journée de jeu.',
+  'scenario.quiMangeQui.check.hint':
+    'Si la consigne reste fausse, ouvrez la fiche de chaque espèce du bac dans le wiki et retirez celle qui en mange une autre (Réglages, Population).',
 } as const;

@@ -338,4 +338,11 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.bancSeul.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
   'scenario.bancSeul.check.hint':
     'If the step stays unticked, open in the wiki the sheet of each species in the tank and compare its “Minimum group” with the number.',
+  'scenario.quiMangeQui.observe.hint':
+    'One click on “Feed” is enough; watch the bottom of the tank during the meal.',
+  'scenario.quiMangeQui.choose.hint':
+    'In the wiki, “Add to the tank” is below the sheet; the platy fits, the swordtail and the molly eat the shrimps.',
+  'scenario.quiMangeQui.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
+  'scenario.quiMangeQui.check.hint':
+    'If the step stays unticked, open the sheet of each species in the tank in the wiki and remove the one that eats another (Settings, Population).',
 };

@@ -1,4 +1,10 @@
 import {
+  WHO_EATS_FISH_START,
+  WHO_EATS_NEIGHBOUR_COUNT,
+  WHO_EATS_PREY_START,
+  WHO_EATS_SPECIES,
+} from '../../sim/classroom-scenario-who-eats-whom';
+import {
   LONELY_SCHOOL_MIN_GROUP,
   LONELY_SCHOOL_START,
 } from '../../sim/classroom-scenario-lonely-school';
@@ -485,4 +491,28 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
   'scenario.bancSeul.check.action': `The step is ticked when every group species in the tank has at least the minimum group of its sheet, ${LONELY_SCHOOL_MIN_GROUP} for the neon.`,
   'scenario.bancSeul.check.why':
     'Adding another species does not replace its own kind: a schooling fish looks for its fellows, not for neighbours.',
+  'scenario.condition.neighboursCompatible':
+    'Neighbours: at least {count} species in the tank, with no pair not advised together',
+  'scenario.quiMangeQui.title': 'Who eats whom',
+  'scenario.quiMangeQui.goal':
+    'Read the warning shown when adding before buying a fish, understand who eats whom, and choose neighbours that suit the animals already in the tank.',
+  'scenario.quiMangeQui.conclusion':
+    'Before buying, read who eats whom: a large fish takes small shrimps for a snack. Choose neighbours that suit every animal in the tank, rather than trusting luck.',
+  'scenario.quiMangeQui.observe.title': 'Watch who lives where',
+  'scenario.quiMangeQui.observe.action':
+    '“Feed” button, once: watch who comes up to eat in open water and who stays on the bottom.',
+  'scenario.quiMangeQui.observe.why': `The ${WHO_EATS_FISH_START} neons eat in open water; the ${WHO_EATS_PREY_START} cherry shrimps, small, search the bottom. Any newcomer will have to live with both.`,
+  'scenario.quiMangeQui.choose.title': 'Read the warning and choose the neighbours',
+  'scenario.quiMangeQui.choose.action': `“Wiki” button: on the swordtail sheet, read the “Avoid with” line. Give it up, and add instead ${WHO_EATS_NEIGHBOUR_COUNT} fish of a species whose line names neither the neons nor the cherry shrimps.`,
+  'scenario.quiMangeQui.choose.why':
+    'The swordtail, a large swimmer, takes the cherry shrimp for a snack (FishKeeper): the wiki warns when adding, “not advised with the cherry shrimps (predator)”. A neighbour is chosen according to those already in the tank.',
+  'scenario.quiMangeQui.wait.title': 'Let the newcomers settle in',
+  'scenario.quiMangeQui.wait.action':
+    'Let the tank run (speed ×4): the step is ticked after one game day. Do not add other species.',
+  'scenario.quiMangeQui.wait.why':
+    'Compatible neighbours share the tank without chasing each other: each keeps its place, in open water or on the bottom.',
+  'scenario.quiMangeQui.check.title': 'Check that no neighbour eats another',
+  'scenario.quiMangeQui.check.action': `The step is ticked when the tank holds at least ${WHO_EATS_SPECIES} species and no pair is advised against: no predator with its prey, no two territorial species, no cold water with tropical water.`,
+  'scenario.quiMangeQui.check.why':
+    'A single bad neighbour is enough: read again the sheet of every species in the tank, not only that of the last one bought.',
 };
