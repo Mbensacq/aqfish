@@ -63,6 +63,7 @@ const LAUNCH_LABELS: Readonly<Record<string, string>> = {
   'plantes-boivent-nitrates': 'Lancer « Les plantes qui boivent les nitrates »',
   'banc-seul': 'Lancer « Le banc qui se sent seul »',
   'qui-mange-qui': 'Lancer « Qui mange qui »',
+  'chacun-son-regime': 'Lancer « Chacun son régime »',
 };
 
 /**
