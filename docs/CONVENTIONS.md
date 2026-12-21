@@ -155,8 +155,6 @@ npx -y jscpd@4.0.5 src/app --pattern '**/*.ts' --ignore '**/*.spec.ts' \
 
 Règles :
 
-- **Specs de `sim/` sous l'environnement `node`** : première ligne `// @vitest-environment node`
-  (pas de DOM dans la simulation, jsdom ralentit ; vérifié par `npm run test:outils`, #1313).
 - **Un test = un comportement**, nommé en français par ce qu'il garantit ; structure
   préparer / agir / vérifier ; pas de logique conditionnelle dans un test.
 - **Cas limites systématiques** : zéro, bornes, valeurs non finies, listes vides, doublons.
