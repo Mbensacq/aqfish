@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { host, openScene, startEditing } from './outils-decor';
+import { fermerReglages, ouvrirReglages } from './outils-panneau';
 
 /**
  * Scénario « Les poissons rouges à l'étroit » (#1306, ADR 0214) : ouvert par son lien, il part du
@@ -8,8 +9,8 @@ import { host, openScene, startEditing } from './outils-decor';
  * les quatre consignes dans l'ordre, sans erreur de console. À la souris : nourrir, puis allonger
  * le bac à 150 cm avec le curseur « Dimensions du bac » de l'éditeur de décor coche
  * l'agrandissement, pendant le scénario. Capture de trois quarts du panneau si `CAPTURE_DIR` est
- * donné. Les cas limites (agrandissement insuffisant, poissons retirés) sont prouvés par les tests
- * unitaires.
+ * donné. Les autres cas limites (agrandissement insuffisant)
+ * sont prouvés par les tests unitaires.
  */
 
 const ETAPES = ['read', 'resize', 'test', 'check'];
@@ -43,7 +44,7 @@ test.describe('parcours à la souris', () => {
   // `dimensions-bac.spec.ts` ; fenêtre réduite et délai élargi.
   test.use({ viewport: { width: 1000, height: 700 } });
 
-  test('nourrir puis allonger le bac à 150 cm coche l’agrandissement', async ({ page }) => {
+  test('nourrir, allonger le bac à 150 cm et tester l’eau mènent au bilan', async ({ page }) => {
     test.setTimeout(300_000);
     const errors = await openScene(page, '?scenario=poissons-rouges-etroit&vitesse=0');
     const panel = page.locator('[data-classroom-scenario]');
@@ -61,6 +62,35 @@ test.describe('parcours à la souris', () => {
     });
     await expect(panel).toHaveAttribute('data-step', ETAPES[2], { timeout: 60_000 });
     await expect(panel).toHaveAttribute('data-done', '2');
+
+    // Fin du parcours : « Terminer » l'édition, test de l'eau au calendrier, bilan atteint.
+    await page.getByRole('button', { name: 'Terminer' }).click();
+    await expect(host(page)).toHaveAttribute('data-aqfish-editing', 'false');
+    const calendar = page.locator('[data-maintenance]');
+    await calendar.click();
+    await page.locator('[data-maintenance-done="waterTest"]').click();
+    await calendar.click();
+    await expect(panel).toHaveAttribute('data-done', '4');
+    await expect(panel).toContainText('Un poisson se compte à sa taille adulte');
+    expect(errors).toEqual([]);
+  });
+
+  test('retirer des poissons rouges ne coche pas l’agrandissement', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = await openScene(page, '?scenario=poissons-rouges-etroit&vitesse=0');
+    const panel = page.locator('[data-classroom-scenario]');
+    await page.getByRole('button', { name: /Nourrir.*touche G/ }).click();
+    await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+
+    await ouvrirReglages(page, 'Population');
+    await expect(page.locator('[data-capacity]')).toContainText('130 % de la capacité');
+    await page.getByRole('button', { name: 'Retirer un poisson rouge' }).first().click();
+    await page.getByRole('button', { name: 'Retirer un poisson rouge' }).first().click();
+    // Un seul poisson rouge : le bac n'est plus surpeuplé, la consigne reste pourtant fausse.
+    await expect(page.locator('[data-capacity-alert]')).toHaveCount(0);
+    await fermerReglages(page);
+    await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+    await expect(panel).toHaveAttribute('data-done', '1');
     expect(errors).toEqual([]);
   });
 });
