@@ -18424,10 +18424,10 @@
           "note": "PR #1322 (partiel) : tests lourds allégés (4 simulations du bac par défaut partagées, world-feeder 2 j, dropsy 12 néons, délai chacun-son-regime 180 s), CI verte ; job unitaire 14 min 27 s (réf. 15 min 37 s), critère 12 min non atteint ; maxWorkers 100% essayé puis retiré (874 s et délai dépassé au 2e run) ; pied d'attribution réinjecté dans le corps de PR (connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T12:44:13.993Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T13:16:17.473Z",
+          "note": "Verdict KO (PR #1322) : seul le critère 12 min non atteint, aucune régression ; si fusion partielle, Refs et non Closes #1313 ; 1 bug #1323 (mutation hebdo vide), captures publiées"
         }
       },
       "metriques": {}
