@@ -71,7 +71,7 @@ export const CRAMPED_GOLDFISH_SCENARIO: ClassroomScenario = {
       action:
         'Bouton « Nourrir », une fois. Puis bouton « Wiki » : sur la fiche du poisson rouge, lisez les lignes « Taille adulte » et « Volume conseillé ». Dans Réglages, partie Population, lisez la ligne de capacité.',
       why: `Un poisson rouge adulte mesure jusqu’à ${CRAMPED_ADULT_CM} cm en aquarium. Il lui faut ${CRAMPED_FIRST_LITERS} litres, puis ${CRAMPED_EXTRA_LITERS} litres par adulte en plus (OATA) : ${CRAMPED_NEED_LITERS} litres pour ${CRAMPED_COUNT}. Ce bac n’en offre qu’environ ${CRAMPED_START_LITERS} : il est surpeuplé.`,
-      hint: 'La ligne de capacité indique le pourcentage occupé : au-delà de 100 %, le bac est trop petit pour ses habitants adultes.',
+      hint: 'La ligne de capacité indique la part occupée : quand elle dépasse la capacité, le bac est trop petit pour ses habitants adultes.',
       condition: { kind: 'fed' },
     },
     {
@@ -79,7 +79,7 @@ export const CRAMPED_GOLDFISH_SCENARIO: ClassroomScenario = {
       title: 'Agrandir le bac',
       action: `Réglages, partie Décor : « Éditer le décor », puis « Dimensions du bac ». Allongez le bac, par exemple à ${CRAMPED_ADVISED_WIDTH_CM} cm, et gardez les ${CRAMPED_COUNT} poissons rouges. La consigne se coche quand la capacité est à 100 % au plus.`,
       why: 'Le calcul compte chaque poisson à sa taille adulte, même jeune : un poisson rouge acheté petit grandit. On choisit le bac pour les adultes, pas pour les poissons achetés petits.',
-      hint: 'Retirer des poissons ne coche pas la consigne : il faut un bac plus grand. Une longueur de 120 cm ne suffit pas encore : le décor prend aussi de la place.',
+      hint: 'Retirer des poissons ne coche pas la consigne : il faut un bac plus grand. Allonger un peu ne suffit pas : le décor prend aussi de la place.',
       condition: {
         kind: 'capacity-respected-with-animals',
         species: CRAMPED_SPECIES,
