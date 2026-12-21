@@ -18280,10 +18280,10 @@
           "note": "PR #1311 : scénario « Qui mange qui », condition neighbours-compatible (plus large que no-predator-with-prey), CI verte au 2e passage (1er : délai de world-feeder.spec dépassé en CI, noté dans PIEGES) ; local : lint, ng test 9542 verts, build, e2e ciblées ; pied de page d'attribution réinjecté dans le corps de PR (piège connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T01:00:04.470Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T02:04:02.865Z",
+          "note": "Verdict RÉSERVES (2 mineures, dans la revue de la PR #1311), 0 issue bug, 2 e2e ajoutés (CI verte), captures publiées (identiques à l'octet)"
         }
       },
       "metriques": {}
