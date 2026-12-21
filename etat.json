@@ -18526,10 +18526,10 @@
           "note": "Issue #1324 : le corydora monte avaler de l'air jusqu'à la surface (S) ; remontée existante à achever (max 79 % aujourd'hui) ; #1332 à solder d'abord ; pied d'attribution réinjecté sur le corps et le commentaire de #1324 (connu)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T18:36:16.172Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T20:39:21.481Z",
+          "note": "Corrections de #1332 (a-corriger retirée), CI verte sur e178b903 après une relance (job unitaire annulé à 20 min, runner lent) : paillettes hors de la roche (sim/feeder-landing.ts), pourris 15/19/14 sur ~135 (critère 4 de #1308 toujours non tenu, #1308 commentée pour Planif), feederDropsDue supprimée, 2 empreintes changées (voulu) ; #1324 non commencée ; pied d'attribution réinjecté sur corps de PR et commentaires (connu)"
         }
       },
       "metriques": {}
