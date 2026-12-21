@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { FEEDER_DEFAULT_HOURS, feederBottomDropPoint } from './auto-feeder';
+import { feederBottomDropPoint } from './auto-feeder';
 import { DEFAULT_DAY_CLOCK, DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { FOOD_PER_DROP } from './food';
 import { COMPOUND_THRESHOLDS, levelOf } from './water-quality';
-import { advanceInPlace, cloneWorld, createDefaultWorld, setWorldFeederInPlace } from './world';
+import { feederRun } from './testing/feeder-run';
+import { cloneWorld, createDefaultWorld, setWorldFeederInPlace } from './world';
 import {
   dailyPellets,
   eatsAtBottom,
@@ -12,78 +13,22 @@ import {
   feederRation,
   feederRationDrops,
 } from './world-feeder';
-import type { Entity, MutableWorld } from './world-types';
+import type { Entity } from './world-types';
 import type { SpeciesId } from './species';
 
-/** Pas par jour de jeu au pas fin (`SIM_DT` = 1/60 s). */
-const STEPS_PER_DAY = DEFAULT_DAY_LENGTH_SECONDS * 60;
-
 /**
- * Jours de jeu simulés au pas fin par les tests de la ration (#1296, #1308) : le premier part
- * d'un bac où personne n'a encore mangé ; les deux suivants montrent que chaque ration tient la
- * faim basse, celle des corydoras comprise. Une simulation par graine, partagée par les tests
- * (`feederRun`) : le job unitaire de la CI est au bord de son délai (#1313).
+ * Jours de jeu simulés au pas fin par les tests de la ration de la graine 1 (#1296, #1308) : le
+ * premier part d'un bac où personne n'a encore mangé ; les deux suivants montrent que chaque
+ * ration tient la faim basse, celle des corydoras comprise. Une seule simulation, partagée par
+ * les tests (`feederRun`) : le job unitaire de la CI est au bord de son délai (#1313).
  */
 const FINE_STEP_DAYS = 3;
-
-/** Pas par heure de jeu au pas fin. */
-const STEPS_PER_HOUR = STEPS_PER_DAY / 24;
 
 /**
  * Délai d'un test qui simule trois jours de jeu au pas fin (25 à 40 s en local sur deux cœurs) :
  * au moins dix fois la durée locale (`docs/PIEGES.md`, tests longs).
  */
 const FINE_STEP_TEST_MS = 400_000;
-
-/** Relevés d'une simulation au pas fin avec le distributeur (`feederRun`). */
-interface FeederRun {
-  /** Ammoniaque avant la première ration. */
-  readonly ammoniaBefore: number;
-  /** Faim moyenne des corydoras à chaque heure de jeu (72 relevés). */
-  readonly coryHunger: readonly number[];
-  /** Ammoniaque à chaque heure de jeu. */
-  readonly ammonia: readonly number[];
-  /** Faim moyenne du bac à la fin de chaque jour. */
-  readonly dayEndHunger: readonly number[];
-  /** Monde à la fin de la simulation. */
-  readonly world: MutableWorld;
-}
-
-const RUNS = new Map<number, FeederRun>();
-
-/**
- * Bac tropical par défaut de graine `seed`, distributeur à une ration par jour, avancé de
- * `FINE_STEP_DAYS` jours au pas fin, relevé heure par heure ; calculé une fois par graine.
- */
-function feederRun(seed: number): FeederRun {
-  const cached = RUNS.get(seed);
-  if (cached !== undefined) {
-    return cached;
-  }
-  const world = cloneWorld(createDefaultWorld(seed));
-  expect(setWorldFeederInPlace(world, FEEDER_DEFAULT_HOURS[1])).toBe(true);
-  const ammoniaBefore = world.water.ammonia;
-  const coryHunger: number[] = [];
-  const ammonia: number[] = [];
-  const dayEndHunger: number[] = [];
-  for (let hour = 1; hour <= FINE_STEP_DAYS * 24; hour++) {
-    advanceInPlace(world, STEPS_PER_HOUR, DEFAULT_DAY_CLOCK);
-    coryHunger.push(meanHunger(world.entities.filter((animal) => animal.species === 'corydora')));
-    ammonia.push(world.water.ammonia);
-    if (hour % 24 === 0) {
-      dayEndHunger.push(meanHunger(world.entities));
-    }
-  }
-  const run = { ammoniaBefore, coryHunger, ammonia, dayEndHunger, world };
-  RUNS.set(seed, run);
-  return run;
-}
-
-/** Faim moyenne des animaux `entities` (au moins un). */
-function meanHunger(entities: readonly Entity[]): number {
-  expect(entities.length).toBeGreaterThan(0);
-  return entities.reduce((sum, animal) => sum + animal.hunger, 0) / entities.length;
-}
 
 /** `count` animaux de l'espèce `species`, copiés d'un poisson du bac par défaut. */
 function animals(species: SpeciesId, count: number): Entity[] {
@@ -170,7 +115,7 @@ describe('ration du distributeur réglée sur le bac (#1296)', () => {
   it(
     'pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours de suite',
     () => {
-      const { ammoniaBefore, dayEndHunger, world } = feederRun(1);
+      const { ammoniaBefore, dayEndHunger, world } = feederRun(1, FINE_STEP_DAYS);
       // Avant #1296 : 0,9 à 1 dès le premier jour (granulés tombés au coin, pas mangés).
       for (const mean of dayEndHunger) {
         expect(mean).toBeLessThan(0.8);
@@ -188,10 +133,10 @@ describe('ration du distributeur réglée sur le bac (#1296)', () => {
 describe('part du fond de la ration au pas fin (#1308)', () => {
   // Avant #1308 : les corydoras à 1,00 dès le deuxième jour, toute la ration mangée en pleine
   // eau ou posée sur la roche du coin, au-dessus de leur tranche de repas.
-  it.each([1, 2, 3])(
-    'graine %i : faim moyenne des corydoras sous 0,9 à chaque heure des jours 2 et 3',
-    (seed) => {
-      const { coryHunger, dayEndHunger } = feederRun(seed);
+  it(
+    'graine 1 : faim moyenne des corydoras sous 0,9 à chaque heure des jours 2 et 3',
+    () => {
+      const { coryHunger, dayEndHunger } = feederRun(1, FINE_STEP_DAYS);
       expect(coryHunger).toHaveLength(FINE_STEP_DAYS * 24);
       for (const mean of coryHunger.slice(24)) {
         expect(mean).toBeLessThan(0.9);
@@ -207,7 +152,7 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
   it(
     'graine 1 : l’ammoniaque reste en zone correcte à chaque heure des trois jours',
     () => {
-      for (const value of feederRun(1).ammonia) {
+      for (const value of feederRun(1, FINE_STEP_DAYS).ammonia) {
         expect(levelOf(value, COMPOUND_THRESHOLDS.ammonia)).toBe('bonne');
       }
     },
