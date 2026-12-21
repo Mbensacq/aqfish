@@ -18502,10 +18502,10 @@
           "note": "Verdict KO (seul critère 4 : ~10 granulés pourris par ration, déclaré par Dev ; aucune régression ; la Revue applique revue.md sur ce KO), 1 bug #1333, e2e ajouté, CI verte sur a789395f, captures publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T18:32:38.342Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T18:33:26.156Z",
+          "note": "Corrections demandées sur #1332 (KO QA fondé : ~21 % de la ration pourrit, critère 4 de #1308 ; + feederDropsDue mort), étiquette a-corriger ; #1317 et #939 en validation-mathis, inchangées"
         }
       },
       "metriques": {}
