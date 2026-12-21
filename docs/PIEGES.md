@@ -18,6 +18,12 @@ haut de sa section.
   refusait la compilation : `classroom-scenario.spec.ts` (« tout rempli d'un coup ») écrit un
   `ScenarioFacts` complet, champ par champ. Après un ajout de fait, compléter ce littéral et
   lancer `ng test` (ou `npx tsc -p tsconfig.spec.json --noEmit`) avant de pousser. (2026-12-20)
+- **Commits signés d'un autre nom que Mathis** (cycle 510) : le clone d'une session neuve peut
+  avoir un `user.name` global différent ; les commits partent alors sous ce nom, ce que la règle
+  « tout le projet est au nom de Mathis » interdit, et la CI (job `messages`) ne le voit pas.
+  Avant le premier commit : `git config user.name` puis, s'il diffère des auteurs de
+  `git log origin/main`, `git config user.name "Mathis BENSACQ"` et `user.email` de même.
+  Avant de pousser : `git log origin/main..HEAD --format='%an %cn'`. (2026-12-21)
 - **Nouveau fichier e2e d'un scénario : le nom peut déjà exister** (cycle 501, #1291) : le
   scénario « Les plantes qui boivent les nitrates » allait s'écrire dans
   `e2e/scenario-plantes-nitrates.spec.ts`, qui porte déjà « Les plantes et les nitrates » (#1131) ;
