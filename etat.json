@@ -18560,6 +18560,12 @@
           "debut": "2026-12-21T23:41:28.608Z",
           "fin": "2026-12-21T23:42:18.700Z",
           "note": "Issue #1324 : le corydora monte avaler de l'air jusqu'à la surface (S), reportée du c512 ; critère 4 de #1308 révisé à 15 % (mesures 11-14 %) pour débloquer #1332 ; #1333 et #1331 restent au backlog (mineurs)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T23:42:53.323Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
