@@ -18365,6 +18365,24 @@
         }
       },
       "metriques": {}
+    },
+    "508": {
+      "numero": 508,
+      "date": "2026-12-21",
+      "debut": "2026-12-21T08:31:02.365Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T08:31:02.365Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
