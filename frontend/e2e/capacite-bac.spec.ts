@@ -229,4 +229,51 @@ test.describe('Capacité : suit le redimensionnement du bac (#1319)', () => {
     await expect(plus).toHaveAttribute('aria-disabled', 'true');
     expect(errors).toEqual([]);
   });
+
+  test('bac rétréci à 60 cm : alerte et refus ; dimensions rétablies et relues', async ({
+    page,
+  }) => {
+    const errors = await openScene(page, '?environnement=eaufroide&vitesse=0');
+    const capacity = async () => Number(await hostEl(page).getAttribute('data-aqfish-capacity'));
+    const alert = section(page).locator('[data-capacity-alert]');
+    const line = section(page).locator('[data-capacity]');
+    const resize = async (cm: number) => {
+      await startEditing(page);
+      await page.locator('[data-dimension="width"]').fill(String(cm));
+      await expect(hostEl(page)).toHaveAttribute('data-aqfish-tank', new RegExp(`^${cm / 100}:`), {
+        timeout: 120_000,
+      });
+      await page.getByRole('button', { name: 'Terminer' }).click();
+      await expect(hostEl(page)).toHaveAttribute('data-aqfish-editing', 'false');
+    };
+
+    const before = await capacity();
+    const axolotls = await count(page, 'axolotl');
+
+    await resize(60);
+    await expect.poll(capacity).toBeGreaterThan(100);
+    await ouvrirReglages(page, 'Population');
+    await expect(alert).toContainText('Aucun animal n’a été retiré');
+    await expect(page.getByRole('button', { name: 'Ajouter un axolotl' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(await count(page, 'axolotl')).toBe(axolotls);
+    const shrunk = (await line.textContent())!;
+    await fermerReglages(page);
+
+    // La sauvegarde garde les nouvelles dimensions : même ligne après rechargement.
+    await page.goto('/?vitesse=0');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await ouvrirReglages(page, 'Population');
+    await expect(line).toHaveText(shrunk);
+    await fermerReglages(page);
+
+    await resize(100);
+    await expect.poll(capacity).toBe(before);
+    await ouvrirReglages(page, 'Population');
+    await expect(line).toContainText('% de la capacité');
+    await expect(alert).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
 });
