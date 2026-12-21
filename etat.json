@@ -18380,6 +18380,12 @@
           "debut": "2026-12-21T08:31:02.365Z",
           "fin": "2026-12-21T08:32:22.529Z",
           "note": "Issue #1319 : la capacité affichée ne suit pas un redimensionnement du bac (S) ; bug majeur préféré à #1308 ; #1308 et #1320 candidats, c509 = dette world.ts"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T08:33:11.502Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
