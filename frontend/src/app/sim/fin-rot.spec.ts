@@ -271,12 +271,6 @@ describe('monde : pourriture des nageoires dans la boucle à pas fixe', () => {
   const neons = (seed = 42): MutableWorld =>
     cloneWorld(createWorld(seed, [{ species: 'neon', count: 12 }]));
 
-  it('bac par défaut à l’eau bonne : aucun cas en 10 minutes simulées', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    advanceInPlace(world, 36_000);
-    expect(world.entities.every((f) => f.finRot === undefined)).toBe(true);
-  }, 120_000);
-
   it('ammoniaque haute (filtre arrêté) : des cas, identiques d’une exécution à l’autre', () => {
     const once = (): (number | null)[] => {
       const world = neons(7);

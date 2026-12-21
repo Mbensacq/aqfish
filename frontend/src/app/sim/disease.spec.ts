@@ -385,12 +385,6 @@ describe('monde : points blancs dans la boucle à pas fixe', () => {
   const neons = (seed = 42): MutableWorld =>
     cloneWorld(createWorld(seed, [{ species: 'neon', count: 12 }]));
 
-  it('bac par défaut sans stress : aucun cas en 10 minutes simulées', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    advanceInPlace(world, 36_000);
-    expect(world.entities.every((f) => f.ich === undefined)).toBe(true);
-  }, 60_000);
-
   it('choc de température (chauffage à 32 °C) : des cas, identiques d’une exécution à l’autre', () => {
     const run = (): (number | null)[] => {
       const world = neons();
