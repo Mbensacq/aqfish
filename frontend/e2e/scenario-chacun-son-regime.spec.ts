@@ -122,3 +122,41 @@ test.describe('en anglais', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('guide : le bouton de lancement ouvre le scénario à sa première consigne', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => localStorage.setItem('aqfish.guide-debutant.v1', 'vu'));
+  await page.goto('/?vitesse=0&camera=three-quarter');
+  await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+  await page.locator('[data-wiki-toggle]').click();
+  await page.locator('[data-wiki-beginner-guide]').click();
+  await page.locator('[data-guide-scenario="chacun-son-regime"]').click();
+  const panel = page.locator('[data-classroom-scenario]');
+  await expect(panel).toHaveAttribute('data-scenario', 'chacun-son-regime');
+  await expect(panel).toHaveAttribute('data-step', ETAPES[0]);
+  await expect(panel).toHaveAttribute('data-done', '0');
+  expect(errors).toEqual([]);
+});
+
+test.describe('sur téléphone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('la touche G coche la première consigne sans débordement horizontal', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/?scenario=chacun-son-regime&vitesse=0');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    const panel = page.locator('[data-classroom-scenario]');
+    await expect(panel).toHaveAttribute('data-step', ETAPES[0]);
+    await page.keyboard.press('g');
+    await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+    await expect(panel).toHaveAttribute('data-done', '1');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+    expect(errors).toEqual([]);
+  });
+});
