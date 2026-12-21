@@ -18464,6 +18464,12 @@
           "debut": "2026-12-21T14:05:54.414Z",
           "fin": "2026-12-21T15:09:31.963Z",
           "note": "Verdict RÉSERVES : #1330 OK (e2e ajouté, CI verte), #1322 partiel fondé (Refs #1313), #1329 CI relancée (job unitaire annulé à 20 min, fusionner #1322 d'abord) ; commits signés « Claude », squash sans Co-authored-by ; 1 bug #1331 ; captures publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-21T15:10:18.164Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
