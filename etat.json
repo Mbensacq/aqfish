@@ -18394,10 +18394,10 @@
           "note": "Verdict OK (PR #1321), 0 bug, 1 e2e ajouté (rétrécissement + rechargement), CI verte sur 843fc3f, captures publiées (5 angles identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T10:22:32.460Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T11:16:09.255Z",
+          "note": "PR #1321 fusionnée → v1.61.4 ; release et déploiement verts ; CI main rouge au 1er passage (e2e 6/7 : apt packages.microsoft.com 403 à l'installation des navigateurs, infra) puis verte à la relance ; « Espèces encore possibles (0 sur 3) » avec white cloud ajoutable noté dans la revue, à confirmer ; suppression de branche refusée (connu)"
         }
       },
       "metriques": {}
