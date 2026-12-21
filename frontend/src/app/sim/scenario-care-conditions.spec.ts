@@ -295,6 +295,21 @@ const CASES: Readonly<Record<CareCondition['kind'], CareCase>> = {
       { facts: { speciesPresent: 3, incompatiblePairs: Number.NaN } },
     ],
   },
+  'deficiency-at-most': {
+    condition: { kind: 'deficiency-at-most', deficiency: 0.3 },
+    met: [
+      { facts: { herbivores: 6, worstDeficiency: 0.3 } },
+      { facts: { herbivores: 1, worstDeficiency: 0 } },
+    ],
+    unmet: [
+      { facts: { herbivores: 6, worstDeficiency: 0.31 } },
+      { facts: { herbivores: 0, worstDeficiency: 0 } },
+      { facts: { herbivores: 6, worstDeficiency: Number.NaN } },
+      { facts: { herbivores: 6, worstDeficiency: Infinity } },
+      { facts: { herbivores: Number.NaN, worstDeficiency: 0 } },
+      { facts: { herbivores: Infinity, worstDeficiency: 0 } },
+    ],
+  },
   'hardness-compatible-species': {
     condition: { kind: 'hardness-compatible-species', count: 3 },
     met: [

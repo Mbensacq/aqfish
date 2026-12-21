@@ -1746,6 +1746,15 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Seuil « au plus » d'une carence : l'arrondi de 0,6 − 0,2 dépasse 0,4** (cycle 506, #1304) :
+  la carence avance par pas de `DEFICIENCY_STEP` (0,2) ; partie de `3 × 0,2`
+  (0,6000000000000001), elle vaut 0,4000000000000001 après un granulé végétal, et
+  `deficiency-at-most` 0,4 restait fausse. Placer un seuil entre deux pas
+  (`DEFICIENCY_THRESHOLD − DEFICIENCY_STEP / 4`, 0,45), ou en dessous d'un pas entier avec marge
+  (0,3 contre 0,2000000000000001). Même prudence pour toute grandeur qui avance par pas
+  décimaux. Corollaire : `sim/classroom-scenario.ts` est à la limite de 600 lignes ; l'état de
+  départ des animaux est sorti dans `sim/scenario-start-animals.ts`, y ajouter les prochains
+  champs de départ portant sur les animaux. (2026-12-21)
 - **Extraire une condition : ne pas inverser ses comparaisons** (cycle 432, #1143) : en
   sortant le filtre de `nearestPellet` dans une fonction, réécrire
   `y < min || y > max` en `y >= min && y <= max` (« éligible » au lieu d'« écarté ») change le

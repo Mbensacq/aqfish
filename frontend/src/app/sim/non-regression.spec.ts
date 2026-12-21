@@ -35,6 +35,7 @@ import { HARD_WATER_SCENARIO } from './classroom-scenario-hard-water';
 import { NITRATE_PLANTS_SCENARIO } from './classroom-scenario-nitrate-plants';
 import { LONELY_SCHOOL_SCENARIO } from './classroom-scenario-lonely-school';
 import { WHO_EATS_SCENARIO } from './classroom-scenario-who-eats-whom';
+import { DIET_SCENARIO } from './classroom-scenario-diet';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -163,6 +164,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  * sous son groupe minimal.
  * « Qui mange qui » (#1303) : bac mûr, six néons et six crevettes cerises, nourri ; couvre une
  * colonie de crevettes avec un banc de poissons.
+ * « Chacun son régime » (#1304) : bac mûr, six otocinclus déjà carencés, nourri ; couvre une
+ * carence alimentaire portée dès le départ.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
@@ -200,6 +203,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'plantes-boivent-nitrates': ['13a2378a090ef4', '164d1bd1a1ad6f', '0ff305c5705683'],
   'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '1d84ab3f817053'],
   'qui-mange-qui': ['06b11fbb9a9674', '0a68737a54c99a', '05407f96410c98'],
+  'chacun-son-regime': ['0223b2936e08fc', '1cddd7c7896eba', '0ca3a9fb3386be'],
 };
 
 /**
@@ -753,6 +757,19 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « qui-mange-qui » changées. Si le changement de ` +
           `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['qui-mange-qui']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Chacun son régime », nourri : otocinclus carencés (#1304)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(DIET_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « chacun-son-regime » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['chacun-son-regime']);
     },
     TIMEOUT_MS,
   );

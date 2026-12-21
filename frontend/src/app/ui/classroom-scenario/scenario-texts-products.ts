@@ -2,7 +2,7 @@ import type { ScenarioKeys } from './scenario-texts';
 
 /**
  * Clés des textes des scénarios de l'épopée « Classe : produits et gestes » (v1.58, #1259,
- * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290, #1291) et de l'épopée v1.61 « Classe : qui vit avec qui » (#1302, #1303), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
+ * #1260, #1261, #1262, #1263, ADR 0214) et de l'épopée v1.59 « Classe : observer avant d'agir » (#1274, #1275, #1276, #1277, #1278) et de l'épopée v1.60 « Classe : les machines et le rythme du bac » (#1287, #1288, #1289, #1290, #1291) et de l'épopée v1.61 « Classe : qui vit avec qui » (#1302, #1303, #1304), reprises par `SCENARIO_KEYS`. À part de `scenario-texts.ts`, qui atteint la limite
  * de taille des fichiers.
  */
 export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
@@ -542,6 +542,37 @@ export const PRODUCTS_SCENARIO_KEYS: Readonly<Record<string, ScenarioKeys>> = {
         action: 'scenario.quiMangeQui.check.action',
         why: 'scenario.quiMangeQui.check.why',
         hint: 'scenario.quiMangeQui.check.hint',
+      },
+    },
+  },
+  'chacun-son-regime': {
+    title: 'scenario.chacunSonRegime.title',
+    conclusion: 'scenario.chacunSonRegime.conclusion',
+    goal: 'scenario.chacunSonRegime.goal',
+    steps: {
+      read: {
+        title: 'scenario.chacunSonRegime.read.title',
+        action: 'scenario.chacunSonRegime.read.action',
+        why: 'scenario.chacunSonRegime.read.why',
+        hint: 'scenario.chacunSonRegime.read.hint',
+      },
+      relief: {
+        title: 'scenario.chacunSonRegime.relief.title',
+        action: 'scenario.chacunSonRegime.relief.action',
+        why: 'scenario.chacunSonRegime.relief.why',
+        hint: 'scenario.chacunSonRegime.relief.hint',
+      },
+      keep: {
+        title: 'scenario.chacunSonRegime.keep.title',
+        action: 'scenario.chacunSonRegime.keep.action',
+        why: 'scenario.chacunSonRegime.keep.why',
+        hint: 'scenario.chacunSonRegime.keep.hint',
+      },
+      check: {
+        title: 'scenario.chacunSonRegime.check.title',
+        action: 'scenario.chacunSonRegime.check.action',
+        why: 'scenario.chacunSonRegime.check.why',
+        hint: 'scenario.chacunSonRegime.check.hint',
       },
     },
   },

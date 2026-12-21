@@ -1,4 +1,11 @@
 import {
+  DIET_DAYS,
+  DIET_PREY_MEALS,
+  DIET_RELIEF_PERCENT,
+  DIET_TARGET_PERCENT,
+  DIET_THRESHOLD_PERCENT,
+} from '../../sim/classroom-scenario-diet';
+import {
   WHO_EATS_FISH_START,
   WHO_EATS_NEIGHBOUR_COUNT,
   WHO_EATS_PREY_START,
@@ -516,4 +523,27 @@ export const SCENARIO_PRODUCTS_FR = {
   'scenario.quiMangeQui.check.action': `La consigne se coche quand le bac compte au moins ${WHO_EATS_SPECIES} espèces et qu’aucune paire n’est déconseillée : ni prédateur avec sa proie, ni deux territoriaux, ni eau froide avec eau tropicale.`,
   'scenario.quiMangeQui.check.why':
     'Un seul mauvais voisin suffit : on relit la fiche de chaque espèce du bac, pas seulement celle du dernier acheté.',
+  'scenario.condition.deficiencyAtMost':
+    'Carence la plus forte des herbivores : au plus {value} %, au moins un herbivore dans le bac',
+  'scenario.chacunSonRegime.title': 'Chacun son régime',
+  'scenario.chacunSonRegime.goal':
+    'Lire le régime d’un animal sur sa fiche, choisir une nourriture qui lui convient, et voir une carence alimentaire se résorber.',
+  'scenario.chacunSonRegime.conclusion':
+    'La nourriture se choisit d’après le régime de la fiche : des proies affaiblissent un herbivore, alors que des végétaux le remettent d’aplomb. On lit la fiche de l’animal avant d’acheter sa nourriture.',
+  'scenario.chacunSonRegime.read.title': 'Lire le régime et choisir la nourriture',
+  'scenario.chacunSonRegime.read.action':
+    'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois.',
+  'scenario.chacunSonRegime.read.why': `L’otocinclus est herbivore (Seriously Fish). Nourri de proies congelées, ${DIET_PREY_MEALS} repas de suite, il souffre d’une carence : il nage moins vite et ses couleurs ternissent. Seule la nourriture animale donne cette carence à un herbivore.`,
+  'scenario.chacunSonRegime.relief.title': 'Voir la carence reculer',
+  'scenario.chacunSonRegime.relief.action': `Laissez tourner le bac (vitesse ×4) et donnez la même nourriture végétale matin et soir, deux clics à chaque repas. La consigne se coche quand plus aucun otocinclus ne souffre : carence la plus forte à ${DIET_RELIEF_PERCENT} % au plus, sous le seuil de ${DIET_THRESHOLD_PERCENT} %.`,
+  'scenario.chacunSonRegime.relief.why':
+    'Chaque granulé végétal mangé résorbe un peu de la carence. Un poisson ne mange que s’il a faim : des repas réguliers nourrissent tout le groupe, une grosse ration finit au fond (approximation de jeu).',
+  'scenario.chacunSonRegime.keep.title': 'Garder le régime végétal',
+  'scenario.chacunSonRegime.keep.action': `Continuez les repas végétaux, matin et soir : la consigne se coche après ${DIET_DAYS} jours de jeu depuis le début du scénario.`,
+  'scenario.chacunSonRegime.keep.why':
+    'Un animal qui ne souffre plus n’est pas encore remis : sa carence ne redescend que d’un cran à chaque granulé adapté (approximation de jeu).',
+  'scenario.chacunSonRegime.check.title': 'Relever la carence',
+  'scenario.chacunSonRegime.check.action': `La consigne se coche quand la carence la plus forte des otocinclus est redescendue à ${DIET_TARGET_PERCENT} % au plus, sous le seuil de souffrance de ${DIET_THRESHOLD_PERCENT} %. Continuez les repas végétaux tant qu’elle ne l’est pas.`,
+  'scenario.chacunSonRegime.check.why':
+    'Un seul otocinclus encore carencé suffit à laisser la consigne fausse : on soigne tout le groupe, pas seulement ceux qui mangent les premiers.',
 } as const;

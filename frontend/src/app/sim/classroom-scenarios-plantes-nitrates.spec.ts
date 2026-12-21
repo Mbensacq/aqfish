@@ -115,10 +115,10 @@ function reading(world: World): { nitrate: number; cover: number } {
 }
 
 describe('scénario « Les plantes qui boivent les nitrates » (#1291)', () => {
-  it('valide, proposé troisième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé quatrième en partant de la fin, intermédiaire, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(NITRATE_PLANTS_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('plantes-boivent-nitrates')).toBe(NITRATE_PLANTS_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-3)).toBe(NITRATE_PLANTS_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-4)).toBe(NITRATE_PLANTS_SCENARIO);
     expect(NITRATE_PLANTS_SCENARIO.level).toBe('intermediaire');
     expect(NITRATE_PLANTS_SCENARIO.durationMinutes).toBe(30);
     expect(NITRATE_PLANTS_SCENARIO.steps.map((step) => step.condition)).toEqual([

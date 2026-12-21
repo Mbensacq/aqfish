@@ -1846,3 +1846,44 @@ voisins compatibles.
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.quiMangeQui.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `qui-mange-qui`.
+
+## Lot 58 : « Chacun son régime » (#1304, Dev, cycle 506)
+
+Troisième scénario de l'épopée v1.61 « Classe : qui vit avec qui » : lire le régime sur la fiche,
+choisir une nourriture adaptée et voir une carence alimentaire se résorber.
+
+- **Ce que la simulation fait** (`sim/food-deficiency.ts`, ADR 0196, inchangé) : chaque granulé
+  animal mangé par un herbivore ajoute `DEFICIENCY_STEP` (0,2) à sa carence ; chaque granulé
+  végétal ou mixte (paillettes, granulés) en retire autant. La carence fait souffrir à partir de
+  `DEFICIENCY_THRESHOLD` (0,5). Les paillettes ne donnent jamais de carence : aucun texte ne le
+  dit.
+- **Bac de départ** : tropical mûr, six otocinclus (groupe minimal de la fiche), seuls, pour
+  qu'aucun nageur rapide ne prenne les pastilles (#1308). Nouveau champ de départ
+  `herbivoreDeficiency` (réel dans [0, 1], import JSON validé) : chaque herbivore part à
+  `3 × DEFICIENCY_STEP` (0,6), trois granulés de proies congelées. Le champ `deficiency` existait
+  déjà dans le monde et la sauvegarde : aucun format ne change.
+- **Condition** `deficiency-at-most` (`deficiency` dans [0, 1[ ; à 1, toute carence la
+  remplirait) : vraie quand le bac compte au moins un herbivore (régime de la fiche) et que la
+  carence **la plus forte** parmi eux est au seuil au plus. Faits `herbivores` et
+  `worstDeficiency` (`sim/scenario-deficiency.ts`) ; une carence non finie reste le relevé et ne
+  remplit jamais la condition.
+- **Consignes** (quatre) : nourrir (`fed`) après avoir lu le régime et choisi une nourriture
+  végétale ; `deficiency-at-most` 0,45 (`DEFICIENCY_THRESHOLD − DEFICIENCY_STEP / 4` : plus aucun
+  ne souffre ; 0,4 aurait échoué sur 0,6 − 0,2 = 0,4000000000000001) ; deux jours de jeu ;
+  `deficiency-at-most` 0,3 (`DEFICIENCY_RELIEVED`, seuil moins un pas).
+- **Vérifié au pas fin** : deux repas par jour de jeu, deux dépôts de pastilles au centre à
+  chacun, terminent le scénario en moins de quatre jours de jeu (la séance de 20 min à ×4). Un
+  seul repas par jour, même de trois ou quatre dépôts, laissait au moins un otocinclus au-dessus
+  de 0,3 après trois jours (essais au pas fin, graine du scénario) : un poisson ne mange que s'il
+  a faim et un granulé non mangé se décompose. Des proies au même rythme font monter la carence et
+  bloquent à la deuxième consigne.
+- **Limite** : la condition n'a pas de mémoire des individus (comme #1220) ; remplacer tout le
+  groupe par des otocinclus neufs la remplirait. Retirer les herbivores, ou en ajouter un sain à
+  côté des carencés, ne la remplit pas (testé). La carence n'a pas d'affichage chiffré dans
+  l'interface : l'élève la voit à la nage et aux couleurs, et à la consigne cochée.
+- **Code** : l'état de départ des animaux (malades, alevins, carence) sort de
+  `sim/classroom-scenario.ts` vers `sim/scenario-start-animals.ts`, pour la limite de taille des
+  fichiers ; même ordre, empreintes inchangées.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.chacunSonRegime.*`,
+  `scenario.condition.deficiencyAtMost`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `chacun-son-regime`.
