@@ -18430,10 +18430,10 @@
           "note": "Verdict KO (PR #1322) : seul le critère 12 min non atteint, aucune régression ; si fusion partielle, Refs et non Closes #1313 ; 1 bug #1323 (mutation hebdo vide), captures publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T13:17:02.627Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T13:17:52.357Z",
+          "note": "Corrections demandées sur #1322 (a-corriger) : QA KO fondé, job unitaire 14 min 27 s > 12 min ; code sain ; piste env node pour sim/, sinon Refs #1313 et fusion partielle au passage suivant ; pas de version"
         }
       },
       "metriques": {}
