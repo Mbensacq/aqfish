@@ -114,12 +114,20 @@ describe('TankPlaceController (#696)', () => {
   it('dimensions : appliquées, vue recadrée, sélection hors du décor oubliée', () => {
     selected = 0;
     place.setTankDimensions({ ...DEFAULT_TANK, width: 1.4 });
-    expect(calls).toEqual(['chute', 'dimensions', 'vue:three-quarter', 'sauvegarde', 'image']);
+    // La population suit le nouveau volume (capacité, effectifs maximaux, #1319).
+    expect(calls).toEqual([
+      'chute',
+      'dimensions',
+      'effectifs',
+      'vue:three-quarter',
+      'sauvegarde',
+      'image',
+    ]);
     // Monde sans décor : la sélection, hors du décor, n'est pas reposée sur la vue.
     expect(decorSelections).toEqual([]);
   });
 
-  it('dimensions inchangées : la chute se termine, rien d’autre', () => {
+  it('dimensions inchangées : la chute se termine, rien d’autre (ni relevé de population)', () => {
     place.setTankDimensions(DEFAULT_TANK);
     expect(calls).toEqual(['chute']);
   });
@@ -136,6 +144,15 @@ describe('TankPlaceController (#696)', () => {
     expect(calls).toEqual([]);
     place.setPondShape('haricot');
     expect(world.shape).toBe('haricot');
-    expect(calls).toEqual(['chute', 'dimensions', 'vue:top', 'sauvegarde', 'image']);
+    expect(calls).toEqual(['chute', 'dimensions', 'effectifs', 'vue:top', 'sauvegarde', 'image']);
+  });
+
+  it('dimensions ou forme en capture : rien, pas même le relevé de population (#1319)', () => {
+    capture = true;
+    place.setTankDimensions({ ...DEFAULT_TANK, width: 1.4 });
+    world = createWorld(5, [], [], [], 'bassin') as MutableWorld;
+    place.setPondShape('haricot');
+    expect(world.shape ?? 'rectangle').toBe('rectangle');
+    expect(calls).toEqual([]);
   });
 });

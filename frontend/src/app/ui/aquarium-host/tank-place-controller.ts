@@ -171,10 +171,14 @@ export class TankPlaceController {
     this.reshaped(world, () => undefined);
   }
 
-  /** Bac redimensionné ou reformé : relevé, vue recréée sur le préréglage actif, enregistré. */
+  /**
+   * Bac redimensionné ou reformé : relevés (dimensions, puis population, dont la capacité suit
+   * le nouveau volume d'eau, #1319), vue recréée sur le préréglage actif, enregistré.
+   */
   private reshaped(world: MutableWorld, afterView: () => void): void {
     const { ports } = this;
     ports.readouts.refreshTankDimensions();
+    ports.readouts.refreshPopulation();
     ports.probe.publishFood(world);
     ports.createView(ports.activePreset() ?? environmentById(world.environment).defaultCamera);
     afterView();
