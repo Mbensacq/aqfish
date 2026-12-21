@@ -18322,10 +18322,10 @@
           "note": "Verdict RÉSERVES (3 mineures), 1 issue bug (#1315), 2 e2e ajoutés (CI verte), captures publiées (5 angles identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T04:53:43.732Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T05:47:13.190Z",
+          "note": "PR #1314 fusionnée → v1.61.2 ; release, déploiement et CI main verts ; job unitaire de la PR annulé au délai de 20 min puis vert à la relance (#1313) ; réserves QA en dette #1316 ; suppression de branche refusée (connu) ; #939 toujours en validation-mathis"
         }
       },
       "metriques": {}
