@@ -18498,8 +18498,8 @@
         "qa": {
           "statut": "termine",
           "debut": "2026-12-21T17:55:13.612Z",
-          "fin": "2026-12-21T18:31:43.693Z",
-          "note": "Verdict KO (seul critère 4 : ~10 granulés pourris par ration, déclaré par Dev ; pas de régression, fusion partielle possible avec Refs #1308), 1 bug #1333, e2e ajouté, CI verte sur a789395f, captures publiées"
+          "fin": "2026-12-21T18:31:58.492Z",
+          "note": "Verdict KO (seul critère 4 : ~10 granulés pourris par ration, déclaré par Dev ; aucune régression ; la Revue applique revue.md sur ce KO), 1 bug #1333, e2e ajouté, CI verte sur a789395f, captures publiées"
         }
       },
       "metriques": {}
