@@ -6,13 +6,42 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
+  (cycle 509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s
+  (job annulé sur `bb88334`). Le journal du runner (`tests 2012.91s` pour 786 s de mur) montre
+  la somme répartie sur `nombre de cœurs - 1` processus, le défaut de Vitest (trois sur le
+  runner à quatre cœurs), et quelques tests qui simulaient plusieurs fois la même chose.
+  **Fausse piste : un processus par cœur.** `maxWorkers: '100%'` (fichier passé par l'option
+  `runnerConfig` du constructeur dans `angular.json`, qui s'applique bien) a donné 652 s de mur
+  à la première exécution, puis 874 s à la seconde, avec un test à 65 s pour un délai de 60 s :
+  la somme des durées enfle (2 239 puis 3 056 s), le gain n'est pas fiable et les délais en
+  souffrent. Retiré. Fait : les quatre « bac par défaut, 10 minutes, aucun cas » de `disease`,
+  `velvet`, `dropsy`, `fin-rot` regroupés dans `default-tank-diseases.spec.ts` (une simulation
+  partagée par `beforeAll`) ; `world-feeder` ramené à deux jours au pas fin ; 12 néons au lieu
+  de 24 dans « eau chargée longtemps » (`dropsy`) ; délai de « Chacun son régime » à 180 s
+  (31 à 65 s en CI). Trouver les fichiers lourds sans relancer 20 min en local : le journal du
+  job (`gh api repos/<dépôt>/actions/jobs/<id>/logs`) donne la durée de chaque fichier et des
+  tests de plus de 300 ms. En local (2 cœurs, un seul processus), `ng test` complet avec
+  couverture dépasse 40 min : mesurer par fichier avec
+  `npx vitest run --globals --maxWorkers=1 --reporter=json` (specs de `sim/`). **Deuxième
+  fausse piste (cycle 510) : environnement `node` pour `sim/`.** Le constructeur interdit
+  `test.projects` et Vitest 4 n'a plus `environmentMatchGlobs`, mais Vitest lit bien la ligne
+  `// @vitest-environment node` dans la source de chaque spec. Localement, sans couverture,
+  60 petites specs passent de 36 à 28 s ; avec couverture, aucun gain (104 s des deux côtés).
+  En CI, pire : 966 s de mur au lieu de 786 s, préparation 98 s au lieu de 3 s, imports 73 s au
+  lieu de 24 s : avec `isolate: false` (imposé par `ng test`), deux environnements dans les
+  mêmes processus font rejouer la préparation à chaque changement. Retiré. Piste restante, la
+  plus forte : la couverture v8 triple localement la durée des specs de `sim/` (38 s sans,
+  104 s avec, mêmes 60 fichiers) ; la CI lance `npm run test:coverage`. Aussi : tests au pas
+  fin des scénarios de classe (`distributeur-week-end` 70 s, `chacun-son-regime` 46 s). Avant
+  d'ajouter un test lourd, chercher si un autre fichier ne simule pas déjà le même monde. (2026-12-21)
 - **`world-feeder.spec.ts` dépasse son délai de 180 s en CI** (cycle 505, PR #1311) : le test
   « pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours »
   (#1296, `FINE_STEP_TEST_MS`) a pris 192 s sur le runner et fait échouer le job unitaire, alors
   qu'il passe en local et sur `main` (job unitaire de 20 min). Les tests ajoutés par la PR
   duraient moins de 0,3 s chacun : charge du runner, pas régression. Relancer la CI une fois ;
   s'il recommence, raccourcir ce test (moins de jours au pas fin) dans un lot de dette plutôt
-  que d'allonger le délai sans fin. (2026-12-21)
+  que d'allonger le délai sans fin. (2026-12-21) Fait au cycle 509 (#1313) : deux jours.
 - **`npx vitest run --globals` ne vérifie pas les types** (cycle 504, #1302) : un champ ajouté à
   `ScenarioFacts` passait les 5 942 tests de `src/app/sim` sous Vitest seul, mais `ng test`
   refusait la compilation : `classroom-scenario.spec.ts` (« tout rempli d'un coup ») écrit un

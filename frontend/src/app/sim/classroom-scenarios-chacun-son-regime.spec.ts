@@ -41,8 +41,11 @@ import type { SpeciesId } from './species';
 import { advanceInPlace, feedInPlace } from './world';
 import type { MutableWorld } from './world-types';
 
-/** Délai des tests qui simulent des jours de jeu au pas fin (`docs/PIEGES.md`, tests longs). */
-const LONG_TEST_MS = 60_000;
+/**
+ * Délai des tests qui simulent des jours de jeu au pas fin (`docs/PIEGES.md`, tests longs) :
+ * 31 à 65 s sur le runner (#1313) pour ~8 s en local, d'où 180 s, nettement au-dessus.
+ */
+const LONG_TEST_MS = 180_000;
 
 /** Pas fins (`SIM_DT`) d'un tronçon de simulation : une minute de jeu. */
 const CHUNK_STEPS = Math.round(60 / SIM_DT);

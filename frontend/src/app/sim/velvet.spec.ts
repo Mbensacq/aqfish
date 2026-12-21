@@ -308,12 +308,6 @@ describe('monde : velours dans la boucle à pas fixe', () => {
   const tank = (seed = 42, count = 12): MutableWorld =>
     cloneWorld(createWorld(seed, [{ species: 'neon', count }]));
 
-  it('bac par défaut sain : aucun cas en 10 minutes simulées', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    advanceInPlace(world, 36_000);
-    expect(world.entities.every((f) => f.velvet === undefined)).toBe(true);
-  }, 60_000);
-
   it('choc de température : des cas, identiques d’une exécution à l’autre', () => {
     const once = (): (number | null)[] => {
       const world = tank();
