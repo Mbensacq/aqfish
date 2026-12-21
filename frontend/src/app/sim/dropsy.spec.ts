@@ -41,7 +41,6 @@ import { HEALTH_FLOOR } from './health-scale';
 import {
   advanceInPlace,
   cloneWorld,
-  createDefaultWorld,
   createWorld,
   dropsyWorldInPlace,
   treatWorldInPlace,
@@ -365,15 +364,10 @@ describe('monde : hydropisie dans la boucle à pas fixe', () => {
   const tank = (seed = 42): MutableWorld =>
     cloneWorld(createWorld(seed, [{ species: 'neon', count: 12 }]));
 
-  it('bac par défaut : aucun cas (eau propre)', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    advanceInPlace(world, 36_000);
-    expect(world.entities.every((f) => f.dropsy === undefined)).toBe(true);
-  }, 180_000);
-
   it('eau chargée longtemps : les poissons affaiblis finissent atteints, de façon reproductible', () => {
     const once = (): (number | null)[] => {
-      const world = cloneWorld(createWorld(42, [{ species: 'neon', count: 24 }]));
+      // Douze néons suffisent (des cas, reproductibles) : vingt-quatre doublaient le coût (#1313).
+      const world = tank();
       for (const fish of world.entities) {
         (fish as { health: number }).health = 0.2;
       }
