@@ -18444,7 +18444,7 @@
       "debut": "2026-12-21T13:18:36.126Z",
       "type": "retro",
       "issue": 1328,
-      "pr": null,
+      "pr": 1322,
       "version": null,
       "phases": {
         "planif": {
