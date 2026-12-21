@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { compatibility, TEMPERAMENTS } from './compatibility';
 import { ENVIRONMENT_IDS, environmentById, environmentWater } from './environment';

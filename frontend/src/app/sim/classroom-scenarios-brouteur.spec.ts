@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { ALGAE_PATCH_COUNT, algaeCoverage, ALGAE_WATCH_COVERAGE } from './algae';

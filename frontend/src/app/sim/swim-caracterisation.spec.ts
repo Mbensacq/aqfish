@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { stepWalker, type WalkerGround } from './axolotl';
 import { ENVIRONMENTS } from './environment';
 import type { Vec3 } from './flocking';

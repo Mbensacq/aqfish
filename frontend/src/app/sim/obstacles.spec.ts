@@ -1,4 +1,3 @@
-// @vitest-environment node
 import type { Vec3 } from './flocking';
 import { createPrng } from '../core/random/prng';
 import { DEFAULT_DECOR, decorObstacles } from './decor';

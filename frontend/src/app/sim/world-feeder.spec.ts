@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { FEEDER_DEFAULT_HOURS } from './auto-feeder';

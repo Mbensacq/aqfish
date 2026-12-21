@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ENVIRONMENT_IDS } from './environment';
 import {
   BEAM_DROP,

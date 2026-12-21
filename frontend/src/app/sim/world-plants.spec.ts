@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ALGAE_PATCH_COUNT, type AlgaePatch } from './algae';
 import { DEFAULT_DECOR } from './decor';
 import { environmentWater } from './environment';

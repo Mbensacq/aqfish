@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ICH_AGGRAVATED_AT, ICH_VISIBLE_AT } from './disease';
 import {
   DEAD_FLOAT_SPEED,

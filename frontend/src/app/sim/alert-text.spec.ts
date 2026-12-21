@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {
   ALERT_TEXTS,
   alertText,

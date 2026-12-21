@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { MAX_STEPS_PER_FRAME, SIM_DT } from './constants';
 import { fixedStepInto, type FixedStepState } from './fixed-step';
 import { DEFAULT_SIM_SPEED, isSimSpeed, maxStepsForSpeed, scaledDt, SIM_SPEEDS } from './sim-speed';

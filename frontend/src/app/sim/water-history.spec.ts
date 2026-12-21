@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { SIM_DT } from './constants';
 import { freshWater, type WaterState } from './water';
 import { phBands } from './water-ph';

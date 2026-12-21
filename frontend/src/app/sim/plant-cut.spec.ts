@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {
   CARE_SESSION_TEXT,
   careSessionPruned,

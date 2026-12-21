@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { deriveSeed } from '../core/random/prng';
 import { SIM_DT } from './constants';
 import { createDayClock } from './daylight';

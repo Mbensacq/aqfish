@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { MAX_TOTAL_FISH, SIM_DT } from './constants';
 import {
   clutchSize,

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { SIM_DT } from './constants';
 import { CORYDORA, NEON } from './species';
 import { waterVolume, type Box3 } from './tank';

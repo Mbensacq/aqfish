@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {
   compatibility,
   EXTRA_PREDATORS,

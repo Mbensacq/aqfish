@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { dosePhRegulatorInPlace } from './ph-regulator';
 import { freshWater, type MutableWaterState } from './water';
 

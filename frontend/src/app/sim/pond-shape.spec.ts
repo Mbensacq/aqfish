@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { environmentById, environmentWater, placeKey } from './environment';
 import {
   clampIntoBounds,

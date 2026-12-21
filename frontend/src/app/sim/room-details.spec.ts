@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {
   DAY_PHASE_MIN_INTENSITY,
   lightAt,

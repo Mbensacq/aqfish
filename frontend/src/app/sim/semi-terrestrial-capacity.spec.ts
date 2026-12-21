@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { SEMI_TERRESTRIAL_NEEDS } from './semi-terrestrial-needs';

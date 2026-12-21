@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {
   NEST_ABANDON_CELSIUS,
   NEST_ABANDON_HEALTH,

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { SIM_DT } from './constants';
 import { ichDraw, ichStress, ICH_AGGRAVATED_AT } from './disease';
 import type { EnvironmentId } from './environment';

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { scenarioStartWorld } from './classroom-scenario';
 import { FEEDER_CAPACITY } from './auto-feeder';
 import { BACTERIA_STARTER_SCENARIO } from './classroom-scenario-starter';

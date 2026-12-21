@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { HUNGER_DAY_SCALE } from './feeding-constants';
 import { SIM_DT } from './constants';
 import { environmentWater } from './environment';

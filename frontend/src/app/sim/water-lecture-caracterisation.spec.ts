@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import { readWater } from './water';
 

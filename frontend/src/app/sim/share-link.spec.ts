@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { compressText } from '../core/share-codec/share-codec';
 import { createDayClock } from './daylight';
 import { ENVIRONMENT_IDS } from './environment';

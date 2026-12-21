@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ICH_AGGRAVATED_AT, ICH_VISIBLE_AT } from './disease';
 import type { SpeciesId } from './species';
 import {

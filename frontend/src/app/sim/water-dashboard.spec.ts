@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { freshWater, MAX_HEATER_TEMPERATURE, MIN_HEATER_TEMPERATURE } from './water';
 import {
   compoundLevel,

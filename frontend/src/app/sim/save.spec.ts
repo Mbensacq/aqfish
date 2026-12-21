@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { mixWarnings } from './compatibility';
 import { dashboardAlerts } from './dashboard-alerts';
 import { createDayClock } from './daylight';

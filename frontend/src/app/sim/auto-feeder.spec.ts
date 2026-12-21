@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {
   FEEDER_CAPACITY,
   FEEDER_DEFAULT_HOURS,

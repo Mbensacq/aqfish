@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ENVIRONMENT_IDS, placeDimensions } from './environment';
 import { ROOM_LIMITS, WALL_RISE } from './room';
 import { findTankSpot, roomLayoutBlocks, type FloorRect } from './room-layout';

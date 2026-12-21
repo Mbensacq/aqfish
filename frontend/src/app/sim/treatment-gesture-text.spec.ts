@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { SPECIES_LABELS } from './species-catalog';
 import {
   applyTreatmentInPlace,

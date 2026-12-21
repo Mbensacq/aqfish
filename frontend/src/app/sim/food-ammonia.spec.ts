@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { SIM_DT } from './constants';
 import { DEFAULT_DECOR } from './decor';
 import { environmentWater } from './environment';

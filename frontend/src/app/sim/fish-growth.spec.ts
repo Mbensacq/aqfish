@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { ADULT_MIN_SHARE, lifespanSeconds } from './aging';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { createBubbleBuffer } from './bubbles';
 import { type DecorItem } from './decor';
 import { TROPICAL_DECOR } from './tropical-decor';

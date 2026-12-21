@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { AGE_STATUS, ageRows } from './aging-text';
 import { detailRows } from './species-sheet';
 import {

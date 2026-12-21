@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { createDayClock } from './daylight';
 import {
   initialMaintenance,

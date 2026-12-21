@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { DEFAULT_DECOR } from './decor';
 import { SIM_DT } from './constants';
 import { CORYDORA, NEON, SPECIES } from './species';

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {
   ALGAE_COMPETITION_HALF_MG_N_PER_L_DAY,
   algaeCompetitionFactor,

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ICH_VISIBLE_AT } from './disease';
 import { TAP_STRESS_COUNT, type GlassTapState } from './glass-tap';
 import { HUNGRY_AVERAGE, SICK_HEALTH } from './health-summary';

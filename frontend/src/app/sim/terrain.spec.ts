@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { environmentWater, PALUDARIUM } from './environment';
 import type { Box3 } from './tank';
 import {

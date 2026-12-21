@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { scenarioFacts, type ScenarioFacts, type ScenarioProgress } from './classroom-scenario';

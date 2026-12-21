@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { ALGAE_PATCH_COUNT, MAX_LIGHTING_HOURS } from './algae';

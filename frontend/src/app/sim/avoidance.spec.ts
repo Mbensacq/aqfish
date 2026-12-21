@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { deflect, obstacleAvoidance, proximity, wallAvoidance } from './avoidance';
 import type { Vec3 } from './flocking';
 import { createPrng } from '../core/random/prng';

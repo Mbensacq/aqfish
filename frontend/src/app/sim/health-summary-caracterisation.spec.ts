@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ICH_AGGRAVATED_AT, ICH_VISIBLE_AT } from './disease';
 import { DROPSY_ADVANCED_AT, DROPSY_VISIBLE_AT } from './dropsy';
 import { FIN_ROT_ADVANCED_AT, FIN_ROT_VISIBLE_AT } from './fin-rot';

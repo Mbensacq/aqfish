@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { SIM_DT } from './constants';
 import type { Vec3 } from './flocking';
 import { obstacleDistance, sphereObstacle } from './obstacles';

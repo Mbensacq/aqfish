@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { DEFAULT_TANK, SAND_THICKNESS, WATER_LEVEL_RATIO, shrinkBox, waterVolume } from './tank';
 
 describe('waterVolume', () => {

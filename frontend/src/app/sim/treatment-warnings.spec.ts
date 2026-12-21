@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { DROPSY_WRONG_TREATMENT } from './dropsy';
 import { FUNGUS_WRONG_TREATMENT } from './fungus';
 import {

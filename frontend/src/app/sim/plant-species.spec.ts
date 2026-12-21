@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_DECOR, parseDecorItems, validateDecorItem, type DecorItem } from './decor';

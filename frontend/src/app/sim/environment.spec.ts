@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { assertCoralSettings, MAX_CORALS, type CoralSettings } from './corals';
 import {
   DEFAULT_ENVIRONMENT_ID,

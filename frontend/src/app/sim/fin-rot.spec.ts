@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { SIM_DT } from './constants';
 import type { EnvironmentId } from './environment';
 import {

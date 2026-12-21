@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { MAX_TOTAL_FISH, populationCounts, setPopulation } from './population';
 import { createRoom, findTank, type RoomState } from './room-state';
 import { serializeWorld } from './save';

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { createDayClock, DEFAULT_DAY_CLOCK, MIDNIGHT_HOUR, NOON_HOUR } from './daylight';
 import { DIURNAL, NIGHT_SLOWDOWN, nightPace, nightRest } from './day-rhythm';
 import { SPECIES, type SpeciesId } from './species';

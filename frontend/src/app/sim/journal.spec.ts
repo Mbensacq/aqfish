@@ -1,4 +1,3 @@
-// @vitest-environment node
 import type { Egg } from './eggs';
 import {
   JOURNAL_CAPACITY,

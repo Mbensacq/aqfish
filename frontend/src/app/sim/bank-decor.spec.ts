@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { MAX_SEED } from '../core/random/prng';
 import {
   assertBankDecorSettings,

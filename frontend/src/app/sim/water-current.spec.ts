@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { createBubbleBuffer, fillBubbles } from './bubbles';
 import { ENVIRONMENT_IDS, environmentById, TROPICAL_TANK } from './environment';
 import { createFloatingLeafBuffer, fillFloatingLeaves } from './floating-leaves';

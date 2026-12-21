@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { obstacleClearance } from './axolotl';
 import { compatibility, mixWarnings, TEMPERAMENTS } from './compatibility';
 import { SIM_DT } from './constants';

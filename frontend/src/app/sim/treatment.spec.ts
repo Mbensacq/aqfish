@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { ICH_AGGRAVATED_AT, ichStage, stepIchInPlace } from './disease';
 import { SPECIES_LABELS } from './species-catalog';
 import { SPECIES, type SpeciesId } from './species';
