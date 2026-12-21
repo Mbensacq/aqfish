@@ -18466,10 +18466,10 @@
           "note": "Verdict RÉSERVES : #1330 OK (e2e ajouté, CI verte), #1322 partiel fondé (Refs #1313), #1329 CI relancée (job unitaire annulé à 20 min, fusionner #1322 d'abord) ; commits signés « Claude », squash sans Co-authored-by ; 1 bug #1331 ; captures publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-21T15:10:18.164Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-21T16:31:50.148Z",
+          "note": "PR #1322 (partiel, Refs #1313) → v1.61.5, #1330 → v1.61.6 (#1320 close), #1329 → v1.61.7 ; releases et CI main vertes ; suppression des branches refusée par le proxy (403), laissées en place"
         }
       },
       "metriques": {}
