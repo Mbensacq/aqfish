@@ -111,6 +111,46 @@ test.describe('parcours à la souris', () => {
   });
 });
 
+test.describe('à peine au-delà de la capacité', () => {
+  test.use({ viewport: { width: 1000, height: 700 } });
+
+  test('un bac de 120 × 60 × 35 cm affiche « 101 % » et garde son alerte (#1320)', async ({
+    page,
+  }) => {
+    // Trois changements de dimensions, la vue étant recréée à chaque fois (rendu logiciel). La
+    // largeur vient en dernier : aucun état intermédiaire n'est sous la capacité, ce qui
+    // cocherait la consigne pour de bon.
+    test.setTimeout(600_000);
+    const errors = await openScene(
+      page,
+      '?scenario=poissons-rouges-etroit&vitesse=0&camera=three-quarter',
+    );
+    const panel = page.locator('[data-classroom-scenario]');
+    await page.getByRole('button', { name: /Nourrir.*touche G/ }).click();
+    await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+
+    await startEditing(page);
+    for (const [dimension, centimeters, tank] of [
+      ['depth', '35', '1:0.45:0.35'],
+      ['height', '60', '1:0.6:0.35'],
+      ['width', '120', '1.2:0.6:0.35'],
+    ]) {
+      await page.locator(`[data-dimension="${dimension}"]`).fill(centimeters);
+      await expect(host(page)).toHaveAttribute('data-aqfish-tank', tank, { timeout: 120_000 });
+    }
+    await page.getByRole('button', { name: 'Terminer' }).click();
+    await expect(host(page)).toHaveAttribute('data-aqfish-editing', 'false');
+
+    // Occupation d'environ 100,04 % : trop plein, donc jamais « 100 % ».
+    await ouvrirReglages(page, 'Population');
+    await expect(page.locator('[data-capacity]')).toContainText('101 % de la capacité');
+    await expect(page.locator('[data-capacity-alert]')).toContainText('101 %');
+    await fermerReglages(page);
+    await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('en anglais', () => {
   test.use({ locale: 'en-US' });
 
