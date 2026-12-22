@@ -18772,10 +18772,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T14:17:05.761Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T14:17:41.435Z",
+          "note": "Issue #1315 : otocinclus, pastilles à l'écart du centre (S)"
         }
       },
       "metriques": {}
