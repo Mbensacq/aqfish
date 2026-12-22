@@ -18572,6 +18572,12 @@
           "debut": "2026-12-22T00:24:50.654Z",
           "fin": "2026-12-22T00:39:56.531Z",
           "note": "Verdict OK (5 critères de #1308 tenus, 24 tests du distributeur verts en local, CI verte), 0 bug, remarques : graine 42 à 25 % pourris, eau froide 15/15 comme main, captures c513 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T00:40:40.196Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
