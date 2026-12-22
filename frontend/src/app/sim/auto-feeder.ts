@@ -212,6 +212,17 @@ export function feederDropPoint(water: Box3): { readonly x: number; readonly z: 
   };
 }
 
+/**
+ * Point d'arrivée de la part du fond des rations (granulés coulants, #1308) dans le volume
+ * d'eau `water` : le milieu du bac. Lâchée au point de chute (`feederDropPoint`), elle était
+ * mangée en pleine eau par les poissons qui y attendent le repas, et le reste se posait sur la
+ * roche du coin du bac tropical par défaut, au-dessus de la tranche où mangent les corydoras.
+ * La goulotte jette ces granulés, plus lourds, vers le milieu. **Approximation de jeu.**
+ */
+export function feederBottomDropPoint(water: Box3): { readonly x: number; readonly z: number } {
+  return { x: (water.minX + water.maxX) / 2, z: (water.minZ + water.maxZ) / 2 };
+}
+
 /** `value` ramené dans [`min`, `max`] à `FEEDER_DROP_INSET` des bords, ou au milieu. */
 function inset(value: number, min: number, max: number): number {
   const low = min + FEEDER_DROP_INSET;

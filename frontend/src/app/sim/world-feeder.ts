@@ -1,15 +1,20 @@
 import {
   createFeeder,
+  feederBottomDropPoint,
   feederHours,
   hasFeeder,
   rationsDue,
   refillFeederInPlace,
   takeRationsInPlace,
 } from './auto-feeder';
-import type { DayClock } from './daylight';
+import { DEFAULT_DAY_LENGTH_SECONDS, type DayClock } from './daylight';
+import { feederFlakePoint, type FeederGround } from './feeder-landing';
+import { hungerPerSecond } from './feeding';
+import { PELLET_SATIATION } from './feeding-constants';
 import { FOOD_PER_DROP } from './food';
+import type { FoodKind } from './food-kind-catalog';
 import { isScavenger } from './scavenging';
-import { SPECIES } from './species';
+import { SPECIES, type SpeciesId } from './species';
 import { hungerCounts } from './wellbeing';
 import type { Entity, MutableWorld } from './world-types';
 
@@ -54,45 +59,135 @@ export function refillWorldFeederInPlace(world: MutableWorld): boolean {
 }
 
 /**
- * Granulés d'une ration du distributeur par animal du bac (issue #1296) : un peu plus que ce
- * qu'il mange par jour de jeu (un guppy, le plus vorace, a faim de 0,5 par jour, soit deux
- * granulés de `PELLET_SATIATION`). Une ration est donc réglée pour un repas par jour : à quatre
- * rations par jour, le surplus pourrit au fond (scénario « Le distributeur qui part en
- * week-end »). **Approximation de jeu.**
+ * Marge d'une ration du distributeur sur ce que mangent les animaux en un jour de jeu
+ * (`dailyPellets`) : 1, une ration par jour couvre juste la faim du jour. Les lâchers arrondis
+ * au-dessus (`FOOD_PER_DROP`) laissent déjà quelques granulés de trop, qui pourrissent : plus de
+ * marge polluait l'eau (#1308). À quatre rations par jour, le surplus pourrit au fond
+ * (scénario « Le distributeur qui part en week-end »). **Approximation de jeu.**
  */
-export const FEEDER_PELLETS_PER_ANIMAL = 2;
+export const FEEDER_RATION_MARGIN = 1;
 
 /**
- * Lâchers de granulés (`FOOD_PER_DROP` chacun) d'une ration du distributeur pour les animaux
- * `animals` (issue #1296) : `FEEDER_PELLETS_PER_ANIMAL` granulés par animal qui mange les
- * granulés ou les restes (`hungerCounts`, ou charognard comme au gros pas,
- * `feedAnimalsInPlace`), arrondi au lâcher supérieur, faim ou non (l'appareil ne voit pas les
- * poissons) ; au moins un lâcher. Avant, une ration ne valait qu'un lâcher, quel que soit le bac.
+ * Plus haute tranche de repas (`feeding.maxHeightRatio`) d'une espèce qui ne mange qu'au fond
+ * (#1308) : corydoras, kuhli et ancistrus (0,1) ne remarquent un granulé que posé ou presque.
+ * **Approximation de jeu.**
  */
-export function feederRationDrops(animals: readonly Entity[]): number {
-  let eaters = 0;
-  for (const animal of animals) {
-    if (hungerCounts(SPECIES[animal.species]) || isScavenger(animal.species)) {
-      eaters++;
-    }
-  }
-  return Math.max(1, Math.ceil((eaters * FEEDER_PELLETS_PER_ANIMAL) / FOOD_PER_DROP));
+export const BOTTOM_FEEDING_MAX_RATIO = 0.15;
+
+/** Nourriture de la part du fond d'une ration (`feederRation`) : elle coule aussitôt. */
+export const FEEDER_BOTTOM_FOOD: FoodKind = 'granules-coulants';
+
+/**
+ * Granulés (`PELLET_SATIATION` chacun) que mange en un jour de jeu un animal de l'espèce
+ * `species` : la montée de sa faim sur `DEFAULT_DAY_LENGTH_SECONDS` (`hungerPerSecond`).
+ * Un néon en mange 1,67, un guppy 2, un corydoras 1,25.
+ */
+export function dailyPellets(species: SpeciesId): number {
+  return (hungerPerSecond(SPECIES[species]) * DEFAULT_DAY_LENGTH_SECONDS) / PELLET_SATIATION;
 }
 
 /**
- * Lâchers de granulés des rations dues entre `startTime` (exclu) et `world.time` (inclus) sur
- * l'horloge `clock` (`rationsDue`), **en retirant** ces rations de la réserve du distributeur
- * de `world` (`takeRationsInPlace`) : rations réellement lâchées × `feederRationDrops`.
- * 0 sans distributeur, réserve vide ou aucune ration due.
+ * Vrai si `species` mange au fond seulement : poisson dont la faim compte (`hungerCounts`) et
+ * dont la tranche de repas ne dépasse pas `BOTTOM_FEEDING_MAX_RATIO`, ou charognard
+ * (`isScavenger`, qui ne mange que les granulés posés).
  */
-export function feederDropsDue(world: MutableWorld, clock: DayClock, startTime: number): number {
+export function eatsAtBottom(species: SpeciesId): boolean {
+  const def = SPECIES[species];
+  return (
+    isScavenger(species) ||
+    (hungerCounts(def) && def.feeding.maxHeightRatio <= BOTTOM_FEEDING_MAX_RATIO)
+  );
+}
+
+/** Lâchers d'une ration : paillettes pour la pleine eau, granulés coulants pour le fond. */
+export interface FeederRation {
+  readonly flakeDrops: number;
+  readonly bottomDrops: number;
+}
+
+/**
+ * Ration du distributeur pour les animaux `animals` (#1296, #1308), faim ou non (l'appareil ne
+ * voit pas les poissons) : pour chaque animal qui mange les granulés (`hungerCounts`) ou les
+ * restes (charognard, comme au gros pas, `feedAnimalsInPlace`), `dailyPellets` ×
+ * `FEEDER_RATION_MARGIN` granulés ; la part des animaux du fond (`eatsAtBottom`) en granulés
+ * coulants, le reste en paillettes, chaque part arrondie au lâcher supérieur. Au moins un
+ * lâcher de paillettes. Avant #1308, toute la ration tombait en paillettes (deux par animal) :
+ * mangées en pleine eau, elles n'atteignaient jamais les corydoras, et le surplus pourrissait.
+ */
+export function feederRation(animals: readonly Entity[]): FeederRation {
+  let flakes = 0;
+  let bottom = 0;
+  for (const animal of animals) {
+    const { species } = animal;
+    if (eatsAtBottom(species)) {
+      bottom += dailyPellets(species);
+    } else if (hungerCounts(SPECIES[species])) {
+      flakes += dailyPellets(species);
+    }
+  }
+  return {
+    flakeDrops: Math.max(1, dropsFor(flakes)),
+    bottomDrops: dropsFor(bottom),
+  };
+}
+
+/** Lâchers (`FOOD_PER_DROP` granulés) pour `pellets` granulés × `FEEDER_RATION_MARGIN`. */
+function dropsFor(pellets: number): number {
+  return Math.ceil((pellets * FEEDER_RATION_MARGIN) / FOOD_PER_DROP);
+}
+
+/** Lâchers d'une ration (`feederRation`), toutes parts comprises. */
+export function feederRationDrops(animals: readonly Entity[]): number {
+  const { flakeDrops, bottomDrops } = feederRation(animals);
+  return flakeDrops + bottomDrops;
+}
+
+/**
+ * Rations dues entre `startTime` (exclu) et `world.time` (inclus) sur l'horloge `clock`
+ * (`rationsDue`), **retirées** de la réserve du distributeur de `world` (`takeRationsInPlace`) :
+ * nombre de rations réellement lâchées. 0 sans distributeur, réserve vide ou aucune ration due.
+ */
+export function feederRationsDue(world: MutableWorld, clock: DayClock, startTime: number): number {
   const { feeder } = world;
   if (feeder === undefined) {
     return 0;
   }
   const due = rationsDue(clock, startTime, world.time, feeder.hours);
-  if (due === 0) {
-    return 0;
+  return due === 0 ? 0 : takeRationsInPlace(feeder, due);
+}
+
+/** Lâchers d'un même point et d'une même nourriture (`feederDrops`). */
+export interface FeederDrop {
+  readonly x: number;
+  readonly z: number;
+  readonly kind: FoodKind;
+  /** Nombre de lâchers (`FOOD_PER_DROP` granulés chacun). */
+  readonly count: number;
+}
+
+const NO_DROPS: readonly FeederDrop[] = Object.freeze([]);
+
+/**
+ * Lâchers des rations dues (`feederRationsDue`, réserve diminuée d'autant) dans le lieu
+ * `ground` (#1308) : les paillettes de `feederRation` sur le sol libre le plus proche du point
+ * de chute (`feederFlakePoint`), la part du fond en granulés coulants au milieu du bac
+ * (`feederBottomDropPoint`). Aucun sans ration due (rien n'est alloué).
+ */
+export function feederDrops(
+  world: MutableWorld,
+  clock: DayClock,
+  startTime: number,
+  ground: FeederGround,
+): readonly FeederDrop[] {
+  const rations = feederRationsDue(world, clock, startTime);
+  if (rations === 0) {
+    return NO_DROPS;
   }
-  return takeRationsInPlace(feeder, due) * feederRationDrops(world.entities);
+  const { flakeDrops, bottomDrops } = feederRation(world.entities);
+  const flakes = feederFlakePoint(world.decor, ground);
+  const bottom = feederBottomDropPoint(ground.water);
+  return [
+    { x: flakes.x, z: flakes.z, kind: 'paillettes', count: rations * flakeDrops },
+    { x: bottom.x, z: bottom.z, kind: FEEDER_BOTTOM_FOOD, count: rations * bottomDrops },
+  ];
 }

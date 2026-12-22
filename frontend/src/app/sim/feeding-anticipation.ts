@@ -1,11 +1,11 @@
-import { feederDropPoint } from './auto-feeder';
 import { DIURNAL } from './day-rhythm';
 import { HOURS_PER_DAY, hourAt, type DayClock } from './daylight';
-import { environmentWater } from './environment';
+import { feederFlakePoint } from './feeder-landing';
 import type { Vec3 } from './flocking';
 import { clamp } from './motion';
 import { SPECIES, type SpeciesId } from './species';
 import type { Fish, SwimBounds } from './swimmer';
+import { groundFor } from './world-place-tables';
 import type { World } from './world-types';
 
 /**
@@ -107,7 +107,7 @@ export function secondsToNextRation(
 /**
  * Attente du repas dans `world` sur l'horloge `clock`, écrite dans `out` : facteur nul sans
  * distributeur, sans horloge ou en mode décor ; sinon `feedingAnticipation` de la prochaine
- * distribution, et point d'arrivée des rations (`feederDropPoint`, #1296).
+ * distribution, et point d'arrivée des paillettes (`feederFlakePoint`, #1296, #1308).
  */
 export function mealAnticipationInto(
   world: World,
@@ -122,7 +122,7 @@ export function mealAnticipationInto(
   const wait = secondsToNextRation(clock, world.time, feeder.hours);
   out.factor = feedingAnticipation(world.time, world.time + wait);
   if (out.factor > 0) {
-    const spot = feederDropPoint(environmentWater(world));
+    const spot = feederFlakePoint(world.decor, groundFor(world));
     out.x = spot.x;
     out.z = spot.z;
   }

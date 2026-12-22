@@ -1843,6 +1843,37 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   animal (`feederRationDrops`). Tout comportement vérifié au gros pas doit l'être aussi au pas
   fin sur quelques jours de jeu (`world-feeder.spec.ts`). Reste : les corydoras ne reçoivent
   rien, tout est mangé en pleine eau avant d'atteindre le fond. (2026-12-20)
+  Suite (cycle 511, #1308) : la part des poissons du fond tombe désormais en granulés coulants
+  au milieu du bac (`feederRation`, `feederBottomDropPoint`) ; corydoras sous 0,7 aux graines
+  1 à 3. Trois constats mesurés : (1) lâchés au point de chute, les granulés coulants étaient
+  mangés à 13 sur 15 par les poissons qui y attendent le repas, et les deux restants se posaient
+  sur la roche du coin (y = 0,16), au-dessus de la tranche des corydoras (0,1 de la hauteur
+  d'eau) ; (2) autour de ce point, même posés sur le sable (x = -0,19), ni paillettes ni
+  granulés ne sont trouvés par les corydoras, alors qu'au milieu du bac ils le sont en 10 s ;
+  (3) l'ancienne ration (2 granulés par animal) laissait pourrir ~22 granulés par ration sur
+  `main`, surtout des paillettes posées sur cette roche : la ration suit maintenant la faim du
+  jour de chaque espèce (`dailyPellets`), ~10 pourrissent encore. **Reste** : les paillettes non
+  mangées en pleine eau se posent sur la roche du coin, hors de portée de tous ; déplacer le
+  point d'arrivée des rations (`feederDropPoint`, partagé avec l'attente du repas, #906) hors du
+  décor. Sonde : compter les granulés qui disparaissent à `expiryAge` pas à pas. Coût : trois
+  jours au pas fin, 25 à 40 s par graine en local (deux cœurs). (2026-12-21)
+  Suite (cycle 512, #1308) : les paillettes tombent maintenant à mi-chemin entre le point de
+  chute et le milieu du bac, puis glissent jusqu'au sol libre (`sim/feeder-landing.ts`, même
+  point pour l'attente du repas). Pourris sur trois jours, graines 1 à 3 : 30, 28, 30 sur la
+  roche ; 26, 20, 15 au premier sol libre près du coin ; 15, 19, 14 à mi-chemin. Le critère
+  « au plus un dixième » n'est **pas** atteint : posées sur le sable, les paillettes restantes
+  sont dans la tranche des corydoras, mais ceux-ci, déjà rassasiés par leurs granulés coulants,
+  ne les mangent pas. Ce n'est plus une question de point d'arrivée mais de quantité (arrondi au
+  lâcher de 5 de chaque part). Comptage : `feederRun` relève les granulés toutes les 10 s
+  simulées (plus court que leur vie, 31,5 s au moins) et garde les objets retirés, dont `age`
+  reste figé à `expiryAge` s'ils ont pourri. (2026-12-21)
+  Suite (cycle 513, #1332) : critère révisé par Planif à 15 %, asserté pour les graines 1 à 3
+  sur trois jours (un fichier par graine, `testing/feeder-seed-suite.ts`, pour répartir les
+  simulations sur les processus du job unitaire). Graine 42 : 35 pourris sur 140 et corydoras
+  à 0,908 : la marge dépend de la graine. **Le glissement vers le milieu ne suffit pas partout** :
+  au bac d'eau froide, tout le trajet jusqu'au milieu est sur le décor ; le point repart alors
+  vers le point de chute. Au bac d'eau froide, les 15 granulés de trois jours pourrissent tous
+  sur le sable, sur `main` comme après #1332 : personne ne les mange (hors de #1308). (2026-12-22)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et
