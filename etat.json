@@ -18640,10 +18640,10 @@
           "note": "PR #1335 corrigée (a-corriger retiré), CI verte : pourris mesurés graines 1-9 (main 13,0 %, PR 13,3 %, bruit de graine), seuil MAX_ROTTEN_SHARE 0,18 en commit test(sim) séparé ; écart à la règle des 2 pts sur graines 1-3 (+2,9) signalé ; job unitaire annulé 2× à 20 min (runner lent), piège PIEGES"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T05:16:12.839Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T05:28:59.052Z",
+          "note": "Verdict RÉSERVES, 0 bug : 7 critères de #1324 satisfaits, CI verte, seuil rotten 0,18 (+2,9 pts graines 1-3) à acter par la Revue ; captures c515 publiées (série partielle complétée), verify local et exploration non refaits"
         }
       },
       "metriques": {}
