@@ -18761,6 +18761,24 @@
         }
       },
       "metriques": {}
+    },
+    "519": {
+      "numero": 519,
+      "date": "2026-12-22",
+      "debut": "2026-12-22T14:17:05.761Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T14:17:05.761Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
