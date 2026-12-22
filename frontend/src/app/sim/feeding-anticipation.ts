@@ -1,6 +1,6 @@
 import { DIURNAL } from './day-rhythm';
 import { HOURS_PER_DAY, hourAt, type DayClock } from './daylight';
-import { feederFlakePoint } from './feeder-landing';
+import { feederMealPoint } from './feeder-meal-point';
 import type { Vec3 } from './flocking';
 import { clamp } from './motion';
 import { SPECIES, type SpeciesId } from './species';
@@ -107,7 +107,7 @@ export function secondsToNextRation(
 /**
  * Attente du repas dans `world` sur l'horloge `clock`, écrite dans `out` : facteur nul sans
  * distributeur, sans horloge ou en mode décor ; sinon `feedingAnticipation` de la prochaine
- * distribution, et point d'arrivée des paillettes (`feederFlakePoint`, #1296, #1308).
+ * distribution, et point d'arrivée des paillettes (`feederMealPoint`, #1296, #1308, #1333).
  */
 export function mealAnticipationInto(
   world: World,
@@ -122,7 +122,7 @@ export function mealAnticipationInto(
   const wait = secondsToNextRation(clock, world.time, feeder.hours);
   out.factor = feedingAnticipation(world.time, world.time + wait);
   if (out.factor > 0) {
-    const spot = feederFlakePoint(world.decor, groundFor(world));
+    const spot = feederMealPoint(world, groundFor(world));
     out.x = spot.x;
     out.z = spot.z;
   }

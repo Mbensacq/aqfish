@@ -8,13 +8,14 @@ import {
   takeRationsInPlace,
 } from './auto-feeder';
 import { DEFAULT_DAY_LENGTH_SECONDS, type DayClock } from './daylight';
-import { feederFlakePoint, type FeederGround } from './feeder-landing';
+import type { FeederGround } from './feeder-landing';
+import { feederMealPoint } from './feeder-meal-point';
 import { hungerPerSecond } from './feeding';
 import { PELLET_SATIATION } from './feeding-constants';
-import { FOOD_PER_DROP } from './food';
 import type { FoodKind } from './food-kind-catalog';
 import { isScavenger } from './scavenging';
 import { SPECIES, type SpeciesId } from './species';
+import type { PopulationCounts } from './population';
 import { hungerCounts } from './wellbeing';
 import type { Entity, MutableWorld } from './world-types';
 
@@ -60,12 +61,14 @@ export function refillWorldFeederInPlace(world: MutableWorld): boolean {
 
 /**
  * Marge d'une ration du distributeur sur ce que mangent les animaux en un jour de jeu
- * (`dailyPellets`) : 1, une ration par jour couvre juste la faim du jour. Les lâchers arrondis
- * au-dessus (`FOOD_PER_DROP`) laissent déjà quelques granulés de trop, qui pourrissent : plus de
+ * (`dailyPellets`) : 1,1. Jusqu'à #1333, la marge valait 1 mais chaque part était arrondie au
+ * lâcher supérieur (`FOOD_PER_DROP`, 5 granulés) : au récif par défaut, 15 granulés pour 11,4
+ * mangés, et le quart de la ration pourrissait. La ration se compte maintenant au granulé ; à
+ * 1, un poisson-clown sur trois restait sans rien certains jours, d'où 10 % de marge. Plus de
  * marge polluait l'eau (#1308). À quatre rations par jour, le surplus pourrit au fond
  * (scénario « Le distributeur qui part en week-end »). **Approximation de jeu.**
  */
-export const FEEDER_RATION_MARGIN = 1;
+export const FEEDER_RATION_MARGIN = 1.1;
 
 /**
  * Plus haute tranche de repas (`feeding.maxHeightRatio`) d'une espèce qui ne mange qu'au fond
@@ -99,20 +102,40 @@ export function eatsAtBottom(species: SpeciesId): boolean {
   );
 }
 
-/** Lâchers d'une ration : paillettes pour la pleine eau, granulés coulants pour le fond. */
-export interface FeederRation {
-  readonly flakeDrops: number;
-  readonly bottomDrops: number;
+/**
+ * Vrai si le distributeur nourrit `species` : sa part compte dans la ration (`feederRation`),
+ * mangeur de granulés (`hungerCounts`) ou du fond (`eatsAtBottom`). Faux pour l'axolotl, les
+ * grenouilles et les tritons, qui ne cherchent pas la nourriture.
+ */
+export function eatsFromFeeder(species: SpeciesId): boolean {
+  return eatsAtBottom(species) || hungerCounts(SPECIES[species]);
 }
 
 /**
- * Ration du distributeur pour les animaux `animals` (#1296, #1308), faim ou non (l'appareil ne
- * voit pas les poissons) : pour chaque animal qui mange les granulés (`hungerCounts`) ou les
- * restes (charognard, comme au gros pas, `feedAnimalsInPlace`), `dailyPellets` ×
- * `FEEDER_RATION_MARGIN` granulés ; la part des animaux du fond (`eatsAtBottom`) en granulés
- * coulants, le reste en paillettes, chaque part arrondie au lâcher supérieur. Au moins un
- * lâcher de paillettes. Avant #1308, toute la ration tombait en paillettes (deux par animal) :
- * mangées en pleine eau, elles n'atteignaient jamais les corydoras, et le surplus pourrissait.
+ * Vrai si un animal au moins des effectifs `population` mange la ration du distributeur
+ * (`eatsFromFeeder`) : sinon, il ne lâche rien (#1333) et le panneau le dit.
+ */
+export function hasFeederEaters(population: PopulationCounts): boolean {
+  return Object.entries(population).some(
+    ([species, count]) => count > 0 && eatsFromFeeder(species as SpeciesId),
+  );
+}
+
+/** Granulés d'une ration : paillettes pour la pleine eau, granulés coulants pour le fond. */
+export interface FeederRation {
+  readonly flakePellets: number;
+  readonly bottomPellets: number;
+}
+
+/**
+ * Ration du distributeur pour les animaux `animals` (#1296, #1308, #1333), faim ou non
+ * (l'appareil ne voit pas les poissons) : pour chaque animal qui mange les granulés
+ * (`hungerCounts`) ou les restes (charognard, comme au gros pas, `feedAnimalsInPlace`),
+ * `dailyPellets` × `FEEDER_RATION_MARGIN` granulés ; la part des animaux du fond
+ * (`eatsAtBottom`) en granulés coulants, le reste en paillettes, chaque part arrondie au granulé
+ * supérieur. Aucun granulé sans mangeur (axolotl seul au bac d'eau froide : jusqu'à #1333, un
+ * lâcher minimal y pourrissait chaque jour). Avant #1308, toute la ration tombait en paillettes
+ * (deux par animal) : mangées en pleine eau, elles n'atteignaient jamais les corydoras.
  */
 export function feederRation(animals: readonly Entity[]): FeederRation {
   let flakes = 0;
@@ -125,21 +148,22 @@ export function feederRation(animals: readonly Entity[]): FeederRation {
       flakes += dailyPellets(species);
     }
   }
-  return {
-    flakeDrops: Math.max(1, dropsFor(flakes)),
-    bottomDrops: dropsFor(bottom),
-  };
+  return { flakePellets: pelletsFor(flakes), bottomPellets: pelletsFor(bottom) };
 }
 
-/** Lâchers (`FOOD_PER_DROP` granulés) pour `pellets` granulés × `FEEDER_RATION_MARGIN`. */
-function dropsFor(pellets: number): number {
-  return Math.ceil((pellets * FEEDER_RATION_MARGIN) / FOOD_PER_DROP);
+/**
+ * Granulés entiers pour `need` granulés × `FEEDER_RATION_MARGIN`, arrondis au-dessus (à 1e-9
+ * près, pour qu'un compte juste ne gagne pas un granulé par l'erreur d'arrondi des réels) ; 0
+ * sans besoin.
+ */
+function pelletsFor(need: number): number {
+  return need > 0 ? Math.ceil(need * FEEDER_RATION_MARGIN - 1e-9) : 0;
 }
 
-/** Lâchers d'une ration (`feederRation`), toutes parts comprises. */
-export function feederRationDrops(animals: readonly Entity[]): number {
-  const { flakeDrops, bottomDrops } = feederRation(animals);
-  return flakeDrops + bottomDrops;
+/** Granulés d'une ration (`feederRation`), toutes parts comprises. */
+export function feederRationPellets(animals: readonly Entity[]): number {
+  const { flakePellets, bottomPellets } = feederRation(animals);
+  return flakePellets + bottomPellets;
 }
 
 /**
@@ -156,12 +180,12 @@ export function feederRationsDue(world: MutableWorld, clock: DayClock, startTime
   return due === 0 ? 0 : takeRationsInPlace(feeder, due);
 }
 
-/** Lâchers d'un même point et d'une même nourriture (`feederDrops`). */
+/** Granulés lâchés d'un même point, d'une même nourriture (`feederDrops`). */
 export interface FeederDrop {
   readonly x: number;
   readonly z: number;
   readonly kind: FoodKind;
-  /** Nombre de lâchers (`FOOD_PER_DROP` granulés chacun). */
+  /** Nombre de granulés (lâchés par dépôts de `FOOD_PER_DROP`, le dernier partiel). */
   readonly count: number;
 }
 
@@ -169,8 +193,9 @@ const NO_DROPS: readonly FeederDrop[] = Object.freeze([]);
 
 /**
  * Lâchers des rations dues (`feederRationsDue`, réserve diminuée d'autant) dans le lieu
- * `ground` (#1308) : les paillettes de `feederRation` sur le sol libre le plus proche du point
- * de chute (`feederFlakePoint`), la part du fond en granulés coulants au milieu du bac
+ * `ground` (#1308) : les paillettes de `feederRation` au point d'arrivée du repas
+ * (`feederMealPoint` : près de l'anémone des poissons-clowns, sinon sur le sol libre près du
+ * point de chute), la part du fond en granulés coulants au milieu du bac
  * (`feederBottomDropPoint`). Aucun sans ration due (rien n'est alloué).
  */
 export function feederDrops(
@@ -183,11 +208,11 @@ export function feederDrops(
   if (rations === 0) {
     return NO_DROPS;
   }
-  const { flakeDrops, bottomDrops } = feederRation(world.entities);
-  const flakes = feederFlakePoint(world.decor, ground);
+  const { flakePellets, bottomPellets } = feederRation(world.entities);
+  const flakes = feederMealPoint(world, ground);
   const bottom = feederBottomDropPoint(ground.water);
   return [
-    { x: flakes.x, z: flakes.z, kind: 'paillettes', count: rations * flakeDrops },
-    { x: bottom.x, z: bottom.z, kind: FEEDER_BOTTOM_FOOD, count: rations * bottomDrops },
+    { x: flakes.x, z: flakes.z, kind: 'paillettes', count: rations * flakePellets },
+    { x: bottom.x, z: bottom.z, kind: FEEDER_BOTTOM_FOOD, count: rations * bottomPellets },
   ];
 }

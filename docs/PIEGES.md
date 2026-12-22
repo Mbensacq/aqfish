@@ -1890,6 +1890,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   au bac d'eau froide, tout le trajet jusqu'au milieu est sur le décor ; le point repart alors
   vers le point de chute. Au bac d'eau froide, les 15 granulés de trois jours pourrissent tous
   sur le sable, sur `main` comme après #1332 : personne ne les mange (hors de #1308). (2026-12-22)
+  Suite (cycle 518, #1333, ADR 0217) : au récif, les paillettes tombaient hors de portée des
+  poissons-clowns (attachés à leur anémone, perception de 15 cm) et sous la tranche des
+  chirurgiens (au-dessus de 20 % de la hauteur d'eau) : le point d'arrivée du repas est désormais
+  à côté de l'anémone (`feederMealPoint`). Le reste des pourris venait de l'arrondi au lâcher de
+  5 (15 granulés pour 11,4 mangés) : la ration se compte au granulé, marge 1,1. Un bac sans
+  mangeur (axolotl seul) ne reçoit plus rien. Sonde rapide hors de vitest : un script qui importe
+  `sim/world.ts`, empaqueté par `npx esbuild --bundle --platform=node`, simule trois jours au pas
+  fin en 2 s, contre 9 à 40 s sous vitest. (2026-12-22)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et

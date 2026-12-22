@@ -116,8 +116,9 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes) ; rations réglées
   // sur le bac et lâchées à 20 cm des vitres (#1296) ; paillettes et attente à mi-chemin du
-  // milieu du bac, sur le sol libre (#1308, `sim/feeder-landing.ts`).
-  distributeur: ['0187966ea7dfd88c', 'd21b9938c873225c', '487a35d04c77c7e0', 'efb8230338f8615d'],
+  // milieu du bac, sur le sol libre (#1308, `sim/feeder-landing.ts`) ; au récif, repas et
+  // attente à côté de l'anémone des clowns (#1333, `sim/feeder-meal-point.ts`).
+  distributeur: ['1836263414f219fe', 'c6354bef8a0e5013', '97dab6c78a3f1ec1', '2a9d2478f99e6c26'],
   // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
   'courant+nourri': [
     'f4801b720c7527d4',

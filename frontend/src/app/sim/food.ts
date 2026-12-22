@@ -228,13 +228,37 @@ export function dropFoodInPlace(
   water: Box3 = DEFAULT_WATER,
   terrain: TerrainSettings | null = null,
 ): number {
+  return dropPelletsInPlace(state, x, z, { water, terrain }, FOOD_PER_DROP);
+}
+
+/** Eau et sol d'un dépôt (`dropPelletsInPlace`). */
+export interface DropGround {
+  readonly water: Box3;
+  readonly terrain: TerrainSettings | null;
+}
+
+/**
+ * Comme `dropFoodInPlace`, mais `pellets` granulés au plus (ramené à [0, `FOOD_PER_DROP`],
+ * partie entière) : un lâcher partiel du distributeur, dont la ration se compte au granulé
+ * (#1333). Mêmes positions, au granulé près, que les premiers granulés d'un dépôt entier.
+ * @throws RangeError si `x` ou `z` n'est pas un réel fini.
+ */
+export function dropPelletsInPlace(
+  state: FoodState,
+  x: number,
+  z: number,
+  ground: DropGround,
+  pellets: number,
+): number {
+  const { water, terrain } = ground;
   if (!Number.isFinite(x) || !Number.isFinite(z)) {
     throw new RangeError(`point de dépôt invalide (reçu : ${x}, ${z})`);
   }
   if (!isInsideTank(x, z, water)) {
     return 0;
   }
-  const count = Math.max(0, Math.min(FOOD_PER_DROP, MAX_FOOD - state.food.length));
+  const wanted = Number.isFinite(pellets) ? Math.floor(pellets) : 0;
+  const count = Math.max(0, Math.min(wanted, FOOD_PER_DROP, MAX_FOOD - state.food.length));
   const floatY = water.maxY - FOOD_RADIUS;
   const stream = deriveSeed(state.seed, FOOD_STREAM);
   for (let n = 0; n < count; n++) {

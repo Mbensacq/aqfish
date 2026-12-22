@@ -65,6 +65,9 @@ import { I18n } from '../i18n/i18n';
       >
         {{ t('feeder.install') }}
       </button>
+    }
+    @if (idle()) {
+      <span class="feeder__idle" data-feeder-idle>{{ t('feeder.idle') }}</span>
     }`,
   styleUrl: './feeder-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,6 +75,11 @@ import { I18n } from '../i18n/i18n';
 export class FeederPanel {
   /** Distributeur du bac ; `null` : aucun posé. */
   readonly feeder = input<FeederReadout | null>(null);
+  /**
+   * Vrai si aucun animal du bac ne mange la ration (`hasFeederEaters`, #1333) : axolotl seul au
+   * bac d'eau froide. Le distributeur ne lâche alors rien ; le panneau le dit.
+   */
+  readonly idle = input(false);
   /** Pose (heures), change les heures ou retire (`null`) le distributeur. */
   readonly changed = output<readonly number[] | null>();
   /** Bouton « Remplir ». */

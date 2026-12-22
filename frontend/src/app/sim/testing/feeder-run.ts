@@ -1,6 +1,8 @@
 import { FEEDER_DEFAULT_HOURS } from '../auto-feeder';
 import { DEFAULT_DAY_CLOCK, DEFAULT_DAY_LENGTH_SECONDS } from '../daylight';
 import { expiryAge, type FoodPellet } from '../food';
+import type { EnvironmentId } from '../environment';
+import type { SpeciesId } from '../species';
 import { advanceInPlace, cloneWorld, createDefaultWorld, setWorldFeederInPlace } from '../world';
 import type { Entity, MutableWorld } from '../world-types';
 
@@ -90,6 +92,60 @@ export function feederRun(seed: number, days: number): FeederRun {
     world,
   };
   RUNS.set(key, run);
+  return run;
+}
+
+/** Faim d'un animal à la fin d'un jour (`feederTankRun`). */
+export interface AnimalHunger {
+  readonly species: SpeciesId;
+  readonly hunger: number;
+}
+
+/** Relevés d'une simulation au pas fin d'un bac par défaut avec le distributeur (#1333). */
+export interface FeederTankRun {
+  /** Granulés lâchés par le distributeur pendant la simulation. */
+  readonly dropped: number;
+  /** Granulés retirés en pourrissant, non mangés. */
+  readonly rotten: number;
+  /** Faim de chaque animal à la fin de chaque jour (un tableau par jour). */
+  readonly dayEnd: readonly (readonly AnimalHunger[])[];
+}
+
+const TANK_RUNS = new Map<string, FeederTankRun>();
+
+/**
+ * Bac par défaut de l'environnement `environment`, graine `seed`, distributeur à une ration par
+ * jour (9 h), avancé de `days` jours au pas fin (récif et eau froide, #1333) ; calculé une fois
+ * par bac, graine et durée.
+ */
+export function feederTankRun(
+  environment: EnvironmentId,
+  seed: number,
+  days: number,
+): FeederTankRun {
+  const key = `${environment}:${seed}:${days}`;
+  const cached = TANK_RUNS.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const world = cloneWorld(createDefaultWorld(seed, environment));
+  if (!setWorldFeederInPlace(world, FEEDER_DEFAULT_HOURS[1])) {
+    throw new RangeError(`distributeur refusé par le bac ${environment} de graine ${seed}`);
+  }
+  const firstFoodId = world.nextFoodId;
+  const tracker = new RotTracker();
+  const dayEnd: AnimalHunger[][] = [];
+  for (let hour = 1; hour <= days * 24; hour++) {
+    for (let check = 0; check < FOOD_CHECKS_PER_HOUR; check++) {
+      advanceInPlace(world, STEPS_PER_HOUR / FOOD_CHECKS_PER_HOUR, DEFAULT_DAY_CLOCK);
+      tracker.update(world.food);
+    }
+    if (hour % 24 === 0) {
+      dayEnd.push(world.entities.map(({ species, hunger }) => ({ species, hunger })));
+    }
+  }
+  const run = { dropped: world.nextFoodId - firstFoodId, rotten: tracker.rotten, dayEnd };
+  TANK_RUNS.set(key, run);
   return run;
 }
 

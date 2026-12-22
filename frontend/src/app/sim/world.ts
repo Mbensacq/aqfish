@@ -133,8 +133,9 @@ import { eatFryInPlace, fryPlants, fryTarget, growFryInPlace, isFry } from './fr
 import { afterSwimInPlace } from './swim-aftermath';
 import { computeSchoolSteering, enforceMinDistance, type Vec3 } from './flocking';
 import {
-  dropFoodInPlace,
+  dropPelletsInPlace,
   FOOD_DROP_RADIUS,
+  FOOD_PER_DROP,
   FOOD_RADIUS,
   stepFoodInPlace,
   type FoodPellet,
@@ -470,52 +471,49 @@ export function feed(
 
 /**
  * Comme `feed`, **en modifiant** `world` ; renvoie le nombre de granulés ajoutés. Réservé au
- * propriétaire unique du monde (`ui/aquarium-host`), comme `advanceInPlace`.
+ * propriétaire unique du monde (`ui/aquarium-host`), comme `advanceInPlace`. `pellets` : taille
+ * du dépôt, `FOOD_PER_DROP` au plus (lâcher partiel du distributeur, #1333).
  */
 export function feedInPlace(
   world: MutableWorld,
   x: number,
   z: number,
   kind: FoodKind = DEFAULT_FOOD_KIND,
+  pellets: number = FOOD_PER_DROP,
 ): number {
-  const added = dropFoodAt(world, x, z);
+  const added = dropFoodAt(world, x, z, pellets);
   tagLastPelletsInPlace(world.food as FoodPellet[], added, kind);
   return added;
 }
 
-/** Dépôt de `feedInPlace`, sans type (paillettes). */
-function dropFoodAt(world: MutableWorld, x: number, z: number): number {
-  const { water, terrain } = groundFor(world);
+/** Dépôt de `feedInPlace` (`pellets` granulés au plus), sans type (paillettes). */
+function dropFoodAt(world: MutableWorld, x: number, z: number, pellets: number): number {
+  const ground = groundFor(world);
+  const state = world as MutableWorld & { food: FoodPellet[] };
   if (world.shape !== undefined && Number.isFinite(x) && Number.isFinite(z)) {
     // Bassin non rectangulaire (issue #190) : rien sur la berge ; dans l'eau, le centre du
     // dépôt est écarté du bord pour que tous les granulés y tombent.
-    const outline = shapeOutline(world.shape, water);
+    const outline = shapeOutline(world.shape, ground.water);
     if (!insideShape(outline, x, z)) {
       return 0;
     }
     FEED_POINT.x = x;
     FEED_POINT.z = z;
     keepInShape(FEED_POINT, outline, FEED_SHAPE_MARGIN);
-    return dropFoodInPlace(
-      world as MutableWorld & { food: FoodPellet[] },
-      FEED_POINT.x,
-      FEED_POINT.z,
-      water,
-      terrain,
-    );
+    return dropPelletsInPlace(state, FEED_POINT.x, FEED_POINT.z, ground, pellets);
   }
-  return dropFoodInPlace(world as MutableWorld & { food: FoodPellet[] }, x, z, water, terrain);
+  return dropPelletsInPlace(state, x, z, ground, pellets);
 }
 
 /**
  * Lâche les granulés des rations du distributeur dues depuis `startTime` (`feederDrops` :
- * paillettes sur le sol libre près du point de chute, part du fond au milieu du bac, #1296,
- * #1308).
+ * paillettes au point d'arrivée du repas, part du fond au milieu du bac, #1296, #1308), par
+ * dépôts de `FOOD_PER_DROP` granulés, le dernier partiel (ration comptée au granulé, #1333).
  */
 function dropFeederRations(world: MutableWorld, clock: DayClock, startTime: number): void {
   for (const drop of feederDrops(world, clock, startTime, groundFor(world))) {
-    for (let n = 0; n < drop.count; n++) {
-      feedInPlace(world, drop.x, drop.z, drop.kind);
+    for (let left = drop.count; left > 0; left -= FOOD_PER_DROP) {
+      feedInPlace(world, drop.x, drop.z, drop.kind, Math.min(FOOD_PER_DROP, left));
     }
   }
 }

@@ -24,7 +24,6 @@ import { SIM_DT } from './constants';
 import { createDayClock, freezeClockAt, hourAt } from './daylight';
 import { dashboardAlerts, feederAlert } from './dashboard-alerts';
 import { environmentWater } from './environment';
-import { FOOD_PER_DROP } from './food';
 import { EMPTY_HEALTH_SUMMARY } from './health-summary';
 import { parseWorld, serializeWorld } from './save';
 import { scaledDt } from './sim-speed';
@@ -37,7 +36,7 @@ import {
   refillWorldFeederInPlace,
   setWorldFeederInPlace,
 } from './world';
-import { feederRationDrops } from './world-feeder';
+import { feederRationPellets } from './world-feeder';
 import type { MutableWorld, World } from './world-types';
 import { setCareModeInPlace } from './care-mode';
 
@@ -263,7 +262,7 @@ describe('distributeur automatique (#583)', () => {
       expect(before.feeder!.stock).toBe(14);
       const after = advance(before, 2, clock);
       expect(hourAt(clock, after.time)).toBeGreaterThan(9);
-      expect(after.food).toHaveLength(feederRationDrops(before.entities) * FOOD_PER_DROP);
+      expect(after.food).toHaveLength(feederRationPellets(before.entities));
       expect(after.feeder!.stock).toBe(13);
     });
 
