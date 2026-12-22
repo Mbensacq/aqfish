@@ -18574,10 +18574,10 @@
           "note": "Verdict OK (5 critères de #1308 tenus, 24 tests du distributeur verts en local, CI verte), 0 bug, remarques : graine 42 à 25 % pourris, eau froide 15/15 comme main, captures c513 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T00:40:40.196Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T01:44:22.284Z",
+          "note": "PR #1332 fusionnée (3e passage, QA OK, critère 4 révisé tenu) → v1.62.0, release et CI main vertes ; dette #1334 ; suppression de branche refusée (403) ; #1317 et #939 en validation-mathis, inchangées"
         }
       },
       "metriques": {}
