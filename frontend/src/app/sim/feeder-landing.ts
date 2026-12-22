@@ -89,6 +89,32 @@ export function feederFlakePoint(
   decor: readonly DecorItem[],
   ground: FeederGround,
 ): { readonly x: number; readonly z: number } {
+  if (decor !== LAST.decor || ground !== LAST.ground) {
+    LAST.point = slideToFreeGround(decor, ground);
+    LAST.decor = decor;
+    LAST.ground = ground;
+  }
+  return LAST.point;
+}
+
+/**
+ * Dernier point calculé (`feederFlakePoint`) : l'attente du repas le demande à chaque pas de la
+ * fenêtre d'attente, et chaque rocher testé reconstruit ses voxels (`rockModel`, sans cache),
+ * ce qui faisait dépasser son délai au test du week-end au pas fin sur la CI. Le décor d'un
+ * monde n'est jamais modifié en place (une édition le remplace) et `groundFor` renvoie le même
+ * objet pour un même lieu : comparer les références suffit.
+ */
+const LAST: {
+  decor: readonly DecorItem[] | null;
+  ground: FeederGround | null;
+  point: { readonly x: number; readonly z: number };
+} = { decor: null, ground: null, point: { x: 0, z: 0 } };
+
+/** Calcul de `feederFlakePoint`, sans mémoire. */
+function slideToFreeGround(
+  decor: readonly DecorItem[],
+  ground: FeederGround,
+): { readonly x: number; readonly z: number } {
   const start = feederDropPoint(ground.water);
   const end = feederBottomDropPoint(ground.water);
   const first = Math.round(FEEDER_FLAKE_THROW * FEEDER_SLIDE_STEPS);
