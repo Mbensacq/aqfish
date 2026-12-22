@@ -18680,6 +18680,12 @@
           "debut": "2026-12-22T07:43:24.056Z",
           "fin": "2026-12-22T08:04:21.640Z",
           "note": "Verdict OK, 0 bug : 7 critères satisfaits, CI verte, 192 captures identiques à c515 (cmp), lint local OK ; verify complet et exploration non refaits (runner lent) ; captures c516 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T08:05:06.307Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
