@@ -1,4 +1,8 @@
-# Captures c516
-- Branche : cycle/c516-world-reproduction, PR #1338, commit 76a2190d910f2a925fb064fb42dd62653b1865f0
-- Graine : celle des captures par défaut ; généré le 2026-12-22 par QA
-- Série partielle : npm run captures interrompu à 10 min (runner lent), 192 fichiers sur 225 produits, tous identiques octet pour octet à c515 (cmp) ; les 5 angles principaux sont complets ; les fichiers restants sont repris de c515
+# Captures du cycle 518
+
+- Branche : `cycle/c518-distributeur-recif-eaufroide`
+- PR : #1342 (issue #1333)
+- Commit : bccc42d852f2eb60480a5676b1b6189bbdd2816d
+- Graine : celle des captures (42 pour les trajectoires)
+- Durée : 8,7 min, 219 tests de capture, 225 fichiers
+- Écart avec la série précédente : 222 identiques ; `trajectoires-top.png` et `trajectoires-nourriture-top.png` diffèrent mais sont identiques à celles de `main` (série précédente périmée) ; `dev-panneau-distributeur-eaufroide.png` nouvelle.
