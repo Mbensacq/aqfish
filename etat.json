@@ -18644,6 +18644,12 @@
           "debut": "2026-12-22T05:16:12.839Z",
           "fin": "2026-12-22T05:28:59.052Z",
           "note": "Verdict RÉSERVES, 0 bug : 7 critères de #1324 satisfaits, CI verte, seuil rotten 0,18 (+2,9 pts graines 1-3) à acter par la Revue ; captures c515 publiées (série partielle complétée), verify local et exploration non refaits"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T05:29:41.232Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
