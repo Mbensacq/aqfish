@@ -84,8 +84,9 @@ const FEEDINGS = [
  */
 const EXPECTED: Record<string, readonly string[]> = {
   // Tous : éponge du filtre qui s'encrasse à chaque pas et convertit moins l'azote (#1163).
-  tropical: ['02be72bc2a6153', '1bfe06877942bf', '19f21c4a9bbcb9'],
-  'tropical+nourri': ['1151300e0bd829', '09ddbbb48e4bcf', '019d848f545d1b'],
+  // Bac tropical : corydoras qui montent avaler de l'air jusqu'à la surface (#1324).
+  tropical: ['1876406d6cc98b', '05e80c19a9e7a9', '158e1238d0ffb6'],
+  'tropical+nourri': ['0a4db5b1e3df54', '1d48adb682d1be', '145d17f4c8fcb4'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs
   // recalée sur leur besoin de capacité (#974, ADR 0201).
   bassin: ['18e80f1f4175b2', '1505caa3789bd6', '1c1ba09d80b8fa'],
@@ -196,7 +197,8 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'bac-bouche': ['1a5dcafc79f4b5', '02482259acaa11', '1c6686689d602e'],
   'nettoyeurs-fond': ['030eee523e07ee', '12a7564493ea74', '166bc87238282b'],
   'recif-anemones': ['052295461a4d32', '1d361be053d567', '0088e3c2a75ef1'],
-  'nuit-repos': ['0d6966cf82db54', '148ab371fb2039', '16967f7b0b0edd'],
+  // Remontée d'air des corydoras jusqu'à la surface (#1324).
+  'nuit-repos': ['0d6966cf82db54', '00423be111a07d', '197f4b357b4989'],
   'bac-transfert': ['01c7d15d2afd86', '02532f73811422', '008f8e5f054668'],
   'brouteur-plante': ['0091611e608206', '09f78e561faafc', '18fae4305ccc43'],
   'filtre-robinet': ['0e3fb648c1409c', '126bfcf93ffcf5', '06e897b3e9bb01'],

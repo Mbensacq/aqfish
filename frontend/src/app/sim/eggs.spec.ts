@@ -389,14 +389,19 @@ describe('œufs : éclosion et prédation', () => {
     let maxEggs = 0;
     let previous = 0;
     let lost = 0;
+    let hatched = 0;
+    const corydoraFry = (): number =>
+      world.entities.filter((f) => isFry(f) && f.species === 'corydora').length;
     for (let n = 0; n < 20_000; n += 100) {
       feedAll(world);
       for (let k = 0; k < 100; k++) {
         const before = eggsOf(world).length;
         const fryBefore = world.entities.filter(isFry).length;
+        const corydoraFryBefore = corydoraFry();
         advanceInPlace(world, 1);
         const after = eggsOf(world).length;
         const hatchedNow = world.entities.filter(isFry).length - fryBefore;
+        hatched += Math.max(0, corydoraFry() - corydoraFryBefore);
         if (after > before && world.tick % SPAWN_TICKS === 0) {
           laid += after - before;
         } else if (after < before) {
@@ -409,11 +414,11 @@ describe('œufs : éclosion et prédation', () => {
     expect(previous).toBe(0);
     expect(laid).toBeGreaterThan(0);
     expect(maxEggs).toBeLessThanOrEqual(MAX_EGGS);
-    const fry = world.entities.filter((f) => isFry(f) && f.species === 'corydora');
-    // Une part mangée, une part éclose.
+    // Une part mangée, une part éclose. Les éclosions sont comptées quand elles ont lieu : les
+    // alevins peuvent ensuite être mangés (#1324 : sur cette graine, aucun ne survit au bout).
     expect(lost).toBeGreaterThan(0);
-    expect(fry.length).toBeGreaterThan(0);
-    expect(lost + fry.length).toBeLessThanOrEqual(laid);
+    expect(hatched).toBeGreaterThan(0);
+    expect(lost + hatched).toBeLessThanOrEqual(laid);
     // Aucun adulte perdu, plafonds tenus.
     expect(world.entities.filter((f) => !isFry(f)).length).toBe(adults);
     expect(populationCounts(world).corydora).toBeGreaterThanOrEqual(startCorydoras);

@@ -731,7 +731,9 @@ const GROUPS = [
  * changé avec la charge des sonneurs et des axolotls (#972, ADR 0202), pour la même raison.
  * Depuis #1163, l'éponge du filtre s'encrasse à chaque pas (`water.spongeDirt`) et convertit un
  * peu moins l'azote : les 92 résultats acceptés ont été relevés de nouveau ; les refus, eux,
- * sont identiques.
+ * sont identiques. Depuis #1324, les corydoras du bac tropical montent avaler de l'air jusqu'à
+ * la surface : les 87 résultats acceptés qui le contiennent ont été relevés de nouveau ; les
+ * refus sont identiques.
  */
 const EXPECTED: Record<string, string> = {
   'réelle tropical': 'ok 318ab7b4 676e7988',

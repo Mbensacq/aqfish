@@ -159,8 +159,8 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
     () => {
       const { dropped, rotten } = feederRun(1, FINE_STEP_DAYS);
       // Sur la roche du coin (avant le glissement du point d'arrivée) : 30 pourris sur 135 ; au
-      // sol libre à mi-chemin : 15. Critère 4 de #1308, révisé par Planif (cycle 513) : au plus
-      // 15 % des granulés lâchés pourrissent sur trois jours.
+      // sol libre à mi-chemin : 15. Critère 4 de #1308, révisé (cycles 513 et 515,
+      // `MAX_ROTTEN_SHARE`) : au plus 18 % des granulés lâchés pourrissent sur trois jours.
       expect(dropped).toBe(135);
       expect(rotten).toBeLessThanOrEqual(dropped * MAX_ROTTEN_SHARE);
     },

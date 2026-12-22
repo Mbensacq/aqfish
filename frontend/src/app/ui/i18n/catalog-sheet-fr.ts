@@ -55,6 +55,8 @@ export const SHEET_FR = {
     'Reproduction : vivipare, la femelle nourrie dans une eau saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes, pâles puis colorés, et se reproduisent adultes',
   'sheetText.note.corydora.1':
     'Reproduction : ovipare, un groupe nourri dans une eau saine pond 4 à 10 œufs sur la vitre et les plantes ; les adultes mangent ceux de la vitre, les autres éclosent en alevins',
+  'sheetText.note.corydora.2':
+    'Respiration : de temps en temps, il file à la surface avaler une bulle d’air, puis replonge aussitôt au fond',
   'sheetText.note.koi.1':
     'Fiche non vérifiée : aucun paramètre chiffré confirmé (FishBase et source vétérinaire à consulter)',
   'sheetText.note.grenouille.1':

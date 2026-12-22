@@ -42,7 +42,8 @@ const EXPECTED: Partial<Record<SpeciesId, string>> = {
   chirurgien: '1e6c085ee04c57',
   chromis: '0650be60c049fa',
   clown: '112e0c6b219e7c',
-  corydora: '15626b2c23109c',
+  // Cycle 514 (#1324) : remontée d'air jusqu'à la surface.
+  corydora: '02a7a0b58fb326',
   crevette: '114bba5c7da7a6',
   danio: '00a5045877cb0a',
   gobie: '0deba75e9de2e8',
@@ -163,19 +164,12 @@ function swim(hash: Hash, species: SpeciesId, bounds: SwimBounds, obstacles: Obs
     fish.health = input.health;
     perturbInPlace(fish, k, obstacles);
     const { steer } = input;
-    stepFish(
-      fish,
-      DT,
-      bounds,
-      steer.x,
-      steer.y,
-      steer.z,
-      obstacles,
-      input.food,
-      input.rest,
-      input.hugWalls,
-      input.closeAvoid,
-    );
+    stepFish(fish, DT, bounds, steer.x, steer.y, steer.z, obstacles, input.food, {
+      rest: input.rest,
+      hugWalls: input.hugWalls,
+      closeAvoid: input.closeAvoid,
+      foodInTank: false,
+    });
     hash.add(JSON.stringify(fish));
   }
 }

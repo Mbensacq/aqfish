@@ -15,8 +15,15 @@ const DAYS = 3;
 /** Délai d'un test de trois jours au pas fin (35 à 40 s en local) : au moins dix fois plus. */
 const FINE_STEP_TEST_MS = 400_000;
 
-/** Part des granulés lâchés qui peut pourrir sur trois jours (critère 4 de #1308, révisé). */
-export const MAX_ROTTEN_SHARE = 0.15;
+/**
+ * Part des granulés lâchés qui peut pourrir sur trois jours, par graine (critère 4 de #1308,
+ * révisé par Planif au cycle 513 à 15 %, puis à 18 % par la revue de la PR #1335, cycle 515).
+ * Mesures du cycle 515, graines 1 à 9 : `main` de 9,3 à 17,1 % (moyenne 13,0 %, 17,1 % aux
+ * graines 4 et 7), PR #1335 de 10,0 à 17,1 % (moyenne 13,3 %) ; à la seule graine 3, 14 pourris
+ * sur 135 sur `main`, 22 avec la remontée d'air, 21 sans. 15 % par graine tombait dans ce bruit ;
+ * 18 % attrape encore le comportement d'avant #1308 (28 à 30 sur 135, 21 à 22 %).
+ */
+export const MAX_ROTTEN_SHARE = 0.18;
 
 /** Enregistre les tests de la ration au pas fin pour la graine `seed`. */
 export function describeFeederSeed(seed: number): void {
@@ -37,10 +44,11 @@ export function describeFeederSeed(seed: number): void {
       FINE_STEP_TEST_MS,
     );
 
-    // Critère 4 de #1308, révisé par Planif (cycle 513) : au plus 15 % de pourris sur trois
-    // jours (sur la roche du coin, avant le glissement du point d'arrivée : 28 ou 30).
+    // Critère 4 de #1308, révisé (cycles 513 et 515, `MAX_ROTTEN_SHARE`) : au plus 18 % de
+    // pourris sur trois jours (sur la roche du coin, avant le glissement du point d'arrivée : 28
+    // ou 30).
     it(
-      'au plus 15 % des granulés lâchés pourrissent sur trois jours',
+      'au plus 18 % des granulés lâchés pourrissent sur trois jours',
       () => {
         const { dropped, rotten } = feederRun(seed, DAYS);
         expect(dropped).toBeGreaterThan(0);

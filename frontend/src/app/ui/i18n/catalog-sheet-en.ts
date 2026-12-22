@@ -53,6 +53,8 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
     'Breeding: livebearer; a female fed in healthy water gives birth to 2 to 6 fry, which grow up hidden in the plants in three stages, pale then colored, and breed as adults',
   'sheetText.note.corydora.1':
     'Breeding: egg layer; a group fed in healthy water lays 4 to 10 eggs on the glass and the plants; the adults eat those on the glass, the others hatch into fry',
+  'sheetText.note.corydora.2':
+    'Breathing: now and then it darts to the surface to gulp a bubble of air, then dives straight back to the bottom',
   'sheetText.note.koi.1':
     'Unverified sheet: no numeric parameter confirmed (FishBase and a veterinary source still to consult)',
   'sheetText.note.grenouille.1':

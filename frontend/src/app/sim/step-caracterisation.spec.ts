@@ -103,14 +103,15 @@ const SCENARIOS: Record<string, () => World> = {
  * Empreintes attendues, relevées avant le découpage de `stepInPlace` : une valeur par instant
  * de `CHECKPOINTS`, puis celle d'un pas libre (`step(world, 0.05)`) depuis le dernier instant.
  * Depuis #1163, l'éponge du filtre s'encrasse à chaque pas : toutes les branches hors mode décor
- * ont été relevées de nouveau.
+ * ont été relevées de nouveau. Depuis #1324, les corydoras montent avaler de l'air jusqu'à la
+ * surface : les branches avec corydoras ont été relevées de nouveau.
  */
 const EXPECTED: Record<string, readonly string[]> = {
   'decor+distributeur': [
     'a9edc366abe515de',
-    '6a2d7b2fdf5c4163',
-    '93113c98007d6596',
-    '7c2a5eec50671948',
+    '8a919c3fce20ee65',
+    '8a50cd3775499387',
+    '7b238ec03fae3154',
   ],
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes) ; rations réglées
@@ -127,17 +128,17 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Rivaux (quatre koïs) : charge des koïs recalée (#974, ADR 0201).
   rivaux: ['dac86d9eebf9d624', '5a9eb6bd1f040d67', '4595866aab500294', '75bdffd2eb8e87d6'],
   // Alevins : naissance `bornAt` posée à la mise bas (#857, ADR 0187).
-  alevins: ['61b7d6ed62baf2f5', '4a00c8344bc30f24', 'eaa5d202addf83ca', '2c09911d25c1fe13'],
-  oeufs: ['88a2edbbac98fc23', '9dbf394a8b927b4c', 'd9ce9f916f55fea7', '9058306f048c2ced'],
+  alevins: ['61b7d6ed62baf2f5', '298a275e48394b96', 'f1c70509d224f91b', '04ff5f9b644899c3'],
+  oeufs: ['88a2edbbac98fc23', '7d56c99a0e1db49a', 'de0b65741823f834', '32e01873017e546f'],
   'oeufs+recif': ['dfe417c8744531a0', '3d3024e1211bfd83', '17f51787557901bf', 'c211d087413533a3'],
-  maladies: ['ade6dfd2bc6a1c90', '0f8be135123bf321', '3717e8926d2916ea', 'c9b7d50d0610525f'],
+  maladies: ['ade6dfd2bc6a1c90', '9f63c06843a1f2cc', '382e650dae0086a1', 'c5bbd036cec0b204'],
   'mortalite+corps': [
     'e5bb2043cbab9b79',
-    'f0f19d98e1981ab4',
-    'e99bf9a9b22ca54b',
-    '740a733bd68afdbf',
+    'fac54b2a63e851ce',
+    'ee0c992ef60e3892',
+    '0716a5002a3100f8',
   ],
-  algues: ['bff2c393a3a50ff9', 'c72cc50717bf4387', '375a9ef922cb3461', 'f0edc6e3196bdc8d'],
+  algues: ['bff2c393a3a50ff9', 'c6f2f23742d353f1', 'ad17c62ace6d10b8', 'a0c04f219db1479b'],
 };
 
 /** Monde de départ modifié par `setup`. */
