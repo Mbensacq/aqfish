@@ -155,3 +155,16 @@ describe('Fiche des espèces traduite (#1068)', () => {
     }
   });
 });
+
+describe('Fiche du corydora : la remontée d’air (#1324)', () => {
+  it.each([
+    ['français', fr, 'Approximation de jeu'],
+    ['anglais', en, 'Game approximation'],
+  ] as const)('en %s, mentionnée et notée approximation de jeu', (_, t, status) => {
+    const note = sheetNotesIn(t, 'corydora').find((row) =>
+      /surface.*air|air.*surface/.test(row.text),
+    );
+    expect(note).toBeDefined();
+    expect(note!.status).toBe(status);
+  });
+});

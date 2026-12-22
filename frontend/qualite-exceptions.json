@@ -50,14 +50,14 @@
     "max-params": 7
   },
   "sim/species-sheet.ts": {
-    "max-lines": 780
+    "max-lines": 778
   },
   "sim/species.ts": {
     "max-lines": 1802,
     "complexity": 24
   },
   "sim/swimmer.ts": {
-    "max-params": 11
+    "max-params": 9
   },
   "sim/velvet.ts": {
     "max-params": 7
@@ -66,7 +66,7 @@
     "max-params": 6
   },
   "sim/world.ts": {
-    "max-lines": 934,
+    "max-lines": 933,
     "max-params": 6
   },
   "ui/aquarium-host/aquarium-host.ts": {

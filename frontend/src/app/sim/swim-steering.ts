@@ -1,3 +1,4 @@
+import { gulpsAir } from './air-gulp';
 import { deflect, obstacleAvoidance, proximity, wallAvoidance } from './avoidance';
 import type { Vec3 } from './flocking';
 import { clamp, wrapAngle } from './motion';
@@ -61,6 +62,25 @@ const SCRATCH_NORMAL: Vec3 = { x: 0, y: 0, z: 0 };
 const SCRATCH_SHAPE = { x: 0, z: 0 };
 
 /**
+ * Réglages d'un pas de nage (`stepFish`) : repos de nuit, broutage, garde de la ponte et
+ * nourriture dans le bac (voir `stepFish`).
+ */
+export interface SwimMode {
+  readonly rest: number;
+  readonly hugWalls: boolean;
+  readonly closeAvoid: boolean;
+  readonly foodInTank: boolean;
+}
+
+/** Nage libre : ni repos, ni broutage, ni garde, aucune nourriture dans le bac. */
+export const FREE_SWIM: SwimMode = Object.freeze({
+  rest: 0,
+  hugWalls: false,
+  closeAvoid: false,
+  foodInTank: false,
+});
+
+/**
  * Contexte d'un pas de nage, partagé par ses étapes : entrées de `stepFish`, puis résultats
  * de chaque étape (banc, nourriture, évitement), lus par les suivantes.
  */
@@ -74,8 +94,11 @@ export interface SwimStep {
   rest: number;
   hugWalls: boolean;
   closeAvoid: boolean;
+  foodInTank: boolean;
   /** Remontée d'une espèce de fond en cours. */
   ascending: boolean;
+  /** Descente après avoir avalé de l'air en surface (`sim/air-gulp.ts`, issue #1324). */
+  diving: boolean;
   /** Banc : virage (rad), inclinaison visée, poids de celle-ci, écart de vitesse visée. */
   schoolTurn: number;
   schoolPitch: number;
@@ -229,6 +252,11 @@ function wallPush(c: SwimStep): Vec3 {
     wall.y = 0;
     wall.z = 0;
   }
+  if (c.ascending && gulpsAir(c.def)) {
+    // Montée vers l'air (issue #1324) : la surface ne repousse plus le point visé ; la boîte
+    // `hard` arrête le poisson juste dessous.
+    wall.y += proximity(c.bounds.avoid.maxY - probeY, AVOID_ZONE);
+  }
   const { outline } = c.bounds;
   if (outline === undefined) {
     return wall;
@@ -263,7 +291,8 @@ function yawAvoidShare(c: SwimStep, rawX: number, rawZ: number): number {
 }
 
 /**
- * Espèce de fond : montée à l'inclinaison maximale pendant une remontée, sinon descente
+ * Espèce de fond : montée à l'inclinaison maximale pendant une remontée, descente à
+ * l'inclinaison maximale après avoir avalé de l'air (issue #1324), sinon descente
  * au-dessus de la hauteur préférée. L'évitement (surface, obstacles) garde la priorité.
  */
 export function depthPitchGoal(c: SwimStep, pitchGoal: number): number {
@@ -274,6 +303,9 @@ export function depthPitchGoal(c: SwimStep, pitchGoal: number): number {
   const steep = def.maxPitch * AVOID_PITCH_RATIO;
   if (c.ascending) {
     return def.maxPitch;
+  }
+  if (c.diving) {
+    return -def.maxPitch;
   }
   if (fish.y > bounds.preferredMaxY) {
     const pull = Math.min(1, (fish.y - bounds.preferredMaxY) / DEPTH_PULL_ZONE);
@@ -294,7 +326,7 @@ export function depthPitchGoal(c: SwimStep, pitchGoal: number): number {
  */
 export function nightPitchGoal(c: SwimStep, pitchGoal: number): number {
   const { fish, rest } = c;
-  if (!(rest > 0) || c.food !== null || c.ascending) {
+  if (!(rest > 0) || c.food !== null || c.ascending || c.diving) {
     return pitchGoal;
   }
   const { hard } = c.bounds;

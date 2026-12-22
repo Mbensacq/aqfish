@@ -153,7 +153,11 @@ export interface DepthPreference {
   readonly floorZone: number;
   /** Fréquence moyenne des remontées, par seconde (0 : jamais). */
   readonly ascentRate: number;
-  /** Durée maximale d'une remontée, en secondes (strictement positive). */
+  /**
+   * Durée maximale d'une remontée, en secondes (strictement positive) ; pour une espèce qui
+   * avale de l'air (`AIR_BREATHERS`, `sim/air-gulp.ts`, issue #1324), de l'excursion entière,
+   * montée puis descente (la montée en prend la moitié au plus).
+   */
   readonly ascentDuration: number;
 }
 
@@ -590,11 +594,14 @@ export const CORYDORA: SpeciesDefinition = {
     fin: '#a8916a',
     eye: '#1c1c22',
   },
+  // Respiration intestinale (issue #1324, `sim/air-gulp.ts`) : monte avaler de l'air en
+  // surface, une fois toutes les quatre minutes en moyenne, et replonge ; fréquence et durée :
+  // approximations de jeu.
   depth: {
     maxHeightRatio: 0.12,
     floorZone: 0.015,
-    ascentRate: 1 / 150,
-    ascentDuration: 6,
+    ascentRate: 1 / 240,
+    ascentDuration: 24,
   },
   // Mange au fond seulement : un granulé n'est remarqué qu'arrivé sous 10 % de la hauteur
   // d'eau (posé sur le sable ou presque) ; faim pleine en 4 min : approximations de jeu.

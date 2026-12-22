@@ -8,6 +8,7 @@ import {
   type PondShape,
   type ShapeOutline,
 } from './pond-shape';
+import { gulpPhasesInPlace, gulpsAir, gulpSpeedGoal, mayGulp, nextGulpAscent } from './air-gulp';
 import { growHunger, HUNGER_START } from './feeding';
 import type { Vec3 } from './flocking';
 import { obstacleDistance, type Obstacle } from './obstacles';
@@ -23,11 +24,13 @@ import {
   avoidanceInPlace,
   depthPitchGoal,
   foodSteeringInPlace,
+  FREE_SWIM,
   headingTurn,
   nightPitchGoal,
   pushOutOfObstaclesInPlace,
   schoolSteeringInPlace,
   STEER_EPSILON,
+  type SwimMode,
   type SwimStep,
 } from './swim-steering';
 
@@ -67,6 +70,8 @@ export interface Fish {
   /**
    * Temps restant de la remontée en cours vers la surface, en secondes (0 : aucune). Reste
    * nul pour une espèce sans préférence de profondeur (`SpeciesDefinition.depth`). Pour une
+   * espèce qui avale de l'air (`AIR_BREATHERS`), temps restant de l'excursion entière,
+   * montée puis descente (`sim/air-gulp.ts`, issue #1324). Pour une
    * espèce amphibie (`sim/frog.ts`), temps restant du saut en cours (0 : au sol ou à l'eau).
    */
   readonly ascent: number;
@@ -417,6 +422,8 @@ export function createFish(
  * pas ne dépasse jamais `maxSpeed · dt`. Santé basse : déplacement multiplié par `vigor`
  * (`sim/wellbeing.ts`) ; la vitesse `speed` et le battement de queue restent ceux d'avant.
  *
+ * `mode` (`SwimMode`, `FREE_SWIM` par défaut) porte les réglages qui suivent.
+ *
  * `rest` : repos de nuit dans [0, 1] (`nightRest`, `sim/day-rhythm.ts`, issue #209), 0 par
  * défaut. Le déplacement est multiplié par `nightPace(rest)` ; hors nourriture et remontée,
  * au-dessus du plafond de nuit (`NIGHT_HEIGHT_RATIO` de la hauteur de `bounds.hard`),
@@ -430,6 +437,9 @@ export function createFish(
  * `closeAvoid` (garde de la ponte, issue #670, `sim/clutch-guard.ts`) : avec un point visé,
  * les obstacles ne sont évités qu'à `CLOSE_AVOID_MARGIN` plus `CLOSE_AVOID_ZONE` de leur
  * surface, au lieu de `wallMargin` plus `AVOID_ZONE` ; faux par défaut, nage d'avant au bit près.
+ *
+ * `foodInTank` (issue #1324) : nourriture dans le bac, en chute ou posée ; une espèce qui avale
+ * de l'air n'entame alors aucune remontée (elle attend au fond). Sans effet sur les autres.
  */
 export function stepFish(
   fish: Mutable<Fish>,
@@ -440,9 +450,7 @@ export function stepFish(
   steerZ = 0,
   obstacles: readonly Obstacle[] = NO_OBSTACLES,
   food: Vec3 | null = null,
-  rest = 0,
-  hugWalls = false,
-  closeAvoid = false,
+  mode: SwimMode = FREE_SWIM,
 ): void {
   const c = SWIM;
   c.fish = fish;
@@ -451,9 +459,10 @@ export function stepFish(
   c.bounds = bounds;
   c.obstacles = obstacles;
   c.food = food;
-  c.rest = rest;
-  c.hugWalls = hugWalls;
-  c.closeAvoid = closeAvoid;
+  c.rest = mode.rest;
+  c.hugWalls = mode.hugWalls;
+  c.closeAvoid = mode.closeAvoid;
+  c.foodInTank = mode.foodInTank;
   savePrevious(fish);
   fish.hunger = growHunger(fish.hunger, c.def, dt);
   updateAscentInPlace(c);
@@ -480,7 +489,9 @@ const SWIM: SwimStep = {
   rest: 0,
   hugWalls: false,
   closeAvoid: false,
+  foodInTank: false,
   ascending: false,
+  diving: false,
   schoolTurn: 0,
   schoolPitch: 0,
   schoolBlend: 0,
@@ -505,19 +516,33 @@ const SWIM: SwimStep = {
 /**
  * Espèce de fond : brève remontée vers la surface, déclenchée au hasard (tirage seulement
  * pour ces espèces : les autres gardent exactement leur suite de tirages), terminée à la
- * limite `soft` de la surface ou au bout de `ascentDuration`.
+ * limite `soft` de la surface ou au bout de `ascentDuration`. Espèce qui avale de l'air
+ * (`AIR_BREATHERS`, issue #1324) : excursion jusqu'à la surface et retour
+ * (`sim/air-gulp.ts`), jamais déclenchée avec de la nourriture dans le bac.
  */
 function updateAscentInPlace(c: SwimStep): void {
   const { fish, dt } = c;
   const depth = c.def.depth;
-  if (depth !== undefined) {
-    if (fish.ascent > 0) {
-      fish.ascent = fish.y >= c.bounds.soft.maxY ? 0 : Math.max(0, fish.ascent - dt);
-    } else if (random(fish) < depth.ascentRate * dt) {
-      fish.ascent = depth.ascentDuration;
-    }
+  c.diving = false;
+  if (depth === undefined) {
+    c.ascending = false;
+    return;
   }
-  c.ascending = fish.ascent > 0;
+  const gulp = gulpsAir(c.def);
+  if (fish.ascent > 0) {
+    fish.ascent = gulp
+      ? nextGulpAscent(c, depth)
+      : fish.y >= c.bounds.soft.maxY
+        ? 0
+        : Math.max(0, fish.ascent - dt);
+  } else if ((!gulp || mayGulp(c)) && random(fish) < depth.ascentRate * dt) {
+    fish.ascent = depth.ascentDuration;
+  }
+  if (gulp) {
+    gulpPhasesInPlace(c, depth);
+  } else {
+    c.ascending = fish.ascent > 0;
+  }
 }
 
 /**
@@ -531,8 +556,10 @@ function updateSpeedInPlace(c: SwimStep): void {
     food !== null
       ? def.cruiseSpeed +
         (rush - def.cruiseSpeed) * Math.min(1, c.foodDistance / FOOD_RUSH_DISTANCE)
-      : c.ascending
-        ? rush
+      : c.ascending || c.diving
+        ? gulpsAir(def)
+          ? gulpSpeedGoal(def)
+          : rush
         : def.cruiseSpeed * (1 + c.schoolSpeed);
   const speed =
     fish.speed +

@@ -128,8 +128,11 @@ describe('stepRoom : temps commun, aucune lecture croisée', () => {
   });
 });
 
-/** Empreinte du bac tropical de graine 42 après 600 pas, relevée sur `main` (v1.3.2). */
-const GOLDEN_HASH = '92dfd116';
+/**
+ * Empreinte du bac tropical de graine 42 après 600 pas, relevée sur `main` (v1.3.2) ; changée
+ * au cycle 514 (#1324) : les corydoras montent avaler de l'air jusqu'à la surface.
+ */
+const GOLDEN_HASH = 'b158da68';
 /** Composés azotés du bac affiché de ce test, relevés sur `main` (v1.29.6) avant #798. */
 const BEFORE_798 = {
   ammonia: 0.03387303731560388,

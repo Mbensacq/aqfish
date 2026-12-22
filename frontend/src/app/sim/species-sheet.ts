@@ -207,12 +207,11 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     lifespan: years(5, 10),
     // Reproduction (#478) : ovipare ; rythme, nombre d'œufs et incubation choisis pour le jeu
     // (`sim/eggs.ts`), l'éclosion réelle prend plusieurs jours.
+    // Respiration intestinale (#1324) : remontée d'air simulée par `sim/air-gulp.ts`.
     notes: [
-      note(
-        'Reproduction : ovipare, un groupe nourri dans une eau saine pond 4 à 10 œufs sur la vitre et les plantes ; les adultes mangent ceux de la vitre, les autres éclosent en alevins',
-        APPROXIMATION,
-      ),
-    ],
+      'Reproduction : ovipare, un groupe nourri dans une eau saine pond 4 à 10 œufs sur la vitre et les plantes ; les adultes mangent ceux de la vitre, les autres éclosent en alevins',
+      'Respiration : de temps en temps, il file à la surface avaler une bulle d’air, puis replonge aussitôt au fond',
+    ].map((text) => note(text, APPROXIMATION)),
   },
   koi: {
     adultSize: approx(60),

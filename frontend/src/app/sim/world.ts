@@ -169,6 +169,7 @@ import {
 } from './pond-shape';
 import { SPECIES, type AnemoneBondParams, type SpeciesId } from './species';
 import { createFish, stepFish, type SwimBounds } from './swimmer';
+import type { SwimMode } from './swim-steering';
 import { placeTankDimensions } from './tank-limits';
 import { assertTimeStep } from './time-step';
 import { freshWater } from './water';
@@ -676,6 +677,14 @@ interface SwimPass {
   decayed: number;
 }
 
+/** Réglages de nage d'un poisson, réécrits avant chacun de ses pas (aucune allocation). */
+const SWIM_MODE: { -readonly [K in keyof SwimMode]: SwimMode[K] } = {
+  rest: 0,
+  hugWalls: false,
+  closeAvoid: false,
+  foodInTank: false,
+};
+
 /** État de la nage du pas, réutilisé d'un pas à l'autre (pas non réentrant, voir `hungerKept`). */
 const PASS: SwimPass = {
   place: DEFAULT_ENVIRONMENT_ID,
@@ -766,20 +775,12 @@ function swimOneInPlace(
   const target = swimmerTarget(world, fish, i, bounds, pass);
   const s = pass.steering;
   const guarding = i === pass.guard.index && isNearClutch(fish, pass.guard);
-  const rest = restWeight(fish.species, pass.intensity, world.water.temperature);
-  stepFish(
-    fish,
-    dt,
-    bounds,
-    s[3 * i],
-    s[3 * i + 1],
-    s[3 * i + 2],
-    obstacles,
-    target,
-    rest,
-    pass.grazing,
-    guarding,
-  );
+  const mode = SWIM_MODE;
+  mode.rest = restWeight(fish.species, pass.intensity, world.water.temperature);
+  mode.hugWalls = pass.grazing;
+  mode.closeAvoid = guarding;
+  mode.foodInTank = world.food.length > 0;
+  stepFish(fish, dt, bounds, s[3 * i], s[3 * i + 1], s[3 * i + 2], obstacles, target, mode);
   afterSwimInPlace(fish, world, pass, bounds, dt);
 }
 
