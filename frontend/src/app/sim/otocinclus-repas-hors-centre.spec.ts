@@ -4,6 +4,7 @@ import { scenarioStartWorld } from './classroom-scenario';
 import { DIET_SCENARIO, DIET_SPECIES, DIET_START_DEFICIENCY } from './classroom-scenario-diet';
 import { SIM_DT } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
+import { FLOOR_FOOD_CLOSE_DISTANCE, nearsFloorFood } from './feeding';
 import { DEFICIENCY_RELIEVED } from './scenario-deficiency';
 import { advanceInPlace, feedInPlace } from './world';
 import type { MutableWorld } from './world-types';
@@ -14,8 +15,8 @@ import type { MutableWorld } from './world-types';
  * fin. Avant le correctif, des granulés posés à quelques centimètres d'un rocher ou d'une plante
  * n'étaient presque jamais mangés : l'évitement des obstacles (portée `AVOID_ZONE`) repoussait
  * le poisson à chaque approche, et il tournait autour du granulé sans l'atteindre. Le poisson
- * qui vise de la nourriture posée au fond passe maintenant à l'évitement rapproché (`closeAvoid`,
- * `sim/world.ts`), comme le gardien d'une ponte.
+ * qui vise de la nourriture posée au fond, à moins de 10 cm, passe maintenant à l'évitement
+ * rapproché (`nearsFloorFood`, `closeAvoid`), comme le gardien d'une ponte.
  *
  * Grille (en mètres) : x ∈ {-0,15 ; 0 ; 0,15}, z ∈ {-0,1 ; 0 ; 0,1}. Les six points hors de
  * la colonne du centre (x ≠ 0) étaient à « aucun repas » ou presque sur `main` (#1315) ; cinq
@@ -76,6 +77,23 @@ const OFF_CENTER: readonly (readonly [number, number])[] = [
   [0.15, 0],
   [0.15, 0.1],
 ];
+
+describe('nearsFloorFood : nourriture posée au fond, toute proche (#1315)', () => {
+  const hard = { minX: -0.5, maxX: 0.5, minY: 0.09, maxY: 0.5, minZ: -0.2, maxZ: 0.2 };
+
+  it('vrai au plancher de nage, à moins de 10 cm à l’horizontale, quelle que soit la hauteur', () => {
+    expect(FLOOR_FOOD_CLOSE_DISTANCE).toBe(0.1);
+    expect(nearsFloorFood({ x: 0, z: 0 }, { x: 0, y: 0.09, z: 0 }, hard)).toBe(true);
+    expect(nearsFloorFood({ x: 0.05, z: 0.05 }, { x: 0, y: 0.09, z: 0 }, hard)).toBe(true);
+    expect(nearsFloorFood({ x: 0.0999, z: 0 }, { x: 0, y: 0.08, z: 0 }, hard)).toBe(true);
+  });
+
+  it('faux au-dessus du plancher (granulé en chute) ou à 10 cm et plus', () => {
+    expect(nearsFloorFood({ x: 0, z: 0 }, { x: 0, y: 0.0901, z: 0 }, hard)).toBe(false);
+    expect(nearsFloorFood({ x: 0.1, z: 0 }, { x: 0, y: 0.09, z: 0 }, hard)).toBe(false);
+    expect(nearsFloorFood({ x: 0.08, z: 0.08 }, { x: 0, y: 0.09, z: 0 }, hard)).toBe(false);
+  });
+});
 
 describe('otocinclus : pastilles lâchées à l’écart du centre (#1315)', () => {
   it('départ : six otocinclus carencés à 0,6', () => {
