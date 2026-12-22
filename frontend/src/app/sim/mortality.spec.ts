@@ -301,6 +301,17 @@ describe('mortalité dans le monde', { timeout: 60_000 }, () => {
     expect(world.dead).toHaveLength(1);
   });
 
+  it('épuisette sur un corps parmi plusieurs : seul celui-là part, les autres restent', () => {
+    const world = cloneWorld(createWorld(21, [{ species: 'neon', count: 3 }]));
+    killWorldAnimalInPlace(world, 0);
+    killWorldAnimalInPlace(world, 2);
+    const before = world.dead;
+    expect(removeDeadInPlace(world, 0)).toBe(true);
+    expect(world.dead?.map((body) => body.id)).toEqual([2]);
+    expect(world.dead).not.toBe(before);
+    expect(before).toHaveLength(2);
+  });
+
   it('sauvegarde : option et corps relus ; anciennes sauvegardes sans corps', () => {
     const world = cloneWorld(createWorld(21, [{ species: 'neon', count: 3 }]));
     setWorldMortalityInPlace(world, true);
