@@ -269,11 +269,12 @@ describe('remontée d’air : un seul corydora, pas à pas (#1324)', () => {
     expect(b).toEqual(a);
   });
 
-  it('seul le corydora avale de l’air : les autres espèces gardent leur remontée d’avant', () => {
+  it('le corydora et les gouramis (#1325) seuls avalent de l’air : les autres gardent leur remontée', () => {
     expect(
       Object.values(SPECIES)
         .filter(gulpsAir)
-        .map((def) => def.id),
-    ).toEqual(['corydora']);
+        .map((def) => def.id)
+        .sort(),
+    ).toEqual(['corydora', 'gourami', 'miel']);
   });
 });

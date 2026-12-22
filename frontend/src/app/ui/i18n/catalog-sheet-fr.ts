@@ -77,6 +77,8 @@ export const SHEET_FR = {
     'Se cache dans le sable et les racines : sol fin et cachettes indispensables',
   'sheetText.note.gourami.1':
     'Un couple plutôt qu’un groupe ; mâle parfois agressif envers les autres poissons à labyrinthe',
+  'sheetText.note.gourami.2':
+    'Respiration : poisson à labyrinthe, il monte régulièrement toucher la surface pour respirer l’air, puis reprend sa nage',
   'sheetText.note.platy.1':
     'Plusieurs femelles pour un mâle, qui sinon les harcèle ; eau plutôt dure (pH 7 à 8,2)',
   'sheetText.note.platy.2':
@@ -95,6 +97,8 @@ export const SHEET_FR = {
     'Reproduction : vivipare, la femelle nourrie dans une eau dure et saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes ; durée de gestation du jeu',
   'sheetText.note.miel.1':
     'Lent, vite intimidé : éviter les espèces territoriales ou agressives ; couvert de plantes en surface et couvercle (il saute)',
+  'sheetText.note.miel.2':
+    'Respiration : poisson à labyrinthe, il monte régulièrement toucher la surface pour respirer l’air, puis reprend sa nage',
   'sheetText.note.chromis.1': 'Vit en groupe ; proie des grands poissons prédateurs',
   'sheetText.note.gobie.1':
     'Vit dans un terrier qu’il partage avec une crevette Alpheus : sable profond nécessaire',

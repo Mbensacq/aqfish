@@ -509,6 +509,12 @@ describe('textes affichés, figés à la lettre (#304)', () => {
         status: 'Source : https://www.seriouslyfish.com/species/trichogaster-lalius',
         documents: [],
       },
+      // Montée à l'air (#1325) : approximation de jeu.
+      {
+        text: 'Respiration : poisson à labyrinthe, il monte régulièrement toucher la surface pour respirer l’air, puis reprend sa nage',
+        status: 'Approximation de jeu',
+        documents: [],
+      },
     ]);
   });
 });

@@ -189,7 +189,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '18f8ac32d21e75'],
   'coton-blanc': ['01e8f85c26142e', '0bd0ee9a5312bc', '146010d41774c7'],
   'mue-des-crevettes': ['1e9438b8f7fffe', '1af239d08fedac', '0f7af6c8007ab8'],
-  'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '0f1a2091746149'],
+  'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '00dc515e920add'],
   'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
   hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '18c3e3d9ab7d06'],
   alevins: ['0b72ea7dfd7fdf', '15329f4b2e997f', '05a16930debb40'],
