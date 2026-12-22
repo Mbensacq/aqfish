@@ -518,7 +518,8 @@ const SWIM: SwimStep = {
  * pour ces espèces : les autres gardent exactement leur suite de tirages), terminée à la
  * limite `soft` de la surface ou au bout de `ascentDuration`. Espèce qui avale de l'air
  * (`AIR_BREATHERS`, issue #1324) : excursion jusqu'à la surface et retour
- * (`sim/air-gulp.ts`), jamais déclenchée avec de la nourriture dans le bac.
+ * (`sim/air-gulp.ts`), jamais déclenchée avec de la nourriture dans le bac (le
+ * tirage a lieu quand même : la nourriture ne change pas la suite des tirages).
  */
 function updateAscentInPlace(c: SwimStep): void {
   const { fish, dt } = c;
@@ -535,7 +536,7 @@ function updateAscentInPlace(c: SwimStep): void {
       : fish.y >= c.bounds.soft.maxY
         ? 0
         : Math.max(0, fish.ascent - dt);
-  } else if ((!gulp || mayGulp(c)) && random(fish) < depth.ascentRate * dt) {
+  } else if (random(fish) < depth.ascentRate * dt && (!gulp || mayGulp(c))) {
     fish.ascent = depth.ascentDuration;
   }
   if (gulp) {

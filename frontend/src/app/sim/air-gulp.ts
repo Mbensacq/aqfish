@@ -42,7 +42,8 @@ export function mayGulp(c: SwimStep): boolean {
 
 /**
  * Temps restant de l'excursion après ce pas (`fish.ascent` en cours, strictement positif) :
- * passage de la montée à la descente, fin de l'excursion, ou décompte.
+ * passage de la montée à la descente (surface atteinte, ou nourriture dans le bac), fin de
+ * l'excursion, ou décompte.
  */
 export function nextGulpAscent(c: SwimStep, depth: DepthPreference): number {
   const { fish, bounds } = c;
@@ -52,7 +53,8 @@ export function nextGulpAscent(c: SwimStep, depth: DepthPreference): number {
   const half = depth.ascentDuration / 2;
   const left = Math.max(0, fish.ascent - c.dt);
   if (fish.ascent > half) {
-    return fish.y >= bounds.hard.maxY - SURFACE_TOUCH ? half : left;
+    // Surface atteinte, ou nourriture tombée dans le bac pendant la montée : demi-tour.
+    return fish.y >= bounds.hard.maxY - SURFACE_TOUCH || c.foodInTank ? half : left;
   }
   return fish.y <= bounds.preferredMaxY ? 0 : left;
 }

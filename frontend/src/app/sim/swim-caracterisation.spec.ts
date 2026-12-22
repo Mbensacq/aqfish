@@ -43,7 +43,7 @@ const EXPECTED: Partial<Record<SpeciesId, string>> = {
   chromis: '0650be60c049fa',
   clown: '112e0c6b219e7c',
   // Cycle 514 (#1324) : remontée d'air jusqu'à la surface.
-  corydora: '15f0a1c88be11b',
+  corydora: '02a7a0b58fb326',
   crevette: '114bba5c7da7a6',
   danio: '00a5045877cb0a',
   gobie: '0deba75e9de2e8',
