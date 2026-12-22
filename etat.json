@@ -18676,10 +18676,10 @@
           "note": "PR #1338 : world-reproduction.ts + mortalité manuelle dans world-deaths.ts, exception world.ts 933→744, #1334 points 1-2 ; CI verte ; NO_PLANTS/FRY_TARGET restés dans world.ts (boucle de nage) ; e2e locales partielles (190/787)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T07:43:24.056Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T08:04:21.640Z",
+          "note": "Verdict OK, 0 bug : 7 critères satisfaits, CI verte, 192 captures identiques à c515 (cmp), lint local OK ; verify complet et exploration non refaits (runner lent) ; captures c516 publiées"
         }
       },
       "metriques": {}
