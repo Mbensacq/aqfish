@@ -1797,6 +1797,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   tests de scénario : `advanceScenario` enchaîne toutes les consignes déjà vraies en un appel,
   une consigne qui reprend la condition d'une précédente se coche donc dans le même relevé que
   la consigne qui la précède. (2026-12-21)
+- **Le point d'arrivée des paillettes est mémorisé par référence** (cycle 516, #1334) :
+  `feederFlakePoint` (`sim/feeder-landing.ts`) garde son dernier résultat (`LAST`) tant que le
+  tableau de décor et l'objet `groundFor` sont les mêmes. Choix retenu : garder ce mémo et le
+  protéger par des tests (`feeder-landing-memo.spec.ts`) plutôt que mettre `rockModel` en cache
+  (cache de voxels par rocher, mémoire et invalidation à gérer pour un seul appelant). Ces tests
+  échouent si une édition (`setDecorInPlace`) modifie le tableau en place au lieu de le
+  remplacer, et figent la limite : un `push` sur un tableau déjà lu rend l'ancien point. Même
+  règle que l'entrée précédente : remplacer `world.decor`, jamais le modifier. (2026-12-22)
 - **Seuil « au plus » d'une carence : l'arrondi de 0,6 − 0,2 dépasse 0,4** (cycle 506, #1304) :
   la carence avance par pas de `DEFICIENCY_STEP` (0,2) ; partie de `3 × 0,2`
   (0,6000000000000001), elle vaut 0,4000000000000001 après un granulé végétal, et
