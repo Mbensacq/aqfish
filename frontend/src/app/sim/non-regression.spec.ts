@@ -173,7 +173,8 @@ const EXPECTED: Record<string, readonly string[]> = {
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
-  // Distributeur posé : rations réglées sur le bac, lâchées à 20 cm des vitres (#1296).
+  // Distributeur posé : rations réglées sur le bac, lâchées à 20 cm des vitres (#1296) ;
+  // paillettes à mi-chemin, sur le sol libre (#1308).
   'partir-en-vacances': ['0f65134734e309', '0427ff1e203808', '151f269e16e91b'],
   'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
   'trop-a-manger': ['043a09cc649d0e', '010a6db7227ab7', '084962c1400e15'],
