@@ -18608,6 +18608,12 @@
           "debut": "2026-12-22T03:29:26.834Z",
           "fin": "2026-12-22T03:44:09.257Z",
           "note": "Verdict RÉSERVES, 0 bug nouveau : 7 critères de #1324 satisfaits, world-feeder-graine-3 (#1308 crit. 4, 22/135) reste rouge, reproduit en local ; captures c514 (2 vues) publiées, verify complet et exploration non faits"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T03:44:51.579Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
