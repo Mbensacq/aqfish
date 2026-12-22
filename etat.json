@@ -18788,6 +18788,12 @@
           "debut": "2026-12-22T16:52:37.865Z",
           "fin": "2026-12-22T17:07:22.401Z",
           "note": "Verdict RÉSERVES : job unitaire CI annulé (#1313) à relancer, attribution dans la description de PR ; 0 bug, captures c519 publiées (5 angles identiques)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T17:08:02.268Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
