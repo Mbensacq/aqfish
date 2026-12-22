@@ -18808,10 +18808,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T17:09:49.690Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T17:10:23.219Z",
+          "note": "Issue #1325 : le gourami vient respirer en surface (S) ; Dev corrige d'abord #1345 (a-corriger)"
         }
       },
       "metriques": {}
