@@ -18848,6 +18848,12 @@
           "debut": "2026-12-22T23:41:50.977Z",
           "fin": "2026-12-22T23:42:21.436Z",
           "note": "Issue #1326 : des ronds à la surface quand un animal la touche (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T23:43:03.901Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
