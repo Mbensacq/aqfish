@@ -18596,6 +18596,12 @@
           "debut": "2026-12-22T01:45:02.189Z",
           "fin": "2026-12-22T01:45:28.778Z",
           "note": "Issue #1324 : le corydora monte avaler de l'air jusqu'à la surface (S), reportée des c512 et c513 ; #1332 fusionnée, main à jour"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T01:46:20.502Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
