@@ -46,6 +46,23 @@ describe('verdict « avant d’acheter » (#981)', () => {
     expect(topics(result.lines, 'capacite')[0].text).toContain('83 % de la capacité');
   });
 
+  it.each([
+    [112, 15],
+    [127, 17],
+    [142, 19],
+    [157, 21],
+  ])(
+    '%i L et %i guppys : ligne de capacité défavorable, jamais « 100 % » (#1331)',
+    (liters, count) => {
+      const result = purchaseVerdict(plan({ liters, animals: [{ species: 'guppy', count }] }));
+
+      const [capacity] = topics(result.lines, 'capacite');
+      expect(capacity.level).toBe('defavorable');
+      expect(capacity.text).toContain('soit 101 % de la capacité');
+      expect(capacity.text).not.toContain('100 %');
+    },
+  );
+
   it('bocal de 10 L et un poisson rouge (scénario S1) : défavorable, volume minimal de 100 L motivé et sourcé', () => {
     const result = purchaseVerdict(
       plan({ liters: 10, environment: 'eaufroide', animals: [{ species: 'rouge', count: 1 }] }),
