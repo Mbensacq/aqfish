@@ -7,7 +7,7 @@ import {
   type WalkerNeighbor,
 } from './axolotl';
 import { createFrog, stepFrog } from './frog';
-import { deadBody, stepDeadInPlace } from './mortality';
+import { stepDeadInPlace } from './mortality';
 import { stepDeathsInPlace } from './world-deaths';
 import { birthYoungInPlace, stepBroodInPlace, stepEggsInPlace } from './world-reproduction';
 import { speciesBehavior } from './behaviors';
@@ -116,6 +116,11 @@ export {
 import { bandFor, boundsAt, boundsFor, groundFor } from './world-place-tables';
 export { boundsFor } from './world-place-tables';
 export { cloneWorld } from './world-clone';
+export {
+  killWorldAnimalInPlace,
+  removeDeadInPlace,
+  setWorldMortalityInPlace,
+} from './world-deaths';
 export {
   birthFryInPlace,
   birthYoungInPlace,
@@ -880,52 +885,6 @@ function stepPopulationInPlace(world: MutableWorld, dt: number): void {
 /** Surface d'eau d'un corps (hauteur maximale de son espèce) dans le lieu du pas en cours. */
 function surfaceOfBody(body: { readonly species: SpeciesId }): number {
   return boundsAt(body.species, currentPlace, currentKey).hard.maxY;
-}
-
-/**
- * Active ou coupe la mortalité (issue #582), **en modifiant** `world`. Coupée, les corps déjà
- * présents restent jusqu'à leur retrait.
- */
-export function setWorldMortalityInPlace(world: MutableWorld, enabled: boolean): void {
-  if (enabled) {
-    world.mortality = true;
-  } else {
-    delete world.mortality;
-  }
-}
-
-/**
- * Fait mourir sur-le-champ l'animal d'identifiant `id` (paramètre de capture `mort=1`, tests),
- * **en modifiant** `world` ; renvoie faux si aucun animal vivant ne porte cet identifiant.
- */
-export function killWorldAnimalInPlace(world: MutableWorld, id: number): boolean {
-  const index = world.entities.findIndex((fish) => fish.id === id);
-  if (index < 0) {
-    return false;
-  }
-  const fish = world.entities[index];
-  world.entities = world.entities.filter((_, i) => i !== index);
-  world.dead = [...(world.dead ?? []), deadBody(fish)];
-  return true;
-}
-
-/**
- * Retire à l'épuisette le corps d'identifiant `id` (issue #582), **en modifiant** `world` :
- * sa pollution cesse aussitôt. Renvoie faux si aucun corps ne porte cet identifiant. Le champ
- * `dead` disparaît avec le dernier corps.
- */
-export function removeDeadInPlace(world: MutableWorld, id: number): boolean {
-  const dead = world.dead;
-  if (dead === undefined || !dead.some((body) => body.id === id)) {
-    return false;
-  }
-  const rest = dead.filter((body) => body.id !== id);
-  if (rest.length === 0) {
-    delete world.dead;
-  } else {
-    world.dead = rest;
-  }
-  return true;
 }
 
 const NO_PLANTS: readonly DecorItem[] = Object.freeze([]);
