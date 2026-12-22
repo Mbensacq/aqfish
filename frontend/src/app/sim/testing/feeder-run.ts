@@ -1,5 +1,6 @@
 import { FEEDER_DEFAULT_HOURS } from '../auto-feeder';
 import { DEFAULT_DAY_CLOCK, DEFAULT_DAY_LENGTH_SECONDS } from '../daylight';
+import { expiryAge, type FoodPellet } from '../food';
 import { advanceInPlace, cloneWorld, createDefaultWorld, setWorldFeederInPlace } from '../world';
 import type { Entity, MutableWorld } from '../world-types';
 
@@ -12,6 +13,12 @@ import type { Entity, MutableWorld } from '../world-types';
 /** Pas par heure de jeu au pas fin (`SIM_DT` = 1/60 s). */
 const STEPS_PER_HOUR = (DEFAULT_DAY_LENGTH_SECONDS * 60) / 24;
 
+/**
+ * Relevés des granulés par heure de jeu : toutes les 10 s simulées, plus court que la vie d'un
+ * granulé (au moins 31,5 s : flottaison puis `FOOD_GROUND_SECONDS` au fond), pour voir chacun.
+ */
+const FOOD_CHECKS_PER_HOUR = 5;
+
 /** Relevés d'une simulation au pas fin avec le distributeur (`feederRun`). */
 export interface FeederRun {
   /** Ammoniaque avant la première ration. */
@@ -20,6 +27,10 @@ export interface FeederRun {
   readonly coryHunger: readonly number[];
   /** Ammoniaque à chaque heure de jeu. */
   readonly ammonia: readonly number[];
+  /** Granulés lâchés par le distributeur pendant la simulation. */
+  readonly dropped: number;
+  /** Granulés retirés en pourrissant (âge au moins `expiryAge`), non mangés. */
+  readonly rotten: number;
   /** Faim moyenne du bac à la fin de chaque jour. */
   readonly dayEndHunger: readonly number[];
   /** Monde à la fin de la simulation. */
@@ -52,18 +63,52 @@ export function feederRun(seed: number, days: number): FeederRun {
     throw new RangeError(`distributeur refusé par le bac de graine ${seed}`);
   }
   const ammoniaBefore = world.water.ammonia;
+  const firstFoodId = world.nextFoodId;
+  const tracker = new RotTracker();
   const coryHunger: number[] = [];
   const ammonia: number[] = [];
   const dayEndHunger: number[] = [];
   for (let hour = 1; hour <= days * 24; hour++) {
-    advanceInPlace(world, STEPS_PER_HOUR, DEFAULT_DAY_CLOCK);
+    for (let check = 0; check < FOOD_CHECKS_PER_HOUR; check++) {
+      advanceInPlace(world, STEPS_PER_HOUR / FOOD_CHECKS_PER_HOUR, DEFAULT_DAY_CLOCK);
+      tracker.update(world.food);
+    }
     coryHunger.push(meanHunger(world.entities.filter((animal) => animal.species === 'corydora')));
     ammonia.push(world.water.ammonia);
     if (hour % 24 === 0) {
       dayEndHunger.push(meanHunger(world.entities));
     }
   }
-  const run = { ammoniaBefore, coryHunger, ammonia, dayEndHunger, world };
+  const dropped = world.nextFoodId - firstFoodId;
+  const run = {
+    ammoniaBefore,
+    coryHunger,
+    ammonia,
+    dropped,
+    rotten: tracker.rotten,
+    dayEndHunger,
+    world,
+  };
   RUNS.set(key, run);
   return run;
+}
+
+/**
+ * Compte les granulés pourris : un granulé vu à un relevé et absent du suivant a été mangé, ou
+ * a pourri si son âge a atteint `expiryAge` (`stepFoodInPlace` le retire alors sans le
+ * rajeunir ; l'objet retiré garde son dernier âge).
+ */
+class RotTracker {
+  rotten = 0;
+  private seen = new Set<FoodPellet>();
+
+  update(food: readonly FoodPellet[]): void {
+    const now = new Set(food);
+    for (const pellet of this.seen) {
+      if (!now.has(pellet) && pellet.age >= expiryAge(pellet)) {
+        this.rotten++;
+      }
+    }
+    this.seen = now;
+  }
 }

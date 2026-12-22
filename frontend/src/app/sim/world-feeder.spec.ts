@@ -6,10 +6,11 @@ import { FOOD_PER_DROP } from './food';
 import { COMPOUND_THRESHOLDS, levelOf } from './water-quality';
 import { feederRun } from './testing/feeder-run';
 import { cloneWorld, createDefaultWorld, setWorldFeederInPlace } from './world';
+import { groundFor } from './world-place-tables';
 import {
   dailyPellets,
   eatsAtBottom,
-  feederDropsDue,
+  feederDrops,
   feederRation,
   feederRationDrops,
 } from './world-feeder';
@@ -100,15 +101,18 @@ describe('ration du distributeur réglée sur le bac (#1296)', () => {
 
   it('rations dues : lâchers retirés de la réserve ; aucun sans distributeur ni réserve', () => {
     const world = cloneWorld(createDefaultWorld(7));
+    const ground = groundFor(world);
+    const total = (start: number): number =>
+      feederDrops(world, DEFAULT_DAY_CLOCK, start, ground).reduce((sum, d) => sum + d.count, 0);
     world.time = DEFAULT_DAY_LENGTH_SECONDS;
-    expect(feederDropsDue(world, DEFAULT_DAY_CLOCK, 0)).toBe(0);
+    expect(feederDrops(world, DEFAULT_DAY_CLOCK, 0, ground)).toHaveLength(0);
     expect(setWorldFeederInPlace(world, [9, 18])).toBe(true);
-    expect(feederDropsDue(world, DEFAULT_DAY_CLOCK, world.time)).toBe(0);
+    expect(feederDrops(world, DEFAULT_DAY_CLOCK, world.time, ground)).toHaveLength(0);
     // Un jour de jeu depuis midi : 18 h puis 9 h, deux rations.
-    expect(feederDropsDue(world, DEFAULT_DAY_CLOCK, 0)).toBe(2 * feederRationDrops(world.entities));
+    expect(total(0)).toBe(2 * feederRationDrops(world.entities));
     expect(world.feeder!.stock).toBe(12);
     (world.feeder as { stock: number }).stock = 0;
-    expect(feederDropsDue(world, DEFAULT_DAY_CLOCK, 0)).toBe(0);
+    expect(feederDrops(world, DEFAULT_DAY_CLOCK, 0, ground)).toHaveLength(0);
     expect(world.feeder!.stock).toBe(0);
   });
 
@@ -145,6 +149,18 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
       for (const mean of dayEndHunger) {
         expect(mean).toBeLessThan(0.8);
       }
+    },
+    FINE_STEP_TEST_MS,
+  );
+
+  it(
+    'graine 1 : granulés pourris sur trois jours, paillettes hors de la roche du coin',
+    () => {
+      const { dropped, rotten } = feederRun(1, FINE_STEP_DAYS);
+      // Sur la roche du coin (avant le glissement du point d'arrivée) : 30 pourris sur 135.
+      // Le critère 4 de #1308 (au plus un dixième, 13 ici) n'est pas encore tenu : relevé exact,
+      // à resserrer quand il le sera (`sim/feeder-landing.ts`).
+      expect({ dropped, rotten }).toEqual({ dropped: 135, rotten: 15 });
     },
     FINE_STEP_TEST_MS,
   );

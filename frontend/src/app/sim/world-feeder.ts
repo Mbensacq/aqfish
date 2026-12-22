@@ -1,7 +1,6 @@
 import {
   createFeeder,
   feederBottomDropPoint,
-  feederDropPoint,
   feederHours,
   hasFeeder,
   rationsDue,
@@ -9,6 +8,7 @@ import {
   takeRationsInPlace,
 } from './auto-feeder';
 import { DEFAULT_DAY_LENGTH_SECONDS, type DayClock } from './daylight';
+import { feederFlakePoint, type FeederGround } from './feeder-landing';
 import { hungerPerSecond } from './feeding';
 import { PELLET_SATIATION } from './feeding-constants';
 import { FOOD_PER_DROP } from './food';
@@ -16,7 +16,6 @@ import type { FoodKind } from './food-kind-catalog';
 import { isScavenger } from './scavenging';
 import { SPECIES, type SpeciesId } from './species';
 import { hungerCounts } from './wellbeing';
-import type { Box3 } from './tank';
 import type { Entity, MutableWorld } from './world-types';
 
 /** Distributeur automatique du bac (issue #583), sorti de `sim/world.ts` (issue #892). */
@@ -157,15 +156,6 @@ export function feederRationsDue(world: MutableWorld, clock: DayClock, startTime
   return due === 0 ? 0 : takeRationsInPlace(feeder, due);
 }
 
-/**
- * Lâchers de granulés des rations dues (`feederRationsDue`, réserve diminuée d'autant) :
- * rations réellement lâchées × `feederRationDrops`.
- */
-export function feederDropsDue(world: MutableWorld, clock: DayClock, startTime: number): number {
-  const rations = feederRationsDue(world, clock, startTime);
-  return rations === 0 ? 0 : rations * feederRationDrops(world.entities);
-}
-
 /** Lâchers d'un même point et d'une même nourriture (`feederDrops`). */
 export interface FeederDrop {
   readonly x: number;
@@ -178,24 +168,24 @@ export interface FeederDrop {
 const NO_DROPS: readonly FeederDrop[] = Object.freeze([]);
 
 /**
- * Lâchers des rations dues (`feederRationsDue`, réserve diminuée d'autant) dans le volume d'eau
- * `water` (#1308) : les paillettes de `feederRation` au point d'arrivée des rations
- * (`feederDropPoint`), la part du fond en granulés coulants au milieu du bac
+ * Lâchers des rations dues (`feederRationsDue`, réserve diminuée d'autant) dans le lieu
+ * `ground` (#1308) : les paillettes de `feederRation` sur le sol libre le plus proche du point
+ * de chute (`feederFlakePoint`), la part du fond en granulés coulants au milieu du bac
  * (`feederBottomDropPoint`). Aucun sans ration due (rien n'est alloué).
  */
 export function feederDrops(
   world: MutableWorld,
   clock: DayClock,
   startTime: number,
-  water: Box3,
+  ground: FeederGround,
 ): readonly FeederDrop[] {
   const rations = feederRationsDue(world, clock, startTime);
   if (rations === 0) {
     return NO_DROPS;
   }
   const { flakeDrops, bottomDrops } = feederRation(world.entities);
-  const flakes = feederDropPoint(water);
-  const bottom = feederBottomDropPoint(water);
+  const flakes = feederFlakePoint(world.decor, ground);
+  const bottom = feederBottomDropPoint(ground.water);
   return [
     { x: flakes.x, z: flakes.z, kind: 'paillettes', count: rations * flakeDrops },
     { x: bottom.x, z: bottom.z, kind: FEEDER_BOTTOM_FOOD, count: rations * bottomDrops },

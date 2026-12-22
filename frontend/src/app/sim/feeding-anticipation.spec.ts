@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { feederDropPoint, feederSpot } from './auto-feeder';
+import { feederSpot } from './auto-feeder';
 import { setCareModeInPlace } from './care-mode';
 import { createDayClock, DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { environmentWater } from './environment';
+import { feederFlakePoint } from './feeder-landing';
 import {
   ANTICIPATION_HOVER_RADIUS,
   ANTICIPATION_SECONDS,
@@ -18,6 +19,7 @@ import type { Vec3 } from './flocking';
 import { SPECIES, type SpeciesId } from './species';
 import { createFish, swimBounds, type Fish } from './swimmer';
 import { advance, createWorld, setWorldFeederInPlace } from './world';
+import { groundFor } from './world-place-tables';
 import type { MutableWorld, World } from './world-types';
 
 /** Horloge figée à `hour`, journée par défaut (20 minutes). */
@@ -53,9 +55,9 @@ function tank(
   return world;
 }
 
-/** Distance horizontale moyenne des `species` de `world` au point de chute du distributeur. */
+/** Distance horizontale moyenne des `species` de `world` au point d'arrivée des paillettes. */
 function meanDistanceToSpot(world: World, species: SpeciesId): number {
-  const spot = feederDropPoint(environmentWater(world));
+  const spot = feederFlakePoint(world.decor, groundFor(world));
   const fishes = world.entities.filter((fish) => fish.species === species);
   const total = fishes.reduce((sum, f) => sum + Math.hypot(f.x - spot.x, f.z - spot.z), 0);
   return total / fishes.length;
@@ -124,10 +126,10 @@ describe('anticipation du repas au distributeur (#906)', () => {
       expect(mealAnticipationInto(decor, clock, meal(1)).factor).toBe(0);
     });
 
-    it('juste avant la ration : facteur presque plein, point d’arrivée des rations (#1296)', () => {
+    it('juste avant la ration : facteur presque plein, point d’arrivée des paillettes (#1296, #1308)', () => {
       const world = tank([], true);
       const state = mealAnticipationInto(world, frozenAt(JUST_BEFORE_NOON), meal(0));
-      const spot = feederDropPoint(environmentWater(world));
+      const spot = feederFlakePoint(world.decor, groundFor(world));
       expect(state.factor).toBeGreaterThan(0.99);
       expect(state.factor).toBeLessThanOrEqual(1);
       expect(state.x).toBe(spot.x);

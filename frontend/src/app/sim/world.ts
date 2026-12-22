@@ -527,10 +527,11 @@ function dropFoodAt(world: MutableWorld, x: number, z: number): number {
 
 /**
  * Lâche les granulés des rations du distributeur dues depuis `startTime` (`feederDrops` :
- * paillettes au point d'arrivée des rations, part du fond au milieu du bac, #1296, #1308).
+ * paillettes sur le sol libre près du point de chute, part du fond au milieu du bac, #1296,
+ * #1308).
  */
 function dropFeederRations(world: MutableWorld, clock: DayClock, startTime: number): void {
-  for (const drop of feederDrops(world, clock, startTime, environmentWater(world))) {
+  for (const drop of feederDrops(world, clock, startTime, groundFor(world))) {
     for (let n = 0; n < drop.count; n++) {
       feedInPlace(world, drop.x, drop.z, drop.kind);
     }

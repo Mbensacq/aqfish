@@ -29,4 +29,18 @@ describe('part du fond de la ration au pas fin, autres graines (#1308)', () => {
     },
     FINE_STEP_TEST_MS,
   );
+
+  // Relevés exacts des granulés pourris sur deux jours (critère 4 de #1308 pas encore tenu,
+  // voir `world-feeder.spec.ts`).
+  it.each([
+    [2, 90, 14],
+    [3, 90, 9],
+  ])(
+    'graine %i : %i granulés lâchés, %i pourris sur deux jours',
+    (seed, dropped, rotten) => {
+      const run = feederRun(seed, DAYS);
+      expect({ dropped: run.dropped, rotten: run.rotten }).toEqual({ dropped, rotten });
+    },
+    FINE_STEP_TEST_MS,
+  );
 });

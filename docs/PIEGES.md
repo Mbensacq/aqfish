@@ -1857,6 +1857,16 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   point d'arrivée des rations (`feederDropPoint`, partagé avec l'attente du repas, #906) hors du
   décor. Sonde : compter les granulés qui disparaissent à `expiryAge` pas à pas. Coût : trois
   jours au pas fin, 25 à 40 s par graine en local (deux cœurs). (2026-12-21)
+  Suite (cycle 512, #1308) : les paillettes tombent maintenant à mi-chemin entre le point de
+  chute et le milieu du bac, puis glissent jusqu'au sol libre (`sim/feeder-landing.ts`, même
+  point pour l'attente du repas). Pourris sur trois jours, graines 1 à 3 : 30, 28, 30 sur la
+  roche ; 26, 20, 15 au premier sol libre près du coin ; 15, 19, 14 à mi-chemin. Le critère
+  « au plus un dixième » n'est **pas** atteint : posées sur le sable, les paillettes restantes
+  sont dans la tranche des corydoras, mais ceux-ci, déjà rassasiés par leurs granulés coulants,
+  ne les mangent pas. Ce n'est plus une question de point d'arrivée mais de quantité (arrondi au
+  lâcher de 5 de chaque part). Comptage : `feederRun` relève les granulés toutes les 10 s
+  simulées (plus court que leur vie, 31,5 s au moins) et garde les objets retirés, dont `age`
+  reste figé à `expiryAge` s'ils ont pourri. (2026-12-21)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et
