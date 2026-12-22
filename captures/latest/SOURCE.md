@@ -1,8 +1,8 @@
-# Captures du cycle 518
+# Captures c519
 
-- Branche : `cycle/c518-distributeur-recif-eaufroide`
-- PR : #1342 (issue #1333)
-- Commit : bccc42d852f2eb60480a5676b1b6189bbdd2816d
-- Graine : celle des captures (42 pour les trajectoires)
-- Durée : 8,7 min, 219 tests de capture, 225 fichiers
-- Écart avec la série précédente : 222 identiques ; `trajectoires-top.png` et `trajectoires-nourriture-top.png` diffèrent mais sont identiques à celles de `main` (série précédente périmée) ; `dev-panneau-distributeur-eaufroide.png` nouvelle.
+- Branche : cycle/c519-otocinclus-pastilles-hors-centre
+- PR : #1345
+- Commit : 0a0f6d6a
+- Graine : par défaut
+- Date : 2026-12-22
+- Comparaison à la série précédente : 199 fichiers communs, 1 écart (front-fouille : positions des poissons du fond), les 5 angles de base identiques.
