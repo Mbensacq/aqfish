@@ -18704,6 +18704,12 @@
           "debut": "2026-12-22T08:47:12.157Z",
           "fin": "2026-12-22T08:48:08.363Z",
           "note": "Issue #1339 : Rétro sprint 74, plan v1.63 (bugs #1333 #1331 #1315 puis #1325 #1326) (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T08:48:57.534Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
