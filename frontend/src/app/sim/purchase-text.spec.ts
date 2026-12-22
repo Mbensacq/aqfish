@@ -5,6 +5,7 @@ import { APPROXIMATION } from './sheet-field';
 import {
   composePurchaseText,
   joinPurchaseTexts,
+  loadPercentText,
   percentText,
   purchaseText,
   rawText,
@@ -42,6 +43,15 @@ describe('textes décrits du verdict « avant d’acheter » (#1053)', () => {
     expect(composePurchaseText(percentText(0))).toBe('0 %');
     expect(composePurchaseText(percentText(0.345))).toBe('35 %');
     expect(composePurchaseText(percentText(1))).toBe('100 %');
+  });
+
+  it('occupation : au-delà de la capacité, jamais moins de 101 % (#1331)', () => {
+    expect(composePurchaseText(loadPercentText(0))).toBe('0 %');
+    expect(composePurchaseText(loadPercentText(0.996))).toBe('100 %');
+    expect(composePurchaseText(loadPercentText(1))).toBe('100 %');
+    expect(composePurchaseText(loadPercentText(1.0001))).toBe('101 %');
+    expect(composePurchaseText(loadPercentText(1.004))).toBe('101 %');
+    expect(composePurchaseText(loadPercentText(1.5))).toBe('150 %');
   });
 
   it('raison d’un verdict par paire : avec ou sans espèce qui agit', () => {
