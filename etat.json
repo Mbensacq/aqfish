@@ -18646,10 +18646,10 @@
           "note": "Verdict RÉSERVES, 0 bug : 7 critères de #1324 satisfaits, CI verte, seuil rotten 0,18 (+2,9 pts graines 1-3) à acter par la Revue ; captures c515 publiées (série partielle complétée), verify local et exploration non refaits"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T05:29:41.232Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T06:11:33.816Z",
+          "note": "PR #1335 fusionnée → v1.62.1 (release CI OK, main verte) ; seuil rotten 0,18 acté (témoin sans remontée +2,4 pts, 9 graines +0,25) ; dette #1336 ; #1317 et #939 en validation-mathis, inchangées"
         }
       },
       "metriques": {}
