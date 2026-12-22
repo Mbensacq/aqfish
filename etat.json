@@ -18568,10 +18568,10 @@
           "note": "Corrections de #1332 (3e passage, a-corriger retirée), CI verte sur 8f906204 : critère 4 révisé (15 %) asserté graines 1-3 sur 3 jours (15/135, 19/140, 14/135), point d'arrivée libre en eau froide (test), description et capture corrigées, graine 42 sondée (0,908, 35/140) ; auteurs de 2 commits c512 réécrits au nom de Mathis ; #1324 non commencée ; pied d'attribution réinjecté sur le corps de PR (connu)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T00:24:50.654Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T00:39:56.531Z",
+          "note": "Verdict OK (5 critères de #1308 tenus, 24 tests du distributeur verts en local, CI verte), 0 bug, remarques : graine 42 à 25 % pourris, eau froide 15/15 comme main, captures c513 publiées"
         }
       },
       "metriques": {}
