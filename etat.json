@@ -18668,6 +18668,12 @@
           "debut": "2026-12-22T06:12:25.738Z",
           "fin": "2026-12-22T06:13:22.629Z",
           "note": "Issue #1337 : world.ts, extraire reproduction et mortalité manuelle + suites mineures #1334 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T06:14:07.635Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
