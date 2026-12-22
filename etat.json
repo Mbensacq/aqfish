@@ -18712,10 +18712,10 @@
           "note": "PR #1340 : ROADMAP v1.62 livrée + plan v1.63, #1331 corrigé (au moins 101 %) ; CI verte ; #1333 et #1315 reportés à c518/c520 selon le plan"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T09:38:15.399Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T09:59:36.488Z",
+          "note": "Verdict OK, 0 bug : #1331 prouvé (4 cas + arrondis), CI verte, 196/224 captures identiques à c516 (runner lent, série partielle, latest inchangé)"
         }
       },
       "metriques": {}
