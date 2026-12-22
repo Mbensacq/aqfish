@@ -75,6 +75,8 @@ const FRESHWATER_LOT1 = 'population=neon:0,guppy:0,corydora:0,rasbora:8,tetra:8,
 const FRESHWATER_LOT2 =
   'population=neon:0,guppy:0,corydora:0,platy:4,danio:8,ancistrus:2,otocinclus:6';
 const FRESHWATER_LOT3 = 'population=neon:0,guppy:0,corydora:0,braise:12,molly:3,miel:2';
+/** Deux gouramis nains seuls (#1325), pour la montée à l'air. */
+const LABYRINTH_AIR = 'population=neon:0,guppy:0,corydora:0,gourami:2';
 /** Brouteurs d'algues tendres (#833) seuls dans le bac tropical : otocinclus et crevettes. */
 const GRAZERS = 'population=neon:0,guppy:0,corydora:0,otocinclus:6,cerise:8';
 const FRESHWATER_LOT4 = 'population=neon:0,guppy:0,corydora:0,xipho:3,cerise:8,neritine:3';
@@ -249,6 +251,9 @@ test.describe('Captures', () => {
     // Eau douce, lot 3 (#391) : tétras braise, mollys noirs et gouramis miel seuls.
     { name: 'three-quarter-eau-douce-lot3', query: FRESHWATER_LOT3 },
     { name: 'front-eau-douce-lot3', query: `${FRESHWATER_LOT3}&camera=front` },
+    // Montée à l'air des gouramis (#1325) : graine 42, à 30 s, un gourami nain part vers la
+    // surface, museau levé (sonde au pas fin).
+    { name: 'side-gouramis-air', query: `${LABYRINTH_AIR}&camera=side` },
     // Eau douce, lot 4 (#425) : xiphos, crevettes cerises et néritines zèbres seuls.
     { name: 'three-quarter-eau-douce-lot4', query: FRESHWATER_LOT4 },
     { name: 'front-eau-douce-lot4', query: `${FRESHWATER_LOT4}&camera=front` },

@@ -1,3 +1,4 @@
+import { gulpsAir } from './air-gulp';
 import { behaviorTarget, hasLandedFood, speciesBehavior, type BehaviorContext } from './behaviors';
 import type { Vec3 } from './flocking';
 import type { Obstacle } from './obstacles';
@@ -60,7 +61,12 @@ export function computeBehaviorTargets(
     behaviorFlags[i] = 0;
     const fish = fishes[i];
     const def = SPECIES[fish.species];
-    if (!hasBehavior(fish) || def.walker !== undefined || def.amphibian !== undefined) {
+    if (
+      !hasBehavior(fish) ||
+      def.walker !== undefined ||
+      def.amphibian !== undefined ||
+      airBreakFromTerritory(fish)
+    ) {
       continue;
     }
     const point = behaviorTarget(
@@ -95,6 +101,19 @@ export function behaviorTargetInto(i: number, out: Vec3): Vec3 | null {
   out.y = behaviorPoints[3 * i + 1];
   out.z = behaviorPoints[3 * i + 2];
   return out;
+}
+
+/**
+ * Vrai si `fish` défend un territoire mais monte avaler de l'air (gourami, issue #1325) : le
+ * territoire attend la fin de l'excursion, sinon son point visé la coupait (`nextGulpAscent`)
+ * avant la surface. La fouille du corydora, elle, ne change pas.
+ */
+function airBreakFromTerritory(fish: Entity): boolean {
+  return (
+    fish.ascent > 0 &&
+    gulpsAir(SPECIES[fish.species]) &&
+    speciesBehavior(fish.species)?.kind === 'territoire'
+  );
 }
 
 /** Vrai si l'espèce de `fish` a un comportement (`speciesBehavior`). */

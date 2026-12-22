@@ -1229,7 +1229,7 @@ export const GOURAMI: SpeciesDefinition = {
     maxHeightRatio: 0.92,
     floorZone: 0.07, // portée commune des parois (`MAX_FLOOR_ZONE`)
     ascentRate: 1 / 90,
-    ascentDuration: 4,
+    ascentDuration: 30,
   },
   feeding: {
     hungerRate: 1 / 200,
@@ -1607,7 +1607,7 @@ export const MIEL: SpeciesDefinition = {
     maxHeightRatio: 0.96,
     floorZone: 0.07, // portée commune des parois (`MAX_FLOOR_ZONE`)
     ascentRate: 1 / 75,
-    ascentDuration: 4,
+    ascentDuration: 20,
   },
   feeding: {
     hungerRate: 1 / 200,

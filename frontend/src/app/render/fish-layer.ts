@@ -20,6 +20,7 @@ import {
   type SpeciesVariant,
 } from '../sim/species';
 import { wrapAngle, type Fish } from '../sim/swimmer';
+import { airGulpNod } from '../sim/air-gulp';
 import { activeBehavior, behaviorGesture, type BehaviorGesture } from '../sim/behaviors';
 import { undulationAt, undulationScale, type Undulation } from '../sim/undulation';
 import { ichSeverity, isIchContagious } from '../sim/disease';
@@ -677,6 +678,33 @@ export class FishLayer {
   }
 
   /**
+   * Orientation de `fish` dans `this.euler`. Modèle orienté vers +X : inclinaison autour de Z,
+   * puis cap autour de Y (cap mesuré de +X vers +Z, d'où le signe moins ; voir sim/swimmer.ts).
+   * Avec `behavior`, geste du comportement (`behaviorGesture`) et hochement vers l'air d'un
+   * gourami qui monte respirer (`airGulpNod`, #1325).
+   */
+  private orient(
+    fish: Fish,
+    pose: { readonly yaw: number; readonly pitch: number },
+    sway: number,
+    seed: number,
+    behavior: BehaviorFrame | null,
+  ): void {
+    if (behavior === null) {
+      this.euler.set(0, -pose.yaw + sway, pose.pitch);
+      return;
+    }
+    const kind = activeBehavior(fish, seed, behavior.time, behavior.landedFood);
+    const nod = airGulpNod(this.species, fish, behavior.time, behavior.motion);
+    if (kind === null) {
+      this.euler.set(0, -pose.yaw + sway, nod === 0 ? pose.pitch : pose.pitch + nod);
+    } else {
+      const g = behaviorGesture(kind, behavior.time, fish.id, behavior.motion, this.gesture);
+      this.euler.set(0, -(pose.yaw + g.yaw) + sway, pose.pitch + g.pitch + nod);
+    }
+  }
+
+  /**
    * Place une instance par poisson de l'espèce et de l'apparence de la couche, interpolée avec
    * `alpha` ∈ [0, 1] ; `seed` (graine du monde) répartit les apparences des espèces à
    * `variantDraw: 'graine'` (`speciesVariantIndex`). Avec `behavior`, un poisson en plein
@@ -707,16 +735,7 @@ export class FishLayer {
         this.undulation,
       );
 
-      // Modèle orienté vers +X : inclinaison autour de Z, puis cap autour de Y
-      // (cap mesuré de +X vers +Z, d'où le signe moins ; voir sim/swimmer.ts).
-      const kind =
-        behavior === null ? null : activeBehavior(fish, seed, behavior.time, behavior.landedFood);
-      if (kind === null || behavior === null) {
-        this.euler.set(0, -pose.yaw + sway, pose.pitch);
-      } else {
-        const g = behaviorGesture(kind, behavior.time, fish.id, behavior.motion, this.gesture);
-        this.euler.set(0, -(pose.yaw + g.yaw) + sway, pose.pitch + g.pitch);
-      }
+      this.orient(fish, pose, sway, seed, behavior);
       this.rotation.setFromEuler(this.euler);
       this.position.set(pose.x, pose.y, pose.z);
       this.scale.setScalar(bodyScale(fish, behavior?.time));

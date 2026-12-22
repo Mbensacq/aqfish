@@ -1,3 +1,4 @@
+import { LABYRINTH_AIR_NOTE } from './air-gulp';
 import { compatibility, TEMPERAMENTS, type Temperament } from './compatibility';
 import { SPECIES_LABELS } from './species-catalog';
 import { confidenceText, legalStatus, legalText, type LegalStatus } from './species-legal';
@@ -391,6 +392,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
         'Un couple plutôt qu’un groupe ; mâle parfois agressif envers les autres poissons à labyrinthe',
         source(`${SF}trichogaster-lalius`),
       ),
+      note(LABYRINTH_AIR_NOTE, APPROXIMATION),
     ],
   },
   // Lot 2 d'eau douce (#362, ADR 0090) : fiches Seriously Fish consultées le 2026-11-01 ; tailles
@@ -525,6 +527,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
         'Lent, vite intimidé : éviter les espèces territoriales ou agressives ; couvert de plantes en surface et couvercle (il saute)',
         source(`${SF}trichogaster-chuna`),
       ),
+      note(LABYRINTH_AIR_NOTE, APPROXIMATION),
     ],
   },
   // Récif, lot 2 (#403, ADR 0097) : FishBase pour les tailles et températures, Wikipédia
@@ -849,17 +852,11 @@ function fieldValue(sheet: SpeciesSheet, field: SheetFieldName): string {
 export function sheetRows(id: SpeciesId): readonly SheetRow[] {
   const sheet = SHEETS[id];
   const behavior = SPECIES_BEHAVIOR_TEXT[id];
-  const extra: SheetRow[] =
-    behavior === undefined
-      ? []
-      : [
-          {
-            field: 'behavior',
-            label: BEHAVIOR_LABEL,
-            value: behavior.value,
-            ...statusView(behavior.status),
-          },
-        ];
+  const extra: SheetRow[] = [];
+  if (behavior !== undefined) {
+    const view = statusView(behavior.status);
+    extra.push({ field: 'behavior', label: BEHAVIOR_LABEL, value: behavior.value, ...view });
+  }
   const rows: SheetRow[] = SHEET_FIELDS.map((field) => {
     const view = statusView(sheet[field].status);
     const status =
