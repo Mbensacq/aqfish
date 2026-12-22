@@ -35,6 +35,14 @@ haut de sa section.
   104 s avec, mêmes 60 fichiers) ; la CI lance `npm run test:coverage`. Aussi : tests au pas
   fin des scénarios de classe (`distributeur-week-end` 70 s, `chacun-son-regime` 46 s). Avant
   d'ajouter un test lourd, chercher si un autre fichier ne simule pas déjà le même monde. (2026-12-21)
+- **Même code, durée du job unitaire du simple au double selon le runner** (cycle 515, PR
+  #1335) : `c1a1f2e3` a passé ses tests en 569 s de mur (`tests 1534.94s`), puis `7045e7f`, qui
+  ne changeait qu'une constante de test, a été annulé deux fois à 20 min (somme des fichiers
+  3 053 s ; `air-gulp.spec.ts` 68 puis 120 s, `non-regression.spec.ts` 254 s). `main` lui-même
+  prenait 18 min 30 s au même moment. Avant de chercher une régression, comparer la somme
+  `tests …s` du journal à celle d'une exécution antérieure du même code : si tous les fichiers
+  ralentissent ensemble, c'est le runner. Le délai de 20 min du job (`.github/workflows/ci.yml`,
+  zone protégée) n'a presque plus de marge sur `main`. (2026-12-22)
 - **`world-feeder.spec.ts` dépasse son délai de 180 s en CI** (cycle 505, PR #1311) : le test
   « pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours »
   (#1296, `FINE_STEP_TEST_MS`) a pris 192 s sur le runner et fait échouer le job unitaire, alors
