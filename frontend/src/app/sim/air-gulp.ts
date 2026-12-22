@@ -22,10 +22,15 @@ export const SURFACE_TOUCH = 0.005;
 export const GULP_SPEED_RATIO = 0.9;
 
 /**
- * Espèces de fond qui montent avaler de l'air jusqu'à la surface ; les autres espèces à
- * remontée (`depth.ascentRate`) s'arrêtent sous la surface, comme avant l'issue #1324.
+ * Espèces qui montent avaler de l'air jusqu'à la surface : le corydora (respiration
+ * intestinale, issue #1324) et les gouramis nain et miel (organe labyrinthe, issue #1325) ; les
+ * autres espèces à remontée (`depth.ascentRate`) s'arrêtent sous la surface, comme avant.
  */
-export const AIR_BREATHERS: ReadonlySet<SpeciesId> = new Set<SpeciesId>(['corydora']);
+export const AIR_BREATHERS: ReadonlySet<SpeciesId> = new Set<SpeciesId>([
+  'corydora',
+  'gourami',
+  'miel',
+]);
 
 /** Vrai si l'espèce monte avaler de l'air jusqu'à la surface. */
 export function gulpsAir(def: SpeciesDefinition): boolean {
@@ -69,4 +74,41 @@ export function gulpPhasesInPlace(c: SwimStep, depth: DepthPreference): void {
 /** Vitesse visée pendant l'excursion, en m/s. */
 export function gulpSpeedGoal(def: SpeciesDefinition): number {
   return def.maxSpeed * GULP_SPEED_RATIO;
+}
+
+/** Poissons à labyrinthe : le rendu ajoute un hochement pendant leur montée (issue #1325). */
+export const LABYRINTH_FISH: ReadonlySet<SpeciesId> = new Set<SpeciesId>(['gourami', 'miel']);
+
+/** Note de fiche des poissons à labyrinthe (`sim/species-sheet.ts`), approximation de jeu. */
+export const LABYRINTH_AIR_NOTE =
+  'Respiration : poisson à labyrinthe, il monte régulièrement toucher la surface pour respirer l’air, puis reprend sa nage';
+
+/** Hochement du museau vers l'air pendant la montée : amplitude (rad) et fréquence (Hz). */
+export const GULP_NOD = 0.2;
+export const GULP_NOD_HZ = 2;
+
+/**
+ * Inclinaison ajoutée par le rendu à un poisson à labyrinthe qui monte vers l'air (première
+ * moitié de l'excursion, `fish.ascent`), en radians : hochement museau vers le haut, multiplié
+ * par `motion` (1 : mouvements normaux ; 0 : coupé par « Réduire les mouvements »). Nul hors
+ * montée et pour les autres espèces. Lecture seule : la simulation ne voit jamais `motion`.
+ */
+export function airGulpNod(
+  def: SpeciesDefinition,
+  fish: { readonly id: number; readonly ascent: number },
+  time: number,
+  motion: number,
+): number {
+  const depth = def.depth;
+  if (
+    depth === undefined ||
+    !LABYRINTH_FISH.has(def.id) ||
+    !(fish.ascent > depth.ascentDuration / 2) ||
+    !(motion > 0)
+  ) {
+    return 0;
+  }
+  const m = Math.min(1, motion);
+  const phase = (fish.id % 5) * 1.3;
+  return GULP_NOD * m * (0.5 - 0.5 * Math.cos(2 * Math.PI * GULP_NOD_HZ * time + phase));
 }

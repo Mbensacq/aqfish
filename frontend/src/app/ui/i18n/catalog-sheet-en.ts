@@ -74,6 +74,8 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
     'Hides in the sand and among roots: fine substrate and hiding places are essential',
   'sheetText.note.gourami.1':
     'A pair rather than a group; the male is sometimes aggressive toward other labyrinth fish',
+  'sheetText.note.gourami.2':
+    'Breathing: a labyrinth fish, it regularly rises to touch the surface and breathe air, then swims on',
   'sheetText.note.platy.1':
     'Several females per male, otherwise he harasses them; fairly hard water (pH 7 to 8.2)',
   'sheetText.note.platy.2':
@@ -91,6 +93,8 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
     'Breeding: livebearer; a female fed in hard, healthy water gives birth to 2 to 6 fry, which grow up hidden in the plants in three stages; gestation time is the game one',
   'sheetText.note.miel.1':
     'Slow and easily intimidated: avoid territorial or aggressive species; plant cover at the surface and a lid (it jumps)',
+  'sheetText.note.miel.2':
+    'Breathing: a labyrinth fish, it regularly rises to touch the surface and breathe air, then swims on',
   'sheetText.note.chromis.1': 'Lives in a group; prey for large predatory fish',
   'sheetText.note.gobie.1': 'Lives in a burrow it shares with an Alpheus shrimp: deep sand needed',
   'sheetText.note.gramma.1':

@@ -168,3 +168,16 @@ describe('Fiche du corydora : la remontée d’air (#1324)', () => {
     expect(note!.status).toBe(status);
   });
 });
+
+describe('Fiches des gouramis : la montée à l’air (#1325)', () => {
+  it.each([
+    ['français', fr, 'gourami', 'Approximation de jeu'],
+    ['français', fr, 'miel', 'Approximation de jeu'],
+    ['anglais', en, 'gourami', 'Game approximation'],
+    ['anglais', en, 'miel', 'Game approximation'],
+  ] as const)('en %s, %s : mentionnée et notée approximation de jeu', (_, t, species, status) => {
+    const note = sheetNotesIn(t, species).find((row) => /labyrinth.*surface/.test(row.text));
+    expect(note).toBeDefined();
+    expect(note!.status).toBe(status);
+  });
+});
