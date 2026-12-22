@@ -19835,6 +19835,10 @@
         "bugsOuverts": 4,
         "ciMain": "success",
         "mutation": null
+      },
+      "rapport": {
+        "statut": "termine",
+        "note": "9 cycles, 4 alertes"
       }
     }
   }
