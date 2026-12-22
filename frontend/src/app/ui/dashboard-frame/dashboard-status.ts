@@ -32,6 +32,7 @@ import { EMPTY_HEALTH_SUMMARY, type HealthSummary } from '../../sim/health-summa
 import { DEFAULT_WATER_SAMPLE, type GaugeLevel, type WaterSample } from '../../sim/water-dashboard';
 import type { LampAdvice, LampReadout } from '../../sim/lamp';
 import type { FeederReadout } from '../../sim/auto-feeder';
+import { hasFeederEaters } from '../../sim/world-feeder';
 import type { TreatmentReadout } from '../../sim/treatment-text';
 import { DEFAULT_WATER_READOUT, type WaterReadout } from '../../sim/water-quality';
 import { spongeDirtPercent } from '../../sim/filter-rinse';
@@ -291,6 +292,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
             [attr.aria-label]="t('status.feeder')"
             data-feeder-panel
             [feeder]="feeder()"
+            [idle]="feederIdle()"
             (changed)="feederChanged.emit($event)"
             (refilled)="feederRefilled.emit()"
           />
@@ -543,6 +545,8 @@ export class DashboardStatus {
   protected readonly iconGrid = LEVEL_ICON_GRID;
   protected readonly maintenanceIcon = MAINTENANCE_ICON_PIXELS;
   protected readonly reviewIcon = REVIEW_ICON_PIXELS;
+  /** Aucun animal du bac ne mange la ration du distributeur (#1333) : le panneau le dit. */
+  protected readonly feederIdle = computed(() => !hasFeederEaters(this.population()));
   /** Lignes du journal déplié (filtrées par `JournalPanel`) ; `null` : replié ou sans journal. */
   protected readonly journalShown = computed(() =>
     this.reviewOpen() && this.journalTab() && this.reviewOf() !== null ? this.journal() : null,

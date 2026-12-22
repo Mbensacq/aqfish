@@ -246,6 +246,25 @@ describe('rappel d’entretien (#513)', () => {
     expect(host.feederChanges.at(-1)).toBeNull();
   });
 
+  it('distributeur sans mangeur de granulés (#1333) : le panneau explique qu’il ne lâche rien', () => {
+    const { host, root, flush } = mount();
+    host.maintenance.set(maintenanceReadout(initialMaintenance(0), DAY));
+    host.feederAvailable.set(true);
+    host.population.set({ ...NO_FISH, axolotl: 2 });
+    flush();
+    root.querySelector<HTMLElement>('[data-maintenance]')!.click();
+    flush();
+    const idle = root.querySelector('[data-feeder-idle]');
+    expect(idle!.textContent).toContain('Aucun animal du bac ne mange les granulés');
+    host.feeder.set(feederReadout({ hours: [9], stock: 14 }));
+    flush();
+    expect(root.querySelector('[data-feeder-idle]')).not.toBeNull();
+    // Un poisson rouge ajouté mange la ration : plus d'explication.
+    host.population.set({ ...NO_FISH, axolotl: 2, rouge: 1 });
+    flush();
+    expect(root.querySelector('[data-feeder-idle]')).toBeNull();
+  });
+
   it('distributeur vide (#583) : alerte « Distributeur vide »', () => {
     const { host, root, flush } = mount();
     host.feederAvailable.set(true);

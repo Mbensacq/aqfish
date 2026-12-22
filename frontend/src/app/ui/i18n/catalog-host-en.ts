@@ -68,6 +68,7 @@ export const HOST_EN: Readonly<Record<keyof typeof HOST_FR, string>> = {
   'feeder.remove': 'Remove',
   'feeder.none': 'Feeder: none',
   'feeder.install': 'Install a feeder',
+  'feeder.idle': 'No animal in this tank eats pellets: the feeder drops nothing.',
 
   // Tank journal (#581, #655, #894).
   'journal.views': 'Journal layout',
