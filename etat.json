@@ -18610,10 +18610,10 @@
           "note": "Verdict RÉSERVES, 0 bug nouveau : 7 critères de #1324 satisfaits, world-feeder-graine-3 (#1308 crit. 4, 22/135) reste rouge, reproduit en local ; captures c514 (2 vues) publiées, verify complet et exploration non faits"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T03:44:51.579Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T03:46:17.002Z",
+          "note": "Corrections demandées sur #1335 (a-corriger) : CI rouge, world-feeder-graine-3 22/135 > 15 % ; mesure main/PR/sans remontée exigée, seuil 18 % accepté si bruit prouvé ; reste de la PR conforme ; #1317 et #939 en validation-mathis, inchangées"
         }
       },
       "metriques": {}
