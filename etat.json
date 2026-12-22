@@ -18752,6 +18752,12 @@
           "debut": "2026-12-22T13:02:30.974Z",
           "fin": "2026-12-22T13:15:24.121Z",
           "note": "Verdict OK, 1 bug mineur (#1343, récif graine 5), CI verte, captures c518 publiées (222/225 identiques, 2 écarts = série périmée)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T13:16:24.579Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
