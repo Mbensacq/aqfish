@@ -18598,10 +18598,10 @@
           "note": "Issue #1324 : le corydora monte avaler de l'air jusqu'à la surface (S), reportée des c512 et c513 ; #1332 fusionnée, main à jour"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T01:46:20.502Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T03:28:46.544Z",
+          "note": "PR #1335 (remontée d'air du corydora, #1324), partielle : CI verte sauf world-feeder-graine-3 (#1308 crit. 4, 22/135 > 15 %, 21/135 sans la remontée : bruit de graine, test non modifié, décision Planif/Revue) ; eggs.spec corrigé (éclosions, commit séparé) ; empreintes corydoras relevées ; ADR 0216 ; pied d'attribution réinjecté sur le corps de PR (connu)"
         }
       },
       "metriques": {}
