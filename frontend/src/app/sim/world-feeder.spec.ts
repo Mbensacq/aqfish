@@ -186,7 +186,9 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
       // Sur la roche du coin (avant le glissement du point d'arrivée) : 30 pourris sur 135 ; au
       // sol libre à mi-chemin : 15. Critère 4 de #1308, révisé (cycles 513 et 515,
       // `MAX_ROTTEN_SHARE`) : au plus 18 % des granulés lâchés pourrissent sur trois jours.
-      expect(dropped).toBe(135);
+      // 136 depuis #1315 : la ration suit la faim du jour, et les corydoras prennent mieux la
+      // nourriture posée au pied du décor.
+      expect(dropped).toBe(136);
       expect(rotten).toBeLessThanOrEqual(dropped * MAX_ROTTEN_SHARE);
     },
     FINE_STEP_TEST_MS,

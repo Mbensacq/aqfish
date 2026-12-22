@@ -292,6 +292,30 @@ export function foodTarget(
   return out;
 }
 
+/**
+ * Distance horizontale, en mètres, sous laquelle un poisson qui vise de la nourriture posée au
+ * fond passe à l'évitement rapproché des obstacles (#1315) : celle où il cesse d'accourir
+ * (`FOOD_RUSH_DISTANCE`, `sim/swimmer.ts`). Sans cela, un granulé posé à moins de `AVOID_ZONE`
+ * d'un rocher ou d'une plante n'était presque jamais mangé : l'évitement repoussait le poisson
+ * à chaque approche. Mesures au pas fin : `docs/PIEGES.md`. **Approximation de jeu.**
+ */
+export const FLOOR_FOOD_CLOSE_DISTANCE = 0.1;
+
+/**
+ * Vrai si `fish` vise la nourriture `target` posée au fond (point visé ramené au plancher de ses
+ * bornes de nage `bounds.hard`) et en est à moins de `FLOOR_FOOD_CLOSE_DISTANCE` à l'horizontale.
+ */
+export function nearsFloorFood(
+  fish: Pick<Vec3, 'x' | 'z'>,
+  target: Readonly<Vec3>,
+  bounds: { readonly hard: Box3 },
+): boolean {
+  return (
+    target.y <= bounds.hard.minY &&
+    Math.hypot(target.x - fish.x, target.z - fish.z) < FLOOR_FOOD_CLOSE_DISTANCE
+  );
+}
+
 /** Poisson modifiable par les repas. */
 export interface MutableFeeder extends Feeder {
   hunger: number;

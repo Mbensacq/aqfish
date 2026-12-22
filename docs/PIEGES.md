@@ -1898,6 +1898,30 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   mangeur (axolotl seul) ne reçoit plus rien. Sonde rapide hors de vitest : un script qui importe
   `sim/world.ts`, empaqueté par `npx esbuild --bundle --platform=node`, simule trois jours au pas
   fin en 2 s, contre 9 à 40 s sous vitest. (2026-12-22)
+- **Nourriture posée au pied du décor : l'évitement des obstacles empêche de la prendre**
+  (cycle 519, #1315) : au bac de « Chacun son régime », des pastilles posées sur le sable à 2 à
+  7 cm d'un rocher ou d'une plante (dans `AVOID_ZONE`) n'étaient presque jamais mangées : à
+  chaque approche, l'évitement repoussait l'otocinclus, qui tournait autour du granulé sans
+  descendre à `EAT_DISTANCE`. Au centre, loin du décor, tout était mangé. Le poisson qui vise
+  de la nourriture posée au fond (point visé ramené au plancher de nage), à moins de 10 cm à
+  l'horizontale, passe à l'évitement rapproché (`nearsFloorFood`, `closeAvoid`, comme le gardien
+  d'une ponte). Sans la limite de 10 cm, les corydoras du distributeur, mieux nourris de
+  paillettes au pied du décor, laissaient pourrir leurs granulés coulants : graine 2 de
+  `world-feeder` à 26 pourris sur 140 (critère : 18 %) ; avec elle, 25. Les pourris du
+  distributeur varient de ±10 d'une trajectoire à l'autre : vérifier les graines 1 à 3 et 42
+  (sonde `feederRun` hors de vitest) avant de toucher au pilotage vers la nourriture. **Reste** : un granulé posé **sur** un
+  rocher est dans la sphère de collision du rocher (2 à 5 cm au-dessus du sable) : caché par
+  `hasLineOfSight` (extrémité à moins de `clearance` de l'obstacle) et hors d'atteinte ; il
+  pourrit sans être vu. Sonde : `foodTarget` et `hasLineOfSight` sur chaque otocinclus, puis
+  `obstacleDistance` du granulé à chaque obstacle. (2026-12-22)
+- **Un repas de deux dépôts ne nourrit jamais les six otocinclus : e2e en temps de jeu**
+  (cycle 520, #1345) : les premiers arrivés mangent deux pastilles (faim 0,5, satiété 0,25),
+  les deux ou trois autres restent affamés et carencés une fois le sol vide. Un e2e qui clique
+  une fois puis attend « Voir la carence reculer » avec un délai d'horloge passait en local
+  selon l'instant du clic et échouait en CI 2 fois sur 2. Recommencer un repas dès que
+  `data-aqfish-food` retombe à 0 (sonde au pas fin en (0,15 ; 0), 12 instants : 2 à 5 repas,
+  14 000 pas au plus) et borner chaque attente en pas (`data-aqfish-tick`), pas en secondes :
+  le runner en rendu logiciel avance bien moins de pas par seconde. (2026-12-22)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et

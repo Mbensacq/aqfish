@@ -50,7 +50,7 @@ import {
   stepHealthStageInPlace,
   stepWaterLifeInPlace,
 } from './world-step-life';
-import { eatMassInPlace, foodTarget, type FeedingBand } from './feeding';
+import { eatMassInPlace, foodTarget, nearsFloorFood, type FeedingBand } from './feeding';
 import { DEFAULT_FOOD_KIND, tagLastPelletsInPlace, type FoodKind } from './food-kind';
 export { refillWorldFeederInPlace, setWorldFeederInPlace } from './world-feeder';
 export { frontGlassCenter, tapWorldGlassInPlace, worldHasGlass } from './world-glass-tap';
@@ -757,7 +757,8 @@ function swimOneInPlace(
   const mode = SWIM_MODE;
   mode.rest = restWeight(fish.species, pass.intensity, world.water.temperature);
   mode.hugWalls = pass.grazing;
-  mode.closeAvoid = guarding;
+  // Nourriture posée au fond, toute proche (#1315) : évitement rapproché, comme le gardien.
+  mode.closeAvoid = guarding || (target === FOOD_TARGET && nearsFloorFood(fish, target, bounds));
   mode.foodInTank = world.food.length > 0;
   stepFish(fish, dt, bounds, s[3 * i], s[3 * i + 1], s[3 * i + 2], obstacles, target, mode);
   afterSwimInPlace(fish, world, pass, bounds, dt);

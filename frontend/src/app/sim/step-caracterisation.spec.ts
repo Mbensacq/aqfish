@@ -139,7 +139,8 @@ const EXPECTED: Record<string, readonly string[]> = {
     'ee0c992ef60e3892',
     '0716a5002a3100f8',
   ],
-  algues: ['bff2c393a3a50ff9', 'c6f2f23742d353f1', 'ad17c62ace6d10b8', 'a0c04f219db1479b'],
+  // Bac nourri : évitement rapproché vers la nourriture posée au fond, toute proche (#1315).
+  algues: ['bff2c393a3a50ff9', 'c6f2f23742d353f1', '35960fecb6541fbe', '431c6f75314b77e9'],
 };
 
 /** Monde de départ modifié par `setup`. */
