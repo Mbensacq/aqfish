@@ -79,7 +79,7 @@ const OFF_CENTER: readonly (readonly [number, number])[] = [
 ];
 
 describe('nearsFloorFood : nourriture posée au fond, toute proche (#1315)', () => {
-  const hard = { minX: -0.5, maxX: 0.5, minY: 0.09, maxY: 0.5, minZ: -0.2, maxZ: 0.2 };
+  const hard = { hard: { minX: -0.5, maxX: 0.5, minY: 0.09, maxY: 0.5, minZ: -0.2, maxZ: 0.2 } };
 
   it('vrai au plancher de nage, à moins de 10 cm à l’horizontale, quelle que soit la hauteur', () => {
     expect(FLOOR_FOOD_CLOSE_DISTANCE).toBe(0.1);

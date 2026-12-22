@@ -758,8 +758,7 @@ function swimOneInPlace(
   mode.rest = restWeight(fish.species, pass.intensity, world.water.temperature);
   mode.hugWalls = pass.grazing;
   // Nourriture posée au fond, toute proche (#1315) : évitement rapproché, comme le gardien.
-  mode.closeAvoid =
-    guarding || (target === FOOD_TARGET && nearsFloorFood(fish, target, bounds.hard));
+  mode.closeAvoid = guarding || (target === FOOD_TARGET && nearsFloorFood(fish, target, bounds));
   mode.foodInTank = world.food.length > 0;
   stepFish(fish, dt, bounds, s[3 * i], s[3 * i + 1], s[3 * i + 2], obstacles, target, mode);
   afterSwimInPlace(fish, world, pass, bounds, dt);

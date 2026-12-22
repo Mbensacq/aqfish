@@ -302,16 +302,16 @@ export function foodTarget(
 export const FLOOR_FOOD_CLOSE_DISTANCE = 0.1;
 
 /**
- * Vrai si `fish` vise la nourriture `target` posée au fond (point visé ramené au plancher de nage
- * `hard.minY`) et en est à moins de `FLOOR_FOOD_CLOSE_DISTANCE` à l'horizontale.
+ * Vrai si `fish` vise la nourriture `target` posée au fond (point visé ramené au plancher de ses
+ * bornes de nage `bounds.hard`) et en est à moins de `FLOOR_FOOD_CLOSE_DISTANCE` à l'horizontale.
  */
 export function nearsFloorFood(
   fish: Pick<Vec3, 'x' | 'z'>,
   target: Readonly<Vec3>,
-  hard: Box3,
+  bounds: { readonly hard: Box3 },
 ): boolean {
   return (
-    target.y <= hard.minY &&
+    target.y <= bounds.hard.minY &&
     Math.hypot(target.x - fish.x, target.z - fish.z) < FLOOR_FOOD_CLOSE_DISTANCE
   );
 }
