@@ -18814,10 +18814,10 @@
           "note": "Issue #1325 : le gourami vient respirer en surface (S) ; Dev corrige d'abord #1345 (a-corriger)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T17:11:08.376Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T18:51:06.205Z",
+          "note": "PR #1346 : le gourami monte respirer l'air jusqu'à la surface, CI verte ; corrections #1345 faites (e2e en temps de jeu, CI verte)"
         }
       },
       "metriques": {}
