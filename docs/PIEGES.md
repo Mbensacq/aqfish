@@ -1867,6 +1867,13 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   lâcher de 5 de chaque part). Comptage : `feederRun` relève les granulés toutes les 10 s
   simulées (plus court que leur vie, 31,5 s au moins) et garde les objets retirés, dont `age`
   reste figé à `expiryAge` s'ils ont pourri. (2026-12-21)
+  Suite (cycle 513, #1332) : critère révisé par Planif à 15 %, asserté pour les graines 1 à 3
+  sur trois jours (un fichier par graine, `testing/feeder-seed-suite.ts`, pour répartir les
+  simulations sur les processus du job unitaire). Graine 42 : 35 pourris sur 140 et corydoras
+  à 0,908 : la marge dépend de la graine. **Le glissement vers le milieu ne suffit pas partout** :
+  au bac d'eau froide, tout le trajet jusqu'au milieu est sur le décor ; le point repart alors
+  vers le point de chute. Au bac d'eau froide, les 15 granulés de trois jours pourrissent tous
+  sur le sable, sur `main` comme après #1332 : personne ne les mange (hors de #1308). (2026-12-22)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et

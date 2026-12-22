@@ -63,4 +63,21 @@ describe('point d’arrivée des paillettes du distributeur (#1308)', () => {
     }
     expect(feederFlakePoint(wall, ground)).toEqual(end);
   });
+
+  it.each([1, 2, 3])(
+    'bac d’eau froide par défaut, graine %i : paillettes sur le sol libre (#1332)',
+    (seed) => {
+      // Le milieu du bac y est sur le décor : avant #1332, 7 à 8 granulés pourris sur 15.
+      const cold = createDefaultWorld(seed, 'eaufroide');
+      const coldGround: FeederGround = groundFor(cold);
+      const point = feederFlakePoint(cold.decor, coldGround);
+      expect(isFreeGround(cold.decor, point.x, point.z, coldGround)).toBe(true);
+      // Sur le trajet du point de chute au milieu.
+      const from = feederDropPoint(coldGround.water);
+      const to = feederBottomDropPoint(coldGround.water);
+      const t = (point.x - from.x) / (to.x - from.x);
+      expect(t).toBeGreaterThanOrEqual(0);
+      expect(t).toBeLessThanOrEqual(1);
+    },
+  );
 });

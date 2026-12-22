@@ -82,7 +82,8 @@ export function isFreeGround(
  * Point d'arrivée des paillettes du distributeur (#1296, #1308) : sur le trajet du point de
  * chute (`feederDropPoint`) au milieu du bac (`feederBottomDropPoint`), à `FEEDER_FLAKE_THROW`
  * du trajet s'il est sur le sol libre (`isFreeGround`), sinon le premier point libre plus loin
- * par pas de 1/`FEEDER_SLIDE_STEPS`, et le milieu si aucun ne l'est. C'est là que tombent les paillettes et que les poissons
+ * par pas de 1/`FEEDER_SLIDE_STEPS`, sinon le premier point libre en revenant vers le point de
+ * chute (point de chute compris), et le milieu si aucun ne l'est. C'est là que tombent les paillettes et que les poissons
  * attendent le repas (`sim/feeding-anticipation.ts`).
  */
 export function feederFlakePoint(
@@ -118,12 +119,22 @@ function slideToFreeGround(
   const start = feederDropPoint(ground.water);
   const end = feederBottomDropPoint(ground.water);
   const first = Math.round(FEEDER_FLAKE_THROW * FEEDER_SLIDE_STEPS);
-  for (let step = first; step < FEEDER_SLIDE_STEPS; step++) {
+  const pointAt = (step: number): { readonly x: number; readonly z: number } => {
     const t = step / FEEDER_SLIDE_STEPS;
-    const x = start.x + (end.x - start.x) * t;
-    const z = start.z + (end.z - start.z) * t;
-    if (isFreeGround(decor, x, z, ground)) {
-      return { x, z };
+    return { x: start.x + (end.x - start.x) * t, z: start.z + (end.z - start.z) * t };
+  };
+  // Vers le milieu d'abord, puis, si tout est couvert jusque-là, en revenant vers le point de
+  // chute (bac d'eau froide : le milieu est sur le décor, #1332).
+  for (let step = first; step < FEEDER_SLIDE_STEPS; step++) {
+    const point = pointAt(step);
+    if (isFreeGround(decor, point.x, point.z, ground)) {
+      return point;
+    }
+  }
+  for (let step = first - 1; step >= 0; step--) {
+    const point = pointAt(step);
+    if (isFreeGround(decor, point.x, point.z, ground)) {
+      return point;
     }
   }
   return end;

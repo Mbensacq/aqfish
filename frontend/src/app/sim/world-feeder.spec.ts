@@ -5,6 +5,7 @@ import { DEFAULT_DAY_CLOCK, DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { FOOD_PER_DROP } from './food';
 import { COMPOUND_THRESHOLDS, levelOf } from './water-quality';
 import { feederRun } from './testing/feeder-run';
+import { MAX_ROTTEN_SHARE } from './testing/feeder-seed-suite';
 import { cloneWorld, createDefaultWorld, setWorldFeederInPlace } from './world';
 import { groundFor } from './world-place-tables';
 import {
@@ -157,10 +158,11 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
     'graine 1 : granulés pourris sur trois jours, paillettes hors de la roche du coin',
     () => {
       const { dropped, rotten } = feederRun(1, FINE_STEP_DAYS);
-      // Sur la roche du coin (avant le glissement du point d'arrivée) : 30 pourris sur 135.
-      // Le critère 4 de #1308 (au plus un dixième, 13 ici) n'est pas encore tenu : relevé exact,
-      // à resserrer quand il le sera (`sim/feeder-landing.ts`).
-      expect({ dropped, rotten }).toEqual({ dropped: 135, rotten: 15 });
+      // Sur la roche du coin (avant le glissement du point d'arrivée) : 30 pourris sur 135 ; au
+      // sol libre à mi-chemin : 15. Critère 4 de #1308, révisé par Planif (cycle 513) : au plus
+      // 15 % des granulés lâchés pourrissent sur trois jours.
+      expect(dropped).toBe(135);
+      expect(rotten).toBeLessThanOrEqual(dropped * MAX_ROTTEN_SHARE);
     },
     FINE_STEP_TEST_MS,
   );

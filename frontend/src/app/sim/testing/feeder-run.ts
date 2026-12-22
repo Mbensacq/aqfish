@@ -6,7 +6,7 @@ import type { Entity, MutableWorld } from '../world-types';
 
 /**
  * Simulation de test du distributeur au pas fin (`world-feeder.spec.ts`,
- * `world-feeder-graines.spec.ts`, #1296, #1308) : ce n'est pas une spec, l'importer
+ * `testing/feeder-seed-suite.ts`, #1296, #1308) : ce n'est pas une spec, l'importer
  * n'enregistre aucun test. Hors du build de l'application (`tsconfig.app.json`).
  */
 
