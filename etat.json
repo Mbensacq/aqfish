@@ -18748,10 +18748,10 @@
           "note": "PR #1342 : distributeur près de l'anémone des clowns, ration au granulé (marge 1,1), rien sans mangeur à l'eau froide ; CI verte (job unitaire annulé au délai sur runner lent, vert à la relance en 17 min : marge faible, #1313)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T13:02:30.974Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T13:15:24.121Z",
+          "note": "Verdict OK, 1 bug mineur (#1343, récif graine 5), CI verte, captures c518 publiées (222/225 identiques, 2 écarts = série périmée)"
         }
       },
       "metriques": {}
