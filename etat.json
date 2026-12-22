@@ -18790,10 +18790,10 @@
           "note": "Verdict RÉSERVES : job unitaire CI annulé (#1313) à relancer, attribution dans la description de PR ; 0 bug, captures c519 publiées (5 angles identiques)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T17:08:02.268Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-22T17:09:00.295Z",
+          "note": "Corrections demandées sur #1345 : nouvel e2e (scenario-chacun-son-regime:128) rouge en CI 2/2, job unitaire annulé (#1313) ; pied d'attribution ajouté d'office par l'environnement à la description de PR (non bloquant, squash « Closes # »)"
         }
       },
       "metriques": {}
