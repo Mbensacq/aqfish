@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { waterVolume } from '../src/app/sim/tank';
-import { openScene, projectToScreen } from './outils-decor';
+import { host, openScene, projectToScreen } from './outils-decor';
 
 /**
  * Scénario « Chacun son régime » (#1304, ADR 0214) : ouvert par son lien, il part du bac tropical
@@ -110,7 +110,9 @@ test('parcours : la fiche dit herbivore, des pastilles végétales cochent la pr
 test('clic hors du centre : les otocinclus trouvent les pastilles, la carence recule (#1315)', async ({
   page,
 }, testInfo) => {
-  testInfo.setTimeout(120_000);
+  // Borne réelle large : la vraie borne est en temps de jeu (`MAX_MEAL_TICKS`), le runner en
+  // rendu logiciel avance bien moins de pas par seconde qu'un poste local.
+  testInfo.setTimeout(300_000);
   const errors = await openScene(
     page,
     '?scenario=chacun-son-regime&camera=three-quarter&vitesse=4',
@@ -121,14 +123,45 @@ test('clic hors du centre : les otocinclus trouvent les pastilles, la carence re
   // Nettement à droite du centre, sur le sable entre le rocher de droite et les plantes :
   // avant #1315, aucun otocinclus n'y mangeait (évitement des obstacles).
   const [sx, sy] = await projectToScreen(page, [0.15, waterVolume().maxY, 0]);
-  await page.mouse.click(sx, sy);
-  await page.mouse.click(sx, sy);
-  await expect(panel).toHaveAttribute('data-done', '1');
-  // Moins d'une minute de jeu suffit au pas fin (36 s, sonde) ; à ×4, quinze secondes.
-  await expect(panel).toHaveAttribute('data-done', '2', { timeout: 60_000 });
+  for (let meal = 0; meal < MAX_MEALS && (await panel.getAttribute('data-done')) !== '2'; meal++) {
+    await page.mouse.click(sx, sy);
+    await page.mouse.click(sx, sy);
+    await expect(panel).not.toHaveAttribute('data-done', '0');
+    await waitMealEnd(page, await tick(page));
+  }
+  await expect(panel).toHaveAttribute('data-done', '2');
   await expect(panel).toHaveAttribute('data-step', ETAPES[2]);
   expect(errors).toEqual([]);
 });
+
+/**
+ * Repas de deux dépôts, recommencés dès que les pastilles sont mangées (#1345) : un seul repas
+ * ne nourrit jamais les six otocinclus, les premiers arrivés en mangent deux et les autres
+ * restent carencés (sonde au pas fin, 12 instants de clic en (0,15 ; 0) : 2 à 5 repas,
+ * 14 000 pas au plus). Le test attend donc en temps de jeu (`data-aqfish-tick`), jamais une
+ * durée d'horloge, qui dépend du rythme du navigateur.
+ */
+const MAX_MEALS = 8;
+/** Un repas dure au plus 6 000 pas (100 s de jeu) : pastilles mangées bien avant (~2 700). */
+const MAX_MEAL_TICKS = 6000;
+
+async function tick(page: Page): Promise<number> {
+  return Number(await host(page).getAttribute('data-aqfish-tick'));
+}
+
+/** Attend que le repas soit fini : consigne cochée, pastilles mangées, ou repas trop long. */
+async function waitMealEnd(page: Page, start: number): Promise<void> {
+  const panel = page.locator('[data-classroom-scenario]');
+  await expect
+    .poll(
+      async () =>
+        (await panel.getAttribute('data-done')) === '2' ||
+        (await host(page).getAttribute('data-aqfish-food')) === '0' ||
+        (await tick(page)) - start > MAX_MEAL_TICKS,
+      { timeout: 240_000, intervals: [500] },
+    )
+    .toBe(true);
+}
 
 test.describe('en anglais', () => {
   test.use({ locale: 'en-US' });

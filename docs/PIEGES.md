@@ -1914,6 +1914,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   `hasLineOfSight` (extrémité à moins de `clearance` de l'obstacle) et hors d'atteinte ; il
   pourrit sans être vu. Sonde : `foodTarget` et `hasLineOfSight` sur chaque otocinclus, puis
   `obstacleDistance` du granulé à chaque obstacle. (2026-12-22)
+- **Un repas de deux dépôts ne nourrit jamais les six otocinclus : e2e en temps de jeu**
+  (cycle 520, #1345) : les premiers arrivés mangent deux pastilles (faim 0,5, satiété 0,25),
+  les deux ou trois autres restent affamés et carencés une fois le sol vide. Un e2e qui clique
+  une fois puis attend « Voir la carence reculer » avec un délai d'horloge passait en local
+  selon l'instant du clic et échouait en CI 2 fois sur 2. Recommencer un repas dès que
+  `data-aqfish-food` retombe à 0 (sonde au pas fin en (0,15 ; 0), 12 instants : 2 à 5 repas,
+  14 000 pas au plus) et borner chaque attente en pas (`data-aqfish-tick`), pas en secondes :
+  le runner en rendu logiciel avance bien moins de pas par seconde. (2026-12-22)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et
