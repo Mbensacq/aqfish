@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+import { waterVolume } from '../src/app/sim/tank';
+import { openScene, projectToScreen } from './outils-decor';
+
 /**
  * Scénario « Chacun son régime » (#1304, ADR 0214) : ouvert par son lien, il part du bac tropical
  * mûr, six otocinclus déjà carencés ; le panneau liste les quatre consignes dans l'ordre, sans
@@ -101,6 +104,29 @@ test('parcours : la fiche dit herbivore, des pastilles végétales cochent la pr
   await page.getByRole('button', { name: /Nourrir.*touche G/ }).click();
   await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
   await expect(panel).toHaveAttribute('data-done', '1');
+  expect(errors).toEqual([]);
+});
+
+test('clic hors du centre : les otocinclus trouvent les pastilles, la carence recule (#1315)', async ({
+  page,
+}, testInfo) => {
+  testInfo.setTimeout(120_000);
+  const errors = await openScene(
+    page,
+    '?scenario=chacun-son-regime&camera=three-quarter&vitesse=4',
+  );
+  const panel = page.locator('[data-classroom-scenario]');
+  await page.locator('[data-food-kind-toggle]').click();
+  await page.locator('[data-food-kind="pastilles"]').click();
+  // Nettement à droite du centre, sur le sable entre le rocher de droite et les plantes :
+  // avant #1315, aucun otocinclus n'y mangeait (évitement des obstacles).
+  const [sx, sy] = await projectToScreen(page, [0.15, waterVolume().maxY, 0]);
+  await page.mouse.click(sx, sy);
+  await page.mouse.click(sx, sy);
+  await expect(panel).toHaveAttribute('data-done', '1');
+  // Moins d'une minute de jeu suffit au pas fin (36 s, sonde) ; à ×4, quinze secondes.
+  await expect(panel).toHaveAttribute('data-done', '2', { timeout: 60_000 });
+  await expect(panel).toHaveAttribute('data-step', ETAPES[2]);
   expect(errors).toEqual([]);
 });
 

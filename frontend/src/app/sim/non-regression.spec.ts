@@ -86,11 +86,12 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Tous : éponge du filtre qui s'encrasse à chaque pas et convertit moins l'azote (#1163).
   // Bac tropical : corydoras qui montent avaler de l'air jusqu'à la surface (#1324).
   tropical: ['1876406d6cc98b', '05e80c19a9e7a9', '158e1238d0ffb6'],
-  'tropical+nourri': ['0a4db5b1e3df54', '1d48adb682d1be', '145d17f4c8fcb4'],
+  // Nourris : évitement rapproché vers la nourriture posée au fond (#1315).
+  'tropical+nourri': ['0a4db5b1e3df54', '100630f147a227', '03cbccea8a7229'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs
   // recalée sur leur besoin de capacité (#974, ADR 0201).
   bassin: ['18e80f1f4175b2', '1505caa3789bd6', '1c1ba09d80b8fa'],
-  'bassin+nourri': ['12d8bd57f9d5c2', '1f2c89b1dd5487', '0944912ef53f8b'],
+  'bassin+nourri': ['12d8bd57f9d5c2', '1c449cbfb16bd1', '0f8835dc57b795'],
   // Paludarium et eau froide : charge des sonneurs et des axolotls recalée sur leur besoin de
   // capacité (#972, ADR 0202).
   paludarium: ['137cbd560c4111', '07af0ac8eab12b', '0773f7779c76e1'],
@@ -180,7 +181,9 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
   'trop-a-manger': ['043a09cc649d0e', '010a6db7227ab7', '084962c1400e15'],
   'roche-calcaire': ['03119bdd9472f7', '15c70bdf7b9dba', '0ede6c317d8d1c'],
-  'hiver-bassin': ['09900a4d1253aa', '1b96fbac2444c6', '148d3485716af2'],
+  // Évitement rapproché vers la nourriture posée au fond (#1315) : hiver-bassin, nuit-repos,
+  // chacun-son-regime.
+  'hiver-bassin': ['09900a4d1253aa', '015fb26960fca5', '1031638f8b7c59'],
   'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '182a6e6d85b7ba'],
   'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '1b81e9205f148a'],
   'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '18f8ac32d21e75'],
@@ -200,7 +203,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'nettoyeurs-fond': ['030eee523e07ee', '12a7564493ea74', '166bc87238282b'],
   'recif-anemones': ['052295461a4d32', '1d361be053d567', '0088e3c2a75ef1'],
   // Remontée d'air des corydoras jusqu'à la surface (#1324).
-  'nuit-repos': ['0d6966cf82db54', '00423be111a07d', '197f4b357b4989'],
+  'nuit-repos': ['0d6966cf82db54', '01aaf9fcf4f9a9', '09220fae3e92e0'],
   'bac-transfert': ['01c7d15d2afd86', '02532f73811422', '008f8e5f054668'],
   'brouteur-plante': ['0091611e608206', '09f78e561faafc', '18fae4305ccc43'],
   'filtre-robinet': ['0e3fb648c1409c', '126bfcf93ffcf5', '06e897b3e9bb01'],
@@ -210,7 +213,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'plantes-boivent-nitrates': ['13a2378a090ef4', '164d1bd1a1ad6f', '0ff305c5705683'],
   'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '1d84ab3f817053'],
   'qui-mange-qui': ['06b11fbb9a9674', '0a68737a54c99a', '05407f96410c98'],
-  'chacun-son-regime': ['0223b2936e08fc', '1cddd7c7896eba', '0ca3a9fb3386be'],
+  'chacun-son-regime': ['0223b2936e08fc', '1a10283237d66e', '1fa13d84bedbfd'],
   'poissons-rouges-etroit': ['1e6da9071e3fce', '0c87666ebffdc4', '030b4875758585'],
 };
 

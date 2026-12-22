@@ -1898,6 +1898,17 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   mangeur (axolotl seul) ne reçoit plus rien. Sonde rapide hors de vitest : un script qui importe
   `sim/world.ts`, empaqueté par `npx esbuild --bundle --platform=node`, simule trois jours au pas
   fin en 2 s, contre 9 à 40 s sous vitest. (2026-12-22)
+- **Nourriture posée au pied du décor : l'évitement des obstacles empêche de la prendre**
+  (cycle 519, #1315) : au bac de « Chacun son régime », des pastilles posées sur le sable à 2 à
+  7 cm d'un rocher ou d'une plante (dans `AVOID_ZONE`) n'étaient presque jamais mangées : à
+  chaque approche, l'évitement repoussait l'otocinclus, qui tournait autour du granulé sans
+  descendre à `EAT_DISTANCE`. Au centre, loin du décor, tout était mangé. Le poisson qui vise
+  de la nourriture posée au fond (point visé ramené au plancher de nage) passe à l'évitement
+  rapproché (`closeAvoid`, comme le gardien d'une ponte). **Reste** : un granulé posé **sur** un
+  rocher est dans la sphère de collision du rocher (2 à 5 cm au-dessus du sable) : caché par
+  `hasLineOfSight` (extrémité à moins de `clearance` de l'obstacle) et hors d'atteinte ; il
+  pourrit sans être vu. Sonde : `foodTarget` et `hasLineOfSight` sur chaque otocinclus, puis
+  `obstacleDistance` du granulé à chaque obstacle. (2026-12-22)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et

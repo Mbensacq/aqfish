@@ -757,7 +757,9 @@ function swimOneInPlace(
   const mode = SWIM_MODE;
   mode.rest = restWeight(fish.species, pass.intensity, world.water.temperature);
   mode.hugWalls = pass.grazing;
-  mode.closeAvoid = guarding;
+  // Nourriture posée au fond (#1315) : l'évitement rapproché laisse le poisson la prendre au
+  // pied d'un rocher ou d'une plante, qui sinon le repousse à chaque approche.
+  mode.closeAvoid = guarding || (target === FOOD_TARGET && target.y <= bounds.hard.minY);
   mode.foodInTank = world.food.length > 0;
   stepFish(fish, dt, bounds, s[3 * i], s[3 * i + 1], s[3 * i + 2], obstacles, target, mode);
   afterSwimInPlace(fish, world, pass, bounds, dt);
