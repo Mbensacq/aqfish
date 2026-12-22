@@ -18776,6 +18776,12 @@
           "debut": "2026-12-22T14:17:05.761Z",
           "fin": "2026-12-22T14:17:41.435Z",
           "note": "Issue #1315 : otocinclus, pastilles à l'écart du centre (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-22T14:18:30.997Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
