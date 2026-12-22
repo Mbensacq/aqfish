@@ -23,9 +23,11 @@ près, et garder la priorité de la nourriture.
   à l'inclinaison maximale (`SwimStep.diving`) jusqu'à la hauteur préférée. Vitesse visée
   `GULP_SPEED_RATIO` × `maxSpeed` (0,9) à l'aller et au retour. Pendant la montée, la surface
   ne repousse plus le point visé ; la boîte `hard` arrête le poisson juste dessous.
-- **Priorité de la nourriture** : un granulé visé coupe l'excursion ; aucune ne commence tant
-  qu'il y a de la nourriture dans le bac, en chute ou posée (sinon un corydora parti pendant
-  la chute d'un granulé redescendait lentement, loin du sable, pendant la fouille).
+- **Priorité de la nourriture** : un granulé visé coupe l'excursion ; une montée en cours
+  fait demi-tour dès que de la nourriture est dans le bac ; aucune excursion ne commence tant
+  qu'il y en a, en chute ou posée (sinon un corydora parti pendant la chute d'un granulé
+  redescendait lentement, loin du sable, pendant la fouille). Le tirage du déclenchement a
+  lieu quand même : la nourriture ne change pas la suite des tirages du poisson.
 - **Réglages d'un pas regroupés** : `stepFish(…, food, mode)`, où `mode: SwimMode`
   (`sim/swim-steering.ts`) porte `rest`, `hugWalls`, `closeAvoid` et `foodInTank`
   (`FREE_SWIM` par défaut), au lieu de paramètres de plus : 9 paramètres au lieu de 11.
