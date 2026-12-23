@@ -18926,6 +18926,12 @@
           "debut": "2026-12-23T05:26:20.325Z",
           "fin": "2026-12-23T06:15:17.861Z",
           "note": "PR #1351 : loadPercent partagée (#1341), graine 42 expliquée sans cause de placement (#1334, pts 1-2 déjà faits c516), CI verte"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T06:15:57.248Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
