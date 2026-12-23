@@ -582,6 +582,8 @@ export class FishLayer {
   private readonly pose: FishPose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, phase: 0 };
   private readonly undulation: Undulation = { bodySway: 0, tailSwing: 0 };
   private readonly gesture: BehaviorGesture = { pitch: 0, yaw: 0 };
+  /** Poissons de l'image en cours (`update`), partenaires possibles d'une parade (#1327). */
+  private frameFishes: readonly Fish[] = NO_DEAD;
   private readonly bodyMatrix = new Matrix4();
   private readonly tailMatrix = new Matrix4();
   private readonly hinge = new Matrix4();
@@ -681,7 +683,8 @@ export class FishLayer {
    * Orientation de `fish` dans `this.euler`. Modèle orienté vers +X : inclinaison autour de Z,
    * puis cap autour de Y (cap mesuré de +X vers +Z, d'où le signe moins ; voir sim/swimmer.ts).
    * Avec `behavior`, geste du comportement (`behaviorGesture`) et hochement vers l'air d'un
-   * gourami qui monte respirer (`airGulpNod`, #1325).
+   * gourami qui monte respirer (`airGulpNod`, #1325). Les poissons de l'image
+   * (`frameFishes`) disent si un guppy mâle a une femelle à qui parader (#1327).
    */
   private orient(
     fish: Fish,
@@ -694,7 +697,7 @@ export class FishLayer {
       this.euler.set(0, -pose.yaw + sway, pose.pitch);
       return;
     }
-    const kind = activeBehavior(fish, seed, behavior.time, behavior.landedFood);
+    const kind = activeBehavior(fish, seed, behavior.time, behavior.landedFood, this.frameFishes);
     const nod = airGulpNod(this.species, fish, behavior.time, behavior.motion);
     if (kind === null) {
       this.euler.set(0, -pose.yaw + sway, nod === 0 ? pose.pitch : pose.pitch + nod);
@@ -718,6 +721,7 @@ export class FishLayer {
     dead: readonly Fish[] = NO_DEAD,
   ): void {
     let n = 0;
+    this.frameFishes = entities;
     this.outline.hide();
     for (let i = 0; i < entities.length && n < this.capacity; i++) {
       const fish = entities[i];

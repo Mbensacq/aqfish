@@ -50,7 +50,7 @@
     "max-params": 7
   },
   "sim/species-sheet.ts": {
-    "max-lines": 775
+    "max-lines": 768
   },
   "sim/species.ts": {
     "max-lines": 1802,

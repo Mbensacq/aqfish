@@ -1055,6 +1055,16 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **`time=` d'une capture de `DAY_CAPTURES` est ignoré** (cycle 526, #1327) : la boucle de
+  `e2e/captures.spec.ts` écrit `time=${TIME_SECONDS}` **avant** la requête de la capture, et
+  `URLSearchParams.get` lit le premier paramètre répété (comme `camera=`, que la boucle omet
+  quand la requête en a un, mais pas `time=` ni `seed=`). `front-parade` à `time=34` et à
+  `time=38.5` donnait la même image, à 30 s. `front-algues-brouteurs` (`time=600`) est donc
+  pris à 30 s lui aussi. Contournement : choisir la population pour qu'un épisode tombe au
+  temps commun (ici, le guppy mâle d'identifiant 2 de `guppy:4`, graine 42, parade à 30 s) ; le
+  calendrier se calcule avec `boutRemaining` dans une spec jetable. Correction possible (zone
+  non protégée) : omettre `time=` dans la boucle quand la requête en a un, au prix d'une
+  capture `front-algues-brouteurs` changée. (2026-12-23)
 - **Capture après import et fermeture des réglages : coins du tableau de bord peints autrement**
   (cycle 482, #1250) : le cadre du tableau de bord (`section.dashboard`) a une largeur qui suit
   ses textes, donc des bords sur des pixels fractionnaires (186,23 et 924,77 px en 1280 × 720).

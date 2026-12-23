@@ -1,4 +1,5 @@
 import { LABYRINTH_AIR_NOTE } from './air-gulp';
+import { BEHAVIOR_LABEL, SPECIES_BEHAVIOR_TEXT } from './species-behavior-text';
 import { compatibility, TEMPERAMENTS, type Temperament } from './compatibility';
 import { SPECIES_LABELS } from './species-catalog';
 import { confidenceText, legalStatus, legalText, type LegalStatus } from './species-legal';
@@ -41,6 +42,7 @@ import { NO_DOCUMENTS, statusText, statusView, type StatusView } from './source-
 
 export type { FieldStatus, HardnessRange, SheetField, ValueRange } from './sheet-field';
 export { PROJECT_DOCUMENTATION, publicReference, statusText } from './source-reference';
+export { BEHAVIOR_LABEL, SPECIES_BEHAVIOR_TEXT } from './species-behavior-text';
 
 /** Régime alimentaire. */
 export type Diet = 'omnivore' | 'carnivore' | 'herbivore';
@@ -782,23 +784,6 @@ function frenchRange({ min, max }: ValueRange, unit = ''): string {
   const text = min === max ? frenchNumber(min) : `${frenchNumber(min)} – ${frenchNumber(max)}`;
   return unit === '' ? text : `${text} ${unit}`;
 }
-
-/**
- * Ligne « Comportement » des espèces qui en ont un (issue #427, `sim/behaviors.ts`, ADR 0106).
- * Comportements connus des aquariophiles, décrits qualitativement ; aucune source n'a pu être
- * consultée pendant le cycle : marqués `approximation de jeu`, comme leurs durées et rayons.
- */
-export const SPECIES_BEHAVIOR_TEXT: Readonly<Partial<Record<SpeciesId, SheetField<string>>>> =
-  Object.freeze({
-    corydora: approx('fouille le sable à la recherche de la nourriture tombée'),
-    ancistrus: approx('broute les algues des vitres'),
-    otocinclus: approx('broute les algues des vitres'),
-    gourami: approx('défend un petit territoire, sans blesser ses voisins'),
-    gramma: approx('défend un petit territoire, sans blesser ses voisins'),
-  });
-
-/** Intitulé de la ligne « Comportement ». */
-export const BEHAVIOR_LABEL = 'Comportement';
 
 /** Ligne affichée d'une fiche. */
 export interface SheetRow extends StatusView {
