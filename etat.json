@@ -18892,10 +18892,10 @@
           "note": "PR #1349 : couverture en deux passes (15 specs lourdes sans couverture), CI verte ; job unitaire 11 min au run 2, 19 min au run 1 (runner lent) : Partiel, sim 99,68 % inchangée"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T04:30:38.433Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T04:43:18.593Z",
+          "note": "Verdict RÉSERVES, 0 bug, critère <12 min non prouvé (19 puis 11 min), captures c522 publiées"
         }
       },
       "metriques": {}
