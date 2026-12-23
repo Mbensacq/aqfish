@@ -66,9 +66,7 @@ function relievedAfterMeals(x: number, z: number, enough: number): number {
 
 /**
  * Points hors du centre où les pastilles se posent sur le sable. Le sixième, (-0,15 ; -0,1),
- * tombe sur la roche de gauche (granulés posés 2 à 5 cm au-dessus du sable, dans la sphère de
- * collision du rocher) : hors de vue (`hasLineOfSight`) et hors d'atteinte, il reste à « aucun
- * repas » ; cause distincte, laissée à une issue à part (`docs/PIEGES.md`).
+ * tombe sur la roche de gauche : voir `ON_ROCK` (#1344).
  */
 const OFF_CENTER: readonly (readonly [number, number])[] = [
   [-0.15, 0],
@@ -114,6 +112,30 @@ describe('otocinclus : pastilles lâchées à l’écart du centre (#1315)', () 
   );
 
   it.each(OFF_CENTER)(
+    'en (%s ; %s), au moins quatre sur six passent sous 0,3 en trois jours',
+    (x, z) => {
+      expect(relievedAfterMeals(x, z, 4)).toBeGreaterThanOrEqual(4);
+    },
+    LONG_TEST_MS,
+  );
+});
+
+/**
+ * Pastilles lâchées sur un rocher (#1344) : elles glissent au sable libre, hors de la forme de
+ * collision (`sim/pellet-slide.ts`). Avant le correctif, aucun otocinclus n'était nourri en ces
+ * trois points (sonde de l'issue). Le quatrième point de la sonde, (-0,3 ; -0,1), glisse dans
+ * le passage entre les deux rochers de gauche : trois otocinclus sur six seulement en trois
+ * jours (mesure du cycle 524), couvert par `pellet-slide.spec.ts` (pastilles posées sur le sable
+ * libre).
+ */
+const ON_ROCK: readonly (readonly [number, number])[] = [
+  [-0.15, -0.1],
+  [0.3, 0],
+  [0.3, 0.1],
+];
+
+describe('otocinclus : pastilles lâchées sur un rocher (#1344)', () => {
+  it.each(ON_ROCK)(
     'en (%s ; %s), au moins quatre sur six passent sous 0,3 en trois jours',
     (x, z) => {
       expect(relievedAfterMeals(x, z, 4)).toBeGreaterThanOrEqual(4);

@@ -500,7 +500,7 @@ function dropFoodAt(world: MutableWorld, x: number, z: number, pellets: number):
     FEED_POINT.x = x;
     FEED_POINT.z = z;
     keepInShape(FEED_POINT, outline, FEED_SHAPE_MARGIN);
-    return dropPelletsInPlace(state, FEED_POINT.x, FEED_POINT.z, ground, pellets);
+    return dropPelletsInPlace(state, FEED_POINT.x, FEED_POINT.z, { ...ground, outline }, pellets);
   }
   return dropPelletsInPlace(state, x, z, ground, pellets);
 }

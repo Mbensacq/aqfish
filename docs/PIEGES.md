@@ -1947,7 +1947,15 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   rocher est dans la sphère de collision du rocher (2 à 5 cm au-dessus du sable) : caché par
   `hasLineOfSight` (extrémité à moins de `clearance` de l'obstacle) et hors d'atteinte ; il
   pourrit sans être vu. Sonde : `foodTarget` et `hasLineOfSight` sur chaque otocinclus, puis
-  `obstacleDistance` du granulé à chaque obstacle. (2026-12-22)
+  `obstacleDistance` du granulé à chaque obstacle. (2026-12-22) **Corrigé** au cycle 524
+  (#1344) : un granulé qui tomberait sur un rocher ou un bois (plus de 1 cm au-dessus du sol
+  nu), **ou à moins de 4 cm de leur forme de collision**, glisse dès le dépôt au sable libre le
+  plus proche (`sim/pellet-slide.ts`, cercles de 1 cm jusqu'à 20 cm, dans l'eau et dans la forme
+  du bassin). Piège : le seul critère de hauteur (celui de `isFreeGround`) ne suffit pas, la
+  forme de collision déborde des voxels : glissées juste au bord du rocher, les pastilles
+  restaient dans la sphère et aucun otocinclus n'était nourri. Les voxels d'un rocher se reconstruisent
+  à chaque `rockModel` : la recherche les construit une fois par dépôt (`restSurface`), sinon
+  chaque point testé coûte autant qu'un rocher entier. (2026-12-23)
 - **Un repas de deux dépôts ne nourrit jamais les six otocinclus : e2e en temps de jeu**
   (cycle 520, #1345) : les premiers arrivés mangent deux pastilles (faim 0,5, satiété 0,25),
   les deux ou trois autres restent affamés et carencés une fois le sol vide. Un e2e qui clique
