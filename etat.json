@@ -18956,6 +18956,12 @@
           "debut": "2026-12-23T07:25:59.926Z",
           "fin": "2026-12-23T07:26:49.434Z",
           "note": "Issue #1352 : Rétro sprint 75, plan du sprint 76 ; Dev : ROADMAP puis bugs #1344, #1343 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T07:27:37.370Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
