@@ -33,6 +33,7 @@ import {
   feedInPlace,
 } from './world';
 import type { MutableWorld } from './world-types';
+import { DECOR_REST_TOLERANCE } from './pellet-slide';
 
 const WATER = waterVolume();
 const FLOAT_Y = WATER.maxY - FOOD_RADIUS;
@@ -244,9 +245,14 @@ describe('sim/food : chute', () => {
   });
 
   it('jamais sous le sol, ni au-dessus de la surface, à tout instant', () => {
+    // Lâchés sur le rocher, les granulés glissent au sable libre à côté (#1344) : posés à
+    // moins de `DECOR_REST_TOLERANCE` au-dessus du sable, jamais dessous.
     const food = oneDrop([ROCK], ROCK.x, ROCK.z);
     const rests = food.map((p) => p.restY);
-    expect(Math.min(...rests)).toBeGreaterThan(SAND_THICKNESS + FOOD_RADIUS);
+    expect(Math.min(...rests)).toBeGreaterThanOrEqual(SAND_THICKNESS + FOOD_RADIUS);
+    expect(Math.max(...rests)).toBeLessThanOrEqual(
+      SAND_THICKNESS + FOOD_RADIUS + DECOR_REST_TOLERANCE,
+    );
     const steps = Math.round(60 / SIM_DT);
     for (let i = 0; i < steps && food.length > 0; i++) {
       stepFoodInPlace(food, SIM_DT);

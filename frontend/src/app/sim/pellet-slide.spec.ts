@@ -24,7 +24,11 @@ import { feedInPlace } from './world';
  */
 
 /** Surface d'essai : un « rocher » carré de demi-côté `half` et de hauteur `height` en (0, 0). */
-function squareRock(half: number, height: number, accepts = (): boolean => true): RestSurface {
+function squareRock(
+  half: number,
+  height: number,
+  accepts: (x: number, z: number) => boolean = () => true,
+): RestSurface {
   const bare = SAND_THICKNESS + FOOD_RADIUS;
   return {
     restAt: (x, z) => (Math.abs(x) < half && Math.abs(z) < half ? bare + height : bare),
