@@ -18970,10 +18970,10 @@
           "note": "Verdict OK, 0 bug, captures c524 publiées (17 diffèrent, attendues : granulés glissés hors du décor) ; verify local non terminé, CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T08:57:24.719Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T09:37:43.961Z",
+          "note": "PR #1353 fusionnée → v1.63.6, release créée, main verte ; #1352 fermée ; suppression de branche refusée (403)"
         }
       },
       "metriques": {}
