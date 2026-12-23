@@ -18922,10 +18922,10 @@
           "note": "Issue #1334 + #1341 : lot de dette sim (mémo feederFlakePoint, règle 101 %, graine 42) (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T05:26:20.325Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T06:15:17.861Z",
+          "note": "PR #1351 : loadPercent partagée (#1341), graine 42 expliquée sans cause de placement (#1334, pts 1-2 déjà faits c516), CI verte"
         }
       },
       "metriques": {}
