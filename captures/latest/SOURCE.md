@@ -1,1 +1,1 @@
-Branche cycle/c521-ronds-surface, PR #1348, commit 5d66b809, graine 42, bac par défaut, 30 s (5 angles) et 51,4 s (rond-surface).
+Branche cycle/c522-couverture-deux-passes, PR #1349, commit 996ab787, graine 42, bac par défaut. 202 captures, identiques à la série précédente au pixel près sauf front-fouille.png (animation de fouille, dépend de l'horloge sous charge ; la PR ne touche que des tests et un script).
