@@ -17,8 +17,10 @@ import {
 
 const WATER = waterVolume({ width: 0.6, height: 0.36, depth: 0.3 });
 
+const PRIMER = 'ronds-surface-amorce';
+
 function rings(layer: SurfaceRippleLayer): Mesh[] {
-  return layer.object.children as Mesh[];
+  return (layer.object.children as Mesh[]).filter((child) => child.name !== PRIMER);
 }
 
 function shownRings(layer: SurfaceRippleLayer): Mesh[] {
@@ -51,14 +53,28 @@ describe('surfaceRippleAt : anneau d’un rond à la surface (#1326)', () => {
 });
 
 describe('SurfaceRippleLayer : ronds à la surface (#1326)', () => {
-  it('masquée sans rond, ou quand tous les ronds sont effacés', () => {
+  it('aucun anneau sans rond, ou quand tous les ronds sont effacés', () => {
     const layer = new SurfaceRippleLayer(WATER);
-    expect(layer.object.visible).toBe(false);
+    expect(shownRings(layer)).toEqual([]);
     layer.update(undefined, 10);
-    expect(layer.object.visible).toBe(false);
+    expect(shownRings(layer)).toEqual([]);
     layer.update([{ x: 0, z: 0, at: 1 }], 1 + SURFACE_RIPPLE_SECONDS + 1e-9);
     expect(layer.count).toBe(0);
-    expect(layer.object.visible).toBe(false);
+    expect(shownRings(layer)).toEqual([]);
+    layer.dispose();
+  });
+
+  it('amorce : même géométrie, matériau jamais dessiné, toujours projetée (tampons dès la première image)', () => {
+    const layer = new SurfaceRippleLayer(WATER);
+    const primer = layer.object.getObjectByName(PRIMER) as Mesh;
+    expect(layer.object.visible).toBe(true);
+    expect(primer.visible).toBe(true);
+    expect(primer.frustumCulled).toBe(false);
+    expect((primer.material as MeshBasicMaterial).visible).toBe(false);
+    expect(primer.geometry).toBe(rings(layer)[0].geometry);
+    // Un seul tampon : positions, sans index (envoyé seulement au premier tracé).
+    expect(primer.geometry.index).toBeNull();
+    expect(Object.keys(primer.geometry.attributes)).toEqual(['position']);
     layer.dispose();
   });
 
@@ -66,7 +82,6 @@ describe('SurfaceRippleLayer : ronds à la surface (#1326)', () => {
     const layer = new SurfaceRippleLayer(WATER);
     const age = SURFACE_RIPPLE_SECONDS / 2;
     layer.update([{ x: 0.1, z: -0.05, at: 3 }], 3 + age);
-    expect(layer.object.visible).toBe(true);
     expect(layer.count).toBe(1);
     const [ring] = shownRings(layer);
     const shape = surfaceRippleAt(age)!;
@@ -149,10 +164,10 @@ describe('SurfaceRippleLayer : ronds à la surface (#1326)', () => {
     layer.update(ripples, 1.1);
     expect(layer.count).toBe(1);
     layer.setEnabled(false);
-    expect(layer.object.visible).toBe(false);
+    expect(shownRings(layer)).toEqual([]);
     layer.update(ripples, 1.2);
     expect(layer.count).toBe(0);
-    expect(layer.object.visible).toBe(false);
+    expect(shownRings(layer)).toEqual([]);
     layer.setEnabled(true);
     layer.update(ripples, 1.3);
     expect(layer.count).toBe(1);

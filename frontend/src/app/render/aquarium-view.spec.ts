@@ -1358,14 +1358,14 @@ describe('AquariumView (mouvements réduits, #406)', () => {
     };
     view.updateGround(ground);
     view.renderFrame();
-    const ripples = renderer.scene!.getObjectByName('ronds-surface')!;
-    expect(ripples.visible).toBe(true);
+    const ring = renderer.scene!.getObjectByName('ronds-surface-0')!;
+    expect(ring.visible).toBe(true);
     view.setReducedMotion(true);
     view.updateGround(ground);
-    expect(ripples.visible).toBe(false);
+    expect(ring.visible).toBe(false);
     view.setReducedMotion(false);
     view.updateGround(ground);
-    expect(ripples.visible).toBe(true);
+    expect(ring.visible).toBe(true);
     view.dispose();
   });
 

@@ -2396,6 +2396,16 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Couche masquée au départ : ses tampons WebGL naissent à sa première apparition** (cycle 521,
+  PR #1348) : l'endurance du fond d'écran (`e2e/fond-ecran.spec.ts`) compte les `WebGLBuffer`
+  après 5 s puis après 60 s et exige qu'ils ne croissent pas ; le premier rond à la surface,
+  apparu entre les deux, a ajouté les 4 tampons de sa `RingGeometry` (positions, normales, uv,
+  index) : 694 → 698. Three.js n'envoie une géométrie qu'à la projection d'un maillage visible,
+  et l'index seulement au premier tracé. Remède : une amorce (même géométrie, matériau
+  `visible: false`, `frustumCulled = false`, toujours visible) et une géométrie sans index ni
+  attributs inutiles (`toNonIndexed()`, `deleteAttribute`). Valable pour toute couche qui
+  n'apparaît qu'à un évènement. (2026-12-23)
+
 - **Anneau à demi transparent fondu dans la surface en vue trois-quarts** (cycle 521, #1326) :
   le rond `eauTresClaire` à 65 % d'opacité, posé à plat sur la surface, était net vu de dessus
   mais invisible en `three-quarter` : vu en biais, l'anneau n'a que 2 à 3 px de haut et la

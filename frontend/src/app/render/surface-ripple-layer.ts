@@ -1,4 +1,12 @@
-import { Color, DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
+import {
+  type BufferGeometry,
+  Color,
+  DoubleSide,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  RingGeometry,
+} from 'three';
 
 import {
   SURFACE_RIPPLE_CAPACITY,
@@ -48,16 +56,33 @@ export function surfaceRippleAt(age: number): SurfaceRippleShape | null {
 }
 
 /**
+ * Anneau plat de rayon 1 dans le plan XY, sans index ni normales ni coordonnées de texture :
+ * un seul tampon WebGL (les positions), envoyé dès la première image par l'amorce.
+ */
+function ringGeometry(): BufferGeometry {
+  const indexed = new RingGeometry(1 - RING_WIDTH_RATIO, 1, RING_SEGMENTS);
+  const geometry = indexed.toNonIndexed();
+  indexed.dispose();
+  geometry.deleteAttribute('normal');
+  geometry.deleteAttribute('uv');
+  return geometry;
+}
+
+/**
  * Ronds à la surface quand un animal la touche (issue #1326, `sim/surface-ripples.ts`) :
  * anneaux couleur d'eau très claire (celle de l'onde du tapotement), à plat sur la surface,
  * qui s'élargissent et s'effacent au temps simulé (contrat de capture). Un anneau par rond
  * possible (`SURFACE_RIPPLE_CAPACITY`), géométrie partagée et matériaux alloués une fois :
  * aucune allocation par image. Masqués sans rond actif, et toujours avec « Réduire les
  * mouvements » (`setEnabled(false)`) : les images sans rond sont celles d'avant, à l'octet.
+ * Une amorce, maillage de la même géométrie au matériau invisible (jamais dessiné), envoie la
+ * géométrie au processeur graphique dès la première image : l'apparition du premier rond ne
+ * crée ensuite aucun tampon WebGL (endurance du fond d'écran, `e2e/fond-ecran.spec.ts`).
  */
 export class SurfaceRippleLayer implements SceneLayer {
   readonly object = new Group();
-  private readonly geometry = new RingGeometry(1 - RING_WIDTH_RATIO, 1, RING_SEGMENTS);
+  private readonly geometry = ringGeometry();
+  private readonly primerMaterial = new MeshBasicMaterial({ visible: false });
   private readonly materials: MeshBasicMaterial[] = [];
   private readonly rings: Mesh[] = [];
   private readonly baseColor = new Color(RIPPLE_COLOR);
@@ -66,7 +91,10 @@ export class SurfaceRippleLayer implements SceneLayer {
 
   constructor(private readonly water: Box3) {
     this.object.name = 'ronds-surface';
-    this.object.visible = false;
+    const primer = new Mesh(this.geometry, this.primerMaterial);
+    primer.name = 'ronds-surface-amorce';
+    primer.frustumCulled = false;
+    this.object.add(primer);
     for (let i = 0; i < SURFACE_RIPPLE_CAPACITY; i++) {
       const material = new MeshBasicMaterial({
         color: RIPPLE_COLOR,
@@ -121,13 +149,12 @@ export class SurfaceRippleLayer implements SceneLayer {
     return true;
   }
 
-  /** Masque les anneaux à partir de `index` ; la couche entière si aucun n'est affiché. */
+  /** Masque les anneaux à partir de `index`. */
   private hideFrom(index: number): void {
     for (let i = index; i < this.rings.length; i++) {
       this.rings[i].visible = false;
     }
     this.shown = index;
-    this.object.visible = index > 0;
   }
 
   /** Luminosité des couleurs plates : 1 en plein jour (couleur d'origine). */
@@ -146,6 +173,7 @@ export class SurfaceRippleLayer implements SceneLayer {
 
   dispose(): void {
     this.geometry.dispose();
+    this.primerMaterial.dispose();
     for (const material of this.materials) {
       material.dispose();
     }

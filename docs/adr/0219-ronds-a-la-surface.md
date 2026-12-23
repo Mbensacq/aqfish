@@ -29,7 +29,9 @@ contact, au temps simulé (contrat de capture), sans allocation par image.
   partagée et matériaux créés une fois, couleur `RIPPLE_COLOR` (`eauTresClaire`, celle de
   l'onde du tapotement). L'anneau s'élargit de 1,2 à 7 cm en 0,9 s, opaque 60 % du temps puis
   effacé : à demi transparent, la passe palette le fondait dans les reflets de la surface en
-  vue trois-quarts. Coupé par « Réduire les mouvements » (`ViewLayers.setStill`).
+  vue trois-quarts. Coupé par « Réduire les mouvements » (`ViewLayers.setStill`). Géométrie
+  sans index, positions seules, envoyée dès la première image par une amorce invisible : le
+  premier rond ne crée aucun tampon WebGL (endurance du fond d'écran).
 
 ## Options écartées
 
