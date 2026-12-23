@@ -19132,10 +19132,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T23:41:55.213Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T23:42:51.888Z",
+          "note": "Issue #1336 + #1356 : lot de dette du distributeur (granulés pourris en moyenne, clowns graines 21/25) (S/M) ; #1354 fermée (doublon de #1324)"
         }
       },
       "metriques": {}
