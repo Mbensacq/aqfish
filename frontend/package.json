@@ -8,7 +8,7 @@
     "postbuild": "node scripts/verifier-bundle-initial.mjs && node scripts/generer-precache.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false && npm run test:outils",
-    "test:coverage": "ng test --watch=false --coverage && npm run test:outils",
+    "test:coverage": "node scripts/tests-couverture.mjs && npm run test:outils",
     "test:outils": "node --test scripts/*.test.mjs",
     "lint": "ng lint && node scripts/cycles-imports.mjs && node scripts/qualite-bilan.mjs --verifier && node scripts/textes-en-dur.mjs",
     "qualite:bilan": "node scripts/qualite-bilan.mjs",

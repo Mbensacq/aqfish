@@ -973,6 +973,9 @@ en bout et les captures. Une aide commune à plusieurs specs va dans un dossier 
 aucun test), exclue du build de l'application (`tsconfig.app.json`) et des mutants. Les
 outils Node des tests (`scripts/*.mjs`, `e2e/outils-pixels.ts`) ont leurs tests unitaires
 dans `scripts/*.test.mjs` (`npm run test:outils`, Node lit le TypeScript sans compilation). Cible de couverture : **≥ 80 % des lignes de `src/app/sim`**.
+`npm run test:coverage` mesure la couverture en deux passes (`scripts/tests-couverture.mjs`,
+#1313) : les specs de simulations longues listées dans `SANS_COUVERTURE` tournent sans
+couverture, qui quintuple leur durée sans couvrir de ligne de plus.
 
 En CI (`.github/workflows/ci.yml`), les tests de bout en bout sont répartis sur 7 machines
 en parallèle (`npm run e2e -- --shard=N/7`, délai de 45 min par part, #248, #384), à côté d'un job pour formatage, lint, tests
