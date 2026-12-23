@@ -19114,10 +19114,10 @@
           "note": "Verdict OK sur #1359 (marge job unitaire), 1 défaut mineur (pied d'attribution du corps de PR), captures c528 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T17:03:10.554Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T17:44:08.899Z",
+          "note": "PR #1359 fusionnée → v1.64.2 (release CI OK) ; main verte, job unitaire 10 min 39 ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
