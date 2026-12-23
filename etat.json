@@ -19004,6 +19004,12 @@
           "debut": "2026-12-23T11:08:49.627Z",
           "fin": "2026-12-23T11:38:45.760Z",
           "note": "Verdict RÉSERVES, 1 bug (#1356 : graines 21 et 25, antérieur à la PR), captures c525 publiées identiques"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T11:39:35.746Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
