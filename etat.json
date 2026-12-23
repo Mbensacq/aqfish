@@ -18860,6 +18860,12 @@
           "debut": "2026-12-23T01:15:59.188Z",
           "fin": "2026-12-23T01:18:53.289Z",
           "note": "Verdict OK, 0 bug, CI verte, captures c521 publiées (contrat identique au pixel près)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T01:19:34.060Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
