@@ -18898,10 +18898,10 @@
           "note": "Verdict RÉSERVES, 0 bug, critère <12 min non prouvé (19 puis 11 min), captures c522 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T04:43:59.708Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T05:24:26.169Z",
+          "note": "PR #1349 fusionnée → v1.63.4, release créée, main verte (job unitaire 10 min) ; critère <12 min ×2 suivi en dette #1350 ; suppression de branche refusée"
         }
       },
       "metriques": {}
