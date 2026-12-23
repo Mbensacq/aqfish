@@ -4,7 +4,7 @@ import { feederBottomDropPoint } from './auto-feeder';
 import { DEFAULT_DAY_CLOCK, DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { COMPOUND_THRESHOLDS, levelOf } from './water-quality';
 import { feederRun } from './testing/feeder-run';
-import { MAX_ROTTEN_SHARE } from './testing/feeder-seed-suite';
+import { MAX_ROTTEN_SHARE_TROPICAL } from './testing/feeder-seed-suite';
 import { cloneWorld, createDefaultWorld, setWorldFeederInPlace } from './world';
 import { groundFor } from './world-place-tables';
 import {
@@ -184,13 +184,14 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
     () => {
       const { dropped, rotten } = feederRun(1, FINE_STEP_DAYS);
       // Sur la roche du coin (avant le glissement du point d'arrivée) : 30 pourris sur 135 ; au
-      // sol libre à mi-chemin : 15. Critère 4 de #1308, révisé (cycles 513 et 515,
-      // `MAX_ROTTEN_SHARE`) : au plus 18 % des granulés lâchés pourrissent sur trois jours.
+      // sol libre à mi-chemin : 15. Critère 4 de #1308, révisé (cycles 513, 515 et 527,
+      // `MAX_ROTTEN_SHARE_TROPICAL`) : au plus 25 % des granulés lâchés pourrissent sur trois
+      // jours.
       // 136 depuis #1315 : la ration suit la faim du jour, et les corydoras prennent mieux la
       // nourriture posée au pied du décor. 137 depuis #1327 : les guppys mâles paradent, les
       // repas du bac se répartissent autrement.
       expect(dropped).toBe(137);
-      expect(rotten).toBeLessThanOrEqual(dropped * MAX_ROTTEN_SHARE);
+      expect(rotten).toBeLessThanOrEqual(dropped * MAX_ROTTEN_SHARE_TROPICAL);
     },
     FINE_STEP_TEST_MS,
   );

@@ -1823,8 +1823,12 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   22/138 et 29/138 ; parade suspendue quand de la nourriture est dans le bac 32/137 et 23/137 ;
   avec une fenêtre de 40 s 10/140 et 34/144. Le nombre de pourris varie de façon chaotique
   (qui mange quel granulé), pas avec l'effet voulu. Ne pas régler une fonctionnalité sur ces
-  deux graines ; le critère lui-même (moyenne sur plus de graines, ou marge) est à revoir dans
-  un lot de dette, sans l'affaiblir en douce. (2026-12-23)
+  deux graines. Mesuré au cycle 527 sur les graines 1 à 9 : `main` de 7,2 à 29,8 % (17,1 % au
+  total), parade de 8,5 à 23,4 % (17,1 % au total) ; le seuil du bac tropical est passé à 25 %
+  (`MAX_ROTTEN_SHARE_TROPICAL`, commentaire sur #1308), le récif garde 18 %. Pour mesurer : une
+  spec jetable par graine qui appelle `feederRun(graine, 3)` et fait échouer un
+  `expect(texte).toBe('')` pour afficher les valeurs (`console.log` est muet sous `ng test`,
+  `node:fs` refusé par le compilateur). (2026-12-23)
 - **`world.ts` et `render/aquarium-view.ts` au plafond de leur exception de lignes** (cycle 521,
   #1326) : 741 et 631 lignes, le lint refuse une ligne de plus. Brancher un ajout dans un module
   voisin déjà appelé (`sim/swim-aftermath.ts` après la nage, `sim/world-step-life.ts` au pas de
