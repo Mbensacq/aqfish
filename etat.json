@@ -18920,6 +18920,12 @@
           "debut": "2026-12-23T05:25:07.250Z",
           "fin": "2026-12-23T05:25:35.823Z",
           "note": "Issue #1334 + #1341 : lot de dette sim (mémo feederFlakePoint, règle 101 %, graine 42) (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T05:26:20.325Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
