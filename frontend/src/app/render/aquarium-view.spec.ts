@@ -1345,6 +1345,30 @@ describe('AquariumView (mouvements réduits, #406)', () => {
     return values;
   }
 
+  it('ronds à la surface (#1326) : affichés sans l’option, aucun avec', () => {
+    const renderer = new SceneRenderer();
+    const view = create(TROPICAL_TANK, renderer);
+    const ground = {
+      food: [],
+      eggs: undefined,
+      hatchTime: 1,
+      exuviae: undefined,
+      time: 10.1,
+      surfaceRipples: [{ x: 0, z: 0, at: 10 }],
+    };
+    view.updateGround(ground);
+    view.renderFrame();
+    const ripples = renderer.scene!.getObjectByName('ronds-surface')!;
+    expect(ripples.visible).toBe(true);
+    view.setReducedMotion(true);
+    view.updateGround(ground);
+    expect(ripples.visible).toBe(false);
+    view.setReducedMotion(false);
+    view.updateGround(ground);
+    expect(ripples.visible).toBe(true);
+    view.dispose();
+  });
+
   it('désactivé par défaut ; bascule dans les deux sens', () => {
     const view = create();
     expect(view.reducedMotion).toBe(false);

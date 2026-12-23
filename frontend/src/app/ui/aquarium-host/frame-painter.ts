@@ -260,6 +260,7 @@ export class FramePainter {
     ground.time = world.time;
     ground.glassTap = world.glassTap;
     ground.bubbleNest = world.bubbleNest;
+    ground.surfaceRipples = world.surfaceRipples;
     view.updateGround(ground);
     view.updateDecor(time);
     this.updateLight(view, time, visiblePondSeason(world));

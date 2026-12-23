@@ -85,7 +85,9 @@ const FEEDINGS = [
 const EXPECTED: Record<string, readonly string[]> = {
   // Tous : éponge du filtre qui s'encrasse à chaque pas et convertit moins l'azote (#1163).
   // Bac tropical : corydoras qui montent avaler de l'air jusqu'à la surface (#1324).
-  tropical: ['1876406d6cc98b', '05e80c19a9e7a9', '158e1238d0ffb6'],
+  // Rond à la surface (#1326) : à 5 min, un corydora vient de la toucher (seul ajout à l'état ;
+  // sans `surfaceRipples`, l'empreinte reste `158e1238d0ffb6`).
+  tropical: ['1876406d6cc98b', '05e80c19a9e7a9', '16f686249f026a'],
   // Nourri : évitement rapproché vers la nourriture posée au fond, toute proche (#1315).
   'tropical+nourri': ['0a4db5b1e3df54', '1d48adb682d1be', '1b77035015ffae'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs

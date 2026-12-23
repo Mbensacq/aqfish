@@ -13,6 +13,11 @@ import {
 } from './food-kind';
 import { obstacleBound, obstacleDistance, type Obstacle } from './obstacles';
 import type { FeedingParams, SpeciesDefinition, SpeciesId } from './species';
+import {
+  noteSurfaceTouchInPlace,
+  pelletAtSurface,
+  type SurfaceRippleHolder,
+} from './surface-ripples';
 import type { Box3 } from './tank';
 
 /**
@@ -329,13 +334,15 @@ export interface MutableFeeder extends Feeder {
  * qui disparaît : deux poissons ne mangent jamais le même granulé ; un granulé inadapté à son
  * régime lui donne une carence (`sim/food-deficiency.ts`, #943). Renvoie la **masse** des
  * granulés mangés (somme des `pelletMass`, 0 si aucun) : la nourriture mangée fait
- * l'ammoniaque des déchets (issue #798). L'ordre des granulés restants est conservé.
+ * l'ammoniaque des déchets (issue #798). L'ordre des granulés restants est conservé. Avec
+ * `surface` (le monde), un granulé gobé alors qu'il flottait y laisse un rond (issue #1326).
  */
 export function eatMassInPlace<F extends MutableFeeder>(
   fishes: readonly F[],
   food: FoodPellet[],
   bandOf: (fish: F) => FeedingBand,
   hardOf: (fish: F) => Box3,
+  surface: SurfaceRippleHolder | null = null,
 ): number {
   if (food.length === 0) {
     return 0;
@@ -349,6 +356,7 @@ export function eatMassInPlace<F extends MutableFeeder>(
     const index = nearestPellet(fish, food, bandOf(fish), hardOf(fish), EAT_DISTANCE, taken);
     if (index >= 0) {
       taken[index] = 1;
+      noteSurfaceBite(surface, food[index]);
       const diet = dietOf(fish.species);
       const kind = pelletKind(food[index]);
       fish.hunger = satiateWith(fish.hunger, diet, kind);
@@ -357,6 +365,13 @@ export function eatMassInPlace<F extends MutableFeeder>(
     }
   }
   return eaten > 0 ? removeTakenInPlace(food, taken) : 0;
+}
+
+/** Rond à la surface (issue #1326) quand le granulé gobé flottait encore ; sinon rien. */
+function noteSurfaceBite(surface: SurfaceRippleHolder | null, pellet: FoodPellet): void {
+  if (surface !== null && pelletAtSurface(pellet)) {
+    noteSurfaceTouchInPlace(surface, pellet.x, pellet.z);
+  }
 }
 
 /** Retire de `food` les granulés marqués dans `taken`, dans l'ordre ; renvoie leur poids. */

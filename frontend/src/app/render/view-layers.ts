@@ -22,10 +22,12 @@ import type { Egg } from '../sim/eggs';
 import type { FoodPellet } from '../sim/food';
 import type { Exuvia } from '../sim/shrimp-molt';
 import type { GlassTapState } from '../sim/glass-tap';
+import type { SurfaceRipple } from '../sim/surface-ripples';
 import { FoodLayer } from './food-layer';
 import { LilyPadLayer } from './lily-pad-layer';
 import { RainLayer } from './rain-layer';
 import { RoomLayer } from './room-layer';
+import { SurfaceRippleLayer } from './surface-ripple-layer';
 import { WaterLightLayer } from './water-light';
 import { LightRaysLayer, LIGHT_RAY_ENVIRONMENTS } from './light-rays-layer';
 
@@ -41,6 +43,8 @@ export interface GroundFrame {
   readonly glassTap?: GlassTapState;
   /** Nid de bulles du gourami (#907) ; absent : aucun. */
   readonly bubbleNest?: BubbleNest;
+  /** Ronds à la surface (#1326) ; absents : aucun. */
+  readonly surfaceRipples?: readonly SurfaceRipple[];
 }
 
 /**
@@ -101,6 +105,8 @@ export class ViewLayers {
   readonly glassTap: GlassTapLayer;
   /** Nid de bulles du gourami (#907) : créé et ajouté après l'onde, même raison. */
   readonly bubbleNest: BubbleNestLayer;
+  /** Ronds à la surface (#1326) : créés et ajoutés après le nid, même raison. */
+  readonly surfaceRipples: SurfaceRippleLayer;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
   readonly all: readonly SceneLayer[];
 
@@ -135,6 +141,7 @@ export class ViewLayers {
     this.exuviae = new ExuviaLayer();
     this.glassTap = new GlassTapLayer(water);
     this.bubbleNest = new BubbleNestLayer(water);
+    this.surfaceRipples = new SurfaceRippleLayer(water);
     this.all = this.sceneOrder();
     for (const layer of this.all) {
       this.world.scene.add(layer.object);
@@ -164,6 +171,7 @@ export class ViewLayers {
       this.exuviae,
       this.glassTap,
       this.bubbleNest,
+      this.surfaceRipples,
     ];
   }
 
@@ -194,11 +202,12 @@ export class ViewLayers {
     this.fouling.setBrightness(brightness);
     this.glassTap.setBrightness(brightness);
     this.bubbleNest.setBrightness(brightness);
+    this.surfaceRipples.setBrightness(brightness);
   }
 
   /**
    * Couches posées d'après le monde : granulés, œufs, exuvies, onde du tapotement (#905), nid de
-   * bulles (#907).
+   * bulles (#907), ronds à la surface (#1326).
    */
   updateGround(ground: GroundFrame): void {
     this.food.update(ground.food);
@@ -206,6 +215,16 @@ export class ViewLayers {
     this.exuviae.update(ground.exuviae, ground.time);
     this.glassTap.update(ground.glassTap, ground.time);
     this.bubbleNest.update(ground.bubbleNest, ground.time);
+    this.surfaceRipples.update(ground.surfaceRipples, ground.time);
+  }
+
+  /**
+   * « Réduire les mouvements » (#406) : indicateur de courant figé, ronds à la surface coupés
+   * (#1326) ; `false` les rétablit.
+   */
+  setStill(still: boolean): void {
+    this.current.setStill(still);
+    this.surfaceRipples.setEnabled(!still);
   }
 
   /** Taille de la surface de rendu (pixels) des couches dont les traits en dépendent. */

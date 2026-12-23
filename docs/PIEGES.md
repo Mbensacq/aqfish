@@ -1789,6 +1789,15 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **`world.ts` et `render/aquarium-view.ts` au plafond de leur exception de lignes** (cycle 521,
+  #1326) : 741 et 631 lignes, le lint refuse une ligne de plus. Brancher un ajout dans un module
+  voisin déjà appelé (`sim/swim-aftermath.ts` après la nage, `sim/world-step-life.ts` au pas de
+  vie, `ViewLayers` pour le rendu, ex. `ViewLayers.setStill`) plutôt que dans ces fichiers. Un
+  état retiré au pas de vie (`stepLifeInPlace`) reste dans le monde en mode décor, qui saute ce
+  pas : l'empreinte `decor+distributeur` de `step-caracterisation.spec.ts` l'a révélé. Pour
+  prouver qu'une empreinte ne change que par un champ ajouté, relancer l'ancienne valeur avec
+  `JSON.stringify(world, (k, v) => (k === '<champ>' ? undefined : v))`. (2026-12-23)
+
 - **Ne jamais modifier `world.decor` en place** (cycle 507, #1306) : le relevé de capacité des
   scénarios (`sim/scenario-capacity.ts`) garde le volume réel par tableau de décor
   (`WeakMap`), avec l'environnement, les dimensions et le nombre d'obstacles pour clé. Un
@@ -2386,6 +2395,14 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   relance qui oublie les tapotements d'avant, avancer le monde avant de relancer. (2026-12-18)
 
 ## Rendu
+
+- **Anneau à demi transparent fondu dans la surface en vue trois-quarts** (cycle 521, #1326) :
+  le rond `eauTresClaire` à 65 % d'opacité, posé à plat sur la surface, était net vu de dessus
+  mais invisible en `three-quarter` : vu en biais, l'anneau n'a que 2 à 3 px de haut et la
+  passe palette ramène son mélange avec l'eau aux tons des reflets de surface. Garder l'anneau
+  opaque la plus grande part de sa vie (`SURFACE_RIPPLE_HOLD`) et l'épaissir. Pour trouver où un
+  petit objet tombe sur une capture : le peindre en rouge le temps d'une capture et comparer
+  les deux images (`ImageChops.difference(a, b).getbbox()`). (2026-12-23)
 
 - **Déplacer la création d'objets Three.js : l'ordre de création peut changer l'image**
   (cycle 260, #698) : Three.js numérote objets et matériaux à leur création, et le tri des

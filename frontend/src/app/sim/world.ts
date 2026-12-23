@@ -594,7 +594,7 @@ function stepInPlace(world: MutableWorld, dt: number, clock: SimClock): void {
   for (let i = 0; i < fishes.length; i++) {
     swimOneInPlace(world, fishes[i], i, dt, pass);
   }
-  settleSwimmersInPlace(fishes, pass);
+  settleSwimmersInPlace(world, pass);
   pass.decayed = stepFoodStage(pass, dt);
   if (decor) {
     // Mode décor (#278) : faim rendue telle qu'au début du pas ; eau et santé en pause (la
@@ -824,14 +824,15 @@ function swimmerTarget(
  * Après la nage : distances minimales (banc, puis rivaux), puis repas des nageurs et des
  * charognards (#836, `sim/scavenging.ts`), masse dans `eaten`.
  */
-function settleSwimmersInPlace(fishes: Mutable<Entity>[], pass: SwimPass): void {
+function settleSwimmersInPlace(world: MutableWorld, pass: SwimPass): void {
+  const fishes = world.entities as Mutable<Entity>[];
   currentPlace = pass.place;
   currentKey = pass.key;
   enforceMinDistance(fishes, boundsOfFish);
   if (pass.rivals) {
     enforceRivalDistance(fishes, boundsOfFish);
   }
-  pass.eaten = eatMassInPlace(fishes, pass.food, bandOfFish, hardOfFish);
+  pass.eaten = eatMassInPlace(fishes, pass.food, bandOfFish, hardOfFish, world);
   pass.eaten += scavengeFoodInPlace(fishes, pass.food);
 }
 
@@ -851,10 +852,9 @@ function stepFoodStage(pass: SwimPass, dt: number): number {
  * (`stepPopulationInPlace`).
  */
 function stepLifeInPlace(world: MutableWorld, dt: number, pass: SwimPass): void {
-  const fishes = world.entities as Mutable<Entity>[];
   if (pass.fryPresent) {
-    growFryInPlace(fishes, dt);
-    eatFryInPlace(fishes, pass.plants, world);
+    growFryInPlace(world.entities as Mutable<Entity>[], dt);
+    eatFryInPlace(world.entities as Mutable<Entity>[], pass.plants, world);
   }
   stepWaterLifeInPlace(world, dt, pass.decayed, pass.eaten);
   stepDiseasesInPlace(world, dt);
