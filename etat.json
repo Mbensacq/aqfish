@@ -18884,6 +18884,12 @@
           "debut": "2026-12-23T03:06:02.065Z",
           "fin": "2026-12-23T03:06:36.536Z",
           "note": "Issue #1313 : marge du job unitaire (lot de dette, 34 issues dette > 30) (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T03:07:24.709Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
