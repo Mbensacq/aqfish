@@ -23,6 +23,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
  * couvrent seules des lignes de `src/app/sim` n'y sont pas (`world`, `water`, `save`,
  * `tank-resize`, `food-families`…) : retirer une spec de cette liste est toujours sûr, en ajouter une
  * demande de vérifier que la couverture de `src/app/sim` ne baisse pas.
+ *
+ * Toute spec `sim/world-feeder*.spec.ts` (ration au pas fin sur plusieurs jours) doit y être :
+ * `world-feeder-graine-2` et `-3`, ajoutées après #1313 (#1332), prenaient 218 s chacune avec
+ * couverture et ont fait annuler le job unitaire de `main` à 20 min (#1358). Un test le vérifie.
  */
 export const SANS_COUVERTURE = [
   'src/app/sim/air-gulp-gourami.spec.ts',
@@ -36,6 +40,8 @@ export const SANS_COUVERTURE = [
   'src/app/sim/otocinclus-repas-hors-centre.spec.ts',
   'src/app/sim/step-caracterisation.spec.ts',
   'src/app/sim/world-feeder-eaufroide.spec.ts',
+  'src/app/sim/world-feeder-graine-2.spec.ts',
+  'src/app/sim/world-feeder-graine-3.spec.ts',
   'src/app/sim/world-feeder-recif-graine-1.spec.ts',
   'src/app/sim/world-feeder-recif-graine-10.spec.ts',
   'src/app/sim/world-feeder-recif-graine-2.spec.ts',
@@ -61,6 +67,13 @@ export function passArgs(specs) {
     [...base, '--coverage', ...specs.map((spec) => `--exclude=${spec}`)],
     [...base, ...specs.map((spec) => `--include=${spec}`)],
   ];
+}
+
+/** Specs `sim/world-feeder*.spec.ts` de `files` (chemins relatifs) absentes de `specs`. */
+export function feederSpecsMissing(files, specs) {
+  return files.filter(
+    (file) => /^src\/app\/sim\/world-feeder[^/]*\.spec\.ts$/.test(file) && !specs.includes(file),
+  );
 }
 
 /** Specs de `specs` absentes du disque sous `root` (liste périmée après un renommage). */
