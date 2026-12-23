@@ -19049,6 +19049,24 @@
         }
       },
       "metriques": {}
+    },
+    "527": {
+      "numero": 527,
+      "date": "2026-12-23",
+      "debut": "2026-12-23T13:51:07.446Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T13:51:07.446Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
