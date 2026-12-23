@@ -18952,10 +18952,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T07:25:59.926Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T07:26:49.434Z",
+          "note": "Issue #1352 : Rétro sprint 75, plan du sprint 76 ; Dev : ROADMAP puis bugs #1344, #1343 (M)"
         }
       },
       "metriques": {}
