@@ -19100,6 +19100,12 @@
           "debut": "2026-12-23T16:02:04.862Z",
           "fin": "2026-12-23T16:02:54.196Z",
           "note": "Issue #1358 : marge du job unitaire, lot dette avec #1350 (S/M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T16:03:41.937Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
