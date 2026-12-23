@@ -18968,6 +18968,12 @@
           "debut": "2026-12-23T08:36:20.835Z",
           "fin": "2026-12-23T08:56:17.160Z",
           "note": "Verdict OK, 0 bug, captures c524 publiées (17 diffèrent, attendues : granulés glissés hors du décor) ; verify local non terminé, CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T08:57:24.719Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
