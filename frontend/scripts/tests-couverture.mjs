@@ -37,11 +37,11 @@ export const SANS_COUVERTURE = [
   'src/app/sim/step-caracterisation.spec.ts',
   'src/app/sim/world-feeder-eaufroide.spec.ts',
   'src/app/sim/world-feeder-recif-graine-1.spec.ts',
+  'src/app/sim/world-feeder-recif-graine-10.spec.ts',
   'src/app/sim/world-feeder-recif-graine-2.spec.ts',
   'src/app/sim/world-feeder-recif-graine-3.spec.ts',
   'src/app/sim/world-feeder-recif-graine-5.spec.ts',
   'src/app/sim/world-feeder-recif-graine-6.spec.ts',
-  'src/app/sim/world-feeder-recif-graine-10.spec.ts',
   'src/app/sim/world-feeder.spec.ts',
 ];
 
