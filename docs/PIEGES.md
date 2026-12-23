@@ -6,6 +6,23 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **La couverture v8 quintuple la durée des simulations longues** (cycle 522, #1313) : même
+  spec en local, `world-feeder-eaufroide.spec.ts` passe de 1,5 s de tests sans couverture à
+  7,7 s avec (v8), 6,3 s avec istanbul (plus 8 s d'instrumentation : pas mieux) ;
+  `coverageInclude` limité à `src/app/sim` n'y change rien (v8 compte tout le code exécuté).
+  Sur la CI de `2485b3e1`, le job unitaire a été annulé à 20 min avec 3 180 s de tests, dont
+  2 550 s dans 40 fichiers de plus de 20 s. Remède : `npm run test:coverage` lance
+  `scripts/tests-couverture.mjs`, deux passes : couverture sans les specs de `SANS_COUVERTURE`
+  (simulations de plusieurs jours, scénarios, empreintes), puis ces specs seules sans
+  couverture. Toutes les specs tournent une fois. Avant d'ajouter une spec à la liste, vérifier
+  que la couverture de `src/app/sim` ne baisse pas (ligne `src/app/sim` du rapport texte de
+  la CI) : `world`, `water`, `save`, `disease`, `mortality`, `behaviors`, `flocking`, `frog`,
+  `eggs` couvrent seules des lignes de `sim/` (mesure du cycle 522 : 98,82 % au lieu de 99,68
+  si on les retire aussi), `tank-resize`, `food-families` et `classroom-scenarios-alevins`
+  aussi (99,53 %) ; les tests purs d'une spec lourde (hochement de `air-gulp.ts`) passent dans
+  une spec à part (`air-gulp-nod.spec.ts`). Mesure locale d'une sélection, 10 à 20 min sur deux cœurs : `ng test`
+  avec `--coverage`, `--coverage-include='src/app/sim/**'`, `--include` des specs de `sim/`
+  et un `--exclude=<spec>` par spec écartée. (2026-12-23)
 - **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
   (cycle 509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s
   (job annulé sur `bb88334`). Le journal du runner (`tests 2012.91s` pour 786 s de mur) montre

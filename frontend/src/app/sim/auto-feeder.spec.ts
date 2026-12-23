@@ -36,7 +36,7 @@ import {
   refillWorldFeederInPlace,
   setWorldFeederInPlace,
 } from './world';
-import { feederRationPellets } from './world-feeder';
+import { feederRationPellets, feederRationsDue } from './world-feeder';
 import type { MutableWorld, World } from './world-types';
 import { setCareModeInPlace } from './care-mode';
 
@@ -54,6 +54,13 @@ function worldWithFeeder(hours: readonly number[], seed = 7): MutableWorld {
 }
 
 describe('distributeur automatique (#583)', () => {
+  it('sans distributeur : aucune ration due, même un jour entier plus tard (#1313)', () => {
+    // Seule spec couverte qui le vérifie : `world-feeder.spec.ts` tourne sans couverture.
+    const world = structuredClone(createWorld(7)) as MutableWorld;
+    world.time = DAY_SECONDS;
+    expect(feederRationsDue(world, clockAt(8), 0)).toBe(0);
+  });
+
   describe('heures', () => {
     it('heures entières de 0 à 23 seulement', () => {
       expect(isFeederHour(0)).toBe(true);
