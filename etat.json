@@ -18840,7 +18840,7 @@
       "debut": "2026-12-22T23:41:50.977Z",
       "type": "fonctionnalite",
       "issue": 1326,
-      "pr": null,
+      "pr": 1348,
       "version": null,
       "phases": {
         "planif": {
