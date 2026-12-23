@@ -23,6 +23,17 @@ haut de sa section.
   une spec à part (`air-gulp-nod.spec.ts`). Mesure locale d'une sélection, 10 à 20 min sur deux cœurs : `ng test`
   avec `--coverage`, `--coverage-include='src/app/sim/**'`, `--include` des specs de `sim/`
   et un `--exclude=<spec>` par spec écartée. (2026-12-23)
+- **Une nouvelle spec de simulation longue oubliée hors de `SANS_COUVERTURE`** (cycle 528,
+  #1358) : `world-feeder-graine-2` et `-3` (#1332), créées après la liste, prenaient 218 s
+  chacune avec couverture, un seul test chacune : deux des trois processus du runner occupés
+  plus de 3 min, et le job unitaire de `main` annulé à 20 min. Classer le journal du job par
+  durée de fichier (`✓ … spec.ts (N tests) Nms`) trouve ces specs en une commande. Toute spec
+  `sim/world-feeder*.spec.ts` doit maintenant être dans la liste (test de
+  `scripts/tests-couverture.test.mjs`) ; pour une autre simulation de plusieurs jours, l'y
+  ajouter à la création. Avant, vérifier qu'une spec couverte atteint encore ses lignes : sans
+  les graines 2 et 3, `src/app/sim` tombait de 99,68 à 99,63 % (`dailyPellets`,
+  `feederRation`, lâcher de `dropFeederRations`), d'où `feeder-ration.spec.ts`, tests courts
+  sortis de `world-feeder.spec.ts`. (2026-12-23)
 - **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
   (cycle 509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s
   (job annulé sur `bb88334`). Le journal du runner (`tests 2012.91s` pour 786 s de mur) montre
