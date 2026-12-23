@@ -19085,6 +19085,24 @@
         }
       },
       "metriques": {}
+    },
+    "528": {
+      "numero": 528,
+      "date": "2026-12-23",
+      "debut": "2026-12-23T16:02:04.862Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T16:02:04.862Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
