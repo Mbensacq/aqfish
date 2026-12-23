@@ -18988,10 +18988,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T09:38:27.330Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T09:39:01.937Z",
+          "note": "Issue #1343 : clown du récif à 1,00 de faim, graine 5 (M) ; nouvelle issue geste #1354 (S) pour c529"
         }
       },
       "metriques": {}
