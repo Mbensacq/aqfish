@@ -18880,10 +18880,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T03:06:02.065Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T03:06:36.536Z",
+          "note": "Issue #1313 : marge du job unitaire (lot de dette, 34 issues dette > 30) (M)"
         }
       },
       "metriques": {}
