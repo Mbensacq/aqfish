@@ -18850,10 +18850,10 @@
           "note": "Issue #1326 : des ronds à la surface quand un animal la touche (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-22T23:43:03.901Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T01:15:19.116Z",
+          "note": "PR #1348 : ronds à la surface quand un animal la touche, CI verte (job unitaire relancé une fois, délai #1313 ; fuite de tampons WebGL vue par l'endurance du fond d'écran, corrigée)"
         }
       },
       "metriques": {}
