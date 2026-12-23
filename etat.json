@@ -18916,10 +18916,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T05:25:07.250Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T05:25:35.823Z",
+          "note": "Issue #1334 + #1341 : lot de dette sim (mémo feederFlakePoint, règle 101 %, graine 42) (M)"
         }
       },
       "metriques": {}
