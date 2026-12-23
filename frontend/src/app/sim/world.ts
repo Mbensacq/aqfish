@@ -31,6 +31,7 @@ import { addRivalSteering, enforceRivalDistance, hasRivals } from './compatibili
 import { SIM_DT } from './constants';
 import { dayIntensityAt, hourAt, type DayClock } from './daylight';
 import { restWeight } from './day-rhythm';
+import { bondTarget, bondedSightObstacles } from './anemone-bond';
 import { anemoneObstacles, type AnemoneHome } from './anemones';
 import { coralObstacles } from './corals';
 import { decorObstacles, parseDecorItems, type DecorItem } from './decor';
@@ -779,6 +780,7 @@ function swimmerTarget(
   pass: SwimPass,
 ): Vec3 | null {
   const def = SPECIES[fish.species];
+  const bond = def.anemone;
   let target =
     pass.food.length === 0
       ? null
@@ -789,9 +791,9 @@ function swimmerTarget(
           bandFor(fish.species, pass.place, pass.key),
           bounds.hard,
           FOOD_TARGET,
-          world.obstacles,
+          // L'anémone ne cache pas la nourriture au poisson qui y vit (#1343).
+          bond === undefined ? world.obstacles : bondedSightObstacles(world),
         );
-  const bond = def.anemone;
   if (bond !== undefined) {
     target = bondTarget(
       fish,
@@ -919,58 +921,12 @@ function restoreHunger(fishes: Mutable<Entity>[]): void {
 
 /** Point visé vers la nourriture, réutilisé d'un poisson à l'autre (aucune allocation). */
 const FOOD_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
-/** Point visé vers l'anémone, réutilisé d'un poisson à l'autre (aucune allocation). */
-const HOME_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
 /** Garde de la ponte du pas (issue #670), réutilisée d'un pas à l'autre (aucune allocation). */
 const GUARD = noGuard();
 /** Instantané des habitants au début du pas, lu par l'approche des poissons (issue #669). */
 const NEIGHBORS: Mutable<WalkerNeighbor>[] = [];
 /** Point visé par le gardien de la ponte (aucune allocation). */
 const GUARD_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
-
-/**
- * Point visé par un poisson attaché à l'anémone `home` (issue #150), passé à `stepFish` à la
- * place de la nourriture : le cœur des tentacules (`refugeY`) tant qu'un granulé déposé il y
- * a moins de `refugeDuration` secondes est à moins de `refugeRadius` de l'anémone (à
- * l'horizontale) ; sinon la nourriture visée (`food`), s'il y en a ; sinon le point d'attache
- * (`hoverY`) quand le poisson s'en est éloigné de plus de `leashRadius` ; sinon rien (nage
- * libre). Sans anémone (`home` nul) : `food` inchangé.
- */
-export function bondTarget(
-  fish: Entity,
-  bond: AnemoneBondParams,
-  home: AnemoneHome | null,
-  pellets: readonly FoodPellet[],
-  food: Vec3 | null,
-): Vec3 | null {
-  if (home === null) {
-    return food;
-  }
-  const r2 = bond.refugeRadius * bond.refugeRadius;
-  for (const p of pellets) {
-    const dx = p.x - home.x;
-    const dz = p.z - home.z;
-    if (p.age < bond.refugeDuration && dx * dx + dz * dz < r2) {
-      HOME_TARGET.x = home.x;
-      HOME_TARGET.y = home.refugeY;
-      HOME_TARGET.z = home.z;
-      return HOME_TARGET;
-    }
-  }
-  if (food !== null) {
-    return food;
-  }
-  const dx = fish.x - home.x;
-  const dy = fish.y - home.hoverY;
-  const dz = fish.z - home.z;
-  if (dx * dx + dy * dy + dz * dz > bond.leashRadius * bond.leashRadius) {
-    HOME_TARGET.x = home.x;
-    HOME_TARGET.y = home.hoverY;
-    HOME_TARGET.z = home.z;
-    return HOME_TARGET;
-  }
-  return null;
-}
 
 /**
  * Environnement du pas en cours, lu par les rappels ci-dessous : des fonctions de module,

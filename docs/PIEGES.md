@@ -2426,6 +2426,15 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   chiffre, ni en français ni en anglais : pas de constante interpolée. Et un tapotement fait au
   même temps simulé que le début du scénario compte (`at >= startedAt`) : pour tester une
   relance qui oublie les tapotements d'avant, avancer le monde avant de relancer. (2026-12-18)
+- **Une nourriture au pied d'un obstacle peut être invisible de partout** (cycle 525, #1343) :
+  `hasLineOfSight` échantillonne aussi l'extrémité du segment, ramenée dans `hard`. Un granulé
+  posé à moins de `SIGHT_CLEARANCE_RATIO` × `wallMargin` d'un obstacle (2,25 cm pour le clown, au
+  pied d'une anémone) est donc caché quel que soit le point de vue. Les poissons attachés à une
+  anémone l'ignorent pour la vue (`bondedSightObstacles`) ; pour une autre espèce, le piège reste.
+  Pour sonder la faim d'un bac au pas fin, `feederTankRun` (`sim/testing/feeder-run.ts`) dans une
+  spec jetable lancée par `npx vitest run --globals <spec>` : `console.log` y est muet, écrire
+  dans un fichier (`appendFileSync`). Une sonde laissée dans `src/` fait échouer
+  `npm run verify` (format, lint) : la supprimer avant. (2026-12-23)
 
 ## Rendu
 
