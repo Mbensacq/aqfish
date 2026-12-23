@@ -18886,10 +18886,10 @@
           "note": "Issue #1313 : marge du job unitaire (lot de dette, 34 issues dette > 30) (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T03:07:24.709Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T04:29:51.792Z",
+          "note": "PR #1349 : couverture en deux passes (15 specs lourdes sans couverture), CI verte ; job unitaire 11 min au run 2, 19 min au run 1 (runner lent) : Partiel, sim 99,68 % inchangée"
         }
       },
       "metriques": {}
