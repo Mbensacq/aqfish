@@ -19136,6 +19136,12 @@
           "debut": "2026-12-23T23:41:55.213Z",
           "fin": "2026-12-23T23:42:51.888Z",
           "note": "Issue #1336 + #1356 : lot de dette du distributeur (granulés pourris en moyenne, clowns graines 21/25) (S/M) ; #1354 fermée (doublon de #1324)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T23:43:36.726Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
