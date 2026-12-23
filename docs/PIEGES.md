@@ -1831,6 +1831,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   échouent si une édition (`setDecorInPlace`) modifie le tableau en place au lieu de le
   remplacer, et figent la limite : un `push` sur un tableau déjà lu rend l'ancien point. Même
   règle que l'entrée précédente : remplacer `world.decor`, jamais le modifier. (2026-12-22)
+- **Au bac par défaut, la graine ne change ni le décor ni l'effectif** (cycle 523, #1334) :
+  `createDefaultWorld(seed)` pose les mêmes rochers, plantes et animaux (12 néons, 6 guppys,
+  6 corydoras) quelle que soit la graine, et le point d'arrivée des paillettes est le même.
+  Un écart entre graines sur les granulés pourris ou la faim vient donc des trajectoires des
+  animaux, pas du placement. Sonde du cycle 523 sur trois jours au pas fin : 22, 25, 10 et 21
+  pourris sur 136 à 140 lâchés (graines 1, 2, 3, 42), corydoras au plus à 0,77, 0,64, 0,72 et
+  0,88. Ne pas chercher de cause de placement à une graine isolée ; comparer plusieurs graines
+  avant de conclure. (2026-12-23)
 - **Seuil « au plus » d'une carence : l'arrondi de 0,6 − 0,2 dépasse 0,4** (cycle 506, #1304) :
   la carence avance par pas de `DEFICIENCY_STEP` (0,2) ; partie de `3 × 0,2`
   (0,6000000000000001), elle vaut 0,4000000000000001 après un granulé végétal, et
