@@ -30,7 +30,10 @@ haut de sa section.
   durée de fichier (`✓ … spec.ts (N tests) Nms`) trouve ces specs en une commande. Toute spec
   `sim/world-feeder*.spec.ts` doit maintenant être dans la liste (test de
   `scripts/tests-couverture.test.mjs`) ; pour une autre simulation de plusieurs jours, l'y
-  ajouter à la création. (2026-12-23)
+  ajouter à la création. Avant, vérifier qu'une spec couverte atteint encore ses lignes : sans
+  les graines 2 et 3, `src/app/sim` tombait de 99,68 à 99,63 % (`dailyPellets`,
+  `feederRation`, lâcher de `dropFeederRations`), d'où `feeder-ration.spec.ts`, tests courts
+  sortis de `world-feeder.spec.ts`. (2026-12-23)
 - **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
   (cycle 509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s
   (job annulé sur `bb88334`). Le journal du runner (`tests 2012.91s` pour 786 s de mur) montre
