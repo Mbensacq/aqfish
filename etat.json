@@ -19112,6 +19112,12 @@
           "debut": "2026-12-23T16:51:15.590Z",
           "fin": "2026-12-23T17:02:14.880Z",
           "note": "Verdict OK sur #1359 (marge job unitaire), 1 défaut mineur (pied d'attribution du corps de PR), captures c528 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T17:03:10.554Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
