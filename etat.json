@@ -18977,6 +18977,24 @@
         }
       },
       "metriques": {}
+    },
+    "525": {
+      "numero": 525,
+      "date": "2026-12-23",
+      "debut": "2026-12-23T09:38:27.330Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T09:38:27.330Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
