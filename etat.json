@@ -18862,10 +18862,10 @@
           "note": "Verdict OK, 0 bug, CI verte, captures c521 publiées (contrat identique au pixel près)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T01:19:34.060Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T03:05:20.732Z",
+          "note": "PR #1348 fusionnée → v1.63.3, release créée ; job unitaire de main annulé 3× au délai (#1313, arbre identique vert en PR), pas de revert, #1313 à prioriser ; suppression de branche refusée"
         }
       },
       "metriques": {}
