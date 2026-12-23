@@ -19078,10 +19078,10 @@
           "note": "Verdict OK sur #1357 (corrections guppy), 1 défaut mineur (pied d'attribution du corps de PR), captures c527 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T15:20:13.921Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T16:01:21.038Z",
+          "note": "PR #1357 fusionnée → v1.64.1 (release CI OK) ; CI main annulée au délai de 20 min du job unitaire (arbre identique à la tête verte de la PR, pas de revert), bug #1358 ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
