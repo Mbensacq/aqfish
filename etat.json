@@ -18905,6 +18905,24 @@
         }
       },
       "metriques": {}
+    },
+    "523": {
+      "numero": 523,
+      "date": "2026-12-23",
+      "debut": "2026-12-23T05:25:07.250Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T05:25:07.250Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
