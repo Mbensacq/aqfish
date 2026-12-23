@@ -19024,10 +19024,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T12:19:54.685Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T12:20:19.486Z",
+          "note": "Issue #1327 : la parade du guppy mâle (M)"
         }
       },
       "metriques": {}
