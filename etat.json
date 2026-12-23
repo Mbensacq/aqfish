@@ -19076,6 +19076,12 @@
           "debut": "2026-12-23T14:57:56.962Z",
           "fin": "2026-12-23T15:19:22.184Z",
           "note": "Verdict OK sur #1357 (corrections guppy), 1 défaut mineur (pied d'attribution du corps de PR), captures c527 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T15:20:13.921Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
