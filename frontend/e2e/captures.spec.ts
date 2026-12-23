@@ -462,6 +462,23 @@ test.describe('Captures', () => {
     });
   }
 
+  // Rond à la surface (#1326) : bac par défaut, graine 42 ; à 50,8 s un corydora touche la
+  // surface en montant respirer, vers l'avant du bac ; à 51,4 s son rond s'élargit (temps propre :
+  // le `time=` commun passerait devant, et à 30 s aucun animal ne touche la surface).
+  for (const camera of ['top', 'three-quarter'] as const) {
+    test(`angle ${camera}-rond-surface`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(`/?capture=1&seed=${SEED}&camera=${camera}&time=51.4`);
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${camera}-rond-surface.png`),
+        animations: 'disabled',
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Nourriture non mangée (#638) : bac sans poissons, à 62 s. La ration du centre (t = 0) s'est
   // décomposée (disparue, son ammoniaque dans l'eau) ; celle du rocher (t = 25) est posée et se
   // décompose à son tour une demi-minute après. Temps propre : à 30 s, rien n'a encore expiré.

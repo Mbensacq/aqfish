@@ -330,7 +330,7 @@ export class AquariumView {
    */
   setReducedMotion(reduced: boolean): void {
     this.motion = motionFactors(reduced);
-    this.layers.current.setStill(reduced);
+    this.layers.setStill(reduced);
     this.waterClock.setRate(this.motion.waterWave, this.decorTime);
     this.rainClock.setRate(this.motion.rainSpeed, this.decorTime);
     this.raysClock.setRate(this.motion.lightRays, this.decorTime);

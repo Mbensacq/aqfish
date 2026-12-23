@@ -19,6 +19,7 @@ import type { Obstacle } from './obstacles';
 import type { PondShape } from './pond-shape';
 import type { Exuvia } from './shrimp-molt';
 import type { SpeciesId } from './species';
+import type { SurfaceRipple } from './surface-ripples';
 import type { Fish } from './swimmer';
 import type { TankDimensions } from './tank';
 import type { WaterState } from './water';
@@ -177,6 +178,11 @@ export interface World {
    * transitoire, jamais sauvegardé, absent tant qu'aucun tapotement n'agit.
    */
   readonly glassTap?: GlassTapState;
+  /**
+   * Ronds à la surface laissés par les animaux qui la touchent (issue #1326,
+   * `sim/surface-ripples.ts`) : transitoires, jamais sauvegardés, absents sans rond actif.
+   */
+  readonly surfaceRipples?: readonly SurfaceRipple[];
   /**
    * Élément du décor nouvellement posé dans l'éditeur (issue #908, `sim/novelty.ts`) :
    * éphémère, effacé à tout remplacement du décor, jamais sauvegardé, absent sans pose récente.
