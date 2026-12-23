@@ -19028,6 +19028,12 @@
           "debut": "2026-12-23T12:19:54.685Z",
           "fin": "2026-12-23T12:20:19.486Z",
           "note": "Issue #1327 : la parade du guppy mâle (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T12:21:02.611Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
