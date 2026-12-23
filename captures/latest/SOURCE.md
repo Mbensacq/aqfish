@@ -1,3 +1,3 @@
-Branche cycle/c523-dette-sim-distributeur, PR #1351, commit 7330810, cycle 523.
-Captures : 209 images, les 202 déjà présentes dans latest identiques au pixel près (cmp) ; 7 nouvelles (guide, parcours, partage) absentes de la série précédente.
-Tests ciblés : load-percent, non-regression, tank-capacity-limits, purchase-text : 75 verts. verify complet interrompu (délai 15 min dépassé, runner lent), CI verte côté PR.
+Branche cycle/c524-retro-granule-rocher, PR #1353, commit 0c7a6f32, cycle 524.
+Captures : 217 images ; 17 diffèrent de latest (16 « nourriture » + front-fouille), toutes attendues : granulés glissés hors du décor ; 4 nouvelles séries de l'interface déjà présentes depuis c523.
+Tests : CI de la PR verte (13 jobs). verify local non terminé (délai dépassé, runner lent).
