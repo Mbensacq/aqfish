@@ -241,6 +241,20 @@ function probeInPlace(c: SwimStep): void {
   c.probeZ = fish.z + c.headZ * lookahead;
 }
 
+/**
+ * Vrai si le poisson de `c`, attaché à une anémone (poisson-clown), vise en évitement rapproché
+ * une nourriture posée au fond (#1343). Le clown ne quitte pas son anémone : ce qu'il a manqué
+ * dans la chute, posé au pied de l'anémone, est sa seule part ; la paroi du fond repoussait son
+ * point visé, et il plafonnait à 1,9 à 2,2 cm du granulé, au-delà de `EAT_DISTANCE`. Les autres
+ * poissons de pleine eau laissent le fond aux poissons de fond (corydoras : essayé sur toutes
+ * les espèces, le bac tropical de graine 3 laissait ses corydoras à 0,91 de faim).
+ */
+function picksFloorFood(c: SwimStep): boolean {
+  return (
+    c.def.anemone !== undefined && c.closeAvoid && c.food !== null && c.food.y <= c.bounds.hard.minY
+  );
+}
+
 /** Force des parois (et du bord d'un bassin non rectangulaire) au point visé. */
 function wallPush(c: SwimStep): Vec3 {
   const { probeX, probeY, probeZ } = c;
@@ -251,6 +265,11 @@ function wallPush(c: SwimStep): Vec3 {
     wall.x = 0;
     wall.y = 0;
     wall.z = 0;
+  }
+  if (picksFloorFood(c)) {
+    // Poisson attaché à une anémone vers la nourriture posée au fond (#1343) : le fond ne
+    // repousse plus le point visé.
+    wall.y -= proximity(probeY - c.bounds.avoid.minY, AVOID_ZONE);
   }
   if (c.ascending && gulpsAir(c.def)) {
     // Montée vers l'air (issue #1324) : la surface ne repousse plus le point visé ; la boîte

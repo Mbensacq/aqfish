@@ -1,3 +1,4 @@
+import { bondTarget } from './anemone-bond';
 import {
   ANEMONE_EDGE_MARGIN,
   ANEMONE_GAP,
@@ -24,7 +25,6 @@ import { CLOWN, SPECIES, validateSpecies, type SpeciesDefinition } from './speci
 import {
   advance,
   advanceInPlace,
-  bondTarget,
   cloneWorld,
   createDefaultWorld,
   createWorld,
