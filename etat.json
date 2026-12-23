@@ -19006,10 +19006,10 @@
           "note": "Verdict RÉSERVES, 1 bug (#1356 : graines 21 et 25, antérieur à la PR), captures c525 publiées identiques"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T11:39:35.746Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T12:19:12.422Z",
+          "note": "PR #1355 fusionnée → v1.64.0, release créée, main verte ; #1343 fermée, reste suivi dans #1356 ; suppression de branche refusée (403)"
         }
       },
       "metriques": {}
