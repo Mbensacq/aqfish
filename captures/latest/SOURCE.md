@@ -1,8 +1,6 @@
-# Captures c525
-
-- Branche : cycle/c525-clown-faim-graine
-- PR : #1355
-- Commit : 3487bbee
-- Graine : celle des captures (défaut)
-- Temps : 2026-12-23
-- Résultat : identiques au pixel près à la série précédente (3 nouvelles captures de tableau de bord en alerte).
+# Captures c526
+- Branche : cycle/c526-parade-guppy (PR #1357, brouillon)
+- Commit : 2707d668
+- Graine : 42 (défaut des captures)
+- Date : 2026-12-23
+- Remarque : `front-parade` nouvelle ; série produite par `npm run captures`.
