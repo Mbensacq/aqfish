@@ -19,7 +19,8 @@ haut de sa section.
   la CI) : `world`, `water`, `save`, `disease`, `mortality`, `behaviors`, `flocking`, `frog`,
   `eggs` couvrent seules des lignes de `sim/` (mesure du cycle 522 : 98,82 % au lieu de 99,68
   si on les retire aussi), `tank-resize`, `food-families` et `classroom-scenarios-alevins`
-  aussi (99,53 %). Mesure locale d'une sélection, 10 à 20 min sur deux cœurs : `ng test`
+  aussi (99,53 %) ; les tests purs d'une spec lourde (hochement de `air-gulp.ts`) passent dans
+  une spec à part (`air-gulp-nod.spec.ts`). Mesure locale d'une sélection, 10 à 20 min sur deux cœurs : `ng test`
   avec `--coverage`, `--coverage-include='src/app/sim/**'`, `--include` des specs de `sim/`
   et un `--exclude=<spec>` par spec écartée. (2026-12-23)
 - **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
