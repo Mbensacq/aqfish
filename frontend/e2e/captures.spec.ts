@@ -75,6 +75,8 @@ const FRESHWATER_LOT1 = 'population=neon:0,guppy:0,corydora:0,rasbora:8,tetra:8,
 const FRESHWATER_LOT2 =
   'population=neon:0,guppy:0,corydora:0,platy:4,danio:8,ancistrus:2,otocinclus:6';
 const FRESHWATER_LOT3 = 'population=neon:0,guppy:0,corydora:0,braise:12,molly:3,miel:2';
+/** Deux guppys mâles et deux femelles seuls (#1327), pour la parade. */
+const GUPPY_COURTSHIP = 'population=neon:0,guppy:4,corydora:0';
 /** Deux gouramis nains seuls (#1325), pour la montée à l'air. */
 const LABYRINTH_AIR = 'population=neon:0,guppy:0,corydora:0,gourami:2';
 /** Brouteurs d'algues tendres (#833) seuls dans le bac tropical : otocinclus et crevettes. */
@@ -238,6 +240,9 @@ test.describe('Captures', () => {
     // capture ; les corydoras en épisode ont le nez au sable (vue de face : la vue de côté
     // les cache derrière les plantes).
     { name: 'front-fouille', query: `${FORAGE_FOOD}&camera=front` },
+    // Parade du guppy mâle (#1327) : quatre guppys seuls ; au temps de capture (graine 42), le
+    // mâle d'identifiant 2 est en plein épisode, au flanc d'une femelle.
+    { name: 'front-parade', query: `${GUPPY_COURTSHIP}&camera=front` },
     // Population réglée (#69) : 12 néons, 2 guppys, aucun corydora.
     { name: 'three-quarter-population', query: 'population=neon:12,guppy:2,corydora:0' },
     // Catalogue d'espèces (#189) : plus de corydoras, moins de néons.

@@ -1055,6 +1055,16 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **`time=` d'une capture de `DAY_CAPTURES` est ignoré** (cycle 526, #1327) : la boucle de
+  `e2e/captures.spec.ts` écrit `time=${TIME_SECONDS}` **avant** la requête de la capture, et
+  `URLSearchParams.get` lit le premier paramètre répété (comme `camera=`, que la boucle omet
+  quand la requête en a un, mais pas `time=` ni `seed=`). `front-parade` à `time=34` et à
+  `time=38.5` donnait la même image, à 30 s. `front-algues-brouteurs` (`time=600`) est donc
+  pris à 30 s lui aussi. Contournement : choisir la population pour qu'un épisode tombe au
+  temps commun (ici, le guppy mâle d'identifiant 2 de `guppy:4`, graine 42, parade à 30 s) ; le
+  calendrier se calcule avec `boutRemaining` dans une spec jetable. Correction possible (zone
+  non protégée) : omettre `time=` dans la boucle quand la requête en a un, au prix d'une
+  capture `front-algues-brouteurs` changée. (2026-12-23)
 - **Capture après import et fermeture des réglages : coins du tableau de bord peints autrement**
   (cycle 482, #1250) : le cadre du tableau de bord (`section.dashboard`) a une largeur qui suit
   ses textes, donc des bords sur des pixels fractionnaires (186,23 et 924,77 px en 1280 × 720).
@@ -1806,6 +1816,19 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Critère « au plus 18 % de granulés pourris » du distributeur au bord du seuil**
+  (cycle 526, #1327, #1308) : `feederRun(graine, 3)` donne sur `main` 22/136 (graine 1),
+  25/140 (graine 2, 17,9 % pour 18 %) et 10/139 (graine 3). Tout changement de trajectoire des
+  guppys du bac par défaut fait basculer une des deux graines testées : parade telle quelle
+  22/138 et 29/138 ; parade suspendue quand de la nourriture est dans le bac 32/137 et 23/137 ;
+  avec une fenêtre de 40 s 10/140 et 34/144. Le nombre de pourris varie de façon chaotique
+  (qui mange quel granulé), pas avec l'effet voulu. Ne pas régler une fonctionnalité sur ces
+  deux graines. Mesuré au cycle 527 sur les graines 1 à 9 : `main` de 7,2 à 29,8 % (17,1 % au
+  total), parade de 8,5 à 23,4 % (17,1 % au total) ; le seuil du bac tropical est passé à 25 %
+  (`MAX_ROTTEN_SHARE_TROPICAL`, commentaire sur #1308), le récif garde 18 %. Pour mesurer : une
+  spec jetable par graine qui appelle `feederRun(graine, 3)` et fait échouer un
+  `expect(texte).toBe('')` pour afficher les valeurs (`console.log` est muet sous `ng test`,
+  `node:fs` refusé par le compilateur). (2026-12-23)
 - **`world.ts` et `render/aquarium-view.ts` au plafond de leur exception de lignes** (cycle 521,
   #1326) : 741 et 631 lignes, le lint refuse une ligne de plus. Brancher un ajout dans un module
   voisin déjà appelé (`sim/swim-aftermath.ts` après la nage, `sim/world-step-life.ts` au pas de

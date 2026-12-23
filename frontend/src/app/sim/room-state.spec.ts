@@ -130,9 +130,10 @@ describe('stepRoom : temps commun, aucune lecture croisée', () => {
 
 /**
  * Empreinte du bac tropical de graine 42 après 600 pas, relevée sur `main` (v1.3.2) ; changée
- * au cycle 514 (#1324) : les corydoras montent avaler de l'air jusqu'à la surface.
+ * au cycle 514 (#1324) : les corydoras montent avaler de l'air jusqu'à la surface ; au cycle
+ * 526 (#1327) : les guppys mâles paradent auprès des femelles.
  */
-const GOLDEN_HASH = 'b158da68';
+const GOLDEN_HASH = '13a4b5dc';
 /** Composés azotés du bac affiché de ce test, relevés sur `main` (v1.29.6) avant #798. */
 const BEFORE_798 = {
   ammonia: 0.03387303731560388,

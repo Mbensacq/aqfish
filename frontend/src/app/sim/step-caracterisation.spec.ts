@@ -109,9 +109,9 @@ const SCENARIOS: Record<string, () => World> = {
 const EXPECTED: Record<string, readonly string[]> = {
   'decor+distributeur': [
     'a9edc366abe515de',
-    '8a919c3fce20ee65',
-    '8a50cd3775499387',
-    '7b238ec03fae3154',
+    '99f63c56cddb4bc0',
+    '58828c83c95e7f05',
+    'd37ce126fcd35c2a',
   ],
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes) ; rations réglées
@@ -130,18 +130,18 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Rivaux (quatre koïs) : charge des koïs recalée (#974, ADR 0201).
   rivaux: ['dac86d9eebf9d624', '5a9eb6bd1f040d67', '4595866aab500294', '75bdffd2eb8e87d6'],
   // Alevins : naissance `bornAt` posée à la mise bas (#857, ADR 0187).
-  alevins: ['61b7d6ed62baf2f5', '298a275e48394b96', 'f1c70509d224f91b', '04ff5f9b644899c3'],
-  oeufs: ['88a2edbbac98fc23', '7d56c99a0e1db49a', 'de0b65741823f834', '32e01873017e546f'],
+  alevins: ['5b2b3b0af5f41ac8', 'd4ba2ec4c7f50468', 'dd0af76f7dc4b6f5', '20de27bc3da2c62e'],
+  oeufs: ['5c10c295e3dede65', 'dddad9a42653309e', 'b47603fa5f62ab1e', '7b420b348e6842d2'],
   'oeufs+recif': ['dfe417c8744531a0', '3d3024e1211bfd83', '17f51787557901bf', 'c211d087413533a3'],
-  maladies: ['ade6dfd2bc6a1c90', '9f63c06843a1f2cc', '382e650dae0086a1', 'c5bbd036cec0b204'],
+  maladies: ['bd3e79c349329133', '41066b795fe76417', '8ebe3a4178cf7c49', 'e1fe8eab2d30320d'],
   'mortalite+corps': [
-    'e5bb2043cbab9b79',
-    'fac54b2a63e851ce',
-    'ee0c992ef60e3892',
-    '0716a5002a3100f8',
+    '38228f6a18e4c6e4',
+    '77fd6a7158a6a6fb',
+    '33ddf95b6cdd5673',
+    '486476be71ee0482',
   ],
   // Bac nourri : évitement rapproché vers la nourriture posée au fond, toute proche (#1315).
-  algues: ['bff2c393a3a50ff9', 'c6f2f23742d353f1', '35960fecb6541fbe', '431c6f75314b77e9'],
+  algues: ['bff2c393a3a50ff9', 'c6f2f23742d353f1', 'e1e51281254a2f05', 'f923b360075d4996'],
 };
 
 /** Monde de départ modifié par `setup`. */

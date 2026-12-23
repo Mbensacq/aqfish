@@ -34,6 +34,8 @@ export const SHEET_FR = {
   'sheetText.behavior.digs': 'fouille le sable à la recherche de la nourriture tombée',
   'sheetText.behavior.grazes': 'broute les algues des vitres',
   'sheetText.behavior.territory': 'défend un petit territoire, sans blesser ses voisins',
+  'sheetText.behavior.courts':
+    'le mâle parade devant les femelles : il se place à leur flanc et frémit, caudale déployée',
   'sheetText.value.size': '{size} cm',
   'sheetText.value.alone': 'peut vivre seul',
   'sheetText.value.group': '{count} individus',

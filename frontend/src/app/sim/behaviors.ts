@@ -1,13 +1,14 @@
 import { deriveSeed } from '../core/random/prng';
 import { isLanded, type FoodPellet } from './food';
 import type { Vec3 } from './flocking';
+import { isParadingMale, paradePartner, paradeSpot } from './guppy-parade';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import type { SpeciesId } from './species';
 import type { Fish, SwimBounds } from './swimmer';
 
 /**
  * Comportements propres à l'espèce (issue #427, ADR 0106) : broutage des vitres, fouille du
- * sable, défense d'un territoire.
+ * sable, défense d'un territoire ; parade du guppy mâle (issue #1327, `sim/guppy-parade.ts`).
  *
  * Chaque comportement suit un **calendrier sans état** : le temps simulé est découpé en
  * fenêtres de `period` secondes ; dans chaque fenêtre, un épisode de durée et de début tirés
@@ -25,7 +26,7 @@ import type { Fish, SwimBounds } from './swimmer';
  */
 
 /** Comportements de la simulation. */
-export type BehaviorKind = 'broutage' | 'fouille' | 'territoire';
+export type BehaviorKind = 'broutage' | 'fouille' | 'territoire' | 'parade';
 
 /** Calendrier d'un comportement. */
 export interface BehaviorParams {
@@ -55,10 +56,18 @@ const TERRITOIRE: BehaviorParams = Object.freeze({
   minDuration: 4,
   maxDuration: 8,
 });
+/** Parade du guppy mâle : un épisode de 5 à 9 s toutes les 25 s au plus (approximation de jeu). */
+const PARADE: BehaviorParams = Object.freeze({
+  kind: 'parade',
+  period: 25,
+  minDuration: 5,
+  maxDuration: 9,
+});
 
 /**
  * Espèces concernées : corydora (fouille), ancistrus et otocinclus (broutage), gourami et
- * gramma (territoire). Les autres n'ont aucun comportement : leur nage ne change pas.
+ * gramma (territoire), guppy (parade des mâles seulement). Les autres n'ont aucun
+ * comportement : leur nage ne change pas.
  */
 export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParams>>> =
   Object.freeze({
@@ -67,6 +76,7 @@ export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParam
     otocinclus: BROUTAGE,
     gourami: TERRITOIRE,
     gramma: TERRITOIRE,
+    guppy: PARADE,
   });
 
 /** Comportement de l'espèce, ou `null`. */
@@ -120,6 +130,8 @@ export function hasLandedFood(food: readonly FoodPellet[]): boolean {
 /**
  * Comportement en cours d'un poisson (épisode actif, et granulé posé pour la fouille), ou
  * `null`. Lu par le rendu pour le geste ; la simulation y ajoute les conditions de cible.
+ * La parade, elle, exige un guppy mâle adulte et une femelle adulte proche parmi `fishes`
+ * (`paradePartner`) : sans femelle, ni point visé ni frémissement.
  *
  * Choix assumé (#433) : le geste suit l'**épisode**, pas la cible effective. Il peut donc
  * s'afficher sans point visé (nourriture prioritaire, broutage dans un bassin non
@@ -133,12 +145,26 @@ export function activeBehavior(
   seed: number,
   time: number,
   landedFood: boolean,
+  fishes: readonly Fish[] = NO_FISHES,
 ): BehaviorKind | null {
   const params = SPECIES_BEHAVIORS[fish.species];
   if (params === undefined || (params.kind === 'fouille' && !landedFood)) {
     return null;
   }
-  return boutRemaining(params, seed, fish.id, time) > 0 ? params.kind : null;
+  if (boutRemaining(params, seed, fish.id, time) <= 0) {
+    return null;
+  }
+  if (params.kind === 'parade' && !paradesNow(fish, seed, fishes)) {
+    return null;
+  }
+  return params.kind;
+}
+
+const NO_FISHES: readonly Fish[] = Object.freeze([]);
+
+/** Vrai si `fish` est un guppy mâle adulte avec une femelle adulte à portée (hors calendrier). */
+function paradesNow(fish: Fish, seed: number, fishes: readonly Fish[]): boolean {
+  return isParadingMale(fish, seed) && paradePartner(fish, fishes, seed) !== null;
 }
 
 /** Distance du point visé devant le museau pendant la fouille, en mètres. */
@@ -293,6 +319,11 @@ export interface BehaviorContext {
   readonly time: number;
   /** Au moins un granulé posé (`hasLandedFood`). */
   readonly landedFood: boolean;
+  /**
+   * De la nourriture dans le bac, en chute ou posée (#1327) : aucune parade ne commence alors,
+   * le mâle reste disponible pour le repas. Absent : aucune.
+   */
+  readonly foodInTank?: boolean;
   /** Tous les poissons du bac (intrus possibles), positions du début du pas. */
   readonly fishes: readonly Fish[];
   readonly obstacles: readonly Obstacle[];
@@ -307,6 +338,7 @@ export interface BehaviorContext {
  * - **broutage** : point de la vitre la plus proche, à une hauteur tirée pour l'épisode,
  *   avancé de `GRAZE_AHEAD` le long de la vitre (sens tiré lui aussi) ; aucune cible dans un
  *   bassin non rectangulaire (`bounds.outline`) ;
+ * - **parade** : guppy mâle adulte ; flanc de la femelle adulte la plus proche (`paradeSpot`) ;
  * - **territoire** : retour vers le centre hors du rayon, à tout moment ; pendant un épisode,
  *   charge vers l'intrus (autre espèce) le plus proche du centre dans le rayon, arrêtée à
  *   `CHARGE_STOP_LENGTHS` longueurs de lui. Jamais de contact voulu ni de dégât : la santé
@@ -331,7 +363,34 @@ export function behaviorTarget(
       return grazeTarget(fish, params, bounds, ctx, out);
     case 'territoire':
       return territoryTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
+    case 'parade':
+      return paradeTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
   }
+}
+
+/**
+ * Parade : guppy mâle adulte pendant un épisode, femelle adulte à portée, aucune nourriture
+ * dans le bac ; point de son flanc (`paradeSpot`). Aucune cible sinon.
+ */
+function paradeTarget(
+  fish: Fish,
+  params: BehaviorParams,
+  suitor: Defender,
+  ctx: BehaviorContext,
+  out: Vec3,
+): Vec3 | null {
+  if (
+    ctx.foodInTank === true ||
+    boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0 ||
+    !isParadingMale(fish, ctx.seed)
+  ) {
+    return null;
+  }
+  const partner = paradePartner(fish, ctx.fishes, ctx.seed);
+  if (partner === null) {
+    return null;
+  }
+  return paradeSpot(fish, partner, suitor.bodyLength, suitor.bounds, out);
 }
 
 /**
@@ -403,7 +462,7 @@ function placeOnNearestPane(fish: Fish, hard: SwimBounds['hard'], ahead: number,
   }
 }
 
-/** Gabarit d'un défenseur de territoire : taille, marge aux obstacles et bornes de nage. */
+/** Gabarit d'un poisson qui en vise un autre (défenseur, prétendant) : taille, marge, bornes. */
 interface Defender {
   readonly bodyLength: number;
   readonly wallMargin: number;
@@ -503,6 +562,9 @@ export const GRAZE_RASP_HZ = 3;
 /** Parade de défense : frémissement latéral, amplitude (rad) et fréquence (Hz). */
 export const DISPLAY_QUIVER = 0.2;
 export const DISPLAY_QUIVER_HZ = 5;
+/** Parade du guppy mâle : frémissement du corps, amplitude (rad) et fréquence (Hz). */
+export const PARADE_QUIVER = 0.25;
+export const PARADE_QUIVER_HZ = 7;
 
 /**
  * Geste du comportement `kind` au temps `time` (secondes simulées), écrit dans `out`. La part
@@ -535,6 +597,9 @@ export function behaviorGesture(
       break;
     case 'territoire':
       out.yaw = DISPLAY_QUIVER * m * Math.sin(2 * Math.PI * DISPLAY_QUIVER_HZ * time + phase);
+      break;
+    case 'parade':
+      out.yaw = PARADE_QUIVER * m * Math.sin(2 * Math.PI * PARADE_QUIVER_HZ * time + phase);
       break;
   }
   // Zéro positif quand le geste est coupé (`motion` nul) : rien de « -0 » dans les poses.
