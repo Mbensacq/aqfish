@@ -18869,6 +18869,24 @@
         }
       },
       "metriques": {}
+    },
+    "522": {
+      "numero": 522,
+      "date": "2026-12-23",
+      "debut": "2026-12-23T03:06:02.065Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T03:06:02.065Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
