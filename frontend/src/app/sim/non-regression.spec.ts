@@ -89,7 +89,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   // sans `surfaceRipples`, l'empreinte reste `158e1238d0ffb6`).
   tropical: ['16999f049b3aa9', '1f5142ad2a6edd', '013c0e0c84249c'],
   // Nourri : évitement rapproché vers la nourriture posée au fond, toute proche (#1315).
-  'tropical+nourri': ['02cba4d298f586', '1ea3a661cb6c73', '0f7e1e1f20f9b2'],
+  'tropical+nourri': ['09ddf423381d58', '034804ef21a9f3', '01ab53c6eea86c'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs
   // recalée sur leur besoin de capacité (#974, ADR 0201).
   bassin: ['18e80f1f4175b2', '1505caa3789bd6', '1c1ba09d80b8fa'],
@@ -181,12 +181,12 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   // Distributeur posé : rations réglées sur le bac, lâchées à 20 cm des vitres (#1296) ;
   // paillettes à mi-chemin, sur le sol libre (#1308) ; ration comptée au granulé, marge de 10 %
   // (#1333).
-  'partir-en-vacances': ['0f65134734e309', '11f0ad2c79347c', '01a79de6d22636'],
+  'partir-en-vacances': ['0f65134734e309', '1306da9cad362e', '073247b7dd52c3'],
   'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
   // Trop à manger, roche calcaire, bac qui se bouche, nettoyeurs du fond, poissons rouges :
   // granulés lâchés sur le décor ou contre lui, qui glissent au sable libre, hors de sa forme
   // de collision (#1344).
-  'trop-a-manger': ['13afe918134b2c', '026db3f08e0974', '14f4ec75a9d7c7'],
+  'trop-a-manger': ['13afe918134b2c', '010a6db7227ab7', '09acf2ee548ca9'],
   'roche-calcaire': ['1b6bd7ee71cbfe', '197a73bb3ad419', '167628b4cef548'],
   // Évitement rapproché vers la nourriture posée au fond, toute proche (#1315) : hiver-bassin,
   // nuit-repos, chacun-son-regime.
@@ -199,10 +199,10 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '00dc515e920add'],
   'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
   hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '18c3e3d9ab7d06'],
-  alevins: ['076eedba7ef658', '14c35b22621707', '0d59a637a70708'],
+  alevins: ['076eedba7ef658', '1acc6d34e52890', '051cf142de6e75'],
   quarantaine: ['1694038bed84f0', '1baa116cb12885', '00bea5f5f54260'],
   catappa: ['1a17e5d8b80492', '11b01c93456003', '010aa393adc3b7'],
-  'charbon-medicament': ['1c2cada795d4a7', '091523ade0ca4c', '14930691524384'],
+  'charbon-medicament': ['1c2cada795d4a7', '020101e2c571fc', '1842d5a9f9062a'],
   'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
   'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
   'colonie-crevettes': ['02148f20cb6ec9', '18e29c613dc8ee', '192920a6a4ae07'],

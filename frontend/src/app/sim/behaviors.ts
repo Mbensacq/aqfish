@@ -319,6 +319,11 @@ export interface BehaviorContext {
   readonly time: number;
   /** Au moins un granulé posé (`hasLandedFood`). */
   readonly landedFood: boolean;
+  /**
+   * De la nourriture dans le bac, en chute ou posée (#1327) : aucune parade ne commence alors,
+   * le mâle reste disponible pour le repas. Absent : aucune.
+   */
+  readonly foodInTank?: boolean;
   /** Tous les poissons du bac (intrus possibles), positions du début du pas. */
   readonly fishes: readonly Fish[];
   readonly obstacles: readonly Obstacle[];
@@ -364,8 +369,8 @@ export function behaviorTarget(
 }
 
 /**
- * Parade : guppy mâle adulte pendant un épisode, femelle adulte à portée ; point de son flanc
- * (`paradeSpot`). Aucune cible sinon.
+ * Parade : guppy mâle adulte pendant un épisode, femelle adulte à portée, aucune nourriture
+ * dans le bac ; point de son flanc (`paradeSpot`). Aucune cible sinon.
  */
 function paradeTarget(
   fish: Fish,
@@ -374,7 +379,11 @@ function paradeTarget(
   ctx: BehaviorContext,
   out: Vec3,
 ): Vec3 | null {
-  if (boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0 || !isParadingMale(fish, ctx.seed)) {
+  if (
+    ctx.foodInTank === true ||
+    boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0 ||
+    !isParadingMale(fish, ctx.seed)
+  ) {
     return null;
   }
   const partner = paradePartner(fish, ctx.fishes, ctx.seed);

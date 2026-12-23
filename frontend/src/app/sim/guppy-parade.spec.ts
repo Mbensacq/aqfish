@@ -166,6 +166,16 @@ describe('parade du guppy mâle (#1327) : épisodes et points visés', () => {
     }
   });
 
+  it('nourriture dans le bac : aucune parade ne commence, le mâle reste au repas', () => {
+    const her = female({ x: 0.05, y: 0.12, z: 0 });
+    const m = male({ x: 0, y: 0.1, z: 0 });
+    for (const seed of SEEDS) {
+      const t = firstActive(seed, 0);
+      expect(target(m, ctx({ seed, time: t, fishes: [m, her] }))).not.toBeNull();
+      expect(target(m, ctx({ seed, time: t, fishes: [m, her], foodInTank: true }))).toBeNull();
+    }
+  });
+
   it('sans femelle : aucune parade, ni point visé ni geste, à aucun moment', () => {
     for (const seed of SEEDS) {
       const m = male({ x: 0, y: 0.1, z: 0 });

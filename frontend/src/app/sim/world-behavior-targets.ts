@@ -30,6 +30,7 @@ const BEHAVIOR_CTX: { -readonly [K in keyof BehaviorContext]: BehaviorContext[K]
   seed: 0,
   time: 0,
   landedFood: false,
+  foodInTank: false,
   fishes: NO_FISHES,
   obstacles: NO_OBSTACLES,
 };
@@ -55,6 +56,7 @@ export function computeBehaviorTargets(
   ctx.seed = world.seed;
   ctx.time = world.time;
   ctx.landedFood = hasLandedFood(world.food);
+  ctx.foodInTank = world.food.length > 0;
   ctx.fishes = fishes;
   ctx.obstacles = world.obstacles;
   for (let i = 0; i < fishes.length; i++) {

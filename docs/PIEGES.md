@@ -1816,6 +1816,15 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Critère « au plus 18 % de granulés pourris » du distributeur au bord du seuil**
+  (cycle 526, #1327, #1308) : `feederRun(graine, 3)` donne sur `main` 22/136 (graine 1),
+  25/140 (graine 2, 17,9 % pour 18 %) et 10/139 (graine 3). Tout changement de trajectoire des
+  guppys du bac par défaut fait basculer une des deux graines testées : parade telle quelle
+  22/138 et 29/138 ; parade suspendue quand de la nourriture est dans le bac 32/137 et 23/137 ;
+  avec une fenêtre de 40 s 10/140 et 34/144. Le nombre de pourris varie de façon chaotique
+  (qui mange quel granulé), pas avec l'effet voulu. Ne pas régler une fonctionnalité sur ces
+  deux graines ; le critère lui-même (moyenne sur plus de graines, ou marge) est à revoir dans
+  un lot de dette, sans l'affaiblir en douce. (2026-12-23)
 - **`world.ts` et `render/aquarium-view.ts` au plafond de leur exception de lignes** (cycle 521,
   #1326) : 741 et 631 lignes, le lint refuse une ligne de plus. Brancher un ajout dans un module
   voisin déjà appelé (`sim/swim-aftermath.ts` après la nage, `sim/world-step-life.ts` au pas de

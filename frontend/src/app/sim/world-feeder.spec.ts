@@ -187,9 +187,9 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
       // sol libre à mi-chemin : 15. Critère 4 de #1308, révisé (cycles 513 et 515,
       // `MAX_ROTTEN_SHARE`) : au plus 18 % des granulés lâchés pourrissent sur trois jours.
       // 136 depuis #1315 : la ration suit la faim du jour, et les corydoras prennent mieux la
-      // nourriture posée au pied du décor. 138 depuis #1327 : les guppys mâles paradent, les
+      // nourriture posée au pied du décor. 137 depuis #1327 : les guppys mâles paradent, les
       // repas du bac se répartissent autrement.
-      expect(dropped).toBe(138);
+      expect(dropped).toBe(137);
       expect(rotten).toBeLessThanOrEqual(dropped * MAX_ROTTEN_SHARE);
     },
     FINE_STEP_TEST_MS,

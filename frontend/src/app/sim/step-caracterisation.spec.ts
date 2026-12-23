@@ -108,10 +108,10 @@ const SCENARIOS: Record<string, () => World> = {
  */
 const EXPECTED: Record<string, readonly string[]> = {
   'decor+distributeur': [
-    'ba71ac8f491e4673',
-    '40996bc0c20a0444',
-    '3a7c8b18c3069ce8',
-    'a9bc06825d5bbb3e',
+    'a9edc366abe515de',
+    '99f63c56cddb4bc0',
+    '58828c83c95e7f05',
+    'd37ce126fcd35c2a',
   ],
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes) ; rations réglées
@@ -141,7 +141,7 @@ const EXPECTED: Record<string, readonly string[]> = {
     '486476be71ee0482',
   ],
   // Bac nourri : évitement rapproché vers la nourriture posée au fond, toute proche (#1315).
-  algues: ['7a9a6734228b9f98', '33c53964114fd21e', '78284c200258e376', 'cc510f294b3774cb'],
+  algues: ['bff2c393a3a50ff9', 'c6f2f23742d353f1', 'e1e51281254a2f05', 'f923b360075d4996'],
 };
 
 /** Monde de départ modifié par `setup`. */
