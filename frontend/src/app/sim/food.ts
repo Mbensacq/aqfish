@@ -1,6 +1,7 @@
 import { deriveSeed, prngNextState, prngOutput } from '../core/random/prng';
 import {
   decorElevation,
+  decorSpheres,
   rockBaseY,
   rockModel,
   woodBaseY,
@@ -9,6 +10,9 @@ import {
   type RockModel,
 } from './decor';
 import { FOOD_KIND_INFO, type FoodKind, type FoodKindInfo } from './food-kind-catalog';
+import { slideOffDecor, type RestSurface } from './pellet-slide';
+import type { Sphere } from './obstacles';
+import { insideShape, type ShapeOutline } from './pond-shape';
 import { woodModel } from './wood';
 import { SAND_THICKNESS, waterVolume, type Box3 } from './tank';
 import { terrainHeightAt, type TerrainSettings } from './terrain';
@@ -187,17 +191,63 @@ export function restHeightAt(
   terrain: TerrainSettings | null = null,
   water: Box3 = DEFAULT_WATER,
 ): number {
-  let ground = terrain === null ? SAND_THICKNESS : terrainHeightAt(x, z, terrain, water);
-  for (const item of decor) {
-    if (item.kind === 'plant') {
-      continue;
-    }
-    const top = item.kind === 'wood' ? woodTopAt(item, x, z) : rockTopAt(item, x, z);
-    if (top !== null && top > ground) {
-      ground = top;
-    }
+  return restSurface(decor, { water, terrain }).restAt(x, z);
+}
+
+/**
+ * Surface de pose de `decor` sur le sol de `ground` (#1344) : les voxels et les sphères de
+ * collision des rochers et des bois sont construits une fois (`rockModel` n'a pas de cache) pour tous les points testés d'un
+ * dépôt. Un granulé est accepté dans l'eau, à `FOOD_RADIUS` des vitres, et dans la forme
+ * `ground.outline` d'un bassin non rectangulaire.
+ */
+function restSurface(decor: readonly DecorItem[], ground: DropGround): RestSurface {
+  const { water, terrain, outline } = ground;
+  const solids = decor.filter((item) => item.kind !== 'plant');
+  const tops = solids.map(solidTopAt);
+  let spheres: readonly Sphere[] | null = null;
+  const groundAt = (x: number, z: number): number =>
+    terrain === null ? SAND_THICKNESS : terrainHeightAt(x, z, terrain, water);
+  return {
+    restAt: (x, z) => {
+      let height = groundAt(x, z);
+      for (const top of tops) {
+        const y = top(x, z);
+        if (y !== null && y > height) {
+          height = y;
+        }
+      }
+      return height + FOOD_RADIUS;
+    },
+    bareAt: (x, z) => groundAt(x, z) + FOOD_RADIUS,
+    clearAt: (x, y, z) => {
+      spheres ??= solids.flatMap((item) => decorSpheres(item));
+      let clear = Infinity;
+      for (const sphere of spheres) {
+        clear = Math.min(
+          clear,
+          Math.hypot(x - sphere.x, y - sphere.y, z - sphere.z) - sphere.radius,
+        );
+      }
+      return clear;
+    },
+    accepts: (x, z) =>
+      x >= water.minX + FOOD_RADIUS &&
+      x <= water.maxX - FOOD_RADIUS &&
+      z >= water.minZ + FOOD_RADIUS &&
+      z <= water.maxZ - FOOD_RADIUS &&
+      (outline === undefined || insideShape(outline, x, z)),
+  };
+}
+
+/** Dessus d'un rocher ou d'un bois flotté à la verticale de (x, z), voxels construits une fois. */
+function solidTopAt(item: DecorItem): (x: number, z: number) => number | null {
+  if (item.kind === 'wood') {
+    const model = woodModel(item.seed, item.scale);
+    const baseY = woodBaseY(model.voxelSize) + decorElevation(item);
+    return (x, z) => voxelTopAt(item, x, z, model, baseY);
   }
-  return ground + FOOD_RADIUS;
+  const model = rockModel(item.seed, item.scale);
+  return (x, z) => rockTopAt(item, x, z, model);
 }
 
 /** Vrai si (x, z) est à l'intérieur du bac (vitres comprises), dans le volume d'eau `water`. */
@@ -235,12 +285,16 @@ export function dropFoodInPlace(
 export interface DropGround {
   readonly water: Box3;
   readonly terrain: TerrainSettings | null;
+  /** Forme d'un bassin non rectangulaire : un granulé qui glisse du décor y reste (#1344). */
+  readonly outline?: ShapeOutline;
 }
 
 /**
  * Comme `dropFoodInPlace`, mais `pellets` granulés au plus (ramené à [0, `FOOD_PER_DROP`],
  * partie entière) : un lâcher partiel du distributeur, dont la ration se compte au granulé
  * (#1333). Mêmes positions, au granulé près, que les premiers granulés d'un dépôt entier.
+ * Un granulé qui tomberait sur un rocher ou un bois glisse au sable libre le plus proche
+ * (`slideOffDecor`, #1344).
  * @throws RangeError si `x` ou `z` n'est pas un réel fini.
  */
 export function dropPelletsInPlace(
@@ -250,7 +304,7 @@ export function dropPelletsInPlace(
   ground: DropGround,
   pellets: number,
 ): number {
-  const { water, terrain } = ground;
+  const { water } = ground;
   if (!Number.isFinite(x) || !Number.isFinite(z)) {
     throw new RangeError(`point de dépôt invalide (reçu : ${x}, ${z})`);
   }
@@ -261,6 +315,10 @@ export function dropPelletsInPlace(
   const count = Math.max(0, Math.min(wanted, FOOD_PER_DROP, MAX_FOOD - state.food.length));
   const floatY = water.maxY - FOOD_RADIUS;
   const stream = deriveSeed(state.seed, FOOD_STREAM);
+  if (count === 0) {
+    return 0;
+  }
+  const surface = restSurface(state.decor, ground);
   for (let n = 0; n < count; n++) {
     const id = state.nextFoodId;
     state.nextFoodId = id + 1;
@@ -281,16 +339,17 @@ export function dropPelletsInPlace(
     );
     const floatTime =
       FOOD_MIN_FLOAT_SECONDS + (FOOD_MAX_FLOAT_SECONDS - FOOD_MIN_FLOAT_SECONDS) * nextRandom();
+    const rest = slideOffDecor(surface, px, pz) ?? { x: px, z: pz };
     state.food.push({
       id,
-      x: px,
+      x: rest.x,
       y: floatY,
-      z: pz,
+      z: rest.z,
       vy: 0,
       age: 0,
       floatY,
       floatTime,
-      restY: Math.min(floatY, restHeightAt(state.decor, px, pz, terrain, water)),
+      restY: Math.min(floatY, surface.restAt(rest.x, rest.z)),
     });
   }
   return count;

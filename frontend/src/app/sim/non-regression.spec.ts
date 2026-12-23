@@ -101,7 +101,9 @@ const EXPECTED: Record<string, readonly string[]> = {
   recif: ['17d3b7d25e3188', '1f791bbbc9727b', '0c8fdb56e8c471'],
   'recif+nourri': ['0547eed9fae69a', '027c71b62093d0', '169a66ae9b7889'],
   eaufroide: ['1fb61467c605ca', '1e8ca74ade8216', '056c5951aeb27e'],
-  'eaufroide+nourri': ['12f1f69091774d', '0d1ffe8b5b3017', '1c04fb81dd1537'],
+  // Nourri : les granulés lâchés sur le décor ou contre lui glissent au sable libre, hors de sa
+  // forme de collision (#1344).
+  'eaufroide+nourri': ['08c9173519f97c', '1f088cbedd1544', '1369ce23ada1bb'],
 };
 
 /**
@@ -181,8 +183,11 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   // (#1333).
   'partir-en-vacances': ['0f65134734e309', '154c1dc9e4ab2d', '111959015b091e'],
   'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
-  'trop-a-manger': ['043a09cc649d0e', '010a6db7227ab7', '084962c1400e15'],
-  'roche-calcaire': ['03119bdd9472f7', '15c70bdf7b9dba', '0ede6c317d8d1c'],
+  // Trop à manger, roche calcaire, bac qui se bouche, nettoyeurs du fond, poissons rouges :
+  // granulés lâchés sur le décor ou contre lui, qui glissent au sable libre, hors de sa forme
+  // de collision (#1344).
+  'trop-a-manger': ['13afe918134b2c', '010a6db7227ab7', '084962c1400e15'],
+  'roche-calcaire': ['1b6bd7ee71cbfe', '197a73bb3ad419', '167628b4cef548'],
   // Évitement rapproché vers la nourriture posée au fond, toute proche (#1315) : hiver-bassin,
   // nuit-repos, chacun-son-regime.
   'hiver-bassin': ['09900a4d1253aa', '015fb26960fca5', '1a3f07104a2fa6'],
@@ -201,8 +206,8 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
   'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
   'colonie-crevettes': ['02148f20cb6ec9', '18e29c613dc8ee', '192920a6a4ae07'],
-  'bac-bouche': ['1a5dcafc79f4b5', '02482259acaa11', '1c6686689d602e'],
-  'nettoyeurs-fond': ['030eee523e07ee', '12a7564493ea74', '166bc87238282b'],
+  'bac-bouche': ['0fc045d07f7a21', '02482259acaa11', '1c6686689d602e'],
+  'nettoyeurs-fond': ['1781e2558c29be', '12a7564493ea74', '166bc87238282b'],
   'recif-anemones': ['052295461a4d32', '1d361be053d567', '0088e3c2a75ef1'],
   // Remontée d'air des corydoras jusqu'à la surface (#1324).
   'nuit-repos': ['0d6966cf82db54', '0773885f93427d', '1febdbf9b6ab0f'],
@@ -216,7 +221,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '1d84ab3f817053'],
   'qui-mange-qui': ['06b11fbb9a9674', '0a68737a54c99a', '05407f96410c98'],
   'chacun-son-regime': ['0223b2936e08fc', '1865e2ce88e423', '1a0641649043de'],
-  'poissons-rouges-etroit': ['1e6da9071e3fce', '0c87666ebffdc4', '030b4875758585'],
+  'poissons-rouges-etroit': ['156d6f2cc71371', '0543661eea7be0', '15e228b68125dc'],
 };
 
 /**

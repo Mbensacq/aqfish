@@ -120,9 +120,10 @@ const EXPECTED: Record<string, readonly string[]> = {
   // attente à côté de l'anémone des clowns (#1333, `sim/feeder-meal-point.ts`).
   distributeur: ['1836263414f219fe', 'c6354bef8a0e5013', '97dab6c78a3f1ec1', '2a9d2478f99e6c26'],
   // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
+  // Nourri : granulés lâchés contre le décor, qui glissent hors de sa forme de collision (#1344).
   'courant+nourri': [
-    'f4801b720c7527d4',
-    'c569bb64e141015c',
+    'acef194dddf7dc07',
+    'c5c1311adf0a54a2',
     '45dbda57a8e75cbb',
     '6a1a1528e0b13336',
   ],

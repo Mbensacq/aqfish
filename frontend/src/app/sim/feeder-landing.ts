@@ -1,6 +1,7 @@
 import { feederBottomDropPoint, feederDropPoint } from './auto-feeder';
 import type { DecorItem } from './decor';
 import { FOOD_DROP_RADIUS, restHeightAt } from './food';
+import { DECOR_REST_TOLERANCE } from './pellet-slide';
 import type { Box3 } from './tank';
 import type { TerrainSettings } from './terrain';
 
@@ -37,11 +38,10 @@ export const FEEDER_SLIDE_STEPS = 24;
 export const FEEDER_FLAKE_THROW = 0.5;
 
 /**
- * Hauteur au-dessus du sol au-delà de laquelle un granulé est « posé sur le décor », en mètres.
- * Un rocher bas ou le bord d'un bois sous ce seuil laisse le granulé à portée des poissons du
- * fond. **Approximation de jeu.**
+ * Hauteur au-dessus du sol au-delà de laquelle un granulé est « posé sur le décor », en mètres :
+ * le seuil où un granulé glisse du décor (`DECOR_REST_TOLERANCE`, #1344).
  */
-export const FEEDER_FREE_GROUND_TOLERANCE = 0.01;
+export const FEEDER_FREE_GROUND_TOLERANCE = DECOR_REST_TOLERANCE;
 
 /** Écarts (en x, z) des points de contrôle d'un lâcher : centre et quatre bords. */
 const PROBES: readonly (readonly [number, number])[] = [
