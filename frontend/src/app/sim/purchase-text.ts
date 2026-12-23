@@ -6,6 +6,7 @@ import {
   type DescribedTranslate,
   type DescribedValue,
 } from './described-text';
+import { loadPercent } from './load-percent';
 
 /**
  * Textes du verdict « avant d'acheter » et de ses trois mois en accéléré (#1053, ADR 0212) :
@@ -198,9 +199,8 @@ export function percentText(share: number): PurchaseText {
 /**
  * Pourcentage d'occupation d'un bac : comme `percentText`, mais au-delà de la capacité
  * (`ratio > 1`) jamais moins de 101 %, pour ne pas annoncer « 100 % » sur une ligne
- * défavorable (#1331, même règle que `tank-capacity-limits`, #1320).
+ * défavorable (#1331, règle partagée `loadPercent`, #1341).
  */
 export function loadPercentText(ratio: number): PurchaseText {
-  const rounded = Math.round(ratio * 100);
-  return purchaseText('percent', { value: ratio > 1 ? Math.max(101, rounded) : rounded });
+  return purchaseText('percent', { value: loadPercent(ratio) });
 }
