@@ -19064,6 +19064,12 @@
           "debut": "2026-12-23T13:51:07.446Z",
           "fin": "2026-12-23T13:51:30.528Z",
           "note": "Issue #1354 : le corydora remonte avaler une gorgée d'air (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-23T13:52:13.553Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
