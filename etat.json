@@ -19060,10 +19060,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-23T13:51:07.446Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-23T13:51:30.528Z",
+          "note": "Issue #1354 : le corydora remonte avaler une gorgée d'air (S)"
         }
       },
       "metriques": {}
