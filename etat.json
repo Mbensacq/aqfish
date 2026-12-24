@@ -19402,10 +19402,10 @@
           "note": "Verdict RÉSERVES sur PR #1375 : critères sim/CI OK, geste peu lisible sur les captures side/top ; 0 bug ; captures c536 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T14:20:02.880Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T15:02:34.404Z",
+          "note": "PR #1375 fusionnée → v1.65.4 (release CI OK, main verte à a76f22f3) ; #1366 close ; dette #1376 (capture rapprochée, pose interpolée de la bouche, allocation par image) ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
