@@ -1,0 +1,1 @@
+Cycle 531 — PR #1363 (branche cycle/c531-roadmap-v1-65, commit 69486ff), documentation seule (docs/ROADMAP.md, 2 lignes). Code applicatif identique à main au commit 212fb0dd (c530) : série reprise telle quelle de c530 (copie), sans nouvelle génération ; aucune différence de rendu possible.
