@@ -19148,6 +19148,12 @@
           "debut": "2026-12-24T00:39:05.825Z",
           "fin": "2026-12-24T00:50:34.932Z",
           "note": "Verdict RÉSERVES sur #1360 (correctif partiel, graine 25 et #1336 ouvertes ; pied d'attribution dans le corps de PR), captures c529 publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T00:51:24.402Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
