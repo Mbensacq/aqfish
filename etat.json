@@ -19366,10 +19366,10 @@
           "note": "Verdict RÉSERVES sur PR #1373 : critères satisfaits sauf feuille/vitre (broutage sur sable, geste discret en vue de face) ; 0 bug ; captures c535 complètes"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T12:14:04.933Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T12:54:33.152Z",
+          "note": "PR #1373 fusionnée → v1.65.3 (release CI OK, main verte à 6070bd8e) ; #1365 close ; dette #1374 (feuille/vitre, lisibilité vue de face) ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
