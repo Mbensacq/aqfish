@@ -19348,10 +19348,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T10:48:44.715Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T10:49:17.649Z",
+          "note": "Issue #1365 : crevette cerise qui grignote, mandibules et pause visibles (S)"
         }
       },
       "metriques": {}
