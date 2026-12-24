@@ -1,6 +1,3 @@
-# Captures c533
-
-- Branche : cycle/c533-duree-job-unitaire (PR #1369), commit 8542e754
-- La PR ne touche que des tests, des docs et un script de test : aucun fichier de l'application.
-- Série identique à c532 (copie de `latest/`) ; le job CI « captures sous 5 angles » est vert sur ce commit.
-- La régénération locale a dépassé 10 min (runner lent) et a été interrompue : pas de série neuve.
+Branche cycle/c534-nuage-sable-fouille, PR #1371, commit 3703a4b8, graine par défaut.
+Série interrompue par le délai de 10 min : 223 images sur 229. Absentes (conservées depuis la série précédente dans latest/) : alerte-animaux.png three-quarter-salvinia.png top-salvinia-minuit.png top-salvinia.png trajectoires-nourriture-top.png trajectoires-top.png 
+Diff vs précédente : front-fouille.png (grains), three-quarter-fouille.png (nouvelle). Les autres sont identiques au pixel près.
