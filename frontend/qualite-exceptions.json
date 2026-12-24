@@ -1,6 +1,6 @@
 {
   "render/aquarium-view.ts": {
-    "max-lines": 629
+    "max-lines": 625
   },
   "render/fish-model.ts": {
     "max-params": 8
