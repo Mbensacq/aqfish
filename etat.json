@@ -19312,10 +19312,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T08:51:54.202Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T08:52:23.458Z",
+          "note": "Issue #1364 : nuage de sable du corydora qui fouille (S)"
         }
       },
       "metriques": {}
