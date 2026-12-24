@@ -21,6 +21,8 @@ import {
 } from '../sim/species';
 import { wrapAngle, type Fish } from '../sim/swimmer';
 import { airGulpNod } from '../sim/air-gulp';
+import { SURFACE_GAPERS, surfaceGape, surfaceGapeNod } from '../sim/surface-gape';
+import type { SurfaceRipple } from '../sim/surface-ripples';
 import { activeBehavior, behaviorGesture, type BehaviorGesture } from '../sim/behaviors';
 import { undulationAt, undulationScale, type Undulation } from '../sim/undulation';
 import { ichSeverity, isIchContagious } from '../sim/disease';
@@ -541,6 +543,23 @@ export function interpolateFishPose(fish: Fish, alpha: number, out: FishPose): F
 }
 
 /**
+ * Museau relevé d'un koï ou d'un poisson rouge qui gobe en surface (#1366,
+ * `sim/surface-gape.ts`), en radians ; 0 sans ronds ni surface dans `behavior`.
+ */
+export function gapeNod(
+  fish: Fish,
+  fishes: readonly Fish[],
+  behavior: Pick<BehaviorFrame, 'time' | 'motion' | 'surfaceRipples' | 'surfaceY'>,
+): number {
+  const { surfaceRipples, surfaceY } = behavior;
+  if (surfaceRipples === undefined || surfaceY === undefined || !SURFACE_GAPERS.has(fish.species)) {
+    return 0;
+  }
+  const gape = surfaceGape(fish, fishes, surfaceRipples, behavior.time, surfaceY);
+  return surfaceGapeNod(gape, behavior.motion);
+}
+
+/**
  * Contexte des gestes de comportement (issue #427, `sim/behaviors.ts`) : temps simulé du monde
  * affiché, présence d'un granulé posé (fouille), et facteur des mouvements (1 normal, 0 :
  * « Réduire les mouvements », ADR 0098).
@@ -549,6 +568,10 @@ export interface BehaviorFrame {
   readonly time: number;
   readonly landedFood: boolean;
   readonly motion: number;
+  /** Ronds à la surface du monde affiché (#1326) : gobées en surface (#1366) ; absents : aucun. */
+  readonly surfaceRipples?: readonly SurfaceRipple[];
+  /** Altitude de la surface de l'eau (m), posée par `ViewLayers` ; absente : aucune gobée. */
+  readonly surfaceY?: number;
 }
 
 /**
@@ -683,7 +706,8 @@ export class FishLayer {
    * Orientation de `fish` dans `this.euler`. Modèle orienté vers +X : inclinaison autour de Z,
    * puis cap autour de Y (cap mesuré de +X vers +Z, d'où le signe moins ; voir sim/swimmer.ts).
    * Avec `behavior`, geste du comportement (`behaviorGesture`) et hochement vers l'air d'un
-   * gourami qui monte respirer (`airGulpNod`, #1325). Les poissons de l'image
+   * gourami qui monte respirer (`airGulpNod`, #1325) ou d'un koï qui gobe en surface
+   * (`gapeNod`, #1366). Les poissons de l'image
    * (`frameFishes`) disent si un guppy mâle a une femelle à qui parader (#1327).
    */
   private orient(
@@ -698,7 +722,9 @@ export class FishLayer {
       return;
     }
     const kind = activeBehavior(fish, seed, behavior.time, behavior.landedFood, this.frameFishes);
-    const nod = airGulpNod(this.species, fish, behavior.time, behavior.motion);
+    const nod =
+      airGulpNod(this.species, fish, behavior.time, behavior.motion) +
+      gapeNod(fish, this.frameFishes, behavior);
     if (kind === null) {
       this.euler.set(0, -pose.yaw + sway, nod === 0 ? pose.pitch : pose.pitch + nod);
     } else {

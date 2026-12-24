@@ -5,6 +5,7 @@ import { markCaptureReady } from '../../core/capture/capture-ready';
 import { wallpaperOrbitAngle } from '../../core/wallpaper/wallpaper';
 import type { AquariumView } from '../../render/aquarium-view';
 import { observeFrame } from '../../render/render-quality';
+import type { BehaviorFrame } from '../../render/fish-layer';
 import type { GroundFrame } from '../../render/view-layers';
 import { hasAlgae } from '../../sim/algae';
 import { hasLandedFood } from '../../sim/behaviors';
@@ -118,7 +119,10 @@ export class FramePainter {
   /** Tampon de la lumière du jour, réécrit à chaque recalcul (aucune allocation). */
   private readonly light = createDayLight();
   /** Contexte des gestes passé à `updateFish`, réécrit à chaque image (#433). */
-  private readonly behaviorFrame = { time: 0, landedFood: false };
+  private readonly behaviorFrame: Mutable<Omit<BehaviorFrame, 'motion'>> = {
+    time: 0,
+    landedFood: false,
+  };
   /** Couches du sol passées à `updateGround`, réécrites à chaque image (#870). */
   private readonly groundFrame: Mutable<GroundFrame> = {
     food: [],
@@ -245,6 +249,8 @@ export class FramePainter {
     // Objet de l'instance réécrit à chaque image (#433) : aucune allocation.
     this.behaviorFrame.time = time;
     this.behaviorFrame.landedFood = hasLandedFood(world.food);
+    // Ronds à la surface : bouches des koïs et poissons rouges qui y gobent (#1366).
+    this.behaviorFrame.surfaceRipples = world.surfaceRipples;
     view.updateFish(
       world.entities,
       this.ports.isCapture() ? 1 : this.ports.loop.alpha,

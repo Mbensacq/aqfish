@@ -107,7 +107,7 @@ export class AquariumView {
   /** Facteurs des mouvements décoratifs (#406) : `FULL_MOTION` sauf mouvements réduits. */
   private motion: MotionFactors = FULL_MOTION;
   /** Contexte des gestes passé aux couches de poissons, réécrit par `updateFish` (#433). */
-  private readonly behaviorFrame = { time: 0, landedFood: false, motion: 1 };
+  private readonly behaviorFrame: BehaviorFrame = { time: 0, landedFood: false, motion: 1 };
   /** Horloges de l'eau et de la pluie (#409) : ralenties sans saut de phase à la bascule. */
   private readonly waterClock = new DecorClock();
   private readonly rainClock = new DecorClock();
@@ -268,7 +268,7 @@ export class AquariumView {
     entities: readonly Fish[],
     alpha: number,
     seed = 0,
-    behavior: { readonly time: number; readonly landedFood: boolean } | null = null,
+    behavior: Omit<BehaviorFrame, 'motion'> | null = null,
     dead?: readonly Fish[],
   ): void {
     if (this.disposed) {
@@ -278,11 +278,8 @@ export class AquariumView {
     // Objet de l'instance réécrit à chaque appel (#433) : aucune allocation par image.
     let frame: BehaviorFrame | null = null;
     if (behavior !== null) {
-      const reused = this.behaviorFrame;
-      reused.time = behavior.time;
-      reused.landedFood = behavior.landedFood;
-      reused.motion = this.motion.behaviorGesture;
-      frame = reused;
+      // Temps, granulé posé et ronds à la surface (#1366) recopiés, puis facteur des gestes.
+      frame = Object.assign(this.behaviorFrame, behavior, { motion: this.motion.behaviorGesture });
     }
     // Corps (#582) après les vivants ; nuages de sable de la fouille (#1364).
     this.layers.updateFish(entities, alpha, seed, frame, dead);

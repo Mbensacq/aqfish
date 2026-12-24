@@ -496,6 +496,26 @@ test.describe('Captures', () => {
     });
   }
 
+  // Koï qui gobe en surface (#1366) : bassin, graine 42, granulés flottants lâchés au centre à
+  // t = 0 ; à 7,367 s le premier koï aspire un granulé, bouche grande ouverte au milieu de son
+  // geste de 0,3 s, son rond naissant autour (temps propre : à 30 s, plus rien ne flotte).
+  for (const camera of ['side', 'top'] as const) {
+    test(`angle bassin-${camera}-gobee-surface`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=bassin&camera=${camera}&time=7.367` +
+          '&nourrir=0:0:0&nourriture=granules-flottants',
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `bassin-${camera}-gobee-surface.png`),
+        animations: 'disabled',
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Nourriture non mangée (#638) : bac sans poissons, à 62 s. La ration du centre (t = 0) s'est
   // décomposée (disparue, son ammoniaque dans l'eau) ; celle du rocher (t = 25) est posée et se
   // décompose à son tour une demi-minute après. Temps propre : à 30 s, rien n'a encore expiré.

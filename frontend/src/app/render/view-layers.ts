@@ -30,6 +30,7 @@ import { LilyPadLayer } from './lily-pad-layer';
 import { RainLayer } from './rain-layer';
 import { RoomLayer } from './room-layer';
 import { SurfaceRippleLayer } from './surface-ripple-layer';
+import { SurfaceGapeLayer } from './surface-gape-layer';
 import { SandPuffLayer } from './sand-puff-layer';
 import { ShrimpGrazeLayer } from './shrimp-graze-layer';
 import type { BehaviorFrame } from './fish-layer';
@@ -118,6 +119,10 @@ export class ViewLayers {
   readonly sandPuffs: SandPuffLayer;
   /** Pattes des crevettes cerises qui broutent (#1365) : créées et ajoutées en dernier. */
   readonly shrimpGraze: ShrimpGrazeLayer;
+  /** Bouches des koïs et poissons rouges qui gobent en surface (#1366) : ajoutées en dernier. */
+  readonly surfaceGape: SurfaceGapeLayer;
+  /** Contexte des gestes complété de la surface de l'eau (#1366), réécrit par `updateFish`. */
+  private readonly fishFrame: BehaviorFrame;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
   readonly all: readonly SceneLayer[];
 
@@ -156,6 +161,8 @@ export class ViewLayers {
     const sandTone = sandPuffTone(env);
     this.sandPuffs = new SandPuffLayer(water, sandTone === null ? null : paletteColor(sandTone));
     this.shrimpGraze = new ShrimpGrazeLayer();
+    this.surfaceGape = new SurfaceGapeLayer(water.maxY);
+    this.fishFrame = { time: 0, landedFood: false, motion: 1, surfaceY: water.maxY };
     this.all = this.sceneOrder();
     for (const layer of this.all) {
       this.world.scene.add(layer.object);
@@ -188,6 +195,7 @@ export class ViewLayers {
       this.surfaceRipples,
       this.sandPuffs,
       this.shrimpGraze,
+      this.surfaceGape,
     ];
   }
 
@@ -221,11 +229,13 @@ export class ViewLayers {
     this.surfaceRipples.setBrightness(brightness);
     this.sandPuffs.setBrightness(brightness);
     this.shrimpGraze.setBrightness(brightness);
+    this.surfaceGape.setBrightness(brightness);
   }
 
   /**
    * Poissons interpolés avec `alpha` (corps, #582, après les vivants), puis nuages de sable de
-   * la fouille (#1364) et pattes des crevettes qui broutent (#1365) au temps des gestes de
+   * la fouille (#1364), pattes des crevettes qui broutent (#1365) et bouches des koïs qui gobent
+   * en surface (#1366, d'après `behavior.surfaceRipples`) au temps des gestes de
    * `behavior` ; sans `behavior`, ni nuage ni patte.
    */
   updateFish(
@@ -235,11 +245,17 @@ export class ViewLayers {
     behavior: BehaviorFrame | null,
     dead: readonly Fish[] | undefined,
   ): void {
+    // Surface de l'eau ajoutée au contexte : gobées en surface (#1366). Aucune allocation.
+    const frame =
+      behavior === null
+        ? null
+        : Object.assign(this.fishFrame, behavior, { surfaceY: this.surfaceGape.surfaceY });
     for (const layer of this.fish) {
-      layer.update(entities, alpha, seed, behavior, dead);
+      layer.update(entities, alpha, seed, frame, dead);
     }
     this.sandPuffs.update(entities, seed, behavior?.time ?? 0, behavior?.landedFood ?? false);
     this.shrimpGraze.update(behavior === null ? NO_FISH : entities, seed, behavior?.time ?? 0);
+    this.surfaceGape.update(behavior === null ? NO_FISH : entities, seed, frame);
   }
 
   /**
@@ -257,13 +273,15 @@ export class ViewLayers {
 
   /**
    * « Réduire les mouvements » (#406) : indicateur de courant figé, ronds à la surface (#1326),
-   * nuages de sable (#1364) et pattes des crevettes qui broutent (#1365) coupés ; `false` les rétablit.
+   * nuages de sable (#1364), pattes des crevettes qui broutent (#1365) et bouches qui gobent en
+   * surface (#1366) coupés ; `false` les rétablit.
    */
   setStill(still: boolean): void {
     this.current.setStill(still);
     this.surfaceRipples.setEnabled(!still);
     this.sandPuffs.setEnabled(!still);
     this.shrimpGraze.setEnabled(!still);
+    this.surfaceGape.setEnabled(!still);
   }
 
   /** Taille de la surface de rendu (pixels) des couches dont les traits en dépendent. */
