@@ -62,7 +62,13 @@ haut de sa section.
   processus. Une moyenne sur six graines dans un fichier enchaîne six simulations dans un seul
   processus (deux jours au pas fin : 35 s chacune en local) ; une moyenne qui réutiliserait les
   graines 1 à 3 des autres fichiers les recalculerait. D'où une moyenne de trois graines par
-  fichier (`world-feeder-graines-4-6`, `-7-9`). Mesure à la même occasion : par graine, la part
+  fichier. **Suite (cycle 533, #1368)** : les deux moyennes (graines 4 à 9) ajoutaient 12 jours
+  simulés et 1 min 15 au job unitaire. Les graines 1 à 3 sont maintenant toutes dans
+  `world-feeder.spec.ts`, et leur moyenne lit les deux premières rations de leurs simulations
+  de trois jours (`dayEndDropped`, `dayEndRotten` de `feederRun`, identiques au granulé près à
+  une simulation de deux jours) : moyennes 1 à 3 et 4 à 6, `-7-9` retiré. Avant d'ajouter une
+  simulation pour un test, chercher si un relevé d'une simulation existante du même fichier
+  ne suffit pas. Mesure à la même occasion : par graine, la part
   pourrie de `main` (2,1 à 23,7 % sur deux rations) recouvre celle d'avant #1308 (15,6 à 31,5 %) ;
   trois graines ensemble, plus (13,7 à 15,3 % contre 21,2 à 23,4 %). Mise en eau à 8 h pour
   avancer la première ration : aucune différence entre les deux comportements, première ration
