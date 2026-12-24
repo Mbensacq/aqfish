@@ -19220,6 +19220,12 @@
           "debut": "2026-12-24T04:11:44.987Z",
           "fin": "2026-12-24T04:12:09.701Z",
           "note": "Verdict OK sur PR documentaire #1363, CI verte, captures c531 = c530 (code identique) publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T04:12:58.225Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
