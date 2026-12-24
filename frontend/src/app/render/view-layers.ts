@@ -1,4 +1,4 @@
-import { createAquariumScene, type AquariumScene } from './aquarium-scene';
+import { createAquariumScene, paletteColor, type AquariumScene } from './aquarium-scene';
 import { SPECIES, speciesVariants } from '../sim/species';
 import { bubbleSourceFor } from '../sim/bubbles';
 import { environmentDataWater, type Environment } from '../sim/environment';
@@ -23,11 +23,15 @@ import type { FoodPellet } from '../sim/food';
 import type { Exuvia } from '../sim/shrimp-molt';
 import type { GlassTapState } from '../sim/glass-tap';
 import type { SurfaceRipple } from '../sim/surface-ripples';
+import { sandPuffTone } from '../sim/sand-puffs';
+import type { Fish } from '../sim/swimmer';
 import { FoodLayer } from './food-layer';
 import { LilyPadLayer } from './lily-pad-layer';
 import { RainLayer } from './rain-layer';
 import { RoomLayer } from './room-layer';
 import { SurfaceRippleLayer } from './surface-ripple-layer';
+import { SandPuffLayer } from './sand-puff-layer';
+import type { BehaviorFrame } from './fish-layer';
 import { WaterLightLayer } from './water-light';
 import { LightRaysLayer, LIGHT_RAY_ENVIRONMENTS } from './light-rays-layer';
 
@@ -107,6 +111,8 @@ export class ViewLayers {
   readonly bubbleNest: BubbleNestLayer;
   /** Ronds à la surface (#1326) : créés et ajoutés après le nid, même raison. */
   readonly surfaceRipples: SurfaceRippleLayer;
+  /** Nuages de sable des corydoras qui fouillent (#1364) : créés et ajoutés en dernier. */
+  readonly sandPuffs: SandPuffLayer;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
   readonly all: readonly SceneLayer[];
 
@@ -142,6 +148,8 @@ export class ViewLayers {
     this.glassTap = new GlassTapLayer(water);
     this.bubbleNest = new BubbleNestLayer(water);
     this.surfaceRipples = new SurfaceRippleLayer(water);
+    const sandTone = sandPuffTone(env);
+    this.sandPuffs = new SandPuffLayer(water, sandTone === null ? null : paletteColor(sandTone));
     this.all = this.sceneOrder();
     for (const layer of this.all) {
       this.world.scene.add(layer.object);
@@ -172,6 +180,7 @@ export class ViewLayers {
       this.glassTap,
       this.bubbleNest,
       this.surfaceRipples,
+      this.sandPuffs,
     ];
   }
 
@@ -203,6 +212,24 @@ export class ViewLayers {
     this.glassTap.setBrightness(brightness);
     this.bubbleNest.setBrightness(brightness);
     this.surfaceRipples.setBrightness(brightness);
+    this.sandPuffs.setBrightness(brightness);
+  }
+
+  /**
+   * Poissons interpolés avec `alpha` (corps, #582, après les vivants), puis nuages de sable de
+   * la fouille (#1364) au temps des gestes de `behavior` ; sans `behavior`, aucun nuage.
+   */
+  updateFish(
+    entities: readonly Fish[],
+    alpha: number,
+    seed: number,
+    behavior: BehaviorFrame | null,
+    dead: readonly Fish[] | undefined,
+  ): void {
+    for (const layer of this.fish) {
+      layer.update(entities, alpha, seed, behavior, dead);
+    }
+    this.sandPuffs.update(entities, seed, behavior?.time ?? 0, behavior?.landedFood ?? false);
   }
 
   /**
@@ -219,12 +246,13 @@ export class ViewLayers {
   }
 
   /**
-   * « Réduire les mouvements » (#406) : indicateur de courant figé, ronds à la surface coupés
-   * (#1326) ; `false` les rétablit.
+   * « Réduire les mouvements » (#406) : indicateur de courant figé, ronds à la surface (#1326)
+   * et nuages de sable (#1364) coupés ; `false` les rétablit.
    */
   setStill(still: boolean): void {
     this.current.setStill(still);
     this.surfaceRipples.setEnabled(!still);
+    this.sandPuffs.setEnabled(!still);
   }
 
   /** Taille de la surface de rendu (pixels) des couches dont les traits en dépendent. */

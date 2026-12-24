@@ -2511,6 +2511,13 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Petits grains couleur de sable invisibles sur le sable en vue trois-quarts** (cycle 534,
+  #1364) : les grains du nuage de la fouille, en `sable` puis en `sableSombre`, tombaient
+  exactement sur les mouchetures du dessus du sol (même ton après la passe palette) et ne se
+  voyaient pas. `sableOmbre`, plus sombre, se détache. Pour un effet au ras du sol, choisir un
+  ton absent du dessus du sol, et localiser l'effet en le peignant en rouge le temps d'une
+  capture (entrée du cycle 521 ci-dessous). (2026-12-24)
+
 - **Couche masquée au départ : ses tampons WebGL naissent à sa première apparition** (cycle 521,
   PR #1348) : l'endurance du fond d'écran (`e2e/fond-ecran.spec.ts`) compte les `WebGLBuffer`
   après 5 s puis après 60 s et exige qu'ils ne croissent pas ; le premier rond à la surface,
