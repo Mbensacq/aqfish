@@ -19150,10 +19150,10 @@
           "note": "Verdict RÉSERVES sur #1360 (correctif partiel, graine 25 et #1336 ouvertes ; pied d'attribution dans le corps de PR), captures c529 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T00:51:24.402Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T01:32:54.703Z",
+          "note": "PR #1360 fusionnée → v1.64.3 (release CI OK, main verte) ; correctif partiel, #1356 et #1336 restent ouvertes ; suppression de branche refusée par le proxy ; pied d'attribution réajouté par l'environnement au corps de PR (hors historique)"
         }
       },
       "metriques": {}
