@@ -19240,10 +19240,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T04:53:26.659Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T04:54:16.140Z",
+          "note": "Issue #1336 : granulés pourris en moyenne de graines (S) ; #1364 à #1366 créées pour c534-c536"
         }
       },
       "metriques": {}
