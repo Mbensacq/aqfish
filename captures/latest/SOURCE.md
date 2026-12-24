@@ -1,1 +1,1 @@
-Cycle 531 — PR #1363 (branche cycle/c531-roadmap-v1-65, commit 69486ff), documentation seule (docs/ROADMAP.md, 2 lignes). Code applicatif identique à main au commit 212fb0dd (c530) : série reprise telle quelle de c530 (copie), sans nouvelle génération ; aucune différence de rendu possible.
+Cycle 532 — PR #1367 (branche cycle/c532-pourris-moyenne-graines, commit 6fc94eb), tests seuls (sim/testing, specs, docs/PIEGES.md, scripts). Code applicatif identique à main : série reprise telle quelle de c531 (copie), sans nouvelle génération ; aucune différence de rendu possible.

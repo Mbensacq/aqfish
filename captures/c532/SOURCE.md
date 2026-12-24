@@ -1,0 +1,1 @@
+Cycle 532 — PR #1367 (branche cycle/c532-pourris-moyenne-graines, commit 6fc94eb), tests seuls (sim/testing, specs, docs/PIEGES.md, scripts). Code applicatif identique à main : série reprise telle quelle de c531 (copie), sans nouvelle génération ; aucune différence de rendu possible.
