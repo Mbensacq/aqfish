@@ -19208,6 +19208,12 @@
           "debut": "2026-12-24T03:47:04.988Z",
           "fin": "2026-12-24T03:47:55.497Z",
           "note": "Issue #1362 : Rétro sprint 76 ; Dev : doc ROADMAP v1.64/v1.65 puis #1336 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T03:48:38.851Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
