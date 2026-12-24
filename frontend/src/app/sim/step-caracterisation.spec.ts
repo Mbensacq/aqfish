@@ -117,8 +117,9 @@ const EXPECTED: Record<string, readonly string[]> = {
   // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes) ; rations réglées
   // sur le bac et lâchées à 20 cm des vitres (#1296) ; paillettes et attente à mi-chemin du
   // milieu du bac, sur le sol libre (#1308, `sim/feeder-landing.ts`) ; au récif, repas et
-  // attente à côté de l'anémone des clowns (#1333, `sim/feeder-meal-point.ts`).
-  distributeur: ['1836263414f219fe', 'c6354bef8a0e5013', '97dab6c78a3f1ec1', '2a9d2478f99e6c26'],
+  // attente à côté de l'anémone des clowns (#1333, `sim/feeder-meal-point.ts`) ; clowns qui
+  // contournent un obstacle du côté de leur anémone au retour (#1356).
+  distributeur: ['1836263414f219fe', 'cdd065a2f9b5f97e', '846fdcdb2db565a1', '14a38bf002cf7a52'],
   // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
   // Nourri : granulés lâchés contre le décor, qui glissent hors de sa forme de collision (#1344).
   'courant+nourri': [
@@ -132,7 +133,8 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Alevins : naissance `bornAt` posée à la mise bas (#857, ADR 0187).
   alevins: ['5b2b3b0af5f41ac8', 'd4ba2ec4c7f50468', 'dd0af76f7dc4b6f5', '20de27bc3da2c62e'],
   oeufs: ['5c10c295e3dede65', 'dddad9a42653309e', 'b47603fa5f62ab1e', '7b420b348e6842d2'],
-  'oeufs+recif': ['dfe417c8744531a0', '3d3024e1211bfd83', '17f51787557901bf', 'c211d087413533a3'],
+  // Clowns qui contournent un obstacle du côté de leur anémone au retour (#1356).
+  'oeufs+recif': ['dfe417c8744531a0', '304d11e05850c72c', 'c32dc8b6876d562e', 'cc805fe57006ae81'],
   maladies: ['bd3e79c349329133', '41066b795fe76417', '8ebe3a4178cf7c49', 'e1fe8eab2d30320d'],
   'mortalite+corps': [
     '38228f6a18e4c6e4',

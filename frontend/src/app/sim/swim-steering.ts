@@ -1,4 +1,5 @@
 import { gulpsAir } from './air-gulp';
+import { isLeashReturn } from './anemone-bond';
 import { deflect, obstacleAvoidance, proximity, wallAvoidance } from './avoidance';
 import type { Vec3 } from './flocking';
 import { clamp, wrapAngle } from './motion';
@@ -214,11 +215,25 @@ export function avoidanceInPlace(c: SwimStep): void {
   const rawZ = wall.z + obstacle.z;
   c.avoid = Math.min(1, Math.sqrt(rawX * rawX + rawY * rawY + rawZ * rawZ));
   c.yawAvoid = yawAvoidShare(c, rawX, rawZ);
-  const force = deflect(rawX, rawY, rawZ, fish.yaw, fish.turn, SCRATCH_AVOID);
+  const force = deflect(rawX, rawY, rawZ, fish.yaw, deflectSide(c), SCRATCH_AVOID);
   c.avoidX = c.headX + force.x * AVOID_GAIN;
   c.avoidY = c.headY + force.y * AVOID_GAIN;
   c.avoidZ = c.headZ + force.z * AVOID_GAIN;
   c.avoidH = Math.sqrt(c.avoidX * c.avoidX + c.avoidZ * c.avoidZ);
+}
+
+/**
+ * Sens du contournement d'un obstacle (`deflect`) : celui du virage en cours, sauf pour un
+ * poisson qui revient vers son anémone de trop loin (`isLeashReturn`, #1356) : le côté de
+ * l'anémone. Cachée derrière un corail, le clown était tourné d'un côté par l'évitement (sens
+ * du virage en cours) et de l'autre par le point visé : les deux virages s'annulaient, nez
+ * contre la face du corail, et il y restait des jours (graine 25 du récif, trois clowns à 1,00
+ * de faim). Du côté de l'anémone, il longe la face et en fait le tour. La nourriture et le
+ * refuge gardent le sens du virage en cours (essayé sur la nourriture aussi : à la graine 5,
+ * un clown ne mangeait plus rien), comme les autres espèces, à l'octet.
+ */
+function deflectSide(c: SwimStep): number {
+  return isLeashReturn(c.food) && c.foodTurn !== 0 ? c.foodTurn : c.fish.turn;
 }
 
 /**

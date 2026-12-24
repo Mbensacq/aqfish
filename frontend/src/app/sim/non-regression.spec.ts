@@ -98,8 +98,8 @@ const EXPECTED: Record<string, readonly string[]> = {
   // capacité (#972, ADR 0202).
   paludarium: ['137cbd560c4111', '07af0ac8eab12b', '0773f7779c76e1'],
   'paludarium+nourri': ['11a466610bde6b', '1d357818855c27', '1d37323d5c4215'],
-  recif: ['17d3b7d25e3188', '1f791bbbc9727b', '0c8fdb56e8c471'],
-  'recif+nourri': ['0547eed9fae69a', '027c71b62093d0', '169a66ae9b7889'],
+  recif: ['07393a17573262', '13fe1d709bee36', '1f1acdcbb0ff7c'],
+  'recif+nourri': ['0eefd527e82201', '18a8910e5473c9', '015094f6db1960'],
   eaufroide: ['1fb61467c605ca', '1e8ca74ade8216', '056c5951aeb27e'],
   // Nourri : les granulés lâchés sur le décor ou contre lui glissent au sable libre, hors de sa
   // forme de collision (#1344).

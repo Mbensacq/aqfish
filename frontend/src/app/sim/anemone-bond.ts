@@ -44,8 +44,19 @@ export function bondedSightObstacles(world: World): readonly Obstacle[] {
 
 const CACHE = new WeakMap<readonly Obstacle[], readonly Obstacle[]>();
 
-/** Point visé vers l'anémone, réutilisé d'un poisson à l'autre (aucune allocation). */
+/** Point d'attache visé au retour vers l'anémone, réutilisé (aucune allocation). */
 const HOME_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
+
+/** Cœur des tentacules visé pendant la chute d'un granulé (refuge), réutilisé. */
+const REFUGE_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
+
+/**
+ * Vrai si `target` est le point d'attache visé par un poisson revenu de trop loin vers son
+ * anémone (`bondTarget`, au-delà de `leashRadius`) : ni la nourriture, ni le refuge (#1356).
+ */
+export function isLeashReturn(target: Vec3 | null): boolean {
+  return target === HOME_TARGET;
+}
 
 /**
  * Point visé par un poisson attaché à l'anémone `home` (issue #150), passé à `stepFish` à la
@@ -70,10 +81,10 @@ export function bondTarget(
     const dx = p.x - home.x;
     const dz = p.z - home.z;
     if (p.age < bond.refugeDuration && dx * dx + dz * dz < r2) {
-      HOME_TARGET.x = home.x;
-      HOME_TARGET.y = home.refugeY;
-      HOME_TARGET.z = home.z;
-      return HOME_TARGET;
+      REFUGE_TARGET.x = home.x;
+      REFUGE_TARGET.y = home.refugeY;
+      REFUGE_TARGET.z = home.z;
+      return REFUGE_TARGET;
     }
   }
   if (food !== null) {
