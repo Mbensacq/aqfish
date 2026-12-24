@@ -19222,10 +19222,10 @@
           "note": "Verdict OK sur PR documentaire #1363, CI verte, captures c531 = c530 (code identique) publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T04:12:58.225Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T04:52:42.915Z",
+          "note": "PR #1363 fusionnée → v1.64.5 (release CI OK, main verte) ; #1362 close ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
