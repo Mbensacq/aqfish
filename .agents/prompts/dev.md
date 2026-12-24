@@ -27,8 +27,14 @@ et `docs/DA.md` si l'apparence est concernée.
 
 ## 3. Santé de `main`
 
-Lancer `npm run verify` sur `main`. S'il échoue, le cycle est consacré à **réparer
-`main`** :
+Lire le résultat de la check run `frontend` du dernier commit de `main`
+(`.agents/outils/github-rest.md`) : la CI y lance déjà les mêmes contrôles à chaque push.
+
+- Verte : continuer, sans relancer `npm run verify` sur `main`.
+- En cours : l'attendre (au plus ~25 min).
+- Rouge, annulée ou absente : lancer `npm run verify` sur `main` en local.
+
+Si `npm run verify` échoue, le cycle est consacré à **réparer `main`** :
 
 1. issue `bug` de gravité bloquant si elle n'existe pas ;
 2. correction sur `cycle/cNNN-reparation-main`, PR, CI verte ;
