@@ -406,6 +406,15 @@ test.describe('Captures', () => {
     // plaques d'algues dures (fond, côté droit, brun-gris depuis #835), qu'ils ne mangent pas,
     // restent seules.
     { name: 'front-algues-brouteurs', query: `algues=0.8&camera=front&${GRAZERS}&time=600` },
+    // Crevettes cerises qui broutent (#1365) : colonie de douze crevettes, vue de face ; au temps
+    // commun, celles en pause de broutage, presque arrêtées, ont leurs pattes avant sous la tête.
+    { name: 'front-broutage-crevettes', query: `${SHRIMP_COLONY}&camera=front` },
+    // Même colonie de près (caméra libre au ras du fond) : une crevette en pause de broutage,
+    // derrière la touffe du centre, a ses pattes avant tendues jusqu'au sable sous la tête.
+    {
+      name: 'libre-broutage-crevettes',
+      query: `piece=1&${SHRIMP_COLONY}&libre=-0.05:0.3:0.4:30:-30`,
+    },
     // Encrassement (#607) : voile de dépôts au pied des vitres, dans les coins et sur le sable,
     // de jour et de nuit ; bac nettoyé = captures sans paramètre, inchangées.
     { name: 'three-quarter-encrassement', query: 'encrassement=0.8' },
