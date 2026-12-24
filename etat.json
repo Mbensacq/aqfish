@@ -19307,7 +19307,7 @@
       "date": "2026-12-24",
       "debut": "2026-12-24T08:51:54.202Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1364,
       "pr": null,
       "version": null,
       "phases": {
