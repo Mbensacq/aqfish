@@ -19364,6 +19364,12 @@
           "debut": "2026-12-24T12:01:28.266Z",
           "fin": "2026-12-24T12:13:01.394Z",
           "note": "Verdict RÉSERVES sur PR #1373 : critères satisfaits sauf feuille/vitre (broutage sur sable, geste discret en vue de face) ; 0 bug ; captures c535 complètes"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T12:14:04.933Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
