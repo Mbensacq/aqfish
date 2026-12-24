@@ -19373,6 +19373,24 @@
         }
       },
       "metriques": {}
+    },
+    "536": {
+      "numero": 536,
+      "date": "2026-12-24",
+      "debut": "2026-12-24T12:55:24.507Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T12:55:24.507Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
