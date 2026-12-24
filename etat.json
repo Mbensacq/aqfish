@@ -19276,10 +19276,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T06:35:47.604Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T06:36:18.492Z",
+          "note": "Issue #1368 : durée du job unitaire, lot avec #1350 (et #1347 en option) (S)"
         }
       },
       "metriques": {}
