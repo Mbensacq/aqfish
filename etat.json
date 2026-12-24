@@ -19168,10 +19168,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T01:33:42.957Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T01:34:06.997Z",
+          "note": "Issue #1336 (+#1356 graine 25 en priorité) : suite du lot distributeur, dette (S/M)"
         }
       },
       "metriques": {}
