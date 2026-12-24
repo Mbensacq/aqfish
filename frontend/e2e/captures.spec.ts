@@ -240,6 +240,9 @@ test.describe('Captures', () => {
     // capture ; les corydoras en épisode ont le nez au sable (vue de face : la vue de côté
     // les cache derrière les plantes).
     { name: 'front-fouille', query: `${FORAGE_FOOD}&camera=front` },
+    // Nuage de sable de la fouille (#1364) : mêmes dépôts, vue trois-quarts ; quelques grains
+    // du sable se soulèvent devant le museau des corydoras en épisode.
+    { name: 'three-quarter-fouille', query: `${FORAGE_FOOD}&camera=three-quarter` },
     // Parade du guppy mâle (#1327) : quatre guppys seuls ; au temps de capture (graine 42), le
     // mâle d'identifiant 2 est en plein épisode, au flanc d'une femelle.
     { name: 'front-parade', query: `${GUPPY_COURTSHIP}&camera=front` },

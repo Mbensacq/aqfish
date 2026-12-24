@@ -284,10 +284,8 @@ export class AquariumView {
       reused.motion = this.motion.behaviorGesture;
       frame = reused;
     }
-    for (const layer of this.layers.fish) {
-      // Corps (#582) après les vivants, grisés et retournés.
-      layer.update(entities, alpha, seed, frame, dead);
-    }
+    // Corps (#582) après les vivants ; nuages de sable de la fouille (#1364).
+    this.layers.updateFish(entities, alpha, seed, frame, dead);
     this.layers.alertHighlight.update(entities, alpha);
   }
 
