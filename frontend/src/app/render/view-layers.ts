@@ -31,10 +31,13 @@ import { RainLayer } from './rain-layer';
 import { RoomLayer } from './room-layer';
 import { SurfaceRippleLayer } from './surface-ripple-layer';
 import { SandPuffLayer } from './sand-puff-layer';
+import { ShrimpGrazeLayer } from './shrimp-graze-layer';
 import type { BehaviorFrame } from './fish-layer';
 import { WaterLightLayer } from './water-light';
 import { LightRaysLayer, LIGHT_RAY_ENVIRONMENTS } from './light-rays-layer';
 
+/** Aucun animal (pattes du broutage sans temps des gestes). */
+const NO_FISH: readonly Fish[] = [];
 /** Ce que pose `AquariumView.updateGround` : granulés, œufs et exuvies du monde au temps `time`. */
 export interface GroundFrame {
   readonly food: readonly FoodPellet[];
@@ -113,6 +116,8 @@ export class ViewLayers {
   readonly surfaceRipples: SurfaceRippleLayer;
   /** Nuages de sable des corydoras qui fouillent (#1364) : créés et ajoutés en dernier. */
   readonly sandPuffs: SandPuffLayer;
+  /** Pattes des crevettes cerises qui broutent (#1365) : créées et ajoutées en dernier. */
+  readonly shrimpGraze: ShrimpGrazeLayer;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
   readonly all: readonly SceneLayer[];
 
@@ -150,6 +155,7 @@ export class ViewLayers {
     this.surfaceRipples = new SurfaceRippleLayer(water);
     const sandTone = sandPuffTone(env);
     this.sandPuffs = new SandPuffLayer(water, sandTone === null ? null : paletteColor(sandTone));
+    this.shrimpGraze = new ShrimpGrazeLayer();
     this.all = this.sceneOrder();
     for (const layer of this.all) {
       this.world.scene.add(layer.object);
@@ -181,6 +187,7 @@ export class ViewLayers {
       this.bubbleNest,
       this.surfaceRipples,
       this.sandPuffs,
+      this.shrimpGraze,
     ];
   }
 
@@ -213,11 +220,13 @@ export class ViewLayers {
     this.bubbleNest.setBrightness(brightness);
     this.surfaceRipples.setBrightness(brightness);
     this.sandPuffs.setBrightness(brightness);
+    this.shrimpGraze.setBrightness(brightness);
   }
 
   /**
    * Poissons interpolés avec `alpha` (corps, #582, après les vivants), puis nuages de sable de
-   * la fouille (#1364) au temps des gestes de `behavior` ; sans `behavior`, aucun nuage.
+   * la fouille (#1364) et pattes des crevettes qui broutent (#1365) au temps des gestes de
+   * `behavior` ; sans `behavior`, ni nuage ni patte.
    */
   updateFish(
     entities: readonly Fish[],
@@ -230,6 +239,7 @@ export class ViewLayers {
       layer.update(entities, alpha, seed, behavior, dead);
     }
     this.sandPuffs.update(entities, seed, behavior?.time ?? 0, behavior?.landedFood ?? false);
+    this.shrimpGraze.update(behavior === null ? NO_FISH : entities, seed, behavior?.time ?? 0);
   }
 
   /**
@@ -246,13 +256,14 @@ export class ViewLayers {
   }
 
   /**
-   * « Réduire les mouvements » (#406) : indicateur de courant figé, ronds à la surface (#1326)
-   * et nuages de sable (#1364) coupés ; `false` les rétablit.
+   * « Réduire les mouvements » (#406) : indicateur de courant figé, ronds à la surface (#1326),
+   * nuages de sable (#1364) et pattes des crevettes qui broutent (#1365) coupés ; `false` les rétablit.
    */
   setStill(still: boolean): void {
     this.current.setStill(still);
     this.surfaceRipples.setEnabled(!still);
     this.sandPuffs.setEnabled(!still);
+    this.shrimpGraze.setEnabled(!still);
   }
 
   /** Taille de la surface de rendu (pixels) des couches dont les traits en dépendent. */

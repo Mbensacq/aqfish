@@ -2511,6 +2511,16 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Détail d'un voxel sous la tête d'un animal : caché par le corps, invisible en vue de face**
+  (cycle 535, #1365) : les pattes avant de la crevette cerise qui broute, d'un voxel sous l'œil,
+  ne donnaient qu'un pixel dans la capture `front` (bac entier : la crevette fait une vingtaine
+  de pixels de long). Les placer **devant** la tête (colonne des antennes) et sur trois voxels
+  de haut ; les regarder dans une capture en caméra libre au ras du fond. Pour localiser un
+  effet que la passe palette déteint (un blanc pur n'y reste pas blanc), faire deux builds où
+  sa couleur diffère et comparer les deux captures pixel à pixel (`ImageChops.difference`) ;
+  pour savoir quels individus sont dans un état à un instant, une fonction pure de `sim/` se
+  sonde hors navigateur avec `npx -y tsx script.ts`. (2026-12-24)
+
 - **Petits grains couleur de sable invisibles sur le sable en vue trois-quarts** (cycle 534,
   #1364) : les grains du nuage de la fouille, en `sable` puis en `sableSombre`, tombaient
   exactement sur les mouchetures du dessus du sol (même ton après la passe palette) et ne se

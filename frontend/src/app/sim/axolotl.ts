@@ -14,6 +14,7 @@ import type { Box3 } from './tank';
 import { terrainHeightAt, type TerrainSettings } from './terrain';
 import { tailBeatRate } from './undulation';
 import { vigor } from './health-scale';
+import { walkerGrazesAt } from './walker-grazing';
 
 /**
  * Déplacement des espèces qui vivent sur le fond (axolotl, issue #130) : à la place de la
@@ -143,7 +144,8 @@ export function walkerPhaseAt(
 }
 
 /**
- * Vitesse horizontale visée selon la phase (m/s) : marche lente ; nage par à-coups
+ * Vitesse horizontale visée selon la phase (m/s) : marche lente, presque arrêtée pendant le
+ * broutage (`walkerGrazesAt`) ; nage par à-coups
  * (`maxSpeed` pendant `BURST_SHARE` de chaque période, puis `minSpeed`) ; remontée lente
  * à l'horizontale (l'animal monte), puis marche.
  */
@@ -151,7 +153,7 @@ export function walkerSpeedGoal(def: SpeciesDefinition, phase: WalkerPhase, burs
   const walker = def.walker!;
   switch (phase.mode) {
     case 'marche':
-      return walker.walkSpeed;
+      return walkerGrazesAt(def.id, phase) ? def.minSpeed : walker.walkSpeed;
     case 'nage':
       return burst < BURST_SHARE ? def.maxSpeed : def.minSpeed;
     case 'remontee':
