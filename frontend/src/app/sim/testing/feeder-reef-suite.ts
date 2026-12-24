@@ -5,7 +5,7 @@ import { feederTankRun, type FeederTankRun } from './feeder-run';
 
 /**
  * Tests du distributeur au pas fin au récif par défaut (#1333), un fichier par graine
- * (`world-feeder-recif-graine-1.spec.ts` à `-3`, `-5`, `-6`, `-10`, `-21`) : trois jours au pas fin coûtent
+ * (`world-feeder-recif-graine-1.spec.ts` à `-3`, `-5`, `-6`, `-10`, `-21`, `-25`) : trois jours au pas fin coûtent
  * 9 s en local
  * et plus d'une minute sur la CI (couverture) ; un fichier par graine répartit les simulations
  * sur les processus du job unitaire, au bord de son délai (#1313).
@@ -24,8 +24,10 @@ import { feederTankRun, type FeederTankRun } from './feeder-run';
  * deuxième jour (18 paillettes pourries sur 39). Le retour vers l'anémone contourne maintenant
  * l'obstacle du côté de l'anémone (`sim/swim-steering.ts`). Cycle 529, graines 1 à 24, 31, 42,
  * 77, 99, 123 : clowns sous 0,7 en fin de jours 2 et 3, au plus 8 pourries sur 39. Graine 25 :
- * un clown reste coincé contre ce corail après la ration du premier jour (6 pourries sur 39) :
- * pas encore de fichier pour elle (#1356 reste ouverte).
+ * un clown restait coincé après la ration du premier jour (6 pourries sur 39), nez contre un bloc
+ * collé à la vitre ; au retour, un clown au contact d'un obstacle s'en écarte maintenant selon la
+ * face qu'il touche (`sim/swim-steering.ts`, cycle 530). Graines 1 à 25, 31, 42, 77, 99, 123 :
+ * clowns sous 0,7 en fin de jours 2 et 3, au plus 4 pourries sur 39 (graine 25 : 1).
  */
 
 /** Jours simulés : trois (critère 2 de #1333). */
