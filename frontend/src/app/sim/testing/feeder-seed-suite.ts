@@ -3,12 +3,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { feederRun, type FeederRun } from './feeder-run';
 
 /**
- * Tests de la ration au pas fin pour une autre graine que la graine 1 (#1308), un fichier par
- * graine (`world-feeder-graine-2.spec.ts`, `world-feeder-graine-3.spec.ts`) : une simulation de
- * trois jours coûte 35 à 40 s en local, et deux dans un même fichier pesaient sur un seul
- * processus du job unitaire de la CI, au bord de son délai (#1313). Moyenne de graines (#1336) :
- * `world-feeder-graines-4-6.spec.ts` et `world-feeder-graines-7-9.spec.ts`
- * (`describeFeederSeedPool`).
+ * Tests de la ration au pas fin pour une autre graine que la graine 1 (#1308). Les graines 2 et
+ * 3 et la moyenne des graines 1 à 3 sont dans `world-feeder.spec.ts`, avec la graine 1 : la
+ * moyenne lit les deux premières rations de leurs simulations de trois jours, sans en refaire
+ * (#1368). Moyenne des graines 4 à 6 : `world-feeder-graines-4-6.spec.ts`. Avec `isolate:
+ * false`, le cache des simulations ne se partage qu'entre fichiers d'un même processus
+ * (`docs/PIEGES.md`) : une moyenne doit être dans le fichier qui simule ses graines.
  */
 
 /** Jours simulés : trois, comme la graine 1, car le critère 4 de #1308 porte sur trois jours. */
@@ -103,18 +103,32 @@ export function describeFeederSeed(seed: number): void {
   });
 }
 
+/** Granulés lâchés et pourris pendant les `POOL_DAYS` premiers jours d'une simulation. */
+interface PoolCounts {
+  readonly dropped: number;
+  readonly rotten: number;
+}
+
 /**
  * Enregistre le critère 4 de #1308 sur la moyenne des graines `seeds` (#1336) : tous granulés
  * des deux premières rations ensemble, au plus `MAX_ROTTEN_POOL_SHARE` pourrissent ; chaque
- * graine reste sous le garde-fou `MAX_ROTTEN_SHARE_TROPICAL`.
+ * graine reste sous le garde-fou `MAX_ROTTEN_SHARE_TROPICAL`. `runDays` (au moins
+ * `POOL_DAYS`) : durée des simulations lues, celle des autres tests du fichier pour reprendre
+ * leurs simulations (#1368) ; les deux premières rations y sont les mêmes, au granulé près.
  */
-export function describeFeederSeedPool(seeds: readonly number[]): void {
+export function describeFeederSeedPool(seeds: readonly number[], runDays = POOL_DAYS): void {
+  if (!Number.isInteger(runDays) || runDays < POOL_DAYS) {
+    throw new RangeError(`moyenne de graines : au moins ${POOL_DAYS} jours (reçu : ${runDays})`);
+  }
   describe(`part pourrie de deux rations au pas fin, graines ${seeds.join(', ')} (#1336)`, () => {
-    let runs: readonly FeederRun[];
+    let runs: readonly PoolCounts[];
 
-    beforeAll(() => {
-      runs = seeds.map((seed) => feederRun(seed, POOL_DAYS));
-    }, POOL_TEST_MS);
+    beforeAll(
+      () => {
+        runs = seeds.map((seed) => poolCounts(feederRun(seed, runDays)));
+      },
+      (runDays / POOL_DAYS) * POOL_TEST_MS,
+    );
 
     it('au plus 18 % des granulés des trois graines pourrissent', () => {
       const rotten = runs.reduce((sum, run) => sum + run.rotten, 0);
@@ -130,4 +144,12 @@ export function describeFeederSeedPool(seeds: readonly number[]): void {
       }
     });
   });
+}
+
+/** Granulés des `POOL_DAYS` premiers jours de `run`. */
+function poolCounts(run: FeederRun): PoolCounts {
+  return {
+    dropped: run.dayEndDropped[POOL_DAYS - 1],
+    rotten: run.dayEndRotten[POOL_DAYS - 1],
+  };
 }

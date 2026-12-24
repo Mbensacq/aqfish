@@ -35,6 +35,12 @@ export interface FeederRun {
   readonly rotten: number;
   /** Faim moyenne du bac à la fin de chaque jour. */
   readonly dayEndHunger: readonly number[];
+  /**
+   * Granulés lâchés et pourris depuis le début, à la fin de chaque jour : les premiers jours
+   * d'une simulation plus longue, sans la refaire (#1368).
+   */
+  readonly dayEndDropped: readonly number[];
+  readonly dayEndRotten: readonly number[];
   /** Monde à la fin de la simulation. */
   readonly world: MutableWorld;
 }
@@ -70,6 +76,8 @@ export function feederRun(seed: number, days: number): FeederRun {
   const coryHunger: number[] = [];
   const ammonia: number[] = [];
   const dayEndHunger: number[] = [];
+  const dayEndDropped: number[] = [];
+  const dayEndRotten: number[] = [];
   for (let hour = 1; hour <= days * 24; hour++) {
     for (let check = 0; check < FOOD_CHECKS_PER_HOUR; check++) {
       advanceInPlace(world, STEPS_PER_HOUR / FOOD_CHECKS_PER_HOUR, DEFAULT_DAY_CLOCK);
@@ -79,6 +87,8 @@ export function feederRun(seed: number, days: number): FeederRun {
     ammonia.push(world.water.ammonia);
     if (hour % 24 === 0) {
       dayEndHunger.push(meanHunger(world.entities));
+      dayEndDropped.push(world.nextFoodId - firstFoodId);
+      dayEndRotten.push(tracker.rotten);
     }
   }
   const dropped = world.nextFoodId - firstFoodId;
@@ -89,6 +99,8 @@ export function feederRun(seed: number, days: number): FeederRun {
     dropped,
     rotten: tracker.rotten,
     dayEndHunger,
+    dayEndDropped,
+    dayEndRotten,
     world,
   };
   RUNS.set(key, run);

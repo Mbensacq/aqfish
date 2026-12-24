@@ -27,6 +27,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
  * Toute spec `sim/world-feeder*.spec.ts` (ration au pas fin sur plusieurs jours) doit y être :
  * `world-feeder-graine-2` et `-3`, ajoutées après #1313 (#1332), prenaient 218 s chacune avec
  * couverture et ont fait annuler le job unitaire de `main` à 20 min (#1358). Un test le vérifie.
+ * Les graines 1 à 3 et leur moyenne sont depuis dans `world-feeder.spec.ts` (#1368).
  */
 export const SANS_COUVERTURE = [
   'src/app/sim/air-gulp-gourami.spec.ts',
@@ -40,10 +41,7 @@ export const SANS_COUVERTURE = [
   'src/app/sim/otocinclus-repas-hors-centre.spec.ts',
   'src/app/sim/step-caracterisation.spec.ts',
   'src/app/sim/world-feeder-eaufroide.spec.ts',
-  'src/app/sim/world-feeder-graine-2.spec.ts',
-  'src/app/sim/world-feeder-graine-3.spec.ts',
   'src/app/sim/world-feeder-graines-4-6.spec.ts',
-  'src/app/sim/world-feeder-graines-7-9.spec.ts',
   'src/app/sim/world-feeder-recif-graine-1.spec.ts',
   'src/app/sim/world-feeder-recif-graine-10.spec.ts',
   'src/app/sim/world-feeder-recif-graine-2.spec.ts',
