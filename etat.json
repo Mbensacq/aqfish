@@ -19424,6 +19424,12 @@
           "debut": "2026-12-24T23:42:11.576Z",
           "fin": "2026-12-24T23:42:32.576Z",
           "note": "Issue #1376 : suites de la gobée en surface (capture, pose interpolée, allocation) (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T23:43:29.171Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
