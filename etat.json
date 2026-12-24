@@ -19186,10 +19186,10 @@
           "note": "Verdict RÉSERVES sur #1361 (#1336 non traitée, pied d'attribution dans le corps de PR), CI verte, captures identiques à c529, mutation ciblée trop longue (non mesurée), captures c530 publiées"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T03:07:39.956Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T03:46:23.762Z",
+          "note": "PR #1361 fusionnée → v1.64.4 (release CI OK, main verte) ; #1356 close, #1336 reste ouverte ; suppression de branche refusée par le proxy ; pied d'attribution réajouté par l'environnement au corps de PR (hors historique)"
         }
       },
       "metriques": {}
