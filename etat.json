@@ -19384,10 +19384,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T12:55:24.507Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T12:55:51.152Z",
+          "note": "Issue #1366 : poisson rouge et koï qui aspirent en surface, bouche et éclaboussure (S)"
         }
       },
       "metriques": {}
