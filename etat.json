@@ -19420,10 +19420,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-24T23:42:11.576Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-24T23:42:32.576Z",
+          "note": "Issue #1376 : suites de la gobée en surface (capture, pose interpolée, allocation) (S)"
         }
       },
       "metriques": {}
