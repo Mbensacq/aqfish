@@ -40,9 +40,18 @@ haut de sa section.
   L'évitement les tournait du côté du virage en cours (`deflect`, `side`), le retour vers
   l'anémone de l'autre : cap figé face à l'obstacle. Le retour (`isLeashReturn`) contourne
   maintenant du côté de l'anémone. **Ne pas l'étendre à la nourriture** : essayé, un clown de
-  la graine 5 ne mangeait plus rien. Un clown de la graine 25 reste coincé après la première
-  ration (cap qui saute de 0,04 rad tous les six pas : piste `sim/novelty.ts`, distributeur
-  nouveau). Sonder une faim figée : position et `yaw` pas à pas. (2026-12-24)
+  la graine 5 ne mangeait plus rien. Sonder une faim figée : position et `yaw` pas à pas, puis
+  les forces de paroi et d'obstacle séparées (sonde temporaire dans `avoidanceInPlace`).
+  (2026-12-24)
+- **Bloc collé à la vitre : l'évitement pousse vers la vitre** (cycle 530, #1356) : la
+  prospection d'un poisson nez contre la face d'une boîte va jusque dans la boîte ; la normale
+  retenue est celle de la face la plus proche du bout (`boxDistance`), ici la face collée à la
+  vitre (x = 0,705). Force d'obstacle (+1, 0, 0), force de paroi (−0,4, 0, 0) : un clown de la
+  graine 25 du récif restait des jours sur place, cap oscillant de 0,025 rad (`sim/novelty.ts`
+  n'y était pour rien : les clowns ne sont pas curieux). Corrigé pour le seul retour vers
+  l'anémone (`obstaclePush`, `sim/swim-steering.ts`) : au contact, la face touchée. Le défaut
+  reste pour les autres nages (changer `obstacleAvoidance` changerait toutes les empreintes) :
+  y penser devant un poisson figé contre un bloc. (2026-12-24)
 - **Part pourrie de la première ration d'un bac neuf : pas un indicateur** (cycle 529, #1336) :
   mesurer la ration seule (horloge à 6 ou 7 h, quatre heures de jeu) coûte 2 s par graine,
   mais dépend de la faim de départ : 1 à 4 pourris sur 45 jusqu'à 10 h, 9 à 27 jusqu'à 13 h

@@ -115,4 +115,18 @@ describe('retour du poisson-clown vers son anémone (#1356)', () => {
       expect(nearest).toBeLessThan(0.15);
     }
   }, 30_000);
+
+  // Graine 25, après la première ration : un clown nez contre la face d'un bloc collé à la vitre
+  // (x = 0,705), à 24 cm de l'anémone. Le bout de sa prospection, dans le bloc, était plus près
+  // de la face de la vitre : l'obstacle le poussait vers la vitre, il restait des jours sur place.
+  it('récif, graine 25 : le clown au contact d’un bloc collé à la vitre en repart vers son anémone', () => {
+    const world = cloneWorld(createDefaultWorld(25, 'recif'));
+    const clown = world.entities.filter((animal) => animal.species === 'clown')[2]!;
+    Object.assign(clown, { x: 0.6633, y: 0.157, z: 0.1311, yaw: -1.57, pitch: 0, hunger: 0.5 });
+    const home = worldAnemoneHomes(world)[0]!;
+    const start = Math.hypot(clown.x - home.x, clown.z - home.z);
+    expect(start).toBeGreaterThan(0.2);
+    advanceInPlace(world, 60 * 60);
+    expect(Math.hypot(clown.x - home.x, clown.z - home.z)).toBeLessThan(0.15);
+  }, 30_000);
 });

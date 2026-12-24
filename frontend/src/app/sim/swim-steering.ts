@@ -56,6 +56,12 @@ const CLOSE_AVOID_ZONE = 0.03;
 const DEPTH_PULL_ZONE = 0.03;
 /** Nombre maximal de passes de projection hors des obstacles par pas. */
 const OBSTACLE_PASSES = 4;
+/**
+ * Carré de la force des obstacles à la position du poisson au-delà duquel il est au contact
+ * (`obstaclePush`) : un obstacle à sa marge ou moins pèse 1 (`proximity`).
+ */
+const CONTACT_PUSH = 1;
+
 const SCRATCH_WALL: Vec3 = { x: 0, y: 0, z: 0 };
 const SCRATCH_OBSTACLE: Vec3 = { x: 0, y: 0, z: 0 };
 const SCRATCH_AVOID: Vec3 = { x: 0, y: 0, z: 0 };
@@ -197,19 +203,7 @@ export function avoidanceInPlace(c: SwimStep): void {
   const { fish } = c;
   probeInPlace(c);
   const wall = wallPush(c);
-  const close = c.closeAvoid && c.food !== null;
-  const obstacle = obstacleAvoidance(
-    fish.x,
-    fish.y,
-    fish.z,
-    c.probeX,
-    c.probeY,
-    c.probeZ,
-    c.obstacles,
-    close ? CLOSE_AVOID_MARGIN : c.def.wallMargin,
-    close ? CLOSE_AVOID_ZONE : AVOID_ZONE,
-    SCRATCH_OBSTACLE,
-  );
+  const obstacle = obstaclePush(c);
   const rawX = wall.x + obstacle.x;
   const rawY = wall.y + obstacle.y;
   const rawZ = wall.z + obstacle.z;
@@ -220,6 +214,54 @@ export function avoidanceInPlace(c: SwimStep): void {
   c.avoidY = c.headY + force.y * AVOID_GAIN;
   c.avoidZ = c.headZ + force.z * AVOID_GAIN;
   c.avoidH = Math.sqrt(c.avoidX * c.avoidX + c.avoidZ * c.avoidZ);
+}
+
+/**
+ * Force des obstacles le long du segment de prospection (`obstacleAvoidance`), en évitement
+ * rapproché (`CLOSE_AVOID_MARGIN`, `CLOSE_AVOID_ZONE`) avec un point visé et `closeAvoid`.
+ *
+ * Poisson qui revient vers son anémone de trop loin (`isLeashReturn`, #1356) et déjà au contact
+ * d'un obstacle (à sa marge ou moins) : la force de la face qu'il touche, pas celle du bout de
+ * la prospection. Au récif de graine 25, un clown nez contre la face d'un bloc collé à la vitre
+ * prospectait jusque dans le bloc, dont la face la plus proche du bout était celle de la vitre :
+ * l'obstacle le poussait vers la vitre, la vitre vers l'anémone, et le retour de l'autre côté ;
+ * il restait des jours sur place (faim à 1,00). Les autres cas gardent la prospection, à l'octet.
+ */
+function obstaclePush(c: SwimStep): Vec3 {
+  const { fish } = c;
+  const close = c.closeAvoid && c.food !== null;
+  const clearance = close ? CLOSE_AVOID_MARGIN : c.def.wallMargin;
+  const range = close ? CLOSE_AVOID_ZONE : AVOID_ZONE;
+  if (isLeashReturn(c.food)) {
+    const { x, y, z } = fish;
+    const touch = obstacleAvoidance(
+      x,
+      y,
+      z,
+      x,
+      y,
+      z,
+      c.obstacles,
+      clearance,
+      range,
+      SCRATCH_OBSTACLE,
+    );
+    if (touch.x * touch.x + touch.y * touch.y + touch.z * touch.z >= CONTACT_PUSH) {
+      return touch;
+    }
+  }
+  return obstacleAvoidance(
+    fish.x,
+    fish.y,
+    fish.z,
+    c.probeX,
+    c.probeY,
+    c.probeZ,
+    c.obstacles,
+    clearance,
+    range,
+    SCRATCH_OBSTACLE,
+  );
 }
 
 /**
