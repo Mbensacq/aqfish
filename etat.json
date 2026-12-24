@@ -19409,6 +19409,24 @@
         }
       },
       "metriques": {}
+    },
+    "537": {
+      "numero": 537,
+      "date": "2026-12-25",
+      "debut": "2026-12-24T23:42:11.576Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T23:42:11.576Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
