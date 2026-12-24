@@ -42,6 +42,8 @@ export const SANS_COUVERTURE = [
   'src/app/sim/world-feeder-eaufroide.spec.ts',
   'src/app/sim/world-feeder-graine-2.spec.ts',
   'src/app/sim/world-feeder-graine-3.spec.ts',
+  'src/app/sim/world-feeder-graines-4-6.spec.ts',
+  'src/app/sim/world-feeder-graines-7-9.spec.ts',
   'src/app/sim/world-feeder-recif-graine-1.spec.ts',
   'src/app/sim/world-feeder-recif-graine-10.spec.ts',
   'src/app/sim/world-feeder-recif-graine-2.spec.ts',

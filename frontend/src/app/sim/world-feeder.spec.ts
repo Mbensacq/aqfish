@@ -62,9 +62,9 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
     () => {
       const { dropped, rotten } = feederRun(1, FINE_STEP_DAYS);
       // Sur la roche du coin (avant le glissement du point d'arrivée) : 30 pourris sur 135 ; au
-      // sol libre à mi-chemin : 15. Critère 4 de #1308, révisé (cycles 513, 515 et 527,
-      // `MAX_ROTTEN_SHARE_TROPICAL`) : au plus 25 % des granulés lâchés pourrissent sur trois
-      // jours.
+      // sol libre à mi-chemin : 15. Garde-fou par graine (`MAX_ROTTEN_SHARE_TROPICAL`, #1336) :
+      // au plus 30 % des granulés lâchés pourrissent sur trois jours ; le critère 4 de #1308
+      // porte sur la moyenne de graines (`world-feeder-graines-4-6.spec.ts`, `-7-9`).
       // 136 depuis #1315 : la ration suit la faim du jour, et les corydoras prennent mieux la
       // nourriture posée au pied du décor. 137 depuis #1327 : les guppys mâles paradent, les
       // repas du bac se répartissent autrement.
