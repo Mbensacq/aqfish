@@ -19316,6 +19316,12 @@
           "debut": "2026-12-24T08:51:54.202Z",
           "fin": "2026-12-24T08:52:23.458Z",
           "note": "Issue #1364 : nuage de sable du corydora qui fouille (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T08:53:13.363Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
