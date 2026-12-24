@@ -1,12 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-import { feederRun } from './feeder-run';
+import { feederRun, type FeederRun } from './feeder-run';
 
 /**
  * Tests de la ration au pas fin pour une autre graine que la graine 1 (#1308), un fichier par
  * graine (`world-feeder-graine-2.spec.ts`, `world-feeder-graine-3.spec.ts`) : une simulation de
  * trois jours coûte 35 à 40 s en local, et deux dans un même fichier pesaient sur un seul
- * processus du job unitaire de la CI, au bord de son délai (#1313).
+ * processus du job unitaire de la CI, au bord de son délai (#1313). Moyenne de graines (#1336) :
+ * `world-feeder-graines-4-6.spec.ts` et `world-feeder-graines-7-9.spec.ts`
+ * (`describeFeederSeedPool`).
  */
 
 /** Jours simulés : trois, comme la graine 1, car le critère 4 de #1308 porte sur trois jours. */
@@ -16,7 +18,8 @@ const DAYS = 3;
 const FINE_STEP_TEST_MS = 400_000;
 
 /**
- * Part des granulés lâchés qui peut pourrir sur trois jours, par graine (critère 4 de #1308,
+ * Part des paillettes lâchées qui peut pourrir sur trois jours au récif par défaut, par graine
+ * (`testing/feeder-reef-suite.ts`). Historique (critère 4 de #1308 au bac tropical,
  * révisé par Planif au cycle 513 à 15 %, puis à 18 % par la revue de la PR #1335, cycle 515).
  * Mesures du cycle 515, graines 1 à 9 : `main` de 9,3 à 17,1 % (moyenne 13,0 %, 17,1 % aux
  * graines 4 et 7), PR #1335 de 10,0 à 17,1 % (moyenne 13,3 %) ; à la seule graine 3, 14 pourris
@@ -26,17 +29,46 @@ const FINE_STEP_TEST_MS = 400_000;
 export const MAX_ROTTEN_SHARE = 0.18;
 
 /**
- * Part des granulés lâchés qui peut pourrir sur trois jours dans le bac tropical par défaut, par
- * graine : 25 %, révisé au cycle 527 (revue de la PR #1357, commentaire sur #1308). Mesures du
- * cycle 527, graines 1 à 9 : `main` de 7,2 à 29,8 % (graine 5 : 42 sur 141), 214 pourris sur
- * 1 249 au total (17,1 %) ; avec la parade du guppy (#1327), de 8,5 à 23,4 %, 214 sur 1 250
- * (17,1 %). Le total ne bouge pas, mais chaque graine bascule de plusieurs points au moindre
- * changement de trajectoire des guppys (qui mange quel granulé) : 18 % par graine mesurait ce
- * bruit. Le comportement d'avant #1308 (21 à 22 %) n'est plus attrapé ici ; il l'est par la faim
- * des corydoras (1,00 dès le deuxième jour, test voisin) et l'ammoniaque (`world-feeder.spec.ts`).
- * Le récif garde `MAX_ROTTEN_SHARE`.
+ * Garde-fou par graine du bac tropical par défaut : au plus 30 % des granulés lâchés pourrissent,
+ * sur trois jours (graines 1 à 3) comme sur les deux premières rations (`describeFeederSeedPool`).
+ * Relevé de 25 % (cycle 527) à 30 % au cycle 532 (#1336) : chaque graine bascule de plusieurs
+ * points au moindre changement de trajectoire des guppys (qui mange quel granulé). Mesures du
+ * cycle 532 sur `main`, trois jours, graines 1 à 9 : de 8,5 à 23,4 % (graine 1 : 32 sur 137) ;
+ * deux rations : de 2,1 à 23,7 %. Le comportement d'avant #1308 (paillettes sur la roche du coin)
+ * n'est pas attrapé graine par graine (de 18,8 à 32,0 % sur trois jours) : il l'est par la
+ * moyenne de trois graines (`MAX_ROTTEN_POOL_SHARE`), la faim des corydoras (1,00 dès le
+ * deuxième jour, test voisin) et l'ammoniaque (`world-feeder.spec.ts`). Le récif garde
+ * `MAX_ROTTEN_SHARE`.
  */
-export const MAX_ROTTEN_SHARE_TROPICAL = 0.25;
+export const MAX_ROTTEN_SHARE_TROPICAL = 0.3;
+
+/**
+ * Rations comptées par la moyenne de graines (`describeFeederSeedPool`) : deux, soit deux jours
+ * au pas fin (bac mis en eau à midi, ration à 9 h, granulés mangés ou pourris avant midi). Le
+ * deuxième jour sépare mieux les deux comportements que le troisième, pour un tiers de calcul en
+ * moins (mesures de `MAX_ROTTEN_POOL_SHARE`).
+ */
+export const POOL_DAYS = 2;
+
+/**
+ * Part des granulés lâchés qui peut pourrir sur les deux premières rations, tous granulés de
+ * trois graines ensemble (#1336) : 18 %. Mesures du cycle 532, pourris sur lâchés :
+ *
+ * | Graines | `main`          | avant #1308 (roche du coin) |
+ * |---------|-----------------|-----------------------------|
+ * | 1 à 3   | 42/274 (15,3 %) | 65/278 (23,4 %)             |
+ * | 4 à 6   | 38/277 (13,7 %) | 58/273 (21,2 %)             |
+ * | 7 à 9   | 39/285 (13,7 %) | 66/283 (23,3 %)             |
+ *
+ * Par graine, `main` va de 2,1 à 23,7 % et l'ancien comportement de 15,6 à 31,5 % : les deux se
+ * recouvrent. Trois graines ensemble ne se recouvrent plus, avec trois points de marge de chaque
+ * côté. Une moyenne de trois graines par fichier, et non de six : un fichier tourne dans un seul
+ * processus, et ses simulations s'enchaînent (`docs/PIEGES.md`, job unitaire).
+ */
+export const MAX_ROTTEN_POOL_SHARE = 0.18;
+
+/** Délai de la moyenne : une simulation de deux jours au pas fin par graine. */
+const POOL_TEST_MS = 3 * FINE_STEP_TEST_MS;
 
 /** Enregistre les tests de la ration au pas fin pour la graine `seed`. */
 export function describeFeederSeed(seed: number): void {
@@ -57,10 +89,10 @@ export function describeFeederSeed(seed: number): void {
       FINE_STEP_TEST_MS,
     );
 
-    // Critère 4 de #1308, révisé (cycles 513, 515 et 527, `MAX_ROTTEN_SHARE_TROPICAL`) : au plus
-    // 25 % de pourris sur trois jours.
+    // Garde-fou par graine (`MAX_ROTTEN_SHARE_TROPICAL`, #1336) : au plus 30 % de pourris sur
+    // trois jours. Le critère 4 de #1308 porte sur la moyenne de graines (`describeFeederSeedPool`).
     it(
-      'au plus 25 % des granulés lâchés pourrissent sur trois jours',
+      'au plus 30 % des granulés lâchés pourrissent sur trois jours',
       () => {
         const { dropped, rotten } = feederRun(seed, DAYS);
         expect(dropped).toBeGreaterThan(0);
@@ -68,5 +100,34 @@ export function describeFeederSeed(seed: number): void {
       },
       FINE_STEP_TEST_MS,
     );
+  });
+}
+
+/**
+ * Enregistre le critère 4 de #1308 sur la moyenne des graines `seeds` (#1336) : tous granulés
+ * des deux premières rations ensemble, au plus `MAX_ROTTEN_POOL_SHARE` pourrissent ; chaque
+ * graine reste sous le garde-fou `MAX_ROTTEN_SHARE_TROPICAL`.
+ */
+export function describeFeederSeedPool(seeds: readonly number[]): void {
+  describe(`part pourrie de deux rations au pas fin, graines ${seeds.join(', ')} (#1336)`, () => {
+    let runs: readonly FeederRun[];
+
+    beforeAll(() => {
+      runs = seeds.map((seed) => feederRun(seed, POOL_DAYS));
+    }, POOL_TEST_MS);
+
+    it('au plus 18 % des granulés des trois graines pourrissent', () => {
+      const rotten = runs.reduce((sum, run) => sum + run.rotten, 0);
+      const dropped = runs.reduce((sum, run) => sum + run.dropped, 0);
+      // Une ration de 45 granulés par jour et par graine au moins (`feederRation`).
+      expect(dropped).toBeGreaterThanOrEqual(seeds.length * POOL_DAYS * 45);
+      expect(rotten).toBeLessThanOrEqual(dropped * MAX_ROTTEN_POOL_SHARE);
+    });
+
+    it('au plus 30 % des granulés de chaque graine pourrissent', () => {
+      for (const run of runs) {
+        expect(run.rotten).toBeLessThanOrEqual(run.dropped * MAX_ROTTEN_SHARE_TROPICAL);
+      }
+    });
   });
 }

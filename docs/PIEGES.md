@@ -57,6 +57,16 @@ haut de sa section.
   mais dépend de la faim de départ : 1 à 4 pourris sur 45 jusqu'à 10 h, 9 à 27 jusqu'à 13 h
   selon l'heure de mise en eau, des granulés encore présents à la fin. Pour une moyenne de
   graines, il faut les trois jours ou une autre mesure. (2026-12-24)
+- **Moyenne de graines et processus du job unitaire** (cycle 532, #1336) : avec `isolate: false`,
+  le cache des simulations (`testing/feeder-run.ts`) ne se partage qu'entre fichiers d'un même
+  processus. Une moyenne sur six graines dans un fichier enchaîne six simulations dans un seul
+  processus (deux jours au pas fin : 35 s chacune en local) ; une moyenne qui réutiliserait les
+  graines 1 à 3 des autres fichiers les recalculerait. D'où une moyenne de trois graines par
+  fichier (`world-feeder-graines-4-6`, `-7-9`). Mesure à la même occasion : par graine, la part
+  pourrie de `main` (2,1 à 23,7 % sur deux rations) recouvre celle d'avant #1308 (15,6 à 31,5 %) ;
+  trois graines ensemble, plus (13,7 à 15,3 % contre 21,2 à 23,4 %). Mise en eau à 8 h pour
+  avancer la première ration : aucune différence entre les deux comportements, première ration
+  pourrie à plus de la moitié faute de faim. (2026-12-24)
 - **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
   (cycle 509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s
   (job annulé sur `bb88334`). Le journal du runner (`tests 2012.91s` pour 786 s de mur) montre
