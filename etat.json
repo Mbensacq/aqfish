@@ -19352,6 +19352,12 @@
           "debut": "2026-12-24T10:48:44.715Z",
           "fin": "2026-12-24T10:49:17.649Z",
           "note": "Issue #1365 : crevette cerise qui grignote, mandibules et pause visibles (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-24T10:50:03.841Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
