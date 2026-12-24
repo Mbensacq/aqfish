@@ -34,6 +34,20 @@ haut de sa section.
   les graines 2 et 3, `src/app/sim` tombait de 99,68 à 99,63 % (`dailyPellets`,
   `feederRation`, lâcher de `dropFeederRations`), d'où `feeder-ration.spec.ts`, tests courts
   sortis de `world-feeder.spec.ts`. (2026-12-23)
+- **Poisson-clown coincé nez contre un corail : deux virages qui s'annulent** (cycle 529,
+  #1356) : au récif de graine 25, les clowns revenant vers leur anémone, cachée derrière un
+  corail, restaient des jours à la même place (vitesse non nulle, position figée, faim à 1,00).
+  L'évitement les tournait du côté du virage en cours (`deflect`, `side`), le retour vers
+  l'anémone de l'autre : cap figé face à l'obstacle. Le retour (`isLeashReturn`) contourne
+  maintenant du côté de l'anémone. **Ne pas l'étendre à la nourriture** : essayé, un clown de
+  la graine 5 ne mangeait plus rien. Un clown de la graine 25 reste coincé après la première
+  ration (cap qui saute de 0,04 rad tous les six pas : piste `sim/novelty.ts`, distributeur
+  nouveau). Sonder une faim figée : position et `yaw` pas à pas. (2026-12-24)
+- **Part pourrie de la première ration d'un bac neuf : pas un indicateur** (cycle 529, #1336) :
+  mesurer la ration seule (horloge à 6 ou 7 h, quatre heures de jeu) coûte 2 s par graine,
+  mais dépend de la faim de départ : 1 à 4 pourris sur 45 jusqu'à 10 h, 9 à 27 jusqu'à 13 h
+  selon l'heure de mise en eau, des granulés encore présents à la fin. Pour une moyenne de
+  graines, il faut les trois jours ou une autre mesure. (2026-12-24)
 - **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
   (cycle 509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s
   (job annulé sur `bb88334`). Le journal du runner (`tests 2012.91s` pour 786 s de mur) montre
