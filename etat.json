@@ -19682,6 +19682,12 @@
           "debut": "2026-12-25T13:11:07.978Z",
           "fin": "2026-12-25T14:13:06.892Z",
           "note": "PR #1392 : cube partagé + purge gorge + délais world.spec (#1385, #1387, #1391), CI verte ; verify local sans e2e ; captures identiques à c543 ; pied Generated réajouté au corps de PR par l'environnement"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T14:13:49.369Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
