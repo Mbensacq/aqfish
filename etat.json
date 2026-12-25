@@ -19460,6 +19460,12 @@
           "debut": "2026-12-25T02:05:43.480Z",
           "fin": "2026-12-25T02:06:52.651Z",
           "note": "Issue #1381 : Rétro sprint 77 ; issues #1378 à #1380 créées pour c540-c542 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T02:07:41.041Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
