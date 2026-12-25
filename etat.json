@@ -19453,7 +19453,7 @@
       "type": "retro",
       "issue": 1381,
       "pr": 1382,
-      "version": null,
+      "version": "v1.65.6",
       "phases": {
         "planif": {
           "statut": "termine",
