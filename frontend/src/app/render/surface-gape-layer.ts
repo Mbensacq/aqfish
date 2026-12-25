@@ -3,7 +3,6 @@ import {
   type BufferGeometry,
   Color,
   DynamicDrawUsage,
-  Euler,
   Group,
   InstancedMesh,
   Matrix4,
@@ -14,10 +13,16 @@ import {
 
 import { bodyScale } from '../sim/fish-growth';
 import { SPECIES, speciesVariantIndex, speciesVariants } from '../sim/species';
-import { SURFACE_GAPERS, surfaceGape, surfaceGapeNod } from '../sim/surface-gape';
+import { SURFACE_GAPERS, surfaceGape } from '../sim/surface-gape';
 import type { Fish } from '../sim/swimmer';
-import { FISH_RENDER_ORDER, type BehaviorFrame } from './fish-layer';
+import { FISH_RENDER_ORDER } from './fish-layer';
 import { SILHOUETTES, voxelSize, type FishTemplate } from './fish-model';
+import {
+  FishOrientation,
+  interpolateFishPose,
+  type BehaviorFrame,
+  type FishPose,
+} from './fish-pose';
 
 /** Bouches ouvertes affichées en même temps, au plus (autant que de ronds à la surface). */
 export const SURFACE_GAPE_CAPACITY = 8;
@@ -90,7 +95,9 @@ export class SurfaceGapeLayer {
   private readonly baseColor = new Color(MOUTH_COLOR);
   private readonly body = new Matrix4();
   private readonly mouth = new Matrix4();
-  private readonly euler = new Euler();
+  /** Même orientation que le corps (pose interpolée, ondulation, gestes ; #1376). */
+  private readonly orientation = new FishOrientation();
+  private readonly pose: FishPose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, phase: 0 };
   private readonly rotation = new Quaternion();
   private readonly position = new Vector3();
   private readonly scale = new Vector3();
@@ -120,10 +127,12 @@ export class SurfaceGapeLayer {
 
   /**
    * Pose la bouche de chaque poisson de `fishes` qui gobe à la surface, d'après les ronds de
-   * `frame` (`seed` : graine du monde, pour la robe et donc le gabarit) ; sans `frame`, aucune.
+   * `frame` (`seed` : graine du monde, pour la robe et donc le gabarit), à la pose interpolée
+   * avec `alpha` ∈ [0, 1] comme le corps (`FishLayer.update`) ; sans `frame`, aucune.
    */
-  update(fishes: readonly Fish[], seed: number, frame: BehaviorFrame | null): void {
+  update(fishes: readonly Fish[], alpha: number, seed: number, frame: BehaviorFrame | null): void {
     let shown = 0;
+    this.orientation.fishes = fishes;
     const ripples = frame?.surfaceRipples;
     if (this.enabled && frame !== null && ripples !== undefined && ripples.length > 0) {
       for (let i = 0; i < fishes.length && shown < SURFACE_GAPE_CAPACITY; i++) {
@@ -132,6 +141,7 @@ export class SurfaceGapeLayer {
           ? surfaceGape(fish, fishes, ripples, frame.time, this.surfaceY)
           : 0;
         if (gape > 0) {
+          interpolateFishPose(fish, alpha, this.pose);
           this.place(shown++, fish, gape, seed, frame);
         }
       }
@@ -143,16 +153,19 @@ export class SurfaceGapeLayer {
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 
-  /** Pose la bouche de `fish` (instance `slot`), ouverte de `gape` ∈ ]0, 1]. */
+  /**
+   * Pose la bouche de `fish` (instance `slot`), ouverte de `gape` ∈ ]0, 1], à sa pose
+   * interpolée `this.pose`.
+   */
   private place(slot: number, fish: Fish, gape: number, seed: number, frame: BehaviorFrame): void {
     const def = SPECIES[fish.species];
     const variant = speciesVariants(def)[speciesVariantIndex(def, fish.id, seed)];
     const at = mouthPlacement(SILHOUETTES[variant.silhouette], fish.species, variant.scale);
-    // Même orientation que le corps (`FishLayer.orient`, sans ondulation, museau relevé par la
-    // gobée), même croissance.
-    this.euler.set(0, -fish.yaw, fish.pitch + surfaceGapeNod(gape, frame.motion));
-    this.rotation.setFromEuler(this.euler);
-    this.position.set(fish.x, fish.y, fish.z);
+    // Même pose que le corps (`FishLayer.update`) : interpolée, ondulation, museau relevé par
+    // la gobée, même croissance.
+    const pose = this.pose;
+    this.rotation.setFromEuler(this.orientation.orient(fish, pose, seed, frame, def));
+    this.position.set(pose.x, pose.y, pose.z);
     this.scale.setScalar(bodyScale(fish, frame.time));
     this.body.compose(this.position, this.rotation, this.scale);
     // Ouverte : un voxel de long, de haut un à deux voxels selon l'ouverture, toute la tête.

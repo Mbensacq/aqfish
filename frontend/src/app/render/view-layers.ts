@@ -33,7 +33,7 @@ import { SurfaceRippleLayer } from './surface-ripple-layer';
 import { SurfaceGapeLayer } from './surface-gape-layer';
 import { SandPuffLayer } from './sand-puff-layer';
 import { ShrimpGrazeLayer } from './shrimp-graze-layer';
-import type { BehaviorFrame } from './fish-layer';
+import { writeBehaviorFrame, type BehaviorFrame, type WritableBehaviorFrame } from './fish-pose';
 import { WaterLightLayer } from './water-light';
 import { LightRaysLayer, LIGHT_RAY_ENVIRONMENTS } from './light-rays-layer';
 
@@ -122,7 +122,7 @@ export class ViewLayers {
   /** Bouches des koïs et poissons rouges qui gobent en surface (#1366) : ajoutées en dernier. */
   readonly surfaceGape: SurfaceGapeLayer;
   /** Contexte des gestes complété de la surface de l'eau (#1366), réécrit par `updateFish`. */
-  private readonly fishFrame: BehaviorFrame;
+  private readonly fishFrame: WritableBehaviorFrame;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
   readonly all: readonly SceneLayer[];
 
@@ -249,13 +249,13 @@ export class ViewLayers {
     const frame =
       behavior === null
         ? null
-        : Object.assign(this.fishFrame, behavior, { surfaceY: this.surfaceGape.surfaceY });
+        : writeBehaviorFrame(this.fishFrame, behavior, behavior.motion, this.surfaceGape.surfaceY);
     for (const layer of this.fish) {
       layer.update(entities, alpha, seed, frame, dead);
     }
     this.sandPuffs.update(entities, seed, behavior?.time ?? 0, behavior?.landedFood ?? false);
     this.shrimpGraze.update(behavior === null ? NO_FISH : entities, seed, behavior?.time ?? 0);
-    this.surfaceGape.update(behavior === null ? NO_FISH : entities, seed, frame);
+    this.surfaceGape.update(behavior === null ? NO_FISH : entities, alpha, seed, frame);
   }
 
   /**

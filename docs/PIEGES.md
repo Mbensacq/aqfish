@@ -3164,3 +3164,13 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   besoin `fort` ne pousse plus, elle ne dépérit que sous ce seuil. Aucune plante du décor par
   défaut n'est exigeante (élodée partout) : un bac de départ en veut une par
   `ScenarioStartTank.fragilePlant`. (2026-12-19)
+- **Pas de gros plan en caméra libre hors de la pièce** (cycle 537, #1376) : `libre=` n'agit
+  qu'avec la pièce affichée (`piece=1`, environnement tropical seul, `ROOM_ENVIRONMENTS`), et
+  l'orbite est figée en capture (molette sans effet). Pour un détail du bassin ou d'un autre
+  milieu, capturer en 3840 × 2160 (le pixel d'art garde sa taille à l'écran : quatre fois plus
+  de détail sur le même champ) et recadrer avec `clip` (`bassin-*-gobee-surface-pres`).
+  (2026-12-25)
+- **Pièce posée sur un poisson : même pose que le corps** (cycle 537, #1376) : la bouche de la
+  gobée se posait sur `fish.x/yaw` bruts, avec un ordre d'angles par défaut (`XYZ`) au lieu de
+  celui du corps (`YZX`). Toute pièce attachée à un poisson passe par `FishOrientation`
+  (`render/fish-pose.ts`) : pose interpolée (`alpha`), ondulation et gestes. (2026-12-25)

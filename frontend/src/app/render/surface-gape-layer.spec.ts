@@ -2,11 +2,11 @@ import type { InstancedMesh, MeshBasicMaterial } from 'three';
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 
 import { environmentWater } from '../sim/environment';
-import { SPECIES, type SpeciesId } from '../sim/species';
+import { SPECIES, speciesVariantIndex, type SpeciesId } from '../sim/species';
 import { SURFACE_GAPE_NOD } from '../sim/surface-gape';
 import type { SurfaceRipple } from '../sim/surface-ripples';
 import type { Fish } from '../sim/swimmer';
-import { gapeNod, type BehaviorFrame } from './fish-layer';
+import { FishLayer, gapeNod, type BehaviorFrame } from './fish-layer';
 import { KOI_FISH } from './fish-model';
 import { ROUGE_FISH } from './fish-templates-eau-froide';
 import { mouthPlacement, SURFACE_GAPE_CAPACITY, SurfaceGapeLayer } from './surface-gape-layer';
@@ -64,27 +64,27 @@ describe('render/surface-gape-layer : bouche du koï qui gobe en surface (#1366)
     const rouge = fish('rouge', 1, 0.5);
     const fishes = [koi, rouge];
     const ripples = [ripple, { x: 0.5, z: 0, at: 10.05 }];
-    layer.update(fishes, 42, frame(ripples, 10.15));
+    layer.update(fishes, 1, 42, frame(ripples, 10.15));
     expect(layer.count).toBe(2);
-    layer.update(fishes, 42, frame(ripples, 10.32));
+    layer.update(fishes, 1, 42, frame(ripples, 10.32));
     expect(layer.count).toBe(1);
-    layer.update(fishes, 42, frame(ripples, 10.4));
+    layer.update(fishes, 1, 42, frame(ripples, 10.4));
     expect(layer.count).toBe(0);
     layer.dispose();
   });
 
   it('aucune bouche sous la surface, sans ronds, sans contexte, ou mouvements réduits', () => {
     const layer = new SurfaceGapeLayer(SURFACE);
-    layer.update([fish('koi', 0, 0, SURFACE - 0.25)], 42, frame([ripple], 10.15));
+    layer.update([fish('koi', 0, 0, SURFACE - 0.25)], 1, 42, frame([ripple], 10.15));
     expect(layer.count).toBe(0);
-    layer.update([fish('koi', 0)], 42, frame(undefined, 10.15));
+    layer.update([fish('koi', 0)], 1, 42, frame(undefined, 10.15));
     expect(layer.count).toBe(0);
-    layer.update([fish('koi', 0)], 42, null);
+    layer.update([fish('koi', 0)], 1, 42, null);
     expect(layer.count).toBe(0);
-    layer.update([fish('neon', 0, 0, SURFACE - 0.01)], 42, frame([ripple], 10.15));
+    layer.update([fish('neon', 0, 0, SURFACE - 0.01)], 1, 42, frame([ripple], 10.15));
     expect(layer.count).toBe(0);
     layer.setEnabled(false);
-    layer.update([fish('koi', 0)], 42, frame([ripple], 10.15));
+    layer.update([fish('koi', 0)], 1, 42, frame([ripple], 10.15));
     expect(layer.count).toBe(0);
     layer.dispose();
   });
@@ -92,7 +92,7 @@ describe('render/surface-gape-layer : bouche du koï qui gobe en surface (#1366)
   it('bouche au bout du museau, museau relevé comme le corps', () => {
     const layer = new SurfaceGapeLayer(SURFACE);
     const koi = fish('koi', 0);
-    layer.update([koi], 42, frame([ripple], 10.15));
+    layer.update([koi], 1, 42, frame([ripple], 10.15));
     const m = new Matrix4();
     mesh(layer).getMatrixAt(0, m);
     const position = new Vector3();
@@ -107,6 +107,34 @@ describe('render/surface-gape-layer : bouche du koï qui gobe en surface (#1366)
     expect(gapeNod(koi, [koi], frame([ripple], 10.15))).toBeCloseTo(SURFACE_GAPE_NOD, 5);
     expect(gapeNod(koi, [koi], frame([ripple], 10.15, 0))).toBe(0);
     expect(gapeNod(koi, [koi], { time: 10.15, motion: 1 })).toBe(0);
+    layer.dispose();
+  });
+
+  it('bouche à la pose interpolée du corps (alpha < 1), ondulation et gobée comprises', () => {
+    const layer = new SurfaceGapeLayer(SURFACE);
+    // Pas précédent en retrait, cap et battement en cours : la pose interpolée diffère du pas.
+    const koi = { ...fish('koi', 0), px: -0.2, pyaw: -0.4, yaw: 0.2, pphase: 0.3, phase: 1.4 };
+    const behavior = frame([ripple], 10.15);
+    const alpha = 0.4;
+    layer.update([koi], alpha, 42, behavior);
+    expect(layer.count).toBe(1);
+    const variant = speciesVariantIndex(SPECIES.koi, koi.id, 42);
+    const body = new FishLayer(SPECIES.koi, 1, variant);
+    body.update([koi], alpha, 42, behavior);
+    const bodyMatrix = new Matrix4();
+    (body.object.children[0] as InstancedMesh).getMatrixAt(0, bodyMatrix);
+    const at = mouthPlacement(KOI_FISH, 'koi');
+    const expected = new Vector3(at.x, at.y, 0).applyMatrix4(bodyMatrix);
+    const m = new Matrix4();
+    mesh(layer).getMatrixAt(0, m);
+    const position = new Vector3().setFromMatrixPosition(m);
+    expect(position.distanceTo(expected)).toBeLessThan(1e-6);
+    // Rien à voir avec le pas courant brut : décalage d'une fraction de pas.
+    const raw = new Vector3(at.x, at.y, 0).applyMatrix4(
+      new Matrix4().makeRotationY(-koi.yaw).setPosition(koi.x, koi.y, koi.z),
+    );
+    expect(position.distanceTo(raw)).toBeGreaterThan(0.01);
+    body.dispose();
     layer.dispose();
   });
 
@@ -125,7 +153,7 @@ describe('render/surface-gape-layer : bouche du koï qui gobe en surface (#1366)
       fish('koi', i, i * 0.2),
     );
     const ripples = fishes.map((f) => ({ x: f.x, z: 0, at: 10 }));
-    layer.update(fishes, 42, frame(ripples, 10.15));
+    layer.update(fishes, 1, 42, frame(ripples, 10.15));
     expect(layer.count).toBe(SURFACE_GAPE_CAPACITY);
     layer.setBrightness(0.5);
     const color = (mesh(layer).material as MeshBasicMaterial).color;
