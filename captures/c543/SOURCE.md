@@ -1,0 +1,1 @@
+Branche cycle/c543-nuage-sable-lisible, PR #1390, commit 2533ec3d, captures Playwright par défaut (graine par défaut). Seules front-fouille, three-quarter-fouille et side-gouramis-air diffèrent de la série précédente.
