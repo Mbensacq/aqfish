@@ -19438,10 +19438,10 @@
           "note": "Verdict OK sur PR #1377, 0 bug, captures c537 publiées (188 identiques sauf gobée voulue) ; verify local non terminé (délai), CI verte ; pied Generated réinjecté au corps de PR par l'environnement"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T01:24:10.747Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T02:04:57.232Z",
+          "note": "PR #1377 fusionnée → v1.65.5 (release CI OK, main verte à 92d877e3) ; #1376 close ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
