@@ -259,9 +259,6 @@ test.describe('Captures', () => {
     // Eau douce, lot 3 (#391) : tétras braise, mollys noirs et gouramis miel seuls.
     { name: 'three-quarter-eau-douce-lot3', query: FRESHWATER_LOT3 },
     { name: 'front-eau-douce-lot3', query: `${FRESHWATER_LOT3}&camera=front` },
-    // Montée à l'air des gouramis (#1325) : graine 42, à 30 s, un gourami nain part vers la
-    // surface, museau levé (sonde au pas fin).
-    { name: 'side-gouramis-air', query: `${LABYRINTH_AIR}&camera=side` },
     // Eau douce, lot 4 (#425) : xiphos, crevettes cerises et néritines zèbres seuls.
     { name: 'three-quarter-eau-douce-lot4', query: FRESHWATER_LOT4 },
     { name: 'front-eau-douce-lot4', query: `${FRESHWATER_LOT4}&camera=front` },
@@ -444,6 +441,21 @@ test.describe('Captures', () => {
       expect(errors).toEqual([]);
     });
   }
+
+  // Montée à l'air des gouramis (#1325, #1347) : graine 42, à 33,7 s (temps propre : le `time=`
+  // commun passerait devant), le gourami nain d'identifiant 25 touche la surface et y fait naître
+  // une ride (sonde au pas de 0,1 s : il part à 30 s, touche à 33,7 s, redescend ensuite).
+  test('angle side-gouramis-air', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`/?capture=1&seed=${SEED}&camera=side&time=33.7&${LABYRINTH_AIR}`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.screenshot({
+      path: join(OUTPUT_DIR, 'side-gouramis-air.png'),
+      animations: 'disabled',
+    });
+    expect(errors).toEqual([]);
+  });
 
   // Broutage contre la vitre (#1374) : même colonie à 53 s (temps propre : le `time=` commun
   // passerait devant), une crevette dressée contre la vitre gauche, une autre contre la vitre
