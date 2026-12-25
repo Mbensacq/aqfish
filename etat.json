@@ -19642,10 +19642,10 @@
           "note": "Issue #1372 : nuage de sable du corydora plus lisible, avec #1347 si même PR (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T11:17:57.067Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T12:05:53.129Z",
+          "note": "PR #1390 : nuage de sable plus lisible + gourami à la surface (#1372, #1347), CI verte ; verify local : format, lint, 553 fichiers unitaires, build OK, e2e interrompu (CI verte) ; pied Generated réajouté au corps de PR par l'environnement"
         }
       },
       "metriques": {}
