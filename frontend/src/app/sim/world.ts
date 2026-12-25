@@ -1,10 +1,9 @@
 import { assertSeed } from '../core/random/prng';
 import {
   createWalker,
-  hasCleaningWalker,
-  neighborsInto,
   stepWalker,
-  type WalkerNeighbor,
+  walkerSurroundingsInto,
+  type WalkerSurroundings,
 } from './axolotl';
 import { createFrog, stepFrog } from './frog';
 import { stepDeadInPlace } from './mortality';
@@ -646,8 +645,8 @@ interface SwimPass {
   /** Courant (issue #460) : vitesse de l'eau, et vrai s'il n'est pas coupé. */
   flow: CurrentVelocity;
   flowing: boolean;
-  /** Voisins vus par la crevette nettoyeuse (issue #669), positions du début du pas. */
-  neighbors: readonly WalkerNeighbor[];
+  /** Entourage des marcheurs : voisins du début du pas (#669), repas et repos (#1378). */
+  around: Mutable<WalkerSurroundings>;
   /** Le dernier point visé est un broutage (`swimmerTarget`). */
   grazing: boolean;
   /** Attente du repas au distributeur (issue #906), facteur nul sans distributeur. */
@@ -682,7 +681,7 @@ const PASS: SwimPass = {
   plants: [],
   flow: CURRENT_SCRATCH,
   flowing: false,
-  neighbors: [],
+  around: {},
   grazing: false,
   meal: { factor: 0, x: 0, z: 0 },
   eaten: 0,
@@ -724,7 +723,7 @@ function prepareSwimPass(
   pass.plants = pass.fryPresent ? fryPlants(world.decor) : NO_PLANTS;
   pass.flow = worldCurrentVelocity(world, CURRENT_SCRATCH);
   pass.flowing = pass.flow.x !== 0 || pass.flow.z !== 0;
-  pass.neighbors = hasCleaningWalker(fishes) ? neighborsInto(fishes, NEIGHBORS) : fishes;
+  walkerSurroundingsInto(pass.around, fishes, world, pass.intensity);
   return pass;
 }
 
@@ -745,7 +744,7 @@ function swimOneInPlace(
   const { seed, time, obstacles } = world;
   if (SPECIES[fish.species].walker !== undefined) {
     const ground = groundFor(pass.place, pass.key);
-    stepWalker(fish, dt, seed, time, bounds, ground, obstacles, pass.neighbors);
+    stepWalker(fish, dt, seed, time, bounds, ground, pass.around);
     return;
   }
   if (SPECIES[fish.species].amphibian !== undefined) {
@@ -923,8 +922,6 @@ function restoreHunger(fishes: Mutable<Entity>[]): void {
 const FOOD_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
 /** Garde de la ponte du pas (issue #670), réutilisée d'un pas à l'autre (aucune allocation). */
 const GUARD = noGuard();
-/** Instantané des habitants au début du pas, lu par l'approche des poissons (issue #669). */
-const NEIGHBORS: Mutable<WalkerNeighbor>[] = [];
 /** Point visé par le gardien de la ponte (aucune allocation). */
 const GUARD_TARGET: Vec3 = { x: 0, y: 0, z: 0 };
 

@@ -14,7 +14,7 @@
     "max-params": 10
   },
   "sim/axolotl.ts": {
-    "max-params": 8
+    "max-params": 7
   },
   "sim/bank-decor.ts": {
     "max-params": 6
@@ -66,7 +66,7 @@
     "max-params": 6
   },
   "sim/world.ts": {
-    "max-lines": 706,
+    "max-lines": 704,
     "max-params": 6
   },
   "ui/aquarium-host/aquarium-host.ts": {
