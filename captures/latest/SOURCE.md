@@ -1,2 +1,5 @@
-Branche cycle/c540-axolotl-bouffee-air, PR #1384, commit fe7c2637, graine par défaut (42 pour la sonde de gobée), cycle 540.
-Captures générées par npm run captures (QA, 2026-12-25).
+Branche : cycle/c541-gorge-grenouille
+PR : #1386
+Commit : ef1aac2f
+Graine : défaut des captures
+Temps : 12 s et 12,5 s (gorge)
