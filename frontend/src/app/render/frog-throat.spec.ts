@@ -183,6 +183,23 @@ describe('render/frog-throat-layer : gorge sous la tête (#1379)', () => {
     calm.dispose();
   });
 
+  it('oublie le saut d’une grenouille absente de la liste (morte ou retirée, #1387)', () => {
+    const layer = new FrogThroatLayer(SURFACE);
+    layer.update(
+      [animal(1, SURFACE + 0.05, 0.1), animal(2, SURFACE + 0.05, 0.1)],
+      1,
+      SEED,
+      frame(5),
+    );
+    expect(layer.rememberedHops).toBe(2);
+    layer.update([animal(2)], 1, SEED, frame(5.5));
+    expect(layer.rememberedHops).toBe(1);
+    // Sans temps des gestes, la liste passée est vide (`NO_FISH`) : plus rien n'est retenu.
+    layer.update([], 1, SEED, null);
+    expect(layer.rememberedHops).toBe(0);
+    layer.dispose();
+  });
+
   it(`au plus ${FROG_THROAT_CAPACITY} gorges`, () => {
     const layer = new FrogThroatLayer(SURFACE);
     const frogs = Array.from({ length: FROG_THROAT_CAPACITY + 2 }, (_, i) => animal(i + 1));

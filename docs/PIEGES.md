@@ -1711,6 +1711,9 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   (`render/aquarium-view`, `core/capture`, `core/keyboard`, `ui/`) échouent : normal, elles
   ne tournent que dans `ng test` ; leurs durées ne sont pas mesurées par cet outil.
   (2026-10-27)
+  Cycle 544 (#1391) : `world.spec.ts` « guppys … après 300 s » (1,4 s en local) a mis 16,1 s
+  en CI : rapport proche de 12, pas de 7. Un test à 15 s doit rester sous ≈ 1 s en local ;
+  au-delà, 30 s (fait aussi pour « graine N : 20 poissons sur 10 000 pas », 0,9 s). (2026-12-25)
 - **Tests de mutation : `FixtureParseError` avec Vitest 4** (#166) : le lanceur
   `@stryker-mutator/vitest-runner` 9.0.1 écrivait `afterAll((suite) => …)` dans son fichier
   de préparation ; Vitest 4 lit le premier argument d'un crochet comme un contexte de

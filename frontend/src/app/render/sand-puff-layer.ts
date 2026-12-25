@@ -1,18 +1,10 @@
-import {
-  BoxGeometry,
-  type BufferGeometry,
-  Color,
-  DynamicDrawUsage,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  MeshBasicMaterial,
-} from 'three';
+import { Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
 
 import { FORAGE_AHEAD } from '../sim/behaviors';
 import { SAND_PUFF_SECONDS, sandPuffAge } from '../sim/sand-puffs';
 import type { Fish } from '../sim/swimmer';
 import type { Box3 } from '../sim/tank';
+import { bareCube } from './bare-geometry';
 
 /** Grains d'un nuage. */
 export const SAND_PUFF_GRAINS = 12;
@@ -62,19 +54,6 @@ export function sandGrainSize(k: number): number {
 }
 
 /**
- * Cube de côté 1 sans index, normales ni coordonnées de texture : un seul tampon WebGL (les
- * positions) en plus de celui des matrices d'instances.
- */
-function grainGeometry(): BufferGeometry {
-  const indexed = new BoxGeometry(1, 1, 1);
-  const geometry = indexed.toNonIndexed();
-  indexed.dispose();
-  geometry.deleteAttribute('normal');
-  geometry.deleteAttribute('uv');
-  return geometry;
-}
-
-/**
  * Nuages de sable des corydoras qui fouillent (issue #1364, `sim/sand-puffs.ts`) : quelques
  * grains en cubes d'un ou deux pixels, couleur plate du sable vu à travers l'eau (`sandPuffTone`), qui
  * se soulèvent devant le museau et retombent, au temps simulé (contrat de capture). Un maillage
@@ -85,7 +64,7 @@ function grainGeometry(): BufferGeometry {
  */
 export class SandPuffLayer {
   readonly object = new Group();
-  private readonly geometry = grainGeometry();
+  private readonly geometry = bareCube();
   private readonly material: MeshBasicMaterial;
   private readonly mesh: InstancedMesh;
   private readonly baseColor: Color;

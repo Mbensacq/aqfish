@@ -1,6 +1,4 @@
 import {
-  BoxGeometry,
-  type BufferGeometry,
   Color,
   DynamicDrawUsage,
   Group,
@@ -14,6 +12,7 @@ import {
 import { bodyScale } from '../sim/fish-growth';
 import { SPECIES, speciesVariantIndex, speciesVariants } from '../sim/species';
 import type { Fish } from '../sim/swimmer';
+import { bareCube } from './bare-geometry';
 import { FISH_RENDER_ORDER } from './fish-layer';
 import { SILHOUETTES, voxelSize, type FishTemplate } from './fish-model';
 import {
@@ -73,16 +72,6 @@ export function throatPlacement(
   };
 }
 
-/** Cube de côté 1 sans index, normales ni coordonnées de texture (un seul tampon WebGL). */
-function cubeGeometry(): BufferGeometry {
-  const indexed = new BoxGeometry(1, 1, 1);
-  const geometry = indexed.toNonIndexed();
-  indexed.dispose();
-  geometry.deleteAttribute('normal');
-  geometry.deleteAttribute('uv');
-  return geometry;
-}
-
 /**
  * Gorge de la grenouille qui bat au repos (issue #1379, `render/frog-throat.ts`) : un bloc du
  * rouge du ventre dans l'encoche sous le museau, qui gonfle vers l'avant et vers le bas. Ni en
@@ -94,7 +83,7 @@ function cubeGeometry(): BufferGeometry {
  */
 export class FrogThroatLayer {
   readonly object = new Group();
-  private readonly geometry = cubeGeometry();
+  private readonly geometry = bareCube();
   private readonly baseColor = new Color(SPECIES.grenouille.colors.belly);
   private readonly material: MeshBasicMaterial;
   private readonly mesh: InstancedMesh;
@@ -105,14 +94,20 @@ export class FrogThroatLayer {
   private readonly rotation = new Quaternion();
   private readonly position = new Vector3();
   private readonly scale = new Vector3();
-  /** Dernier instant (temps simulé) où chaque grenouille a été vue en plein saut. */
+  /**
+   * Dernier instant (temps simulé) où chaque grenouille a été vue en plein saut. Purgée à chaque
+   * image des grenouilles absentes de la liste passée (mortes ou retirées, #1387).
+   */
   private readonly lastHop = new Map<number, number>();
+  /** Grenouilles vues à l'image courante (réutilisé, aucune allocation par image). */
+  private readonly present = new Set<number>();
   private enabled = true;
   private shown = 0;
 
   /** `surfaceY` : altitude de la surface de l'eau, en mètres. */
   constructor(readonly surfaceY: number) {
     this.object.name = 'gorges-grenouilles';
+    // Comme les poissons : couleur plate, après l'eau et le verre (file des transparents, #1387).
     this.material = new MeshBasicMaterial({ color: this.baseColor, transparent: true });
     this.mesh = new InstancedMesh(this.geometry, this.material, FROG_THROAT_CAPACITY);
     this.mesh.name = 'gorges-grenouilles';
@@ -147,10 +142,32 @@ export class FrogThroatLayer {
         }
       }
     }
+    this.forgetAbsent(fishes);
     if (this.shown > 0 || this.mesh.count > 0) {
       this.mesh.count = this.shown;
       this.mesh.instanceMatrix.needsUpdate = true;
     }
+  }
+
+  /** Retire de `lastHop` les grenouilles absentes de `fishes` (mortes ou retirées du bac). */
+  private forgetAbsent(fishes: readonly Fish[]): void {
+    if (this.lastHop.size === 0) {
+      return;
+    }
+    this.present.clear();
+    for (const fish of fishes) {
+      this.present.add(fish.id);
+    }
+    for (const id of this.lastHop.keys()) {
+      if (!this.present.has(id)) {
+        this.lastHop.delete(id);
+      }
+    }
+  }
+
+  /** Grenouilles dont un saut est retenu (tests). */
+  get rememberedHops(): number {
+    return this.lastHop.size;
   }
 
   /** Secondes depuis le dernier saut vu de `fish` (`Infinity` : aucun, ou temps revenu avant). */

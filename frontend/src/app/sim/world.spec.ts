@@ -203,8 +203,8 @@ describe('monde peuplé', () => {
         }
       }
     }
-    // 18 000 pas : délai explicite (docs/PIEGES.md, « délai Vitest »), vu à 5,2 s sous couverture.
-  }, 15_000);
+    // 18 000 pas : délai explicite (docs/PIEGES.md, « délai Vitest ») ; 16,1 s vu en CI (#1391).
+  }, 30_000);
 
   it('effectif nul : monde vide', () => {
     expect(createWorld(42, [{ species: 'neon', count: 0 }]).entities).toEqual([]);
@@ -381,7 +381,7 @@ describe('obstacles', () => {
     },
     // Délai explicite (#244, docs/PIEGES.md, Tests) : ~0,7 s par graine en local, plus de 5 s
     // sur un runner de CI lent sous couverture ; le nombre de pas et de poissons ne change pas.
-    15_000,
+    30_000,
   );
 });
 

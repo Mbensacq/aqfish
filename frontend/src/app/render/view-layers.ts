@@ -123,6 +123,7 @@ export class ViewLayers {
   readonly shrimpGraze: ShrimpGrazeLayer;
   /** Bouches des koïs et poissons rouges qui gobent en surface (#1366) : ajoutées en dernier. */
   readonly surfaceGape: SurfaceGapeLayer;
+  /** Bouffées d'air des axolotls (bouche ouverte, bulles des branchies, #1378) : en dernier. */
   readonly axolotlGulp: AxolotlGulpLayer;
   /** Gorges des grenouilles qui battent au repos (#1379) : ajoutées en dernier. */
   readonly frogThroat: FrogThroatLayer;
