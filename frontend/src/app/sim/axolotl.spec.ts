@@ -14,6 +14,7 @@ import {
   type WalkerGround,
   type WalkerMode,
 } from './axolotl';
+import { scheduledGulpAt } from './axolotl-gulp';
 import {
   COLD_TANK,
   environmentWater,
@@ -247,6 +248,15 @@ describe('axolotl : machine à états (#130)', () => {
 });
 
 /**
+ * Plus haut point permis au museau : la surface pendant la montée et la gobée de la bouffée
+ * d'air (#1378, aucun repas dans ces bacs), la limite haute de nage ailleurs.
+ */
+function snoutCeiling(seed: number, id: number, time: number): number {
+  const stage = scheduledGulpAt(seed, id, time).stage;
+  return stage === 'montee' || stage === 'gobee' ? SURFACE : SURFACE - WALKER.surfaceMargin;
+}
+
+/**
  * Propriété : pour une graine, sur 10 000 pas, chaque axolotl reste dans l'eau, au-dessus du
  * sol (centre, et milieu de chaque pas : pas de tunnel), dans les vitres ; vitesse, cap et
  * inclinaison bornés.
@@ -276,9 +286,10 @@ function checkInvariants(seed: number, count: number): void {
         fish.speed >= AXOLOTL.minSpeed &&
         fish.speed <= AXOLOTL.maxSpeed &&
         Math.abs(fish.pitch) <= AXOLOTL.maxPitch &&
-        // Museau et queue sous la surface, quelle que soit l'inclinaison.
+        // Museau et queue sous la surface, quelle que soit l'inclinaison ; pendant la montée
+        // et la gobée de la bouffée d'air (#1378), museau jusqu'à la surface, jamais au-dessus.
         fish.y + (AXOLOTL.bodyLength / 2) * Math.sin(Math.abs(fish.pitch)) <=
-          SURFACE - WALKER.surfaceMargin + eps;
+          snoutCeiling(seed, fish.id, world.time) + eps;
       if (!ok) {
         throw new Error(
           `graine ${seed}, pas ${tick + 1}, axolotl ${fish.id} : ${JSON.stringify(fish)}`,
@@ -436,8 +447,8 @@ describe('axolotl : contourne le décor du bac d’eau froide (#456, ADR 0065)',
     const avoiding = start();
     const ignoring = start();
     for (let i = 0; i < 30; i++) {
-      stepWalker(avoiding, SIM_DT, 42, i * SIM_DT, bounds, ground, world.obstacles);
-      stepWalker(ignoring, SIM_DT, 42, i * SIM_DT, bounds, ground, []);
+      stepWalker(avoiding, SIM_DT, 42, i * SIM_DT, bounds, ground, { obstacles: world.obstacles });
+      stepWalker(ignoring, SIM_DT, 42, i * SIM_DT, bounds, ground, { obstacles: [] });
     }
     const yawChange = (f: Fish) =>
       Math.abs(Math.atan2(Math.sin(f.yaw - Math.PI), Math.cos(f.yaw - Math.PI)));
