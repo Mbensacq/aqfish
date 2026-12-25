@@ -19462,10 +19462,10 @@
           "note": "Issue #1381 : Rétro sprint 77 ; issues #1378 à #1380 créées pour c540-c542 (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T02:07:41.041Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T02:26:47.162Z",
+          "note": "PR #1382 : ROADMAP v1.65 livrée + plan v1.66, CI verte ; doc seule, verify local non lancé"
         }
       },
       "metriques": {}
