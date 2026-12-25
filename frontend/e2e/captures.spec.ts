@@ -599,6 +599,26 @@ test.describe('Captures', () => {
     });
   }
 
+  // Gobie qui guette à l'entrée de son terrier (#1380) : récif, graine 46 (son terrier le plus
+  // proche est au bout du bac, côté caméra de profil, sans corail devant) ; à 30 s il s'y
+  // tient, dressé, le corps dans le sable, la tête dehors. De profil et de près (3840 × 2160,
+  // recadré, #1376), comme la gorge de la grenouille.
+  test('angle recif-side-guet', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 3840, height: 2160 });
+    await page.goto(
+      '/?capture=1&seed=46&environnement=recif&camera=side&time=30&population=clown:3,chirurgien:4,gobie:1',
+    );
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.screenshot({
+      path: join(OUTPUT_DIR, 'recif-side-guet.png'),
+      animations: 'disabled',
+      clip: { x: 1630, y: 1190, width: 640, height: 360 },
+    });
+    expect(errors).toEqual([]);
+  });
+
   // Nourriture non mangée (#638) : bac sans poissons, à 62 s. La ration du centre (t = 0) s'est
   // décomposée (disparue, son ammoniaque dans l'eau) ; celle du rocher (t = 25) est posée et se
   // décompose à son tour une demi-minute après. Temps propre : à 30 s, rien n'a encore expiré.

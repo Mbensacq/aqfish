@@ -1,6 +1,6 @@
 {
   "name": "aqfish",
-  "version": "1.66.2",
+  "version": "1.66.3",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

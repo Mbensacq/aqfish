@@ -36,6 +36,8 @@ export const SHEET_FR = {
   'sheetText.behavior.territory': 'défend un petit territoire, sans blesser ses voisins',
   'sheetText.behavior.courts':
     'le mâle parade devant les femelles : il se place à leur flanc et frémit, caudale déployée',
+  'sheetText.behavior.watches':
+    "guette à l'entrée de son terrier, tête dehors, et jaillit sur la nourriture toute proche",
   'sheetText.value.size': '{size} cm',
   'sheetText.value.alone': 'peut vivre seul',
   'sheetText.value.group': '{count} individus',

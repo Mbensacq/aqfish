@@ -18,6 +18,9 @@ export const SPECIES_BEHAVIOR_TEXT: Readonly<Partial<Record<SpeciesId, SheetFiel
     guppy: approx(
       'le mâle parade devant les femelles : il se place à leur flanc et frémit, caudale déployée',
     ),
+    gobie: approx(
+      "guette à l'entrée de son terrier, tête dehors, et jaillit sur la nourriture toute proche",
+    ),
   });
 
 /** Intitulé de la ligne « Comportement ». */

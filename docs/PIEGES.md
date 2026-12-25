@@ -1866,6 +1866,23 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Un point visé au récif, au ras du sable, est souvent hors d'atteinte** (cycle 542, #1380) :
+  un terrier unique tiré comme un centre de territoire (`territoryHome`) laissait le gobie de
+  la graine 42 des minutes à 0,42 m de lui, coincé derrière un corail (vitesse de ruée, aucun
+  progrès), et 8 essais ne trouvaient aucun point libre au ras du sable pour un gobie sur
+  quatre. D'où `burrowHome` : 6 candidats (identifiant décalé dans le cache des territoires),
+  le plus proche du poisson. Il reste des gobies qui n'atteignent pas leur terrier (graine 3,
+  gobie 1, sur 600 s) : y penser avant tout nouveau « retour à un point » au fond du récif.
+  Sonde utile : distance au point et vitesse toutes les 0,1 s dans une spec temporaire.
+  (2026-12-25)
+- **Corps enfoncé dans le sable : il dépasse sous le bac** (cycle 542, #1380) : le sable n'a
+  que `SAND_THICKNESS` (6 cm) d'épaisseur, et rien ne cache le dessous du bloc de sable de
+  profil. Un gobie de 13 cm dressé à 1,25 rad, tête dehors, sortait la queue sous le bac
+  (vue `side`). `applyBurrowPose` dresse moins un corps plus long que le sable n'est épais.
+  Une posture rendue ne vit qu'au rendu : la simulation garde le poisson dans ses bornes de
+  nage, sinon `save-animals` refuse la sauvegarde (position hors de `hard`, inclinaison au-delà
+  de `maxPitch`). (2026-12-25)
+
 - **Critère « au plus 18 % de granulés pourris » du distributeur au bord du seuil**
   (cycle 526, #1327, #1308) : `feederRun(graine, 3)` donne sur `main` 22/136 (graine 1),
   25/140 (graine 2, 17,9 % pour 18 %) et 10/139 (graine 3). Tout changement de trajectoire des

@@ -28,6 +28,7 @@ import { dropsyScales, dropsyStage, dropsySwelling, showsDropsy } from '../sim/d
 import { dullness } from '../sim/health-scale';
 import { floatsWhenDead } from '../sim/mortality';
 import { bodyScale } from '../sim/fish-growth';
+import { applyBurrowPose } from './burrow-pose';
 import { fryPallor } from '../sim/fry';
 import { PALETTE } from './palette';
 import {
@@ -663,10 +664,12 @@ export class FishLayer {
         continue;
       }
       const pose = interpolateFishPose(fish, alpha, this.pose);
+      const scale = bodyScale(fish, behavior?.time);
+      applyBurrowPose(fish, pose, seed, behavior?.place, this.halfLength * scale);
       this.rotation.setFromEuler(this.orientation.orient(fish, pose, seed, behavior, this.species));
       const swing = this.orientation.undulation.tailSwing;
       this.position.set(pose.x, pose.y, pose.z);
-      this.scale.setScalar(bodyScale(fish, behavior?.time));
+      this.scale.setScalar(scale);
       this.bodyMatrix.compose(this.position, this.rotation, this.scale);
       this.body.setMatrixAt(n, this.bodyMatrix);
 

@@ -7,6 +7,7 @@ import { SURFACE_GAPERS, surfaceGape, surfaceGapeNod } from '../sim/surface-gape
 import type { SurfaceRipple } from '../sim/surface-ripples';
 import { wrapAngle, type Fish } from '../sim/swimmer';
 import { undulationAt, undulationScale, type Undulation } from '../sim/undulation';
+import type { BurrowPlace } from './burrow-pose';
 
 const TWO_PI = Math.PI * 2;
 const NO_FISHES: readonly Fish[] = [];
@@ -72,6 +73,8 @@ export interface BehaviorFrame {
   readonly surfaceRipples?: readonly SurfaceRipple[];
   /** Altitude de la surface de l'eau (m), posée par `ViewLayers` ; absente : aucune gobée. */
   readonly surfaceY?: number;
+  /** Lieu affiché (terriers du guet, #1380) ; absent : aucune posture au terrier. */
+  readonly place?: BurrowPlace;
 }
 
 /** Contexte des gestes réécrit champ par champ à chaque image (aucune allocation, #1376). */
@@ -90,6 +93,7 @@ export function writeBehaviorFrame(
   out.time = from.time;
   out.landedFood = from.landedFood;
   out.surfaceRipples = from.surfaceRipples;
+  out.place = from.place;
   out.motion = motion;
   out.surfaceY = surfaceY;
   return out;

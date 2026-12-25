@@ -1,4 +1,12 @@
 import { deriveSeed } from '../core/random/prng';
+import {
+  BURROW_REACH,
+  dartPellet,
+  lookAtNearestInPlace,
+  WATCH_DART_RADIUS,
+  watchLight,
+  type BurrowHold,
+} from './burrow-watch';
 import { isLanded, type FoodPellet } from './food';
 import type { Vec3 } from './flocking';
 import { isParadingMale, paradePartner, paradeSpot } from './guppy-parade';
@@ -8,7 +16,8 @@ import type { Fish, SwimBounds } from './swimmer';
 
 /**
  * Comportements propres à l'espèce (issue #427, ADR 0106) : broutage des vitres, fouille du
- * sable, défense d'un territoire ; parade du guppy mâle (issue #1327, `sim/guppy-parade.ts`).
+ * sable, défense d'un territoire ; parade du guppy mâle (issue #1327, `sim/guppy-parade.ts`) ;
+ * guet du gobie à l'entrée de son terrier (issue #1380, `sim/burrow-watch.ts`).
  *
  * Chaque comportement suit un **calendrier sans état** : le temps simulé est découpé en
  * fenêtres de `period` secondes ; dans chaque fenêtre, un épisode de durée et de début tirés
@@ -26,7 +35,7 @@ import type { Fish, SwimBounds } from './swimmer';
  */
 
 /** Comportements de la simulation. */
-export type BehaviorKind = 'broutage' | 'fouille' | 'territoire' | 'parade';
+export type BehaviorKind = 'broutage' | 'fouille' | 'territoire' | 'parade' | 'guet';
 
 /** Calendrier d'un comportement. */
 export interface BehaviorParams {
@@ -64,10 +73,18 @@ const PARADE: BehaviorParams = Object.freeze({
   maxDuration: 9,
 });
 
+/** Guet du gobie au terrier : un épisode de 15 à 30 s toutes les 45 s au plus (jeu). */
+const GUET: BehaviorParams = Object.freeze({
+  kind: 'guet',
+  period: 45,
+  minDuration: 15,
+  maxDuration: 30,
+});
+
 /**
  * Espèces concernées : corydora (fouille), ancistrus et otocinclus (broutage), gourami et
- * gramma (territoire), guppy (parade des mâles seulement). Les autres n'ont aucun
- * comportement : leur nage ne change pas.
+ * gramma (territoire), guppy (parade des mâles seulement), gobie (guet au terrier). Les autres
+ * n'ont aucun comportement : leur nage ne change pas.
  */
 export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParams>>> =
   Object.freeze({
@@ -77,6 +94,7 @@ export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParam
     gourami: TERRITOIRE,
     gramma: TERRITOIRE,
     guppy: PARADE,
+    gobie: GUET,
   });
 
 /** Comportement de l'espèce, ou `null`. */
@@ -327,6 +345,10 @@ export interface BehaviorContext {
   /** Tous les poissons du bac (intrus possibles), positions du début du pas. */
   readonly fishes: readonly Fish[];
   readonly obstacles: readonly Obstacle[];
+  /** Granulés du bac (sortie du guetteur, #1380) ; absent : aucun. */
+  readonly food?: readonly FoodPellet[];
+  /** Intensité du jour (guet seulement de jour, #1380) ; absente : plein jour. */
+  readonly intensity?: number;
 }
 
 /**
@@ -342,7 +364,9 @@ export interface BehaviorContext {
  * - **territoire** : retour vers le centre hors du rayon, à tout moment ; pendant un épisode,
  *   charge vers l'intrus (autre espèce) le plus proche du centre dans le rayon, arrêtée à
  *   `CHARGE_STOP_LENGTHS` longueurs de lui. Jamais de contact voulu ni de dégât : la santé
- *   n'est pas touchée.
+ *   n'est pas touchée ;
+ * - **guet** : de jour, pendant un épisode ; granulé à moins de `WATCH_DART_RADIUS` de
+ *   l'entrée du terrier (`burrowHome`), sinon retour à l'entrée.
  */
 export function behaviorTarget(
   fish: Fish,
@@ -365,7 +389,133 @@ export function behaviorTarget(
       return territoryTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
     case 'parade':
       return paradeTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
+    case 'guet':
+      return watchTarget(fish, params, wallMargin, bounds, ctx, out);
   }
+}
+
+/** Terriers candidats d'un guetteur : il gagne le plus proche de lui (`burrowHome`). */
+export const BURROW_CANDIDATES = 6;
+/** Décalage de l'identifiant d'un candidat au suivant (clés distinctes du cache). */
+const BURROW_KEY_STEP = 0x100000;
+const SCRATCH_CANDIDATE: Vec3 = { x: 0, y: 0, z: 0 };
+
+/**
+ * Entrée du terrier d'un guetteur `fish` : parmi `BURROW_CANDIDATES` points tirés comme un
+ * centre de territoire (`cachedTerritoryHome`, identifiant décalé de `BURROW_KEY_STEP` d'un
+ * candidat au suivant), ramenés au ras du sable (`bounds.hard.minY`) et à `margin` au moins
+ * de tout obstacle à cette hauteur, le plus proche de lui à l'horizontale (le premier à
+ * égalité). Plusieurs terriers plutôt qu'un : au récif, encombré, un terrier unique est souvent
+ * derrière un corail que le poisson ne sait pas contourner. `null` si aucun candidat.
+ */
+export function burrowHome(
+  fish: Pick<Fish, 'id' | 'x' | 'z'>,
+  seed: number,
+  bounds: SwimBounds,
+  obstacles: readonly Obstacle[],
+  margin: number,
+  out: Vec3,
+): Vec3 | null {
+  const floorY = bounds.hard.minY;
+  let best = Number.POSITIVE_INFINITY;
+  for (let k = 0; k < BURROW_CANDIDATES; k++) {
+    const key = fish.id + k * BURROW_KEY_STEP;
+    const c = cachedTerritoryHome(seed, key, bounds, obstacles, margin, SCRATCH_CANDIDATE);
+    if (c === null || !clearAt(c.x, floorY, c.z, obstacles, margin)) {
+      continue;
+    }
+    const d2 = (c.x - fish.x) * (c.x - fish.x) + (c.z - fish.z) * (c.z - fish.z);
+    if (d2 < best) {
+      best = d2;
+      out.x = c.x;
+      out.y = floorY;
+      out.z = c.z;
+    }
+  }
+  return best === Number.POSITIVE_INFINITY ? null : out;
+}
+
+/** Vrai si (x, y, z) est à `margin` au moins de tout obstacle. */
+function clearAt(
+  x: number,
+  y: number,
+  z: number,
+  obstacles: readonly Obstacle[],
+  margin: number,
+): boolean {
+  for (const o of obstacles) {
+    if (obstacleDistance(o, x, y, z, SCRATCH_NORMAL) < margin) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Vrai si `fish` guette maintenant : épisode en cours et jour (`watchLight`). */
+function watchesNow(fish: Fish, params: BehaviorParams, ctx: BehaviorContext): boolean {
+  return watchLight(ctx.intensity) && boutRemaining(params, ctx.seed, fish.id, ctx.time) > 0;
+}
+
+const NO_FOOD: readonly FoodPellet[] = Object.freeze([]);
+
+/** Guet : granulé tout proche de l'entrée (sortie), sinon l'entrée ; `null` hors guet. */
+function watchTarget(
+  fish: Fish,
+  params: BehaviorParams,
+  margin: number,
+  bounds: SwimBounds,
+  ctx: BehaviorContext,
+  out: Vec3,
+): Vec3 | null {
+  if (!watchesNow(fish, params, ctx)) {
+    return null;
+  }
+  const home = burrowHome(fish, ctx.seed, bounds, ctx.obstacles, margin, out);
+  if (home === null) {
+    return null;
+  }
+  const pellet = dartPellet(home, ctx.food ?? NO_FOOD, WATCH_DART_RADIUS);
+  if (pellet !== null) {
+    out.x = pellet.x;
+    out.y = pellet.y;
+    out.z = pellet.z;
+  }
+  return out;
+}
+
+const SCRATCH_HOME: Vec3 = { x: 0, y: 0, z: 0 };
+
+/**
+ * Guet au terrier de `fish` au pas courant, écrit dans `out`, ou `null` : épisode de guet de
+ * jour, entrée trouvée, aucun granulé à moins de `WATCH_DART_RADIUS` (sinon il sort), et
+ * poisson à moins de `BURROW_REACH` de l'entrée (à l'horizontale). L'animal suivi des yeux est
+ * le plus proche de `ctx.fishes`.
+ */
+export function burrowHoldInto(
+  fish: Fish,
+  margin: number,
+  bounds: SwimBounds,
+  ctx: BehaviorContext,
+  out: BurrowHold,
+): BurrowHold | null {
+  const params = SPECIES_BEHAVIORS[fish.species];
+  if (params?.kind !== 'guet' || !watchesNow(fish, params, ctx)) {
+    return null;
+  }
+  const home = burrowHome(fish, ctx.seed, bounds, ctx.obstacles, margin, SCRATCH_HOME);
+  if (home === null || dartPellet(home, ctx.food ?? NO_FOOD, WATCH_DART_RADIUS) !== null) {
+    return null;
+  }
+  const dx = fish.x - home.x;
+  const dz = fish.z - home.z;
+  if (dx * dx + dz * dz >= BURROW_REACH * BURROW_REACH) {
+    return null;
+  }
+  out.x = home.x;
+  out.y = home.y;
+  out.z = home.z;
+  lookAtNearestInPlace(fish, ctx.fishes, out);
+  return out;
 }
 
 /**
@@ -601,6 +751,8 @@ export function behaviorGesture(
     case 'parade':
       out.yaw = PARADE_QUIVER * m * Math.sin(2 * Math.PI * PARADE_QUIVER_HZ * time + phase);
       break;
+    case 'guet':
+      break; // posture au terrier posée à part (`render/burrow-pose.ts`)
   }
   // Zéro positif quand le geste est coupé (`motion` nul) : rien de « -0 » dans les poses.
   out.pitch += 0;

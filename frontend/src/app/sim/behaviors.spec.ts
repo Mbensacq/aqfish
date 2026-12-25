@@ -107,7 +107,7 @@ function firstActive(params: BehaviorParams, seed: number, id: number): number {
 describe('comportements : calendrier (#427)', () => {
   it('espèces concernées, et seulement elles', () => {
     expect(Object.keys(SPECIES_BEHAVIORS).sort()).toEqual(
-      ['ancistrus', 'corydora', 'gourami', 'gramma', 'guppy', 'otocinclus'].sort(),
+      ['ancistrus', 'corydora', 'gobie', 'gourami', 'gramma', 'guppy', 'otocinclus'].sort(),
     );
     expect(speciesBehavior('neon')).toBeNull();
     expect(speciesBehavior('corydora')?.kind).toBe('fouille');
