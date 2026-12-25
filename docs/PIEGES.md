@@ -3184,3 +3184,12 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   gobée se posait sur `fish.x/yaw` bruts, avec un ordre d'angles par défaut (`XYZ`) au lieu de
   celui du corps (`YZX`). Toute pièce attachée à un poisson passe par `FishOrientation`
   (`render/fish-pose.ts`) : pose interpolée (`alpha`), ondulation et gestes. (2026-12-25)
+- **`stepWalker` prend un entourage, plus d'arguments de position** (cycle 540, #1378) : les
+  obstacles et les voisins passent par `WalkerSurroundings` (`{ obstacles, others, foodInTank,
+  intensity, temperature }`, champs facultatifs), rempli une fois par pas par
+  `walkerSurroundingsInto` ; ajouter un champ là plutôt qu'un paramètre (limite de 5, exception
+  à 7). Pendant la montée et la gobée de la bouffée d'air de l'axolotl (`sim/axolotl-gulp.ts`),
+  le museau monte **jusqu'à la surface** (`hard.maxY + surfaceMargin`), au-dessus de la limite
+  haute de nage : un test qui borne le museau à `hard.maxY` doit lire `scheduledGulpAt`
+  (`axolotl.spec.ts`, `snoutCeiling`). Instant d'une gobée pour une capture : sonde esbuild
+  (entrée du 2026-12-22), `gulpMouth > 0,97`. (2026-12-25)

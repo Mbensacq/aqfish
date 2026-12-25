@@ -35,7 +35,7 @@ const DT = 1 / 60;
 /** Empreinte attendue de chaque espèce (deux bacs enchaînés), amphibiens exclus. */
 const EXPECTED: Partial<Record<SpeciesId, string>> = {
   ancistrus: '0e7e4a820e9b4c',
-  axolotl: '0a9c9d401d9d7b',
+  axolotl: '1ffe71f6839844',
   blennie: '0c48f016e263ee',
   braise: '022a4061d38ef0',
   // Pause de broutage au début de chaque marche (#1365), parfois contre la vitre (#1374).
@@ -193,7 +193,7 @@ function walk(hash: Hash, species: SpeciesId, ground: WalkerGround, obstacles: O
   for (let k = 0; k < STEPS; k++) {
     fish.health = k >= 8_000 && k < 9_000 ? 0.5 : 1;
     const others = k % 4 === 0 ? neighbors(k, ground.water) : [];
-    stepWalker(fish, DT, SEED, (k + 1) * DT, bounds, ground, obstacles, others);
+    stepWalker(fish, DT, SEED, (k + 1) * DT, bounds, ground, { obstacles, others });
     hash.add(JSON.stringify(fish));
   }
 }

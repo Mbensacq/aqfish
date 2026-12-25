@@ -184,7 +184,7 @@ describe('crevette nettoyeuse (#656) : approche des poissons', () => {
     let time = start;
     for (let i = 0; i < Math.round((WALKER.slotDuration * 0.8) / SIM_DT); i++) {
       time += SIM_DT;
-      stepWalker(shrimp, SIM_DT, seed, time, BOUNDS, GROUND, [], [fish]);
+      stepWalker(shrimp, SIM_DT, seed, time, BOUNDS, GROUND, { others: [fish] });
       const floor = groundHeight(shrimp.x, shrimp.z, GROUND) + WALKER.clearance;
       expect(shrimp.y).toBeGreaterThanOrEqual(Math.max(BOUNDS.hard.minY, floor) - 1e-9);
     }
@@ -200,8 +200,8 @@ describe('crevette nettoyeuse (#656) : approche des poissons', () => {
     let time = 0;
     for (let i = 0; i < Math.round(30 / SIM_DT); i++) {
       time += SIM_DT;
-      stepWalker(a, SIM_DT, 9, time, BOUNDS, GROUND, []);
-      stepWalker(b, SIM_DT, 9, time, BOUNDS, GROUND, [], [far]);
+      stepWalker(a, SIM_DT, 9, time, BOUNDS, GROUND, { obstacles: [] });
+      stepWalker(b, SIM_DT, 9, time, BOUNDS, GROUND, { others: [far] });
     }
     expect(b).toEqual(a);
   });
@@ -255,7 +255,10 @@ describe('crevette nettoyeuse (#656) : récif simulé', () => {
   it('zéro rocher, zéro poisson ou zéro crevette : aucune exception', () => {
     const alone = createWalker(3, 0, 'crevette', BOUNDS, { water: WATER, terrain: null });
     expect(() =>
-      stepWalker(alone as Mutable<Fish>, SIM_DT, 3, SIM_DT, BOUNDS, GROUND, [], []),
+      stepWalker(alone as Mutable<Fish>, SIM_DT, 3, SIM_DT, BOUNDS, GROUND, {
+        obstacles: [],
+        others: [],
+      }),
     ).not.toThrow();
     const none = createWorld(42, [{ species: 'crevette', count: 0 }], [], [], 'recif');
     expect(none.entities).toEqual([]);
@@ -350,7 +353,7 @@ describe('crevette nettoyeuse (#669) : positions du début du pas', () => {
         if (cleaningTarget(expected, start, CLEANING) !== null) {
           approached++;
         }
-        stepWalker(expected, SIM_DT, seed, time, BOUNDS, GROUND, [], start);
+        stepWalker(expected, SIM_DT, seed, time, BOUNDS, GROUND, { others: start });
         advanceInPlace(world, 1);
         expect([shrimp.x, shrimp.z, shrimp.yaw]).toEqual([expected.x, expected.z, expected.yaw]);
       }

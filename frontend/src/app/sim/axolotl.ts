@@ -14,6 +14,8 @@ import type { Box3 } from './tank';
 import { terrainHeightAt, type TerrainSettings } from './terrain';
 import { tailBeatRate } from './undulation';
 import { vigor } from './health-scale';
+import { restWeight } from './day-rhythm';
+import { gulpAt, type GulpMoment } from './axolotl-gulp';
 import {
   GLASS_APPROACH,
   GLASS_APPROACH_SPEED,
@@ -383,6 +385,48 @@ const PHASE: WalkerPhase = { mode: 'marche', slot: 0, progress: 0, height: 0 };
 const NO_FISH: readonly WalkerNeighbor[] = [];
 
 /**
+ * Entourage d'un pas de marche : obstacles contournés, habitants approchés (#656), nourriture
+ * dans le bac et repos (bouffée d'air, #1378). Champs absents : aucun obstacle, aucun habitant,
+ * pas de nourriture, intensité du plein jour, eau tempérée.
+ */
+export interface WalkerSurroundings {
+  readonly obstacles?: readonly Obstacle[];
+  readonly others?: readonly WalkerNeighbor[];
+  readonly foodInTank?: boolean;
+  /** Intensité du jour (`dayIntensityAt`) et température de l'eau (°C), pour le repos. */
+  readonly intensity?: number;
+  readonly temperature?: number;
+}
+
+const NOTHING_AROUND: WalkerSurroundings = {};
+
+/** Instantané des habitants au début du pas, lu par l'approche des poissons (issue #669). */
+const NEIGHBORS: Mutable<WalkerNeighbor>[] = [];
+
+/**
+ * Remplit `out` pour le pas de `place` (au début du pas, avant toute nage) : instantané des
+ * habitants `fishes` s'il y a une espèce qui approche les poissons (`neighborsInto`), sinon
+ * `fishes` lui-même ; obstacles, nourriture dans le bac, intensité du jour et température.
+ */
+export function walkerSurroundingsInto(
+  out: Mutable<WalkerSurroundings>,
+  fishes: readonly WalkerNeighbor[],
+  place: {
+    readonly obstacles: readonly Obstacle[];
+    readonly food: readonly unknown[];
+    readonly water: { readonly temperature: number };
+  },
+  intensity: number,
+): WalkerSurroundings {
+  out.others = hasCleaningWalker(fishes) ? neighborsInto(fishes, NEIGHBORS) : fishes;
+  out.obstacles = place.obstacles;
+  out.foodInTank = place.food.length > 0;
+  out.intensity = intensity;
+  out.temperature = place.water.temperature;
+  return out;
+}
+
+/**
  * Fait avancer un individu qui marche sur le fond de `dt` secondes, **en place** (aucune
  * allocation), au temps simulé `time` (fin du pas). Un tirage de son sous-générateur par
  * pas (errance du cap).
@@ -391,7 +435,8 @@ const NO_FISH: readonly WalkerNeighbor[] = [];
  * `clearance`, sous `bounds.hard.maxY` ; `speed` ∈ [minSpeed, maxSpeed] ;
  * `|pitch|` ≤ maxPitch ; déplacement horizontal d'au plus `maxSpeed · dt`.
  *
- * `others` : habitants du bac, lus pour l'approche des poissons de passage des espèces qui la
+ * `around` : obstacles (`obstacles`), habitants du bac (`others`), repas et repos (bouffée d'air
+ * de l'axolotl, `sim/axolotl-gulp.ts`, #1378). `others` : habitants du bac, lus pour l'approche des poissons de passage des espèces qui la
  * déclarent (`BottomWalkerParams.cleaning`, #656) ; l'approche se fait en marche, sur le fond,
  * avec les mêmes refus de pas : les garanties ci-dessus tiennent. `World` y passe les positions
  * du début du pas (`neighborsInto`, #669).
@@ -403,9 +448,10 @@ export function stepWalker(
   time: number,
   bounds: SwimBounds,
   ground: WalkerGround,
-  obstacles: readonly Obstacle[] = [],
-  others: readonly WalkerNeighbor[] = NO_FISH,
+  around: WalkerSurroundings = NOTHING_AROUND,
 ): void {
+  const obstacles = around.obstacles ?? NO_OBSTACLES;
+  const others = around.others ?? NO_FISH;
   const c = WALK;
   c.fish = fish;
   c.def = SPECIES[fish.species];
@@ -421,6 +467,7 @@ export function stepWalker(
   c.burst = burstAt(c.walker, seed, fish.id, time);
   cleaningVisitInPlace(c, seed, others);
   glassGrazeInPlace(c, seed);
+  gulpInPlace(c, seed, time, around);
   walkerSpeedInPlace(c);
   walkerTurnInPlace(c);
   walkerStepInPlace(c);
@@ -456,6 +503,10 @@ interface WalkStep {
   glass: NearestGlass | null;
   /** Arrivée contre la vitre visée : elle s'y dresse et grimpe. */
   onGlass: boolean;
+  /** Bouffée d'air de l'axolotl (#1378) : étape et temps écoulé. */
+  gulp: GulpMoment;
+  /** Surface de l'eau, en mètres (`bounds.hard.maxY` plus `surfaceMargin`). */
+  surface: number;
   /** Hauteurs permises du centre au point atteint, en mètres. */
   floor: number;
   ceiling: number;
@@ -483,6 +534,8 @@ const WALK: WalkStep = {
   heading: 0,
   glass: null,
   onGlass: false,
+  gulp: { stage: 'aucune', elapsed: 0 },
+  surface: 0,
   floor: 0,
   ceiling: 0,
   verticalGoal: 0,
@@ -547,6 +600,16 @@ function glassGrazeInPlace(c: WalkStep, seed: number): void {
 }
 
 /**
+ * Bouffée d'air (#1378) : étape du calendrier, sauf pendant un repas ou le repos ; `aucune`
+ * pour toute autre espèce (marche d'avant au bit près).
+ */
+function gulpInPlace(c: WalkStep, seed: number, time: number, around: WalkerSurroundings): void {
+  c.surface = c.bounds.hard.maxY + c.walker.surfaceMargin;
+  const rest = restWeight(c.fish.species, around.intensity ?? 1, around.temperature ?? 20);
+  gulpAt(c.fish, seed, time, { foodInTank: around.foodInTank === true, rest }, c.gulp);
+}
+
+/**
  * Vitesse : accélération vive, ralentissement lent (à-coups de la nage). Arrivée sous le
  * poisson approché : elle s'arrête presque (vitesse minimale).
  */
@@ -555,7 +618,7 @@ function walkerSpeedInPlace(c: WalkStep): void {
   const toGlass = c.glass !== null && !c.onGlass;
   const speedGoal = toGlass
     ? Math.min(def.maxSpeed, GLASS_APPROACH_SPEED)
-    : c.reached
+    : c.reached || c.gulp.stage !== 'aucune'
       ? def.minSpeed
       : walkerSpeedGoal(def, c.phase, c.burst);
   const rate = speedGoal > fish.speed ? SPEED_ATTACK : SPEED_RELEASE;
@@ -670,6 +733,10 @@ function walkerHeightInPlace(c: WalkStep): void {
 /** Hauteur visée et vitesse verticale maximale selon la phase, écrites dans le contexte. */
 function verticalGoalInPlace(c: WalkStep): void {
   const { phase, floor, ceiling } = c;
+  if (c.gulp.stage !== 'aucune') {
+    gulpGoalInPlace(c);
+    return;
+  }
   switch (phase.mode) {
     case 'marche':
       // Contre la vitre (#1374) : elle grimpe de `GLASS_CLIMB` au-dessus du sol.
@@ -688,16 +755,38 @@ function verticalGoalInPlace(c: WalkStep): void {
 }
 
 /**
+ * Hauteur visée pendant la bouffée d'air (#1378) : en montant et pendant la gobée, le centre
+ * sous la surface d'une demi-longueur inclinée au plus (museau au contact de l'air) ; en
+ * descente, le fond, lentement.
+ */
+function gulpGoalInPlace(c: WalkStep): void {
+  const { def, floor, ceiling } = c;
+  if (c.gulp.stage === 'descente') {
+    c.verticalGoal = floor;
+    c.verticalSpeed = SINK_VERTICAL;
+    return;
+  }
+  const touch = c.surface - (def.bodyLength / 2) * Math.sin(def.maxPitch);
+  c.verticalGoal = clamp(touch, floor, ceiling);
+  c.verticalSpeed = c.walker.climbSpeed;
+}
+
+/**
  * Inclinaison : celle du déplacement (pente suivie, montée, descente), lissée, bornée par la
  * place autour du corps.
  */
 function walkerPitchInPlace(c: WalkStep): void {
-  const { fish, def, phase, floor, ceiling } = c;
+  const { fish, def, phase, floor } = c;
   const dx = fish.x - fish.px;
   const dz = fish.z - fish.pz;
   const dh = Math.sqrt(dx * dx + dz * dz);
   const dy = fish.y - fish.py;
-  if (dh > STILL_DISTANCE || Math.abs(dy) > STILL_DISTANCE) {
+  // Bouffée d'air (#1378) : tête en haut en montant et à la surface, museau jusqu'à l'air.
+  const headUp = c.gulp.stage === 'montee' || c.gulp.stage === 'gobee';
+  const ceiling = headUp ? c.surface : c.ceiling;
+  if (headUp) {
+    fish.pitchTarget = def.maxPitch;
+  } else if (dh > STILL_DISTANCE || Math.abs(dy) > STILL_DISTANCE) {
     // Seules la montée de la remontée et la crevette contre la vitre (#1374) sont cabrées ; ailleurs (descente, nage, pente),
     // l'animal reste presque à plat : il se laisse couler plutôt que de plonger tête en bas.
     const steep = (phase.mode === 'remontee' && phase.progress < RISE_SHARE) || c.onGlass;

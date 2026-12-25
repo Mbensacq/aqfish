@@ -554,6 +554,28 @@ test.describe('Captures', () => {
     });
   }
 
+  // Bouffée d'air de l'axolotl (#1378) : bac d'eau froide, graine 42 ; à 322,617 s l'axolotl 1
+  // touche la surface, tête en haut, bouche grande ouverte au milieu de sa gobée de 1,2 s (temps
+  // propre : à 30 s, aucun ne monte). De côté, puis de près (3840 × 2160, recadré, #1376).
+  for (const near of [false, true]) {
+    const name = `eaufroide-side-bouffee-air${near ? '-pres' : ''}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (near) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(`/?capture=1&seed=${SEED}&environnement=eaufroide&camera=side&time=322.617`);
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(near ? { clip: { x: 1390, y: 690, width: 640, height: 360 } } : {}),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Nourriture non mangée (#638) : bac sans poissons, à 62 s. La ration du centre (t = 0) s'est
   // décomposée (disparue, son ammoniaque dans l'eau) ; celle du rocher (t = 25) est posée et se
   // décompose à son tour une demi-minute après. Temps propre : à 30 s, rien n'a encore expiré.
