@@ -19688,6 +19688,12 @@
           "debut": "2026-12-25T14:13:49.369Z",
           "fin": "2026-12-25T14:40:54.402Z",
           "note": "Verdict OK, 0 bug, 241 captures identiques à c543 publiées ; suite unitaire complète non rejouée (CI verte), mutation non mesurée"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T14:41:38.124Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
