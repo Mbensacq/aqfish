@@ -19445,6 +19445,24 @@
         }
       },
       "metriques": {}
+    },
+    "538": {
+      "numero": 538,
+      "date": "2026-12-25",
+      "debut": "2026-12-25T02:05:43.480Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T02:05:43.480Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
