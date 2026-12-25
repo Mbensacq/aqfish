@@ -1,2 +1,1 @@
-Branche cycle/c536-gobee-surface-koi, PR #1375, commit 37123514, graine par défaut.
-Série complète du harnais (207 tests). Aucune capture existante ne change (comparaison octet à octet avec latest) ; nouvelles : bassin-side-gobee-surface, bassin-top-gobee-surface. Fichiers de latest absents de cette série conservés.
+Branche cycle/c537-gobee-surface-suites, PR #1377, commit 256a9740, graine par défaut des captures, 188 captures (délai de 10 min atteint avant la fin de la série ; les 188 premières comparées à latest/).
