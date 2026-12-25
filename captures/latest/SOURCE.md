@@ -1,1 +1,6 @@
-Branche cycle/c537-gobee-surface-suites, PR #1377, commit 256a9740, graine par défaut des captures, 188 captures (délai de 10 min atteint avant la fin de la série ; les 188 premières comparées à latest/).
+# Captures c538
+
+- Branche : `cycle/c538-roadmap-v1-66` (PR #1382), documentation seule (`docs/ROADMAP.md`)
+- Commit de `main` : 92d877e3 (aucun code applicatif modifié depuis c537)
+- Série reprise à l'identique de c537 : aucune différence possible, le code n'a pas changé
+- Graine : celle du script `npm run captures`
