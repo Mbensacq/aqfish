@@ -19654,10 +19654,10 @@
           "note": "Verdict OK sur PR #1390, 0 bug, captures c543 publiées ; verify local non rejoué, CI 12/12 verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T12:15:22.867Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T13:08:55.807Z",
+          "note": "PR #1390 fusionnée → v1.66.4 (release CI OK) ; #1372 et #1347 closes ; CI main rouge sur timeout world.spec.ts (charge runner), verte à la relance → dette #1391 ; pied Generated réajouté au corps de PR par l'environnement (absent du commit) ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
