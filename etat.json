@@ -19678,10 +19678,10 @@
           "note": "Issue #1385 : lot dette (cube partagé) avec #1391 et #1387 (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T13:11:07.978Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T14:13:06.892Z",
+          "note": "PR #1392 : cube partagé + purge gorge + délais world.spec (#1385, #1387, #1391), CI verte ; verify local sans e2e ; captures identiques à c543 ; pied Generated réajouté au corps de PR par l'environnement"
         }
       },
       "metriques": {}
