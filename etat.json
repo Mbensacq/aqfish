@@ -19474,10 +19474,10 @@
           "note": "Verdict OK sur PR #1382 (doc seule), 0 bug, captures c538 = série c537 ; pied Generated retiré du corps de PR"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T02:28:44.163Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T03:06:53.977Z",
+          "note": "PR #1382 fusionnée → v1.65.6 (release CI OK, main verte à 370a37bb) ; #1381 close ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
