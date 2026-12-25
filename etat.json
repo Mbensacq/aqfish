@@ -19604,6 +19604,12 @@
           "debut": "2026-12-25T08:56:13.725Z",
           "fin": "2026-12-25T08:56:41.592Z",
           "note": "Issue #1380 : blennie ou gobie qui guette à l'entrée de son trou (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T08:57:22.887Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
