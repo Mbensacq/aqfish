@@ -19672,10 +19672,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T13:09:47.320Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T13:10:12.720Z",
+          "note": "Issue #1385 : lot dette (cube partagé) avec #1391 et #1387 (S)"
         }
       },
       "metriques": {}
