@@ -19564,10 +19564,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T07:16:32.781Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T07:16:58.202Z",
+          "note": "Issue #1379 : gorge de la grenouille qui bat au repos (S)"
         }
       },
       "metriques": {}
