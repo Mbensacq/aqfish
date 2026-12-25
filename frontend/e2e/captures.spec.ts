@@ -516,6 +516,29 @@ test.describe('Captures', () => {
     });
   }
 
+  // Même gobée de près (#1376) : vue en 3840 × 2160 (pixel d'art de même taille à l'écran,
+  // donc quatre fois plus de détail sur le même champ), recadrée sur le koï du centre. De côté,
+  // museau relevé et bouche sombre ouverte ; de dessus, bouche au bout du museau et rond autour.
+  // La caméra libre (`libre=`) n'existe qu'avec la pièce, absente au bassin.
+  for (const camera of ['side', 'top'] as const) {
+    test(`angle bassin-${camera}-gobee-surface-pres`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.setViewportSize({ width: 3840, height: 2160 });
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=bassin&camera=${camera}&time=7.367` +
+          '&nourrir=0:0:0&nourriture=granules-flottants',
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `bassin-${camera}-gobee-surface-pres.png`),
+        animations: 'disabled',
+        clip: { x: 1600, y: 860, width: 640, height: 360 },
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Nourriture non mangée (#638) : bac sans poissons, à 62 s. La ration du centre (t = 0) s'est
   // décomposée (disparue, son ammoniaque dans l'eau) ; celle du rocher (t = 25) est posée et se
   // décompose à son tour une demi-minute après. Temps propre : à 30 s, rien n'a encore expiré.

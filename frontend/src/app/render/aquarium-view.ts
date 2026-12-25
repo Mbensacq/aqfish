@@ -25,7 +25,7 @@ import { clampRoom, DEFAULT_ROOM, isRoomAvailable, type Room, type RoomBlock } f
 import type { Box3 } from '../sim/tank';
 import type { DecorPick } from './decor-pick';
 import { type EffectLayer, updateVisibleEffects } from './effect-layer';
-import type { BehaviorFrame } from './fish-layer';
+import { writeBehaviorFrame, type BehaviorFrame, type WritableBehaviorFrame } from './fish-pose';
 import { scenePixelsPerMeter } from './food-size';
 import { isObliqueView } from './rain-layer';
 import type { FreeCameraInput, FreeCameraState } from './free-camera';
@@ -107,7 +107,7 @@ export class AquariumView {
   /** Facteurs des mouvements décoratifs (#406) : `FULL_MOTION` sauf mouvements réduits. */
   private motion: MotionFactors = FULL_MOTION;
   /** Contexte des gestes passé aux couches de poissons, réécrit par `updateFish` (#433). */
-  private readonly behaviorFrame: BehaviorFrame = { time: 0, landedFood: false, motion: 1 };
+  private readonly behaviorFrame: WritableBehaviorFrame = { time: 0, landedFood: false, motion: 1 };
   /** Horloges de l'eau et de la pluie (#409) : ralenties sans saut de phase à la bascule. */
   private readonly waterClock = new DecorClock();
   private readonly rainClock = new DecorClock();
@@ -276,11 +276,10 @@ export class AquariumView {
     }
     // Gestes des comportements (#427) : leur part mobile suit « Réduire les mouvements ».
     // Objet de l'instance réécrit à chaque appel (#433) : aucune allocation par image.
-    let frame: BehaviorFrame | null = null;
-    if (behavior !== null) {
-      // Temps, granulé posé et ronds à la surface (#1366) recopiés, puis facteur des gestes.
-      frame = Object.assign(this.behaviorFrame, behavior, { motion: this.motion.behaviorGesture });
-    }
+    // Temps, granulé posé et ronds à la surface (#1366) recopiés, puis facteur des gestes.
+    const motion = this.motion.behaviorGesture;
+    const frame =
+      behavior && writeBehaviorFrame(this.behaviorFrame, behavior, motion, behavior.surfaceY);
     // Corps (#582) après les vivants ; nuages de sable de la fouille (#1364).
     this.layers.updateFish(entities, alpha, seed, frame, dead);
     this.layers.alertHighlight.update(entities, alpha);
