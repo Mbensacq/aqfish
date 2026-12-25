@@ -19504,10 +19504,10 @@
           "note": "PR #1383 : broutage de la crevette contre la vitre + patte levée lisible de face, CI verte ; e2e locaux interrompus (CI e2e 7/7 OK)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T04:22:48.965Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T04:43:32.259Z",
+          "note": "Verdict OK sur PR #1383, 0 bug, captures c539 publiées ; verify local trop lent, CI 12/12 verte ; pied Generated retiré du corps de PR"
         }
       },
       "metriques": {}
