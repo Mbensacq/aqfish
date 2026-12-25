@@ -19708,10 +19708,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T23:42:00.076Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T23:43:23.345Z",
+          "note": "Issue #1397 : Rétro sprint 78, plan v1.67 (#1389+#1350, #1393 à #1396 créées) (S)"
         }
       },
       "metriques": {}
