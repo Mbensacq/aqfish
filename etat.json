@@ -19600,10 +19600,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T08:56:13.725Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T08:56:41.592Z",
+          "note": "Issue #1380 : blennie ou gobie qui guette à l'entrée de son trou (S)"
         }
       },
       "metriques": {}
