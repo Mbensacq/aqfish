@@ -15,15 +15,20 @@ import type { Fish } from '../sim/swimmer';
 import type { Box3 } from '../sim/tank';
 
 /** Grains d'un nuage. */
-export const SAND_PUFF_GRAINS = 7;
+export const SAND_PUFF_GRAINS = 12;
 /** Nuages affichés en même temps, au plus (les suivants attendent leur tour). */
 export const SAND_PUFF_CAPACITY = 24;
 /** Côté d'un grain, en mètres : environ un pixel de scène (pixel art). */
 export const SAND_GRAIN_SIZE = 0.01;
+/**
+ * Grains de 2 pixels (#1372) : les `SAND_PUFF_BIG_GRAINS` premiers, les plus hauts et les plus
+ * proches du museau, pour que le nuage se repère sans zoom en vue trois-quarts.
+ */
+export const SAND_PUFF_BIG_GRAINS = 4;
 /** Hauteur atteinte par le grain le plus haut, en mètres (approximation de jeu). */
-export const SAND_PUFF_HEIGHT = 0.04;
+export const SAND_PUFF_HEIGHT = 0.06;
 /** Écart horizontal atteint par le grain le plus lointain, en mètres. */
-export const SAND_PUFF_SPREAD = 0.03;
+export const SAND_PUFF_SPREAD = 0.045;
 /**
  * Ordre de rendu : après l'eau et le verre (file des transparents, opacité pleine), comme les
  * exuvies (`render/exuvia-layer.ts`) : dans la file opaque, la passe palette vire les tons de
@@ -51,6 +56,11 @@ export function sandGrainOffset(k: number, age: number, out: SandGrainOffset): S
   return out;
 }
 
+/** Côté du grain `k`, en mètres : 2 pixels pour les premiers grains, 1 pour les autres. */
+export function sandGrainSize(k: number): number {
+  return k % SAND_PUFF_GRAINS < SAND_PUFF_BIG_GRAINS ? 2 * SAND_GRAIN_SIZE : SAND_GRAIN_SIZE;
+}
+
 /**
  * Cube de côté 1 sans index, normales ni coordonnées de texture : un seul tampon WebGL (les
  * positions) en plus de celui des matrices d'instances.
@@ -66,7 +76,7 @@ function grainGeometry(): BufferGeometry {
 
 /**
  * Nuages de sable des corydoras qui fouillent (issue #1364, `sim/sand-puffs.ts`) : quelques
- * grains en cubes d'un pixel, couleur plate du sable vu à travers l'eau (`sandPuffTone`), qui
+ * grains en cubes d'un ou deux pixels, couleur plate du sable vu à travers l'eau (`sandPuffTone`), qui
  * se soulèvent devant le museau et retombent, au temps simulé (contrat de capture). Un maillage
  * instancié alloué une fois et toujours tracé (zéro instance sans nuage) : ses tampons WebGL
  * naissent à la première image, pas au premier nuage (endurance du fond d'écran,
@@ -136,17 +146,18 @@ export class SandPuffLayer {
   /** Pose les grains du nuage `puff` devant le museau de `fish`, à l'âge `age`. */
   private place(puff: number, fish: Fish, age: number): void {
     const { water } = this;
-    const half = SAND_GRAIN_SIZE / 2;
     const cx = fish.x + Math.cos(fish.yaw) * FORAGE_AHEAD;
     const cz = fish.z + Math.sin(fish.yaw) * FORAGE_AHEAD;
     // Orientation du nuage décalée par l'identifiant : deux nuages voisins ne se superposent pas.
     const turn = fish.yaw + (fish.id % 7) * 0.9;
     for (let k = 0; k < SAND_PUFF_GRAINS; k++) {
       const { r, h } = sandGrainOffset(k, age, this.offset);
+      const size = sandGrainSize(k);
+      const half = size / 2;
       const angle = turn + (2 * Math.PI * k) / SAND_PUFF_GRAINS;
       const x = clamp(cx + Math.cos(angle) * r, water.minX + half, water.maxX - half);
       const z = clamp(cz + Math.sin(angle) * r, water.minZ + half, water.maxZ - half);
-      this.matrix.makeScale(SAND_GRAIN_SIZE, SAND_GRAIN_SIZE, SAND_GRAIN_SIZE);
+      this.matrix.makeScale(size, size, size);
       this.matrix.setPosition(x, water.minY + half + h, z);
       this.mesh.setMatrixAt(puff * SAND_PUFF_GRAINS + k, this.matrix);
     }
