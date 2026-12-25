@@ -35,6 +35,8 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
   'sheetText.behavior.territory': 'defends a small territory without hurting its neighbors',
   'sheetText.behavior.courts':
     'the male courts the females: he swims alongside them and quivers, tail fanned out',
+  'sheetText.behavior.watches':
+    'watches from the mouth of its burrow, head out, and darts at food close by',
   'sheetText.value.size': '{size} cm',
   'sheetText.value.alone': 'can live alone',
   'sheetText.value.group': '{count} individuals',

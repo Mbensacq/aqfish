@@ -10,7 +10,7 @@ import { stepDeadInPlace } from './mortality';
 import { stepDeathsInPlace } from './world-deaths';
 import { birthYoungInPlace, stepBroodInPlace, stepEggsInPlace } from './world-reproduction';
 import { speciesBehavior } from './behaviors';
-import { behaviorTargetInto, computeBehaviorTargets } from './world-behavior-targets';
+import { behaviorTargetInto, burrowInto, computeBehaviorTargets } from './world-behavior-targets';
 import {
   anticipationTargetInto,
   mealAnticipationInto,
@@ -717,7 +717,7 @@ function prepareSwimPass(
   pass.guardHome = pass.guard.index < 0 ? null : nearestHome(pass.homes, pass.guard);
   currentPlace = pass.place;
   currentKey = pass.key;
-  pass.behaving = computeBehaviorTargets(world, fishes, boundsOfFish);
+  pass.behaving = computeBehaviorTargets(world, fishes, boundsOfFish, pass.intensity);
   pass.meal = mealAnticipationInto(world, clock, pass.meal);
   pass.fryPresent = fishes.some(isFry);
   pass.plants = pass.fryPresent ? fryPlants(world.decor) : NO_PLANTS;
@@ -743,8 +743,7 @@ function swimOneInPlace(
   const bounds = boundsAt(fish.species, pass.place, pass.key);
   const { seed, time, obstacles } = world;
   if (SPECIES[fish.species].walker !== undefined) {
-    const ground = groundFor(pass.place, pass.key);
-    stepWalker(fish, dt, seed, time, bounds, ground, pass.around);
+    stepWalker(fish, dt, seed, time, bounds, groundFor(pass.place, pass.key), pass.around);
     return;
   }
   if (SPECIES[fish.species].amphibian !== undefined) {
@@ -760,6 +759,7 @@ function swimOneInPlace(
   // Nourriture posée au fond, toute proche (#1315) : évitement rapproché, comme le gardien.
   mode.closeAvoid = guarding || (target === FOOD_TARGET && nearsFloorFood(fish, target, bounds));
   mode.foodInTank = world.food.length > 0;
+  mode.burrow = pass.behaving ? burrowInto(i) : null;
   stepFish(fish, dt, bounds, s[3 * i], s[3 * i + 1], s[3 * i + 2], obstacles, target, mode);
   afterSwimInPlace(fish, world, pass, bounds, dt);
 }

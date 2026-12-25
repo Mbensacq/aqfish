@@ -1,6 +1,14 @@
 import { gulpsAir } from './air-gulp';
-import { behaviorTarget, hasLandedFood, speciesBehavior, type BehaviorContext } from './behaviors';
+import {
+  behaviorTarget,
+  burrowHoldInto,
+  hasLandedFood,
+  speciesBehavior,
+  type BehaviorContext,
+} from './behaviors';
+import type { BurrowHold } from './burrow-watch';
 import type { Vec3 } from './flocking';
+import type { FoodPellet } from './food';
 import type { Obstacle } from './obstacles';
 import { SPECIES } from './species';
 import type { SwimBounds } from './swimmer';
@@ -19,9 +27,16 @@ import type { Entity, World } from './world-types';
 let behaviorPoints = new Float64Array(0);
 /** 1 : le poisson de même rang a un point visé de comportement à ce pas. */
 let behaviorFlags = new Uint8Array(0);
+/** 1 : le poisson de même rang guette à son terrier à ce pas (#1380), dans `holds`. */
+let holdFlags = new Uint8Array(0);
+/** Guets au terrier : entrée (x, y, z), animal suivi (1/0, x, z), 6 composantes par poisson. */
+let holds = new Float64Array(0);
+const HOLD_SCRATCH: BurrowHold = { x: 0, y: 0, z: 0, look: false, lookX: 0, lookZ: 0 };
+const HOLD_OUT: BurrowHold = { x: 0, y: 0, z: 0, look: false, lookX: 0, lookZ: 0 };
 const BEHAVIOR_SCRATCH: Vec3 = { x: 0, y: 0, z: 0 };
 const NO_FISHES: readonly Entity[] = Object.freeze([]);
 const NO_OBSTACLES: readonly Obstacle[] = Object.freeze([]);
+const NO_FOOD: readonly FoodPellet[] = Object.freeze([]);
 /**
  * Contexte des comportements, réécrit à chaque pas (#433) plutôt que recréé ; vidé de ses
  * tableaux après usage pour ne pas retenir le dernier monde.
@@ -33,17 +48,21 @@ const BEHAVIOR_CTX: { -readonly [K in keyof BehaviorContext]: BehaviorContext[K]
   foodInTank: false,
   fishes: NO_FISHES,
   obstacles: NO_OBSTACLES,
+  food: NO_FOOD,
+  intensity: 1,
 };
 
 /**
  * Calcule les points visés de comportement des poissons nageurs de `fishes` dont l'espèce a
- * un comportement, sur leurs positions actuelles, `boundsOf` donnant leurs bornes de nage ;
+ * un comportement, sur leurs positions actuelles, `boundsOf` donnant leurs bornes de nage, à
+ * l'intensité du jour `intensity` (guet, #1380), et les guets au terrier (`burrowInto`) ;
  * renvoie `false` sans rien calculer si aucun poisson n'est concerné.
  */
 export function computeBehaviorTargets(
   world: World,
   fishes: readonly Entity[],
   boundsOf: (fish: Entity) => SwimBounds,
+  intensity = 1,
 ): boolean {
   if (!fishes.some(hasBehavior)) {
     return false;
@@ -51,6 +70,8 @@ export function computeBehaviorTargets(
   if (behaviorFlags.length < fishes.length) {
     behaviorFlags = new Uint8Array(2 * fishes.length);
     behaviorPoints = new Float64Array(6 * fishes.length);
+    holdFlags = new Uint8Array(2 * fishes.length);
+    holds = new Float64Array(12 * fishes.length);
   }
   const ctx = BEHAVIOR_CTX;
   ctx.seed = world.seed;
@@ -59,8 +80,11 @@ export function computeBehaviorTargets(
   ctx.foodInTank = world.food.length > 0;
   ctx.fishes = fishes;
   ctx.obstacles = world.obstacles;
+  ctx.food = world.food;
+  ctx.intensity = intensity;
   for (let i = 0; i < fishes.length; i++) {
     behaviorFlags[i] = 0;
+    holdFlags[i] = 0;
     const fish = fishes[i];
     const def = SPECIES[fish.species];
     if (
@@ -71,11 +95,13 @@ export function computeBehaviorTargets(
     ) {
       continue;
     }
+    const bounds = boundsOf(fish);
+    noteHold(i, burrowHoldInto(fish, def.wallMargin, bounds, ctx, HOLD_SCRATCH));
     const point = behaviorTarget(
       fish,
       def.bodyLength,
       def.wallMargin,
-      boundsOf(fish),
+      bounds,
       ctx,
       BEHAVIOR_SCRATCH,
     );
@@ -88,7 +114,40 @@ export function computeBehaviorTargets(
   }
   ctx.fishes = NO_FISHES;
   ctx.obstacles = NO_OBSTACLES;
+  ctx.food = NO_FOOD;
   return true;
+}
+
+/** Range le guet au terrier `hold` du poisson d'indice `i` (`null` : aucun). */
+function noteHold(i: number, hold: BurrowHold | null): void {
+  if (hold === null) {
+    return;
+  }
+  holdFlags[i] = 1;
+  holds[6 * i] = hold.x;
+  holds[6 * i + 1] = hold.y;
+  holds[6 * i + 2] = hold.z;
+  holds[6 * i + 3] = hold.look ? 1 : 0;
+  holds[6 * i + 4] = hold.lookX;
+  holds[6 * i + 5] = hold.lookZ;
+}
+
+/**
+ * Guet au terrier du poisson d'indice `i` au dernier `computeBehaviorTargets` (#1380), dans
+ * un objet de module réécrit à chaque appel, ou `null`.
+ */
+export function burrowInto(i: number): BurrowHold | null {
+  if (holdFlags[i] !== 1) {
+    return null;
+  }
+  const out = HOLD_OUT;
+  out.x = holds[6 * i];
+  out.y = holds[6 * i + 1];
+  out.z = holds[6 * i + 2];
+  out.look = holds[6 * i + 3] === 1;
+  out.lookX = holds[6 * i + 4];
+  out.lookZ = holds[6 * i + 5];
+  return out;
 }
 
 /**

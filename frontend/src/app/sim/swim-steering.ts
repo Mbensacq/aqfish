@@ -1,4 +1,5 @@
 import { gulpsAir } from './air-gulp';
+import type { BurrowHold } from './burrow-watch';
 import { isLeashReturn } from './anemone-bond';
 import { deflect, obstacleAvoidance, proximity, wallAvoidance } from './avoidance';
 import type { Vec3 } from './flocking';
@@ -77,6 +78,8 @@ export interface SwimMode {
   readonly hugWalls: boolean;
   readonly closeAvoid: boolean;
   readonly foodInTank: boolean;
+  /** Guet au terrier (#1380, `sim/burrow-watch.ts`) : remplace la nage ; absent : aucun. */
+  readonly burrow?: BurrowHold | null;
 }
 
 /** Nage libre : ni repos, ni broutage, ni garde, aucune nourriture dans le bac. */
