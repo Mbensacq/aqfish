@@ -19468,10 +19468,10 @@
           "note": "PR #1382 : ROADMAP v1.65 livrée + plan v1.66, CI verte ; doc seule, verify local non lancé"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T02:27:34.427Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T02:27:59.191Z",
+          "note": "Verdict OK sur PR #1382 (doc seule), 0 bug, captures c538 = série c537 ; pied Generated retiré du corps de PR"
         }
       },
       "metriques": {}
