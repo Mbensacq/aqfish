@@ -1,6 +1,4 @@
 import {
-  BoxGeometry,
-  type BufferGeometry,
   Color,
   DynamicDrawUsage,
   Group,
@@ -15,6 +13,7 @@ import { bodyScale } from '../sim/fish-growth';
 import { SPECIES, speciesVariantIndex, speciesVariants } from '../sim/species';
 import { SURFACE_GAPERS, surfaceGape } from '../sim/surface-gape';
 import type { Fish } from '../sim/swimmer';
+import { bareCube } from './bare-geometry';
 import { FISH_RENDER_ORDER } from './fish-layer';
 import { SILHOUETTES, voxelSize, type FishTemplate } from './fish-model';
 import {
@@ -69,16 +68,6 @@ export function mouthPlacement(
   };
 }
 
-/** Cube de côté 1 sans index, normales ni coordonnées de texture (un seul tampon WebGL). */
-function mouthGeometry(): BufferGeometry {
-  const indexed = new BoxGeometry(1, 1, 1);
-  const geometry = indexed.toNonIndexed();
-  indexed.dispose();
-  geometry.deleteAttribute('normal');
-  geometry.deleteAttribute('uv');
-  return geometry;
-}
-
 /**
  * Bouches ouvertes des koïs et poissons rouges qui gobent un granulé à flot (issue #1366,
  * `sim/surface-gape.ts`) : un bloc sombre au bout du museau, de la largeur de la tête, qui
@@ -89,7 +78,7 @@ function mouthGeometry(): BufferGeometry {
  */
 export class SurfaceGapeLayer {
   readonly object = new Group();
-  private readonly geometry = mouthGeometry();
+  private readonly geometry = bareCube();
   private readonly material: MeshBasicMaterial;
   private readonly mesh: InstancedMesh;
   private readonly baseColor = new Color(MOUTH_COLOR);

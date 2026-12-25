@@ -436,10 +436,10 @@ export function walkerSurroundingsInto(
  * `|pitch|` ≤ maxPitch ; déplacement horizontal d'au plus `maxSpeed · dt`.
  *
  * `around` : obstacles (`obstacles`), habitants du bac (`others`), repas et repos (bouffée d'air
- * de l'axolotl, `sim/axolotl-gulp.ts`, #1378). `others` : habitants du bac, lus pour l'approche des poissons de passage des espèces qui la
- * déclarent (`BottomWalkerParams.cleaning`, #656) ; l'approche se fait en marche, sur le fond,
- * avec les mêmes refus de pas : les garanties ci-dessus tiennent. `World` y passe les positions
- * du début du pas (`neighborsInto`, #669).
+ * de l'axolotl, `sim/axolotl-gulp.ts`, #1378). `others` est lu pour l'approche des poissons de
+ * passage, chez les espèces qui la déclarent (`BottomWalkerParams.cleaning`, #656) ; l'approche
+ * se fait en marche, sur le fond, avec les mêmes refus de pas : les garanties ci-dessus
+ * tiennent. `World` y passe les positions du début du pas (`neighborsInto`, #669).
  */
 export function stepWalker(
   fish: Mutable<Fish>,

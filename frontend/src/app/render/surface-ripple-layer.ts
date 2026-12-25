@@ -14,6 +14,7 @@ import {
   type SurfaceRipple,
 } from '../sim/surface-ripples';
 import type { Box3 } from '../sim/tank';
+import { positionsOnly } from './bare-geometry';
 import type { SceneLayer } from './effect-layer';
 import { RIPPLE_COLOR, RIPPLE_RENDER_ORDER } from './glass-tap-layer';
 
@@ -56,16 +57,11 @@ export function surfaceRippleAt(age: number): SurfaceRippleShape | null {
 }
 
 /**
- * Anneau plat de rayon 1 dans le plan XY, sans index ni normales ni coordonnées de texture :
- * un seul tampon WebGL (les positions), envoyé dès la première image par l'amorce.
+ * Anneau plat de rayon 1 dans le plan XY, positions seules (`render/bare-geometry.ts`) : un
+ * seul tampon WebGL, envoyé dès la première image par l'amorce.
  */
 function ringGeometry(): BufferGeometry {
-  const indexed = new RingGeometry(1 - RING_WIDTH_RATIO, 1, RING_SEGMENTS);
-  const geometry = indexed.toNonIndexed();
-  indexed.dispose();
-  geometry.deleteAttribute('normal');
-  geometry.deleteAttribute('uv');
-  return geometry;
+  return positionsOnly(new RingGeometry(1 - RING_WIDTH_RATIO, 1, RING_SEGMENTS));
 }
 
 /**

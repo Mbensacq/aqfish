@@ -1,5 +1,4 @@
 import {
-  BoxGeometry,
   type BufferGeometry,
   Color,
   DynamicDrawUsage,
@@ -15,6 +14,7 @@ import { AIR_GULP_WALKERS, gillBubbleRise, gulpMouth } from '../sim/axolotl-gulp
 import { bodyScale } from '../sim/fish-growth';
 import { SPECIES, speciesVariantIndex, speciesVariants } from '../sim/species';
 import type { Fish } from '../sim/swimmer';
+import { bareCube } from './bare-geometry';
 import { BUBBLE_COLOR } from './bubble-layer';
 import { FISH_RENDER_ORDER } from './fish-layer';
 import { SILHOUETTES } from './fish-model';
@@ -34,16 +34,6 @@ const MOUTH_COLOR = SPECIES.axolotl.colors.eye;
 
 /** Position des branchies le long du corps, en part de la demi-longueur du modèle (vers +X). */
 const GILL_FORWARD = 0.45;
-
-/** Cube de côté 1 sans index, normales ni coordonnées de texture (un seul tampon WebGL). */
-function cubeGeometry(): BufferGeometry {
-  const indexed = new BoxGeometry(1, 1, 1);
-  const geometry = indexed.toNonIndexed();
-  indexed.dispose();
-  geometry.deleteAttribute('normal');
-  geometry.deleteAttribute('uv');
-  return geometry;
-}
 
 /** Maillage instancié d'une couleur plate, tracé avec les poissons. */
 function flatMesh(
@@ -69,7 +59,7 @@ function flatMesh(
  */
 export class AxolotlGulpLayer {
   readonly object = new Group();
-  private readonly geometry = cubeGeometry();
+  private readonly geometry = bareCube();
   private readonly mouthBase = new Color(MOUTH_COLOR);
   private readonly bubbleBase = new Color(BUBBLE_COLOR);
   private readonly mouthMaterial: MeshBasicMaterial;

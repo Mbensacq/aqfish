@@ -1,6 +1,4 @@
 import {
-  BoxGeometry,
-  type BufferGeometry,
   Color,
   DynamicDrawUsage,
   Euler,
@@ -16,6 +14,7 @@ import { bodyScale } from '../sim/fish-growth';
 import { grazePose, type GrazePose } from '../sim/shrimp-grazing';
 import { CERISE } from '../sim/species';
 import type { Fish } from '../sim/swimmer';
+import { bareCube } from './bare-geometry';
 import { CERISE_FISH, voxelSize } from './fish-model';
 import { FISH_RENDER_ORDER } from './fish-layer';
 
@@ -77,16 +76,6 @@ export function legPlacement(pose: GrazePose): LegPlacement {
   return pose === 0 ? LEG_DOWN : LEG_UP;
 }
 
-/** Cube de côté 1 sans index, normales ni coordonnées de texture (un seul tampon WebGL). */
-function legGeometry(): BufferGeometry {
-  const indexed = new BoxGeometry(1, 1, 1);
-  const geometry = indexed.toNonIndexed();
-  indexed.dispose();
-  geometry.deleteAttribute('normal');
-  geometry.deleteAttribute('uv');
-  return geometry;
-}
-
 /**
  * Pattes avant des crevettes cerises qui broutent (issue #1365, `sim/shrimp-grazing.ts`) :
  * pendant la pause de broutage, deux pattes d'un voxel de large, couleur plate des pattes du
@@ -97,7 +86,7 @@ function legGeometry(): BufferGeometry {
  */
 export class ShrimpGrazeLayer {
   readonly object = new Group();
-  private readonly geometry = legGeometry();
+  private readonly geometry = bareCube();
   private readonly material: MeshBasicMaterial;
   private readonly mesh: InstancedMesh;
   private readonly baseColor = new Color(CERISE.colors.fin);
