@@ -10,8 +10,11 @@ import {
   SAND_GRAIN_SIZE,
   SAND_PUFF_CAPACITY,
   SAND_PUFF_GRAINS,
+  SAND_PUFF_BIG_GRAINS,
   SAND_PUFF_HEIGHT,
+  SAND_PUFF_SPREAD,
   sandGrainOffset,
+  sandGrainSize,
   SandPuffLayer,
 } from './sand-puff-layer';
 
@@ -87,6 +90,17 @@ describe('sandGrainOffset : grain d’un nuage de sable (#1364)', () => {
   });
 });
 
+describe('sandGrainSize : grains plus visibles (#1372)', () => {
+  it('2 pixels pour les premiers grains, 1 pour les autres', () => {
+    expect(SAND_PUFF_BIG_GRAINS).toBeGreaterThan(0);
+    expect(SAND_PUFF_BIG_GRAINS).toBeLessThan(SAND_PUFF_GRAINS);
+    expect(sandGrainSize(0)).toBe(2 * SAND_GRAIN_SIZE);
+    expect(sandGrainSize(SAND_PUFF_BIG_GRAINS - 1)).toBe(2 * SAND_GRAIN_SIZE);
+    expect(sandGrainSize(SAND_PUFF_BIG_GRAINS)).toBe(SAND_GRAIN_SIZE);
+    expect(sandGrainSize(SAND_PUFF_GRAINS - 1)).toBe(SAND_GRAIN_SIZE);
+  });
+});
+
 describe('SandPuffLayer : nuages de sable des corydoras (#1364)', () => {
   it('un corydora qui fouille soulève des grains au-dessus du sable, devant son museau', () => {
     const layer = new SandPuffLayer(WATER, TONE);
@@ -99,8 +113,10 @@ describe('SandPuffLayer : nuages de sable des corydoras (#1364)', () => {
     for (let k = 0; k < SAND_PUFF_GRAINS; k++) {
       mesh(layer).getMatrixAt(k, matrix);
       position.setFromMatrixPosition(matrix);
-      highest = Math.max(highest, position.y - WATER.minY - SAND_GRAIN_SIZE / 2);
-      expect(Math.hypot(position.x - 0.04, position.z)).toBeLessThan(0.03);
+      const bottom = position.y - sandGrainSize(k) / 2;
+      expect(bottom).toBeGreaterThanOrEqual(WATER.minY - 1e-9);
+      highest = Math.max(highest, bottom - WATER.minY);
+      expect(Math.hypot(position.x - 0.04, position.z)).toBeLessThan(SAND_PUFF_SPREAD);
     }
     expect(highest).toBeGreaterThan(SAND_PUFF_HEIGHT / 2);
     layer.dispose();
@@ -139,8 +155,9 @@ describe('SandPuffLayer : nuages de sable des corydoras (#1364)', () => {
     for (let i = 0; i < layer.count; i++) {
       mesh(layer).getMatrixAt(i, matrix);
       position.setFromMatrixPosition(matrix);
-      expect(position.x).toBeLessThanOrEqual(WATER.maxX - SAND_GRAIN_SIZE / 2 + 1e-6);
-      expect(position.z).toBeLessThanOrEqual(WATER.maxZ - SAND_GRAIN_SIZE / 2 + 1e-6);
+      const half = sandGrainSize(i % SAND_PUFF_GRAINS) / 2;
+      expect(position.x).toBeLessThanOrEqual(WATER.maxX - half + 1e-6);
+      expect(position.z).toBeLessThanOrEqual(WATER.maxZ - half + 1e-6);
     }
     layer.dispose();
   });

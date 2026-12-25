@@ -3210,3 +3210,11 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   haute de nage : un test qui borne le museau à `hard.maxY` doit lire `scheduledGulpAt`
   (`axolotl.spec.ts`, `snoutCeiling`). Instant d'une gobée pour une capture : sonde esbuild
   (entrée du 2026-12-22), `gulpMouth > 0,97`. (2026-12-25)
+- **Instant d'une capture : sonder dans la page, au pas de 0,1 s** (cycle 543, #1347) : pour
+  `side-gouramis-air`, une spec Playwright jetable (non commitée) boucle sur
+  `page.goto('/?capture=1&seed=42&time=<t>&…')` et lit `world.entities` (y, `ascent`) et
+  `world.surfaceRipples` par `ng.getComponent` (projet `e2e`, build de développement) : ~1 s
+  par instant, et l'état est celui de Chromium (entrée du cycle 143). Le contact se lit à la
+  ride qui naît (`surfaceRipples`) et à `ascent` qui tombe à la moitié de sa durée. Instant
+  propre à une capture : test dédié avec son `time=`, comme `front-broutage-vitre`.
+  (2026-12-25)
