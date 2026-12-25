@@ -19576,10 +19576,10 @@
           "note": "PR #1386 : gorge de la grenouille qui bat au repos, CI verte ; verify local partiel (lint, format, specs ciblées) ; pied Generated réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T07:58:53.150Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T08:10:08.513Z",
+          "note": "Verdict OK sur PR #1386, 0 bug, captures c541 publiées ; verify local non rejoué, CI 12/12 verte"
         }
       },
       "metriques": {}
