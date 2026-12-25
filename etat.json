@@ -19636,10 +19636,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T11:16:46.900Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T11:17:12.638Z",
+          "note": "Issue #1372 : nuage de sable du corydora plus lisible, avec #1347 si même PR (S)"
         }
       },
       "metriques": {}
