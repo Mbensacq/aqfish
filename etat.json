@@ -19684,10 +19684,10 @@
           "note": "PR #1392 : cube partagé + purge gorge + délais world.spec (#1385, #1387, #1391), CI verte ; verify local sans e2e ; captures identiques à c543 ; pied Generated réajouté au corps de PR par l'environnement"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T14:13:49.369Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T14:40:54.402Z",
+          "note": "Verdict OK, 0 bug, 241 captures identiques à c543 publiées ; suite unitaire complète non rejouée (CI verte), mutation non mesurée"
         }
       },
       "metriques": {}
