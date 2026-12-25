@@ -19528,10 +19528,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T05:24:39.532Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T05:25:04.856Z",
+          "note": "Issue #1378 : axolotl qui monte avaler de l'air en surface (S)"
         }
       },
       "metriques": {}
