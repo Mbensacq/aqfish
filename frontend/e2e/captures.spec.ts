@@ -445,6 +445,21 @@ test.describe('Captures', () => {
     });
   }
 
+  // Broutage contre la vitre (#1374) : même colonie à 53 s (temps propre : le `time=` commun
+  // passerait devant), une crevette dressée contre la vitre gauche, une autre contre la vitre
+  // avant, pattes avant à la bouche, au-dessus du sable.
+  test('angle front-broutage-vitre', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`/?capture=1&seed=${SEED}&camera=front&time=53&${SHRIMP_COLONY}`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.screenshot({
+      path: join(OUTPUT_DIR, 'front-broutage-vitre.png'),
+      animations: 'disabled',
+    });
+    expect(errors).toEqual([]);
+  });
+
   // Mues des crevettes cerises (#859) : colonie de douze crevettes à 1 200 s (temps propre :
   // le `time=` commun passerait devant), six exuvies claires au sable, là où elles ont mué.
   for (const camera of ['top', 'front'] as const) {

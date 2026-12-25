@@ -61,11 +61,15 @@ export const LEG_DOWN: LegPlacement = Object.freeze({
   height: 3 * VOXEL.y,
 });
 
-/** Patte **à la bouche** : un voxel replié un demi-voxel plus en avant, à hauteur de la bouche. */
+/**
+ * Patte **à la bouche** : deux voxels levés un demi-voxel plus en avant, à hauteur de l'œil et
+ * des antennes, au-dessus de la patte posée sans la chevaucher (#1374 : levée d'un seul voxel à
+ * hauteur de la bouche, le geste ne faisait qu'un ou deux pixels en vue de face).
+ */
 export const LEG_UP: LegPlacement = Object.freeze({
   x: columnX(COLUMNS - 0.5),
-  y: rowY(ROWS - 3),
-  height: VOXEL.y,
+  y: rowY(1.5),
+  height: 2 * VOXEL.y,
 });
 
 /** Pattes avant dans la pose `pose` : posées au sol (0) ou portées à la bouche (1). */
@@ -153,9 +157,9 @@ export class ShrimpGrazeLayer {
     this.position.set(fish.x, fish.y, fish.z);
     this.scale.setScalar(bodyScale(fish, time));
     this.body.compose(this.position, this.rotation, this.scale);
+    const at = legPlacement(pose);
     for (let k = 0; k < LEGS; k++) {
       const side = k === 0 ? -1 : 1;
-      const at = legPlacement(pose);
       this.leg.makeScale(VOXEL.x, at.height, VOXEL.z);
       this.leg.setPosition(at.x, at.y, side * LEG_SIDE_OFFSET * VOXEL.z);
       this.leg.premultiply(this.body);

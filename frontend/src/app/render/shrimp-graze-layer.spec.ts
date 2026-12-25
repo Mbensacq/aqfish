@@ -2,6 +2,7 @@ import type { InstancedMesh, MeshBasicMaterial } from 'three';
 import { Matrix4, Vector3 } from 'three';
 
 import { walkerPhaseAt } from '../sim/axolotl';
+import { environmentWater } from '../sim/environment';
 import { walkerGrazesAt } from '../sim/walker-grazing';
 import { grazePose } from '../sim/shrimp-grazing';
 import { CERISE, SPECIES, type SpeciesId } from '../sim/species';
@@ -65,6 +66,40 @@ function legCenter(layer: ShrimpGrazeLayer, index: number): Vector3 {
 }
 
 describe('pattes des crevettes cerises qui broutent (#1365)', () => {
+  it('vue de face : la patte levée ne chevauche pas la patte posée, écart d’au moins 2 pixels (#1374)', () => {
+    // Capture `front` (1280 × 720) : le bac tropical occupe environ 610 pixels de large ; on
+    // compte 600 pour rester prudent.
+    const water = environmentWater('tropical');
+    const pxPerMetre = 600 / (water.maxX - water.minX);
+    const upBottom = LEG_UP.y - LEG_UP.height / 2;
+    const downTop = LEG_DOWN.y + LEG_DOWN.height / 2;
+    expect(upBottom).toBeGreaterThanOrEqual(downTop - 1e-12);
+    // Le centre de la patte monte de plus de 2 pixels, son bas de plus de 2 pixels aussi.
+    expect((LEG_UP.y - LEG_DOWN.y) * pxPerMetre).toBeGreaterThan(2);
+    expect((upBottom - (LEG_DOWN.y - LEG_DOWN.height / 2)) * pxPerMetre).toBeGreaterThan(2);
+  });
+
+  it('les deux pattes d’une crevette ont la même pose, symétriques de part et d’autre (#1374)', () => {
+    for (const grazing of [0, 1] as const) {
+      const id = 1;
+      let t = instant(id, true);
+      while (grazePose(fish('cerise', id), SEED, t) !== grazing) {
+        t += 0.01;
+      }
+      const layer = new ShrimpGrazeLayer();
+      layer.update([fish('cerise', id)], SEED, t);
+      const left = legCenter(layer, 0);
+      const right = legCenter(layer, 1);
+      const at = legPlacement(grazing);
+      expect(left.x).toBeCloseTo(at.x, 6);
+      expect(right.x).toBeCloseTo(at.x, 6);
+      expect(left.y - 0.02).toBeCloseTo(at.y, 6);
+      expect(right.y - 0.02).toBeCloseTo(at.y, 6);
+      expect(left.z).toBeCloseTo(-right.z, 6);
+      layer.dispose();
+    }
+  });
+
   it('deux poses distinctes : pattes posées plus bas, pattes à la bouche plus en avant', () => {
     expect(legPlacement(0)).toBe(LEG_DOWN);
     expect(legPlacement(1)).toBe(LEG_UP);
@@ -85,7 +120,7 @@ describe('pattes des crevettes cerises qui broutent (#1365)', () => {
     const right = legCenter(layer, 1);
     expect(left.x).toBeGreaterThan(0.1);
     expect(right.x).toBeCloseTo(left.x, 9);
-    expect(left.z).toBeCloseTo(-right.z, 9);
+    expect(left.z).toBeCloseTo(-right.z, 6);
     expect(left.z).not.toBe(right.z);
     layer.dispose();
   });

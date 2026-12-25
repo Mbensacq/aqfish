@@ -2511,6 +2511,16 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Marcheur dressé contre une vitre : sa queue borne son inclinaison** (cycle 539, #1374) :
+  `walkerPitchInPlace` garde museau et queue hors du sol (queue à une longueur du centre) ; à
+  `h` au-dessus du sol, l'inclinaison ne dépasse pas `asin(h / bodyLength)`. Pour dresser la
+  crevette cerise (modèle de 10 cm), il a fallu la faire grimper de 8 cm (`GLASS_CLIMB`) et
+  relever son `maxPitch` (validé aussi par la sauvegarde, `save-animals.ts`). La pause de
+  broutage ne dure que 3,6 s : approche et montée doivent y tenir (vitesses dédiées). Un monde
+  sondé avec `npx -y tsx` par `createWorld(42, …, env.decor)` ne donne **pas** les mêmes
+  positions que la capture au même `time=` : choisir l'instant d'une capture en la regardant.
+  (2026-12-25)
+
 - **Détail d'un voxel sous la tête d'un animal : caché par le corps, invisible en vue de face**
   (cycle 535, #1365) : les pattes avant de la crevette cerise qui broute, d'un voxel sous l'œil,
   ne donnaient qu'un pixel dans la capture `front` (bac entier : la crevette fait une vingtaine
