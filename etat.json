@@ -19466,6 +19466,12 @@
           "debut": "2026-12-25T02:07:41.041Z",
           "fin": "2026-12-25T02:26:47.162Z",
           "note": "PR #1382 : ROADMAP v1.65 livrée + plan v1.66, CI verte ; doc seule, verify local non lancé"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T02:27:34.427Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
