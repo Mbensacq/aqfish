@@ -19544,6 +19544,12 @@
           "debut": "2026-12-25T05:59:54.416Z",
           "fin": "2026-12-25T06:25:58.594Z",
           "note": "Verdict OK sur PR #1384, 0 bug, captures c540 publiées (233 tests, 223 identiques) ; verify local non rejoué, CI 12/12 verte ; pied Generated retiré du corps de PR"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T06:26:55.523Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
