@@ -19570,10 +19570,10 @@
           "note": "Issue #1379 : gorge de la grenouille qui bat au repos (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T07:17:49.792Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T07:58:06.983Z",
+          "note": "PR #1386 : gorge de la grenouille qui bat au repos, CI verte ; verify local partiel (lint, format, specs ciblées) ; pied Generated réajouté par l'environnement au corps de PR"
         }
       },
       "metriques": {}
