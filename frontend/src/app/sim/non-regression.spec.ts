@@ -195,8 +195,9 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '1b81e9205f148a'],
   'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '18f8ac32d21e75'],
   'coton-blanc': ['01e8f85c26142e', '0bd0ee9a5312bc', '146010d41774c7'],
-  // Pause de broutage des crevettes cerises (#1365), comme colonie-crevettes et qui-mange-qui.
-  'mue-des-crevettes': ['1ff9554d7e8720', '1c9f3899ef3084', '09c614cfce8bf4'],
+  // Broutage des crevettes cerises contre la vitre (#1374), comme colonie-crevettes et
+  // qui-mange-qui.
+  'mue-des-crevettes': ['1d366795e6497d', '00fcb4efea68e1', '0a29c7af981758'],
   'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '00dc515e920add'],
   'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
   hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '18c3e3d9ab7d06'],
@@ -206,7 +207,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'charbon-medicament': ['1c2cada795d4a7', '020101e2c571fc', '1842d5a9f9062a'],
   'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
   'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
-  'colonie-crevettes': ['0ef1faa47b9599', '1a29e214786b4e', '1814098bf6d1ba'],
+  'colonie-crevettes': ['10ff0ca7c9b1d8', '114983c63f931c', '145a3d8c0ec4b3'],
   'bac-bouche': ['0fc045d07f7a21', '02482259acaa11', '1c6686689d602e'],
   'nettoyeurs-fond': ['1781e2558c29be', '12a7564493ea74', '166bc87238282b'],
   'recif-anemones': ['052295461a4d32', '1d361be053d567', '0088e3c2a75ef1'],
@@ -220,7 +221,7 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'eau-dure': ['0a05372245fda3', '0b815a02285215', '0a5e68cbe1c196'],
   'plantes-boivent-nitrates': ['13a2378a090ef4', '164d1bd1a1ad6f', '0ff305c5705683'],
   'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '1d84ab3f817053'],
-  'qui-mange-qui': ['0c080eeea73d6c', '0f81bf9f61f340', '0169c7d0a06aee'],
+  'qui-mange-qui': ['1ac4033c4bb894', '157f1791d93a89', '15948eef41b46e'],
   'chacun-son-regime': ['0223b2936e08fc', '1865e2ce88e423', '1a0641649043de'],
   'poissons-rouges-etroit': ['156d6f2cc71371', '0543661eea7be0', '15e228b68125dc'],
 };

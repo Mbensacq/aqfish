@@ -38,8 +38,8 @@ const EXPECTED: Partial<Record<SpeciesId, string>> = {
   axolotl: '0a9c9d401d9d7b',
   blennie: '0c48f016e263ee',
   braise: '022a4061d38ef0',
-  // Pause de broutage au début de chaque marche (#1365).
-  cerise: '1581c0bcff0880',
+  // Pause de broutage au début de chaque marche (#1365), parfois contre la vitre (#1374).
+  cerise: '0bac314414384c',
   chirurgien: '1e6c085ee04c57',
   chromis: '0650be60c049fa',
   clown: '112e0c6b219e7c',

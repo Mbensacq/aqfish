@@ -1974,7 +1974,8 @@ export const CERISE: SpeciesDefinition = {
   maxSpeed: 0.06,
   wanderTurnRate: 1,
   avoidTurnRate: 2.4,
-  maxPitch: 0.6,
+  // Dressée contre la vitre pour la brouter (#1374) ; ailleurs, au plus `LEVEL_PITCH`.
+  maxPitch: 1,
   wallMargin: 0.05,
   tailBeatFrequency: 1.8,
   defaultPopulation: 6,

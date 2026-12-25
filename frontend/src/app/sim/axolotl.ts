@@ -14,7 +14,17 @@ import type { Box3 } from './tank';
 import { terrainHeightAt, type TerrainSettings } from './terrain';
 import { tailBeatRate } from './undulation';
 import { vigor } from './health-scale';
-import { walkerGrazesAt } from './walker-grazing';
+import {
+  GLASS_APPROACH,
+  GLASS_APPROACH_SPEED,
+  GLASS_CLIMB,
+  GLASS_CLIMB_SPEED,
+  GLASS_CONTACT,
+  grazesOnGlassAt,
+  nearestGlass,
+  walkerGrazesAt,
+  type NearestGlass,
+} from './walker-grazing';
 
 /**
  * Déplacement des espèces qui vivent sur le fond (axolotl, issue #130) : à la place de la
@@ -410,6 +420,7 @@ export function stepWalker(
   c.phase = walkerPhaseAt(c.walker, seed, fish.id, time, PHASE);
   c.burst = burstAt(c.walker, seed, fish.id, time);
   cleaningVisitInPlace(c, seed, others);
+  glassGrazeInPlace(c, seed);
   walkerSpeedInPlace(c);
   walkerTurnInPlace(c);
   walkerStepInPlace(c);
@@ -441,6 +452,10 @@ interface WalkStep {
   reached: boolean;
   /** Cap vers le poisson approché, en radians. */
   heading: number;
+  /** Pause de broutage contre la vitre (#1374) : vitre visée, ou `null`. */
+  glass: NearestGlass | null;
+  /** Arrivée contre la vitre visée : elle s'y dresse et grimpe. */
+  onGlass: boolean;
   /** Hauteurs permises du centre au point atteint, en mètres. */
   floor: number;
   ceiling: number;
@@ -466,6 +481,8 @@ const WALK: WalkStep = {
   visited: null,
   reached: false,
   heading: 0,
+  glass: null,
+  onGlass: false,
   floor: 0,
   ceiling: 0,
   verticalGoal: 0,
@@ -504,13 +521,43 @@ function cleaningVisitInPlace(c: WalkStep, seed: number, others: readonly Walker
   }
 }
 
+/** Vitre visée par le broutage contre la vitre (aucune allocation par pas). */
+const GLASS: NearestGlass = { heading: 0, distance: 0 };
+
+/**
+ * Broutage contre la vitre (#1374) : pause de broutage tirée pour cela, aucun poisson approché
+ * et vitre à moins de `GLASS_APPROACH` ; sinon (et pour toute autre espèce), rien ne change.
+ */
+function glassGrazeInPlace(c: WalkStep, seed: number): void {
+  const { fish, phase } = c;
+  c.glass = null;
+  c.onGlass = false;
+  if (
+    c.visited !== null ||
+    !walkerGrazesAt(fish.species, phase) ||
+    !grazesOnGlassAt(fish.species, seed, fish.id, phase.slot)
+  ) {
+    return;
+  }
+  const glass = nearestGlass(fish.x, fish.z, c.bounds.hard, GLASS);
+  if (glass.distance <= GLASS_APPROACH) {
+    c.glass = glass;
+    c.onGlass = glass.distance <= GLASS_CONTACT;
+  }
+}
+
 /**
  * Vitesse : accélération vive, ralentissement lent (à-coups de la nage). Arrivée sous le
  * poisson approché : elle s'arrête presque (vitesse minimale).
  */
 function walkerSpeedInPlace(c: WalkStep): void {
   const { fish, def } = c;
-  const speedGoal = c.reached ? def.minSpeed : walkerSpeedGoal(def, c.phase, c.burst);
+  const toGlass = c.glass !== null && !c.onGlass;
+  const speedGoal = toGlass
+    ? Math.min(def.maxSpeed, GLASS_APPROACH_SPEED)
+    : c.reached
+      ? def.minSpeed
+      : walkerSpeedGoal(def, c.phase, c.burst);
   const rate = speedGoal > fish.speed ? SPEED_ATTACK : SPEED_RELEASE;
   fish.speed = clamp(
     fish.speed + (speedGoal - fish.speed) * Math.min(1, rate * c.dt),
@@ -529,7 +576,11 @@ function walkerTurnInPlace(c: WalkStep): void {
   let turn = dampedTurn(fish.turn, WANDER_DAMPING, jitter, dt);
   const reach = def.bodyLength / 2 + Math.max(MIN_PROBE, fish.speed * LOOKAHEAD_SECONDS);
   let yaw = fish.yaw;
-  if (isBlockedAhead(c, reach)) {
+  if (c.glass !== null) {
+    // Vers la vitre visée (#1374), même devant elle : le pas reste borné par `bounds.hard`.
+    yaw += clamp(wrapAngle(c.glass.heading - yaw), -def.avoidTurnRate * dt, def.avoidTurnRate * dt);
+    turn = 0;
+  } else if (isBlockedAhead(c, reach)) {
     const side = clearerSide(c, reach);
     yaw += side * def.avoidTurnRate * dt;
     turn = side * def.wanderTurnRate;
@@ -621,8 +672,9 @@ function verticalGoalInPlace(c: WalkStep): void {
   const { phase, floor, ceiling } = c;
   switch (phase.mode) {
     case 'marche':
-      c.verticalGoal = floor;
-      c.verticalSpeed = SETTLE_VERTICAL;
+      // Contre la vitre (#1374) : elle grimpe de `GLASS_CLIMB` au-dessus du sol.
+      c.verticalGoal = c.onGlass ? Math.min(ceiling, floor + GLASS_CLIMB) : floor;
+      c.verticalSpeed = c.onGlass ? GLASS_CLIMB_SPEED : SETTLE_VERTICAL;
       break;
     case 'nage':
       c.verticalGoal = floor + (ceiling - floor) * phase.height;
@@ -646,9 +698,9 @@ function walkerPitchInPlace(c: WalkStep): void {
   const dh = Math.sqrt(dx * dx + dz * dz);
   const dy = fish.y - fish.py;
   if (dh > STILL_DISTANCE || Math.abs(dy) > STILL_DISTANCE) {
-    // Seule la montée de la remontée se fait cabrée ; ailleurs (descente, nage, pente),
+    // Seules la montée de la remontée et la crevette contre la vitre (#1374) sont cabrées ; ailleurs (descente, nage, pente),
     // l'animal reste presque à plat : il se laisse couler plutôt que de plonger tête en bas.
-    const steep = phase.mode === 'remontee' && phase.progress < RISE_SHARE;
+    const steep = (phase.mode === 'remontee' && phase.progress < RISE_SHARE) || c.onGlass;
     const limit = steep ? def.maxPitch : Math.min(def.maxPitch, LEVEL_PITCH);
     fish.pitchTarget = clamp(Math.atan2(dy, dh), -limit, limit);
   }
