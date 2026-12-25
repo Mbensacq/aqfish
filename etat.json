@@ -19697,6 +19697,24 @@
         }
       },
       "metriques": {}
+    },
+    "545": {
+      "numero": 545,
+      "date": "2026-12-26",
+      "debut": "2026-12-25T23:42:00.076Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T23:42:00.076Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
