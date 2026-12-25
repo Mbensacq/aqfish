@@ -19618,10 +19618,10 @@
           "note": "Verdict OK sur PR #1388, 0 bug, captures c542 publiées ; verify local non rejoué (timeout), CI 12/12 verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T10:29:44.979Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T11:16:02.306Z",
+          "note": "PR #1388 fusionnée → v1.66.3 (release CI OK, main verte à 3ba070c5) ; #1380 close ; dette #1389 ; pied Generated réajouté au corps de PR par l'environnement (absent du commit) ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
