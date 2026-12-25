@@ -19648,10 +19648,10 @@
           "note": "PR #1390 : nuage de sable plus lisible + gourami à la surface (#1372, #1347), CI verte ; verify local : format, lint, 553 fichiers unitaires, build OK, e2e interrompu (CI verte) ; pied Generated réajouté au corps de PR par l'environnement"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T12:06:40.254Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T12:14:34.334Z",
+          "note": "Verdict OK sur PR #1390, 0 bug, captures c543 publiées ; verify local non rejoué, CI 12/12 verte"
         }
       },
       "metriques": {}
