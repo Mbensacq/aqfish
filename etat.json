@@ -19538,6 +19538,12 @@
           "debut": "2026-12-25T05:25:49.216Z",
           "fin": "2026-12-25T05:59:09.919Z",
           "note": "PR #1384 : axolotl qui monte avaler de l'air en surface, CI verte ; verify local partiel (specs ciblées) ; pied Generated réajouté par l'environnement au corps de PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T05:59:54.416Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
