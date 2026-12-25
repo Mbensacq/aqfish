@@ -19676,6 +19676,12 @@
           "debut": "2026-12-25T13:09:47.320Z",
           "fin": "2026-12-25T13:10:12.720Z",
           "note": "Issue #1385 : lot dette (cube partagé) avec #1391 et #1387 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T13:11:07.978Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
