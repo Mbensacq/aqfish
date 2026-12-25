@@ -19436,6 +19436,12 @@
           "debut": "2026-12-25T01:01:28.690Z",
           "fin": "2026-12-25T01:23:19.914Z",
           "note": "Verdict OK sur PR #1377, 0 bug, captures c537 publiées (188 identiques sauf gobée voulue) ; verify local non terminé (délai), CI verte ; pied Generated réinjecté au corps de PR par l'environnement"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T01:24:10.747Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
