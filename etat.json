@@ -19612,10 +19612,10 @@
           "note": "PR #1388 : gobie qui guette à l'entrée de son terrier, CI verte ; verify local partiel (format, lint, unitaires complets) ; pied Generated réajouté par l'environnement au corps de PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T09:59:30.999Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T10:28:56.189Z",
+          "note": "Verdict OK sur PR #1388, 0 bug, captures c542 publiées ; verify local non rejoué (timeout), CI 12/12 verte"
         }
       },
       "metriques": {}
