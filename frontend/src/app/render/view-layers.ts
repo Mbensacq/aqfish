@@ -32,6 +32,7 @@ import { RoomLayer } from './room-layer';
 import { SurfaceRippleLayer } from './surface-ripple-layer';
 import { SurfaceGapeLayer } from './surface-gape-layer';
 import { AxolotlGulpLayer } from './axolotl-gulp-layer';
+import { FrogThroatLayer } from './frog-throat-layer';
 import { SandPuffLayer } from './sand-puff-layer';
 import { ShrimpGrazeLayer } from './shrimp-graze-layer';
 import { writeBehaviorFrame, type BehaviorFrame, type WritableBehaviorFrame } from './fish-pose';
@@ -123,6 +124,8 @@ export class ViewLayers {
   /** Bouches des koïs et poissons rouges qui gobent en surface (#1366) : ajoutées en dernier. */
   readonly surfaceGape: SurfaceGapeLayer;
   readonly axolotlGulp: AxolotlGulpLayer;
+  /** Gorges des grenouilles qui battent au repos (#1379) : ajoutées en dernier. */
+  readonly frogThroat: FrogThroatLayer;
   /** Contexte des gestes complété de la surface de l'eau (#1366), réécrit par `updateFish`. */
   private readonly fishFrame: WritableBehaviorFrame;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
@@ -165,6 +168,7 @@ export class ViewLayers {
     this.shrimpGraze = new ShrimpGrazeLayer();
     this.surfaceGape = new SurfaceGapeLayer(water.maxY);
     this.axolotlGulp = new AxolotlGulpLayer(water.maxY);
+    this.frogThroat = new FrogThroatLayer(water.maxY);
     this.fishFrame = { time: 0, landedFood: false, motion: 1, surfaceY: water.maxY };
     this.all = this.sceneOrder();
     for (const layer of this.all) {
@@ -200,6 +204,7 @@ export class ViewLayers {
       this.shrimpGraze,
       this.surfaceGape,
       this.axolotlGulp,
+      this.frogThroat,
     ];
   }
 
@@ -235,6 +240,7 @@ export class ViewLayers {
     this.shrimpGraze.setBrightness(brightness);
     this.surfaceGape.setBrightness(brightness);
     this.axolotlGulp.setBrightness(brightness);
+    this.frogThroat.setBrightness(brightness);
   }
 
   /**
@@ -262,6 +268,7 @@ export class ViewLayers {
     this.shrimpGraze.update(behavior === null ? NO_FISH : entities, seed, behavior?.time ?? 0);
     this.surfaceGape.update(behavior === null ? NO_FISH : entities, alpha, seed, frame);
     this.axolotlGulp.update(behavior === null ? NO_FISH : entities, alpha, seed, frame);
+    this.frogThroat.update(behavior === null ? NO_FISH : entities, alpha, seed, frame);
   }
 
   /**
@@ -289,6 +296,7 @@ export class ViewLayers {
     this.shrimpGraze.setEnabled(!still);
     this.surfaceGape.setEnabled(!still);
     this.axolotlGulp.setEnabled(!still);
+    this.frogThroat.setEnabled(!still);
   }
 
   /** Taille de la surface de rendu (pixels) des couches dont les traits en dépendent. */

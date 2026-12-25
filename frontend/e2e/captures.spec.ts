@@ -576,6 +576,29 @@ test.describe('Captures', () => {
     });
   }
 
+  // Gorge de la grenouille qui bat au repos (#1379) : paludarium, graine 42 ; à 12 s une
+  // grenouille est posée sur la terre, tournée vers la vitre. De trois-quarts et de près
+  // (3840 × 2160, recadré, #1376), à deux instants à une demi-période d'écart : gorge rouge
+  // gonflée sous le museau à 12 s, presque à plat à 12,5 s.
+  for (const time of ['12', '12.5']) {
+    const name = `paludarium-three-quarter-gorge-${time.replace('.', '-')}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.setViewportSize({ width: 3840, height: 2160 });
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=paludarium&camera=three-quarter&time=${time}`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        clip: { x: 1200, y: 775, width: 640, height: 360 },
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Nourriture non mangée (#638) : bac sans poissons, à 62 s. La ration du centre (t = 0) s'est
   // décomposée (disparue, son ammoniaque dans l'eau) ; celle du rocher (t = 25) est posée et se
   // décompose à son tour une demi-minute après. Temps propre : à 30 s, rien n'a encore expiré.
