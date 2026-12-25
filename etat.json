@@ -19510,10 +19510,10 @@
           "note": "Verdict OK sur PR #1383, 0 bug, captures c539 publiées ; verify local trop lent, CI 12/12 verte ; pied Generated retiré du corps de PR"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T04:44:22.875Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T05:23:50.074Z",
+          "note": "PR #1383 fusionnée → v1.66.0 (release CI OK, main verte à 40c05262) ; #1374 close ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
