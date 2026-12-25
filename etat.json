@@ -19498,10 +19498,10 @@
           "note": "Issue #1374 : broutage de la crevette sur feuille/vitre, lisible en face (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-25T03:09:06.049Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-25T04:22:02.810Z",
+          "note": "PR #1383 : broutage de la crevette contre la vitre + patte levée lisible de face, CI verte ; e2e locaux interrompus (CI e2e 7/7 OK)"
         }
       },
       "metriques": {}
