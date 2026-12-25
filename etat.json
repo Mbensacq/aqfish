@@ -19496,6 +19496,12 @@
           "debut": "2026-12-25T03:07:47.707Z",
           "fin": "2026-12-25T03:08:12.004Z",
           "note": "Issue #1374 : broutage de la crevette sur feuille/vitre, lisible en face (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T03:09:06.049Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
