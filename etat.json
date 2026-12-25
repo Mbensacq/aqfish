@@ -19580,6 +19580,12 @@
           "debut": "2026-12-25T07:58:53.150Z",
           "fin": "2026-12-25T08:10:08.513Z",
           "note": "Verdict OK sur PR #1386, 0 bug, captures c541 publiées ; verify local non rejoué, CI 12/12 verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-25T08:11:00.565Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
