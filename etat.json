@@ -19936,10 +19936,10 @@
           "note": "PR #1408 : alerte algues du récif sans éclairage (#1405) + bascule sur fond rocheux prouvée (#1407), CI verte ; e2e en CI seulement ; aucune empreinte changée, captures identiques ; pied Generated ajouté par l'environnement au corps de la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T16:55:08.061Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T18:09:36.202Z",
+          "note": "Verdict OK, 0 bug, captures publiées (248 identiques au c550), e2e FR/EN ajouté (62acdbfa), CI verte, mutation algaeAlert 100 % ; commit « etat: qa en-cours » (7f418f3b) sur equipe signé Claude (branche partagée non réécrite)"
         }
       },
       "metriques": {}
