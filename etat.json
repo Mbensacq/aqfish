@@ -19760,6 +19760,12 @@
           "debut": "2026-12-26T02:54:15.756Z",
           "fin": "2026-12-26T04:07:13.132Z",
           "note": "Verdict OK, 0 bug, captures publiées (241 identiques) ; e2e local arrêté à 221 (lenteur), CI 7/7 verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T04:08:02.630Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
