@@ -19928,6 +19928,12 @@
           "debut": "2026-12-26T16:10:32.884Z",
           "fin": "2026-12-26T16:11:21.214Z",
           "note": "Issue #1405 : alerte algues du récif + #1407 bascule sur fond rocheux (S), dette 31 → 29"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T16:12:33.494Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
