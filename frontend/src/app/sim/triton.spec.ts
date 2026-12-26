@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { groundHeight, type WalkerGround } from './axolotl';
+import { gulpAt } from './axolotl-gulp';
 import { environmentWater, livesIn, PALUDARIUM, POND, TROPICAL_TANK } from './environment';
 import {
   frogModeOf,
@@ -61,6 +62,16 @@ function mixedPaludarium(seed: number): World {
     [],
     [],
     'paludarium',
+  );
+}
+
+/** Vrai si `f` peut être en train de monter respirer (#1393, `newt-breath.spec.ts`). */
+function mayBreathe(f: Fish, world: World): boolean {
+  const quiet = { foodInTank: false, rest: 0 };
+  return (
+    f.ascent === 0 &&
+    !isOnLand(f.x, f.z, GROUND) &&
+    gulpAt(f, world.seed, world.time, quiet).stage !== 'aucune'
   );
 }
 
@@ -258,7 +269,10 @@ describe('triton : la machine à états de la grenouille, avec ses propres duré
       for (const f of world.entities) {
         const floor = groundHeight(f.x, f.z, GROUND) + PARAMS.clearance;
         if (f.ascent === 0 && !isOnLand(f.x, f.z, GROUND) && floor < SURFACE - PARAMS.floatDepth) {
-          expect(f.y).toBeCloseTo(SURFACE - PARAMS.floatDepth, 9);
+          // Montée pour respirer (#1393) : au-dessus de sa profondeur de nage, museau à l'air.
+          const above = mayBreathe(f, world) ? PARAMS.floatDepth : 0;
+          expect(f.y).toBeGreaterThanOrEqual(SURFACE - PARAMS.floatDepth - EPS);
+          expect(f.y).toBeLessThanOrEqual(SURFACE - PARAMS.floatDepth + above + EPS);
           deep += 1;
         }
       }
@@ -347,7 +361,9 @@ describe('triton : inclinaison des pas rampants (#223)', () => {
       for (let t = 0; t < 10000; t++) {
         advanceInPlace(world, 1);
         for (const f of world.entities) {
-          expect(Math.abs(f.pitch)).toBeLessThanOrEqual(ANY_PITCH);
+          // Cabré seulement dans l'eau, pour respirer (#1393).
+          const steepest = mayBreathe(f, world) ? TRITON.maxPitch : ANY_PITCH;
+          expect(Math.abs(f.pitch)).toBeLessThanOrEqual(steepest);
           expect(Math.abs(f.pitch - f.ppitch)).toBeLessThanOrEqual(MAX_PITCH_STEP);
           if (f.ascent > 0 && !hops.has(f.id) && isOnLand(f.px, f.pz, GROUND)) {
             hops.set(f.id, { x0: f.px, z0: f.pz, y0: f.py, maxPitch: 0 });
