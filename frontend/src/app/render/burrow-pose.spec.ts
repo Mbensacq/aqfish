@@ -1,34 +1,31 @@
-import { burrowHome } from '../sim/behaviors';
+import { noteBurrowHold } from '../sim/burrow-holds';
 import { BURROW_REACH, WATCH_HEAD_OUT, WATCH_PITCH } from '../sim/burrow-watch';
 import { SPECIES } from '../sim/species';
 import type { Fish } from '../sim/swimmer';
 import { boundsFor } from '../sim/world-place-tables';
-import { applyBurrowPose, TAIL_CLEARANCE, type BurrowPlace } from './burrow-pose';
+import { applyBurrowPose, TAIL_CLEARANCE } from './burrow-pose';
 import type { FishPose } from './fish-pose';
 
-const PLACE: BurrowPlace = { environment: 'recif', obstacles: [] };
 const GOBIE = SPECIES.gobie;
-const BOUNDS = boundsFor('gobie', PLACE);
+const BOUNDS = boundsFor('gobie', { environment: 'recif' });
 const HALF = GOBIE.bodyLength / 2;
+/** Entrée du terrier, au ras des bornes de nage. */
+const HOME = { x: 0.2, y: BOUNDS.hard.minY, z: -0.1 };
 
-function entry(): { x: number; y: number; z: number } {
-  const out = { x: 0, y: 0, z: 0 };
-  return burrowHome({ id: 3, x: 0, z: 0 }, 7, BOUNDS, [], GOBIE.wallMargin, out) ?? out;
-}
-
-function fish(x: number, z: number, held = true, species: Fish['species'] = 'gobie'): Fish {
+/** Gobie en (x, z) ; `held` : la simulation le dit au terrier `HOME`. */
+function fish(x: number, z: number, held = true): Fish {
   const y = BOUNDS.hard.minY;
-  return {
+  const animal: Fish = {
     id: 3,
     kind: 'fish',
-    species,
+    species: 'gobie',
     x,
     y,
     z,
     yaw: 0,
     pitch: 0,
-    speed: held ? SPECIES[species].minSpeed : SPECIES[species].cruiseSpeed,
-    turn: held ? 0 : 0.1,
+    speed: GOBIE.minSpeed,
+    turn: 0,
     pitchTarget: 0,
     phase: 0,
     ascent: 0,
@@ -42,6 +39,8 @@ function fish(x: number, z: number, held = true, species: Fish['species'] = 'gob
     ppitch: 0,
     pphase: 0,
   };
+  noteBurrowHold(animal, held ? { ...HOME, look: false, lookX: 0, lookZ: 0 } : null);
+  return animal;
 }
 
 function poseOf(f: Fish): FishPose {
@@ -49,12 +48,10 @@ function poseOf(f: Fish): FishPose {
 }
 
 describe('posture du guet au terrier (#1380)', () => {
-  const home = entry();
-
   it('à l’entrée : dressé, corps sous le sable, tête dehors', () => {
-    const f = fish(home.x, home.z);
+    const f = fish(HOME.x, HOME.z);
     const pose = poseOf(f);
-    expect(applyBurrowPose(f, pose, 7, PLACE, HALF)).toBe(1);
+    expect(applyBurrowPose(f, pose, HALF)).toBe(1);
     const sandY = BOUNDS.hard.minY - GOBIE.wallMargin;
     expect(pose.pitch).toBeGreaterThan(0.5);
     expect(pose.pitch).toBeLessThanOrEqual(WATCH_PITCH);
@@ -67,40 +64,34 @@ describe('posture du guet au terrier (#1380)', () => {
   });
 
   it('à mi-chemin de l’entrée : posture à moitié', () => {
-    const f = fish(home.x + BURROW_REACH / 2, home.z);
+    const f = fish(HOME.x + BURROW_REACH / 2, HOME.z);
     const pose = poseOf(f);
-    const atHome = fish(home.x, home.z);
+    const atHome = fish(HOME.x, HOME.z);
     const full = poseOf(atHome);
-    applyBurrowPose(atHome, full, 7, PLACE, HALF);
-    expect(applyBurrowPose(f, pose, 7, PLACE, HALF)).toBeCloseTo(0.5, 12);
+    applyBurrowPose(atHome, full, HALF);
+    expect(applyBurrowPose(f, pose, HALF)).toBeCloseTo(0.5, 12);
     expect(pose.pitch).toBeCloseTo(full.pitch / 2, 12);
   });
 
   it('petit poisson : dressé de `WATCH_PITCH`', () => {
-    const f = fish(home.x, home.z);
+    const f = fish(HOME.x, HOME.z);
     const pose = poseOf(f);
-    applyBurrowPose(f, pose, 7, PLACE, 0.02);
+    applyBurrowPose(f, pose, 0.02);
     expect(pose.pitch).toBe(WATCH_PITCH);
   });
 
-  it('pose inchangée : en nage, trop loin, sans lieu, ou autre espèce', () => {
-    const cases: [Fish, BurrowPlace | undefined][] = [
-      [fish(home.x, home.z, false), PLACE],
-      [fish(home.x + BURROW_REACH, home.z), PLACE],
-      [fish(home.x, home.z), undefined],
-      [fish(home.x, home.z, true, 'blennie'), PLACE],
-    ];
-    for (const [f, place] of cases) {
-      const pose = poseOf(f);
-      expect(applyBurrowPose(f, pose, 7, place, HALF)).toBe(0);
-      expect(pose).toEqual(poseOf(f));
-    }
+  it('pose inchangée : trop loin de l’entrée', () => {
+    const f = fish(HOME.x + BURROW_REACH, HOME.z);
+    const pose = poseOf(f);
+    expect(applyBurrowPose(f, pose, HALF)).toBe(0);
+    expect(pose).toEqual(poseOf(f));
   });
 
-  it('bac sans terrier possible : pose inchangée', () => {
-    const wall = [{ id: 0, shape: 'sphere' as const, x: 0, y: 0, z: 0, radius: 5 }];
-    const f = fish(home.x, home.z);
+  it('sans guet connu de la simulation : pose inchangée, même immobile à l’entrée', () => {
+    // Vitesse minimale et virage nul ne suffisent plus à reconnaître le guet (#1389).
+    const f = fish(HOME.x, HOME.z, false);
     const pose = poseOf(f);
-    expect(applyBurrowPose(f, pose, 7, { ...PLACE, obstacles: wall }, HALF)).toBe(0);
+    expect(applyBurrowPose(f, pose, HALF)).toBe(0);
+    expect(pose).toEqual(poseOf(f));
   });
 });

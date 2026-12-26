@@ -1,11 +1,7 @@
-import { burrowHome, speciesBehavior } from '../sim/behaviors';
+import { burrowEntryOf } from '../sim/burrow-holds';
 import { burrowEmergence, WATCH_HEAD_OUT, WATCH_PITCH } from '../sim/burrow-watch';
-import type { Vec3 } from '../sim/flocking';
-import type { Obstacle } from '../sim/obstacles';
 import { SPECIES } from '../sim/species';
 import type { Fish } from '../sim/swimmer';
-import type { TankPlace } from '../sim/environment';
-import { boundsFor } from '../sim/world-place-tables';
 import type { FishPose } from './fish-pose';
 
 /**
@@ -14,51 +10,21 @@ import type { FishPose } from './fish-pose';
  * dépasse (`WATCH_HEAD_OUT` de sa longueur) ; le sable opaque cache le reste du corps.
  *
  * La simulation garde le poisson au ras du sable, dans ses bornes (sauvegardes inchangées) :
- * seul le rendu l'enfonce. Il reconnaît le guet à sa signature exacte (vitesse minimale de
- * l'espèce, virage nul, posés par `holdInBurrowInPlace` et jamais par la nage), et dose la
- * posture par la distance à l'entrée (`burrowEmergence`) : il s'enfonce en glissant vers
- * l'entrée, et ressort d'un coup quand la nage reprend.
+ * seul le rendu l'enfonce. Elle lui dit qui guette et à quelle entrée (`burrowEntryOf`, #1389) ;
+ * la posture est dosée par la distance à cette entrée (`burrowEmergence`) : le gobie s'enfonce
+ * en glissant vers elle, et ressort d'un coup quand la nage reprend.
  */
 
-/** Lieu affiché : environnement, dimensions et obstacles du monde (un monde en est un). */
-export interface BurrowPlace extends TankPlace {
-  readonly obstacles: readonly Obstacle[];
-}
-
-const SCRATCH_HOME: Vec3 = { x: 0, y: 0, z: 0 };
 /** Écart gardé entre la queue enfoncée et le fond du sable (m), pour qu'elle n'en sorte pas. */
 export const TAIL_CLEARANCE = 0.005;
 
 /**
- * Vrai si `fish`, d'une espèce qui guette, se tient à son terrier au pas courant (signature de
- * `holdInBurrowInPlace`).
+ * Applique la posture du guet à `pose` (pose interpolée de `fish`, modifiée en place), pour une
+ * demi-longueur affichée `halfLength` (m) ; renvoie la part rentrée, dans [0, 1] (0 : pose
+ * inchangée). Aucune allocation.
  */
-function holdsInBurrow(fish: Fish): boolean {
-  return (
-    speciesBehavior(fish.species)?.kind === 'guet' &&
-    fish.turn === 0 &&
-    fish.speed === SPECIES[fish.species].minSpeed
-  );
-}
-
-/**
- * Applique la posture du guet à `pose` (pose interpolée de `fish`, modifiée en place) dans le
- * lieu `place`, pour une demi-longueur affichée `halfLength` (m) ; renvoie la part rentrée,
- * dans [0, 1] (0 : pose inchangée). Aucune allocation.
- */
-export function applyBurrowPose(
-  fish: Fish,
-  pose: FishPose,
-  seed: number,
-  place: BurrowPlace | undefined,
-  halfLength: number,
-): number {
-  if (place === undefined || !holdsInBurrow(fish)) {
-    return 0;
-  }
-  const def = SPECIES[fish.species];
-  const bounds = boundsFor(fish.species, place);
-  const home = burrowHome(fish, seed, bounds, place.obstacles, def.wallMargin, SCRATCH_HOME);
+export function applyBurrowPose(fish: Fish, pose: FishPose, halfLength: number): number {
+  const home = burrowEntryOf(fish);
   if (home === null) {
     return 0;
   }
@@ -68,7 +34,7 @@ export function applyBurrowPose(
   }
   // Sable de 0 (fond du bac) à `sandY` : la queue reste dans son épaisseur, quitte à moins
   // dresser le corps (un gobie plus long que le sable n'est pas épais).
-  const sandY = bounds.hard.minY - def.wallMargin;
+  const sandY = home.y - SPECIES[fish.species].wallMargin;
   const headOut = 2 * halfLength * WATCH_HEAD_OUT;
   const room = (headOut + sandY - TAIL_CLEARANCE) / (2 * halfLength);
   const pitch = room >= Math.sin(WATCH_PITCH) ? WATCH_PITCH : Math.asin(Math.max(0, room));
