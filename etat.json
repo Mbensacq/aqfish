@@ -19798,10 +19798,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (241 identiques), CI verte sur 346d2fb ; pied Generated ajouté par l'environnement à la revue QA et au corps de PR, non retirable"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T06:37:10.523Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T07:19:32.010Z",
+          "note": "PR #1402 fusionnée → v1.67.1 (release OK, CI main verte) ; #1312 et #1316 closes ; #1399 relue (zone protégée, à fusionner par Mathis) ; #939 en conflit avec main, attend Mathis"
         }
       },
       "metriques": {}
