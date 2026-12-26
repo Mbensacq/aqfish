@@ -6,6 +6,22 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Identité Git à régler avant tout commit, y compris celui de l'outil d'état** (cycles 46,
+  61, 510, 551 et 552, #178, #1409) : l'environnement configure un auteur global qui n'est pas
+  Mathis, et la CI (job `messages`) ne le voit pas. Le premier commit d'une session est celui de
+  `etat.mjs phase <rôle> en-cours`, sur `equipe` : `7f418f3b` et `fefdac75` sont partis sous un
+  autre nom, avant que l'identité soit réglée. Tous les rôles, dès l'arrivée dans le clone,
+  avant `etat.mjs` :
+
+  ```bash
+  git config user.name "Mathis BENSACQ"
+  git config user.email "126905623+Mbensacq@users.noreply.github.com"
+  ```
+
+  Le worktree `../equipe` partage ce réglage. Contrôle avant de pousser :
+  `git log origin/main..HEAD --format='%an <%ae> | %cn <%ce>'`. Un commit mal attribué déjà
+  poussé sur une branche partagée n'est pas réécrit : le signaler dans la note de phase ; sur
+  une branche `cycle/…`, le corriger avant la fusion. (2026-12-26)
 - **La couverture v8 quintuple la durée des simulations longues** (cycle 522, #1313) : même
   spec en local, `world-feeder-eaufroide.spec.ts` passe de 1,5 s de tests sans couverture à
   7,7 s avec (v8), 6,3 s avec istanbul (plus 8 s d'instrumentation : pas mieux) ;
@@ -122,12 +138,6 @@ haut de sa section.
   refusait la compilation : `classroom-scenario.spec.ts` (« tout rempli d'un coup ») écrit un
   `ScenarioFacts` complet, champ par champ. Après un ajout de fait, compléter ce littéral et
   lancer `ng test` (ou `npx tsc -p tsconfig.spec.json --noEmit`) avant de pousser. (2026-12-20)
-- **Commits signés d'un autre nom que Mathis** (cycle 510) : le clone d'une session neuve peut
-  avoir un `user.name` global différent ; les commits partent alors sous ce nom, ce que la règle
-  « tout le projet est au nom de Mathis » interdit, et la CI (job `messages`) ne le voit pas.
-  Avant le premier commit : `git config user.name` puis, s'il diffère des auteurs de
-  `git log origin/main`, `git config user.name "Mathis BENSACQ"` et `user.email` de même.
-  Avant de pousser : `git log origin/main..HEAD --format='%an %cn'`. (2026-12-21)
 - **Nouveau fichier e2e d'un scénario : le nom peut déjà exister** (cycle 501, #1291) : le
   scénario « Les plantes qui boivent les nitrates » allait s'écrire dans
   `e2e/scenario-plantes-nitrates.spec.ts`, qui porte déjà « Les plantes et les nitrates » (#1131) ;
@@ -1033,17 +1043,6 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   peut partager `node_modules` par un lien symbolique. Le `verify` complet prend ~30 min en
   local (e2e sur un seul worker) : le lancer en arrière-plan et coder pendant ce temps.
   (2026-10-22)
-- **Auteur des commits, pour tous les rôles** (cycles 46 et 61, #178) : l'environnement
-  configure un auteur git par défaut qui n'est pas Mathis ; un commit QA (`636e619`, sur la
-  branche de la PR #177) est ainsi parti sous un autre nom. Tout rôle qui committe (Dev, QA,
-  Revue, Superviseur, sur une branche de code comme sur `equipe`) le fait au nom de Mathis,
-  l'auteur des commits de `main` : `Mathis BENSACQ
-<126905623+Mbensacq@users.noreply.github.com>`. Le plus sûr, commit par commit :
-  `git -c user.name="Mathis BENSACQ" -c user.email="126905623+Mbensacq@users.noreply.github.com" commit …`
-  (ou `git config user.name` / `user.email` dans le clone, avant le premier commit). Vérifier
-  avec `git log -1 --format='%an <%ae>'` avant de pousser ; un commit mal attribué déjà poussé
-  se corrige à la fusion squash par un message et un auteur explicites, jamais par une
-  réécriture d'une branche partagée. (2026-10-24)
 
 - **npm 10 : `Cannot read properties of null (reading 'edgesOut')`** à l'installation
   d'un paquet. Solution : `npx -y npm@11 install <paquet>@<version>`. `npm ci` fonctionne
