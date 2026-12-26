@@ -19726,10 +19726,10 @@
           "note": "Verdict OK, 0 bug, PR doc seule, série c544 reprise comme c545"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T00:07:56.331Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T00:47:17.164Z",
+          "note": "PR #1398 fusionnée → v1.66.6 (release CI OK, CI main verte) ; #1397 close ; pied Generated réinjecté au corps de PR ; suppression de branche refusée par le proxy"
         }
       },
       "metriques": {}
