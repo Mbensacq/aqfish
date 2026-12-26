@@ -19976,6 +19976,12 @@
           "debut": "2026-12-26T19:18:52.241Z",
           "fin": "2026-12-26T20:32:42.194Z",
           "note": "Verdict OK, 0 bug, captures publiées (248 identiques au c551) ; e2e local interrompu vers 250/794 sans échec, CI verte sur 37f66c0f ; pied Generated réinjecté par l'environnement dans la revue et le corps de la PR #1410 (retrait tenté)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T20:33:28.006Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
