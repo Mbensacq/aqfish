@@ -19934,6 +19934,12 @@
           "debut": "2026-12-26T16:12:33.494Z",
           "fin": "2026-12-26T16:54:18.251Z",
           "note": "PR #1408 : alerte algues du récif sans éclairage (#1405) + bascule sur fond rocheux prouvée (#1407), CI verte ; e2e en CI seulement ; aucune empreinte changée, captures identiques ; pied Generated ajouté par l'environnement au corps de la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T16:55:08.061Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
