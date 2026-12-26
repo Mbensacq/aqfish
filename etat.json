@@ -19813,7 +19813,7 @@
       "type": "fonctionnalite",
       "issue": 1393,
       "pr": 1403,
-      "version": null,
+      "version": "v1.67.2",
       "phases": {
         "planif": {
           "statut": "termine",
