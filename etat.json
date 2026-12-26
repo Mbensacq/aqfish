@@ -19877,6 +19877,24 @@
         }
       },
       "metriques": {}
+    },
+    "550": {
+      "numero": 550,
+      "date": "2026-12-26",
+      "debut": "2026-12-26T13:28:34.130Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T13:28:34.130Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
