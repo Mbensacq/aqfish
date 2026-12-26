@@ -19744,10 +19744,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T00:48:05.545Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T00:48:43.543Z",
+          "note": "Issue #1389 : lot de dette guet du gobie + #1350 (S)"
         }
       },
       "metriques": {}
