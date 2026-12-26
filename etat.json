@@ -19724,6 +19724,12 @@
           "debut": "2026-12-26T00:06:45.035Z",
           "fin": "2026-12-26T00:07:05.293Z",
           "note": "Verdict OK, 0 bug, PR doc seule, série c544 reprise comme c545"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T00:07:56.331Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
