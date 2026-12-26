@@ -367,11 +367,11 @@ export const SCENARIO_HINTS_FR = {
   'scenario.chacunSonRegime.read.hint':
     'Le type de nourriture se choisit avec le bouton placé à côté de « Nourrir » ; la famille végétale convient à un herbivore.',
   'scenario.chacunSonRegime.relief.hint':
-    'Pas de proies : chaque granulé animal fait remonter la carence. Les paillettes, mixtes, ne la font pas remonter.',
+    'Pas de proies : chaque granulé animal fait remonter la carence. Les paillettes, mixtes, la résorbent aussi, mais plus lentement : la séance peut ne pas suffire.',
   'scenario.chacunSonRegime.keep.hint':
     'Rien de nouveau : gardez la même nourriture et le même rythme de repas.',
   'scenario.chacunSonRegime.check.hint':
-    'Si la consigne reste fausse, nourrissez près des otocinclus restés à l’écart. N’ajoutez pas d’autres poissons : ils prendraient les pastilles.',
+    'Si la consigne reste fausse, continuez les repas avec le bouton « Nourrir » ou la touche G, qui déposent la nourriture au centre du bac. N’ajoutez pas d’autres poissons : ils prendraient les pastilles.',
   'scenario.poissonsRougesEtroit.read.hint':
     'La ligne de capacité indique la part occupée : quand elle dépasse la capacité, le bac est trop petit pour ses habitants adultes.',
   'scenario.poissonsRougesEtroit.resize.hint':

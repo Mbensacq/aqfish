@@ -1846,6 +1846,12 @@ voisins compatibles.
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.quiMangeQui.*`),
   indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `qui-mange-qui`.
+- **Précisé au cycle 547** (#1312) : `neighbours-compatible` compte les espèces, pas les individus.
+  Le texte de `choose` ne demande donc plus trois poissons : il dit que la consigne se coche dès
+  le premier animal compatible, puis renvoie au groupe conseillé par la fiche. Les espèces de
+  départ ne sont pas exigées, et c'est voulu : retirer les crevettes pour loger un xipho avec une
+  troisième espèce compatible donne un bac sans paire déconseillée, ce que le scénario enseigne à
+  vérifier. Une condition de plus aurait refusé un bac juste (testé).
 
 ## Lot 58 : « Chacun son régime » (#1304, Dev, cycle 506)
 
@@ -1887,6 +1893,13 @@ choisir une nourriture adaptée et voir une carence alimentaire se résorber.
 - **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.chacunSonRegime.*`,
   `scenario.condition.deficiencyAtMost`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `chacun-son-regime`.
+- **Précisé au cycle 547** (#1316) : textes seulement. La première consigne reste `fed` et dit
+  qu'elle se coche avec n'importe quelle nourriture ; c'est la deuxième qui juge le choix. Les
+  repas renvoient au bouton « Nourrir » ou à la touche G (dépôt au centre), plus à un clic près
+  des otocinclus. Sonde au pas fin, deux dépôts au centre matin et soir : pastilles, spiruline,
+  légumes et granulés coulants terminent à 2 400 s de jeu ; les paillettes à 6 060 s, au-delà de
+  la séance (4 800 s à ×4), accepté et dit dans l'indice (« plus lentement ») ; les granulés
+  flottants laissent la deuxième consigne fausse après 14 400 s (aucun texte ne les conseille).
 
 ## Lot 59 : « Les poissons rouges à l'étroit » (#1306, Dev, cycle 507)
 

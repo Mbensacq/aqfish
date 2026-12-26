@@ -26,7 +26,7 @@ import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenario
 import { SIM_DT } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { DEFICIENCY_STEP, DEFICIENCY_THRESHOLD, isDeficient } from './food-deficiency';
-import { dietOf, FOOD_KIND_INFO, type FoodKind } from './food-kind';
+import { dietOf, FOOD_KIND_INFO, FOOD_KINDS, type FoodKind } from './food-kind';
 import { setPopulationInPlace } from './population';
 import { careUnreachable } from './scenario-care-conditions';
 import {
@@ -237,6 +237,25 @@ describe('scénario « Chacun son régime » (#1304)', () => {
     }
     expect(DIET_SCENARIO.steps[0].why).toContain('Seule la nourriture animale');
   });
+
+  it('première consigne : n’importe quel repas la coche, et le texte le dit (#1316)', () => {
+    for (const kind of FOOD_KINDS) {
+      expect(meal(startRun(), kind), kind).toBe(1);
+    }
+    expect(DIET_SCENARIO.steps[0].action).toContain('Tout repas coche cette consigne');
+  });
+
+  it(
+    'paillettes matin et soir : la carence se résorbe, mais au-delà de la séance (#1316)',
+    () => {
+      const run = startRun();
+      feedDays(run, 'paillettes', 8);
+      expect(run.progress.done).toBe(STEPS);
+      expect(run.world.time).toBeGreaterThan(SESSION_GAME_SECONDS);
+      expect(DIET_SCENARIO.steps[1].hint).toContain('plus lentement');
+    },
+    LONG_TEST_MS,
+  );
 });
 
 describe('carence des herbivores : faits et condition (#1304)', () => {

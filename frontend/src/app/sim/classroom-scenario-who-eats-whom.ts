@@ -46,9 +46,6 @@ export const WHO_EATS_POPULATION = [
 /** Espèces visées : les deux du départ et une troisième, compatible avec elles. */
 export const WHO_EATS_SPECIES = WHO_EATS_POPULATION.length + 1;
 
-/** Voisins compatibles à ajouter : un petit groupe de platys (groupe minimal de la fiche). */
-export const WHO_EATS_NEIGHBOUR_COUNT = speciesSheet(WHO_EATS_NEIGHBOUR).minGroup.value;
-
 /** Jours de jeu à laisser les nouveaux venus s'installer. */
 export const WHO_EATS_DAYS = 1;
 
@@ -57,7 +54,8 @@ export const WHO_EATS_DAYS = 1;
  * six crevettes cerises. On observe qui vit où au repas, on lit l'avertissement et la ligne « À
  * éviter avec » de la fiche du xipho, on y renonce et on ajoute des voisins compatibles, on laisse
  * passer un jour de jeu, puis on vérifie qu'aucune paire du bac n'est déconseillée. Des xiphos ou
- * des mollys laissent la consigne fausse (testé).
+ * des mollys laissent la consigne fausse (testé). La condition compte les espèces, pas les individus :
+ * le texte ne promet donc aucun effectif, et un bac sans crevettes mais compatible convient (#1312).
  */
 export const WHO_EATS_SCENARIO: ClassroomScenario = {
   id: 'qui-mange-qui',
@@ -79,7 +77,8 @@ export const WHO_EATS_SCENARIO: ClassroomScenario = {
     {
       id: 'choose',
       title: 'Lire l’avertissement et choisir les voisins',
-      action: `Bouton « Wiki » : sur la fiche du xipho, lisez la ligne « À éviter avec ». Renoncez-y, et ajoutez plutôt ${WHO_EATS_NEIGHBOUR_COUNT} poissons d’une espèce dont la ligne ne cite ni les néons, ni les crevettes cerises.`,
+      action:
+        'Bouton « Wiki » : sur la fiche du xipho, lisez la ligne « À éviter avec ». Renoncez-y, et ajoutez plutôt une espèce dont la ligne ne cite ni les néons, ni les crevettes cerises. La consigne se coche dès le premier animal compatible ; complétez ensuite le groupe conseillé par sa fiche.',
       why: 'Le xipho, grand nageur, prend la crevette cerise pour un en-cas (FishKeeper) : le wiki l’avertit à l’ajout, « déconseillés avec les crevettes cerises (prédateur) ». Un voisin se choisit d’après ceux qui sont déjà dans le bac.',
       hint: 'Dans le wiki, « Ajouter au bac » se trouve sous la fiche ; le platy convient, le xipho et le molly mangent les crevettes.',
       condition: { kind: 'neighbours-compatible', count: WHO_EATS_SPECIES },

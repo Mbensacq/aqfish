@@ -164,3 +164,35 @@ describe('indice de « La feuille de catappa », consigne des feuilles (#1256)',
     expect(EN[key]).toContain('Settings, Care and products');
   });
 });
+
+describe('textes de « Chacun son régime » : gestes conseillés (#1316)', () => {
+  const { steps } = SCENARIO_KEYS['chacun-son-regime'];
+  const keys = scenarioTextKeys('chacun-son-regime');
+  const feedingKeys: readonly MessageKey[] = [steps['relief'].action, steps['check'].hint];
+
+  it('aucun texte ne conseille de nourrir à l’écart du centre', () => {
+    for (const key of keys) {
+      expect(FR[key], key).not.toMatch(/nourri\w* (près|à côté) d/i);
+      expect(EN[key], key).not.toMatch(/feed\w* (near|next to|close to)/i);
+    }
+  });
+
+  it('les repas répétés renvoient au bouton « Nourrir » ou à la touche G', () => {
+    for (const key of feedingKeys) {
+      expect(FR[key], key).toContain('le bouton « Nourrir » ou la touche G');
+      expect(EN[key], key).toContain('the “Feed” button or the G key');
+    }
+  });
+
+  it('la première consigne ne promet pas de vérifier la nourriture ; les paillettes sont lentes', () => {
+    expect(FR[steps['read'].action]).toContain('Tout repas coche cette consigne');
+    expect(EN[steps['read'].action]).toContain('Any meal ticks this step');
+    expect(FR[steps['relief'].hint]).toContain('plus lentement');
+    expect(EN[steps['relief'].hint]).toContain('more slowly');
+  });
+
+  it('le test repère bien le conseil retiré', () => {
+    expect('nourrissez près des otocinclus').toMatch(/nourri\w* (près|à côté) d/i);
+    expect('feed near the otocinclus').toMatch(/feed\w* (near|next to|close to)/i);
+  });
+});

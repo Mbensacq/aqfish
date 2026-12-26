@@ -13,7 +13,6 @@ import {
   WHO_EATS_FISH,
   WHO_EATS_FISH_START,
   WHO_EATS_NEIGHBOUR,
-  WHO_EATS_NEIGHBOUR_COUNT,
   WHO_EATS_PREDATOR,
   WHO_EATS_PREY,
   WHO_EATS_PREY_START,
@@ -49,6 +48,9 @@ const SECOND_STEPS = 60;
 const LONG_TEST_MS = 60_000;
 
 const STEPS = WHO_EATS_SCENARIO.steps.length;
+
+/** Platys ajoutés par le bon geste : le groupe minimal de leur fiche. */
+const NEIGHBOUR_GROUP = speciesSheet(WHO_EATS_NEIGHBOUR).minGroup.value;
 
 /** Partie simulée. */
 interface Run {
@@ -168,7 +170,7 @@ describe('scénario « Qui mange qui » (#1303)', () => {
     () => {
       const run = startRun();
       expect(feed(run)).toBe(1);
-      expect(setCount(run, WHO_EATS_NEIGHBOUR, WHO_EATS_NEIGHBOUR_COUNT)).toBe(2);
+      expect(setCount(run, WHO_EATS_NEIGHBOUR, NEIGHBOUR_GROUP)).toBe(2);
       runFor(run, DEFAULT_DAY_LENGTH_SECONDS * 1.5);
       expect(run.progress.done).toBe(STEPS);
       expect(countOf(run, WHO_EATS_PREY)).toBeGreaterThanOrEqual(WHO_EATS_PREY_START);
@@ -179,7 +181,7 @@ describe('scénario « Qui mange qui » (#1303)', () => {
   it('les voisins compatibles nagent et gardent la consigne vraie au pas fin', () => {
     const run = startRun();
     feed(run);
-    setCount(run, WHO_EATS_NEIGHBOUR, WHO_EATS_NEIGHBOUR_COUNT);
+    setCount(run, WHO_EATS_NEIGHBOUR, NEIGHBOUR_GROUP);
     for (let s = 0; s < 30; s++) {
       advanceInPlace(run.world, SECOND_STEPS);
     }
@@ -213,7 +215,7 @@ describe('scénario « Qui mange qui » (#1303)', () => {
     const run = startRun();
     feed(run);
     expect(setCount(run, WHO_EATS_PREDATOR, 3)).toBe(1);
-    expect(setCount(run, WHO_EATS_NEIGHBOUR, WHO_EATS_NEIGHBOUR_COUNT)).toBe(1);
+    expect(setCount(run, WHO_EATS_NEIGHBOUR, NEIGHBOUR_GROUP)).toBe(1);
     expect(scenarioFacts(run.world)).toMatchObject({ speciesPresent: 4, incompatiblePairs: 1 });
     expect(setCount(run, WHO_EATS_PREDATOR, 0)).toBe(2);
   });
@@ -234,6 +236,32 @@ describe('scénario « Qui mange qui » (#1303)', () => {
       runFor(run, DEFAULT_DAY_LENGTH_SECONDS * 1.5);
       expect(run.progress.done).toBe(3);
       expect(setCount(run, 'miel', 0)).toBe(STEPS);
+    },
+    LONG_TEST_MS,
+  );
+
+  it('un seul platy coche « choisir » : le texte le dit et ne promet aucun effectif (#1312)', () => {
+    const run = startRun();
+    feed(run);
+    expect(setCount(run, WHO_EATS_NEIGHBOUR, 1)).toBe(2);
+    const { action } = WHO_EATS_SCENARIO.steps[1];
+    expect(action).toContain('dès le premier animal compatible');
+    expect(action).toContain('le groupe conseillé par sa fiche');
+    expect(action).not.toMatch(/\d/);
+  });
+
+  it(
+    'crevettes retirées : un xipho et des platys, compatibles avec les néons, terminent (#1312)',
+    () => {
+      const run = startRun();
+      feed(run);
+      expect(setCount(run, WHO_EATS_PREY, 0)).toBe(1);
+      // Néons et xipho : compatibles, mais deux espèces seulement.
+      expect(setCount(run, WHO_EATS_PREDATOR, 1)).toBe(1);
+      expect(setCount(run, WHO_EATS_NEIGHBOUR, NEIGHBOUR_GROUP)).toBe(2);
+      expect(scenarioFacts(run.world)).toMatchObject({ speciesPresent: 3, incompatiblePairs: 0 });
+      runFor(run, DEFAULT_DAY_LENGTH_SECONDS * 1.5);
+      expect(run.progress.done).toBe(STEPS);
     },
     LONG_TEST_MS,
   );
