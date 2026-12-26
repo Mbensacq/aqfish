@@ -19790,6 +19790,12 @@
           "debut": "2026-12-26T04:52:23.048Z",
           "fin": "2026-12-26T05:23:52.168Z",
           "note": "PR #1402 : fix(scenario) consignes conformes à leurs conditions (#1312, #1316), CI verte ; verify complet non lancé en local (e2e ciblés), complet en CI"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T05:24:38.071Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
