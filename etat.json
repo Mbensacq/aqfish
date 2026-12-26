@@ -19870,10 +19870,10 @@
           "note": "Verdict RÉSERVES (mineure : l'alerte algues conseille l'éclairage au récif), 0 bug ouvert, captures publiées, e2e ajouté (c2ee1abb), CI verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T12:42:54.411Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T13:27:45.788Z",
+          "note": "PR #1404 fusionnée → v1.67.3 (release OK, CI main verte) ; #1394 close ; dette #1405 créée (alerte algues du récif) ; #1399, #1317 et #939 (validation-mathis) attendent Mathis"
         }
       },
       "metriques": {}
