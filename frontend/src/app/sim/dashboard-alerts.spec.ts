@@ -503,8 +503,8 @@ describe('alerte des points blancs (#366)', () => {
 
 describe('alerte des algues (#476)', () => {
   it('aucune algue ou couverture sous le seuil : aucune alerte', () => {
-    expect(algaeAlert(undefined)).toBeNull();
-    expect(algaeAlert(0)).toBeNull();
+    expect(algaeAlert(undefined, 'tropical')).toBeNull();
+    expect(algaeAlert(0, 'tropical')).toBeNull();
     expect(dashboardAlerts(input({ algae: ALGAE_WATCH_COVERAGE - 0.01 }))).toEqual([]);
   });
 
@@ -525,12 +525,33 @@ describe('alerte des algues (#476)', () => {
   });
 
   it('grave au second seuil ; couverture non finie : critique, mesure invalide', () => {
-    expect(algaeAlert(ALGAE_BAD_COVERAGE)).toMatchObject({
+    expect(algaeAlert(ALGAE_BAD_COVERAGE, 'tropical')).toMatchObject({
       severity: 'critique',
       message: 'Algues envahissantes',
     });
-    expect(algaeAlert(Number.NaN)).toMatchObject({ severity: 'critique' });
-    expect(algaeAlert(Number.NaN)?.cause).toMatch(/invalide/);
+    expect(algaeAlert(Number.NaN, 'tropical')).toMatchObject({ severity: 'critique' });
+    expect(algaeAlert(Number.NaN, 'tropical')?.cause).toMatch(/invalide/);
+  });
+
+  it('eau douce : cause et action parlent de l’éclairage (#1405)', () => {
+    for (const environment of ['tropical', 'paludarium', 'eaufroide'] as const) {
+      expect(algaeAlert(ALGAE_WATCH_COVERAGE, environment)).toMatchObject({
+        cause: 'éclairage trop long ou nitrates élevés ; vitres couvertes à 25 %',
+        action: 'Passer la raclette (barre du bas), réduire l’éclairage et changer l’eau',
+      });
+    }
+  });
+
+  it('récif, sans lampe à régler : nitrates, raclette et changement d’eau (#1405)', () => {
+    const [alert] = dashboardAlerts(
+      input({ algae: ALGAE_WATCH_COVERAGE, environment: 'recif', temperature: 25, ph: 7 }),
+    ).filter(({ id }) => id === 'algae');
+    expect(alert).toMatchObject({
+      message: 'Algues en prolifération',
+      cause: 'nitrates élevés ; vitres couvertes à 25 %',
+      action: 'Passer la raclette (barre du bas) et changer l’eau',
+    });
+    expect(algaeAlert(Number.NaN, 'recif')?.cause).toMatch(/invalide/);
   });
 
   it('rangée après les nitrates, sa cause ; une seule alerte', () => {

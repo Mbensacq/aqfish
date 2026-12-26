@@ -126,6 +126,8 @@ export const ALERTS_FR = {
   'alerts.algae.growing': 'Algues en prolifération',
   'alerts.algae.cause': 'éclairage trop long ou nitrates élevés ; vitres couvertes à {percent} %',
   'alerts.algae.action': 'Passer la raclette (barre du bas), réduire l’éclairage et changer l’eau',
+  'alerts.algae.reefCause': 'nitrates élevés ; vitres couvertes à {percent} %',
+  'alerts.algae.reefAction': 'Passer la raclette (barre du bas) et changer l’eau',
   'alerts.severity.critique': 'Critique',
   'alerts.severity.attention': 'Attention',
   'alerts.announcement.none': 'Aucune alerte.',
