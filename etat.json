@@ -19930,10 +19930,10 @@
           "note": "Issue #1405 : alerte algues du récif + #1407 bascule sur fond rocheux (S), dette 31 → 29"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T16:12:33.494Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T16:54:18.251Z",
+          "note": "PR #1408 : alerte algues du récif sans éclairage (#1405) + bascule sur fond rocheux prouvée (#1407), CI verte ; e2e en CI seulement ; aucune empreinte changée, captures identiques ; pied Generated ajouté par l'environnement au corps de la PR"
         }
       },
       "metriques": {}
