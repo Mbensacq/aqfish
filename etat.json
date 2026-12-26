@@ -19942,10 +19942,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (248 identiques au c550), e2e FR/EN ajouté (62acdbfa), CI verte, mutation algaeAlert 100 % ; commit « etat: qa en-cours » (7f418f3b) sur equipe signé Claude (branche partagée non réécrite)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T18:10:19.178Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T18:53:02.482Z",
+          "note": "PR #1408 fusionnée → v1.67.5 (release OK, CI main verte) ; #1405 et #1407 closes ; #1399, #1317 et #939 (validation-mathis) attendent Mathis ; pied Generated ajouté par l'environnement à la revue de #1408 ; commit « etat: revue en-cours » sur equipe signé Claude (branche partagée non réécrite)"
         }
       },
       "metriques": {}
