@@ -19762,10 +19762,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (241 identiques) ; e2e local arrêté à 221 (lenteur), CI 7/7 verte"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T04:08:02.630Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T04:50:20.738Z",
+          "note": "PR #1401 fusionnée → v1.67.0 (release OK, CI main verte) ; #1389 close, #1350 reste ouverte ; pied Generated ajouté par l'environnement à la PR et à la revue"
         }
       },
       "metriques": {}
