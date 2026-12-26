@@ -19913,6 +19913,24 @@
         }
       },
       "metriques": {}
+    },
+    "551": {
+      "numero": 551,
+      "date": "2026-12-26",
+      "debut": "2026-12-26T16:10:32.884Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T16:10:32.884Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
