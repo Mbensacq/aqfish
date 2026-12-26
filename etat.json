@@ -19782,8 +19782,8 @@
         "planif": {
           "statut": "termine",
           "debut": "2026-12-26T04:51:03.727Z",
-          "fin": "2026-12-26T04:51:43.143Z",
-          "note": "Issue #1312 : lot de dette scénarios de classe avec #1316 (S) ; 31 issues dette > 30, #1393 reporté"
+          "fin": "2026-12-26T07:20:51.301Z",
+          "note": "Issue #1393 : le triton monte respirer en surface (S), reporté du c547 ; dette à 29 ≤ 30"
         },
         "dev": {
           "statut": "termine",
