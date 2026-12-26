@@ -19900,10 +19900,10 @@
           "note": "PR #1406 : feat(sim) koï et poisson rouge fouillent le fond tête en bas (#1396), CI verte (e2e et suite unitaire complète en CI) ; 3 empreintes changées, voulu (ADR 0222) ; à valider en revue : borne d'inclinaison des sauvegardes élargie ; pied Generated ajouté par l'environnement au corps de la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T14:07:26.330Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T15:26:06.918Z",
+          "note": "Verdict OK, 0 bug, captures publiées, e2e fouille-fond ajouté (f6d5b135), CI verte ; 2 commits etat/captures du c550 QA sur equipe signés Claude (identité par défaut de l'environnement, branche partagée non réécrite)"
         }
       },
       "metriques": {}
