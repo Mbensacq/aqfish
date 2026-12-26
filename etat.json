@@ -19864,10 +19864,10 @@
           "note": "PR #1404 : feat(sim) le chirurgien bleu picore les algues des roches (#1394), CI verte ; choix à valider en revue : les algues poussent désormais au récif (ADR 0221) ; e2e complet en CI seulement ; pied Generated ajouté par l'environnement au corps de la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T11:10:48.294Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T12:41:56.953Z",
+          "note": "Verdict RÉSERVES (mineure : l'alerte algues conseille l'éclairage au récif), 0 bug ouvert, captures publiées, e2e ajouté (c2ee1abb), CI verte"
         }
       },
       "metriques": {}
