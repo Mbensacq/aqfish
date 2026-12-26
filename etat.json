@@ -19949,6 +19949,24 @@
         }
       },
       "metriques": {}
+    },
+    "552": {
+      "numero": 552,
+      "date": "2026-12-26",
+      "debut": "2026-12-26T18:53:52.869Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T18:53:52.869Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
