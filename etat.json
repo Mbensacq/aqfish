@@ -19816,10 +19816,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T07:21:06.842Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T07:21:20.743Z",
+          "note": "Issue #1393 : le triton monte respirer (S), reporté du c547 ; dette à 29 ≤ 30 ; commentaire retiré (pied d'attribution ajouté par l'environnement) ; phase et issue du c547 rétablies après écriture avant ouverture du c548 (heure de fin planif c547 faussée)"
         }
       },
       "metriques": {}
