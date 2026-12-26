@@ -38,3 +38,4 @@ pas, et l'issue écarte toute nouvelle donnée.
   freinent les algues sans remplacer le changement d'eau.
 - Récif par défaut en eau propre : nage et empreintes inchangées. Seule l'empreinte de
   « Le récif et ses anémones » change (nitrates de départ à 25 mg/L).
+- L'alerte « algues » du récif a ses propres textes, sans éclairage à réduire (#1405).
