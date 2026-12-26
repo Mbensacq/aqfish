@@ -19812,7 +19812,7 @@
       "debut": "2026-12-26T07:21:06.842Z",
       "type": "fonctionnalite",
       "issue": 1393,
-      "pr": null,
+      "pr": 1403,
       "version": null,
       "phases": {
         "planif": {
