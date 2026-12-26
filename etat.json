@@ -20000,6 +20000,12 @@
           "debut": "2026-12-26T23:41:37.064Z",
           "fin": "2026-12-26T23:42:11.589Z",
           "note": "Issue #1395 : l'axolotl mange la pastille du fond en l'aspirant (M) ; commit d'état 189359a5 (planif en-cours) signé Claude, identité réglée après, branche partagée non réécrite"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T23:43:17.231Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
