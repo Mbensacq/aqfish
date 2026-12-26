@@ -348,10 +348,10 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.chacunSonRegime.read.hint':
     'The food type is chosen with the button next to “Feed”; the plant family suits a herbivore.',
   'scenario.chacunSonRegime.relief.hint':
-    'No prey: each animal pellet raises the deficiency again. Flakes, a mixed food, do not raise it.',
+    'No prey: each animal pellet raises the deficiency again. Flakes, a mixed food, clear it too, but more slowly: the session may not be long enough.',
   'scenario.chacunSonRegime.keep.hint': 'Nothing new: keep the same food and the same meal rhythm.',
   'scenario.chacunSonRegime.check.hint':
-    'If the step stays unticked, feed near the otocinclus that keep apart. Do not add other fish: they would take the wafers.',
+    'If the step stays unticked, keep up the meals with the “Feed” button or the G key, which drop the food in the centre of the tank. Do not add other fish: they would take the wafers.',
   'scenario.poissonsRougesEtroit.read.hint':
     'The capacity line shows the share in use: when it goes over the capacity, the tank is too small for its adult inhabitants.',
   'scenario.poissonsRougesEtroit.resize.hint':

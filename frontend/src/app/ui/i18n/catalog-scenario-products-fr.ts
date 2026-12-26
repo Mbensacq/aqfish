@@ -16,7 +16,6 @@ import {
 } from '../../sim/classroom-scenario-diet';
 import {
   WHO_EATS_FISH_START,
-  WHO_EATS_NEIGHBOUR_COUNT,
   WHO_EATS_PREY_START,
   WHO_EATS_SPECIES,
 } from '../../sim/classroom-scenario-who-eats-whom';
@@ -520,7 +519,8 @@ export const SCENARIO_PRODUCTS_FR = {
     'Bouton « Nourrir », une fois : regardez qui monte manger en pleine eau et qui reste au fond.',
   'scenario.quiMangeQui.observe.why': `Les ${WHO_EATS_FISH_START} néons mangent en pleine eau ; les ${WHO_EATS_PREY_START} crevettes cerises, petites, fouillent le fond. Tout nouveau venu devra vivre avec les deux.`,
   'scenario.quiMangeQui.choose.title': 'Lire l’avertissement et choisir les voisins',
-  'scenario.quiMangeQui.choose.action': `Bouton « Wiki » : sur la fiche du xipho, lisez la ligne « À éviter avec ». Renoncez-y, et ajoutez plutôt ${WHO_EATS_NEIGHBOUR_COUNT} poissons d’une espèce dont la ligne ne cite ni les néons, ni les crevettes cerises.`,
+  'scenario.quiMangeQui.choose.action':
+    'Bouton « Wiki » : sur la fiche du xipho, lisez la ligne « À éviter avec ». Renoncez-y, et ajoutez plutôt une espèce dont la ligne ne cite ni les néons, ni les crevettes cerises. La consigne se coche dès le premier animal compatible ; complétez ensuite le groupe conseillé par sa fiche.',
   'scenario.quiMangeQui.choose.why':
     'Le xipho, grand nageur, prend la crevette cerise pour un en-cas (FishKeeper) : le wiki l’avertit à l’ajout, « déconseillés avec les crevettes cerises (prédateur) ». Un voisin se choisit d’après ceux qui sont déjà dans le bac.',
   'scenario.quiMangeQui.wait.title': 'Laisser les nouveaux venus s’installer',
@@ -541,10 +541,10 @@ export const SCENARIO_PRODUCTS_FR = {
     'La nourriture se choisit d’après le régime de la fiche : des proies affaiblissent un herbivore, alors que des végétaux le remettent d’aplomb. On lit la fiche de l’animal avant d’acheter sa nourriture.',
   'scenario.chacunSonRegime.read.title': 'Lire le régime et choisir la nourriture',
   'scenario.chacunSonRegime.read.action':
-    'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois.',
+    'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois. La consigne se coche au premier repas, quelle que soit la nourriture : la suivante, elle, ne se coche que si la carence recule.',
   'scenario.chacunSonRegime.read.why': `L’otocinclus est herbivore (Seriously Fish). Nourri de proies congelées, ${DIET_PREY_MEALS} repas de suite, il souffre d’une carence : il nage moins vite et ses couleurs ternissent. Seule la nourriture animale donne cette carence à un herbivore.`,
   'scenario.chacunSonRegime.relief.title': 'Voir la carence reculer',
-  'scenario.chacunSonRegime.relief.action': `Laissez tourner le bac (vitesse ×4) et donnez la même nourriture végétale matin et soir, deux clics à chaque repas. La consigne se coche quand plus aucun otocinclus ne souffre : carence la plus forte à ${DIET_RELIEF_PERCENT} % au plus, sous le seuil de ${DIET_THRESHOLD_PERCENT} %.`,
+  'scenario.chacunSonRegime.relief.action': `Laissez tourner le bac (vitesse ×4) et donnez la même nourriture végétale matin et soir, deux fois à chaque repas, avec le bouton « Nourrir » ou la touche G. La consigne se coche quand plus aucun otocinclus ne souffre : carence la plus forte à ${DIET_RELIEF_PERCENT} % au plus, sous le seuil de ${DIET_THRESHOLD_PERCENT} %.`,
   'scenario.chacunSonRegime.relief.why':
     'Chaque granulé végétal mangé résorbe un peu de la carence. Un poisson ne mange que s’il a faim : des repas réguliers nourrissent tout le groupe, une grosse ration finit au fond (approximation de jeu).',
   'scenario.chacunSonRegime.keep.title': 'Garder le régime végétal',

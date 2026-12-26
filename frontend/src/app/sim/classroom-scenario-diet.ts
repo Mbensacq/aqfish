@@ -85,7 +85,7 @@ export const DIET_SCENARIO: ClassroomScenario = {
       id: 'read',
       title: 'Lire le régime et choisir la nourriture',
       action:
-        'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois.',
+        'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois. La consigne se coche au premier repas, quelle que soit la nourriture : la suivante, elle, ne se coche que si la carence recule.',
       why: `L’otocinclus est herbivore (Seriously Fish). Nourri de proies congelées, ${DIET_PREY_MEALS} repas de suite, il souffre d’une carence : il nage moins vite et ses couleurs ternissent. Seule la nourriture animale donne cette carence à un herbivore.`,
       hint: 'Le type de nourriture se choisit avec le bouton placé à côté de « Nourrir » ; la famille végétale convient à un herbivore.',
       condition: { kind: 'fed' },
@@ -93,9 +93,9 @@ export const DIET_SCENARIO: ClassroomScenario = {
     {
       id: 'relief',
       title: 'Voir la carence reculer',
-      action: `Laissez tourner le bac (vitesse ×4) et donnez la même nourriture végétale matin et soir, deux clics à chaque repas. La consigne se coche quand plus aucun otocinclus ne souffre : carence la plus forte à ${DIET_RELIEF_PERCENT} % au plus, sous le seuil de ${DIET_THRESHOLD_PERCENT} %.`,
+      action: `Laissez tourner le bac (vitesse ×4) et donnez la même nourriture végétale matin et soir, deux fois à chaque repas, avec le bouton « Nourrir » ou la touche G. La consigne se coche quand plus aucun otocinclus ne souffre : carence la plus forte à ${DIET_RELIEF_PERCENT} % au plus, sous le seuil de ${DIET_THRESHOLD_PERCENT} %.`,
       why: 'Chaque granulé végétal mangé résorbe un peu de la carence. Un poisson ne mange que s’il a faim : des repas réguliers nourrissent tout le groupe, une grosse ration finit au fond (approximation de jeu).',
-      hint: 'Pas de proies : chaque granulé animal fait remonter la carence. Les paillettes, mixtes, ne la font pas remonter.',
+      hint: 'Pas de proies : chaque granulé animal fait remonter la carence. Les paillettes, mixtes, la résorbent aussi, mais plus lentement : la séance peut ne pas suffire.',
       condition: { kind: 'deficiency-at-most', deficiency: DIET_RELIEF },
     },
     {
@@ -111,7 +111,7 @@ export const DIET_SCENARIO: ClassroomScenario = {
       title: 'Relever la carence',
       action: `La consigne se coche quand la carence la plus forte des otocinclus est redescendue à ${DIET_TARGET_PERCENT} % au plus, sous le seuil de souffrance de ${DIET_THRESHOLD_PERCENT} %. Continuez les repas végétaux tant qu’elle ne l’est pas.`,
       why: 'Un seul otocinclus encore carencé suffit à laisser la consigne fausse : on soigne tout le groupe, pas seulement ceux qui mangent les premiers.',
-      hint: 'Si la consigne reste fausse, nourrissez près des otocinclus restés à l’écart. N’ajoutez pas d’autres poissons : ils prendraient les pastilles.',
+      hint: 'Si la consigne reste fausse, continuez les repas avec le bouton « Nourrir » ou la touche G, qui déposent la nourriture au centre du bac. N’ajoutez pas d’autres poissons : ils prendraient les pastilles.',
       condition: { kind: 'deficiency-at-most', deficiency: DIET_TARGET },
     },
   ],

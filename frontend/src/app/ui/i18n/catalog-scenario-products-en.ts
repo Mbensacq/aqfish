@@ -16,7 +16,6 @@ import {
 } from '../../sim/classroom-scenario-diet';
 import {
   WHO_EATS_FISH_START,
-  WHO_EATS_NEIGHBOUR_COUNT,
   WHO_EATS_PREY_START,
   WHO_EATS_SPECIES,
 } from '../../sim/classroom-scenario-who-eats-whom';
@@ -519,7 +518,8 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
     '“Feed” button, once: watch who comes up to eat in open water and who stays on the bottom.',
   'scenario.quiMangeQui.observe.why': `The ${WHO_EATS_FISH_START} neons eat in open water; the ${WHO_EATS_PREY_START} cherry shrimps, small, search the bottom. Any newcomer will have to live with both.`,
   'scenario.quiMangeQui.choose.title': 'Read the warning and choose the neighbours',
-  'scenario.quiMangeQui.choose.action': `“Wiki” button: on the swordtail sheet, read the “Avoid with” line. Give it up, and add instead ${WHO_EATS_NEIGHBOUR_COUNT} fish of a species whose line names neither the neons nor the cherry shrimps.`,
+  'scenario.quiMangeQui.choose.action':
+    '“Wiki” button: on the swordtail sheet, read the “Avoid with” line. Give it up, and add instead a species whose line names neither the neons nor the cherry shrimps. The step is ticked with the first compatible animal; then complete the group advised on its sheet.',
   'scenario.quiMangeQui.choose.why':
     'The swordtail, a large swimmer, takes the cherry shrimp for a snack (FishKeeper): the wiki warns when adding, “not advised with the cherry shrimps (predator)”. A neighbour is chosen according to those already in the tank.',
   'scenario.quiMangeQui.wait.title': 'Let the newcomers settle in',
@@ -540,10 +540,10 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
     "Food is chosen from the diet on the sheet: prey weakens a herbivore, while plant food brings it back to health. Read the animal's sheet before buying its food.",
   'scenario.chacunSonRegime.read.title': 'Read the diet and choose the food',
   'scenario.chacunSonRegime.read.action':
-    '“Wiki” button: on the otocinclus sheet, read the “Diet” line. Then choose a plant food next to “Feed” (algae wafers, spirulina flakes or blanched vegetables), and feed once.',
+    '“Wiki” button: on the otocinclus sheet, read the “Diet” line. Then choose a plant food next to “Feed” (algae wafers, spirulina flakes or blanched vegetables), and feed once. The step is ticked at the first meal, whatever the food: the next one is ticked only if the deficiency recedes.',
   'scenario.chacunSonRegime.read.why': `The otocinclus is a herbivore (Seriously Fish). Fed frozen prey ${DIET_PREY_MEALS} meals in a row, it suffers from a deficiency: it swims more slowly and its colours fade. Only animal food gives this deficiency to a herbivore.`,
   'scenario.chacunSonRegime.relief.title': 'Watch the deficiency recede',
-  'scenario.chacunSonRegime.relief.action': `Let the tank run (speed ×4) and give the same plant food morning and evening, two clicks per meal. The step is ticked when no otocinclus suffers any more: worst deficiency at ${DIET_RELIEF_PERCENT}% at most, below the threshold of ${DIET_THRESHOLD_PERCENT}%.`,
+  'scenario.chacunSonRegime.relief.action': `Let the tank run (speed ×4) and give the same plant food morning and evening, twice per meal, with the “Feed” button or the G key. The step is ticked when no otocinclus suffers any more: worst deficiency at ${DIET_RELIEF_PERCENT}% at most, below the threshold of ${DIET_THRESHOLD_PERCENT}%.`,
   'scenario.chacunSonRegime.relief.why':
     'Each plant pellet eaten clears a little of the deficiency. A fish only eats when hungry: regular meals feed the whole group, a big ration ends up on the bottom (game approximation).',
   'scenario.chacunSonRegime.keep.title': 'Keep up the plant diet',
