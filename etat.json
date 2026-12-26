@@ -19720,10 +19720,10 @@
           "note": "PR #1398 : docs(roadmap) v1.66 livrée, plan v1.67, CI verte ; verify local non lancé (doc seule) ; pied Generated réinjecté au corps de PR par l'environnement"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T00:06:45.035Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T00:07:05.293Z",
+          "note": "Verdict OK, 0 bug, PR doc seule, série c544 reprise comme c545"
         }
       },
       "metriques": {}
