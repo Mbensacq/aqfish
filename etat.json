@@ -19826,6 +19826,12 @@
           "debut": "2026-12-26T07:22:00.260Z",
           "fin": "2026-12-26T08:06:25.661Z",
           "note": "PR #1403 : feat(sim) le triton monte respirer en surface (#1393), CI verte ; verify complet non passé en local (suite unitaire tuée faute de mémoire), complet en CI"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T08:07:13.010Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
