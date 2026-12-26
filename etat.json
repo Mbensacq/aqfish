@@ -19940,6 +19940,12 @@
           "debut": "2026-12-26T16:55:08.061Z",
           "fin": "2026-12-26T18:09:36.202Z",
           "note": "Verdict OK, 0 bug, captures publiées (248 identiques au c550), e2e FR/EN ajouté (62acdbfa), CI verte, mutation algaeAlert 100 % ; commit « etat: qa en-cours » (7f418f3b) sur equipe signé Claude (branche partagée non réécrite)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T18:10:19.178Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
