@@ -19906,10 +19906,10 @@
           "note": "Verdict OK, 0 bug, captures publiées, e2e fouille-fond ajouté (f6d5b135), CI verte ; 2 commits etat/captures du c550 QA sur equipe signés Claude (identité par défaut de l'environnement, branche partagée non réécrite)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T15:27:02.681Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T16:09:29.014Z",
+          "note": "PR #1406 fusionnée → v1.67.4 (release OK, CI main verte) ; #1396 close ; dette #1407 créée (bascule sur fond rocheux), dette à 31 > 30 ; #1399, #1317 et #939 (validation-mathis) attendent Mathis"
         }
       },
       "metriques": {}
