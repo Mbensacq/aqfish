@@ -19841,6 +19841,24 @@
         }
       },
       "metriques": {}
+    },
+    "549": {
+      "numero": 549,
+      "date": "2026-12-26",
+      "debut": "2026-12-26T10:21:10.728Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T10:21:10.728Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
