@@ -19966,10 +19966,10 @@
           "note": "Issue #1409 : Rétro sprint 79, plan v1.68 (#1395 respécifiée, #185, #218, #128, #1400) (S)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T18:56:30.562Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T19:18:01.089Z",
+          "note": "PR #1410 : v1.67 livrée, plan v1.68, piège identité Git, CI verte ; docs seules ; pied Generated ajouté par l'environnement au corps de la PR ; commit « etat: dev en-cours » (bfebc249) sur equipe signé Claude (branche partagée non réécrite)"
         }
       },
       "metriques": {}
