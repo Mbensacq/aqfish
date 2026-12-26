@@ -21019,6 +21019,19 @@
         "statut": "termine",
         "note": "8 cycles, 2 alertes"
       }
+    },
+    "2026-12-26": {
+      "metriques": {
+        "cycles": 7,
+        "livres": 7,
+        "version": "v1.67.0",
+        "tests": 9887,
+        "couvertureLignes": 98.5,
+        "lignesCode": 263044,
+        "bugsOuverts": 1,
+        "ciMain": "success",
+        "mutation": null
+      }
     }
   }
 }
