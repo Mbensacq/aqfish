@@ -85,7 +85,7 @@ export const DIET_SCENARIO: ClassroomScenario = {
       id: 'read',
       title: 'Lire le régime et choisir la nourriture',
       action:
-        'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois. La consigne se coche au premier repas, quelle que soit la nourriture : la suivante, elle, ne se coche que si la carence recule.',
+        'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois. Tout repas coche cette consigne ; la suivante vérifie votre choix.',
       why: `L’otocinclus est herbivore (Seriously Fish). Nourri de proies congelées, ${DIET_PREY_MEALS} repas de suite, il souffre d’une carence : il nage moins vite et ses couleurs ternissent. Seule la nourriture animale donne cette carence à un herbivore.`,
       hint: 'Le type de nourriture se choisit avec le bouton placé à côté de « Nourrir » ; la famille végétale convient à un herbivore.',
       condition: { kind: 'fed' },

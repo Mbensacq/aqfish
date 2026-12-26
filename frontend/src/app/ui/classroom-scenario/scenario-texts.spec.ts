@@ -185,8 +185,8 @@ describe('textes de « Chacun son régime » : gestes conseillés (#1316)', () =
   });
 
   it('la première consigne ne promet pas de vérifier la nourriture ; les paillettes sont lentes', () => {
-    expect(FR[steps['read'].action]).toContain('quelle que soit la nourriture');
-    expect(EN[steps['read'].action]).toContain('whatever the food');
+    expect(FR[steps['read'].action]).toContain('Tout repas coche cette consigne');
+    expect(EN[steps['read'].action]).toContain('Any meal ticks this step');
     expect(FR[steps['relief'].hint]).toContain('plus lentement');
     expect(EN[steps['relief'].hint]).toContain('more slowly');
   });

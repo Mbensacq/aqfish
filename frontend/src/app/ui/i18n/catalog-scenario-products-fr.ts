@@ -541,7 +541,7 @@ export const SCENARIO_PRODUCTS_FR = {
     'La nourriture se choisit d’après le régime de la fiche : des proies affaiblissent un herbivore, alors que des végétaux le remettent d’aplomb. On lit la fiche de l’animal avant d’acheter sa nourriture.',
   'scenario.chacunSonRegime.read.title': 'Lire le régime et choisir la nourriture',
   'scenario.chacunSonRegime.read.action':
-    'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois. La consigne se coche au premier repas, quelle que soit la nourriture : la suivante, elle, ne se coche que si la carence recule.',
+    'Bouton « Wiki » : sur la fiche de l’otocinclus, lisez la ligne « Régime ». Choisissez ensuite une nourriture végétale à côté de « Nourrir » (pastilles végétales, flocons de spiruline ou légumes blanchis), puis nourrissez une fois. Tout repas coche cette consigne ; la suivante vérifie votre choix.',
   'scenario.chacunSonRegime.read.why': `L’otocinclus est herbivore (Seriously Fish). Nourri de proies congelées, ${DIET_PREY_MEALS} repas de suite, il souffre d’une carence : il nage moins vite et ses couleurs ternissent. Seule la nourriture animale donne cette carence à un herbivore.`,
   'scenario.chacunSonRegime.relief.title': 'Voir la carence reculer',
   'scenario.chacunSonRegime.relief.action': `Laissez tourner le bac (vitesse ×4) et donnez la même nourriture végétale matin et soir, deux fois à chaque repas, avec le bouton « Nourrir » ou la touche G. La consigne se coche quand plus aucun otocinclus ne souffre : carence la plus forte à ${DIET_RELIEF_PERCENT} % au plus, sous le seuil de ${DIET_THRESHOLD_PERCENT} %.`,

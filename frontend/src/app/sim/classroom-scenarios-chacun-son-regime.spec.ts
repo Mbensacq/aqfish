@@ -242,7 +242,7 @@ describe('scénario « Chacun son régime » (#1304)', () => {
     for (const kind of FOOD_KINDS) {
       expect(meal(startRun(), kind), kind).toBe(1);
     }
-    expect(DIET_SCENARIO.steps[0].action).toContain('quelle que soit la nourriture');
+    expect(DIET_SCENARIO.steps[0].action).toContain('Tout repas coche cette consigne');
   });
 
   it(

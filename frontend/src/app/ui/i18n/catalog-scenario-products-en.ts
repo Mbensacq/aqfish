@@ -540,7 +540,7 @@ export const SCENARIO_PRODUCTS_EN: Readonly<Record<keyof typeof SCENARIO_PRODUCT
     "Food is chosen from the diet on the sheet: prey weakens a herbivore, while plant food brings it back to health. Read the animal's sheet before buying its food.",
   'scenario.chacunSonRegime.read.title': 'Read the diet and choose the food',
   'scenario.chacunSonRegime.read.action':
-    '“Wiki” button: on the otocinclus sheet, read the “Diet” line. Then choose a plant food next to “Feed” (algae wafers, spirulina flakes or blanched vegetables), and feed once. The step is ticked at the first meal, whatever the food: the next one is ticked only if the deficiency recedes.',
+    '“Wiki” button: on the otocinclus sheet, read the “Diet” line. Then choose a plant food next to “Feed” (algae wafers, spirulina flakes or blanched vegetables), and feed once. Any meal ticks this step; the next one checks your choice.',
   'scenario.chacunSonRegime.read.why': `The otocinclus is a herbivore (Seriously Fish). Fed frozen prey ${DIET_PREY_MEALS} meals in a row, it suffers from a deficiency: it swims more slowly and its colours fade. Only animal food gives this deficiency to a herbivore.`,
   'scenario.chacunSonRegime.relief.title': 'Watch the deficiency recede',
   'scenario.chacunSonRegime.relief.action': `Let the tank run (speed ×4) and give the same plant food morning and evening, twice per meal, with the “Feed” button or the G key. The step is ticked when no otocinclus suffers any more: worst deficiency at ${DIET_RELIEF_PERCENT}% at most, below the threshold of ${DIET_THRESHOLD_PERCENT}%.`,
