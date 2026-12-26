@@ -31,7 +31,8 @@ import { sourceNotesIn } from '../source-text/source-notes';
  */
 
 /** Comportement décrit d'une espèce (ligne « Comportement », #427). */
-type BehaviorKey = 'digs' | 'grazes' | 'territory' | 'courts' | 'watches' | 'pecks';
+type BehaviorKey =
+  'digs' | 'digsHeadDown' | 'grazes' | 'territory' | 'courts' | 'watches' | 'pecks';
 
 /** Clé du comportement de chaque espèce qui en a un (`SPECIES_BEHAVIOR_TEXT`). */
 export const BEHAVIOR_KEYS: Readonly<Partial<Record<SpeciesId, BehaviorKey>>> = Object.freeze({
@@ -43,6 +44,8 @@ export const BEHAVIOR_KEYS: Readonly<Partial<Record<SpeciesId, BehaviorKey>>> = 
   guppy: 'courts',
   gobie: 'watches',
   chirurgien: 'pecks',
+  koi: 'digsHeadDown',
+  rouge: 'digsHeadDown',
 });
 
 /** Nombre écrit avec le séparateur décimal de la langue de `t` (« 37,9 », « 37.9 »). */

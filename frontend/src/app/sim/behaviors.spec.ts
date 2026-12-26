@@ -115,7 +115,9 @@ describe('comportements : calendrier (#427)', () => {
         'gourami',
         'gramma',
         'guppy',
+        'koi',
         'otocinclus',
+        'rouge',
       ].sort(),
     );
     expect(speciesBehavior('neon')).toBeNull();
@@ -123,6 +125,8 @@ describe('comportements : calendrier (#427)', () => {
     expect(speciesBehavior('otocinclus')?.kind).toBe('broutage');
     expect(speciesBehavior('gramma')?.kind).toBe('territoire');
     expect(speciesBehavior('guppy')?.kind).toBe('parade');
+    expect(speciesBehavior('koi')?.kind).toBe('bascule');
+    expect(speciesBehavior('rouge')?.kind).toBe('bascule');
     for (const p of Object.values(SPECIES_BEHAVIORS)) {
       expect(p.minDuration).toBeGreaterThan(0);
       expect(p.maxDuration).toBeLessThanOrEqual(p.period);

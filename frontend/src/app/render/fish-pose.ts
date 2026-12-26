@@ -2,6 +2,7 @@ import { Euler } from 'three';
 
 import { airGulpNod } from '../sim/air-gulp';
 import { activeBehavior, behaviorGesture, type BehaviorGesture } from '../sim/behaviors';
+import { digShare } from '../sim/floor-dig';
 import { SPECIES, type SpeciesDefinition } from '../sim/species';
 import { SURFACE_GAPERS, surfaceGape, surfaceGapeNod } from '../sim/surface-gape';
 import type { SurfaceRipple } from '../sim/surface-ripples';
@@ -138,7 +139,9 @@ export class FishOrientation {
     if (kind === null) {
       return this.euler.set(0, -pose.yaw + sway, nod === 0 ? pose.pitch : pose.pitch + nod);
     }
-    const g = behaviorGesture(kind, behavior.time, fish.id, behavior.motion, this.gesture);
+    // Hochement de la fouille tête en bas dosé par la bascule (#1396) : il vient et part avec elle.
+    const motion = kind === 'bascule' ? behavior.motion * digShare(fish) : behavior.motion;
+    const g = behaviorGesture(kind, behavior.time, fish.id, motion, this.gesture);
     return this.euler.set(0, -(pose.yaw + g.yaw) + sway, pose.pitch + g.pitch + nod);
   }
 }

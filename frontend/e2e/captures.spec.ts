@@ -662,6 +662,30 @@ test.describe('Captures', () => {
     });
   }
 
+  // Koïs et poissons rouges fouillent le fond tête en bas (#1396) : bassin, graine 42, quatre
+  // dépôts à 8 s ; à 42,4 s quatre poissons basculent, queue relevée, dans un nuage de vase (temps
+  // propre : à 30 s, ils sont cachés ou de dos). De côté, puis de près (3840 × 2160, recadré, #1376).
+  for (const near of [false, true]) {
+    const name = `bassin-side-fouille${near ? '-pres' : ''}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (near) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=bassin&population=koi:3,rouge:4&nourrir=8:0:0,8:0.4:0.2,8:-0.4:0.2,8:0:0.4&camera=side&time=42.4`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(near ? { clip: { x: 1680, y: 940, width: 640, height: 360 } } : {}),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Le triton monte respirer (#1393) : paludarium à trois tritons, graine 42 ; à 252,35 s le
   // triton 4, côté eau, a le bout du museau hors de l'eau (temps propre : à 30 s, aucun ne
   // monte). De côté, puis de près (3840 × 2160, recadré, #1376).

@@ -185,7 +185,7 @@ export function burrowInto(i: number): BurrowHold | null {
  * Tenue du poisson `fish`, d'indice `i` (−1 : aucun comportement à ce pas), écrite dans `mode` :
  * guet au terrier (`burrowInto`), ou picorage (#1394) s'il vise bien son comportement
  * (`followed`) : évitement rapproché en route vers la roche, puis arrêt au point, noté pour la
- * bouchée et le rendu (`rockSpotOf`).
+ * bouchée et le rendu (`rockSpotOf`) ; ou fouille tête en bas (`digging`, #1396).
  */
 export function holdInto(
   mode: { -readonly [K in keyof SwimMode]: SwimMode[K] },
@@ -195,6 +195,7 @@ export function holdInto(
 ): void {
   mode.burrow = i < 0 ? null : burrowInto(i);
   mode.rock = null;
+  mode.digging = followed && speciesBehavior(fish.species)?.kind === 'bascule';
   if (speciesBehavior(fish.species)?.kind !== 'picorage') {
     return;
   }

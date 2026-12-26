@@ -17,6 +17,7 @@ import type { FoodPellet } from './food';
 import { isDeficiencyValue } from './food-deficiency';
 import { DEFAULT_FOOD_KIND, isFoodKind } from './food-kind';
 import { MAX_FOOD_SINK_SPEED } from './food-kind-catalog';
+import { steepestDive } from './floor-dig';
 import { FRY_GROWTH_TIME, hasFry, isFryAge } from './fry';
 import { HEALTH_FLOOR, HEALTH_START } from './health-scale';
 import { DEAD_MAX_AGE, isDeadAge, type DeadAnimal } from './mortality';
@@ -414,7 +415,7 @@ function readDeficiency(
 function fishRangeRules(species: SpeciesId, place: Place): readonly Rule<Fish>[] {
   const def = SPECIES[species];
   const hard = boundsFor(species, place).hard;
-  const pitch = numberIn(-def.maxPitch, def.maxPitch, VALUE_EPSILON);
+  const pitch = numberIn(-steepestDive(def), def.maxPitch, VALUE_EPSILON);
   const angle = numberIn(-Math.PI, Math.PI, VALUE_EPSILON);
   const phase = numberIn(0, 2 * Math.PI);
   return [

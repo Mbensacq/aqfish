@@ -2,6 +2,7 @@ import type { InstancedMesh, MeshBasicMaterial } from 'three';
 import { Matrix4, Vector3 } from 'three';
 
 import { boutRemaining, SPECIES_BEHAVIORS, type BehaviorParams } from '../sim/behaviors';
+import { DIG_PITCH } from '../sim/floor-dig';
 import { SAND_PUFF_PERIOD, SAND_PUFF_SECONDS } from '../sim/sand-puffs';
 import { SPECIES, type SpeciesId } from '../sim/species';
 import type { Fish } from '../sim/swimmer';
@@ -139,6 +140,30 @@ describe('SandPuffLayer : nuages de sable des corydoras (#1364)', () => {
     layer.update([fish('corydora', 3)], 42, t, true);
     expect(layer.count).toBe(0);
     noSand.dispose();
+    layer.dispose();
+  });
+
+  it('koï tête en bas (#1396) : grains devant le museau, au-dessus du fond ; aucun à plat', () => {
+    const layer = new SandPuffLayer(WATER, TONE);
+    const koi = { ...fish('koi', 0), pitch: -DIG_PITCH };
+    layer.update([koi], 42, SAND_PUFF_SECONDS / 2, true);
+    expect(layer.count).toBe(SAND_PUFF_GRAINS);
+    const matrix = new Matrix4();
+    const position = new Vector3();
+    let highest = 0;
+    let meanX = 0;
+    for (let k = 0; k < SAND_PUFF_GRAINS; k++) {
+      mesh(layer).getMatrixAt(k, matrix);
+      position.setFromMatrixPosition(matrix);
+      const bottom = position.y - sandGrainSize(k) / 2;
+      expect(bottom).toBeGreaterThanOrEqual(WATER.minY - 1e-9);
+      highest = Math.max(highest, bottom - WATER.minY);
+      meanX += position.x / SAND_PUFF_GRAINS;
+    }
+    expect(highest).toBeGreaterThan(0.02);
+    expect(meanX).toBeGreaterThan(0.04);
+    layer.update([fish('koi', 0)], 42, SAND_PUFF_SECONDS / 2, true);
+    expect(layer.count).toBe(0);
     layer.dispose();
   });
 
