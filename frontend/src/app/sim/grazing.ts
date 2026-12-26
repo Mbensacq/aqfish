@@ -24,6 +24,9 @@ import { assertTimeStep } from './time-step';
  *   fond (`sim/scavenging.ts`) ni nourriture d'appoint (nourriture pour crevettes, complément
  *   calcium), elles s'affaiblissent au même seuil et avec les mêmes conséquences.
  *
+ * Le chirurgien bleu ne figure pas ici : il ne mange que posé contre une roche, coup de bec par
+ * coup de bec (`sim/rock-graze.ts`, #1394), avec les mêmes règles (`grazeOneInPlace`).
+ *
  * Le biofilm n'existe pas encore dans le jeu : aucun brouteur ne le mange.
  */
 
@@ -139,6 +142,27 @@ export function grazeAlgaeInPlace(
     }
   }
   if (eaten > 0 && isEmptyCover(cover)) {
+    delete water.algae;
+  }
+  return eaten;
+}
+
+/**
+ * Broutage d'un seul animal pendant `dt`, **en modifiant** `water` et sa faim, selon les règles de
+ * `grazer` : rien sans algues ni faim. Renvoie la couverture mangée.
+ */
+export function grazeOneInPlace(
+  water: GrazedWater,
+  animal: GrazingAnimal,
+  grazer: Grazer,
+  dt: number,
+): number {
+  const cover = water.algae as number[] | undefined;
+  if (cover === undefined || !(animal.hunger > 0)) {
+    return 0;
+  }
+  const eaten = biteInPlace(cover, animal, grazer, dt);
+  if (isEmptyCover(cover)) {
     delete water.algae;
   }
   return eaten;

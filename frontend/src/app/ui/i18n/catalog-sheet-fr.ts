@@ -38,6 +38,7 @@ export const SHEET_FR = {
     'le mâle parade devant les femelles : il se place à leur flanc et frémit, caudale déployée',
   'sheetText.behavior.watches':
     "guette à l'entrée de son terrier, tête dehors, et jaillit sur la nourriture toute proche",
+  'sheetText.behavior.pecks': 'picore les algues, penché museau contre les roches',
   'sheetText.value.size': '{size} cm',
   'sheetText.value.alone': 'peut vivre seul',
   'sheetText.value.group': '{count} individus',

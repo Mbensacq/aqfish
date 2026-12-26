@@ -14,6 +14,7 @@ import {
   cachedAlgaePatches,
   DEFAULT_LIGHTING_HOURS,
   hasAlgae,
+  isFreshwaterTank,
   lightingOf,
   readAlgae,
   sampleAlgae,
@@ -47,11 +48,13 @@ describe('algues (#476)', () => {
       expect(ALGAE_NITRATE_FULL).toBe(GAUGE_MAX.nitrate);
     });
 
-    it('poussent dans les bacs vitrés d’eau douce seulement', () => {
+    it('poussent dans les bacs vitrés, récif compris (#1394) ; lampe en eau douce seulement', () => {
       expect(hasAlgae('tropical')).toBe(true);
       expect(hasAlgae('eaufroide')).toBe(true);
       expect(hasAlgae('paludarium')).toBe(true);
-      expect(hasAlgae('recif')).toBe(false);
+      expect(hasAlgae('recif')).toBe(true);
+      expect(isFreshwaterTank('recif')).toBe(false);
+      expect(isFreshwaterTank('tropical')).toBe(true);
       expect(hasAlgae('bassin')).toBe(false);
     });
   });
@@ -276,7 +279,7 @@ describe('algues (#476)', () => {
     });
 
     it('hors des bacs à algues : aucune plaque', () => {
-      expect(worldAlgaePatches(createDefaultWorld(42, 'recif'))).toEqual([]);
+      expect(worldAlgaePatches(createDefaultWorld(42, 'bassin'))).toEqual([]);
     });
   });
 
@@ -333,10 +336,10 @@ describe('algues (#476)', () => {
       expect(advance(world, 600).water.algae).toBeUndefined();
     });
 
-    it('récif : aucune algue même à 24 h', () => {
+    it('récif : les algues poussent comme ailleurs (#1394)', () => {
       const world = createDefaultWorld(42, 'recif') as MutableWorld;
       setWorldLightingInPlace(world, 24);
-      expect(advance(world, 600).water.algae).toBeUndefined();
+      expect(advance(world, 600).water.algae).toHaveLength(ALGAE_PATCH_COUNT);
     });
   });
 

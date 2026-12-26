@@ -210,7 +210,8 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'colonie-crevettes': ['10ff0ca7c9b1d8', '114983c63f931c', '145a3d8c0ec4b3'],
   'bac-bouche': ['0fc045d07f7a21', '02482259acaa11', '1c6686689d602e'],
   'nettoyeurs-fond': ['1781e2558c29be', '12a7564493ea74', '166bc87238282b'],
-  'recif-anemones': ['052295461a4d32', '1d361be053d567', '0088e3c2a75ef1'],
+  // Nitrates à 25 mg/L : les algues poussent au récif et les chirurgiens les picorent (#1394).
+  'recif-anemones': ['0cbfa2cd22fb13', '12b1886f4b11eb', '1e2f89278e19b4'],
   // Remontée d'air des corydoras jusqu'à la surface (#1324).
   'nuit-repos': ['0d6966cf82db54', '0773885f93427d', '1febdbf9b6ab0f'],
   'bac-transfert': ['01c7d15d2afd86', '02532f73811422', '008f8e5f054668'],

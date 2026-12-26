@@ -7,7 +7,7 @@ import type { AquariumView } from '../../render/aquarium-view';
 import { observeFrame } from '../../render/render-quality';
 import type { BehaviorFrame } from '../../render/fish-layer';
 import type { GroundFrame } from '../../render/view-layers';
-import { hasAlgae } from '../../sim/algae';
+import { isFreshwaterTank } from '../../sim/algae';
 import { hasLandedFood } from '../../sim/behaviors';
 import { SIM_DT } from '../../sim/constants';
 import {
@@ -346,7 +346,7 @@ export class FramePainter {
    */
   private lampAt(hour: number): number {
     const world = this.ports.world();
-    if (!world || !hasAlgae(world.environment)) {
+    if (!world || !isFreshwaterTank(world.environment)) {
       return 0;
     }
     const fade = this.ports.reducedMotion() ? 0 : LAMP_FADE_HOURS;

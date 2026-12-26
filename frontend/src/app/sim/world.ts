@@ -10,7 +10,7 @@ import { stepDeadInPlace } from './mortality';
 import { stepDeathsInPlace } from './world-deaths';
 import { birthYoungInPlace, stepBroodInPlace, stepEggsInPlace } from './world-reproduction';
 import { speciesBehavior } from './behaviors';
-import { behaviorTargetInto, burrowInto, computeBehaviorTargets } from './world-behavior-targets';
+import { behaviorTargetInto, computeBehaviorTargets, holdInto } from './world-behavior-targets';
 import {
   anticipationTargetInto,
   mealAnticipationInto,
@@ -759,7 +759,7 @@ function swimOneInPlace(
   // Nourriture posée au fond, toute proche (#1315) : évitement rapproché, comme le gardien.
   mode.closeAvoid = guarding || (target === FOOD_TARGET && nearsFloorFood(fish, target, bounds));
   mode.foodInTank = world.food.length > 0;
-  mode.burrow = pass.behaving ? burrowInto(i) : null;
+  holdInto(mode, fish, pass.behaving ? i : -1, target === BEHAVIOR_TARGET);
   stepFish(fish, dt, bounds, s[3 * i], s[3 * i + 1], s[3 * i + 2], obstacles, target, mode);
   afterSwimInPlace(fish, world, pass, bounds, dt);
 }
