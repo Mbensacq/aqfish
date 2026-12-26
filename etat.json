@@ -19883,7 +19883,7 @@
       "date": "2026-12-26",
       "debut": "2026-12-26T13:28:34.130Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1396,
       "pr": null,
       "version": null,
       "phases": {
