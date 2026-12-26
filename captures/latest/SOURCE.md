@@ -1,5 +1,5 @@
-# Captures c544
-- Branche : cycle/c544-cube-partage (PR #1392)
-- Commit : 5c69da1323175c261b7a37b9b57ff957ee3c1c1c
-- 241 images, identiques au pixel près à la série c543 (cmp, 0 différence)
-- Durée : 6 min 21 s
+# Captures c545
+- Branche : cycle/c545-retro-sprint-78 (PR #1398, docs/ROADMAP.md seul)
+- Commit de code : b52b7af0 (main, identique au code de la PR : aucun fichier hors docs)
+- Série reprise de c544 (même code, 241 images) ; pas de régénération, la PR ne touche pas le rendu
+- CI de la PR : toutes les vérifications vertes (e2e 1-7, captures, verify, messages)
