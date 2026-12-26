@@ -19769,6 +19769,24 @@
         }
       },
       "metriques": {}
+    },
+    "547": {
+      "numero": 547,
+      "date": "2026-12-26",
+      "debut": "2026-12-26T04:51:03.727Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T04:51:03.727Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
