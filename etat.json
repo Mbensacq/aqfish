@@ -19756,10 +19756,10 @@
           "note": "PR #1401 : refactor(sim) guet du gobie exposé au rendu, CI verte ; #1350 reste ouverte (17 min 32 puis 9 min 51) ; point 4 de #1389 reporté en #1400 ; pied Generated réinjecté au corps de PR par l'environnement"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T02:54:15.756Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T04:07:13.132Z",
+          "note": "Verdict OK, 0 bug, captures publiées (241 identiques) ; e2e local arrêté à 221 (lenteur), CI 7/7 verte"
         }
       },
       "metriques": {}
