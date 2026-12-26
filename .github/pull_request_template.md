@@ -12,7 +12,7 @@ Closes #
 
 ## Tests
 
-- [ ] `npm run verify` passe localement
+- [ ] Vérifications locales passées (`CLAUDE.md`, « Définition de « terminé » ») ; e2e lancés : …
 - [ ] Nouveaux tests unitaires pour la logique ajoutée (cas limites compris)
 - [ ] Aucun test supprimé, désactivé ou affaibli
 

@@ -13,6 +13,9 @@
  *   node .agents/outils/etat.mjs suivant
  *       Affiche en JSON le rôle à lancer maintenant et le nom de sa tâche planifiée
  *       ({ "role": null, … } si personne : pause, plafond, phase en cours).
+ *   node .agents/outils/etat.mjs recents [n]
+ *       Affiche les n derniers cycles (10 par défaut) : issue, PR, version, puis une ligne par
+ *       phase (statut, durée, note). Remplace la lecture de etat.json, trop gros.
  *   node .agents/outils/etat.mjs phase <role> <statut> [note]
  *       Rôles : planif, dev, qa, revue. Statuts : en-cours, termine, echec, saute.
  *       « en-cours » n'est accepté que si c'est le tour du rôle ; « planif en-cours » sur un
@@ -250,6 +253,22 @@ function prochainSansActivite(etat, date, pause) {
   return { role: null, raison: 'cycle complet' };
 }
 
+/** Une ligne d'en-tête par cycle, puis une ligne par phase : statut, durée, note. */
+function resumer(cycle) {
+  const entete = [
+    `c${cycle.numero} ${cycle.type} ${cycle.date}`,
+    cycle.issue && `issue #${cycle.issue}`,
+    cycle.pr && `PR #${cycle.pr}`,
+    cycle.version,
+  ].filter(Boolean);
+  const phases = PHASES.filter((role) => cycle.phases?.[role]).map((role) => {
+    const { statut, debut, fin, note } = cycle.phases[role];
+    const duree = debut && fin ? `, ${Math.round((new Date(fin) - new Date(debut)) / 60000)} min` : '';
+    return `  ${role} (${statut}${duree}) : ${note ?? '—'}`;
+  });
+  return [entete.join(' · '), ...phases].join('\n');
+}
+
 function parserJson(valeur) {
   try {
     return JSON.parse(valeur);
@@ -306,6 +325,13 @@ switch (commande) {
     const etat = lireMigrer();
     const pause = pauseEffective(etat, issuesStop());
     console.log(JSON.stringify(prochain(etat, date, pause), null, 2));
+    break;
+  }
+  case 'recents': {
+    const nombre = Number(args[0] ?? 10);
+    if (!Number.isInteger(nombre) || nombre < 1) echouer(`nombre de cycles invalide : ${args[0]}`);
+    const cycles = Object.values(lireMigrer().cycles ?? {}).sort((a, b) => a.numero - b.numero);
+    console.log(cycles.slice(-nombre).map(resumer).join('\n'));
     break;
   }
   case 'phase': {
@@ -401,5 +427,5 @@ switch (commande) {
     break;
   }
   default:
-    echouer('commande attendue : contexte | suivant | phase | cycle | jour | global | publier (voir l’en-tête du fichier)');
+    echouer('commande attendue : contexte | suivant | recents | phase | cycle | jour | global | publier (voir l’en-tête du fichier)');
 }
