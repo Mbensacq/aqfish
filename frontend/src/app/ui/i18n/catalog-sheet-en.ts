@@ -31,6 +31,7 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
   'sheetText.temperament.territorial': 'territorial',
   'sheetText.temperament.predateur': 'preys on smaller fish',
   'sheetText.behavior.digs': 'sifts the sand for fallen food',
+  'sheetText.behavior.digsHeadDown': 'digs the bottom head down, tail up, for fallen food',
   'sheetText.behavior.grazes': 'grazes algae off the glass',
   'sheetText.behavior.territory': 'defends a small territory without hurting its neighbors',
   'sheetText.behavior.courts':

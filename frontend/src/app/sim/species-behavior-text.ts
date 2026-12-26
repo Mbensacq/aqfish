@@ -22,6 +22,12 @@ export const SPECIES_BEHAVIOR_TEXT: Readonly<Partial<Record<SpeciesId, SheetFiel
       "guette à l'entrée de son terrier, tête dehors, et jaillit sur la nourriture toute proche",
     ),
     chirurgien: approx('picore les algues, penché museau contre les roches'),
+    koi: approx(
+      'fouille le fond tête en bas, queue relevée, à la recherche de la nourriture tombée',
+    ),
+    rouge: approx(
+      'fouille le fond tête en bas, queue relevée, à la recherche de la nourriture tombée',
+    ),
   });
 
 /** Intitulé de la ligne « Comportement ». */

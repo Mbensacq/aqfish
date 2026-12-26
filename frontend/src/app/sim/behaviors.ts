@@ -13,6 +13,7 @@ import { isParadingMale, paradePartner, paradeSpot } from './guppy-parade';
 import type { DecorItem } from './decor';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import type { SpeciesId } from './species';
+import { digShare } from './floor-dig';
 import type { Fish, SwimBounds } from './swimmer';
 
 /**
@@ -37,7 +38,8 @@ import type { Fish, SwimBounds } from './swimmer';
  */
 
 /** Comportements de la simulation. */
-export type BehaviorKind = 'broutage' | 'fouille' | 'territoire' | 'parade' | 'guet' | 'picorage';
+export type BehaviorKind =
+  'broutage' | 'fouille' | 'bascule' | 'territoire' | 'parade' | 'guet' | 'picorage';
 
 /** Calendrier d'un comportement. */
 export interface BehaviorParams {
@@ -54,6 +56,16 @@ const FOUILLE: BehaviorParams = Object.freeze({
   period: 12,
   minDuration: 5,
   maxDuration: 9,
+});
+/**
+ * Fouille tête en bas (#1396) : épisodes plus longs que ceux du corydora, le temps de descendre
+ * de la pleine eau (approximation de jeu).
+ */
+const BASCULE: BehaviorParams = Object.freeze({
+  kind: 'bascule',
+  period: 24,
+  minDuration: 14,
+  maxDuration: 20,
 });
 const BROUTAGE: BehaviorParams = Object.freeze({
   kind: 'broutage',
@@ -94,7 +106,7 @@ const PICORAGE: BehaviorParams = Object.freeze({
 /**
  * Espèces concernées : corydora (fouille), ancistrus et otocinclus (broutage), gourami et
  * gramma (territoire), guppy (parade des mâles seulement), gobie (guet au terrier), chirurgien
- * (picorage des roches). Les autres n'ont aucun comportement : leur nage ne change pas.
+ * (picorage des roches), koï et poisson rouge (fouille tête en bas). Les autres n'ont aucun comportement : leur nage ne change pas.
  */
 export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParams>>> =
   Object.freeze({
@@ -106,6 +118,8 @@ export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParam
     guppy: PARADE,
     gobie: GUET,
     chirurgien: PICORAGE,
+    koi: BASCULE,
+    rouge: BASCULE,
   });
 
 /** Comportement de l'espèce, ou `null`. */
@@ -162,6 +176,8 @@ export function hasLandedFood(food: readonly FoodPellet[]): boolean {
  * La parade, elle, exige un guppy mâle adulte et une femelle adulte proche parmi `fishes`
  * (`paradePartner`) : sans femelle, ni point visé ni frémissement.
  *
+ * La fouille tête en bas (#1396) se lit de la posture du poisson (`digShare`), pas du calendrier.
+ *
  * Choix assumé (#433) : le geste suit l'**épisode**, pas la cible effective. Il peut donc
  * s'afficher sans point visé (nourriture prioritaire, broutage dans un bassin non
  * rectangulaire, territoire sans intrus) : il se lit alors comme une courte agitation sur
@@ -179,6 +195,9 @@ export function activeBehavior(
   const params = SPECIES_BEHAVIORS[fish.species];
   if (params === undefined || (params.kind === 'fouille' && !landedFood)) {
     return null;
+  }
+  if (params.kind === 'bascule') {
+    return digShare(fish) > 0 ? 'bascule' : null;
   }
   if (boutRemaining(params, seed, fish.id, time) <= 0) {
     return null;
@@ -372,6 +391,7 @@ export interface BehaviorContext {
  *
  * - **fouille** : granulé posé dans le bac ; point du sable devant le museau (le corydora
  *   descend et avance le nez au sol) ;
+ * - **bascule** : comme la fouille, pour un adulte ; la nage bascule au fond (`sim/floor-dig.ts`) ;
  * - **broutage** : point de la vitre la plus proche, à une hauteur tirée pour l'épisode,
  *   avancé de `GRAZE_AHEAD` le long de la vitre (sens tiré lui aussi) ; aucune cible dans un
  *   bassin non rectangulaire (`bounds.outline`) ;
@@ -399,6 +419,9 @@ export function behaviorTarget(
   switch (params.kind) {
     case 'fouille':
       return forageTarget(fish, params, bounds, ctx, out);
+    case 'bascule':
+      // Un alevin reste dans ses plantes (`fryTarget`).
+      return fish.growth === undefined ? forageTarget(fish, params, bounds, ctx, out) : null;
     case 'broutage':
       return grazeTarget(fish, params, bounds, ctx, out);
     case 'territoire':
@@ -744,6 +767,9 @@ export const FORAGE_TILT = 0.35;
 /** Hochement de la fouille : amplitude (rad) et fréquence (Hz). */
 export const FORAGE_BOB = 0.15;
 export const FORAGE_BOB_HZ = 2.5;
+/** Hochement de la fouille tête en bas (#1396) : amplitude (rad) et fréquence (Hz). */
+export const DIG_BOB = 0.12;
+export const DIG_BOB_HZ = 1.5;
 /** Râpe du broutage : frétillement latéral, amplitude (rad) et fréquence (Hz). */
 export const GRAZE_RASP = 0.12;
 export const GRAZE_RASP_HZ = 3;
@@ -779,6 +805,9 @@ export function behaviorGesture(
     case 'fouille':
       out.pitch =
         -FORAGE_TILT + FORAGE_BOB * m * Math.sin(2 * Math.PI * FORAGE_BOB_HZ * time + phase);
+      break;
+    case 'bascule':
+      out.pitch = DIG_BOB * m * Math.sin(2 * Math.PI * DIG_BOB_HZ * time + phase);
       break;
     case 'broutage':
       out.yaw = GRAZE_RASP * m * Math.sin(2 * Math.PI * GRAZE_RASP_HZ * time + phase);

@@ -18,6 +18,7 @@ import { shrinkBox, type Box3 } from './tank';
 import { SPECIES, type SpeciesDefinition, type SpeciesId } from './species';
 import { nightPace } from './day-rhythm';
 import { tailBeatRate } from './undulation';
+import { steepestDive } from './floor-dig';
 import { HEALTH_START, vigor } from './health-scale';
 import { advancePhase, clamp, dampedTurn, pitchToward, wrapAngle } from './motion';
 import {
@@ -59,7 +60,7 @@ export interface Fish {
   readonly z: number;
   /** Cap, en radians, dans (-π, π]. */
   readonly yaw: number;
-  /** Inclinaison, en radians, dans [-maxPitch, maxPitch]. */
+  /** Inclinaison, en radians, dans [-maxPitch, maxPitch] ([-`DIG_PITCH`, …] en fouille, #1396). */
   readonly pitch: number;
   /** Vitesse, en m/s, dans [minSpeed, maxSpeed]. */
   readonly speed: number;
@@ -418,7 +419,7 @@ export function createFish(
  * traversé pour atteindre un granulé. La faim monte de `feeding.hungerRate · dt`.
  *
  * Garanties : le centre reste dans `bounds.hard` ; `speed` ∈ [minSpeed, maxSpeed] ;
- * `|pitch|` ≤ maxPitch ; le cap tourne d'au plus `max(avoidTurnRate, wanderTurnRate +
+ * `|pitch|` ≤ maxPitch (vers le bas, `steepestDive` pour une espèce qui fouille tête en bas) ; le cap tourne d'au plus `max(avoidTurnRate, wanderTurnRate +
  * schooling.turnRate) · dt` par pas. Filet de sécurité : un centre entré dans un obstacle
  * est ramené sur sa surface (puis dans `bounds.hard`). Sans obstacle, le déplacement d'un
  * pas ne dépasse jamais `maxSpeed · dt`. Santé basse : déplacement multiplié par `vigor`
@@ -439,6 +440,9 @@ export function createFish(
  * `closeAvoid` (garde de la ponte, issue #670, `sim/clutch-guard.ts`) : avec un point visé,
  * les obstacles ne sont évités qu'à `CLOSE_AVOID_MARGIN` plus `CLOSE_AVOID_ZONE` de leur
  * surface, au lieu de `wallMargin` plus `AVOID_ZONE` ; faux par défaut, nage d'avant au bit près.
+ *
+ * `digging` (fouille tête en bas, issue #1396, `sim/floor-dig.ts`) : avec un point visé, le fond ne
+ * repousse plus, et l'inclinaison descend jusqu'à `-DIG_PITCH` au plancher de nage.
  *
  * `foodInTank` (issue #1324) : nourriture dans le bac, en chute ou posée ; une espèce qui avale
  * de l'air n'entame alors aucune remontée (elle attend au fond). Sans effet sur les autres.
@@ -465,6 +469,7 @@ export function stepFish(
   c.hugWalls = mode.hugWalls;
   c.closeAvoid = mode.closeAvoid;
   c.foodInTank = mode.foodInTank;
+  c.digging = mode.digging === true && food !== null;
   savePrevious(fish);
   fish.hunger = growHunger(fish.hunger, c.def, dt);
   if (mode.burrow) {
@@ -500,6 +505,7 @@ const SWIM: SwimStep = {
   hugWalls: false,
   closeAvoid: false,
   foodInTank: false,
+  digging: false,
   ascending: false,
   diving: false,
   schoolTurn: 0,
@@ -626,7 +632,9 @@ function pitchInPlace(c: SwimStep): void {
     const avoidPitch = clamp(Math.atan2(c.avoidY, c.avoidH), -avoidPitchLimit, avoidPitchLimit);
     pitchGoal += (avoidPitch - pitchGoal) * c.avoid;
   }
-  fish.pitch = pitchToward(fish.pitch, pitchGoal, PITCH_RATE * dt, -def.maxPitch, def.maxPitch);
+  // Fouille tête en bas (#1396) : bascule au-delà de `maxPitch`, puis retour en douceur.
+  const lowest = c.digging ? -steepestDive(def) : Math.min(-def.maxPitch, fish.pitch);
+  fish.pitch = pitchToward(fish.pitch, pitchGoal, PITCH_RATE * dt, lowest, def.maxPitch);
 }
 
 /**

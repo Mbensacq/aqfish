@@ -1,4 +1,5 @@
 import { gulpsAir } from './air-gulp';
+import { digPitchGoal } from './floor-dig';
 import type { BurrowHold } from './burrow-watch';
 import type { RockSpot } from './rock-graze';
 import { isLeashReturn } from './anemone-bond';
@@ -83,6 +84,8 @@ export interface SwimMode {
   readonly burrow?: BurrowHold | null;
   /** Arrêt à une roche (#1394, `sim/rock-graze.ts`) : remplace la nage ; absent : aucun. */
   readonly rock?: RockSpot | null;
+  /** Fouille du fond tête en bas (#1396, `sim/floor-dig.ts`), vers le point visé ; absent : non. */
+  readonly digging?: boolean;
 }
 
 /** Nage libre : ni repos, ni broutage, ni garde, aucune nourriture dans le bac. */
@@ -108,6 +111,7 @@ export interface SwimStep {
   hugWalls: boolean;
   closeAvoid: boolean;
   foodInTank: boolean;
+  digging: boolean;
   /** Remontée d'une espèce de fond en cours. */
   ascending: boolean;
   /** Descente après avoir avalé de l'air en surface (`sim/air-gulp.ts`, issue #1324). */
@@ -194,6 +198,9 @@ export function foodSteeringInPlace(c: SwimStep): void {
   }
   const pitchLimit = def.maxPitch * AVOID_PITCH_RATIO;
   c.foodPitch = clamp(Math.atan2(dy, dh), -pitchLimit, pitchLimit);
+  if (c.digging) {
+    c.foodPitch = digPitchGoal(fish.y - c.bounds.hard.minY);
+  }
 }
 
 /** Virage depuis le cap `yaw` vers la direction horizontale (`dx`, `dz`), borné à `maxTurn`. */
@@ -329,9 +336,9 @@ function wallPush(c: SwimStep): Vec3 {
     wall.y = 0;
     wall.z = 0;
   }
-  if (picksFloorFood(c)) {
-    // Poisson attaché à une anémone vers la nourriture posée au fond (#1343) : le fond ne
-    // repousse plus le point visé.
+  if (c.digging || picksFloorFood(c)) {
+    // Fouille tête en bas (#1396), ou poisson attaché à une anémone vers la nourriture posée au
+    // fond (#1343) : le fond ne repousse plus le point visé.
     wall.y -= proximity(probeY - c.bounds.avoid.minY, AVOID_ZONE);
   }
   if (c.ascending && gulpsAir(c.def)) {

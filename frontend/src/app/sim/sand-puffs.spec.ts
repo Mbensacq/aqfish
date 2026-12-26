@@ -1,5 +1,6 @@
 import { activeBehavior, boutRemaining, SPECIES_BEHAVIORS, type BehaviorParams } from './behaviors';
 import { ENVIRONMENTS, ENVIRONMENT_IDS } from './environment';
+import { DIG_DIVE_PITCH, DIG_PITCH } from './floor-dig';
 import { SPECIES, type SpeciesId } from './species';
 import type { Fish } from './swimmer';
 import {
@@ -7,6 +8,7 @@ import {
   SAND_PUFF_SECONDS,
   SAND_PUFF_TONE,
   sandPuffAge,
+  sandPuffShare,
   sandPuffTone,
 } from './sand-puffs';
 
@@ -115,15 +117,41 @@ describe('nuage de sable du corydora qui fouille (#1364)', () => {
     expect(sandPuffAge(cory, 42, Number.POSITIVE_INFINITY, true)).toBeNull();
   });
 
-  it('ton du nuage : sable des bacs, rien sur un substrat sans sable', () => {
+  it('koï et poisson rouge (#1396) : nuage tant que le poisson bascule, qui retombe avec lui', () => {
+    for (const species of ['koi', 'rouge'] as const) {
+      const tipped = { ...fish(species, 3), pitch: -DIG_PITCH };
+      let longest = 0;
+      let run = 0;
+      for (let t = 0; t < 3 * SAND_PUFF_PERIOD; t += PROBE) {
+        run = sandPuffAge(tipped, 42, t, false) === null ? 0 : run + PROBE;
+        longest = Math.max(longest, run);
+      }
+      expect(longest).toBeGreaterThan(SAND_PUFF_SECONDS - 3 * PROBE);
+      expect(longest).toBeLessThan(2);
+      expect(sandPuffShare(tipped)).toBe(1);
+      const rising = { ...tipped, pitch: -(DIG_PITCH + DIG_DIVE_PITCH) / 2 };
+      expect(sandPuffShare(rising)).toBeCloseTo(0.5, 9);
+      const level = fish(species, 3);
+      expect(sandPuffShare(level)).toBe(0);
+      for (let t = 0; t < SAND_PUFF_PERIOD; t += PROBE) {
+        expect(sandPuffAge(level, 42, t, true)).toBeNull();
+      }
+    }
+    expect(sandPuffShare(fish('corydora', 3))).toBe(1);
+  });
+
+  it('ton du nuage : sable des bacs, vase du bassin (#1396), rien sur un substrat sans sable', () => {
     expect(sandPuffTone(ENVIRONMENTS.tropical)).toBe(SAND_PUFF_TONE);
     expect(sandPuffTone(ENVIRONMENTS.eaufroide)).toBe(SAND_PUFF_TONE);
-    // Vase du bassin, sol du récif, berge du paludarium : aucun nuage.
-    expect(sandPuffTone(ENVIRONMENTS.bassin)).toBeNull();
+    expect(sandPuffTone(ENVIRONMENTS.bassin)).toBe(SAND_PUFF_TONE);
+    // Bassin au fond de roche, sol du récif, berge du paludarium : aucun nuage.
+    const bare = { terrain: null, ground: { ...ENVIRONMENTS.bassin.ground, top: 'rocheSombre' } };
+    expect(sandPuffTone(bare)).toBeNull();
     expect(sandPuffTone(ENVIRONMENTS.recif)).toBeNull();
     expect(sandPuffTone(ENVIRONMENTS.paludarium)).toBeNull();
     expect(ENVIRONMENT_IDS.filter((id) => sandPuffTone(ENVIRONMENTS[id]) !== null)).toEqual([
       'tropical',
+      'bassin',
       'eaufroide',
     ]);
   });

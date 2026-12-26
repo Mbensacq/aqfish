@@ -32,6 +32,8 @@ export const SHEET_FR = {
   'sheetText.temperament.territorial': 'territorial',
   'sheetText.temperament.predateur': 'prédateur des plus petits',
   'sheetText.behavior.digs': 'fouille le sable à la recherche de la nourriture tombée',
+  'sheetText.behavior.digsHeadDown':
+    'fouille le fond tête en bas, queue relevée, à la recherche de la nourriture tombée',
   'sheetText.behavior.grazes': 'broute les algues des vitres',
   'sheetText.behavior.territory': 'défend un petit territoire, sans blesser ses voisins',
   'sheetText.behavior.courts':
