@@ -19792,10 +19792,10 @@
           "note": "PR #1402 : fix(scenario) consignes conformes à leurs conditions (#1312, #1316), CI verte ; verify complet non lancé en local (e2e ciblés), complet en CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T05:24:38.071Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T06:36:27.736Z",
+          "note": "Verdict OK, 0 bug, captures publiées (241 identiques), CI verte sur 346d2fb ; pied Generated ajouté par l'environnement à la revue QA et au corps de PR, non retirable"
         }
       },
       "metriques": {}
