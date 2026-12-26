@@ -19786,10 +19786,10 @@
           "note": "Issue #1312 : lot de dette scénarios de classe avec #1316 (S) ; 31 issues dette > 30, #1393 reporté"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T04:52:23.048Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T05:23:52.168Z",
+          "note": "PR #1402 : fix(scenario) consignes conformes à leurs conditions (#1312, #1316), CI verte ; verify complet non lancé en local (e2e ciblés), complet en CI"
         }
       },
       "metriques": {}
