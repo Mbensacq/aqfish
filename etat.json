@@ -19834,10 +19834,10 @@
           "note": "Verdict OK, 0 bug, captures publiées, e2e ajouté (4ab4390e), CI verte ; verify sauf e2e complet passé en local (9905 tests) ; pied Generated ajouté par l'environnement à la revue QA, non retirable ; commit e2e réécrit au nom de Mathis (identité git par défaut)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T09:40:54.871Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T10:19:22.443Z",
+          "note": "PR #1403 fusionnée → v1.67.2 (release OK, CI main verte) ; #1393 close ; #1399, #1317 et #939 (validation-mathis) attendent Mathis ; pied Generated ajouté par l'environnement à la revue"
         }
       },
       "metriques": {}
