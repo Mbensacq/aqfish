@@ -3,6 +3,7 @@ import type { InstancedMesh, MeshBasicMaterial } from 'three';
 import {
   GULP_MOUTH_SECONDS,
   GULP_RISE_SECONDS,
+  NEWT_GULP_TIMING,
   scheduledGulpAt,
   type GulpMoment,
 } from '../sim/axolotl-gulp';
@@ -82,6 +83,16 @@ describe('render/axolotl-gulp-layer : bouffée d’air de l’axolotl (#1378)', 
     expect(layer.counts.mouths).toBe(0);
     layer.update([animal('axolotl', 1)], 1, SEED, null);
     expect(layer.counts.mouths).toBe(0);
+    layer.dispose();
+  });
+
+  it('triton qui respire (#1393) : bouche ouverte à sa propre gobée, jamais de bulle', () => {
+    const layer = new AxolotlGulpLayer(SURFACE);
+    const { rise, mouth } = NEWT_GULP_TIMING;
+    layer.update([animal('triton', 1, SURFACE)], 1, SEED, frame(start + rise + mouth / 2));
+    expect(layer.counts).toEqual({ mouths: 1, bubbles: 0 });
+    layer.update([animal('triton', 1, SURFACE)], 1, SEED, frame(start + rise + mouth + 0.5));
+    expect(layer.counts).toEqual({ mouths: 0, bubbles: 0 });
     layer.dispose();
   });
 

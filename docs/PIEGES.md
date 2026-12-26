@@ -3226,3 +3226,8 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   ride qui naît (`surfaceRipples`) et à `ascent` qui tombe à la moitié de sa durée. Instant
   propre à une capture : test dédié avec son `time=`, comme `front-broutage-vitre`.
   (2026-12-25)
+- **Triton : la hauteur de nage n'est plus toujours `restHeight`** (cycle 548, #1393) : quand il
+  monte respirer (`sim/newt-breath.ts`), le centre passe au-dessus de `floatDepth` et le corps se
+  cabre jusqu'à `maxPitch`. Un test qui fixe sa hauteur ou son inclinaison dans l'eau doit lire
+  `gulpAt` (`triton.spec.ts`, `mayBreathe`). Une montée ne commence qu'au début de son créneau
+  (`START_WINDOW`) : beaucoup de créneaux tombent à terre et sont perdus, c'est voulu. (2026-12-26)
