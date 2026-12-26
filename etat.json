@@ -19796,6 +19796,12 @@
           "debut": "2026-12-26T05:24:38.071Z",
           "fin": "2026-12-26T06:36:27.736Z",
           "note": "Verdict OK, 0 bug, captures publiées (241 identiques), CI verte sur 346d2fb ; pied Generated ajouté par l'environnement à la revue QA et au corps de PR, non retirable"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T06:37:10.523Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
