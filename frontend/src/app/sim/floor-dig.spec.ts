@@ -154,6 +154,16 @@ describe('fouille tête en bas : dans le monde (#1396)', () => {
     expect(run()).toBe(run());
   }, 60_000);
 
+  it('fond rocheux : koï et poisson rouge basculent d’au moins 25 degrés (#1407)', () => {
+    const tipped = new Set<string>();
+    feedAndWatch(pond(7, 'bassin', ROCKY_FLOOR), 45, (fish) => {
+      if (fish.pitch <= TIPPED) {
+        tipped.add(fish.species);
+      }
+    });
+    expect([...tipped].sort()).toEqual(['koi', 'rouge']);
+  }, 60_000);
+
   it('un alevin ne bascule pas : il reste dans ses plantes', () => {
     const world = pond(42, 'bassin', ENVIRONMENTS.bassin.decor);
     for (const fish of world.entities as unknown as { growth?: number }[]) {

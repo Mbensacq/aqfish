@@ -37,3 +37,5 @@ degrés à la disparition du dernier granulé.
   `hiver-bassin`, `poissons-rouges-etroit`. Sans granulé posé, la nage est identique au bit près.
 - Une sauvegarde prise en pleine fouille est refusée par une version antérieure à celle-ci.
 - Dans le bac d'eau froide, plus profond, la fouille est plus rare que dans le bassin.
+- Un fond couvert de roches n'empêche pas la bascule : à la graine 7, un koï et un poisson rouge
+  nourris y dépassent 25 degrés (`sim/floor-dig.spec.ts`, #1407).
