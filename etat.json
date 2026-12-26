@@ -19868,6 +19868,12 @@
           "debut": "2026-12-26T11:10:48.294Z",
           "fin": "2026-12-26T12:41:56.953Z",
           "note": "Verdict RÉSERVES (mineure : l'alerte algues conseille l'éclairage au récif), 0 bug ouvert, captures publiées, e2e ajouté (c2ee1abb), CI verte"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T12:42:54.411Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
