@@ -19852,10 +19852,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T10:21:10.728Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T10:21:21.955Z",
+          "note": "Issue #1394 : le chirurgien bleu broute la roche (S), dette 29 ≤ 30 ; pistes précisées (algues sur les vitres seulement) ; pied Generated ajouté par l'environnement au corps de #1394, non retiré (commentaire supprimé) ; issue du c548 rétablie (écriture avant ouverture du c549)"
         }
       },
       "metriques": {}
