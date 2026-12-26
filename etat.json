@@ -19784,6 +19784,12 @@
           "debut": "2026-12-26T04:51:03.727Z",
           "fin": "2026-12-26T04:51:43.143Z",
           "note": "Issue #1312 : lot de dette scénarios de classe avec #1316 (S) ; 31 issues dette > 30, #1393 reporté"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T04:52:23.048Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
