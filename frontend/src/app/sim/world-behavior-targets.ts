@@ -12,7 +12,11 @@ import type { BurrowHold } from './burrow-watch';
 import type { Vec3 } from './flocking';
 import type { FoodPellet } from './food';
 import type { Obstacle } from './obstacles';
+import { reachesRockSpot, type RockSpot } from './rock-graze';
+import { noteRockHold } from './rock-graze-holds';
+import { rockGrazeSpot } from './rock-graze-target';
 import { SPECIES } from './species';
+import type { SwimMode } from './swim-steering';
 import type { SwimBounds } from './swimmer';
 import type { Entity, World } from './world-types';
 
@@ -33,6 +37,8 @@ let behaviorFlags = new Uint8Array(0);
 let holdFlags = new Uint8Array(0);
 /** Guets au terrier : entrée (x, y, z), animal suivi (1/0, x, z), 6 composantes par poisson. */
 let holds = new Float64Array(0);
+/** Points d'arrêt à la roche (#1394), par rang de poisson ; `null` : aucun. */
+const rocks: (RockSpot | null)[] = [];
 const WATCH_SCRATCH = createWatchStep();
 const HOLD_OUT: BurrowHold = { x: 0, y: 0, z: 0, look: false, lookX: 0, lookZ: 0 };
 const BEHAVIOR_SCRATCH: Vec3 = { x: 0, y: 0, z: 0 };
@@ -52,6 +58,8 @@ const BEHAVIOR_CTX: { -readonly [K in keyof BehaviorContext]: BehaviorContext[K]
   obstacles: NO_OBSTACLES,
   food: NO_FOOD,
   intensity: 1,
+  decor: [],
+  algae: false,
 };
 
 /**
@@ -84,9 +92,12 @@ export function computeBehaviorTargets(
   ctx.obstacles = world.obstacles;
   ctx.food = world.food;
   ctx.intensity = intensity;
+  ctx.decor = world.decor;
+  ctx.algae = world.water.algae !== undefined;
   for (let i = 0; i < fishes.length; i++) {
     behaviorFlags[i] = 0;
     holdFlags[i] = 0;
+    rocks[i] = null;
     const fish = fishes[i];
     const def = SPECIES[fish.species];
     if (
@@ -98,10 +109,15 @@ export function computeBehaviorTargets(
       continue;
     }
     const bounds = boundsOf(fish);
-    const point =
-      speciesBehavior(fish.species)?.kind === 'guet'
-        ? watchPoint(i, fish, bounds, ctx)
-        : behaviorTarget(fish, def.bodyLength, def.wallMargin, bounds, ctx, BEHAVIOR_SCRATCH);
+    const kind = speciesBehavior(fish.species)?.kind;
+    let point: Readonly<Vec3> | null;
+    if (kind === 'guet') {
+      point = watchPoint(i, fish, bounds, ctx);
+    } else if (kind === 'picorage') {
+      point = rocks[i] = rockGrazeSpot(fish, def.bodyLength, bounds, ctx);
+    } else {
+      point = behaviorTarget(fish, def.bodyLength, def.wallMargin, bounds, ctx, BEHAVIOR_SCRATCH);
+    }
     if (point !== null) {
       behaviorFlags[i] = 1;
       behaviorPoints[3 * i] = point.x;
@@ -163,6 +179,31 @@ export function burrowInto(i: number): BurrowHold | null {
   out.lookX = holds[6 * i + 4];
   out.lookZ = holds[6 * i + 5];
   return out;
+}
+
+/**
+ * Tenue du poisson `fish`, d'indice `i` (−1 : aucun comportement à ce pas), écrite dans `mode` :
+ * guet au terrier (`burrowInto`), ou picorage (#1394) s'il vise bien son comportement
+ * (`followed`) : évitement rapproché en route vers la roche, puis arrêt au point, noté pour la
+ * bouchée et le rendu (`rockSpotOf`).
+ */
+export function holdInto(
+  mode: { -readonly [K in keyof SwimMode]: SwimMode[K] },
+  fish: Entity,
+  i: number,
+  followed: boolean,
+): void {
+  mode.burrow = i < 0 ? null : burrowInto(i);
+  mode.rock = null;
+  if (speciesBehavior(fish.species)?.kind !== 'picorage') {
+    return;
+  }
+  const spot = i < 0 || !followed ? null : rocks[i];
+  if (spot !== null) {
+    mode.closeAvoid = true;
+    mode.rock = reachesRockSpot(fish, spot) ? spot : null;
+  }
+  noteRockHold(fish, mode.rock);
 }
 
 /**

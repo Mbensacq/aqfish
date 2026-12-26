@@ -12,6 +12,7 @@ import { waterLiters, type MutableWaterState } from './water';
 import { hungerCounts } from './wellbeing';
 import { birthYoungInPlace } from './world';
 import {
+  grazeRocksCoarseInPlace,
   stepAlgaeStageInPlace,
   stepHealthStageInPlace,
   stepLivingWaterInPlace,
@@ -119,6 +120,7 @@ function stepEcosystemInPlace(world: MutableWorld, dt: number, liters: number): 
   }
   stepLivingWaterInPlace(world, dt, liters);
   stepAlgaeStageInPlace(world, dt, liters);
+  grazeRocksCoarseInPlace(world, dt);
   stepPlantsStageInPlace(world, dt, liters);
   stepSpongeStageInPlace(world, dt, 0, liters);
   stepHealthStageInPlace(world, dt);

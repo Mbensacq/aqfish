@@ -1,5 +1,6 @@
 import { algaeGrowth, cachedAlgaePatches, hasAlgae, lightingOf, stepAlgaeInPlace } from './algae';
 import { algaeCompetitionFactor, strongPlantCapacity } from './algae-competition';
+import { speciesBehavior } from './behaviors';
 import { catappaActive } from './catappa';
 import { stepDecorWaterInPlace } from './decor-water';
 import { ichStress, stepIchInPlace } from './disease';
@@ -11,6 +12,8 @@ import { grazeAlgaeInPlace } from './grazing';
 import { stepFungusInPlace } from './fungus';
 import { deadLoad } from './mortality';
 import { grazePlantsInPlace } from './plant-grazing';
+import { peckCoarseInPlace, peckInPlace, pecksDuring, touchesRock } from './rock-graze';
+import { rockSpotOf } from './rock-graze-holds';
 import {
   hasPlantGrowth,
   plantLightFactor,
@@ -96,6 +99,7 @@ export function stepWaterLifeInPlace(
 ): void {
   stepWaterStageInPlace(world, dt, decayed, eaten);
   stepAlgaeStageInPlace(world, dt);
+  peckRocksInPlace(world, dt);
   stepPlantsStageInPlace(world, dt);
   stepSpongeStageInPlace(world, dt, PELLET_FOOD_MG * (eaten + DECAYED_FOOD_DIRT_FACTOR * decayed));
 }
@@ -188,6 +192,39 @@ export function stepAlgaeStageInPlace(world: MutableWorld, dt: number, liters?: 
   }
   if (water.algae !== undefined) {
     grazeAlgaeInPlace(water, world.entities as Mutable<Entity>[], dt);
+  }
+}
+
+/**
+ * Coups de bec du pas (#1394) : chaque animal posé contre une roche (`rockSpotOf`, noté par la
+ * nage du même pas), museau au contact, mange une bouchée d'algues à chaque coup de bec.
+ */
+function peckRocksInPlace(world: MutableWorld, dt: number): void {
+  if (world.water.algae === undefined) {
+    return;
+  }
+  const water = world.water as MutableWaterState;
+  for (const animal of world.entities as Mutable<Entity>[]) {
+    const spot = rockSpotOf(animal);
+    if (spot !== null && pecksDuring(world.time, dt, animal.id) && touchesRock(animal, spot)) {
+      peckInPlace(water, animal);
+    }
+  }
+}
+
+/**
+ * Picorage des roches à gros pas (#1394, `sim/ecosystem-step.ts`), sans nage : les espèces qui
+ * picorent mangent à leur rythme moyen, si le décor a une roche.
+ */
+export function grazeRocksCoarseInPlace(world: MutableWorld, dt: number): void {
+  if (world.water.algae === undefined || !world.decor.some((item) => item.kind === 'rock')) {
+    return;
+  }
+  const water = world.water as MutableWaterState;
+  for (const animal of world.entities as Mutable<Entity>[]) {
+    if (speciesBehavior(animal.species)?.kind === 'picorage') {
+      peckCoarseInPlace(water, animal, dt);
+    }
   }
 }
 

@@ -9,6 +9,7 @@ import {
   type ShapeOutline,
 } from './pond-shape';
 import { holdInBurrowInPlace } from './burrow-watch';
+import { holdAtRockInPlace } from './rock-graze';
 import { gulpPhasesInPlace, gulpsAir, gulpSpeedGoal, mayGulp, nextGulpAscent } from './air-gulp';
 import { growHunger, HUNGER_START } from './feeding';
 import type { Vec3 } from './flocking';
@@ -468,6 +469,10 @@ export function stepFish(
   fish.hunger = growHunger(fish.hunger, c.def, dt);
   if (mode.burrow) {
     holdInBurrowInPlace(fish, c.def, dt, bounds.hard, mode.burrow);
+    return;
+  }
+  if (mode.rock) {
+    holdAtRockInPlace(fish, c.def, dt, bounds.hard, mode.rock);
     return;
   }
   updateAscentInPlace(c);

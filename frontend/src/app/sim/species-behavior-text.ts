@@ -21,6 +21,7 @@ export const SPECIES_BEHAVIOR_TEXT: Readonly<Partial<Record<SpeciesId, SheetFiel
     gobie: approx(
       "guette à l'entrée de son terrier, tête dehors, et jaillit sur la nourriture toute proche",
     ),
+    chirurgien: approx('picore les algues, penché museau contre les roches'),
   });
 
 /** Intitulé de la ligne « Comportement ». */

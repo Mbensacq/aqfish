@@ -1869,6 +1869,14 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Événement périodique au pas fin : compté deux fois quand il tombe pile sur un pas** (cycle 549,
+  #1394) : « le reste de `time / période` est sous `dt` » donnait 14 coups de bec au lieu de 10,
+  l'arrondi de `tick × SIM_DT` tombant tantôt avant, tantôt après la limite. Centrer le pas sur
+  `time` (`peckPhase(time + dt / 2)`, `pecksDuring`) : la limite n'est plus sur un bord.
+  (2026-12-26)
+- **Le récif n'avait pas d'algues** (cycle 549, #1394) : `hasAlgae` les limitait à l'eau douce et
+  servait aussi à la lampe et à l'encrassement. Pour ces deux-là, utiliser `isFreshwaterTank`.
+  (2026-12-26)
 - **Un point visé au récif, au ras du sable, est souvent hors d'atteinte** (cycle 542, #1380) :
   un terrier unique tiré comme un centre de territoire (`territoryHome`) laissait le gobie de
   la graine 42 des minutes à 0,42 m de lui, coincé derrière un corail (vitesse de ruée, aucun

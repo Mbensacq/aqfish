@@ -631,6 +631,37 @@ test.describe('Captures', () => {
     expect(errors).toEqual([]);
   });
 
+  // Le chirurgien bleu picore la roche (#1394) : récif, graine 42, vitres à 50 % d'algues ; à 16 s
+  // le chirurgien 6 est posé contre la roche de droite, penché, museau sur la pierre. De côté,
+  // puis de près (3840 × 2160, recadré, #1376) de côté et de trois-quarts.
+  for (const { name, camera, clip } of [
+    { name: 'recif-side-picorage', camera: 'side', clip: undefined },
+    { name: 'recif-side-picorage-pres', camera: 'side', clip: { x: 1690, y: 1120 } },
+    {
+      name: 'recif-three-quarter-picorage-pres',
+      camera: 'three-quarter',
+      clip: { x: 2000, y: 1160 },
+    },
+  ]) {
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (clip) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=recif&camera=${camera}&time=16&algues=0.5`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(clip ? { clip: { ...clip, width: 640, height: 360 } } : {}),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Le triton monte respirer (#1393) : paludarium à trois tritons, graine 42 ; à 252,35 s le
   // triton 4, côté eau, a le bout du museau hors de l'eau (temps propre : à 30 s, aucun ne
   // monte). De côté, puis de près (3840 × 2160, recadré, #1376).

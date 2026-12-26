@@ -29,6 +29,7 @@ import { dullness } from '../sim/health-scale';
 import { floatsWhenDead } from '../sim/mortality';
 import { bodyScale } from '../sim/fish-growth';
 import { applyBurrowPose } from './burrow-pose';
+import { applyRockGrazePose } from './rock-graze-pose';
 import { fryPallor } from '../sim/fry';
 import { PALETTE } from './palette';
 import {
@@ -665,7 +666,9 @@ export class FishLayer {
       }
       const pose = interpolateFishPose(fish, alpha, this.pose);
       const scale = bodyScale(fish, behavior?.time);
-      applyBurrowPose(fish, pose, this.halfLength * scale);
+      const half = this.halfLength * scale;
+      applyBurrowPose(fish, pose, half);
+      applyRockGrazePose(fish, pose, half, behavior?.time ?? 0, behavior?.motion ?? 0);
       this.rotation.setFromEuler(this.orientation.orient(fish, pose, seed, behavior, this.species));
       const swing = this.orientation.undulation.tailSwing;
       this.position.set(pose.x, pose.y, pose.z);

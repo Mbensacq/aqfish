@@ -1,4 +1,4 @@
-import { ALGAE_NITRATE_FULL, ALGAE_NITRATE_LIMIT, hasAlgae } from './algae';
+import { ALGAE_NITRATE_FULL, ALGAE_NITRATE_LIMIT, isFreshwaterTank } from './algae';
 import { isDecorMode, type CareMode } from './care-mode';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import type { EnvironmentId } from './environment';
@@ -91,7 +91,7 @@ export interface FoulingWorld {
  * `tankFouling` de son calendrier, ou d'un calendrier commencé à `start` s'il n'en a pas.
  */
 export function worldFouling(world: FoulingWorld, start: number): TankFouling {
-  if (isDecorMode(world) || !hasAlgae(world.environment)) {
+  if (isDecorMode(world) || !isFreshwaterTank(world.environment)) {
     return NO_FOULING;
   }
   const state = world.maintenance ?? initialMaintenance(start);

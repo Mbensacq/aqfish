@@ -1,5 +1,6 @@
 import { gulpsAir } from './air-gulp';
 import type { BurrowHold } from './burrow-watch';
+import type { RockSpot } from './rock-graze';
 import { isLeashReturn } from './anemone-bond';
 import { deflect, obstacleAvoidance, proximity, wallAvoidance } from './avoidance';
 import type { Vec3 } from './flocking';
@@ -80,6 +81,8 @@ export interface SwimMode {
   readonly foodInTank: boolean;
   /** Guet au terrier (#1380, `sim/burrow-watch.ts`) : remplace la nage ; absent : aucun. */
   readonly burrow?: BurrowHold | null;
+  /** Arrêt à une roche (#1394, `sim/rock-graze.ts`) : remplace la nage ; absent : aucun. */
+  readonly rock?: RockSpot | null;
 }
 
 /** Nage libre : ni repos, ni broutage, ni garde, aucune nourriture dans le bac. */

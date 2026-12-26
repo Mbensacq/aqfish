@@ -10,6 +10,7 @@ import {
 import { isLanded, type FoodPellet } from './food';
 import type { Vec3 } from './flocking';
 import { isParadingMale, paradePartner, paradeSpot } from './guppy-parade';
+import type { DecorItem } from './decor';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import type { SpeciesId } from './species';
 import type { Fish, SwimBounds } from './swimmer';
@@ -17,7 +18,8 @@ import type { Fish, SwimBounds } from './swimmer';
 /**
  * Comportements propres à l'espèce (issue #427, ADR 0106) : broutage des vitres, fouille du
  * sable, défense d'un territoire ; parade du guppy mâle (issue #1327, `sim/guppy-parade.ts`) ;
- * guet du gobie à l'entrée de son terrier (issue #1380, `sim/burrow-watch.ts`).
+ * guet du gobie à l'entrée de son terrier (issue #1380, `sim/burrow-watch.ts`) ; picorage des
+ * roches par le chirurgien bleu (issue #1394, `sim/rock-graze.ts`).
  *
  * Chaque comportement suit un **calendrier sans état** : le temps simulé est découpé en
  * fenêtres de `period` secondes ; dans chaque fenêtre, un épisode de durée et de début tirés
@@ -35,7 +37,7 @@ import type { Fish, SwimBounds } from './swimmer';
  */
 
 /** Comportements de la simulation. */
-export type BehaviorKind = 'broutage' | 'fouille' | 'territoire' | 'parade' | 'guet';
+export type BehaviorKind = 'broutage' | 'fouille' | 'territoire' | 'parade' | 'guet' | 'picorage';
 
 /** Calendrier d'un comportement. */
 export interface BehaviorParams {
@@ -81,10 +83,18 @@ const GUET: BehaviorParams = Object.freeze({
   maxDuration: 30,
 });
 
+/** Picorage des roches : un épisode de 14 à 24 s toutes les 40 s au plus (approximation de jeu). */
+const PICORAGE: BehaviorParams = Object.freeze({
+  kind: 'picorage',
+  period: 40,
+  minDuration: 14,
+  maxDuration: 24,
+});
+
 /**
  * Espèces concernées : corydora (fouille), ancistrus et otocinclus (broutage), gourami et
- * gramma (territoire), guppy (parade des mâles seulement), gobie (guet au terrier). Les autres
- * n'ont aucun comportement : leur nage ne change pas.
+ * gramma (territoire), guppy (parade des mâles seulement), gobie (guet au terrier), chirurgien
+ * (picorage des roches). Les autres n'ont aucun comportement : leur nage ne change pas.
  */
 export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParams>>> =
   Object.freeze({
@@ -95,6 +105,7 @@ export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParam
     gramma: TERRITOIRE,
     guppy: PARADE,
     gobie: GUET,
+    chirurgien: PICORAGE,
   });
 
 /** Comportement de l'espèce, ou `null`. */
@@ -349,6 +360,10 @@ export interface BehaviorContext {
   readonly food?: readonly FoodPellet[];
   /** Intensité du jour (guet seulement de jour, #1380) ; absente : plein jour. */
   readonly intensity?: number;
+  /** Décor du bac (roches à picorer, #1394) ; absent : aucun. */
+  readonly decor?: readonly DecorItem[];
+  /** Des algues dans le bac (#1394) ; absent : aucune, donc aucun picorage. */
+  readonly algae?: boolean;
 }
 
 /**
@@ -366,7 +381,8 @@ export interface BehaviorContext {
  *   `CHARGE_STOP_LENGTHS` longueurs de lui. Jamais de contact voulu ni de dégât : la santé
  *   n'est pas touchée ;
  * - **guet** : de jour, pendant un épisode ; granulé à moins de `WATCH_DART_RADIUS` de
- *   l'entrée du terrier (`burrowHome`), sinon retour à l'entrée.
+ *   l'entrée du terrier (`burrowHome`), sinon retour à l'entrée ;
+ * - **picorage** : aucun ici, voir `rockGrazeSpot` (`sim/rock-graze-target.ts`).
  */
 export function behaviorTarget(
   fish: Fish,
@@ -391,6 +407,8 @@ export function behaviorTarget(
       return paradeTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
     case 'guet':
       return watchTarget(fish, wallMargin, bounds, ctx, out);
+    case 'picorage':
+      return null; // point d'arrêt choisi à part (`sim/rock-graze-target.ts`)
   }
 }
 
@@ -451,8 +469,8 @@ function clearAt(
   return true;
 }
 
-/** Vrai si `fish` guette maintenant : épisode en cours et jour (`watchLight`). */
-function watchesNow(fish: Fish, params: BehaviorParams, ctx: BehaviorContext): boolean {
+/** Vrai si `fish` guette (ou picore) maintenant : épisode en cours et jour (`watchLight`). */
+export function watchesNow(fish: Fish, params: BehaviorParams, ctx: BehaviorContext): boolean {
   return watchLight(ctx.intensity) && boutRemaining(params, ctx.seed, fish.id, ctx.time) > 0;
 }
 
@@ -772,7 +790,8 @@ export function behaviorGesture(
       out.yaw = PARADE_QUIVER * m * Math.sin(2 * Math.PI * PARADE_QUIVER_HZ * time + phase);
       break;
     case 'guet':
-      break; // posture au terrier posée à part (`render/burrow-pose.ts`)
+    case 'picorage':
+      break; // postures posées à part (`render/burrow-pose.ts`, `render/rock-graze-pose.ts`)
   }
   // Zéro positif quand le geste est coupé (`motion` nul) : rien de « -0 » dans les poses.
   out.pitch += 0;

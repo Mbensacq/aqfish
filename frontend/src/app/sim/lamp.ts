@@ -1,4 +1,4 @@
-import { hasAlgae, lightingOf } from './algae';
+import { isFreshwaterTank, lightingOf } from './algae';
 import type { EnvironmentId } from './environment';
 import { HOURS_PER_DAY, formatHour, mix, normalizeHour, type MutableDayLight } from './daylight';
 
@@ -157,7 +157,7 @@ export function shownLampReadout(
   environment: EnvironmentId,
   water: { readonly lighting?: number; readonly lampOn?: number },
 ): LampReadout | null {
-  return hasAlgae(environment) ? lampReadout(water) : null;
+  return isFreshwaterTank(environment) ? lampReadout(water) : null;
 }
 
 /**
