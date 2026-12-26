@@ -19862,6 +19862,12 @@
           "debut": "2026-12-26T10:22:06.911Z",
           "fin": "2026-12-26T11:10:00.132Z",
           "note": "PR #1404 : feat(sim) le chirurgien bleu picore les algues des roches (#1394), CI verte ; choix à valider en revue : les algues poussent désormais au récif (ADR 0221) ; e2e complet en CI seulement ; pied Generated ajouté par l'environnement au corps de la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T11:10:48.294Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
