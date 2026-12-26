@@ -390,7 +390,7 @@ export function behaviorTarget(
     case 'parade':
       return paradeTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
     case 'guet':
-      return watchTarget(fish, params, wallMargin, bounds, ctx, out);
+      return watchTarget(fish, wallMargin, bounds, ctx, out);
   }
 }
 
@@ -458,63 +458,83 @@ function watchesNow(fish: Fish, params: BehaviorParams, ctx: BehaviorContext): b
 
 const NO_FOOD: readonly FoodPellet[] = Object.freeze([]);
 
-/** Guet : granulé tout proche de l'entrée (sortie), sinon l'entrée ; `null` hors guet. */
+/** Guet d'un poisson au pas courant (`watchInto`). */
+export interface WatchStep {
+  /** Point visé : granulé tout proche de l'entrée (sortie), sinon l'entrée du terrier. */
+  readonly target: Vec3;
+  /** Vrai si le poisson se tient à son terrier : `hold` est alors renseigné. */
+  holding: boolean;
+  readonly hold: BurrowHold;
+}
+
+/** Guet vide, à passer à `watchInto`. */
+export function createWatchStep(): WatchStep {
+  return {
+    target: { x: 0, y: 0, z: 0 },
+    holding: false,
+    hold: { x: 0, y: 0, z: 0, look: false, lookX: 0, lookZ: 0 },
+  };
+}
+
+/**
+ * Guet de `fish` au pas courant, écrit dans `out` ; `false` (sans point visé ni tenue) hors
+ * d'un épisode de guet de jour, ou sans terrier. Il se tient au terrier (`out.holding`) si
+ * aucun granulé n'est à moins de `WATCH_DART_RADIUS` de l'entrée (sinon il sort) et s'il est à
+ * moins de `BURROW_REACH` d'elle (à l'horizontale) ; l'animal suivi des yeux est le plus proche
+ * de `ctx.fishes`. Le terrier n'est cherché qu'une fois (#1389).
+ */
+export function watchInto(
+  fish: Fish,
+  margin: number,
+  bounds: SwimBounds,
+  ctx: BehaviorContext,
+  out: WatchStep,
+): boolean {
+  out.holding = false;
+  const params = SPECIES_BEHAVIORS[fish.species];
+  if (params?.kind !== 'guet' || !watchesNow(fish, params, ctx)) {
+    return false;
+  }
+  const { target, hold } = out;
+  if (burrowHome(fish, ctx.seed, bounds, ctx.obstacles, margin, target) === null) {
+    return false;
+  }
+  const pellet = dartPellet(target, ctx.food ?? NO_FOOD, WATCH_DART_RADIUS);
+  if (pellet !== null) {
+    target.x = pellet.x;
+    target.y = pellet.y;
+    target.z = pellet.z;
+    return true;
+  }
+  const dx = fish.x - target.x;
+  const dz = fish.z - target.z;
+  if (dx * dx + dz * dz < BURROW_REACH * BURROW_REACH) {
+    out.holding = true;
+    hold.x = target.x;
+    hold.y = target.y;
+    hold.z = target.z;
+    lookAtNearestInPlace(fish, ctx.fishes, hold);
+  }
+  return true;
+}
+
+const SCRATCH_WATCH = createWatchStep();
+
+/** Guet : point visé de `watchInto`, copié dans `out` ; `null` hors guet. */
 function watchTarget(
   fish: Fish,
-  params: BehaviorParams,
   margin: number,
   bounds: SwimBounds,
   ctx: BehaviorContext,
   out: Vec3,
 ): Vec3 | null {
-  if (!watchesNow(fish, params, ctx)) {
+  if (!watchInto(fish, margin, bounds, ctx, SCRATCH_WATCH)) {
     return null;
   }
-  const home = burrowHome(fish, ctx.seed, bounds, ctx.obstacles, margin, out);
-  if (home === null) {
-    return null;
-  }
-  const pellet = dartPellet(home, ctx.food ?? NO_FOOD, WATCH_DART_RADIUS);
-  if (pellet !== null) {
-    out.x = pellet.x;
-    out.y = pellet.y;
-    out.z = pellet.z;
-  }
-  return out;
-}
-
-const SCRATCH_HOME: Vec3 = { x: 0, y: 0, z: 0 };
-
-/**
- * Guet au terrier de `fish` au pas courant, écrit dans `out`, ou `null` : épisode de guet de
- * jour, entrée trouvée, aucun granulé à moins de `WATCH_DART_RADIUS` (sinon il sort), et
- * poisson à moins de `BURROW_REACH` de l'entrée (à l'horizontale). L'animal suivi des yeux est
- * le plus proche de `ctx.fishes`.
- */
-export function burrowHoldInto(
-  fish: Fish,
-  margin: number,
-  bounds: SwimBounds,
-  ctx: BehaviorContext,
-  out: BurrowHold,
-): BurrowHold | null {
-  const params = SPECIES_BEHAVIORS[fish.species];
-  if (params?.kind !== 'guet' || !watchesNow(fish, params, ctx)) {
-    return null;
-  }
-  const home = burrowHome(fish, ctx.seed, bounds, ctx.obstacles, margin, SCRATCH_HOME);
-  if (home === null || dartPellet(home, ctx.food ?? NO_FOOD, WATCH_DART_RADIUS) !== null) {
-    return null;
-  }
-  const dx = fish.x - home.x;
-  const dz = fish.z - home.z;
-  if (dx * dx + dz * dz >= BURROW_REACH * BURROW_REACH) {
-    return null;
-  }
-  out.x = home.x;
-  out.y = home.y;
-  out.z = home.z;
-  lookAtNearestInPlace(fish, ctx.fishes, out);
+  const { target } = SCRATCH_WATCH;
+  out.x = target.x;
+  out.y = target.y;
+  out.z = target.z;
   return out;
 }
 

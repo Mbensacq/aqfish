@@ -1878,6 +1878,11 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   gobie 1, sur 600 s) : y penser avant tout nouveau « retour à un point » au fond du récif.
   Sonde utile : distance au point et vitesse toutes les 0,1 s dans une spec temporaire.
   (2026-12-25)
+- **Guet du gobie : tenu à côté du monde, perdu par un `structuredClone` direct** (cycle 546,
+  #1389) : `burrowEntryOf` (`sim/burrow-holds.ts`) est indexé par l'objet poisson. Copier un
+  monde par `cloneWorld`, qui le reporte. Un poisson recréé (`{ ...fish }`, `fitFish`) ou relu
+  d'une sauvegarde ne retrouve sa posture au terrier qu'au pas suivant : en pause, il reste
+  posé sur le sable jusqu'à la reprise. (2026-12-26)
 - **Corps enfoncé dans le sable : il dépasse sous le bac** (cycle 542, #1380) : le sable n'a
   que `SAND_THICKNESS` (6 cm) d'épaisseur, et rien ne cache le dessous du bloc de sable de
   profil. Un gobie de 13 cm dressé à 1,25 rad, tête dehors, sortait la queue sous le bac

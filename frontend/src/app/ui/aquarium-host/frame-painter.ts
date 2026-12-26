@@ -251,8 +251,6 @@ export class FramePainter {
     this.behaviorFrame.landedFood = hasLandedFood(world.food);
     // Ronds à la surface : bouches des koïs et poissons rouges qui y gobent (#1366).
     this.behaviorFrame.surfaceRipples = world.surfaceRipples;
-    // Lieu et obstacles : terriers du guet du gobie (#1380).
-    this.behaviorFrame.place = world;
     view.updateFish(
       world.entities,
       this.ports.isCapture() ? 1 : this.ports.loop.alpha,

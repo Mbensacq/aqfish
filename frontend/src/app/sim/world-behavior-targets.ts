@@ -1,11 +1,13 @@
 import { gulpsAir } from './air-gulp';
 import {
   behaviorTarget,
-  burrowHoldInto,
+  createWatchStep,
   hasLandedFood,
   speciesBehavior,
+  watchInto,
   type BehaviorContext,
 } from './behaviors';
+import { noteBurrowHold } from './burrow-holds';
 import type { BurrowHold } from './burrow-watch';
 import type { Vec3 } from './flocking';
 import type { FoodPellet } from './food';
@@ -31,7 +33,7 @@ let behaviorFlags = new Uint8Array(0);
 let holdFlags = new Uint8Array(0);
 /** Guets au terrier : entrée (x, y, z), animal suivi (1/0, x, z), 6 composantes par poisson. */
 let holds = new Float64Array(0);
-const HOLD_SCRATCH: BurrowHold = { x: 0, y: 0, z: 0, look: false, lookX: 0, lookZ: 0 };
+const WATCH_SCRATCH = createWatchStep();
 const HOLD_OUT: BurrowHold = { x: 0, y: 0, z: 0, look: false, lookX: 0, lookZ: 0 };
 const BEHAVIOR_SCRATCH: Vec3 = { x: 0, y: 0, z: 0 };
 const NO_FISHES: readonly Entity[] = Object.freeze([]);
@@ -96,15 +98,10 @@ export function computeBehaviorTargets(
       continue;
     }
     const bounds = boundsOf(fish);
-    noteHold(i, burrowHoldInto(fish, def.wallMargin, bounds, ctx, HOLD_SCRATCH));
-    const point = behaviorTarget(
-      fish,
-      def.bodyLength,
-      def.wallMargin,
-      bounds,
-      ctx,
-      BEHAVIOR_SCRATCH,
-    );
+    const point =
+      speciesBehavior(fish.species)?.kind === 'guet'
+        ? watchPoint(i, fish, bounds, ctx)
+        : behaviorTarget(fish, def.bodyLength, def.wallMargin, bounds, ctx, BEHAVIOR_SCRATCH);
     if (point !== null) {
       behaviorFlags[i] = 1;
       behaviorPoints[3 * i] = point.x;
@@ -116,6 +113,24 @@ export function computeBehaviorTargets(
   ctx.obstacles = NO_OBSTACLES;
   ctx.food = NO_FOOD;
   return true;
+}
+
+/**
+ * Point visé du guetteur `fish`, d'indice `i`, ou `null` hors guet ; range sa tenue au terrier
+ * pour la nage (`burrowInto`) et pour le rendu (`burrowEntryOf`, #1389).
+ */
+function watchPoint(
+  i: number,
+  fish: Entity,
+  bounds: SwimBounds,
+  ctx: BehaviorContext,
+): Readonly<Vec3> | null {
+  const step = WATCH_SCRATCH;
+  const watching = watchInto(fish, SPECIES[fish.species].wallMargin, bounds, ctx, step);
+  const hold = step.holding ? step.hold : null;
+  noteHold(i, hold);
+  noteBurrowHold(fish, hold);
+  return watching ? step.target : null;
 }
 
 /** Range le guet au terrier `hold` du poisson d'indice `i` (`null` : aucun). */

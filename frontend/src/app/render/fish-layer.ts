@@ -665,7 +665,7 @@ export class FishLayer {
       }
       const pose = interpolateFishPose(fish, alpha, this.pose);
       const scale = bodyScale(fish, behavior?.time);
-      applyBurrowPose(fish, pose, seed, behavior?.place, this.halfLength * scale);
+      applyBurrowPose(fish, pose, this.halfLength * scale);
       this.rotation.setFromEuler(this.orientation.orient(fish, pose, seed, behavior, this.species));
       const swing = this.orientation.undulation.tailSwing;
       this.position.set(pose.x, pose.y, pose.z);

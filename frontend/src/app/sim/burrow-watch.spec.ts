@@ -1,10 +1,11 @@
 import {
   behaviorTarget,
   boutRemaining,
-  burrowHoldInto,
   BURROW_CANDIDATES,
   burrowHome,
+  createWatchStep,
   speciesBehavior,
+  watchInto,
   type BehaviorContext,
   type BehaviorParams,
 } from './behaviors';
@@ -102,6 +103,13 @@ function home(
   return out;
 }
 
+/** Tenue au terrier de `fish` au pas de contexte `c`, ou `null`. */
+function holdOf(fish: Fish, c: BehaviorContext): BurrowHold | null {
+  const step = createWatchStep();
+  watchInto(fish, GOBIE.wallMargin, BOUNDS, c, step);
+  return step.holding ? step.hold : null;
+}
+
 const hold = (): BurrowHold => ({ x: 0, y: 0, z: 0, look: false, lookX: 0, lookZ: 0 });
 
 describe('guet au terrier (#1380) : calendrier', () => {
@@ -161,7 +169,7 @@ describe('guet au terrier (#1380) : entre abri et sortie', () => {
     const f = gobie(id, 0, 0);
     expect(burrowHome(f, seed, BOUNDS, wall, GOBIE.wallMargin, out)).toBeNull();
     expect(behaviorTarget(f, GOBIE.bodyLength, GOBIE.wallMargin, BOUNDS, c, out)).toBeNull();
-    expect(burrowHoldInto(f, GOBIE.wallMargin, BOUNDS, c, hold())).toBeNull();
+    expect(holdOf(f, c)).toBeNull();
   });
 
   it('loin du terrier pendant le guet : retour à l’entrée, sans s’y tenir', () => {
@@ -169,27 +177,25 @@ describe('guet au terrier (#1380) : entre abri et sortie', () => {
     const c = ctx({ seed, time: t });
     const out = { x: 0, y: 0, z: 0 };
     expect(behaviorTarget(far, GOBIE.bodyLength, GOBIE.wallMargin, BOUNDS, c, out)).toEqual(entry);
-    expect(burrowHoldInto(far, GOBIE.wallMargin, BOUNDS, c, hold())).toBeNull();
+    expect(holdOf(far, c)).toBeNull();
   });
 
   it('à l’entrée pendant le guet : il s’y tient, au terrier', () => {
     const near = gobie(id, entry.x + BURROW_REACH / 2, entry.z);
-    const got = burrowHoldInto(near, GOBIE.wallMargin, BOUNDS, ctx({ seed, time: t }), hold());
+    const got = holdOf(near, ctx({ seed, time: t }));
     expect(got).toMatchObject({ x: entry.x, y: entry.y, z: entry.z, look: false });
   });
 
   it('juste à `BURROW_REACH` : pas encore au terrier', () => {
     const edge = gobie(id, entry.x + BURROW_REACH, entry.z);
-    expect(
-      burrowHoldInto(edge, GOBIE.wallMargin, BOUNDS, ctx({ seed, time: t }), hold()),
-    ).toBeNull();
+    expect(holdOf(edge, ctx({ seed, time: t }))).toBeNull();
   });
 
   it('épisode fini : ni guet ni point visé, il ressort nager', () => {
     const after = firstRest(seed, id, t);
     const near = gobie(id, entry.x, entry.z);
     const c = ctx({ seed, time: after });
-    expect(burrowHoldInto(near, GOBIE.wallMargin, BOUNDS, c, hold())).toBeNull();
+    expect(holdOf(near, c)).toBeNull();
     const out = { x: 0, y: 0, z: 0 };
     expect(behaviorTarget(near, GOBIE.bodyLength, GOBIE.wallMargin, BOUNDS, c, out)).toBeNull();
   });
@@ -199,7 +205,7 @@ describe('guet au terrier (#1380) : entre abri et sortie', () => {
     const food = [pellet(entry.x + 0.02, entry.y, entry.z)];
     for (const intensity of [0, WATCH_MIN_LIGHT - 0.01]) {
       const c = ctx({ seed, time: t, food, intensity });
-      expect(burrowHoldInto(near, GOBIE.wallMargin, BOUNDS, c, hold())).toBeNull();
+      expect(holdOf(near, c)).toBeNull();
       const out = { x: 0, y: 0, z: 0 };
       expect(behaviorTarget(near, GOBIE.bodyLength, GOBIE.wallMargin, BOUNDS, c, out)).toBeNull();
     }
@@ -213,7 +219,7 @@ describe('guet au terrier (#1380) : entre abri et sortie', () => {
     const other = gobie(9, entry.x + 0.1, entry.z + 0.1);
     const farther = gobie(10, entry.x - 0.2, entry.z);
     const c = ctx({ seed, time: t, fishes: [near, farther, other] });
-    const got = burrowHoldInto(near, GOBIE.wallMargin, BOUNDS, c, hold());
+    const got = holdOf(near, c);
     expect(got).toMatchObject({ look: true, lookX: other.x, lookZ: other.z });
   });
 });
@@ -228,7 +234,7 @@ describe('guet au terrier (#1380) : sortie vers la nourriture', () => {
     const near = gobie(id, entry.x, entry.z);
     const food = [pellet(entry.x + WATCH_DART_RADIUS * 0.8, entry.y, entry.z)];
     const c = ctx({ seed, time: t, food });
-    expect(burrowHoldInto(near, GOBIE.wallMargin, BOUNDS, c, hold())).toBeNull();
+    expect(holdOf(near, c)).toBeNull();
     const out = { x: 0, y: 0, z: 0 };
     expect(behaviorTarget(near, GOBIE.bodyLength, GOBIE.wallMargin, BOUNDS, c, out)).toEqual({
       x: food[0].x,
@@ -241,7 +247,7 @@ describe('guet au terrier (#1380) : sortie vers la nourriture', () => {
     const near = gobie(id, entry.x, entry.z);
     const food = [pellet(entry.x + WATCH_DART_RADIUS * 1.2, entry.y, entry.z)];
     const c = ctx({ seed, time: t, food });
-    expect(burrowHoldInto(near, GOBIE.wallMargin, BOUNDS, c, hold())).not.toBeNull();
+    expect(holdOf(near, c)).not.toBeNull();
   });
 
   it('granulé visé : le plus proche de l’entrée, le premier à égalité', () => {
