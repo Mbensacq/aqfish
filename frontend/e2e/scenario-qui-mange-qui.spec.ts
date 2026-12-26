@@ -114,6 +114,9 @@ test('parcours : des platys, voisins compatibles, cochent la consigne', async ({
   const panel = page.locator('[data-classroom-scenario]');
   await page.getByRole('button', { name: /Nourrir.*touche G/ }).click();
   await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
+  // La consigne ne promet aucun effectif : la condition compte les espèces (#1312).
+  await expect(panel).toContainText('La consigne se coche dès le premier animal compatible');
+  await expect(panel).not.toContainText(/3 poissons/);
 
   await page.locator('[data-wiki-toggle]').click();
   await page.locator('[data-wiki-entry="platy"], [data-wiki-species="platy"]').first().click();

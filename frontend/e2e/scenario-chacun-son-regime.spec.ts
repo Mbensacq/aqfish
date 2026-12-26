@@ -210,9 +210,12 @@ test.describe('sur téléphone', () => {
     await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
     const panel = page.locator('[data-classroom-scenario]');
     await expect(panel).toHaveAttribute('data-step', ETAPES[0]);
+    await expect(panel).toContainText('Tout repas coche cette consigne');
     await page.keyboard.press('g');
     await expect(panel).toHaveAttribute('data-step', ETAPES[1]);
     await expect(panel).toHaveAttribute('data-done', '1');
+    // Le geste conseillé pour les repas suivants est celui que la touche G vient de faire (#1316).
+    await expect(panel).toContainText('avec le bouton « Nourrir » ou la touche G');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       390,
     );
