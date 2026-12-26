@@ -19985,6 +19985,24 @@
         }
       },
       "metriques": {}
+    },
+    "553": {
+      "numero": 553,
+      "date": "2026-12-27",
+      "debut": "2026-12-26T23:41:37.064Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T23:41:37.064Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
