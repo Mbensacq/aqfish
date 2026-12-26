@@ -747,7 +747,7 @@ function swimOneInPlace(
     return;
   }
   if (SPECIES[fish.species].amphibian !== undefined) {
-    stepFrog(fish, dt, seed, time, bounds, groundFor(pass.place, pass.key));
+    stepFrog(fish, dt, seed, time, bounds, groundFor(pass.place, pass.key), pass.around);
     return;
   }
   const target = swimmerTarget(world, fish, i, bounds, pass);

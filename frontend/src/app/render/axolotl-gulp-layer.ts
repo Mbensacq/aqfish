@@ -26,10 +26,10 @@ import {
 } from './fish-pose';
 import { mouthPlacement, type MouthPlacement } from './surface-gape-layer';
 
-/** Axolotls qui gobent l'air en même temps, au plus. */
+/** Axolotls et tritons qui gobent l'air en même temps, au plus. */
 export const AXOLOTL_GULP_CAPACITY = 4;
 
-/** Intérieur de la bouche : l'œil de l'axolotl (sombre). */
+/** Intérieur de la bouche : l'œil de l'axolotl (sombre), couleur aussi de la tête du triton. */
 const MOUTH_COLOR = SPECIES.axolotl.colors.eye;
 
 /** Position des branchies le long du corps, en part de la demi-longueur du modèle (vers +X). */
@@ -55,7 +55,8 @@ function flatMesh(
  * museau quand il touche la surface, tête en haut ; puis, au début de la descente, une petite
  * bulle qui s'échappe des branchies et monte. Lecture seule du temps simulé et de la pose
  * (contrat de capture). Deux maillages instanciés alloués une fois et toujours tracés (zéro
- * instance hors du geste). Avec « Réduire les mouvements », ni bouche ni bulle.
+ * instance hors du geste). Le triton qui monte respirer (#1393, `sim/newt-breath.ts`) ouvre la
+ * bouche de même, sans bulle. Avec « Réduire les mouvements », ni bouche ni bulle.
  */
 export class AxolotlGulpLayer {
   readonly object = new Group();
@@ -98,7 +99,7 @@ export class AxolotlGulpLayer {
   }
 
   /**
-   * Pose bouches et bulles des axolotls de `fishes` en pleine bouffée d'air, à la pose
+   * Pose bouches et bulles des axolotls et des tritons de `fishes` en pleine bouffée d'air, à la pose
    * interpolée avec `alpha` comme le corps ; sans `frame` (temps des gestes), aucune.
    */
   update(fishes: readonly Fish[], alpha: number, seed: number, frame: BehaviorFrame | null): void {

@@ -1,9 +1,29 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { decodePng } from './outils-pixels';
+
 /**
  * QA des tritons (#133) : parcours complémentaires à `triton.spec.ts` — petite fenêtre,
  * graines variées, rotation et zoom, rechargement avec un effectif donné par l'URL.
  */
+
+/**
+ * Pixels sombres (tête du triton) au-dessus de la ligne d'eau, à l'endroit où le triton 4 monte
+ * respirer (graine 42, trois tritons, vue de côté, 1280 × 720).
+ */
+async function darkAboveWater(page: Page, time: number): Promise<number> {
+  await open(
+    page,
+    `?capture=1&seed=42&environnement=paludarium&population=triton:3&camera=side&time=${time}`,
+  );
+  const shot = await page.screenshot({ clip: { x: 526, y: 368, width: 16, height: 8 } });
+  const { rgba } = decodePng(shot);
+  let dark = 0;
+  for (let i = 0; i < rgba.length; i += 4) {
+    if (Math.max(rgba[i], rgba[i + 1], rgba[i + 2]) < 45) dark++;
+  }
+  return dark;
+}
 
 const hostEl = (page: Page) => page.locator('app-aquarium-host');
 
@@ -58,5 +78,13 @@ test.describe('Tritons, parcours QA (#133)', () => {
     await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-population', /triton:1/);
     expect(errors).toEqual([]);
+  });
+
+  test('il monte respirer : tête hors de l’eau le temps du geste, pas avant (#1393)', async ({
+    page,
+  }) => {
+    expect(await darkAboveWater(page, 246)).toBe(0);
+    expect(await darkAboveWater(page, 252.35)).toBeGreaterThanOrEqual(12);
+    expect(await darkAboveWater(page, 259)).toBe(0);
   });
 });
