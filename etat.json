@@ -19754,6 +19754,12 @@
           "debut": "2026-12-26T00:49:31.422Z",
           "fin": "2026-12-26T02:53:30.459Z",
           "note": "PR #1401 : refactor(sim) guet du gobie exposé au rendu, CI verte ; #1350 reste ouverte (17 min 32 puis 9 min 51) ; point 4 de #1389 reporté en #1400 ; pied Generated réinjecté au corps de PR par l'environnement"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-26T02:54:15.756Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
