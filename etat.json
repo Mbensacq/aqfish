@@ -19828,10 +19828,10 @@
           "note": "PR #1403 : feat(sim) le triton monte respirer en surface (#1393), CI verte ; verify complet non passé en local (suite unitaire tuée faute de mémoire), complet en CI"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T08:07:13.010Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-26T09:40:06.125Z",
+          "note": "Verdict OK, 0 bug, captures publiées, e2e ajouté (4ab4390e), CI verte ; verify sauf e2e complet passé en local (9905 tests) ; pied Generated ajouté par l'environnement à la revue QA, non retirable ; commit e2e réécrit au nom de Mathis (identité git par défaut)"
         }
       },
       "metriques": {}
