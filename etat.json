@@ -20194,10 +20194,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (251 identiques), mutation non relancée (PR de tests, voir #1323) ; pied Generated rajouté par l'environnement à la PR et à la revue ; commit d'état 34a063b5 parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T14:17:43.406Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T14:57:04.752Z",
+          "note": "PR #1419 fusionnée → v1.68.5 (release OK), CI main verte ; #1350 reste ouverte : job unitaire à 12 min 26 s (PR) puis 12 min 43 s (main), critère non tenu ; suite non relancée en local (preuve : CI) ; #1414, #1399, #1317 et #939 (validation-mathis) sans nouveau commit, attendent Mathis"
         }
       },
       "metriques": {}
