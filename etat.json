@@ -20014,10 +20014,10 @@
           "note": "Verdict OK, 0 bug, captures publiées ; CI verte sur 5d00e627 (job unitaire annulé à 20 min puis relancé) ; commit « etat: qa en-cours » (47b6ed62) sur equipe signé Claude avant réglage de l'identité, branche partagée non réécrite"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T02:31:33.876Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T03:28:45.769Z",
+          "note": "PR #1412 fusionnée → v1.68.0 (release OK, #1395 close) ; CI main verte au 2e essai : job unitaire annulé à 20 min pendant le build, sans test en échec (11 min 30 sur la PR, même code), à compter pour #1350 ; #1399, #1317 et #939 (validation-mathis) attendent Mathis ; pied Generated ajouté par l'environnement à la revue de #1412"
         }
       },
       "metriques": {}
