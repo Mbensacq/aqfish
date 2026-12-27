@@ -20101,7 +20101,7 @@
       "type": "fonctionnalite",
       "issue": 128,
       "pr": 1416,
-      "version": null,
+      "version": "v1.68.3",
       "phases": {
         "planif": {
           "statut": "termine",
