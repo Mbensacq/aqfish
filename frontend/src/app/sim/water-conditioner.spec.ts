@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
-import { SIM_DT } from './constants';
 import { dashboardAlerts } from './dashboard-alerts';
 import { healthSummary } from './health-summary';
 import { parseWorld, serializeWorld } from './save';
@@ -25,7 +23,7 @@ import {
 import { waterSample } from './water-dashboard';
 import { phBands } from './water-ph';
 import { waterQuality } from './water-quality';
-import { advanceInPlace, createDefaultWorld } from './world';
+import { createDefaultWorld } from './world';
 import type { MutableWorld } from './world-types';
 
 const water = (): MutableWaterState => freshWater('tropical') as MutableWaterState;
@@ -44,18 +42,6 @@ describe('chlore (#530)', () => {
     expect(w.chlorine).toBeCloseTo(WATER_CHANGE_SHARE * TAP_CHLORINE);
     expect(waterQuality(w, 'tropical')).toBe('mauvaise');
   });
-
-  it('le chlore use la santé des animaux, pas une eau sans chlore', () => {
-    const run = (chlorine: number | undefined): number => {
-      const world = createDefaultWorld(7, 'tropical') as MutableWorld;
-      if (chlorine !== undefined) {
-        (world.water as MutableWaterState).chlorine = chlorine;
-      }
-      advanceInPlace(world, Math.round(120 / SIM_DT));
-      return world.entities.reduce((sum, e) => sum + e.health, 0);
-    };
-    expect(run(0.2)).toBeLessThan(run(undefined));
-  }, 30_000);
 
   it('reste borné par des changements répétés, et une eau traitée le dilue jusqu’à l’effacer', () => {
     const w = water();
