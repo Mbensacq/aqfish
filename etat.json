@@ -20156,6 +20156,12 @@
           "debut": "2026-12-27T10:53:50.315Z",
           "fin": "2026-12-27T11:40:48.206Z",
           "note": "Verdict OK, 0 bug, captures publiées, 1 e2e ajouté (f8aa7133, CI verte) ; suite complète non relancée en local (preuve : CI) ; pied Generated toujours dans la description de la PR"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T11:41:54.357Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
