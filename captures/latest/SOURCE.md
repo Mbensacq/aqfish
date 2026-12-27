@@ -1,6 +1,6 @@
-# Captures du cycle 555
+# Captures du cycle 556
 
-- Branche : cycle/c555-animal-malade-lisible (PR #1415)
-- Commit : e017d14f (code de la PR ; le commit suivant n'ajoute qu'un test e2e)
+- Branche : cycle/c556-pluie-trois-quarts (PR #1416)
+- Commit : ba4f7809 (code de la PR ; le commit suivant n'ajoute qu'un test e2e)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- 6 images changent, toutes avec des animaux affamés (side-affames, three-quarter-affames, alerte-animaux, les trois tableau-de-bord-alerte) ; les autres identiques à l'octet à la série du cycle 554
+- Une seule image change par rapport au cycle 555 : bassin-three-quarter-pluie ; les autres identiques à l'octet
