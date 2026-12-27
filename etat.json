@@ -20230,10 +20230,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (250/251 identiques, 12 px de lissage sur une) ; suite sim sous config de mutation 333/333 ; e2e locaux non terminés (preuve : CI) ; commit d'état aa566c33 parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis) ; pied Generated présent sur la PR et la revue"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T16:39:10.871Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T17:19:30.080Z",
+          "note": "PR #1421 fusionnée → v1.68.6 (release OK), CI main verte ; suite non relancée en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue ; #1414, #1399, #1317 et #939 (validation-mathis) sans nouveau commit, attendent Mathis"
         }
       },
       "metriques": {}
