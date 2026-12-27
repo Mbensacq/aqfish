@@ -94,8 +94,6 @@ interface SuctionAim extends FloorPoint {
 
 /** Point visé par l'approche (aucune allocation par pas). */
 const AIM: SuctionAim = { x: 0, z: 0, distance: 0, direct: false };
-/** Point de passage à l'essai. */
-const VIA: FloorPoint = { x: 0, z: 0 };
 /** Candidat de `detourInto`. */
 const TRIAL: FloorPoint = { x: 0, z: 0 };
 
@@ -140,8 +138,9 @@ export function suctionApproachInto(
 }
 
 /**
- * Point visé vers la pastille la plus proche que `animal` sent et peut rejoindre, écrit dans
- * `aim` : elle-même, ou un point de passage si le décor la cache. Faux s'il n'y en a aucune.
+ * Point visé vers une pastille que `animal` sent, écrit dans `aim` : la plus proche qu'il peut
+ * rejoindre en ligne droite ; sinon, un point de passage vers la plus proche de toutes. Le détour,
+ * coûteux, n'est cherché que pour une pastille par pas. Faux s'il n'y a aucun chemin.
  */
 function aimInto(
   animal: SuctionAnimal,
@@ -150,23 +149,27 @@ function aimInto(
   aim: SuctionAim,
 ): boolean {
   const def = SPECIES[animal.species];
-  let found = false;
+  const half = def.bodyLength / 2;
+  let hidden: FoodPellet | null = null;
+  let hiddenDistance = def.feeding.perceptionRadius;
+  aim.direct = false;
   aim.distance = def.feeding.perceptionRadius;
   for (const pellet of food) {
     const d = Math.hypot(pellet.x - animal.x, pellet.z - animal.z);
-    if (d >= aim.distance || !isWithinReach(pellet, place.hard, def.bodyLength / 2)) {
+    if (d >= aim.distance || !isWithinReach(pellet, place.hard, half)) {
       continue;
     }
-    const seen = isPathClear(animal, pellet, animal, place, def);
-    if (seen || detourInto(animal, pellet, place, def, VIA)) {
-      found = true;
-      aim.direct = seen;
+    if (isPathClear(animal, pellet, animal, place, def)) {
+      aim.direct = true;
       aim.distance = d;
-      aim.x = seen ? pellet.x : VIA.x;
-      aim.z = seen ? pellet.z : VIA.z;
+      aim.x = pellet.x;
+      aim.z = pellet.z;
+    } else if (d < hiddenDistance) {
+      hidden = pellet;
+      hiddenDistance = d;
     }
   }
-  return found;
+  return aim.direct || (hidden !== null && detourInto(animal, hidden, place, def, aim));
 }
 
 /** Vrai si la pastille est posée au sol, à portée de museau depuis les bornes du centre. */

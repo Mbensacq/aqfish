@@ -105,7 +105,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Nourri : les granulés lâchés sur le décor ou contre lui glissent au sable libre, hors de sa
   // forme de collision (#1344).
   // L'axolotl affamé rejoint les pastilles du fond et les aspire au museau (#1395).
-  'eaufroide+nourri': ['08c9173519f97c', '051e094fd288a4', '19ea97fcc2614e'],
+  'eaufroide+nourri': ['08c9173519f97c', '1c2377f14fe1dc', '159cb5527bbbb3'],
 };
 
 /**

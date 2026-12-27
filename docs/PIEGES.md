@@ -3220,7 +3220,7 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
 - **Marcheur du fond envoyé vers un point : le décor le bloque ou l'arrête net** (cycle 553,
   #1395) : au bac d'eau froide, garder `wallMargin` (7 cm) ferme presque tout le milieu du bac, et
   les pastilles glissent à 4 cm du décor (`slideOffDecor`). Trois réglages ont été nécessaires, vérifiés
-  sur neuf graines (9 pastilles sur 9 perdues avant, 1 à 4 après) : une marge plus petite pour
+  sur neuf graines (9 pastilles sur 9 perdues avant, 1 à 3 après) : une marge plus petite pour
   aller manger (`SUCTION_CLEARANCE`), un trajet qui tolère d'être déjà plus près que sa marge
   (sinon la cible clignote à chaque virage) et un pas refusé qui glisse le long de l'obstacle
   (sinon il reste collé jusqu'à ce que la pastille pourrisse). Une seule graine ne prouve rien.

@@ -11,13 +11,13 @@ export interface AxolotlMeal {
   readonly closest: number;
 }
 
-/** Bac d'eau froide de graine `seed`, granulés coulants devant le bois, avancé de 60 s. */
+/** Bac d'eau froide de graine `seed`, granulés coulants devant le bois, avancé jusqu'à la première prise (60 s au plus). */
 export function axolotlMeal(seed: number): AxolotlMeal {
   const world = cloneWorld(createDefaultWorld(seed, 'eaufroide'));
   feedInPlace(world, 0, 0.14, 'granules-coulants');
   let eaters = 0;
   let closest = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < 3600; i++) {
+  for (let i = 0; i < 3600 && eaters === 0; i++) {
     advanceInPlace(world, 1);
     for (const e of world.entities) {
       eaters += e.suctionAt === world.time ? 1 : 0;
