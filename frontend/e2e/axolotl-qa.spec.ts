@@ -1,7 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { advanceToWithFeedings, createDefaultWorld } from '../src/app/sim/world';
-import { ouvrirReglages } from './outils-panneau';
+import { createDayClock } from '../src/app/sim/daylight';
+import { serializeWorld } from '../src/app/sim/save';
+import {
+  advanceToWithFeedings,
+  createDefaultWorld,
+  starveWorldInPlace,
+} from '../src/app/sim/world';
+import { fermerReglages, ouvrirReglages } from './outils-panneau';
 
 /**
  * QA de l'axolotl (#130) : effectifs au panneau, bornes de l'URL, autres environnements
@@ -153,6 +159,31 @@ test.describe('Axolotl : parcours utilisateur', () => {
     expect((await page.screenshot({ animations: 'disabled' })).equals(sucking)).toBe(true);
     await open(page, `${query}&time=27.4`);
     expect((await page.screenshot({ animations: 'disabled' })).equals(sucking)).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('axolotls jamais nourris : alerte qui les nomme et faim dans la liste des bacs (#1411)', async ({
+    page,
+  }) => {
+    const world = createDefaultWorld(42, 'eaufroide');
+    starveWorldInPlace(world);
+    const text = serializeWorld(world, { speed: 0, clock: createDayClock(12, 1200, true) });
+    const errors = await open(page, '?seed=42&vitesse=0');
+    await ouvrirReglages(page, 'Sauvegarde et partage');
+    await page.locator('[data-section="sauvegarde"] input[type="file"]').setInputFiles({
+      name: 'axolotls-affames.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(text),
+    });
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-environment', 'eaufroide');
+    await ouvrirReglages(page, 'Bac et milieu');
+    await expect(
+      page.locator('[data-section="bacs"] [data-tank]').filter({ hasText: 'faim 100' }),
+    ).toHaveCount(1);
+    await fermerReglages(page);
+    const status = page.locator('[data-dashboard-status]');
+    await status.locator('[data-alert="hunger"] .status__chip').click();
+    await expect(status.locator('[data-alert-animals="hunger"]')).toContainText('2 axolotls');
     expect(errors).toEqual([]);
   });
 });
