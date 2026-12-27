@@ -20266,10 +20266,10 @@
           "note": "Verdict OK, 0 bug, 1 e2e ajouté (CI verte), captures publiées ; e2e complets en local non terminés (preuve : CI) ; commit d'état 5418ba69 (en-cours) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis) ; pied Generated ajouté par l'environnement à la PR et à la revue, non retirable"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T20:03:21.493Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T20:42:27.490Z",
+          "note": "PR #1423 fusionnée → v1.69.0 (release OK), CI main verte ; suite non relancée en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue ; #1414, #1399, #1317 et #939 (validation-mathis) sans nouveau commit, attendent Mathis"
         }
       },
       "metriques": {}
