@@ -20222,6 +20222,12 @@
           "debut": "2026-12-27T15:00:08.210Z",
           "fin": "2026-12-27T15:41:36.432Z",
           "note": "PR #1421 : exécution à blanc de Stryker + v1.68 livrée, plan v1.69, CI verte ; #1323 reste ouverte (durée des lots, zone protégée) ; e2e locaux non terminés (preuve : CI) ; 1er commit d'état (9d654ff5) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis) ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T15:42:21.124Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
