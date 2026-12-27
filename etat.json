@@ -20243,7 +20243,7 @@
       "date": "2026-12-27",
       "debut": "2026-12-27T17:20:17.707Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1411,
       "pr": null,
       "version": null,
       "phases": {
