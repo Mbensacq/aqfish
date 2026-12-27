@@ -20008,10 +20008,10 @@
           "note": "PR #1412 : l'axolotl aspire les pastilles du fond, CI verte ; verify complet non lancé en local (specs ciblées, reste prouvé par la CI) ; suite #1411 ; pied Generated ajouté par l'environnement à la PR et à #1411 (retrait tenté sur la PR)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T01:10:13.383Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T02:30:39.980Z",
+          "note": "Verdict OK, 0 bug, captures publiées ; CI verte sur 5d00e627 (job unitaire annulé à 20 min puis relancé) ; commit « etat: qa en-cours » (47b6ed62) sur equipe signé Claude avant réglage de l'identité, branche partagée non réécrite"
         }
       },
       "metriques": {}
