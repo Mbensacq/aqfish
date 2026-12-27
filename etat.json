@@ -20078,6 +20078,12 @@
           "debut": "2026-12-27T05:40:41.802Z",
           "fin": "2026-12-27T06:22:21.674Z",
           "note": "PR #1415 : un animal malade penche et pique du nez, CI verte ; verify complet non lancé en local (specs ciblées, reste prouvé par la CI) ; pied Generated ajouté par l'environnement à la PR (retrait tenté, remis)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T06:23:12.589Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
