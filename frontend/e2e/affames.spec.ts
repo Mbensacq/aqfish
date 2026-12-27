@@ -27,6 +27,16 @@ test.describe('Faim et santé (#208)', () => {
     });
   }
 
+  // Posture des animaux malades (#218) : nageurs, marcheurs et amphibiens des autres milieux.
+  for (const environnement of ['bassin', 'paludarium', 'recif', 'eaufroide']) {
+    test(`affames=1, ${environnement} : rendu sans erreur`, async ({ page }) => {
+      const query = `?capture=1&seed=42&time=30&affames=1&environnement=${environnement}`;
+      const errors = await open(page, query);
+      await expect(page.locator('canvas').first()).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  }
+
   test('valeurs inattendues de affames : ignorées, rendu sans erreur', async ({ page }) => {
     for (const value of ['0', 'oui', '', '1e9', '-1']) {
       const errors = await open(page, `?capture=1&seed=42&time=10&affames=${value}`);
