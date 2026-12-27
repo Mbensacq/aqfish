@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   feederSpecsMissing,
+  longSpecsMissing,
   missingSpecs,
   passArgs,
   SANS_COUVERTURE,
@@ -69,4 +70,22 @@ test('feederSpecsMissing : seules les specs world-feeder* absentes de la liste',
 test('SANS_COUVERTURE : toutes les specs sim/world-feeder* y sont (#1358)', () => {
   const files = readdirSync(join(ROOT, 'src/app/sim')).map((name) => `src/app/sim/${name}`);
   assert.deepEqual(feederSpecsMissing(files, SANS_COUVERTURE), []);
+});
+
+test('longSpecsMissing : seules les specs *-simulation-longue absentes de la liste', () => {
+  const files = [
+    'src/app/sim/velvet-simulation-longue.spec.ts',
+    'src/app/sim/fungus-simulation-longue.spec.ts',
+    'src/app/sim/velvet.spec.ts',
+    'src/app/ui/velvet-simulation-longue.spec.ts',
+  ];
+  assert.deepEqual(longSpecsMissing(files, ['src/app/sim/velvet-simulation-longue.spec.ts']), [
+    'src/app/sim/fungus-simulation-longue.spec.ts',
+  ]);
+  assert.deepEqual(longSpecsMissing([], []), []);
+});
+
+test('SANS_COUVERTURE : toutes les specs sim/*-simulation-longue y sont (#1350)', () => {
+  const files = readdirSync(join(ROOT, 'src/app/sim')).map((name) => `src/app/sim/${name}`);
+  assert.deepEqual(longSpecsMissing(files, SANS_COUVERTURE), []);
 });

@@ -991,6 +991,8 @@ dans `scripts/*.test.mjs` (`npm run test:outils`, Node lit le TypeScript sans co
 `npm run test:coverage` mesure la couverture en deux passes (`scripts/tests-couverture.mjs`,
 #1313) : les specs de simulations longues listées dans `SANS_COUVERTURE` tournent sans
 couverture, qui quintuple leur durée sans couvrir de ligne de plus.
+Les tests longs d'un module vont dans `<module>-simulation-longue.spec.ts`, toujours dans cette
+liste ; ses tests courts restent dans `<module>.spec.ts`, avec couverture (#1350).
 
 En CI (`.github/workflows/ci.yml`), les tests de bout en bout sont répartis sur 7 machines
 en parallèle (`npm run e2e -- --shard=N/7`, délai de 45 min par part, #248, #384), à côté d'un job pour formatage, lint, tests
