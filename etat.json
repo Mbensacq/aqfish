@@ -20288,6 +20288,12 @@
           "debut": "2026-12-27T23:41:51.856Z",
           "fin": "2026-12-27T23:42:34.394Z",
           "note": "Issue #1417 : rideau de pluie en fondu aux seuils de la vue de biais (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T23:43:40.813Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
