@@ -27,7 +27,6 @@ import type { DecorPick } from './decor-pick';
 import { type EffectLayer, updateVisibleEffects } from './effect-layer';
 import { writeBehaviorFrame, type BehaviorFrame, type WritableBehaviorFrame } from './fish-pose';
 import { scenePixelsPerMeter } from './food-size';
-import { isObliqueView } from './rain-layer';
 import type { FreeCameraInput, FreeCameraState } from './free-camera';
 import { CameraController, createOrbitControls, type CameraHost } from './camera-controller';
 import { DragController, type DecorDragListener, type DragHost } from './drag-controller';
@@ -980,8 +979,8 @@ export class AquariumView {
       z,
       scenePixelsPerMeter(1, this.camera.fov, this.frames.targetSize.height),
     );
-    // Ronds de pluie vus de biais (#125) : rond extérieur seul, plus clair.
-    this.layers.rain.setObliqueView(isObliqueView(this.cameraPosition(), this.cameraTarget()));
+    // Pluie vue de biais (#125, #128) : ronds simplifiés, gouttes devant le terrain seulement.
+    this.layers.rain.setView(this.cameraPosition(), this.cameraTarget());
   }
 
   /** Vrai en caméra libre (#343). */

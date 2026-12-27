@@ -68,6 +68,21 @@ impacts, mêmes instants, mêmes ronds) :
   surface. Vue de dessus : tracé habituel, captures identiques. Un tracé épaissi d'un pixel a
   été essayé et écarté (ellipses remplies en taches).
 
+## Amendement (cycle 556, issue #128)
+
+Le fondu selon la hauteur ne laissait qu'environ 3 gouttes visibles de trois-quarts. En vue
+**de biais** seulement (même plage d'élévation que les ronds) ; ailleurs, tracé inchangé :
+
+- **Opacité selon l'arrière-plan** (`render/rain-ground.ts`, `rainGroundAlpha`) : le rayon de la
+  caméra au sommet du trait est prolongé jusqu'au plan du terrain. S'il tombe dehors, la goutte
+  est effacée (elle se détacherait sur le fond) ; dedans, elle est pleine, avec 5 cm de fondu au
+  bord. Tout le trait a la même opacité.
+- **Rideau de pluie** (`fillRainCurtain`) : 6 averses de plus sur tout le terrain, berge
+  comprise, car les gouttes de l'eau (8 en l'air en moyenne, dont 2 ou 3 devant le terrain) ne
+  suffisent pas. Purement visuel, flux séparé, fonction de la graine et du temps. Ces gouttes
+  ne font **pas de rond**, même au-dessus de l'eau : trop brèves (0,28 s) pour que cela se voie.
+- Écarté : augmenter `RAIN_DROP_RATE`, qui change les ronds et la vue de dessus.
+
 ## Conséquences
 
 - Changer la cadence, les durées, le flux ou l'ordre des tirages change les captures avec
