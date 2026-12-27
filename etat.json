@@ -20150,6 +20150,12 @@
           "debut": "2026-12-27T09:57:17.464Z",
           "fin": "2026-12-27T10:52:57.738Z",
           "note": "PR #1418 : les gobies du récif atteignent leur terrier (guets atteints 74 % → 98,6 %, gobies sans terrier 6/60 → 0/60), CI verte ; e2e non lancés en local (preuve : CI) ; 1re CI rouge (délai de test sous couverture), corrigée ; pied Generated ajouté par l'environnement à la PR, non retiré"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T10:53:50.315Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
