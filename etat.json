@@ -20201,6 +20201,24 @@
         }
       },
       "metriques": {}
+    },
+    "559": {
+      "numero": 559,
+      "date": "2026-12-27",
+      "debut": "2026-12-27T14:58:03.421Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T14:58:03.421Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
