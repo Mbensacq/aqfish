@@ -1,6 +1,6 @@
-# Captures du cycle 557
+# Captures du cycle 558
 
-- Branche : cycle/c557-gobies-terrier (PR #1418)
-- Commit : 5e558742 (code de la PR ; le commit suivant n'ajoute qu'un test e2e)
+- Branche : cycle/c558-marge-job-unitaire (PR #1419)
+- Commit : 29b0985e (tests et documentation seulement)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- Quatre images changent par rapport au cycle 556 : recif-{front,three-quarter}-{lot2,lot3} (gobies) ; les autres identiques à l'octet
+- Les 251 images sont identiques à l'octet à celles du cycle 557
