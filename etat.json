@@ -20012,6 +20012,12 @@
           "debut": "2026-12-27T01:10:13.383Z",
           "fin": "2026-12-27T02:30:39.980Z",
           "note": "Verdict OK, 0 bug, captures publiées ; CI verte sur 5d00e627 (job unitaire annulé à 20 min puis relancé) ; commit « etat: qa en-cours » (47b6ed62) sur equipe signé Claude avant réglage de l'identité, branche partagée non réécrite"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T02:31:33.876Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
