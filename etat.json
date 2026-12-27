@@ -20192,6 +20192,12 @@
           "debut": "2026-12-27T13:32:40.721Z",
           "fin": "2026-12-27T14:16:30.281Z",
           "note": "Verdict OK, 0 bug, captures publiées (251 identiques), mutation non relancée (PR de tests, voir #1323) ; pied Generated rajouté par l'environnement à la PR et à la revue ; commit d'état 34a063b5 parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T14:17:43.406Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
