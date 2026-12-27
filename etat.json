@@ -20057,6 +20057,24 @@
         }
       },
       "metriques": {}
+    },
+    "555": {
+      "numero": 555,
+      "date": "2026-12-27",
+      "debut": "2026-12-27T05:39:23.568Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T05:39:23.568Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
