@@ -20260,10 +20260,10 @@
           "note": "PR #1423 : la faim de l'axolotl compte partout, CI verte ; en plus : ration devant la vitre avant et marche à 4 cm du décor (axolotls affamés ou figés) ; paludarium sans distributeur, prouvé à la main ; perchoir restant #1422 ; e2e complets : preuve CI ; pied Generated ajouté par l'environnement à la PR et à #1422"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T18:53:20.703Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T20:02:20.552Z",
+          "note": "Verdict OK, 0 bug, 1 e2e ajouté (CI verte), captures publiées ; e2e complets en local non terminés (preuve : CI) ; commit d'état 5418ba69 (en-cours) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis) ; pied Generated ajouté par l'environnement à la PR et à la revue, non retirable"
         }
       },
       "metriques": {}
