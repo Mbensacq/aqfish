@@ -20248,10 +20248,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T17:20:17.707Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T17:20:59.950Z",
+          "note": "Issue #1411 : la faim de l'axolotl compte partout (S) ; commit d'état 3e731fae (en-cours) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis)"
         }
       },
       "metriques": {}
