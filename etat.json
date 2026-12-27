@@ -20207,7 +20207,7 @@
       "date": "2026-12-27",
       "debut": "2026-12-27T14:58:03.421Z",
       "type": "retro",
-      "issue": null,
+      "issue": 1420,
       "pr": null,
       "version": null,
       "phases": {
