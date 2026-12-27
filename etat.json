@@ -20084,6 +20084,12 @@
           "debut": "2026-12-27T06:23:12.589Z",
           "fin": "2026-12-27T07:11:19.023Z",
           "note": "Verdict OK, 0 bug, captures publiées, 1 e2e ajouté (d6a8d9bf, CI verte) ; auteur du commit PR corrigé ; commits d'état sur equipe (6a799a18 et avant) au nom de Claude ; pied Generated toujours dans la PR ; verify complet non fini en local"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T07:12:08.481Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
