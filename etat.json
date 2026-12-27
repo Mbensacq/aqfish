@@ -20144,6 +20144,12 @@
           "debut": "2026-12-27T09:55:56.889Z",
           "fin": "2026-12-27T09:56:30.769Z",
           "note": "Issue #1400 : les gobies du récif atteignent leur terrier (S), plan du sprint 80 ; 28 issues dette, sous le seuil ; identité Git réglée avant le premier commit d'état"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T09:57:17.464Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
