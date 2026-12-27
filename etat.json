@@ -20086,10 +20086,10 @@
           "note": "Verdict OK, 0 bug, captures publiées, 1 e2e ajouté (d6a8d9bf, CI verte) ; auteur du commit PR corrigé ; commits d'état sur equipe (6a799a18 et avant) au nom de Claude ; pied Generated toujours dans la PR ; verify complet non fini en local"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T07:12:08.481Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T07:53:07.994Z",
+          "note": "PR #1415 fusionnée → v1.68.2 (release OK, #218 close), CI main verte ; verify complet non lancé en local (preuve : CI) ; revues écrites sur #1414 et #939 ; #1414, #1399, #1317 et #939 (validation-mathis) attendent Mathis, #939 en conflit ; commit d'état « revue en-cours » parti au nom de Claude, identité corrigée ensuite"
         }
       },
       "metriques": {}
