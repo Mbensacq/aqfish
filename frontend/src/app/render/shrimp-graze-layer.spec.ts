@@ -3,6 +3,7 @@ import { Matrix4, Vector3 } from 'three';
 
 import { walkerPhaseAt } from '../sim/axolotl';
 import { environmentWater } from '../sim/environment';
+import { HEALTH_FLOOR } from '../sim/health-scale';
 import { walkerGrazesAt } from '../sim/walker-grazing';
 import { grazePose } from '../sim/shrimp-grazing';
 import { CERISE, SPECIES, type SpeciesId } from '../sim/species';
@@ -14,6 +15,7 @@ import {
   SHRIMP_GRAZE_CAPACITY,
   ShrimpGrazeLayer,
 } from './shrimp-graze-layer';
+import { sickRoll } from './sick-pose';
 
 const WALKER = CERISE.walker!;
 const SEED = 42;
@@ -129,6 +131,15 @@ describe('pattes des crevettes cerises qui broutent (#1365)', () => {
     const layer = new ShrimpGrazeLayer();
     layer.update([fish('cerise', 3, 0.1, Math.PI)], SEED, instant(3, true));
     expect(legCenter(layer, 0).x).toBeLessThan(0.1);
+    layer.dispose();
+  });
+
+  it('penchent avec le corps d’une crevette malade (#218)', () => {
+    const id = 2;
+    const layer = new ShrimpGrazeLayer();
+    layer.update([{ ...fish('cerise', id), health: HEALTH_FLOOR }], SEED, instant(id, true));
+    const across = legCenter(layer, 1).sub(legCenter(layer, 0));
+    expect(Math.atan2(-across.y, across.z)).toBeCloseTo(sickRoll(id, HEALTH_FLOOR), 6);
     layer.dispose();
   });
 

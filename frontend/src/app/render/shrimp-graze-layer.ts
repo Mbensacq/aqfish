@@ -17,6 +17,7 @@ import type { Fish } from '../sim/swimmer';
 import { bareCube } from './bare-geometry';
 import { CERISE_FISH, voxelSize } from './fish-model';
 import { FISH_RENDER_ORDER } from './fish-layer';
+import { sickRoll } from './sick-pose';
 
 /** Crevettes en broutage affichées en même temps, au plus. */
 export const SHRIMP_GRAZE_CAPACITY = 24;
@@ -92,7 +93,7 @@ export class ShrimpGrazeLayer {
   private readonly baseColor = new Color(CERISE.colors.fin);
   private readonly body = new Matrix4();
   private readonly leg = new Matrix4();
-  private readonly euler = new Euler();
+  private readonly euler = new Euler(0, 0, 0, 'YZX');
   private readonly rotation = new Quaternion();
   private readonly position = new Vector3();
   private readonly scale = new Vector3();
@@ -140,8 +141,8 @@ export class ShrimpGrazeLayer {
   /** Pose les deux pattes de `fish` (instance `slot`), orientées comme son corps. */
   private place(slot: number, fish: Fish, pose: GrazePose, time: number): void {
     // Même orientation que le corps (`FishLayer.orient`, sans ondulation : la crevette est
-    // presque arrêtée), même échelle de croissance.
-    this.euler.set(0, -fish.yaw, fish.pitch);
+    // presque arrêtée ; malade, elle penche, #218), même échelle de croissance.
+    this.euler.set(sickRoll(fish.id, fish.health), -fish.yaw, fish.pitch);
     this.rotation.setFromEuler(this.euler);
     this.position.set(fish.x, fish.y, fish.z);
     this.scale.setScalar(bodyScale(fish, time));

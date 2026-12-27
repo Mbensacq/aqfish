@@ -8,6 +8,7 @@ import { SURFACE_GAPERS, surfaceGape, surfaceGapeNod } from '../sim/surface-gape
 import type { SurfaceRipple } from '../sim/surface-ripples';
 import { wrapAngle, type Fish } from '../sim/swimmer';
 import { undulationAt, undulationScale, type Undulation } from '../sim/undulation';
+import { sickPitch, sickRoll } from './sick-pose';
 
 const TWO_PI = Math.PI * 2;
 const NO_FISHES: readonly Fish[] = [];
@@ -114,8 +115,9 @@ export class FishOrientation {
   /**
    * Oriente `fish`, à la pose interpolée `pose`, dans `this.euler`. Avec `behavior`, geste du
    * comportement (`behaviorGesture`) et hochement vers l'air d'un gourami qui monte respirer
-   * (`airGulpNod`, #1325) ou d'un koï qui gobe en surface (`gapeNod`, #1366) ; `def` : espèce
-   * de la couche (celle du poisson par défaut).
+   * (`airGulpNod`, #1325) ou d'un koï qui gobe en surface (`gapeNod`, #1366). Un animal malade
+   * penche et pique du nez (`render/sick-pose.ts`, #218). `def` : espèce de la couche (celle du
+   * poisson par défaut).
    */
   orient(
     fish: Fish,
@@ -130,18 +132,20 @@ export class FishOrientation {
       undulationScale(def, fish.speed),
       this.undulation,
     ).bodySway;
+    const roll = sickRoll(fish.id, fish.health);
+    const pitch = sickPitch(def, fish.health, pose.pitch);
     if (behavior === null) {
-      return this.euler.set(0, -pose.yaw + sway, pose.pitch);
+      return this.euler.set(roll, -pose.yaw + sway, pitch);
     }
     const kind = activeBehavior(fish, seed, behavior.time, behavior.landedFood, this.fishes);
     const nod =
       airGulpNod(def, fish, behavior.time, behavior.motion) + gapeNod(fish, this.fishes, behavior);
     if (kind === null) {
-      return this.euler.set(0, -pose.yaw + sway, nod === 0 ? pose.pitch : pose.pitch + nod);
+      return this.euler.set(roll, -pose.yaw + sway, nod === 0 ? pitch : pitch + nod);
     }
     // Hochement de la fouille tête en bas dosé par la bascule (#1396) : il vient et part avec elle.
     const motion = kind === 'bascule' ? behavior.motion * digShare(fish) : behavior.motion;
     const g = behaviorGesture(kind, behavior.time, fish.id, motion, this.gesture);
-    return this.euler.set(0, -(pose.yaw + g.yaw) + sway, pose.pitch + g.pitch + nod);
+    return this.euler.set(roll, -(pose.yaw + g.yaw) + sway, pitch + g.pitch + nod);
   }
 }
