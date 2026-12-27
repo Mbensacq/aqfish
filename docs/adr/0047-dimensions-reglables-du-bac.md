@@ -38,6 +38,12 @@ existants ni les captures aux dimensions par défaut.
   bornée à la hauteur. Obstacles recalculés (`createWorld`). Chaque poisson (position
   courante et précédente) est ramené dans sa zone de nage dure, chaque granulé dans l'eau
   (`restY ≤ y ≤ floatY`). Population, identifiants, temps et générateurs inchangés.
+  **Révisé le 2026-12-27 (cycle 554, #185)** : le décor se répartit d'abord en suivant les
+  proportions du bac (`spreadDecor`), puis chaque élément est ramené dans le bac. `x` et `z`
+  suivent le rapport des dimensions ; graine, forme, rotation et échelle ne changent toujours
+  pas. Un empilement (`decorStacks`) se déplace d'un bloc, comme son premier élément posé sur le
+  sable ; les œufs d'une plante ou d'un rocher suivent leur support. Agrandir puis revenir rend
+  les positions de départ ; réduire puis revenir ne rend pas la sienne à un élément borné.
 - **Bulles** : le diffuseur suit l'échelle du bac (`bubbleSourceFor`, exactement la position
   par défaut aux dimensions par défaut) ; `MAX_BUBBLES` est dimensionné pour le plus haut
   bac (`MAX_TANK`) ; une bulle qui dériverait contre une vitre d'un bac étroit la longe
@@ -61,7 +67,7 @@ existants ni les captures aux dimensions par défaut.
 - **Schéma de sauvegarde 2** : aurait rendu illisibles par l'application les sauvegardes
   écrites avant, pour un champ facultatif que l'ancien lecteur ignore sans risque.
 - **Mise à l'échelle de tout le décor** : changerait la forme des éléments (graine et
-  échelle doivent rester), et un élément qui tient déjà ne doit pas bouger.
+  échelle doivent rester). Seules les positions suivent les proportions, depuis #185.
 - **Redimensionner la vue sans la recréer** : demandait de reconstruire à la main parois,
   eau, sable, caustiques et diffuseur ; recréer la vue réutilise un chemin déjà testé.
 
