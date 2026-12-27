@@ -20032,10 +20032,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T03:29:36.699Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T03:30:22.257Z",
+          "note": "Issue #185 : grand bac, décor réparti et plantes lisibles (M) ; 30 issues dette, au seuil sans le dépasser"
         }
       },
       "metriques": {}
