@@ -40,6 +40,7 @@ import {
   modelBodyLength,
 } from './fish-model';
 import { createFishGeometry } from './fish-geometry';
+import { GillFold } from './gill-fold';
 import { FishOutline } from './fish-outline';
 import {
   FishOrientation,
@@ -540,6 +541,8 @@ export class FishLayer {
   private readonly tailSignsB: InstancedBufferAttribute;
   /** Demi-longueur du corps, en unités du modèle (uniforme `BODY_HALF_UNIFORM`). */
   private readonly bodyHalf: number;
+  /** Branchies plaquées de l'axolotl qui aspire (#1395) ; `null` pour les autres espèces. */
+  readonly gills: GillFold | null;
   private readonly geometries: BufferGeometry[];
   private readonly halfLength: number;
   private readonly pose: FishPose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, phase: 0 };
@@ -617,6 +620,13 @@ export class FishLayer {
     // Hydropisie : le corps seul ; la queue a son propre tampon, hydropisie à zéro.
     bodyGeometry.setAttribute(SIGNS_B_ATTRIBUTE, this.signsB);
     tailGeometry.setAttribute(SIGNS_B_ATTRIBUTE, this.tailSignsB);
+    this.gills = GillFold.attach(
+      species,
+      variant,
+      { body: bodyGeometry, tail: tailGeometry },
+      this.material,
+      capacity,
+    );
     this.body = new InstancedMesh(bodyGeometry, this.material, capacity);
     this.tail = new InstancedMesh(tailGeometry, this.material, capacity);
     this.body.name = `${this.object.name}-corps`;
@@ -682,23 +692,7 @@ export class FishLayer {
       if (fish.id === this.outlinedId) {
         this.outline.place(this.bodyMatrix, this.tailMatrix);
       }
-      this.signsA.setXYZW(
-        n,
-        dullness(fish.health),
-        ichSpots(fish.ich),
-        velvetVeil(fish.velvet),
-        finRotFray(fish.finRot),
-      );
-      const fungus = fungusTufts(fish.fungus);
-      const pale = fryPallor(fish.growth);
-      this.signsB.setXYZW(
-        n,
-        fungus,
-        pale,
-        dropsyBelly(fish.dropsy),
-        dropsyRaisedScales(fish.dropsy),
-      );
-      this.tailSignsB.setXYZW(n, fungus, pale, 0, 0);
+      this.writeSigns(n, fish, behavior);
       n++;
     }
     n = this.placeDead(dead, alpha, seed, n, behavior?.time);
@@ -706,9 +700,31 @@ export class FishLayer {
     this.tail.count = n;
     this.body.instanceMatrix.needsUpdate = true;
     this.tail.instanceMatrix.needsUpdate = true;
+    this.commitSigns();
+  }
+
+  /** Envoie les signes et les branchies posés depuis la dernière image. */
+  private commitSigns(): void {
     this.signsA.needsUpdate = true;
     this.signsB.needsUpdate = true;
     this.tailSignsB.needsUpdate = true;
+    this.gills?.commit();
+  }
+
+  /** Signes visibles de `fish` (maladies, pâleur, ternissement) et branchies, instance `n`. */
+  private writeSigns(n: number, fish: Fish, behavior: BehaviorFrame | null): void {
+    this.signsA.setXYZW(
+      n,
+      dullness(fish.health),
+      ichSpots(fish.ich),
+      velvetVeil(fish.velvet),
+      finRotFray(fish.finRot),
+    );
+    const fungus = fungusTufts(fish.fungus);
+    const pale = fryPallor(fish.growth);
+    this.signsB.setXYZW(n, fungus, pale, dropsyBelly(fish.dropsy), dropsyRaisedScales(fish.dropsy));
+    this.tailSignsB.setXYZW(n, fungus, pale, 0, 0);
+    this.gills?.pose(n, fish, behavior);
   }
 
   /**
@@ -746,6 +762,7 @@ export class FishLayer {
       this.signsA.setXYZW(n, DEAD_DULLNESS, 0, 0, 0);
       this.signsB.setXYZW(n, 0, 0, 0, 0);
       this.tailSignsB.setXYZW(n, 0, 0, 0, 0);
+      this.gills?.pose(n, body, null);
       n++;
     }
     return n;

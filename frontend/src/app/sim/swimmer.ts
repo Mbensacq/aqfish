@@ -133,6 +133,12 @@ export interface Fish {
    * `sim/aging.ts`, issue #857) ; absent : âge adulte tiré de la graine (`birthTime`).
    */
   readonly bornAt?: number;
+  /**
+   * Temps simulé de la dernière pastille aspirée au fond, en secondes
+   * (`sim/axolotl-suction.ts`, issue #1395) : transitoire, jamais sauvegardé ; absent sans prise
+   * récente. Lecture seule pour le rendu (`suctionPose`).
+   */
+  readonly suctionAt?: number;
   /** État du sous-générateur de l'entité (mulberry32, voir `prngNextState`). */
   readonly rng: number;
   // État au pas précédent (interpolation du rendu).

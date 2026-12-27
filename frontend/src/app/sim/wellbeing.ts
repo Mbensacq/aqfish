@@ -60,9 +60,9 @@ export const CATAPPA_HEALTH_FLOOR = HEALTH_FLOOR + 0.1;
 
 /**
  * Vrai si l'espèce cherche et mange les granulés (`sim/feeding.ts`). Les espèces qui marchent
- * sur le fond (axolotl) ou amphibies (grenouille, triton) n'ont pas encore de recherche de
- * nourriture : leur faim monte sans qu'on puisse les nourrir, elle ne compte donc pas dans
- * leur santé (seule l'eau compte).
+ * sur le fond ou amphibies (grenouille, triton) n'en cherchent pas : leur faim ne compte pas dans
+ * leur santé (seule l'eau compte). L'axolotl aspire les pastilles du fond depuis #1395, mais sa
+ * faim ne pèse pas encore sur sa santé (hors périmètre de #1395).
  */
 export function feedsOnPellets(def: SpeciesDefinition): boolean {
   return def.walker === undefined && def.amphibian === undefined;

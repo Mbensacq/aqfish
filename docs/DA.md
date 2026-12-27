@@ -94,7 +94,9 @@ la roche sur leurs flancs ; le contraste clair / noir les détache des deux.
 L'**axolotl** (#130, ADR 0035), seul dans le bac d'eau froide depuis #271 (ADR 0065) : corps rose axolotl, ventre blanc cassé,
 crête dorsale, pattes et nageoire de la queue rose poisson, trois branchies de chaque côté de
 la tête en rose nénuphar (plus soutenu que le corps, pour qu'elles se lisent de profil comme
-de dessus, où elles dépassent des flancs). Il reste rose sur le sable clair du fond.
+de dessus, où elles dépassent des flancs). Il reste rose sur le sable clair du fond. Quand il
+aspire une pastille (#1395), la bouche s'ouvre en noir au bout du museau et les branchies se
+rabattent contre le corps, 0,3 s.
 
 La **grenouille** du paludarium (#131, ADR 0036), sonneur oriental (_Bombina orientalis_)
 depuis #270 (ADR 0064) : corps trapu vert grenouille taché de noir (`koiNoir`), ventre rouge

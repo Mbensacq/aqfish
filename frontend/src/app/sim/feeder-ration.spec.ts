@@ -33,9 +33,7 @@ function animals(species: SpeciesId, count: number): Entity[] {
 
 describe('ration du distributeur réglée sur le bac (#1296)', () => {
   it('aucun granulé sans mangeur (#1333) ; un néon seul : deux granulés', () => {
-    // Avant #1333 : un lâcher de 5 paillettes au moins, même sans mangeur (axolotl seul).
     expect(feederRationPellets([])).toBe(0);
-    expect(feederRationPellets(animals('axolotl', 2))).toBe(0);
     expect(feederRationPellets(animals('grenouille', 3))).toBe(0);
     // 5/3 × 1,1 = 1,83 : deux granulés.
     expect(feederRationPellets(animals('neon', 1))).toBe(2);
@@ -43,8 +41,9 @@ describe('ration du distributeur réglée sur le bac (#1296)', () => {
 
   it('mangeurs de la ration comptés dans les effectifs (panneau, #1333)', () => {
     expect(hasFeederEaters(NO_FISH)).toBe(false);
-    expect(hasFeederEaters({ ...NO_FISH, axolotl: 2 })).toBe(false);
-    expect(hasFeederEaters({ ...NO_FISH, axolotl: 2, rouge: 1 })).toBe(true);
+    expect(hasFeederEaters({ ...NO_FISH, grenouille: 3, triton: 2 })).toBe(false);
+    expect(hasFeederEaters({ ...NO_FISH, axolotl: 2 })).toBe(true);
+    expect(hasFeederEaters({ ...NO_FISH, grenouille: 3, rouge: 1 })).toBe(true);
     expect(hasFeederEaters({ ...NO_FISH, corydora: 1 })).toBe(true);
     expect(hasFeederEaters({ ...NO_FISH, cerise: 3 })).toBe(true);
   });
@@ -53,6 +52,7 @@ describe('ration du distributeur réglée sur le bac (#1296)', () => {
     expect(dailyPellets('neon')).toBeCloseTo(5 / 3, 10);
     expect(dailyPellets('guppy')).toBeCloseTo(2, 10);
     expect(dailyPellets('corydora')).toBeCloseTo(1.25, 10);
+    expect(dailyPellets('axolotl')).toBeCloseTo(1, 10);
   });
 
   it('paillettes pour la pleine eau, granulés coulants pour le fond, arrondis au granulé', () => {
@@ -76,20 +76,31 @@ describe('ration du distributeur réglée sur le bac (#1296)', () => {
     });
   });
 
-  it('récif par défaut : 13 paillettes pour 3 clowns et 4 chirurgiens ; eau froide : rien', () => {
-    // Avant #1333 : 3 lâchers, 15 paillettes pour 11,4 mangées ; à l'eau froide, 5 pour personne.
+  it('récif par défaut : 13 paillettes pour 3 clowns et 4 chirurgiens ; eau froide : 3 granulés coulants (#1395)', () => {
+    // Avant #1333 : 3 lâchers, 15 paillettes pour 11,4 mangées.
     expect(feederRation(createDefaultWorld(1, 'recif').entities)).toEqual({
       flakePellets: 13,
       bottomPellets: 0,
     });
-    expect(feederRationPellets(createDefaultWorld(1, 'eaufroide').entities)).toBe(0);
+    // Deux axolotls, un granulé par jour chacun : 2 × 1,1 = 2,2, arrondi à 3.
+    expect(feederRation(createDefaultWorld(1, 'eaufroide').entities)).toEqual({
+      flakePellets: 0,
+      bottomPellets: 3,
+    });
   });
 
-  it('mangeurs du fond : corydoras, kuhli, ancistrus et charognards ; pas les nageurs', () => {
-    for (const species of ['corydora', 'kuhli', 'ancistrus', 'cerise', 'neritine'] as const) {
+  it('mangeurs du fond : corydoras, kuhli, ancistrus, axolotl et charognards ; pas les nageurs', () => {
+    for (const species of [
+      'corydora',
+      'kuhli',
+      'ancistrus',
+      'axolotl',
+      'cerise',
+      'neritine',
+    ] as const) {
       expect(eatsAtBottom(species)).toBe(true);
     }
-    for (const species of ['neon', 'guppy', 'axolotl', 'grenouille'] as const) {
+    for (const species of ['neon', 'guppy', 'triton', 'grenouille'] as const) {
       expect(eatsAtBottom(species)).toBe(false);
     }
   });
@@ -112,7 +123,7 @@ describe('ration du distributeur réglée sur le bac (#1296)', () => {
       flakePellets: fish.flakePellets,
       bottomPellets: Math.ceil(5 * dailyPellets('cerise') * FEEDER_RATION_MARGIN),
     });
-    expect(feederRation([...animals('neon', 10), ...animals('axolotl', 5)])).toEqual(fish);
+    expect(feederRation([...animals('neon', 10), ...animals('triton', 5)])).toEqual(fish);
     expect(feederRation([...animals('neon', 10), ...animals('grenouille', 5)])).toEqual(fish);
   });
 

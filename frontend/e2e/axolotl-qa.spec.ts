@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+
+import { advanceToWithFeedings, createDefaultWorld } from '../src/app/sim/world';
 import { ouvrirReglages } from './outils-panneau';
 
 /**
@@ -129,5 +131,28 @@ test.describe('Axolotl : parcours utilisateur', () => {
       shots.push(await hostEl(page).screenshot());
     }
     expect(shots[0].equals(shots[1])).toBe(true);
+  });
+
+  test('pastilles au fond : l’axolotl en aspire, l’image de l’aspiration est stable (#1395)', async ({
+    page,
+  }) => {
+    const query =
+      '?capture=1&seed=42&environnement=eaufroide&camera=front' +
+      '&nourrir=10:-0.18:0.13&nourriture=granules-coulants';
+    const feedings = [{ time: 10, x: -0.18, z: 0.13, kind: 'granules-coulants' as const }];
+    const world = createDefaultWorld(42, 'eaufroide');
+    const left = advanceToWithFeedings(world, 27, feedings).food.length;
+    // Témoin sans axolotl : ce qui manque avec eux a bien été aspiré.
+    const alone = { ...world, entities: [] };
+    expect(left).toBeLessThan(advanceToWithFeedings(alone, 27, feedings).food.length);
+
+    const errors = await open(page, `${query}&time=27`);
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-food', String(left));
+    const sucking = await page.screenshot({ animations: 'disabled' });
+    await open(page, `${query}&time=27`);
+    expect((await page.screenshot({ animations: 'disabled' })).equals(sucking)).toBe(true);
+    await open(page, `${query}&time=27.4`);
+    expect((await page.screenshot({ animations: 'disabled' })).equals(sucking)).toBe(false);
+    expect(errors).toEqual([]);
   });
 });

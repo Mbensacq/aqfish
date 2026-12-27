@@ -11,7 +11,7 @@ import { DEFAULT_DAY_LENGTH_SECONDS, type DayClock } from './daylight';
 import type { FeederGround } from './feeder-landing';
 import { feederMealPoint } from './feeder-meal-point';
 import { hungerPerSecond } from './feeding';
-import { PELLET_SATIATION } from './feeding-constants';
+import { PELLET_SATIATION, SUCTION_FEEDERS } from './feeding-constants';
 import type { FoodKind } from './food-kind-catalog';
 import { isScavenger } from './scavenging';
 import { SPECIES, type SpeciesId } from './species';
@@ -92,20 +92,21 @@ export function dailyPellets(species: SpeciesId): number {
 /**
  * Vrai si `species` mange au fond seulement : poisson dont la faim compte (`hungerCounts`) et
  * dont la tranche de repas ne dépasse pas `BOTTOM_FEEDING_MAX_RATIO`, ou charognard
- * (`isScavenger`, qui ne mange que les granulés posés).
+ * (`isScavenger`, qui ne mange que les granulés posés), ou l'axolotl, qui les aspire (#1395).
  */
 export function eatsAtBottom(species: SpeciesId): boolean {
   const def = SPECIES[species];
   return (
     isScavenger(species) ||
+    SUCTION_FEEDERS.has(species) ||
     (hungerCounts(def) && def.feeding.maxHeightRatio <= BOTTOM_FEEDING_MAX_RATIO)
   );
 }
 
 /**
  * Vrai si le distributeur nourrit `species` : sa part compte dans la ration (`feederRation`),
- * mangeur de granulés (`hungerCounts`) ou du fond (`eatsAtBottom`). Faux pour l'axolotl, les
- * grenouilles et les tritons, qui ne cherchent pas la nourriture.
+ * mangeur de granulés (`hungerCounts`) ou du fond (`eatsAtBottom`, axolotl compris). Faux pour
+ * les grenouilles et les tritons, qui ne cherchent pas la nourriture.
  */
 export function eatsFromFeeder(species: SpeciesId): boolean {
   return eatsAtBottom(species) || hungerCounts(SPECIES[species]);
@@ -133,8 +134,8 @@ export interface FeederRation {
  * (`hungerCounts`) ou les restes (charognard, comme au gros pas, `feedAnimalsInPlace`),
  * `dailyPellets` × `FEEDER_RATION_MARGIN` granulés ; la part des animaux du fond
  * (`eatsAtBottom`) en granulés coulants, le reste en paillettes, chaque part arrondie au granulé
- * supérieur. Aucun granulé sans mangeur (axolotl seul au bac d'eau froide : jusqu'à #1333, un
- * lâcher minimal y pourrissait chaque jour). Avant #1308, toute la ration tombait en paillettes
+ * supérieur. Aucun granulé sans mangeur (grenouilles seules, #1333). L'axolotl compte pour
+ * `dailyPellets` depuis qu'il aspire les pastilles du fond (#1395). Avant #1308, toute la ration tombait en paillettes
  * (deux par animal) : mangées en pleine eau, elles n'atteignaient jamais les corydoras.
  */
 export function feederRation(animals: readonly Entity[]): FeederRation {

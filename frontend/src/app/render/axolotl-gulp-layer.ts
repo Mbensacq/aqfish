@@ -11,6 +11,7 @@ import {
 } from 'three';
 
 import { AIR_GULP_WALKERS, gillBubbleRise, gulpMouth } from '../sim/axolotl-gulp';
+import { suctionPose } from '../sim/axolotl-suction';
 import { bodyScale } from '../sim/fish-growth';
 import { SPECIES, speciesVariantIndex, speciesVariants } from '../sim/species';
 import type { Fish } from '../sim/swimmer';
@@ -26,7 +27,7 @@ import {
 } from './fish-pose';
 import { mouthPlacement, type MouthPlacement } from './surface-gape-layer';
 
-/** Axolotls et tritons qui gobent l'air en même temps, au plus. */
+/** Axolotls et tritons qui gobent (air ou pastille) en même temps, au plus. */
 export const AXOLOTL_GULP_CAPACITY = 4;
 
 /** Intérieur de la bouche : l'œil de l'axolotl (sombre), couleur aussi de la tête du triton. */
@@ -56,7 +57,8 @@ function flatMesh(
  * bulle qui s'échappe des branchies et monte. Lecture seule du temps simulé et de la pose
  * (contrat de capture). Deux maillages instanciés alloués une fois et toujours tracés (zéro
  * instance hors du geste). Le triton qui monte respirer (#1393, `sim/newt-breath.ts`) ouvre la
- * bouche de même, sans bulle. Avec « Réduire les mouvements », ni bouche ni bulle.
+ * bouche de même, sans bulle. L'axolotl qui aspire une pastille au fond l'ouvre aussi (#1395,
+ * `sim/axolotl-suction.ts`). Avec « Réduire les mouvements », ni bouche ni bulle.
  */
 export class AxolotlGulpLayer {
   readonly object = new Group();
@@ -117,12 +119,17 @@ export class AxolotlGulpLayer {
     this.commit(this.bubbles, this.shownBubbles);
   }
 
-  /** Bouche et bulle de `fish`, s'il gobe l'air ou vient de le faire (places restantes). */
+  /** Bouche et bulle de `fish`, s'il gobe l'air ou une pastille, ou vient de le faire (places restantes). */
   private placeFish(fish: Fish, alpha: number, seed: number, frame: BehaviorFrame): void {
     const half = SPECIES[fish.species].bodyLength / 2;
     const room = AXOLOTL_GULP_CAPACITY;
     const gape =
-      this.shownMouths < room ? gulpMouth(fish, seed, frame.time, this.surfaceY, half) : 0;
+      this.shownMouths < room
+        ? Math.max(
+            gulpMouth(fish, seed, frame.time, this.surfaceY, half),
+            suctionPose(fish, frame.time),
+          )
+        : 0;
     const rise =
       this.shownBubbles < room ? gillBubbleRise(fish, seed, frame.time, this.surfaceY, half) : -1;
     if (gape <= 0 && rise < 0) {

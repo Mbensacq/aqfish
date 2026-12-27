@@ -719,8 +719,8 @@ export const KOI: SpeciesDefinition = {
  * - `bodyLength` (9 cm sans la queue, 13 cm en tout) : **approximation de jeu**, plus petit
  *   qu'un axolotl adulte réel (référence à consulter : AmphibiaWeb, Ambystoma mexicanum ;
  *   non vérifiée ici), pour tenir dans les 21 cm d'eau du paludarium.
- * - Solitaire (pas de banc). Alimentation générique (hors périmètre de #130) : mange un
- *   granulé qui passe à sa portée près du fond, sans le chercher.
+ * - Solitaire (pas de banc). Affamé, il rejoint une pastille posée au fond et l'aspire (#1395,
+ *   `sim/axolotl-suction.ts`).
  */
 export const AXOLOTL: SpeciesDefinition = {
   id: 'axolotl',
@@ -749,7 +749,8 @@ export const AXOLOTL: SpeciesDefinition = {
   },
   feeding: {
     hungerRate: 1 / 300,
-    perceptionRadius: 0.2,
+    // Odorat : sent une pastille à travers le bac (#1395, approximation de jeu).
+    perceptionRadius: 0.6,
     turnRate: 1,
     minHeightRatio: 0,
     maxHeightRatio: 0.3,

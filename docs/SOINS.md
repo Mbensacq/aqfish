@@ -442,6 +442,12 @@ non démontré.
   « aident à décourager parasites et champignons » mais « ne sont pas essentiels », pH de 6,5 à 8.
 - **Désaccord** : une clinique vétérinaire (MEAMS) recommande une salinité de 0 g/L et moins de
   21 °C. Le jeu peut montrer qu'une légère salinité de laboratoire est tolérée sans l'imposer.
+- **Nourriture** : adultes en laboratoire, 5 à 7 gros granulés de saumon 2 à 3 fois par semaine ;
+  retirer vite les restes, qui libèrent de l'ammoniaque en se décomposant (PMC10948202).
+- **Dans le jeu** (issue #1395, `sim/axolotl-suction.ts`, `sim/world-feeder.ts`) : un granulé
+  coulant par axolotl et par jour, plus la marge du distributeur ; il le sent à 60 cm, marche
+  vers lui et l'aspire, bouche ouverte 0,3 s. **Approximations de jeu** : la ration est étalée
+  sur tous les jours, l'aspiration allongée pour se voir.
 
 **Merck, amphibiens en général** : eau exempte de chlore, d'ammoniaque, de nitrite, de pesticides
 et de métaux lourds ; chloramine cassée par un agent spécifique (thiosulfate de sodium) puis

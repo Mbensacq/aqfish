@@ -22,6 +22,7 @@ haut de sa section.
   `git log origin/main..HEAD --format='%an <%ae> | %cn <%ce>'`. Un commit mal attribué déjà
   poussé sur une branche partagée n'est pas réécrit : le signaler dans la note de phase ; sur
   une branche `cycle/…`, le corriger avant la fusion. (2026-12-26)
+
 - **La couverture v8 quintuple la durée des simulations longues** (cycle 522, #1313) : même
   spec en local, `world-feeder-eaufroide.spec.ts` passe de 1,5 s de tests sans couverture à
   7,7 s avec (v8), 6,3 s avec istanbul (plus 8 s d'instrumentation : pas mieux) ;
@@ -3216,9 +3217,21 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   gobée se posait sur `fish.x/yaw` bruts, avec un ordre d'angles par défaut (`XYZ`) au lieu de
   celui du corps (`YZX`). Toute pièce attachée à un poisson passe par `FishOrientation`
   (`render/fish-pose.ts`) : pose interpolée (`alpha`), ondulation et gestes. (2026-12-25)
+- **Marcheur du fond envoyé vers un point : le décor le bloque ou l'arrête net** (cycle 553,
+  #1395) : au bac d'eau froide, garder `wallMargin` (7 cm) ferme presque tout le milieu du bac, et
+  les pastilles glissent à 4 cm du décor (`slideOffDecor`). Trois réglages ont été nécessaires, vérifiés
+  sur neuf graines (9 pastilles sur 9 perdues avant, 1 à 3 après) : une marge plus petite pour
+  aller manger (`SUCTION_CLEARANCE`), un trajet qui tolère d'être déjà plus près que sa marge
+  (sinon la cible clignote à chaque virage) et un pas refusé qui glisse le long de l'obstacle
+  (sinon il reste collé jusqu'à ce que la pastille pourrisse). Une seule graine ne prouve rien.
+  (2026-12-27)
+- **Shader d'une seule espèce de poisson : lui donner sa clé de programme** (cycle 553, #1395) :
+  Three.js met en cache les programmes d'après le texte de `onBeforeCompile`. Un ajout réservé à
+  une espèce doit aussi définir `material.customProgramCacheKey` (`render/gill-fold.ts`), sinon
+  l'espèce compilée en premier impose son shader aux autres. (2026-12-27)
 - **`stepWalker` prend un entourage, plus d'arguments de position** (cycle 540, #1378) : les
   obstacles et les voisins passent par `WalkerSurroundings` (`{ obstacles, others, foodInTank,
-  intensity, temperature }`, champs facultatifs), rempli une fois par pas par
+intensity, temperature }`, champs facultatifs), rempli une fois par pas par
   `walkerSurroundingsInto` ; ajouter un champ là plutôt qu'un paramètre (limite de 5, exception
   à 7). Pendant la montée et la gobée de la bouffée d'air de l'axolotl (`sim/axolotl-gulp.ts`),
   le museau monte **jusqu'à la surface** (`hard.maxY + surfaceMargin`), au-dessus de la limite

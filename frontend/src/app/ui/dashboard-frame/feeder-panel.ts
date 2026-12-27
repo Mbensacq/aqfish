@@ -76,8 +76,8 @@ export class FeederPanel {
   /** Distributeur du bac ; `null` : aucun posé. */
   readonly feeder = input<FeederReadout | null>(null);
   /**
-   * Vrai si aucun animal du bac ne mange la ration (`hasFeederEaters`, #1333) : axolotl seul au
-   * bac d'eau froide. Le distributeur ne lâche alors rien ; le panneau le dit.
+   * Vrai si aucun animal du bac ne mange la ration (`hasFeederEaters`, #1333) : grenouilles
+   * seules au paludarium. Le distributeur ne lâche alors rien ; le panneau le dit.
    */
   readonly idle = input(false);
   /** Pose (heures), change les heures ou retire (`null`) le distributeur. */
