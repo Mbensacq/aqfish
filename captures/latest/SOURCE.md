@@ -1,6 +1,6 @@
-# Captures du cycle 554
+# Captures du cycle 555
 
-- Branche : cycle/c554-grand-bac-decor (PR #1413)
-- Commit : 3e4ad21a (code de la PR ; le commit suivant n’ajoute qu’un test e2e)
+- Branche : cycle/c555-animal-malade-lisible (PR #1415)
+- Commit : e017d14f (code de la PR ; le commit suivant n'ajoute qu'un test e2e)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- 4 images changent (grand-bac, petit-bac, piece-grand-bac, side-piece-grand-bac), les autres identiques à l’octet à la série du cycle 553
+- 6 images changent, toutes avec des animaux affamés (side-affames, three-quarter-affames, alerte-animaux, les trois tableau-de-bord-alerte) ; les autres identiques à l'octet à la série du cycle 554
