@@ -20140,10 +20140,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T09:55:56.889Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T09:56:30.769Z",
+          "note": "Issue #1400 : les gobies du récif atteignent leur terrier (S), plan du sprint 80 ; 28 issues dette, sous le seuil ; identité Git réglée avant le premier commit d'état"
         }
       },
       "metriques": {}
