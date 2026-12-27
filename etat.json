@@ -20116,10 +20116,10 @@
           "note": "PR #1416 : la pluie se voit en trois-quarts (~20 gouttes, aucune sur le fond), CI verte ; verify complet non lancé en local (npm test interrompu à 10 min, preuve : CI) ; pied Generated ajouté par l'environnement à la PR, non retiré"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T08:38:46.507Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T09:14:30.870Z",
+          "note": "Verdict OK, 0 bug, captures publiées, 1 e2e ajouté (4baec265, CI verte) ; verify complet non lancé en local ; commit d'état « qa en-cours » parti au nom de Claude (identité réglée juste après) ; pied Generated toujours dans la PR"
         }
       },
       "metriques": {}
