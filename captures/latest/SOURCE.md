@@ -1,6 +1,6 @@
-# Captures du cycle 556
+# Captures du cycle 557
 
-- Branche : cycle/c556-pluie-trois-quarts (PR #1416)
-- Commit : ba4f7809 (code de la PR ; le commit suivant n'ajoute qu'un test e2e)
+- Branche : cycle/c557-gobies-terrier (PR #1418)
+- Commit : 5e558742 (code de la PR ; le commit suivant n'ajoute qu'un test e2e)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- Une seule image change par rapport au cycle 555 : bassin-three-quarter-pluie ; les autres identiques à l'octet
+- Quatre images changent par rapport au cycle 556 : recif-{front,three-quarter}-{lot2,lot3} (gobies) ; les autres identiques à l'octet
