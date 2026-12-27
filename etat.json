@@ -20280,7 +20280,7 @@
       "debut": "2026-12-27T23:41:51.856Z",
       "type": "fonctionnalite",
       "issue": 1417,
-      "pr": null,
+      "pr": 1424,
       "version": null,
       "phases": {
         "planif": {
