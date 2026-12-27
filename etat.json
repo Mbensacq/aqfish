@@ -20048,6 +20048,12 @@
           "debut": "2026-12-27T04:13:15.109Z",
           "fin": "2026-12-27T04:54:16.790Z",
           "note": "Verdict OK, 0 bug, captures publiées, 1 e2e ajouté ; CI verte sur fdcc2952 ; verify complet non lancé en local"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T04:55:20.798Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
