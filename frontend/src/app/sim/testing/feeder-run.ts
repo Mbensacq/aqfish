@@ -107,10 +107,11 @@ export function feederRun(seed: number, days: number): FeederRun {
   return run;
 }
 
-/** Faim d'un animal à la fin d'un jour (`feederTankRun`). */
+/** Faim et santé d'un animal à la fin d'un jour (`feederTankRun`). */
 export interface AnimalHunger {
   readonly species: SpeciesId;
   readonly hunger: number;
+  readonly health: number;
 }
 
 /** Relevés d'une simulation au pas fin d'un bac par défaut avec le distributeur (#1333). */
@@ -119,7 +120,7 @@ export interface FeederTankRun {
   readonly dropped: number;
   /** Granulés retirés en pourrissant, non mangés. */
   readonly rotten: number;
-  /** Faim de chaque animal à la fin de chaque jour (un tableau par jour). */
+  /** Faim et santé de chaque animal vivant à la fin de chaque jour (un tableau par jour). */
   readonly dayEnd: readonly (readonly AnimalHunger[])[];
 }
 
@@ -153,7 +154,9 @@ export function feederTankRun(
       tracker.update(world.food);
     }
     if (hour % 24 === 0) {
-      dayEnd.push(world.entities.map(({ species, hunger }) => ({ species, hunger })));
+      dayEnd.push(
+        world.entities.map(({ species, hunger, health }) => ({ species, hunger, health })),
+      );
     }
   }
   const run = { dropped: world.nextFoodId - firstFoodId, rotten: tracker.rotten, dayEnd };

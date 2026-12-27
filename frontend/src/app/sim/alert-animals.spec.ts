@@ -58,6 +58,16 @@ describe('alertTargets (#483)', () => {
     ]);
   });
 
+  it('faim : l’axolotl affamé est désigné, la grenouille non (#1411)', () => {
+    const animals = [
+      animal(1, 'axolotl', { hunger: 1 }),
+      animal(2, 'axolotl', { hunger: 0.9 }),
+      animal(3, 'grenouille', { hunger: 1 }),
+    ];
+    expect(alertTargets(animals, CALM).hunger.ids).toEqual([1]);
+    expect(alertTargets(animals.slice(1), CALM).hunger.ids).toEqual([2]);
+  });
+
   it('température : seules les espèces hors de leur plage tolérée', () => {
     const { max } = speciesSheet('neon').temperatureTolerated.value;
     const guppyMax = speciesSheet('guppy').temperatureTolerated.value.max;

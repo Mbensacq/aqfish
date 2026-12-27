@@ -82,9 +82,16 @@ describe('mortalité : risque (fonction pure)', () => {
     expect(diseaseCause(weak())).toBe(0);
   });
 
-  it('le jeûne ne compte pas pour une espèce qui ne mange pas les granulés', () => {
-    expect(mortalityRate(weak({ species: 'axolotl', hunger: 1 }), false)).toBe(0);
-    expect(mortalityRate(weak({ species: 'axolotl' }), true)).toBe(MORTALITY_RATE_PER_CAUSE);
+  it('le jeûne ne compte pas pour une espèce qui ne cherche pas la nourriture', () => {
+    expect(mortalityRate(weak({ species: 'grenouille', hunger: 1 }), false)).toBe(0);
+    expect(mortalityRate(weak({ species: 'grenouille' }), true)).toBe(MORTALITY_RATE_PER_CAUSE);
+  });
+
+  it('le jeûne de l’axolotl compte comme celui d’un poisson (#1411)', () => {
+    const starved = weak({ species: 'axolotl', hunger: STARVING_HUNGER });
+    expect(mortalityRate(starved, false)).toBe(MORTALITY_RATE_PER_CAUSE);
+    expect(mortalityRate(weak({ species: 'axolotl', hunger: 0.99 }), false)).toBe(0);
+    expect(mortalityRate(weak({ species: 'axolotl', hunger: 1, health: 1 }), false)).toBe(0);
   });
 
   it('santé non finie : aucun risque (état corrompu)', () => {

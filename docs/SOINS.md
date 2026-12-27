@@ -446,8 +446,11 @@ non démontré.
   retirer vite les restes, qui libèrent de l'ammoniaque en se décomposant (PMC10948202).
 - **Dans le jeu** (issue #1395, `sim/axolotl-suction.ts`, `sim/world-feeder.ts`) : un granulé
   coulant par axolotl et par jour, plus la marge du distributeur ; il le sent à 60 cm, marche
-  vers lui et l'aspire, bouche ouverte 0,3 s. **Approximations de jeu** : la ration est étalée
-  sur tous les jours, l'aspiration allongée pour se voir.
+  vers lui et l'aspire, bouche ouverte 0,3 s. Depuis #1411, sa faim compte comme celle d'un
+  poisson : affamé au maximum, il perd de la santé, déclenche l'alerte et peut mourir. Le
+  distributeur pose sa ration devant la vitre avant ; au paludarium, sans distributeur, il se
+  nourrit à la main. **Approximations de jeu** : la ration est étalée sur tous les jours,
+  l'aspiration allongée pour se voir.
 
 **Merck, amphibiens en général** : eau exempte de chlore, d'ammoniaque, de nitrite, de pesticides
 et de métaux lourds ; chloramine cassée par un agent spécifique (thiosulfate de sodium) puis

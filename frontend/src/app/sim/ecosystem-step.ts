@@ -130,7 +130,7 @@ function stepEcosystemInPlace(world: MutableWorld, dt: number, liters: number): 
 
 /**
  * Repas sans nage, **en modifiant** `world` : chaque animal dont la faim compte
- * (`hungerCounts` : granulés, ou pastilles des néritines, #833) ou charognard (restes tombés
+ * (`hungerCounts` : granulés, pastilles des néritines, #833, ou de l'axolotl, #1411) ou charognard (restes tombés
  * au fond, #836) et a faim (`isHungry`) en mange jusqu'à ne plus avoir faim, de masse
  * `MEAN_PELLET_MASS` chacun ; l'ammoniaque des repas entre dans l'eau
  * (`addEatenFoodInPlace`, ADR 0168) et encrasse l'éponge du filtre (#1163) dans `liters` litres (défaut : ceux du monde). Rien ne

@@ -1,5 +1,6 @@
 import { assertSeed, deriveSeed, prngOutput } from '../core/random/prng';
 import { growHunger } from './feeding';
+import { SUCTION_FEEDERS } from './feeding-constants';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import {
   SPECIES,
@@ -423,7 +424,10 @@ interface WalkStep {
   burst: number;
   /** Approche d'une pastille à aspirer (#1395), ou `null`. */
   meal: SuctionApproach | null;
-  /** Distance gardée aux obstacles, en mètres : `wallMargin`, moins en allant manger (#1395). */
+  /**
+   * Distance gardée aux obstacles, en mètres : `wallMargin`, ou `SUCTION_CLEARANCE` pour une
+   * espèce qui aspire (`mealApproachInPlace`).
+   */
   margin: number;
   /** Poisson approché (#656), ou `null` ; atteint quand l'animal est dessous. */
   visited: WalkerNeighbor | null;
@@ -494,6 +498,10 @@ const MEAL_PLACE: Mutable<SuctionPlace> = {
 /**
  * Pastille à aspirer (#1395) : un affamé qui en sent une abandonne la nage de son créneau et
  * marche vers elle ; sinon (et pour toute autre espèce), rien ne change.
+ *
+ * Une espèce qui aspire garde `SUCTION_CLEARANCE` aux obstacles repas ou non (#1411) : revenue à
+ * `wallMargin` après un repas près du décor, elle pouvait rester figée des jours dans une poche
+ * entre deux rochers. Elle tourne toujours dès `wallMargin` (`isBlockedAhead`).
  */
 function mealApproachInPlace(c: WalkStep, food: readonly FoodPellet[]): void {
   MEAL_PLACE.hard = c.bounds.hard;
@@ -501,7 +509,7 @@ function mealApproachInPlace(c: WalkStep, food: readonly FoodPellet[]): void {
   MEAL_PLACE.clearance =
     food.length === 0 ? 0 : obstacleClearance(c.fish.x, c.fish.y, c.fish.z, c.blockers);
   c.meal = suctionApproachInto(c.fish, food, MEAL_PLACE, MEAL);
-  c.margin = c.meal === null ? c.def.wallMargin : SUCTION_CLEARANCE;
+  c.margin = SUCTION_FEEDERS.has(c.fish.species) ? SUCTION_CLEARANCE : c.def.wallMargin;
   if (c.meal !== null) {
     c.phase.mode = 'marche';
   }

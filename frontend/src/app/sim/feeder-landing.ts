@@ -139,3 +139,34 @@ function slideToFreeGround(
   }
   return end;
 }
+
+/**
+ * Écart à la vitre avant du repas des espèces qui aspirent au fond (`feederFrontPoint`), en
+ * mètres : 5 cm, un peu plus que la dispersion d'un lâcher (`FOOD_DROP_RADIUS`). L'axolotl y pose
+ * le museau sans buter contre la vitre. **Approximation de jeu.**
+ */
+export const FEEDER_FRONT_INSET = 0.05;
+
+/**
+ * Point d'arrivée de la part du fond pour les espèces qui aspirent (`SUCTION_FEEDERS`, #1411) :
+ * au milieu de la largeur, devant la vitre avant (`FEEDER_FRONT_INSET`), ou le premier sol libre
+ * (`isFreeGround`) en reculant vers le milieu du bac ; le milieu si tout est couvert. Au milieu
+ * (`feederBottomDropPoint`), les pastilles du bac d'eau froide tombaient entre le bois et la
+ * roche : l'axolotl ne trouvait pas de chemin, ou restait perché au-dessus. Six jours au pas
+ * fin : un axolotl affamé un à quatre jours dans 3 bacs sur 32 ; avec ce point et la marge de
+ * marche `SUCTION_CLEARANCE`, dans aucun sur 40. **Approximation de jeu.**
+ */
+export function feederFrontPoint(
+  decor: readonly DecorItem[],
+  ground: FeederGround,
+): { readonly x: number; readonly z: number } {
+  const middle = feederBottomDropPoint(ground.water);
+  const front = Math.max(middle.z, ground.water.maxZ - FEEDER_FRONT_INSET);
+  for (let step = 0; step < FEEDER_SLIDE_STEPS; step++) {
+    const z = front + ((middle.z - front) * step) / FEEDER_SLIDE_STEPS;
+    if (isFreeGround(decor, middle.x, z, ground)) {
+      return { x: middle.x, z };
+    }
+  }
+  return middle;
+}

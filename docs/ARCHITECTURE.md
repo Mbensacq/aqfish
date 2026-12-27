@@ -223,10 +223,12 @@ simulation testable et les captures reproductibles.
   identifiants (un granulé, un seul mangeur). Sans granulé, nage inchangée. L'axolotl mange à
   part (#1395, `sim/axolotl-suction.ts`) : `stepWalker` le mène à une pastille posée, qu'il
   aspire au museau (`floorMealsInPlace`, après `eatMassInPlace`) ; `Fish.suctionAt`, transitoire
-  et jamais sauvegardé, donne la pose au rendu (`suctionPose`).
+  et jamais sauvegardé, donne la pose au rendu (`suctionPose`). La part du fond du distributeur
+  tombe pour lui devant la vitre avant (`feederFrontPoint`, `sim/feeder-landing.ts`, #1411).
 - **Santé** (#208, ADR 0054, `sim/wellbeing.ts` ; bornes, `vigor` et `dullness` dans `sim/health-scale.ts`, sans dépendance, #687) : `Fish.health` ∈ [0,2 ; 1], avancée en
   fin de pas (après les repas et l'eau), sans hasard ni allocation : baisse tant que la faim
-  vaut 1 (espèces qui mangent les granulés) ou que l'eau est « mauvaise » (`waterQuality`),
+  vaut 1 (espèces dont la faim compte, `hungerCounts` : toutes sauf grenouille et triton, axolotl
+  compris depuis #1411) ou que l'eau est « mauvaise » (`waterQuality`),
   et deux fois moins vite pour un pH hors de la plage tolérée de l'espèce (#236,
   `PH_STRESS`), remonte deux fois plus lentement sinon. Sous 1, déplacement multiplié par `vigor` (0,6 au
   plancher) et couleurs ternies au rendu (`dullness`, attribut d'instance de `FishLayer`) ;

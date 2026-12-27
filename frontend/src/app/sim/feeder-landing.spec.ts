@@ -4,7 +4,9 @@ import { feederBottomDropPoint, feederDropPoint } from './auto-feeder';
 import type { DecorItem } from './decor';
 import {
   FEEDER_FLAKE_THROW,
+  FEEDER_FRONT_INSET,
   feederFlakePoint,
+  feederFrontPoint,
   isFreeGround,
   type FeederGround,
 } from './feeder-landing';
@@ -80,4 +82,42 @@ describe('point d’arrivée des paillettes du distributeur (#1308)', () => {
       expect(t).toBeLessThanOrEqual(1);
     },
   );
+});
+
+describe('part du fond devant la vitre avant, pour l’axolotl (#1411)', () => {
+  const cold = createDefaultWorld(1, 'eaufroide');
+  const ground: FeederGround = groundFor(cold);
+  const middle = feederBottomDropPoint(ground.water);
+  const front = ground.water.maxZ - FEEDER_FRONT_INSET;
+
+  it('bac d’eau froide par défaut : sol libre au pied de la vitre, au milieu de la largeur', () => {
+    const point = feederFrontPoint(cold.decor, ground);
+    expect(point).toEqual({ x: middle.x, z: front });
+    expect(isFreeGround(cold.decor, point.x, point.z, ground)).toBe(true);
+  });
+
+  it('roche devant la vitre : le premier sol libre en reculant vers le milieu', () => {
+    const rock = cold.decor.find((item) => item.kind === 'rock') as DecorItem;
+    const blocked: DecorItem[] = [{ ...rock, x: middle.x, z: front, scale: 0.5 }];
+    expect(isFreeGround(blocked, middle.x, front, ground)).toBe(false);
+    const point = feederFrontPoint(blocked, ground);
+    expect(point.z).toBeLessThan(front);
+    expect(point.z).toBeGreaterThan(middle.z);
+    expect(isFreeGround(blocked, point.x, point.z, ground)).toBe(true);
+  });
+
+  it('décor partout sur le trajet : le milieu du bac', () => {
+    const rock = cold.decor.find((item) => item.kind === 'rock') as DecorItem;
+    const wall = Array.from({ length: 25 }, (_, i) => ({
+      ...rock,
+      x: middle.x,
+      z: front + ((middle.z - front) * i) / 24,
+    }));
+    expect(feederFrontPoint(wall, ground)).toEqual(middle);
+  });
+
+  it('eau plus étroite que l’écart à la vitre : le milieu', () => {
+    const narrow = { ...ground, water: { ...ground.water, minZ: -0.02, maxZ: 0.02 } };
+    expect(feederFrontPoint([], narrow)).toEqual(feederBottomDropPoint(narrow.water));
+  });
 });
