@@ -1,13 +1,17 @@
 import { MAX_SEED } from '../core/random/prng';
 import { bubbleSourceFor, createBubbleBuffer, DEFAULT_BUBBLE_SOURCE, MAX_BUBBLES } from './bubbles';
 import {
+  clampDecorPosition,
   decorFootprint,
+  decorItemsOverlap,
   DECOR_EDGE_MARGIN,
   floatAtSurface,
   moveDecorItem,
   setDecorInPlace,
 } from './decor-edit';
-import { isFloatingPlant, validateDecorItem } from './decor';
+import { isFloatingPlant, validateDecorItem, type DecorItem } from './decor';
+import { decorStacks, isDecorItemSupported } from './decor-release';
+import type { Egg } from './eggs';
 import {
   environmentWater,
   PLACE_CACHE_LIMIT,
@@ -181,6 +185,10 @@ describe('setTankDimensionsInPlace (#171)', () => {
     world.decor.forEach((item, i) => {
       const { x, z, elevation, ...rest } = item;
       const { x: bx, z: bz, elevation: be, ...beforeRest } = before[i];
+      const [sx, sz] = [
+        bx * (SMALL.width / DEFAULT_TANK.width),
+        bz * (SMALL.depth / DEFAULT_TANK.depth),
+      ];
       expect(rest).toEqual(beforeRest);
       // Une plante flottante (radeaux du bac tropical, #963) suit la surface de l'eau ; les
       // autres gardent leur élévation.
@@ -191,26 +199,15 @@ describe('setTankDimensionsInPlace (#171)', () => {
       const fits = (v: number, half: number) => v === 0 || Math.abs(v) + reach <= half + 1e-9;
       expect(fits(x, SMALL.width / 2)).toBe(true);
       expect(fits(z, SMALL.depth / 2)).toBe(true);
-      // Un élément qui tenait déjà garde sa position exacte.
-      if (Math.abs(bx) + reach <= SMALL.width / 2 && Math.abs(bz) + reach <= SMALL.depth / 2) {
-        expect([x, z]).toEqual([bx, bz]);
+      // Position relative gardée (#185) tant que l'emprise y tient.
+      if (Math.abs(sx) + reach <= SMALL.width / 2 && Math.abs(sz) + reach <= SMALL.depth / 2) {
+        expect([x, z]).toEqual([sx, sz]);
       }
     });
     // Obstacles recalculés comme à la création, depuis le décor ramené.
     const rebuilt = createWorld(world.seed, [], [], world.decor, world);
     expect(world.obstacles).toEqual(rebuilt.obstacles);
   }, 30_000);
-
-  it('agrandir laisse le décor en place', () => {
-    const world = busyWorld();
-    const before = world.decor.map((item) => ({ ...item }));
-    setTankDimensionsInPlace(world, LARGE);
-    // Seuls les radeaux flottants (#963) remontent avec la surface de l'eau.
-    expect(world.decor).toEqual(before.map((item) => floatAtSurface(item, world)));
-    expect(world.decor.filter((item) => !isFloatingPlant(item))).toEqual(
-      before.filter((item) => !isFloatingPlant(item)),
-    );
-  });
 
   it('borne l’élévation d’un élément posé à la hauteur du bac', () => {
     const world = cloneWorld(createDefaultWorld(5));
@@ -288,6 +285,135 @@ describe('setTankDimensionsInPlace (#171)', () => {
     const b = resized(createDefaultWorld(11), SMALL);
     advanceInPlace(a, 300);
     expect(a).toEqual(advance(b, 300));
+  });
+});
+
+describe('décor réparti selon les proportions du bac (#185)', () => {
+  const ROCK: DecorItem = { kind: 'rock', x: 0.2, z: 0.05, rotation: 0.4, scale: 1, seed: 42 };
+
+  /** Positions relatives (fraction de la longueur et de la profondeur) du décor de `world`. */
+  function relative(world: World): [number, number][] {
+    const { width, depth } = placeDimensions(world);
+    return world.decor.map((item) => [item.x / width, item.z / depth]);
+  }
+
+  function expectSameRelative(actual: World, expected: World): void {
+    const wanted = relative(expected);
+    relative(actual).forEach(([x, z], i) => {
+      expect(x).toBeCloseTo(wanted[i][0], 9);
+      expect(z).toBeCloseTo(wanted[i][1], 9);
+    });
+  }
+
+  for (const id of ['tropical', 'eaufroide'] as const) {
+    it(`${id} porté à 200 × 90 × 90 : chaque élément garde sa position relative`, () => {
+      const world = createDefaultWorld(42, id);
+      expect(world.decor.length).toBeGreaterThan(0);
+      expectSameRelative(resized(world, LARGE), world);
+    });
+  }
+
+  // Une grande plante du décor de départ dépasse déjà de 1 cm sa borne d'emprise au fond du bac :
+  // tout redimensionnement l'y ramène.
+  it('agrandir puis revenir : décor d’origine au nanomètre, emprise bornée', () => {
+    const world = createDefaultWorld(42);
+    const back = resized(resized(world, LARGE), DEFAULT_TANK);
+    back.decor.forEach((item, i) => {
+      const { x, z } = world.decor[i];
+      const home = clampDecorPosition(item, x, z, 'tropical')!;
+      expect(item.x).toBeCloseTo(home.x, 9);
+      expect(item.z).toBeCloseTo(home.z, 9);
+      expect(Math.hypot(home.x - x, home.z - z)).toBeLessThan(0.01);
+    });
+  });
+
+  it('réduire puis revenir : un élément borné s’écarte au plus de son emprise agrandie', () => {
+    const world = createDefaultWorld(42);
+    const back = resized(resized(world, SMALL), DEFAULT_TANK);
+    back.decor.forEach((item, i) => {
+      const reach = Math.max(decorFootprint(item), DECOR_EDGE_MARGIN);
+      const before = world.decor[i];
+      const [kx, kz] = [DEFAULT_TANK.width / SMALL.width, DEFAULT_TANK.depth / SMALL.depth];
+      expect(Math.abs(item.x - before.x)).toBeLessThanOrEqual(reach * kx);
+      expect(Math.abs(item.z - before.z)).toBeLessThanOrEqual(reach * kz);
+      expect(validateDecorItem(item, DEFAULT_TANK)).toEqual([]);
+    });
+  });
+
+  it('un décor déplacé à la main garde sa nouvelle position relative', () => {
+    const world = cloneWorld(createDefaultWorld(42));
+    setDecorInPlace(world, moveDecorItem(world.decor, 0, 0.31, -0.07, world)!);
+    const large = resized(world, LARGE);
+    expectSameRelative(large, world);
+    expect(large.decor[0].x).toBeCloseTo((world.decor[0].x * LARGE.width) / 1.2, 9);
+  });
+
+  it('changer la hauteur seule ne répartit rien : position exacte, emprise bornée', () => {
+    const world = createDefaultWorld(42);
+    const taller = resized(world, { ...DEFAULT_TANK, height: 0.9 });
+    taller.decor.forEach((item, i) => {
+      const { x, z } = world.decor[i];
+      expect({ x: item.x, z: item.z }).toEqual(clampDecorPosition(item, x, z, 'tropical'));
+    });
+  });
+
+  it('un empilement se déplace d’un bloc : rien ne glisse de son support', () => {
+    const upright = { ...ROCK, scale: 0.6, seed: 7, x: ROCK.x + 0.02, elevation: 0 };
+    // Plus basse élévation à laquelle le petit rocher ne pénètre plus celui qui le porte.
+    let elevation = 0;
+    while (decorItemsOverlap(ROCK, { ...upright, elevation })) {
+      elevation += 0.002;
+    }
+    const alone: DecorItem = { ...ROCK, x: -0.4, z: -0.1, seed: 3 };
+    const world = cloneWorld(createDefaultWorld(42));
+    setDecorInPlace(world, [{ ...upright, elevation }, alone, ROCK]);
+    expect(decorStacks(world.decor)).toEqual([2, 1, 2]);
+    const { decor } = resized(world, LARGE);
+    expect(decor[2].x).toBeCloseTo((ROCK.x * LARGE.width) / DEFAULT_TANK.width, 9);
+    expect(decor[0].x - decor[2].x).toBeCloseTo(0.02, 9);
+    expect(decor[0].z - decor[2].z).toBeCloseTo(0, 9);
+    expect(decor[0].elevation).toBe(elevation);
+    expect(isDecorItemSupported(decor, 0)).toBe(true);
+  });
+
+  it('un élément élevé sans appui suit les proportions, seul', () => {
+    const lost: DecorItem = { ...ROCK, elevation: 0.4 };
+    expect(decorStacks([lost, { ...ROCK, x: -0.4 }])).toEqual([0, 1]);
+    expect(decorStacks([])).toEqual([]);
+  });
+
+  it('les œufs d’une plante ou d’un rocher suivent leur support, ceux de la vitre restent', () => {
+    const world = cloneWorld(createDefaultWorld(42));
+    const plant = world.decor.findIndex((item) => item.kind === 'plant');
+    const rock = world.decor.findIndex((item) => item.kind === 'rock');
+    const egg = (n: number, surface: Egg['surface']): Egg => ({
+      species: 'corydora',
+      x: world.decor[n].x + 0.005,
+      y: 0.1,
+      z: world.decor[n].z,
+      age: 0,
+      surface,
+    });
+    const glass: Egg = { ...egg(plant, 'vitre'), x: 0.59 };
+    world.eggs = [egg(plant, 'plante'), egg(rock, 'rocher'), glass];
+    const large = resized(world, LARGE);
+    [plant, rock].forEach((n, k) => {
+      expect(large.eggs![k].x - large.decor[n].x).toBeCloseTo(0.005, 9);
+      expect(large.eggs![k].z - large.decor[n].z).toBeCloseTo(0, 9);
+    });
+    expect(large.eggs![2]).toEqual(glass);
+    // Sans plante ni rocher pour les porter, ils ne bougent pas.
+    const orphan = cloneWorld(createWorld(42, [], [], []));
+    orphan.eggs = [egg(plant, 'plante')];
+    expect(resized(orphan, LARGE).eggs).toEqual(orphan.eggs);
+  });
+
+  it('un bac agrandi puis sauvegardé n’est pas réparti une seconde fois au chargement', () => {
+    const large = resized(createDefaultWorld(42), LARGE);
+    const reread = parseWorld(serializeWorld(large));
+    expect(reread.ok && reread.world.decor).toEqual(large.decor);
+    // Mêmes dimensions demandées de nouveau : rien ne bouge.
+    expect(resized(large, LARGE).decor).toEqual(large.decor);
   });
 });
 

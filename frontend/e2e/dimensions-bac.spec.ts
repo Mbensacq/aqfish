@@ -124,6 +124,40 @@ test.describe('Dimensions du bac (#171)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('le décor se répartit selon les proportions du bac, et le reste après rechargement (#185)', async ({
+    page,
+  }) => {
+    const errors = await openScene(page);
+    await startEditing(page);
+    // Un premier passage enregistre le décor aux dimensions par défaut.
+    await setTank(page, { ...DEFAULT_TANK, width: 1.3 });
+    await setTank(page, DEFAULT_TANK);
+    const before = await savedDecor(page);
+
+    const larger = { ...DEFAULT_TANK, width: LARGE.width, depth: LARGE.depth };
+    await setTank(page, larger);
+    const scaleX = larger.width / DEFAULT_TANK.width;
+    const scaleZ = larger.depth / DEFAULT_TANK.depth;
+    const spread = await savedDecor(page);
+    expect(spread).toHaveLength(before.length);
+    spread.forEach((item, n) => {
+      // Au centimètre et demi près : une grande plante du décor de départ est ramenée à sa borne.
+      expect(Math.abs(item.x - before[n].x * scaleX)).toBeLessThan(0.015 * scaleX);
+      expect(Math.abs(item.z - before[n].z * scaleZ)).toBeLessThan(0.015 * scaleZ);
+    });
+
+    await page.reload();
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await expect(host(page)).toHaveAttribute('data-aqfish-tank', tankAttribute(larger));
+    // Changer la seule hauteur réécrit la sauvegarde depuis le monde relu : un décor remis à
+    // l'échelle au chargement s'y verrait.
+    await startEditing(page);
+    await setTank(page, { ...larger, height: LARGE.height });
+    const reread = await savedDecor(page);
+    expect(reread.map(({ x, z }) => [x, z])).toEqual(spread.map(({ x, z }) => [x, z]));
+    expect(errors).toEqual([]);
+  });
+
   test('capture bac= : bornée ; sans bac=, dimensions par défaut ; ignorée au bassin', async ({
     page,
   }) => {

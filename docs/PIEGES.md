@@ -1869,6 +1869,11 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Le décor de départ dépasse d'un centimètre sa borne d'emprise** (cycle 554, #185) : une
+  grande plante du bac tropical est à z = −0,19, `clampDecorPosition` l'accepte jusqu'à −0,180.
+  Tout redimensionnement, même de la seule hauteur, l'y ramène : comparer à la position bornée,
+  pas à celle d'origine. (2026-12-27)
+
 - **Événement périodique au pas fin : compté deux fois quand il tombe pile sur un pas** (cycle 549,
   #1394) : « le reste de `time / période` est sous `dt` » donnait 14 coups de bec au lieu de 10,
   l'arrondi de `tick × SIM_DT` tombant tantôt avant, tantôt après la limite. Centrer le pas sur
@@ -2543,6 +2548,17 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   `npm run verify` (format, lint) : la supprimer avant. (2026-12-23)
 
 ## Rendu
+
+- **Plantes noires dans un grand bac : le contour, pas la lumière** (cycle 554, #185) : la
+  caméra recule pour cadrer un bac de 200 × 90 × 90, un voxel de plante (8 mm) passe sous le
+  pixel de scène, et la coque de contour, toujours d'un pixel, recouvre presque toutes les
+  feuilles en `koiNoir`. Preuve : même capture avec un contour d'épaisseur 0, plantes vert vif.
+  Le retirer amaigrit les tiges ; d'un demi-pixel, elles restent noires. Retenu : contour
+  `vegetationSombre` au-delà d'une diagonale de 1,25 fois celle de départ
+  (`render/plant-outline.ts`), selon les dimensions et non le zoom, pour ne pas changer de
+  couleur en tournant. Un contour coloré doit suivre la teinte de nuit (`setTint`), sinon il luit
+  dans le noir. Créer sa matière seulement si elle sert : une matière de plus décale les
+  identifiants de Three.js, qui départagent le tri. (2026-12-27)
 
 - **Marcheur dressé contre une vitre : sa queue borne son inclinaison** (cycle 539, #1374) :
   `walkerPitchInPlace` garde museau et queue hors du sol (queue à une longueur du centre) ; à

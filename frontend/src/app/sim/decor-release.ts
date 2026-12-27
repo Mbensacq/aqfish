@@ -91,6 +91,35 @@ export function isDecorItemSupported(decor: readonly DecorItem[], index: number)
 }
 
 /**
+ * Groupe de chaque élément de `decor` (#185) : indice du premier élément posé sur le sable de
+ * son empilement. Un élément et tout ce qui le porte, de proche en proche, partagent un groupe ;
+ * un élément posé sur le sable et qui ne porte rien, une plante flottante ou un élément sans
+ * appui forment chacun le leur (leur propre indice).
+ */
+export function decorStacks(decor: readonly DecorItem[]): number[] {
+  const groups = decor.map((_, n) => n);
+  decor.forEach((item, n) => {
+    if (decorElevation(item) === 0 || isFloatingPlant(item)) {
+      return;
+    }
+    const own = decorSpheres(item);
+    decor.forEach((other, m) => {
+      if (m !== n && other.kind !== 'plant' && restsOn(own, decorSpheres(other))) {
+        const [from, to] = [groups[n], groups[m]];
+        groups.forEach((g, k) => (groups[k] = g === from ? to : g));
+      }
+    });
+  });
+  const anchors = new Map<number, number>();
+  decor.forEach((item, n) => {
+    if (!anchors.has(groups[n]) && decorElevation(item) === 0) {
+      anchors.set(groups[n], n);
+    }
+  });
+  return groups.map((g) => anchors.get(g) ?? g);
+}
+
+/**
  * Scène de chute de l'élément `index` depuis sa pose actuelle (base à son élévation), et non
  * depuis le dessus du décor comme au lâcher : un élément posé sur lui ne l'arrête pas. `null`
  * dans les cas de `decorDropScene`.
