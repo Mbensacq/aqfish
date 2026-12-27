@@ -1,5 +1,5 @@
 import type { Vec3 } from './flocking';
-import { HUNGER_DAY_SCALE, PELLET_SATIATION } from './feeding-constants';
+import { HUNGER_DAY_SCALE, PELLET_SATIATION, SUCTION_FEEDERS } from './feeding-constants';
 import { pelletMass, sinkSpeed, type FoodPellet } from './food';
 import { eatForDeficiencyInPlace } from './food-deficiency';
 import {
@@ -336,6 +336,7 @@ export interface MutableFeeder extends Feeder {
  * granulés mangés (somme des `pelletMass`, 0 si aucun) : la nourriture mangée fait
  * l'ammoniaque des déchets (issue #798). L'ordre des granulés restants est conservé. Avec
  * `surface` (le monde), un granulé gobé alors qu'il flottait y laisse un rond (issue #1326).
+ * Les espèces qui aspirent au fond (`SUCTION_FEEDERS`) mangent à part (`sim/axolotl-suction.ts`).
  */
 export function eatMassInPlace<F extends MutableFeeder>(
   fishes: readonly F[],
@@ -350,7 +351,7 @@ export function eatMassInPlace<F extends MutableFeeder>(
   const taken = takenBuffer(food.length);
   let eaten = 0;
   for (const fish of fishes) {
-    if (!isHungry(fish.hunger)) {
+    if (!isHungry(fish.hunger) || aspires(fish.species)) {
       continue;
     }
     const index = nearestPellet(fish, food, bandOf(fish), hardOf(fish), EAT_DISTANCE, taken);
@@ -365,6 +366,11 @@ export function eatMassInPlace<F extends MutableFeeder>(
     }
   }
   return eaten > 0 ? removeTakenInPlace(food, taken) : 0;
+}
+
+/** Vrai si l'espèce aspire sa nourriture au fond (`SUCTION_FEEDERS`). */
+function aspires(species: SpeciesId | undefined): boolean {
+  return species !== undefined && SUCTION_FEEDERS.has(species);
 }
 
 /** Rond à la surface (issue #1326) quand le granulé gobé flottait encore ; sinon rien. */

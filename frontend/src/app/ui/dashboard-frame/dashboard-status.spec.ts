@@ -250,7 +250,7 @@ describe('rappel d’entretien (#513)', () => {
     const { host, root, flush } = mount();
     host.maintenance.set(maintenanceReadout(initialMaintenance(0), DAY));
     host.feederAvailable.set(true);
-    host.population.set({ ...NO_FISH, axolotl: 2 });
+    host.population.set({ ...NO_FISH, grenouille: 2 });
     flush();
     root.querySelector<HTMLElement>('[data-maintenance]')!.click();
     flush();
@@ -259,8 +259,8 @@ describe('rappel d’entretien (#513)', () => {
     host.feeder.set(feederReadout({ hours: [9], stock: 14 }));
     flush();
     expect(root.querySelector('[data-feeder-idle]')).not.toBeNull();
-    // Un poisson rouge ajouté mange la ration : plus d'explication.
-    host.population.set({ ...NO_FISH, axolotl: 2, rouge: 1 });
+    // L'axolotl aspire les granulés du fond (#1395) : plus d'explication.
+    host.population.set({ ...NO_FISH, grenouille: 2, axolotl: 1 });
     flush();
     expect(root.querySelector('[data-feeder-idle]')).toBeNull();
   });

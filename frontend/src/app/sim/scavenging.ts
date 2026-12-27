@@ -1,3 +1,4 @@
+import { suctionFeedInPlace, type SuctionEater } from './axolotl-suction';
 import { isHungry } from './feeding';
 import { eatForDeficiencyInPlace } from './food-deficiency';
 import { dietOf, pelletKind, satiateWith } from './food-kind';
@@ -83,4 +84,16 @@ function firstLandedIndex(food: readonly FoodPellet[]): number {
     }
   }
   return -1;
+}
+
+/**
+ * Repas au fond d'un pas au temps `time`, **en modifiant** `animals` et `food` : pastilles aspirées
+ * par l'axolotl (`suctionFeedInPlace`, #1395), puis restes des charognards. Renvoie la masse mangée.
+ */
+export function floorMealsInPlace(
+  animals: readonly SuctionEater[],
+  food: FoodPellet[],
+  time: number,
+): number {
+  return suctionFeedInPlace(animals, food, time) + scavengeFoodInPlace(animals, food);
 }

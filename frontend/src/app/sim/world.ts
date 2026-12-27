@@ -140,7 +140,7 @@ import {
   stepFoodInPlace,
   type FoodPellet,
 } from './food';
-import { scavengeFoodInPlace } from './scavenging';
+import { floorMealsInPlace } from './scavenging';
 import { stepShrimpColonyInPlace } from './shrimp-colony';
 import { validateObstacle, type Obstacle } from './obstacles';
 import {
@@ -730,7 +730,7 @@ function prepareSwimPass(
 /**
  * Nage d'un animal d'indice `i`. Une espèce qui marche sur le fond (axolotl, crevette
  * nettoyeuse, `sim/axolotl.ts`) ou amphibie (grenouille, triton, `sim/frog.ts`) suit sa propre
- * machine à états, sans banc ni recherche de nourriture ; un nageur suit son point visé
+ * machine à états, sans banc (l'axolotl y rejoint les pastilles du fond, #1395) ; un nageur suit son point visé
  * (`swimmerTarget`), puis le courant.
  */
 function swimOneInPlace(
@@ -823,7 +823,7 @@ function swimmerTarget(
 
 /**
  * Après la nage : distances minimales (banc, puis rivaux), puis repas des nageurs et des
- * charognards (#836, `sim/scavenging.ts`), masse dans `eaten`.
+ * charognards (#836, `sim/scavenging.ts`), et pastilles aspirées par l'axolotl (#1395), masse dans `eaten`.
  */
 function settleSwimmersInPlace(world: MutableWorld, pass: SwimPass): void {
   const fishes = world.entities as Mutable<Entity>[];
@@ -834,7 +834,7 @@ function settleSwimmersInPlace(world: MutableWorld, pass: SwimPass): void {
     enforceRivalDistance(fishes, boundsOfFish);
   }
   pass.eaten = eatMassInPlace(fishes, pass.food, bandOfFish, hardOfFish, world);
-  pass.eaten += scavengeFoodInPlace(fishes, pass.food);
+  pass.eaten += floorMealsInPlace(fishes, pass.food, world.time);
 }
 
 /**

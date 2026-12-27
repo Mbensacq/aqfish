@@ -588,6 +588,36 @@ test.describe('Captures', () => {
     });
   }
 
+  // Axolotl qui aspire une pastille au fond (#1395) : bac d'eau froide, graine 42, granulés
+  // coulants lâchés à 10 s devant le bois ; à 20,65 s l'axolotl 0 vient d'aspirer le sien, bouche
+  // ouverte et branchies plaquées ; à 21,1 s, bouche fermée et branchies déployées (témoin).
+  // De face, puis de près (3840 × 2160, recadré, #1376).
+  for (const { time, near } of [
+    { time: '20.65', near: false },
+    { time: '20.65', near: true },
+    { time: '21.1', near: true },
+  ]) {
+    const name = `eaufroide-front-pastille-${time.replace('.', '-')}${near ? '-pres' : ''}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (near) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=eaufroide&camera=front&time=${time}` +
+          '&nourrir=10:0.06:0.12&nourriture=granules-coulants&granules=voxels',
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(near ? { clip: { x: 1760, y: 1200, width: 640, height: 360 } } : {}),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
   // Gorge de la grenouille qui bat au repos (#1379) : paludarium, graine 42 ; à 12 s une
   // grenouille est posée sur la terre, tournée vers la vitre. De trois-quarts et de près
   // (3840 × 2160, recadré, #1376), à deux instants à une demi-période d'écart : gorge rouge
