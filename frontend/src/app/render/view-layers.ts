@@ -27,6 +27,7 @@ import { sandPuffTone } from '../sim/sand-puffs';
 import type { Fish } from '../sim/swimmer';
 import { FoodLayer } from './food-layer';
 import { LilyPadLayer } from './lily-pad-layer';
+import { plantOutlineColor } from './plant-outline';
 import { RainLayer } from './rain-layer';
 import { RoomLayer } from './room-layer';
 import { SurfaceRippleLayer } from './surface-ripple-layer';
@@ -135,6 +136,7 @@ export class ViewLayers {
   constructor(environment: Environment | undefined) {
     this.world = createAquariumScene(environment);
     const { dimensions, environment: env } = this.world;
+    this.decor.setPlantOutline(plantOutlineColor(env));
     const water = environmentDataWater(env);
     this.fish = Object.values(SPECIES).flatMap((species) =>
       speciesVariants(species).map(
