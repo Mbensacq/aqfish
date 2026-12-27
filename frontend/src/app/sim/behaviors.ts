@@ -435,8 +435,12 @@ export function behaviorTarget(
   }
 }
 
-/** Terriers candidats d'un guetteur : il gagne le plus proche de lui (`burrowHome`). */
-export const BURROW_CANDIDATES = 6;
+/**
+ * Terriers candidats d'un guetteur : il gagne le plus proche de lui (`burrowHome`). Au récif,
+ * beaucoup de candidats tombent sur un corail : avec 6, certains gobies n'en avaient aucun, ou
+ * un seul à l'autre bout du bac (#1400).
+ */
+export const BURROW_CANDIDATES = 12;
 /** Décalage de l'identifiant d'un candidat au suivant (clés distinctes du cache). */
 const BURROW_KEY_STEP = 0x100000;
 const SCRATCH_CANDIDATE: Vec3 = { x: 0, y: 0, z: 0 };
@@ -447,7 +451,8 @@ const SCRATCH_CANDIDATE: Vec3 = { x: 0, y: 0, z: 0 };
  * candidat au suivant), ramenés au ras du sable (`bounds.hard.minY`) et à `margin` au moins
  * de tout obstacle à cette hauteur, le plus proche de lui à l'horizontale (le premier à
  * égalité). Plusieurs terriers plutôt qu'un : au récif, encombré, un terrier unique est souvent
- * derrière un corail que le poisson ne sait pas contourner. `null` si aucun candidat.
+ * derrière un corail que le poisson ne sait pas contourner. Le guetteur s'y rend en évitement
+ * rapproché (`holdInto`, `sim/world-behavior-targets.ts`, #1400). `null` si aucun candidat.
  */
 export function burrowHome(
   fish: Pick<Fish, 'id' | 'x' | 'z'>,
@@ -462,11 +467,11 @@ export function burrowHome(
   for (let k = 0; k < BURROW_CANDIDATES; k++) {
     const key = fish.id + k * BURROW_KEY_STEP;
     const c = cachedTerritoryHome(seed, key, bounds, obstacles, margin, SCRATCH_CANDIDATE);
-    if (c === null || !clearAt(c.x, floorY, c.z, obstacles, margin)) {
+    if (c === null) {
       continue;
     }
     const d2 = (c.x - fish.x) * (c.x - fish.x) + (c.z - fish.z) * (c.z - fish.z);
-    if (d2 < best) {
+    if (d2 < best && clearAt(c.x, floorY, c.z, obstacles, margin)) {
       best = d2;
       out.x = c.x;
       out.y = floorY;

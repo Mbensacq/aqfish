@@ -1,9 +1,16 @@
 import { BURROW_CANDIDATES } from './behaviors';
+import { environmentById } from './environment';
+import type { SwimMode } from './swim-steering';
 import { burrowEntryOf } from './burrow-holds';
 import { BURROW_REACH } from './burrow-watch';
 import { boundsFor } from './world-place-tables';
 import { advanceInPlace, cloneWorld, createWorld } from './world';
-import { behaviorTargetInto, burrowInto, computeBehaviorTargets } from './world-behavior-targets';
+import {
+  behaviorTargetInto,
+  burrowInto,
+  computeBehaviorTargets,
+  holdInto,
+} from './world-behavior-targets';
 import type { Entity, MutableWorld } from './world-types';
 
 /** Récif d'un seul gobie, avancé jusqu'à ce qu'il se tienne à son terrier. */
@@ -64,5 +71,66 @@ describe('guet au terrier au pas du monde (#1389)', () => {
     const copy = cloneWorld(world);
     expect(burrowEntryOf(copy.entities[0])).toEqual(burrowEntryOf(world.entities[0]));
     expect(JSON.stringify(copy)).toBe(JSON.stringify(world));
+  });
+});
+
+/** Délai d'une simulation longue : la couverture la ralentit d'environ cinq fois en CI. */
+const LONG_TIMEOUT_MS = 60_000;
+
+/** Récif de graine `seed` : trois gobies seuls, ou ajoutés au récif de départ (`stocked`). */
+function gobyReef(seed: number, stocked: boolean): MutableWorld {
+  const reef = environmentById('recif');
+  const gobies = { species: 'gobie', count: 3 } as const;
+  const population = stocked ? [...reef.population, gobies] : [gobies];
+  const decor = stocked ? reef.decor : [];
+  return createWorld(seed, population, [], decor, 'recif') as MutableWorld;
+}
+
+describe('gobies qui atteignent leur terrier au récif (#1400)', () => {
+  it(
+    'graine 3, gobie 1 : il gagne un terrier et s’y tient, jamais atteint avant en 600 s',
+    () => {
+      const world = gobyReef(3, false);
+      let steps = 0;
+      for (let k = 0; k < 600 * 60; k++) {
+        advanceInPlace(world, 1);
+        steps += burrowEntryOf(world.entities[1]) === null ? 0 : 1;
+      }
+      // Une minute au moins sur les 600 s (guets de 15 à 30 s, un par fenêtre de 45 s).
+      expect(steps).toBeGreaterThan(60 * 60);
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it.each([1, 6, 11])(
+    'récif de départ, graine %i : chaque gobie gagne un terrier en moins de 600 s',
+    (seed) => {
+      const world = gobyReef(seed, true);
+      const settled = new Set<number>();
+      for (let k = 0; k < 600 * 60 && settled.size < 3; k++) {
+        advanceInPlace(world, 1);
+        for (const fish of world.entities) {
+          if (burrowEntryOf(fish) !== null) {
+            settled.add(fish.id);
+          }
+        }
+      }
+      expect(settled.size).toBe(3);
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it('évitement rapproché en route vers le terrier, pas vers un autre point visé', () => {
+    const fish = watchingWorld().entities[0];
+    const mode: { -readonly [K in keyof SwimMode]: SwimMode[K] } = {
+      rest: 0,
+      hugWalls: false,
+      closeAvoid: false,
+      foodInTank: false,
+    };
+    holdInto(mode, fish, 0, false);
+    expect(mode.closeAvoid).toBe(false);
+    holdInto(mode, fish, 0, true);
+    expect(mode.closeAvoid).toBe(true);
   });
 });

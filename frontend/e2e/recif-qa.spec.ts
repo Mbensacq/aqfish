@@ -72,4 +72,19 @@ test.describe('Récif : parcours utilisateur', () => {
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-environment', 'tropical');
     expect(errors).toEqual([]);
   });
+
+  test('gobies longtemps au récif, petite fenêtre : deux chargements identiques, sans erreur (#1400)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const search =
+      '?capture=1&environnement=recif&seed=3&camera=side&time=600&population=clown:3,chirurgien:4,gobie:3';
+    const errors = await open(page, search);
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-population', /gobie:3/);
+    const first = await hostEl(page).screenshot({ animations: 'disabled' });
+    await open(page, search);
+    const second = await hostEl(page).screenshot({ animations: 'disabled' });
+    expect(second.equals(first)).toBe(true);
+    expect(errors).toEqual([]);
+  });
 });

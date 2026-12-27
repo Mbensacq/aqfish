@@ -1886,11 +1886,15 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   un terrier unique tiré comme un centre de territoire (`territoryHome`) laissait le gobie de
   la graine 42 des minutes à 0,42 m de lui, coincé derrière un corail (vitesse de ruée, aucun
   progrès), et 8 essais ne trouvaient aucun point libre au ras du sable pour un gobie sur
-  quatre. D'où `burrowHome` : 6 candidats (identifiant décalé dans le cache des territoires),
-  le plus proche du poisson. Il reste des gobies qui n'atteignent pas leur terrier (graine 3,
-  gobie 1, sur 600 s) : y penser avant tout nouveau « retour à un point » au fond du récif.
+  quatre. D'où `burrowHome` : plusieurs candidats (identifiant décalé dans le cache des
+  territoires), le plus proche du poisson. Avec 6 candidats, 6 gobies sur 60 n'atteignaient
+  jamais leur terrier en 600 s (20 graines, trois gobies ajoutés au récif de départ), et 26 %
+  des guets échouaient. Corrigé au cycle 557 (#1400) par 12 candidats **et** l'évitement
+  rapproché en route (`closeAvoid`, `holdInto`) : 0 sur 60, 1,4 % des guets. Écarter les
+  terriers masqués par un obstacle (ligne droite poisson → entrée) a été essayé : aucun gain.
+  Pour tout nouveau « retour à un point » au fond du récif, penser d'abord à `closeAvoid`.
   Sonde utile : distance au point et vitesse toutes les 0,1 s dans une spec temporaire.
-  (2026-12-25)
+  (2026-12-27)
 - **Guet du gobie : tenu à côté du monde, perdu par un `structuredClone` direct** (cycle 546,
   #1389) : `burrowEntryOf` (`sim/burrow-holds.ts`) est indexé par l'objet poisson. Copier un
   monde par `cloneWorld`, qui le reporte. Un poisson recréé (`{ ...fish }`, `fitFish`) ou relu

@@ -173,7 +173,8 @@ describe('guet au terrier (#1380) : entre abri et sortie', () => {
   });
 
   it('loin du terrier pendant le guet : retour à l’entrée, sans s’y tenir', () => {
-    const far = gobie(id, entry.x + 0.2, entry.z);
+    // Hors de portée, mais ce terrier reste le plus proche quel que soit le nombre de candidats.
+    const far = gobie(id, entry.x + 2 * BURROW_REACH, entry.z);
     const c = ctx({ seed, time: t });
     const out = { x: 0, y: 0, z: 0 };
     expect(behaviorTarget(far, GOBIE.bodyLength, GOBIE.wallMargin, BOUNDS, c, out)).toEqual(entry);
