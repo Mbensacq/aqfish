@@ -1781,6 +1781,13 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   Stryker seulement ; `ng test` n'est pas touché. Un nouveau test lourd n'a rien à faire de
   plus ; une nouvelle forme de déclaration (`it.concurrent`, `test.for`…) avec délai devra
   être ajoutée à ce fichier. (2026-10-19)
+- **Mutation : délai explicite ignoré quand la spec importe `it` de `vitest`** (cycle 559,
+  #1323) : `vitest.mutation.setup.ts` n'enveloppe que le `it` global. Les 165 specs de `sim/` qui
+  écrivent `import { describe, expect, it } from 'vitest'` gardaient donc leur délai d'origine :
+  `scenario-curve.spec.ts` dépassait ses 15 s et arrêtait tout le lot dès l'exécution à blanc. Un
+  greffon de `vitest.mutation.config.ts` (`useVitestGlobals`) retire maintenant cet import sous
+  Stryker. Durées de l'exécution à blanc d'un lot, relevées en CI le 27/12 : 13 min 47 s à
+  29 min 16 s, et quatre lots coupés à 30 min, d'où `dryRunTimeoutMinutes` à 60. (2026-12-27)
 - **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699) :
   `npx stryker run --mutate src/app/sim/room-details.ts` instrumente 31 mutants statiques
   (constantes calculées au chargement) ; chacun relance les ~1 500 tests liés (3 min 40

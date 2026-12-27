@@ -22,9 +22,12 @@ import {
 /** Secondes simulées d'une heure de jeu. */
 const HOUR = DEFAULT_DAY_LENGTH_SECONDS / HOURS_PER_DAY;
 
+/** Bac de départ du cycle de l'azote, construit une seule fois : 1 920 relevés en partent (#1323). */
+const START_FACTS: ScenarioFacts = scenarioFacts(scenarioStartWorld(NITROGEN_CYCLE_SCENARIO));
+
 /** Instantané du bac de départ du cycle de l'azote, modifié par `changes`. */
 function facts(changes: Partial<ScenarioFacts> = {}): ScenarioFacts {
-  return { ...scenarioFacts(scenarioStartWorld(NITROGEN_CYCLE_SCENARIO)), ...changes };
+  return { ...START_FACTS, ...changes };
 }
 
 /** Relevé à `hours` heures de jeu du départ (temps 0) avec `ammonia` mg/L d'ammoniaque. */
@@ -163,8 +166,7 @@ describe('relevés de la courbe (#1148)', () => {
     for (let rank = 1; rank < curve.points.length; rank++) {
       expect(curve.points[rank]!.hours).toBeGreaterThan(curve.points[rank - 1]!.hours);
     }
-    // 1 920 relevés : 5,7 s en CI (PR #1160), au-delà du délai par défaut de 5 s.
-  }, 15_000);
+  });
 
   it('pleine, double l’écart et garde le point qui vient d’arriver', () => {
     let curve: ScenarioCurve = start;
