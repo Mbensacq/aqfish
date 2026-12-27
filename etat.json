@@ -20108,6 +20108,12 @@
           "debut": "2026-12-27T07:53:57.890Z",
           "fin": "2026-12-27T07:54:30.887Z",
           "note": "Issue #128 : la pluie se voit en trois-quarts (S), plan du sprint 80 ; 28 issues dette, sous le seuil ; « planif en-cours » commité au nom de Claude avant réglage de l'identité"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T07:55:35.717Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
