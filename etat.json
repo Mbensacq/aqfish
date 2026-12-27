@@ -20080,10 +20080,10 @@
           "note": "PR #1415 : un animal malade penche et pique du nez, CI verte ; verify complet non lancé en local (specs ciblées, reste prouvé par la CI) ; pied Generated ajouté par l'environnement à la PR (retrait tenté, remis)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T06:23:12.589Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T07:11:19.023Z",
+          "note": "Verdict OK, 0 bug, captures publiées, 1 e2e ajouté (d6a8d9bf, CI verte) ; auteur du commit PR corrigé ; commits d'état sur equipe (6a799a18 et avant) au nom de Claude ; pied Generated toujours dans la PR ; verify complet non fini en local"
         }
       },
       "metriques": {}
