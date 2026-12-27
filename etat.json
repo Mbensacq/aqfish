@@ -20284,10 +20284,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T23:41:51.856Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T23:42:34.394Z",
+          "note": "Issue #1417 : rideau de pluie en fondu aux seuils de la vue de biais (S)"
         }
       },
       "metriques": {}
