@@ -20129,6 +20129,24 @@
         }
       },
       "metriques": {}
+    },
+    "557": {
+      "numero": 557,
+      "date": "2026-12-27",
+      "debut": "2026-12-27T09:55:56.889Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T09:55:56.889Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
