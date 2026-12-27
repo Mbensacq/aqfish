@@ -64,6 +64,12 @@ export const RAIN_FADE_BOTTOM = 0.15;
  */
 export const RIPPLE_OBLIQUE_MIN_SIN = 0.2;
 export const RIPPLE_OBLIQUE_MAX_SIN = 0.9;
+/**
+ * Largeur, en sinus d'élévation, des bandes de fondu des gouttes à l'intérieur de la plage de
+ * biais (issue #1417) : tourner la caméra fait apparaître le rideau peu à peu. Le
+ * trois-quarts des captures (sinus ≈ 0,4) reste au cœur de la plage, à poids plein.
+ */
+export const RAIN_OBLIQUE_FADE_SIN = 0.1;
 
 /**
  * Opacité d'un sommet de goutte à `height` mètres au-dessus de la surface (`RAIN_FADE_TOP`,
@@ -78,18 +84,25 @@ export function rainDropAlpha(height: number): number {
 }
 
 /**
- * Vrai si une caméra en `camera` qui vise `target` voit la surface de biais (plage
- * `RIPPLE_OBLIQUE_MIN_SIN`, `RIPPLE_OBLIQUE_MAX_SIN`). Faux pour une caméra confondue avec
- * sa cible ou des coordonnées non finies.
+ * Part du tracé de biais des gouttes pour une caméra en `camera` qui vise `target`, dans
+ * [0, 1] : 0 hors de ]`RIPPLE_OBLIQUE_MIN_SIN`, `RIPPLE_OBLIQUE_MAX_SIN`[, 1 à
+ * `RAIN_OBLIQUE_FADE_SIN` des seuils et plus loin, linéaire entre les deux. 0 pour une caméra
+ * confondue avec sa cible ou des coordonnées non finies.
  */
-export function isObliqueView(camera: Vec3, target: Vec3): boolean {
+export function obliqueWeight(camera: Vec3, target: Vec3): number {
   const dy = camera[1] - target[1];
   const length = Math.hypot(camera[0] - target[0], dy, camera[2] - target[2]);
   if (!(length > 0) || !Number.isFinite(length)) {
-    return false;
+    return 0;
   }
   const sin = dy / length;
-  return sin > RIPPLE_OBLIQUE_MIN_SIN && sin < RIPPLE_OBLIQUE_MAX_SIN;
+  const inside = Math.min(sin - RIPPLE_OBLIQUE_MIN_SIN, RIPPLE_OBLIQUE_MAX_SIN - sin);
+  return Math.min(1, Math.max(0, inside / RAIN_OBLIQUE_FADE_SIN));
+}
+
+/** Vrai si une caméra en `camera` qui vise `target` voit la surface de biais (`obliqueWeight`). */
+export function isObliqueView(camera: Vec3, target: Vec3): boolean {
+  return obliqueWeight(camera, target) > 0;
 }
 
 /** Gouttes au plus dans les tampons : celles de l'eau, puis le rideau. */
@@ -167,7 +180,8 @@ export class RainLayer {
   private readonly obliqueBase = new Color(RIPPLE_YOUNG_COLOR);
   private readonly rippleLines: LineSegments;
   private readonly obliqueRipples: LineSegments;
-  private oblique = false;
+  /** Part du tracé de biais (`obliqueWeight`) : 0 hors de la plage, 1 en son cœur. */
+  private oblique = 0;
   private camera: Vec3 = [0, 0, 0];
 
   constructor(private readonly water: Box3) {
@@ -255,13 +269,14 @@ export class RainLayer {
    * Adapte le tracé à une caméra en `camera` qui vise `target`. Vue de biais (`isObliqueView`) :
    * ronds simplifiés, gouttes visibles sur toute leur chute devant le terrain (`rainGroundAlpha`),
    * complétées par le rideau. Sinon : tracé habituel, gouttes en fondu selon la hauteur
-   * (`rainDropAlpha`). À appeler avant chaque rendu : la caméra bouge aussi en pause.
+   * (`rainDropAlpha`). Près des seuils, les gouttes passent d'un tracé à l'autre en fondu
+   * (`obliqueWeight`) ; les ronds basculent. À appeler avant chaque rendu : la caméra bouge aussi en pause.
    */
   setView(camera: Vec3, target: Vec3): void {
-    this.oblique = isObliqueView(camera, target);
+    this.oblique = obliqueWeight(camera, target);
     this.camera = camera;
-    this.rippleLines.visible = !this.oblique;
-    this.obliqueRipples.visible = this.oblique;
+    this.rippleLines.visible = !this.obliqueView;
+    this.obliqueRipples.visible = this.obliqueView;
     if (this.enabled) {
       this.paintDrops();
     }
@@ -269,7 +284,7 @@ export class RainLayer {
 
   /** Vrai si les ronds sont tracés pour une vue de biais (tests). */
   get obliqueView(): boolean {
-    return this.oblique;
+    return this.oblique > 0;
   }
 
   /** Pose gouttes et ronds au temps simulé `time` (secondes), sans allocation. */
@@ -359,31 +374,27 @@ export class RainLayer {
   }
 
   /**
-   * Opacité des gouttes posées pour la vue courante ; le rideau n'est tracé que de biais. De
+   * Opacité des gouttes posées pour la vue courante : mélange du tracé habituel et de celui de
+   * biais selon `oblique`. Le rideau n'a que le second, il s'efface donc hors de la plage. De
    * biais, tout le trait prend l'opacité de son sommet, le plus près de sortir du terrain : un
    * dégradé le long du trait laisserait des pixels clairs sur le fond.
    */
   private paintDrops(): void {
     const positions = this.dropPositions.array as Float32Array;
     const colors = this.dropColors.array as Float32Array;
-    const count = this.drops + (this.oblique ? this.curtain : 0);
+    const weight = this.oblique;
+    const count = this.drops + (weight > 0 ? this.curtain : 0);
     for (let i = 0; i < count; i++) {
       const j = 6 * i;
       const top = positions[j + 4];
+      const ground =
+        weight > 0
+          ? weight * rainGroundAlpha(positions[j], top, positions[j + 2], this.camera, this.ground)
+          : 0;
+      const usual = i < this.drops ? 1 - weight : 0;
       const k = 8 * i;
-      if (this.oblique) {
-        const alpha = rainGroundAlpha(
-          positions[j],
-          top,
-          positions[j + 2],
-          this.camera,
-          this.ground,
-        );
-        colors[k + 3] = colors[k + 7] = alpha;
-      } else {
-        colors[k + 3] = rainDropAlpha(positions[j + 1] - this.water.maxY);
-        colors[k + 7] = rainDropAlpha(top - this.water.maxY);
-      }
+      colors[k + 3] = ground + usual * rainDropAlpha(positions[j + 1] - this.water.maxY);
+      colors[k + 7] = ground + usual * rainDropAlpha(top - this.water.maxY);
     }
     this.dropGeometry.setDrawRange(0, 2 * count);
     this.dropColors.needsUpdate = true;
