@@ -20002,10 +20002,10 @@
           "note": "Issue #1395 : l'axolotl mange la pastille du fond en l'aspirant (M) ; commit d'état 189359a5 (planif en-cours) signé Claude, identité réglée après, branche partagée non réécrite"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-26T23:43:17.231Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T01:09:33.520Z",
+          "note": "PR #1412 : l'axolotl aspire les pastilles du fond, CI verte ; verify complet non lancé en local (specs ciblées, reste prouvé par la CI) ; suite #1411 ; pied Generated ajouté par l'environnement à la PR et à #1411 (retrait tenté sur la PR)"
         }
       },
       "metriques": {}
