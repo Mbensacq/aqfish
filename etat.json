@@ -20074,10 +20074,10 @@
           "note": "Issue #218 : rendre un animal malade reconnaissable (S), suivant le plan du sprint 80 ; 29 issues dette, sous le seuil"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T05:40:41.802Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T06:22:21.674Z",
+          "note": "PR #1415 : un animal malade penche et pique du nez, CI verte ; verify complet non lancé en local (specs ciblées, reste prouvé par la CI) ; pied Generated ajouté par l'environnement à la PR (retrait tenté, remis)"
         }
       },
       "metriques": {}
