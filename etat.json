@@ -20279,7 +20279,7 @@
       "date": "2026-12-28",
       "debut": "2026-12-27T23:41:51.856Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1417,
       "pr": null,
       "version": null,
       "phases": {
