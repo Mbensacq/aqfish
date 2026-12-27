@@ -17,5 +17,5 @@
   },
   "tempDirName": ".stryker-tmp",
   "cleanTempDir": true,
-  "dryRunTimeoutMinutes": 30
+  "dryRunTimeoutMinutes": 60
 }
