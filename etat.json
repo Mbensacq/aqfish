@@ -20110,10 +20110,10 @@
           "note": "Issue #128 : la pluie se voit en trois-quarts (S), plan du sprint 80 ; 28 issues dette, sous le seuil ; « planif en-cours » commité au nom de Claude avant réglage de l'identité"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T07:55:35.717Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T08:38:06.099Z",
+          "note": "PR #1416 : la pluie se voit en trois-quarts (~20 gouttes, aucune sur le fond), CI verte ; verify complet non lancé en local (npm test interrompu à 10 min, preuve : CI) ; pied Generated ajouté par l'environnement à la PR, non retiré"
         }
       },
       "metriques": {}
