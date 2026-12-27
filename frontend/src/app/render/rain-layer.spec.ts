@@ -1,6 +1,6 @@
 import { Color, LineSegments, type LineBasicMaterial } from 'three';
 
-import { environmentWater } from '../sim/environment';
+import { environmentWater, POND_DIMENSIONS } from '../sim/environment';
 import {
   createRainBuffer,
   fillRain,
@@ -11,6 +11,7 @@ import {
   rippleRadius,
 } from '../sim/rain';
 import { BUBBLE_RENDER_ORDER } from './bubble-layer';
+import { cameraPresetPose } from './camera-presets';
 import { DECOR_RENDER_ORDER } from './decor-layer';
 import { PALETTE_COLORS } from './palette';
 import {
@@ -242,17 +243,70 @@ describe('RainLayer : lisibilité en trois-quarts (#125)', () => {
     );
     const material = oblique.material as LineBasicMaterial;
     expect('#' + material.color.getHexString()).toBe(RIPPLE_YOUNG_COLOR);
-    layer.setObliqueView(true);
+    layer.setView([0.75, 0.55, 1], [0, 0, 0]);
     expect(layer.obliqueView).toBe(true);
     expect(oblique.visible).toBe(true);
     expect(ripples.visible).toBe(false);
     layer.setBrightness(0.5);
     expect(material.color.r).toBeCloseTo(new Color(RIPPLE_YOUNG_COLOR).r * 0.5, 12);
-    layer.setObliqueView(false);
+    layer.setView([0, 1, 1e-3], [0, 0, 0]);
     expect(oblique.visible).toBe(false);
     expect(ripples.visible).toBe(true);
     layer.setEnabled(false);
     expect(oblique.geometry.drawRange.count).toBe(0);
+    layer.dispose();
+  });
+});
+
+describe('RainLayer : gouttes en trois-quarts (#128)', () => {
+  const POSE = cameraPresetPose('three-quarter', POND_DIMENSIONS, 16 / 9);
+
+  function rainAt(time: number): RainLayer {
+    const layer = new RainLayer(WATER);
+    layer.setSeed(42);
+    layer.setEnabled(true);
+    layer.update(time);
+    return layer;
+  }
+
+  it('scène des captures : au moins 12 gouttes pleines, tout le trait à la même opacité', () => {
+    const layer = rainAt(30);
+    layer.setView(POSE.position, POSE.target);
+    const { geometry } = lines(layer).drops;
+    const colors = geometry.getAttribute('color');
+    const total = layer.dropCount + layer.curtainDropCount;
+    expect(geometry.drawRange.count).toBe(2 * total);
+    let opaque = 0;
+    for (let i = 0; i < total; i++) {
+      expect(colors.getW(2 * i)).toBe(colors.getW(2 * i + 1));
+      opaque += colors.getW(2 * i) === 1 ? 1 : 0;
+    }
+    expect(opaque).toBeGreaterThanOrEqual(12);
+    layer.dispose();
+  });
+
+  it('retour de dessus sans avancer le temps : ni rideau, ni opacité de biais', () => {
+    const layer = rainAt(30);
+    const { geometry } = lines(layer).drops;
+    const alphas = () =>
+      Array.from({ length: geometry.drawRange.count }, (_, v) =>
+        geometry.getAttribute('color').getW(v),
+      );
+    const before = alphas();
+    layer.setView(POSE.position, POSE.target);
+    expect(alphas()).not.toEqual(before);
+    layer.setView([0, 3, 1e-3], [0, 0.2, 0]);
+    expect(alphas()).toEqual(before);
+    expect(before).toHaveLength(2 * layer.dropCount);
+    layer.dispose();
+  });
+
+  it('pluie coupée : un changement de vue ne trace rien', () => {
+    const layer = rainAt(30);
+    layer.setEnabled(false);
+    layer.setView(POSE.position, POSE.target);
+    expect(layer.curtainDropCount).toBe(0);
+    expect(lines(layer).drops.geometry.drawRange.count).toBe(0);
     layer.dispose();
   });
 });

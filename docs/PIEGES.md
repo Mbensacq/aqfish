@@ -2888,6 +2888,11 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   4 pixels de haut, qui deviennent des taches claires sans forme de rond. Pour la lisibilité
   d'un petit motif écrasé, jouer sur la couleur et le nombre de traits (rond extérieur seul,
   couleur la plus claire), pas sur l'épaisseur. (2026-10-21)
+- **Effacer un trait devant le fond : une opacité par sommet ne suffit pas** (cycle 556, #128) :
+  sommet haut hors du terrain (0) et bas dedans (1), l'interpolation laisse des pixels clairs
+  sur le fond, car l'opacité est bornée à 0 au lieu d'être négative. Donner à tout le trait
+  l'opacité de son sommet. Contrôle : comparer la capture à celle sans pluie et compter les
+  pixels changés là où la seconde montre le fond (0 attendu). (2026-12-27)
 - **Opacité partielle et passe palette** : une couleur mélangée au fond est ramenée à la
   couleur de palette la plus proche, souvent inattendue (gris `roche` pour un vert d'eau à
   moitié sur le fond sombre). Le fondu des gouttes (#125) n'est acceptable que parce qu'il est
