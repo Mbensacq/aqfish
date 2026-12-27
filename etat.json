@@ -20180,6 +20180,12 @@
           "debut": "2026-12-27T12:24:52.719Z",
           "fin": "2026-12-27T12:25:56.579Z",
           "note": "Issue #1350 : marge du job unitaire sous 12 min (S) ; 1er commit d'état (0842a266) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T12:26:56.453Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
