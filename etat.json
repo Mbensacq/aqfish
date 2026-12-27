@@ -20068,10 +20068,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T05:39:23.568Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T05:39:52.471Z",
+          "note": "Issue #218 : rendre un animal malade reconnaissable (S), suivant le plan du sprint 80 ; 29 issues dette, sous le seuil"
         }
       },
       "metriques": {}
