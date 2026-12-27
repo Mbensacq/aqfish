@@ -20237,6 +20237,24 @@
         }
       },
       "metriques": {}
+    },
+    "560": {
+      "numero": 560,
+      "date": "2026-12-27",
+      "debut": "2026-12-27T17:20:17.707Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T17:20:17.707Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
