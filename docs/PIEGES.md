@@ -3267,3 +3267,8 @@ intensity, temperature }`, champs facultatifs), rempli une fois par pas par
   cabre jusqu'à `maxPitch`. Un test qui fixe sa hauteur ou son inclinaison dans l'eau doit lire
   `gulpAt` (`triton.spec.ts`, `mayBreathe`). Une montée ne commence qu'au début de son créneau
   (`START_WINDOW`) : beaucoup de créneaux tombent à terre et sont perdus, c'est voulu. (2026-12-26)
+- **Pièce posée sur un animal : reprendre toute son orientation** (cycle 555, #218) : un animal
+  malade penche (`render/sick-pose.ts`). Une couche qui pose une bouche, une patte ou une gorge doit
+  passer par `FishOrientation.orient`, ou appliquer `sickRoll` elle-même avec un `Euler` d'ordre
+  `YZX` (`ShrimpGrazeLayer`) ; recalculer cap et inclinaison seuls détache la pièce du corps, et cela
+  ne se voit que sur un animal malade. (2026-12-27)
