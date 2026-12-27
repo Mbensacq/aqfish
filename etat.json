@@ -20158,10 +20158,10 @@
           "note": "Verdict OK, 0 bug, captures publiées, 1 e2e ajouté (f8aa7133, CI verte) ; suite complète non relancée en local (preuve : CI) ; pied Generated toujours dans la description de la PR"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T11:41:54.357Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T12:24:07.702Z",
+          "note": "PR #1418 fusionnée → v1.68.4 (release OK, #1400 close), CI main verte ; suite complète non lancée en local (preuve : CI) ; #1414, #1399, #1317 et #939 (validation-mathis) déjà relues, sans nouveau commit, attendent Mathis ; pied Generated ajouté par l'environnement à la revue, non retiré"
         }
       },
       "metriques": {}
