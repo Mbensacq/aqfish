@@ -20038,10 +20038,10 @@
           "note": "Issue #185 : grand bac, décor réparti et plantes lisibles (M) ; 30 issues dette, au seuil sans le dépasser"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T03:31:21.093Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T04:12:30.070Z",
+          "note": "PR #1413 : grand bac, décor réparti et plantes lisibles, CI verte ; verify complet non lancé en local (specs et e2e ciblés, reste prouvé par la CI) ; three-quarter-petit-bac change aussi ; pied Generated ajouté par l'environnement à la PR (retrait tenté, remis)"
         }
       },
       "metriques": {}
