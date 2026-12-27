@@ -1,8 +1,9 @@
-# Captures du cycle 559
+# Captures du cycle 560
 
-- Branche : cycle/c559-retro-sprint-80 (PR #1421)
-- Commit : 3144e5e9 (tests, outillage et documentation seulement)
+- Branche : cycle/c560-faim-axolotl (PR #1423)
+- Commit : 20ee8800 (le test ajouté ensuite, ba7a69a6, ne touche pas le rendu)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- 251 images : 250 identiques au pixel à celles du cycle 558 ; `three-quarter-minuit-guide.png`
-  diffère de 12 pixels (lissage d'un panneau de l'interface, invisible, variable d'un lancement
-  à l'autre)
+- Écarts avec le cycle 559, voulus : vues d'eau froide (marche de l'axolotl), pastilles recalées à
+  22,7 et 23,1 s (remplacent 27 et 27,4 s), bouffée d'air
+- `three-quarter-guide.png` et `three-quarter-minuit-guide.png` : 12 pixels de lissage d'un
+  panneau, variable d'un lancement à l'autre
