@@ -30,8 +30,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
  * Les graines 1 à 3 et leur moyenne sont depuis dans `world-feeder.spec.ts` (#1368).
  *
  * De même toute spec `sim/*-simulation-longue.spec.ts` : les tests longs sortis de la spec d'un
- * module, qui garde ses tests courts et leur couverture (#1350). `aquarium-host.spec.ts`, la spec
- * la plus lente de l'interface, ne couvre pas seule de ligne de `src/app/sim`.
+ * module, qui garde ses tests courts et leur couverture (#1350). `aquarium-host.spec.ts` reste
+ * couverte malgré sa durée : la sortir gagnait une quinzaine de secondes et ôtait onze points de
+ * couverture à `aquarium-host.ts`.
  */
 export const SANS_COUVERTURE = [
   'src/app/sim/air-gulp-gourami.spec.ts',
@@ -78,7 +79,6 @@ export const SANS_COUVERTURE = [
   'src/app/sim/world-feeder-recif-graine-6.spec.ts',
   'src/app/sim/world-feeder.spec.ts',
   'src/app/sim/world-simulation-longue.spec.ts',
-  'src/app/ui/aquarium-host/aquarium-host.spec.ts',
 ];
 
 /**
