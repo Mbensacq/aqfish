@@ -20165,6 +20165,24 @@
         }
       },
       "metriques": {}
+    },
+    "558": {
+      "numero": 558,
+      "date": "2026-12-27",
+      "debut": "2026-12-27T12:24:52.719Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T12:24:52.719Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
