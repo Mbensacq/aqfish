@@ -20182,10 +20182,10 @@
           "note": "Issue #1350 : marge du job unitaire sous 12 min (S) ; 1er commit d'état (0842a266) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-27T12:26:56.453Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-27T13:32:01.018Z",
+          "note": "PR #1419 : 23 specs lourdes de plus hors couverture, CI verte (job unitaire 9 min 43 s puis 9 min 44 s, lignes sim 99,65 % inchangées) ; Refs et non Closes #1350 : ~17 min estimées sur runner lent ; verify non lancé en entier en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
         }
       },
       "metriques": {}
