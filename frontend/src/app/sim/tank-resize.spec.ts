@@ -1,4 +1,3 @@
-import { MAX_SEED } from '../core/random/prng';
 import { bubbleSourceFor, createBubbleBuffer, DEFAULT_BUBBLE_SOURCE, MAX_BUBBLES } from './bubbles';
 import {
   clampDecorPosition,
@@ -233,23 +232,6 @@ describe('setTankDimensionsInPlace (#171)', () => {
       before.nextFoodId,
     ]);
   });
-
-  for (const seed of [0, 42, MAX_SEED]) {
-    for (const [name, dims] of [
-      ['petit', SMALL],
-      ['grand', LARGE],
-      ['plat et long', { width: 2, height: 0.5, depth: 0.3 }],
-    ] as const) {
-      it(`graine ${seed}, bac ${name} : rien hors du bac au pas suivant, ni après 60 s`, () => {
-        const world = resized(busyWorld(seed), dims);
-        expect(everythingInside(world)).toEqual([]);
-        const next = advance(world, 1);
-        expect(everythingInside(next)).toEqual([]);
-        expect(everythingInside(advance(next, 3600))).toEqual([]);
-        // ~4 500 pas de simulation : au-delà des 5 s par défaut sur la CI.
-      }, 30_000);
-    }
-  }
 
   it('aller-retour vers les dimensions par défaut : bornes de nage d’origine', () => {
     const world = resized(resized(busyWorld(), SMALL), DEFAULT_TANK);

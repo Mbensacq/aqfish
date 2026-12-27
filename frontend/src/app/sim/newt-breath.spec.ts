@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { groundHeight, type WalkerGround } from './axolotl';
-import { GULP_MIN_GAP, gillBubbleRise, gulpAt, NEWT_GULP_TIMING } from './axolotl-gulp';
+import { gillBubbleRise, gulpAt, NEWT_GULP_TIMING } from './axolotl-gulp';
 import { SIM_DT } from './constants';
-import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { environmentWater, PALUDARIUM } from './environment';
 import { frogModeOf, isOnLand, restHeight, stepFrog } from './frog';
 import { breathLift, breathWeight, SNOUT_OUT, type BreathPlace } from './newt-breath';
 import { GRENOUILLE, TRITON } from './species';
 import type { Fish, SwimBounds } from './swimmer';
-import { advanceInPlace, boundsFor, cloneWorld, createWorld } from './world';
-import type { MutableWorld } from './world-types';
+import { boundsFor, createWorld } from './world';
 
 /** Le triton monte respirer en surface (#1393). */
 
@@ -27,12 +25,6 @@ const GESTURE = NEWT_GULP_TIMING.rise + NEWT_GULP_TIMING.mouth + NEWT_GULP_TIMIN
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
 const snout = (fish: Fish) => fish.y + HALF * Math.sin(fish.pitch);
-
-function newtWorld(seed: number, count: number): MutableWorld {
-  return cloneWorld(
-    createWorld(seed, [{ species: 'triton', count }], [], [], 'paludarium'),
-  ) as MutableWorld;
-}
 
 /** Triton 0 à la nage au large, à plat. */
 function swimmingNewt(species: 'triton' | 'grenouille' = 'triton'): Mutable<Fish> {
@@ -98,38 +90,6 @@ describe('triton : montée pour respirer (#1393)', () => {
     expect(fish.y).toBe(rest);
     expect(fish.pitch).toBe(0);
   });
-
-  it('sur plusieurs jours simulés : montées espacées de 2 min au moins, seulement dans l’eau', () => {
-    const contacts = new Map<number, number[]>();
-    const wasOut = new Map<number, boolean>();
-    for (const seed of [1, SEED]) {
-      const world = newtWorld(seed, 3);
-      const steps = Math.round((3 * DEFAULT_DAY_LENGTH_SECONDS) / SIM_DT);
-      for (let k = 0; k < steps; k++) {
-        advanceInPlace(world, 1);
-        for (const fish of world.entities) {
-          const key = seed * 100 + fish.id;
-          const inWater = fish.ascent <= 0 && !isOnLand(fish.x, fish.z, GROUND);
-          const isOut = inWater && snout(fish) >= SURFACE && fish.pitch > 0.4;
-          if (isOut && wasOut.get(key) !== true) {
-            contacts.set(key, [...(contacts.get(key) ?? []), world.time]);
-          }
-          wasOut.set(key, isOut);
-          if (!inWater) {
-            expect(fish.pitch).toBeLessThan(0.2);
-          }
-        }
-      }
-    }
-    // Chacun des six tritons respire au moins une fois, sans jamais recommencer aussitôt.
-    expect(contacts.size).toBe(6);
-    for (const times of contacts.values()) {
-      expect(times.length).toBeLessThanOrEqual(15);
-      for (let i = 1; i < times.length; i++) {
-        expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(GULP_MIN_GAP - 1);
-      }
-    }
-  }, 120_000);
 
   it('trajectoire vue de dessus inchangée : seules la hauteur et l’inclinaison diffèrent', () => {
     const [breathing, kept] = [swimmingNewt(), swimmingNewt()];

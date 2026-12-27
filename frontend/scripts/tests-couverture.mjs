@@ -21,25 +21,52 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
  * Specs lancées sans couverture : plus de 20 s chacune sur la CI avec couverture (journal du
  * job unitaire de `2485b3e1`), dont la durée vient de simulations longues. Les specs qui
  * couvrent seules des lignes de `src/app/sim` n'y sont pas (`world`, `water`, `save`,
- * `tank-resize`, `food-families`…) : retirer une spec de cette liste est toujours sûr, en ajouter une
+ * `save-caracterisation`…) : retirer une spec de cette liste est toujours sûr, en ajouter une
  * demande de vérifier que la couverture de `src/app/sim` ne baisse pas.
  *
  * Toute spec `sim/world-feeder*.spec.ts` (ration au pas fin sur plusieurs jours) doit y être :
  * `world-feeder-graine-2` et `-3`, ajoutées après #1313 (#1332), prenaient 218 s chacune avec
  * couverture et ont fait annuler le job unitaire de `main` à 20 min (#1358). Un test le vérifie.
  * Les graines 1 à 3 et leur moyenne sont depuis dans `world-feeder.spec.ts` (#1368).
+ *
+ * De même toute spec `sim/*-simulation-longue.spec.ts` : les tests longs sortis de la spec d'un
+ * module, qui garde ses tests courts et leur couverture (#1350). `aquarium-host.spec.ts` reste
+ * couverte malgré sa durée : la sortir gagnait une quinzaine de secondes et ôtait onze points de
+ * couverture à `aquarium-host.ts`.
  */
 export const SANS_COUVERTURE = [
   'src/app/sim/air-gulp-gourami.spec.ts',
   'src/app/sim/air-gulp.spec.ts',
+  'src/app/sim/chirurgien.spec.ts',
+  'src/app/sim/classroom-scenarios-alevins-simulation-longue.spec.ts',
   'src/app/sim/classroom-scenarios-chacun-son-regime.spec.ts',
   'src/app/sim/classroom-scenarios-distributeur-week-end.spec.ts',
+  'src/app/sim/classroom-scenarios-nettoyeurs.spec.ts',
   'src/app/sim/classroom-scenarios-oeufs.spec.ts',
+  'src/app/sim/classroom-scenarios.spec.ts',
+  'src/app/sim/corydora.spec.ts',
   'src/app/sim/default-tank-diseases.spec.ts',
+  'src/app/sim/disease-simulation-longue.spec.ts',
+  'src/app/sim/dropsy-simulation-longue.spec.ts',
   'src/app/sim/ecosystem-scenarios.spec.ts',
+  'src/app/sim/ecosystem-starter-tanks-3b.spec.ts',
+  'src/app/sim/eggs-simulation-longue.spec.ts',
+  'src/app/sim/fin-rot-simulation-longue.spec.ts',
+  'src/app/sim/flocking-simulation-longue.spec.ts',
+  'src/app/sim/food-decay-simulation-longue.spec.ts',
+  'src/app/sim/food-families-simulation-longue.spec.ts',
+  'src/app/sim/frog-simulation-longue.spec.ts',
+  'src/app/sim/fungus-simulation-longue.spec.ts',
+  'src/app/sim/invertebrate-food.spec.ts',
+  'src/app/sim/newt-breath-simulation-longue.spec.ts',
   'src/app/sim/non-regression.spec.ts',
   'src/app/sim/otocinclus-repas-hors-centre.spec.ts',
+  'src/app/sim/recif-lot3.spec.ts',
   'src/app/sim/step-caracterisation.spec.ts',
+  'src/app/sim/tank-resize-simulation-longue.spec.ts',
+  'src/app/sim/triton.spec.ts',
+  'src/app/sim/velvet-simulation-longue.spec.ts',
+  'src/app/sim/water-conditioner-simulation-longue.spec.ts',
   'src/app/sim/world-feeder-eaufroide.spec.ts',
   'src/app/sim/world-feeder-graines-4-6.spec.ts',
   'src/app/sim/world-feeder-recif-graine-1.spec.ts',
@@ -51,6 +78,7 @@ export const SANS_COUVERTURE = [
   'src/app/sim/world-feeder-recif-graine-5.spec.ts',
   'src/app/sim/world-feeder-recif-graine-6.spec.ts',
   'src/app/sim/world-feeder.spec.ts',
+  'src/app/sim/world-simulation-longue.spec.ts',
 ];
 
 /**
@@ -75,6 +103,14 @@ export function passArgs(specs) {
 export function feederSpecsMissing(files, specs) {
   return files.filter(
     (file) => /^src\/app\/sim\/world-feeder[^/]*\.spec\.ts$/.test(file) && !specs.includes(file),
+  );
+}
+
+/** Specs `sim/*-simulation-longue.spec.ts` de `files` (chemins relatifs) absentes de `specs`. */
+export function longSpecsMissing(files, specs) {
+  return files.filter(
+    (file) =>
+      /^src\/app\/sim\/[^/]+-simulation-longue\.spec\.ts$/.test(file) && !specs.includes(file),
   );
 }
 

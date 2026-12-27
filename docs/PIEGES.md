@@ -40,6 +40,17 @@ haut de sa section.
   une spec à part (`air-gulp-nod.spec.ts`). Mesure locale d'une sélection, 10 à 20 min sur deux cœurs : `ng test`
   avec `--coverage`, `--coverage-include='src/app/sim/**'`, `--include` des specs de `sim/`
   et un `--exclude=<spec>` par spec écartée. (2026-12-23)
+- **Trouver les lignes que chaque spec couvre seule, pour la sortir de la couverture** (cycle 558,
+  #1350) : inutile de relancer la suite entière à chaque essai. Mesurer une fois les specs légères
+  de `sim/` ensemble (3 min 30 s), puis chaque spec lourde seule (65 specs, 15 min sur deux cœurs) :
+  `npx vitest run --globals --maxWorkers=1 --config vitest.mutation.config.ts --coverage
+  --coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
+  `coverage-final.json` : une ligne absente de la base et des autres specs est couverte par elle
+  seule. Le temps d'une spec de module tient presque toujours dans un à neuf tests, et ses lignes
+  propres dans les tests courts : les tests longs vont dans `<module>-simulation-longue.spec.ts`
+  (toujours dans `SANS_COUVERTURE`, test de `scripts/tests-couverture.test.mjs`), le reste garde sa
+  couverture. Une spec d'espèce ou de scénario sans ligne propre y va entière ; la spec propre d'un
+  module reste couverte. (2026-12-27)
 - **Une nouvelle spec de simulation longue oubliée hors de `SANS_COUVERTURE`** (cycle 528,
   #1358) : `world-feeder-graine-2` et `-3` (#1332), créées après la liste, prenaient 218 s
   chacune avec couverture, un seul test chacune : deux des trois processus du runner occupés
