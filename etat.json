@@ -20209,7 +20209,7 @@
       "type": "retro",
       "issue": 1420,
       "pr": 1421,
-      "version": null,
+      "version": "v1.68.6",
       "phases": {
         "planif": {
           "statut": "termine",
