@@ -48,7 +48,7 @@ class Hash {
   }
 }
 
-/** Espèces : nageuses nourries aux granulés, marcheur (axolotl), amphibien (grenouille). */
+/** Espèces : nageuses nourries aux granulés, marcheur qui aspire (axolotl), amphibien (grenouille). */
 const SPECIES_CHOICES: readonly SpeciesId[] = ['neon', 'koi', 'axolotl', 'grenouille', 'crevette'];
 
 const HEALTHS = [
@@ -135,9 +135,9 @@ function animal(next: () => number): HealthSubject {
   return subject;
 }
 
-/** Empreinte attendue, relevée avant le découpage. */
-const EXPECTED_SINGLE = '127f9f80e58471';
-const EXPECTED_GROUPS = '01e720bbc2c92d';
+/** Empreinte attendue, relevée avant le découpage ; la faim de l'axolotl y compte depuis #1411. */
+const EXPECTED_SINGLE = '195cfe0ab740ea';
+const EXPECTED_GROUPS = '18f06ddfce1f5c';
 
 describe('caractérisation de healthSummary (#686, lot 4)', () => {
   it('bac vide : la synthèse vide elle-même', () => {

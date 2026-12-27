@@ -37,6 +37,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SANS_COUVERTURE = [
   'src/app/sim/air-gulp-gourami.spec.ts',
   'src/app/sim/air-gulp.spec.ts',
+  'src/app/sim/axolotl-hunger-simulation-longue.spec.ts',
   'src/app/sim/chirurgien.spec.ts',
   'src/app/sim/classroom-scenarios-alevins-simulation-longue.spec.ts',
   'src/app/sim/classroom-scenarios-chacun-son-regime.spec.ts',

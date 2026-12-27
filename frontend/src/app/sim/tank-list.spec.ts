@@ -93,6 +93,14 @@ describe('liste des bacs (#306)', () => {
     expect(tankListHint(empty)).toBeNull();
   });
 
+  it('bac d’eau froide (#1411) : la faim des axolotls est suivie, sans infobulle', () => {
+    const cold = tankListEntry(createRoom(42, ['tropical', 'eaufroide']).tanks[1], 0);
+    expect(cold.pelletFed).toBe(cold.animals);
+    expect(cold.hunger).not.toBeNull();
+    expect(tankListDetail(cold)).toMatch(/ · faim \d+ %$/);
+    expect(tankListHint(cold)).toBeNull();
+  });
+
   it('bac mixte (#492) : faim des seuls nourris aux granulés, expliquée dans l’infobulle', () => {
     const room = createRoom(42, ['tropical', 'paludarium']);
     const [tropical, palu] = room.tanks;

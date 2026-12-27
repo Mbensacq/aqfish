@@ -11,7 +11,7 @@ import { waterLiters } from './water';
 import { waterSample } from './water-dashboard';
 import { waterReadout } from './water-quality';
 import { SPECIES } from './species';
-import { feedsOnPellets } from './wellbeing';
+import { hungerCounts } from './wellbeing';
 import type { World } from './world-types';
 
 /**
@@ -30,12 +30,12 @@ export interface TankListEntry {
   readonly liters: number;
   readonly animals: number;
   /**
-   * Faim moyenne des animaux nourris aux granulés, en pour cent arrondi ; `null` s'il n'y en a
+   * Faim moyenne des animaux dont la faim compte (`hungerCounts`), en pour cent arrondi ; `null` s'il n'y en a
    * pas (#316 : montre qu'un bac non affiché vit).
    */
   readonly hunger: number | null;
   /**
-   * Animaux nourris aux granulés (#492) : ceux que compte `hunger`. 0 avec des animaux
+   * Animaux dont la faim compte (`hungerCounts`, #492, #1411) : ceux que compte `hunger`. 0 avec des animaux
    * (Paludarium : grenouilles, tritons) : la ligne l'indique au lieu de rester muette.
    */
   readonly pelletFed: number;
@@ -137,7 +137,7 @@ export function animalCountText(
 
 /**
  * Faim moyenne en clair (#318) : « faim 40 % », ou `null` sans animal nourri aux granulés
- * (bac vide, crevettes seules : aucune moyenne, aucune division par zéro).
+ * (bac vide, grenouilles seules : aucune moyenne, aucune division par zéro).
  */
 export function hungerText(
   hunger: number | null,
@@ -190,7 +190,7 @@ export function tankListHint(
 }
 
 function pelletFedCount(world: World): number {
-  return world.entities.filter((entity) => feedsOnPellets(SPECIES[entity.species])).length;
+  return world.entities.filter((entity) => hungerCounts(SPECIES[entity.species])).length;
 }
 
 function hungerPercent(world: World): number | null {

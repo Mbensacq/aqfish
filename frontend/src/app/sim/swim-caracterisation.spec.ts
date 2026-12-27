@@ -35,7 +35,8 @@ const DT = 1 / 60;
 /** Empreinte attendue de chaque espèce (deux bacs enchaînés), amphibiens exclus. */
 const EXPECTED: Partial<Record<SpeciesId, string>> = {
   ancistrus: '0e7e4a820e9b4c',
-  axolotl: '1ffe71f6839844',
+  // Marche plus près du décor, sans s'y figer (#1411).
+  axolotl: '1de6832d066230',
   blennie: '0c48f016e263ee',
   braise: '022a4061d38ef0',
   // Pause de broutage au début de chaque marche (#1365), parfois contre la vitre (#1374).

@@ -101,11 +101,12 @@ const EXPECTED: Record<string, readonly string[]> = {
   'paludarium+nourri': ['11a466610bde6b', '1d357818855c27', '1d37323d5c4215'],
   recif: ['07393a17573262', '13fe1d709bee36', '1f1acdcbb0ff7c'],
   'recif+nourri': ['0eefd527e82201', '18a8910e5473c9', '015094f6db1960'],
-  eaufroide: ['1fb61467c605ca', '1e8ca74ade8216', '056c5951aeb27e'],
+  // Eau froide : axolotls qui marchent plus près du décor, sans s'y figer (#1411).
+  eaufroide: ['0852852cd5315b', '02d33401472ee2', '1426141f0f88b1'],
   // Nourri : les granulés lâchés sur le décor ou contre lui glissent au sable libre, hors de sa
   // forme de collision (#1344).
   // L'axolotl affamé rejoint les pastilles du fond et les aspire au museau (#1395).
-  'eaufroide+nourri': ['08c9173519f97c', '1c2377f14fe1dc', '159cb5527bbbb3'],
+  'eaufroide+nourri': ['03c21bb7dc55a2', '0b20deeb50d633', '09fa2537a11480'],
 };
 
 /**

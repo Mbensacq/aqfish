@@ -8,7 +8,7 @@ import {
   takeRationsInPlace,
 } from './auto-feeder';
 import { DEFAULT_DAY_LENGTH_SECONDS, type DayClock } from './daylight';
-import type { FeederGround } from './feeder-landing';
+import { feederFrontPoint, type FeederGround } from './feeder-landing';
 import { feederMealPoint } from './feeder-meal-point';
 import { hungerPerSecond } from './feeding';
 import { PELLET_SATIATION, SUCTION_FEEDERS } from './feeding-constants';
@@ -197,7 +197,8 @@ const NO_DROPS: readonly FeederDrop[] = Object.freeze([]);
  * `ground` (#1308) : les paillettes de `feederRation` au point d'arrivée du repas
  * (`feederMealPoint` : près de l'anémone des poissons-clowns, sinon sur le sol libre près du
  * point de chute), la part du fond en granulés coulants au milieu du bac
- * (`feederBottomDropPoint`). Aucun sans ration due (rien n'est alloué).
+ * (`feederBottomDropPoint`), ou devant la vitre avant s'il y a un axolotl (`feederFrontPoint`,
+ * #1411). Aucun sans ration due (rien n'est alloué).
  */
 export function feederDrops(
   world: MutableWorld,
@@ -211,7 +212,9 @@ export function feederDrops(
   }
   const { flakePellets, bottomPellets } = feederRation(world.entities);
   const flakes = feederMealPoint(world, ground);
-  const bottom = feederBottomDropPoint(ground.water);
+  const bottom = world.entities.some(({ species }) => SUCTION_FEEDERS.has(species))
+    ? feederFrontPoint(world.decor, ground)
+    : feederBottomDropPoint(ground.water);
   return [
     { x: flakes.x, z: flakes.z, kind: 'paillettes', count: rations * flakePellets },
     { x: bottom.x, z: bottom.z, kind: FEEDER_BOTTOM_FOOD, count: rations * bottomPellets },

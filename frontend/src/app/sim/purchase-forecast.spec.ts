@@ -95,6 +95,20 @@ describe('trois mois en accéléré (#996)', () => {
     expect(health?.text).toMatch(/2 sur 2/);
   });
 
+  it('deux axolotls : repas comptés sur trois mois, donc santé pleine et eau chargée (#1411)', () => {
+    const forecast = purchaseForecast({
+      liters: 150,
+      environment: 'eaufroide',
+      animals: [{ species: 'axolotl', count: 2 }],
+      plants: [],
+    });
+
+    // Sans repas à gros pas, leur faim les mettrait au plancher de santé en quelques jours.
+    expect(forecast.animalsLeft).toBe(2);
+    expect(forecast.minHealth).toBe(1);
+    expect(forecast.ammonia.value).toBeGreaterThan(0);
+  });
+
   it('sans animal : cyclage seul, ni eau ni santé dans le résumé', () => {
     const forecast = purchaseForecast({ ...NEONS, animals: [] });
 

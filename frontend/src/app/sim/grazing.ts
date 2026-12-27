@@ -60,7 +60,7 @@ export const GRAZERS: Readonly<Partial<Record<SpeciesId, Grazer>>> = Object.free
   otocinclus: {
     rate: approx(1 / 300),
     hardAlgae: approx(false),
-    // Nourri aussi aux granulés : sa faim compte déjà (`feedsOnPellets`).
+    // Nourri aussi aux granulés : sa faim compte déjà (`hungerCounts`).
     starves: approx(false),
   },
   ancistrus: {

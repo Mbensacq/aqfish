@@ -3268,6 +3268,16 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   (sinon la cible clignote à chaque virage) et un pas refusé qui glisse le long de l'obstacle
   (sinon il reste collé jusqu'à ce que la pastille pourrisse). Une seule graine ne prouve rien.
   (2026-12-27)
+- **Axolotl figé ou affamé au bac d'eau froide : trois causes, une seule se voit sur une graine**
+  (cycle 560, #1411) : faire compter sa faim a montré 3 bacs sur 32 avec un axolotl affamé un à
+  quatre jours malgré le distributeur. Causes : ration au milieu du bac, entre bois et roche, sans
+  chemin ; axolotl perché au-dessus de la pastille, descente refusée par le bois ; axolotl figé des
+  jours entre deux rochers, sa marge de marche (7 cm) refusant tout pas (sortie d'un repas à 4 cm).
+  Remèdes : ration devant la vitre avant (`feederFrontPoint`), même marge en marche qu'au repas.
+  Essayé et retiré : exiger une descente libre au bout du trajet (`isPathClear`), 7 graines
+  affamées sur 32 au lieu de 3. Le perchoir reste possible pour une pastille lâchée à la main près
+  du bois. Mesurer sur 32 graines et six jours (3 min sur deux cœurs) en avançant par petits lots :
+  `advanceInPlace(world, 72_000)` d'un coup ne lâche la ration qu'à la **fin** du lot. (2026-12-27)
 - **Shader d'une seule espèce de poisson : lui donner sa clé de programme** (cycle 553, #1395) :
   Three.js met en cache les programmes d'après le texte de `onBeforeCompile`. Un ajout réservé à
   une espèce doit aussi définir `material.customProgramCacheKey` (`render/gill-fold.ts`), sinon

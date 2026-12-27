@@ -566,7 +566,7 @@ test.describe('Captures', () => {
     });
   }
 
-  // Bouffée d'air de l'axolotl (#1378) : bac d'eau froide, graine 42 ; à 322,617 s l'axolotl 1
+  // Bouffée d'air de l'axolotl (#1378) : bac d'eau froide, graine 42 ; à 1 099 s l'axolotl 0
   // touche la surface, tête en haut, bouche grande ouverte au milieu de sa gobée de 1,2 s (temps
   // propre : à 30 s, aucun ne monte). De côté, puis de près (3840 × 2160, recadré, #1376).
   for (const near of [false, true]) {
@@ -577,25 +577,25 @@ test.describe('Captures', () => {
       if (near) {
         await page.setViewportSize({ width: 3840, height: 2160 });
       }
-      await page.goto(`/?capture=1&seed=${SEED}&environnement=eaufroide&camera=side&time=322.617`);
+      await page.goto(`/?capture=1&seed=${SEED}&environnement=eaufroide&camera=side&time=1099`);
       await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
       await page.screenshot({
         path: join(OUTPUT_DIR, `${name}.png`),
         animations: 'disabled',
-        ...(near ? { clip: { x: 1390, y: 690, width: 640, height: 360 } } : {}),
+        ...(near ? { clip: { x: 1630, y: 740, width: 640, height: 360 } } : {}),
       });
       expect(errors).toEqual([]);
     });
   }
 
   // Axolotl qui aspire une pastille au fond (#1395) : bac d'eau froide, graine 42, granulés
-  // coulants lâchés à 10 s devant le bois ; à 27 s l'axolotl 0 vient d'aspirer le sien, bouche
-  // ouverte et branchies plaquées ; à 27,4 s, bouche fermée et branchies déployées (témoin).
+  // coulants lâchés à 10 s devant le bois ; à 22,7 s l'axolotl 0 vient d'aspirer le sien, bouche
+  // ouverte et branchies plaquées ; à 23,1 s, bouche fermée et branchies déployées (témoin).
   // De face, puis de près (3840 × 2160, recadré, #1376).
   for (const { time, near } of [
-    { time: '27', near: false },
-    { time: '27', near: true },
-    { time: '27.4', near: true },
+    { time: '22.7', near: false },
+    { time: '22.7', near: true },
+    { time: '23.1', near: true },
   ]) {
     const name = `eaufroide-front-pastille-${time.replace('.', '-')}${near ? '-pres' : ''}`;
     test(`angle ${name}`, async ({ page }) => {

@@ -34,8 +34,8 @@ export const SUCTION_REACH = 0.012;
 /** Écart de hauteur au-delà duquel une pastille est hors d'atteinte de l'animal posé, en mètres. */
 export const SUCTION_HEIGHT = 0.03;
 /**
- * Distance aux obstacles gardée en allant manger, en mètres : plus près que sa marche
- * (`wallMargin`, 7 cm), sinon le décor lui ferme le passage vers une pastille posée à son pied
+ * Distance aux obstacles gardée par l'axolotl, en allant manger puis en marche (#1411), en mètres :
+ * plus près que l'écart où il tourne (`wallMargin`, 7 cm), sinon le décor lui ferme le passage vers une pastille posée à son pied
  * (`slideOffDecor` les pose à 4 cm). Le corps fait moins de 2 cm de demi-largeur.
  */
 export const SUCTION_CLEARANCE = 0.04;

@@ -15,7 +15,7 @@ import { freshWater } from './water';
 import { FRESH_PH } from './water-ph';
 import { sampleWater } from './water-quality';
 import {
-  feedsOnPellets,
+  hungerCounts,
   HEALTH_DECAY_RATE,
   HEALTH_RECOVERY_RATE,
   healthStress,
@@ -110,14 +110,22 @@ describe('healthStress', () => {
     expect(healthStress(Number.NaN, NEON, false)).toBe(0);
   });
 
-  it('espèces qui ne mangent pas les granulés : seule l’eau compte', () => {
-    expect(feedsOnPellets(NEON)).toBe(true);
-    expect(feedsOnPellets(AXOLOTL)).toBe(false);
-    expect(healthStress(1, AXOLOTL, false)).toBe(0);
-    expect(healthStress(1, AXOLOTL, true)).toBe(1);
+  it('axolotl : sa faim compte comme celle d’un poisson, au seuil exact (#1411)', () => {
+    expect(hungerCounts(NEON)).toBe(true);
+    expect(hungerCounts(AXOLOTL)).toBe(true);
+    expect(healthStress(STARVING_HUNGER, AXOLOTL, false)).toBe(1);
+    expect(healthStress(0.999999, AXOLOTL, false)).toBe(0);
+    expect(healthStress(0, AXOLOTL, false)).toBe(0);
+    expect(healthStress(Number.NaN, AXOLOTL, false)).toBe(0);
+    expect(healthStress(STARVING_HUNGER, AXOLOTL, true)).toBe(2);
+  });
+
+  it('amphibiens, qui ne cherchent pas la nourriture : seule l’eau compte', () => {
     for (const def of Object.values(SPECIES)) {
       if (def.amphibian !== undefined) {
+        expect(hungerCounts(def)).toBe(false);
         expect(healthStress(1, def, false)).toBe(0);
+        expect(healthStress(1, def, true)).toBe(1);
       }
     }
   });
@@ -160,7 +168,8 @@ describe('pH hors plage et santé (#236)', () => {
   it('healthStress : un pH hors de la plage tolérée compte pour une demi-cause', () => {
     expect(healthStress(0.2, NEON, false, true)).toBe(PH_STRESS);
     expect(healthStress(1, NEON, true, true)).toBe(2 + PH_STRESS);
-    expect(healthStress(1, AXOLOTL, false, true)).toBe(PH_STRESS);
+    expect(healthStress(1, SPECIES.grenouille, false, true)).toBe(PH_STRESS);
+    expect(healthStress(1, AXOLOTL, false, true)).toBe(1 + PH_STRESS);
     expect(healthStress(0.2, NEON, false, false)).toBe(0);
   });
 
@@ -226,13 +235,17 @@ describe('stepWellbeingInPlace', () => {
       { species: 'neon' as const, hunger: 1, health: 1 },
       { species: 'neon' as const, hunger: 0.2, health: 0.5 },
       { species: 'axolotl' as const, hunger: 1, health: 1 },
+      { species: 'axolotl' as const, hunger: 0.2, health: 1 },
+      { species: 'grenouille' as const, hunger: 1, health: 1 },
     ];
     const first = animals[0];
     stepWellbeingInPlace(animals, 1, false, (id) => SPECIES[id]);
     expect(animals[0]).toBe(first);
     expect(animals[0].health).toBeCloseTo(1 - HEALTH_DECAY_RATE, 12);
     expect(animals[1].health).toBeCloseTo(0.5 + HEALTH_RECOVERY_RATE, 12);
-    expect(animals[2].health).toBe(1);
+    expect(animals[2].health).toBeCloseTo(1 - HEALTH_DECAY_RATE, 12);
+    expect(animals[3].health).toBe(1);
+    expect(animals[4].health).toBe(1);
   });
 });
 
@@ -372,13 +385,12 @@ describe('faim et santé dans le monde', () => {
     expect(owned).toEqual(starved);
   });
 
-  it('paludarium : axolotls affamés mais eau saine, santé qui remonte', () => {
+  it('paludarium : grenouilles affamées mais eau saine, santé qui remonte', () => {
     const world = starveWorld(createDefaultWorld(42, 'paludarium'));
     const after = advance(world, steps(60));
     for (const fish of after.entities) {
-      if (!feedsOnPellets(SPECIES[fish.species])) {
-        expect(fish.health).toBeGreaterThan(HEALTH_FLOOR);
-      }
+      expect(hungerCounts(SPECIES[fish.species])).toBe(false);
+      expect(fish.health).toBeGreaterThan(HEALTH_FLOOR);
     }
   });
 });

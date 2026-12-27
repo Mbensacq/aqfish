@@ -240,7 +240,21 @@ describe('repas sans nage (#799)', () => {
     expect(world.water.ammonia).toBe(0);
   });
 
-  it('les marcheurs du fond et les amphibiens ne mangent pas de granulés', () => {
+  it('l’axolotl mange comme les poissons et l’eau reçoit l’ammoniaque de ses repas (#1411)', () => {
+    const world = cloneWorld(createDefaultWorld(5, 'eaufroide'));
+    setHunger(world, 1);
+    const before = world.water.ammonia;
+    const mass = feedAnimalsInPlace(world);
+    // 1 → 0,75 → 0,5 → 0,25 : trois pastilles chacun.
+    expect(mass).toBeCloseTo(3 * world.entities.length * MEAN_PELLET_MASS, 12);
+    expect(world.entities.every((animal) => animal.hunger === PELLET_SATIATION)).toBe(true);
+    expect(world.water.ammonia - before).toBeCloseTo(
+      (EATEN_FOOD_AMMONIA * mass) / ecosystemLiters(world),
+      12,
+    );
+  });
+
+  it('les amphibiens ne mangent pas de granulés', () => {
     const world = cloneWorld(createDefaultWorld(5, 'paludarium'));
     setHunger(world, 1);
 

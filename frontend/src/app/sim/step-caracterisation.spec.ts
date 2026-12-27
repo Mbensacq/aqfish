@@ -122,11 +122,12 @@ const EXPECTED: Record<string, readonly string[]> = {
   distributeur: ['1836263414f219fe', 'cdd065a2f9b5f97e', '846fdcdb2db565a1', '14a38bf002cf7a52'],
   // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
   // Nourri : granulés lâchés contre le décor, qui glissent hors de sa forme de collision (#1344).
+  // Bac d'eau froide : axolotls qui marchent plus près du décor, sans s'y figer (#1411).
   'courant+nourri': [
     'acef194dddf7dc07',
-    'c5c1311adf0a54a2',
-    '45dbda57a8e75cbb',
-    '6a1a1528e0b13336',
+    '48632a92a12c52e8',
+    '1c7e7def3b4d1ddd',
+    '1057767a1e938a36',
   ],
   // Rivaux (quatre koïs) : charge des koïs recalée (#974, ADR 0201).
   rivaux: ['dac86d9eebf9d624', '5a9eb6bd1f040d67', '4595866aab500294', '75bdffd2eb8e87d6'],

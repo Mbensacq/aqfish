@@ -99,12 +99,17 @@ describe('synthèse de la santé (#260)', () => {
     expect(summary.starving).toBe(1);
   });
 
-  it('espèces non nourries aux granulés : leur faim ne compte ni dans la moyenne ni comme affamée', () => {
-    const summary = healthSummary([animal(1, 1, 'axolotl'), animal(1, 1, 'grenouille')]);
+  it('axolotl affamé : compté dans la moyenne, comme affamé et en détresse (#1411)', () => {
+    const summary = healthSummary([animal(1, 1, 'axolotl'), animal(1, 0.5, 'axolotl')]);
+    expect(summary).toMatchObject({ averageHunger: 0.75, starving: 1, distressed: 1 });
+  });
+
+  it('espèces qui ne cherchent pas la nourriture : faim ni dans la moyenne ni comme affamée', () => {
+    const summary = healthSummary([animal(1, 1, 'triton'), animal(1, 1, 'grenouille')]);
     expect(summary.averageHunger).toBeNull();
     expect(summary.starving).toBe(0);
     expect(summary.distressed).toBe(0);
-    const mixed = healthSummary([animal(1, 1, 'axolotl'), animal(1, 0.2, 'neon')]);
+    const mixed = healthSummary([animal(1, 1, 'grenouille'), animal(1, 0.2, 'neon')]);
     expect(mixed.averageHunger).toBe(0.2);
   });
 

@@ -19,7 +19,7 @@ import type { GaugeLevel } from './water-dashboard';
  *   ramenée dans [`HEALTH_FLOOR`, 1] ;
  * - une faim non finie compte pour 0 (comme `growHunger`), une faim hors bornes est ramenée
  *   dans [0, 1] ;
- * - la faim ne compte que pour les espèces dont la faim use la santé (`hungerCounts`) : les
+ * - la faim ne compte que pour les espèces dont la faim use la santé (`hungerCounts`, axolotl compris, #1411) : les
  *   autres ne peuvent pas être nourries, leur faim n'use pas leur santé.
  *
  * Points blancs (issue #366, ADR 0089) : la synthèse compte aussi les animaux qui en
