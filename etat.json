@@ -20216,6 +20216,12 @@
           "debut": "2026-12-27T14:58:03.421Z",
           "fin": "2026-12-27T14:59:22.018Z",
           "note": "Issue #1420 : Rétro sprint 80, plan v1.69 ; Dev : ROADMAP + causes non protégées de #1323 (S)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T15:00:08.210Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
