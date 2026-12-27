@@ -20258,6 +20258,12 @@
           "debut": "2026-12-27T17:21:45.852Z",
           "fin": "2026-12-27T18:52:30.856Z",
           "note": "PR #1423 : la faim de l'axolotl compte partout, CI verte ; en plus : ration devant la vitre avant et marche à 4 cm du décor (axolotls affamés ou figés) ; paludarium sans distributeur, prouvé à la main ; perchoir restant #1422 ; e2e complets : preuve CI ; pied Generated ajouté par l'environnement à la PR et à #1422"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-27T18:53:20.703Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
