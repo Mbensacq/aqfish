@@ -55,7 +55,7 @@ function approach(
   food: readonly FoodPellet[],
   place = OPEN,
 ): SuctionApproach | null {
-  return suctionApproachInto(animal, food, place, { heading: null, speed: 0 });
+  return suctionApproachInto(animal, food, place, { heading: null, speed: 0, above: false });
 }
 
 describe('approche d’une pastille au fond (#1395)', () => {
@@ -100,7 +100,7 @@ describe('approche d’une pastille au fond (#1395)', () => {
 
   it('juste après une prise, il avale sur place, tout droit, même rassasié', () => {
     const goal = approach(axolotl({ hunger: 0, yaw: 0.7, suctionAt: 3 }), [pellet(-0.2, 0)])!;
-    expect(goal).toEqual({ heading: 0.7, speed: AXOLOTL.minSpeed });
+    expect(goal).toEqual({ heading: 0.7, speed: AXOLOTL.minSpeed, above: false });
   });
 
   it('dos à la pastille il tourne presque sur place ; tout près il ralentit ; sous le ventre il avance', () => {
@@ -109,6 +109,19 @@ describe('approche d’une pastille au fond (#1395)', () => {
     const under = approach(axolotl(), [pellet(0.01, 0)])!;
     expect(under.heading).toBeNull();
     expect(under.speed).toBe(AXOLOTL.cruiseSpeed);
+  });
+});
+
+describe('pastille à la verticale du corps (#1422)', () => {
+  it('du ventre au museau : oui ; plus loin, cachée ou en avalant : non', () => {
+    for (const x of [0, 0.01, -HALF, HALF + SUCTION_REACH - 0.001]) {
+      expect(approach(axolotl(), [pellet(x, 0)])!.above).toBe(true);
+    }
+    expect(approach(axolotl(), [pellet(HALF + SUCTION_REACH + 0.001, 0)])!.above).toBe(false);
+    expect(approach(axolotl({ suctionAt: 3 }), [pellet(0, 0)])!.above).toBe(false);
+    const rock = { id: 0, shape: 'sphere', x: 0.12, y: hard.minY, z: 0, radius: 0.03 } as const;
+    const hidden = approach(axolotl(), [pellet(0.24, 0)], { ...OPEN, obstacles: [rock] })!;
+    expect(hidden.above).toBe(false);
   });
 });
 

@@ -29,6 +29,7 @@ import {
   type SuctionApproach,
   type SuctionPlace,
 } from './axolotl-suction';
+import { awayFromObstacle, obstacleClearance } from './walker-clearance';
 import type { FoodPellet } from './food';
 import {
   GLASS_APPROACH,
@@ -49,6 +50,7 @@ export {
   walkerCleansAt,
   type WalkerNeighbor,
 } from './walker-cleaning';
+export { obstacleClearance } from './walker-clearance';
 
 /**
  * Déplacement des espèces qui vivent sur le fond (axolotl, issue #130) : à la place de la
@@ -488,7 +490,7 @@ function burstAt(walker: BottomWalkerParams, seed: number, id: number, time: num
 }
 
 /** Approche d'une pastille, réécrite à chaque pas (aucune allocation). */
-const MEAL: SuctionApproach = { heading: null, speed: 0 };
+const MEAL: SuctionApproach = { heading: null, speed: 0, above: false };
 const MEAL_PLACE: Mutable<SuctionPlace> = {
   hard: null as unknown as Box3, // renseigné au début de chaque pas
   obstacles: NO_OBSTACLES,
@@ -661,8 +663,13 @@ function clearerSide(c: WalkStep, reach: number): number {
  * trop près d'un obstacle (sauf s'il s'en éloigne : un individu né contre un corail repart).
  * Santé basse (issue #208) : pas réduit par `vigor`, exactement 1 à santé pleine. En allant manger
  * (#1395), un pas refusé glisse le long de l'obstacle (`SLIDE_ANGLES`) au lieu de s'arrêter.
+ * Perché à la verticale de sa pastille (`isPerched`, #1422), il s'écarte d'abord du décor.
  */
 function walkerStepInPlace(c: WalkStep): void {
+  if (c.meal?.above === true && isPerched(c)) {
+    tryStepInPlace(c, awayFromObstacle(c.fish, c.blockers) - c.fish.yaw);
+    return;
+  }
   if (tryStepInPlace(c, 0) || c.meal === null) {
     return;
   }
@@ -671,6 +678,28 @@ function walkerStepInPlace(c: WalkStep): void {
       return;
     }
   }
+}
+
+/**
+ * Vrai si l'animal est perché : au-dessus du fond, et le décor lui refuse la descente
+ * (`isHeightBlocked`). Arrivé à la verticale de sa pastille (#1422), il n'avait plus aucun pas
+ * permis vers elle et restait là jusqu'à ce qu'elle pourrisse : il s'écarte alors du décor, sans
+ * se retourner, jusqu'à pouvoir descendre.
+ */
+function isPerched(c: WalkStep): boolean {
+  const { fish, dt } = c;
+  const lower = Math.max(c.bounds.hard.minY, fish.y - SETTLE_VERTICAL * dt);
+  return lower < fish.y && isHeightBlocked(c, lower);
+}
+
+/** Vrai si passer à la hauteur `y` rapproche trop l'animal d'un obstacle (`WalkStep.margin`). */
+function isHeightBlocked(c: WalkStep, y: number): boolean {
+  const { fish, blockers } = c;
+  if (blockers.length === 0) {
+    return false;
+  }
+  const next = obstacleClearance(fish.x, y, fish.z, blockers);
+  return next < c.margin && next < obstacleClearance(fish.x, fish.y, fish.z, blockers);
 }
 
 /** Pas à `angle` radians du cap ; faux, sans bouger, s'il est refusé. */
@@ -697,7 +726,7 @@ function tryStepInPlace(c: WalkStep, angle: number): boolean {
  * survolait, la crevette y reste jusqu'à en sortir à l'horizontale.
  */
 function walkerHeightInPlace(c: WalkStep): void {
-  const { fish, def, ground, blockers } = c;
+  const { fish, def, ground } = c;
   c.ceiling = c.bounds.hard.maxY;
   const half = def.bodyLength / 2;
   const cos = Math.cos(fish.yaw) * half;
@@ -711,14 +740,8 @@ function walkerHeightInPlace(c: WalkStep): void {
   c.floor = Math.max(c.bounds.hard.minY, center, Math.min(ends, c.ceiling));
   verticalGoalInPlace(c);
   c.vy = clamp((c.verticalGoal - fish.y) * VERTICAL_GAIN, -c.verticalSpeed, c.verticalSpeed);
-  let ny = fish.y + c.vy * c.dt;
-  if (blockers.length > 0) {
-    const next = obstacleClearance(fish.x, ny, fish.z, blockers);
-    if (next < c.margin && next < obstacleClearance(fish.x, fish.y, fish.z, blockers)) {
-      ny = fish.y;
-    }
-  }
-  fish.y = clamp(ny, c.floor, c.ceiling);
+  const ny = fish.y + c.vy * c.dt;
+  fish.y = clamp(isHeightBlocked(c, ny) ? fish.y : ny, c.floor, c.ceiling);
 }
 
 /** Hauteur visée et vitesse verticale maximale selon la phase, écrites dans le contexte. */
@@ -792,23 +815,6 @@ function walkerPitchInPlace(c: WalkStep): void {
   const upLimit = Math.min(def.maxPitch, Math.asin(clamp(Math.min(above, below / 2), 0, 1)));
   const downLimit = Math.min(def.maxPitch, Math.asin(clamp(Math.min(below, above / 2), 0, 1)));
   fish.pitch = pitchToward(fish.pitch, fish.pitchTarget, PITCH_RATE * c.dt, -downLimit, upLimit);
-}
-
-/**
- * Plus petite distance du point (`x`, `y`, `z`) aux surfaces des obstacles, en mètres
- * (+∞ sans obstacle). Sans allocation.
- */
-export function obstacleClearance(
-  x: number,
-  y: number,
-  z: number,
-  obstacles: readonly Obstacle[],
-): number {
-  let best = Number.POSITIVE_INFINITY;
-  for (const o of obstacles) {
-    best = Math.min(best, obstacleDistance(o, x, y, z, SCRATCH_NORMAL));
-  }
-  return best;
 }
 
 /**

@@ -66,6 +66,8 @@ export interface SuctionAnimal {
 export interface SuctionApproach {
   heading: number | null;
   speed: number;
+  /** Vrai si la pastille est à la verticale du corps, museau compris : il ne reste qu'à descendre. */
+  above: boolean;
 }
 
 /** Où l'animal peut aller : bornes du centre et obstacles contournés. */
@@ -110,6 +112,7 @@ export function suctionApproachInto(
   place: SuctionPlace,
   out: SuctionApproach,
 ): SuctionApproach | null {
+  out.above = false;
   if (animal.suctionAt !== undefined) {
     out.heading = animal.yaw;
     out.speed = SPECIES[animal.species].minSpeed;
@@ -124,6 +127,7 @@ export function suctionApproachInto(
   const def = SPECIES[animal.species];
   const { direct, distance } = AIM;
   const half = def.bodyLength / 2;
+  out.above = direct && distance <= half + SUCTION_REACH;
   if (direct && distance < half - SUCTION_REACH) {
     // Pastille sous le ventre : il avance pour la dégager, puis se retourne vers elle.
     out.heading = null;
