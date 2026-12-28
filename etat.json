@@ -20423,7 +20423,7 @@
       "date": "2026-12-28",
       "debut": "2026-12-28T09:20:02.176Z",
       "type": "dette",
-      "issue": null,
+      "issue": 1323,
       "pr": null,
       "version": null,
       "phases": {
