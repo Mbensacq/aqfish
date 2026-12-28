@@ -673,7 +673,10 @@ describe('buildVoxelMesh (caractérisation, #698)', () => {
     return (hash ^ data.quads) >>> 0;
   }
 
-  /** Empreintes relevées avant le découpage de `buildVoxelMesh` (cycle 260). */
+  /**
+   * Empreintes relevées avant le découpage de `buildVoxelMesh` (cycle 260) ; gobie, gramma,
+   * crevette et blennie relevées au cycle 569, quand leurs gabarits ont été redessinés (#424).
+   */
   const HASHES: Readonly<Record<string, readonly [number, number]>> = {
     fuseau: [2291985801, 173967005],
     'guppy-male': [2259671733, 1984923827],
@@ -697,10 +700,10 @@ describe('buildVoxelMesh (caractérisation, #698)', () => {
     molly: [4214135083, 2559963643],
     miel: [1114572177, 2671208615],
     chromis: [1505023467, 726885821],
-    gobie: [227171513, 1194056521],
-    gramma: [2783649807, 2671208615],
-    crevette: [320420649, 173967005],
-    blennie: [2828550173, 476463913],
+    gobie: [722997659, 423820939],
+    gramma: [3627464521, 2671208615],
+    crevette: [681127913, 3259717617],
+    blennie: [2424827417, 476463913],
     xipho: [2816878209, 1287989783],
     cerise: [1509765299, 173967005],
     neritine: [3431558567, 2235164533],

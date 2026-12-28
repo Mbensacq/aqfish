@@ -2295,6 +2295,10 @@ Received` de l'échec), et vérifier qu'aucun refus ne bouge. `room-state.spec.t
   demi-hauteur du modèle (`lignes du gabarit × bodyLength / colonnes × 0,75 / 2`), pattes et
   pied disparaissent sous le sable : la néritine de 6 cm à `clearance` 0,004 ne montrait que le
   haut de sa coquille en vue `front`. Prendre `clearance` ≈ demi-hauteur. (2026-11-04)
+  Suite (cycle 569, #424) : pour grandir un marcheur **sans toucher à la simulation** (changer
+  `clearance` change les empreintes), ajouter des rangées vides au bas du gabarit : chacune relève
+  le modèle d'un demi-voxel. Donner à la queue le même nombre de rangées, sinon elle se détache du
+  corps (les deux sont centrés sur leur hauteur). (2026-12-29)
 - **Égalité de taille : l'identifiant départage le mode immersif** (cycle 141, #422) : à
   `bodyLength` égal, `smallSwimmers` range par identifiant ; une blennie (`blennie`) de 0,1
   serait passée devant le gramma (0,1) et l'aurait chassé du mode immersif du récif. Lui donner
@@ -2612,6 +2616,13 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   couleur en tournant. Un contour coloré doit suivre la teinte de nuit (`setTint`), sinon il luit
   dans le noir. Créer sa matière seulement si elle sert : une matière de plus décale les
   identifiants de Three.js, qui départagent le tri. (2026-12-27)
+
+- **Motif d'un voxel sur un petit animal : perdu une colonne sur deux** (cycle 569, #424) : en vue
+  `front`, un voxel des petits animaux du récif vaut environ un pixel de scène ; trois bandes
+  séparées d'une seule colonne claire se réduisaient à des points. Deux bandes de deux voxels,
+  séparées de trois, restent lisibles. Autre leurre : dans `recif-front-lot3`, les deux gobies se
+  recouvrent et se lisent comme un seul animal ; compter les yeux avant de juger un motif.
+  (2026-12-29)
 
 - **Marcheur dressé contre une vitre : sa queue borne son inclinaison** (cycle 539, #1374) :
   `walkerPitchInPlace` garde museau et queue hors du sol (queue à une longueur du centre) ; à
