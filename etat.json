@@ -20482,10 +20482,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (251 identiques), 10051 tests verts ; e2e prouvés par la CI (local arrêté) ; pied Generated ajouté par l'environnement à la revue (retrait refait, rajouté) ; commit d'état « qa en-cours » parti sous un nom d'outil, non réécrit (branche partagée)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T17:19:05.080Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T18:02:51.926Z",
+          "note": "PR #1431 fusionnée → v1.69.6 (release OK), CI main verte ; job « messages » bloqué 5 min au checkout, relancé une fois ; #1323 reste ouverte : lots de mutation 5, 6 et 7 trop longs, découper mutation.yml (Mathis) avant le 03/01 ; pied Generated ajouté par l'environnement à la revue ; #1414, #1399, #1317 et #939 (validation-mathis) attendent Mathis"
         }
       },
       "metriques": {}
