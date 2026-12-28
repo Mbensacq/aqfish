@@ -20548,10 +20548,10 @@
           "note": "PR #1433 : fond d'écran sans configuration d'exemple embarquée, CI verte ; Closes #349 ; en file://, liste du dossier lue avant le fichier (essayé dans Chromium, pas dans Wallpaper Engine) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T21:43:30.091Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T22:19:29.560Z",
+          "note": "Verdict OK, 1 bug mineur (#1434), captures publiées (251 identiques) ; 1 e2e ajouté, CI verte sur e2e89438 ; verify complet non lancé en local (preuve : CI)"
         }
       },
       "metriques": {}
