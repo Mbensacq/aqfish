@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ouvrirReglages } from './outils-panneau';
+import { canvasShot, decodePng } from './outils-pixels';
 import {
   ANIMALERIE_FACE,
   ANIMALERIE_TROIS_QUARTS,
@@ -191,5 +192,35 @@ test.describe('Captures de l’étagère d’animalerie (#421)', () => {
       'data-aqfish-camera',
       [x, y, z].map((value) => value.toFixed(3)).join(','),
     );
+  });
+
+  test('vue de trois quarts : les trois bacs sont entiers dans l’image', async ({ page }) => {
+    await page.goto(`/?capture=1&seed=42&camera=three-quarter&time=0&${ANIMALERIE_TROIS_QUARTS}`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    const { width, height, rgba } = decodePng(await canvasShot(page));
+    // Teintes de l'eau des bacs : part de l'image (x0, y0, x1, y1, de 0 à 1) qui en contient.
+    const eau = (x0: number, y0: number, x1: number, y1: number): number => {
+      let count = 0;
+      for (let y = Math.floor(y0 * height); y < Math.floor(y1 * height); y++) {
+        for (let x = Math.floor(x0 * width); x < Math.floor(x1 * width); x++) {
+          const i = 4 * (y * width + x);
+          const color = (rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2];
+          if (color === 0x1b5e5a || color === 0x2e8b7a) count++;
+        }
+      }
+      return count;
+    };
+    // Aucun bac contre le bord droit, le haut ou le bas : rien n'est coupé.
+    expect(eau(0.9, 0, 1, 1)).toBe(0);
+    expect(eau(0, 0, 1, 0.05)).toBe(0);
+    expect(eau(0, 0.95, 1, 1)).toBe(0);
+    // Un bac par niveau, l'un au-dessus de l'autre, à droite du bac de départ.
+    for (const [haut, bas] of [
+      [0.1, 0.32],
+      [0.38, 0.58],
+      [0.62, 0.82],
+    ]) {
+      expect(eau(0.42, haut, 0.58, bas)).toBeGreaterThan(1000);
+    }
   });
 });
