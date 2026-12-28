@@ -20532,7 +20532,7 @@
       "debut": "2026-12-28T21:06:17.338Z",
       "type": "fonctionnalite",
       "issue": 349,
-      "pr": null,
+      "pr": 1433,
       "version": null,
       "phases": {
         "planif": {
