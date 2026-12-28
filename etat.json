@@ -20330,6 +20330,12 @@
           "debut": "2026-12-28T02:40:03.156Z",
           "fin": "2026-12-28T03:41:15.089Z",
           "note": "PR #1425 : fiches alignées sur les références, écarts motivés (ADR 0224), CI verte ; tailles du néon et du guppy gardées (charge calée à 1 %) ; verify complet non lancé en local (preuve : CI) ; pages sources non rouvertes ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T03:42:06.179Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
