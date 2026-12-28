@@ -20324,6 +20324,12 @@
           "debut": "2026-12-28T02:38:01.964Z",
           "fin": "2026-12-28T02:39:11.306Z",
           "note": "Issue #995 : valeurs de jeu et références (S) ; #222 écartée (point 1 quasi inaccessible) ; 1er commit d'état (9f1d9aed, en-cours) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T02:40:03.156Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
