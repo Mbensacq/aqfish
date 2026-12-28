@@ -227,11 +227,13 @@ test.describe('Pluie (#106)', () => {
     const errors = await open(page, '?seed=42&environnement=bassin&vitesse=0');
     await page.keyboard.press('r');
     await expect(host(page)).toHaveAttribute('data-aqfish-rain', 'true');
-    // Simulation à l'arrêt (vitesse=0) : seule la caméra change. Interface masquée.
-    await page.keyboard.press('i');
+    // Simulation à l'arrêt (vitesse=0) : seule la caméra change.
     const canvas = page.locator('app-aquarium-host canvas').first();
     const camera = () => host(page).getAttribute('data-aqfish-camera');
-    const shot = () => canvas.screenshot();
+    // Panneaux posés sur le canevas cachés le temps de la capture : seul le rendu est comparé.
+    const style =
+      'body * { visibility: hidden !important } app-aquarium-host canvas { visibility: visible !important }';
+    const shot = () => canvas.screenshot({ style });
     /** Attend deux captures identiques de suite : la caméra et le rendu sont posés. */
     const settled = async (): Promise<Buffer> => {
       let previous = await shot();
