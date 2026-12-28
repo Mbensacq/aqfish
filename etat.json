@@ -20533,7 +20533,7 @@
       "type": "fonctionnalite",
       "issue": 349,
       "pr": 1433,
-      "version": null,
+      "version": "v1.70.1",
       "phases": {
         "planif": {
           "statut": "termine",
