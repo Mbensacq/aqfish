@@ -20552,6 +20552,12 @@
           "debut": "2026-12-28T21:43:30.091Z",
           "fin": "2026-12-28T22:19:29.560Z",
           "note": "Verdict OK, 1 bug mineur (#1434), captures publiées (251 identiques) ; 1 e2e ajouté, CI verte sur e2e89438 ; verify complet non lancé en local (preuve : CI)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T22:20:23.528Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
