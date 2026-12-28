@@ -220,4 +220,57 @@ test.describe('Pluie (#106)', () => {
     }
     expect(errors).toEqual([]);
   });
+
+  test('rideau en fondu (#1417) : tourner la caméra sous la pluie puis revenir rend la même image', async ({
+    page,
+  }) => {
+    const errors = await open(page, '?seed=42&environnement=bassin&vitesse=0');
+    await page.keyboard.press('r');
+    await expect(host(page)).toHaveAttribute('data-aqfish-rain', 'true');
+    // Simulation à l'arrêt (vitesse=0) : seule la caméra change.
+    const canvas = page.locator('app-aquarium-host canvas').first();
+    const camera = () => host(page).getAttribute('data-aqfish-camera');
+    // Panneaux posés sur le canevas cachés le temps de la capture : seul le rendu est comparé.
+    const style =
+      'body * { visibility: hidden !important } app-aquarium-host canvas { visibility: visible !important }';
+    const shot = () => canvas.screenshot({ style });
+    /** Attend deux captures identiques de suite : la caméra et le rendu sont posés. */
+    const settled = async (): Promise<Buffer> => {
+      let previous = await shot();
+      await expect
+        .poll(async () => {
+          const next = await shot();
+          const same = next.equals(previous);
+          previous = next;
+          return same;
+        })
+        .toBe(true);
+      return previous;
+    };
+
+    await page.keyboard.press('5');
+    const start = await settled();
+    const home = await camera();
+    await page.keyboard.press('1');
+    await expect.poll(camera).not.toBe(home);
+    await settled();
+
+    // Du dessus vers l'horizontale, par petits pas : le seuil haut est franchi en route.
+    const box = (await canvas.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    for (let step = 0; step < 6; step++) {
+      const before = await camera();
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y - 20, { steps: 4 });
+      await page.mouse.up();
+      await expect.poll(camera).not.toBe(before);
+    }
+
+    await page.keyboard.press('5');
+    await expect.poll(camera).toBe(home);
+    await expect.poll(async () => (await shot()).equals(start)).toBe(true);
+    expect(errors).toEqual([]);
+  });
 });
