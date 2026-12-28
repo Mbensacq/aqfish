@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ouvrirReglages } from './outils-panneau';
+import {
+  ANIMALERIE_FACE,
+  ANIMALERIE_TROIS_QUARTS,
+  ANIMALERIE_TROIS_QUARTS_POSITION,
+} from './requetes-animalerie';
 
 /**
  * Pièce de N bacs, lot 2b (#305) : catalogue « Bacs et meubles » des réglages. Ajouter une
@@ -155,5 +160,36 @@ test.describe('Pièce de N bacs : bacs et meubles (#305)', () => {
     await reef.getByRole('button', { name: /^Retirer avec \d+ animaux$/ }).click();
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-room-tanks', '1');
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Captures de l’étagère d’animalerie (#421)', () => {
+  test.setTimeout(300_000);
+
+  for (const [vue, query] of [
+    ['trois quarts', ANIMALERIE_TROIS_QUARTS],
+    ['face', ANIMALERIE_FACE],
+  ] as const) {
+    test(`vue de ${vue} : l’étagère et ses trois bacs sont chargés`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(`/?capture=1&seed=42&camera=three-quarter&time=0&${query}`);
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await expect(hostEl(page)).toHaveAttribute('data-aqfish-room-supports', '1');
+      // Le bac de départ et un bac par niveau : une entrée de `bacs=` sans place serait ignorée.
+      await expect(hostEl(page)).toHaveAttribute('data-aqfish-room-tanks', '4');
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('vue de trois quarts : la caméra prend la pose demandée', async ({ page }) => {
+    const { x, y, z } = ANIMALERIE_TROIS_QUARTS_POSITION;
+    await page.goto(`/?capture=1&seed=42&camera=three-quarter&time=0&${ANIMALERIE_TROIS_QUARTS}`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    // Pose mal formée, repliée sur le préréglage ou ramenée dans la pièce : position différente.
+    await expect(hostEl(page)).toHaveAttribute(
+      'data-aqfish-camera',
+      [x, y, z].map((value) => value.toFixed(3)).join(','),
+    );
   });
 });

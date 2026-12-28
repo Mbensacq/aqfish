@@ -28,6 +28,7 @@ import {
 import type { MutableWorld, World } from '../src/app/sim/world-types';
 import { frenchOnScreen } from './outils-francais';
 import { fermerReglages, ouvrirReglages } from './outils-panneau';
+import { ANIMALERIE_FACE, ANIMALERIE_TROIS_QUARTS } from './requetes-animalerie';
 
 /**
  * Harnais de captures (projet Playwright « captures »).
@@ -314,16 +315,10 @@ test.describe('Captures', () => {
       name: 'three-quarter-piece-quarantaine',
       query: 'piece=1&points-blancs=1&bacs=commode,petit@0&libre=2.1:1.1:2.4:28:-22',
     },
-    // Animalerie (#419, ADR 0102) : étagère à trois niveaux, un bac moyen sur chacun.
-    {
-      name: 'three-quarter-piece-animalerie',
-      query: 'piece=1&bacs=etagere-animalerie,moyen@0,moyen@0,moyen@0',
-    },
-    // La même, de face et de plus près (caméra libre) : les trois niveaux lisibles.
-    {
-      name: 'libre-piece-animalerie',
-      query: 'piece=1&bacs=etagere-animalerie,moyen@0,moyen@0,moyen@0&libre=0.3:0.45:3:-22:-6',
-    },
+    // Animalerie (#419, ADR 0102) : étagère à trois niveaux, un bac moyen sur chacun ; caméra
+    // libre de trois quarts pour montrer l'étagère entière (#421), puis de face et de plus près.
+    { name: 'three-quarter-piece-animalerie', query: ANIMALERIE_TROIS_QUARTS },
+    { name: 'libre-piece-animalerie', query: ANIMALERIE_FACE },
     // Meubles et plantes de la pièce (#188) : chaque élément du catalogue seul, puis une
     // plante posée par gravité sur l'étagère et une autre sur la table basse.
     { name: 'three-quarter-meuble-etagere', query: `piece=1&meubles=${SHELF}` },
