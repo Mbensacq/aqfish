@@ -20366,6 +20366,12 @@
           "debut": "2026-12-28T04:59:09.189Z",
           "fin": "2026-12-28T05:31:11.728Z",
           "note": "PR #1427 : étagère d'animalerie entière en vue de trois quarts, CI verte ; 250 captures sur 251 identiques à l'octet ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T05:32:01.172Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
