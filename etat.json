@@ -20525,6 +20525,24 @@
         }
       },
       "metriques": {}
+    },
+    "568": {
+      "numero": 568,
+      "date": "2026-12-28",
+      "debut": "2026-12-28T21:06:17.338Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T21:06:17.338Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
