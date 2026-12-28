@@ -20408,6 +20408,12 @@
           "debut": "2026-12-28T07:44:39.367Z",
           "fin": "2026-12-28T08:33:44.169Z",
           "note": "Verdict OK, 0 bug, 1 e2e ajouté (CI verte sur 05915f24), captures publiées ; commit d'état 144370b4 (qa en-cours) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis) ; pied Generated toujours dans la description de la PR #1428, à vérifier à la fusion ; verify complet non lancé en local (preuve : CI)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T08:34:42.837Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
