@@ -1736,7 +1736,7 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   (21 mutants, 20 tués, 1 survivant : le séparateur du message d'erreur), 2 min sur
   2 cœurs. Un fichier plus gros reste long : `anemones.ts` (297 mutants, dont 250
   « statiques » qui relancent toute la suite) dépasse 10 min ; viser un petit fichier par
-  session, ou `--ignoreStatic` en le signalant (le score n'est alors plus comparable).
+  session. `ignoreStatic` est actif depuis le cycle 565 (ADR 0225).
   Installer ces paquets avec `npx -y npm@11 install` (bogue `edgesOut` de npm 10).
   (2026-10-25)
 - **Mutation : survivant « statique » avec 0 test exécuté = plantage au chargement** (cycle
@@ -1788,7 +1788,24 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   greffon de `vitest.mutation.config.ts` (`useVitestGlobals`) retire maintenant cet import sous
   Stryker. Durées de l'exécution à blanc d'un lot, relevées en CI le 27/12 : 13 min 47 s à
   29 min 16 s, et quatre lots coupés à 30 min, d'où `dryRunTimeoutMinutes` à 60. (2026-12-27)
-- **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699) :
+- **Mutation : délai en option (`{ timeout: 60_000 }`) non allongé** (cycle 565, #1323) :
+  `vitest.mutation.setup.ts` ne multipliait que le délai donné en troisième argument de `it`.
+  `describe(nom, { timeout: 60_000 }, …)` de `mortality.spec.ts` gardait ses 60 s et a arrêté une
+  exécution à blanc de tout `sim` après une heure. L'option est maintenant multipliée aussi, pour
+  `it`, `test`, `describe` et leur forme `each` (`scripts/mutation-delais.test.mjs`). (2026-12-28)
+- **Mutation : `ignoreStatic` n'ignore que les statiques purs** (cycle 565, #1323, ADR 0225) : un
+  mutant exécuté au chargement **et** pendant un test (« hybride ») est gardé, avec les seuls tests
+  qui l'exécutent. Relevé en local : lot 8, 478 ignorés et 1 384 hybrides ; lot 10, 930 ignorés et
+  608 hybrides, qui pèsent 262 000 s de tests sur 276 000 (`feeding.ts` à lui seul : 128 000 s).
+  `anemones.ts` n'a **aucun** mutant ignoré (297 sur 297 à lancer, 21 000 s) : ne pas le muter dans
+  une session. Le temps vient des simulations longues : sans les specs de `SANS_COUVERTURE`
+  (`scripts/tests-couverture.mjs`), le lot 10 tomberait à 47 000 s et l'exécution à blanc de 1 014 à
+  291 s de tests ; 2 mutants sur 2 371 n'auraient plus aucun test. **Piste non appliquée** : les
+  exclure dans `vitest.mutation.config.ts`. Pour lire le plan de Stryker sans attendre la fin, un
+  rapporteur temporaire (greffon `Reporter`) reçoit `onMutationTestingPlanReady` avec `netTime` et
+  `coveredBy` de chaque mutant. (2026-12-28)
+- **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699 ; les
+  statiques purs sont ignorés depuis le cycle 565, ADR 0225) :
   `npx stryker run --mutate src/app/sim/room-details.ts` instrumente 31 mutants statiques
   (constantes calculées au chargement) ; chacun relance les ~1 500 tests liés (3 min 40
   l'exécution à blanc), soit près d'une heure. Pour une mesure dans la session, copier
