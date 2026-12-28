@@ -20428,10 +20428,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T09:20:02.176Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T09:20:59.300Z",
+          "note": "Issue #1323 : mutation hebdomadaire sans score, ignorer les mutants statiques (S) ; preuve finale au dimanche 03/01"
         }
       },
       "metriques": {}
