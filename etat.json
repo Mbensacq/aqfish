@@ -20546,6 +20546,12 @@
           "debut": "2026-12-28T21:08:19.605Z",
           "fin": "2026-12-28T21:42:22.637Z",
           "note": "PR #1433 : fond d'écran sans configuration d'exemple embarquée, CI verte ; Closes #349 ; en file://, liste du dossier lue avant le fichier (essayé dans Chromium, pas dans Wallpaper Engine) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T21:43:30.091Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
