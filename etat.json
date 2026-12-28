@@ -20510,6 +20510,12 @@
           "debut": "2026-12-28T18:06:39.845Z",
           "fin": "2026-12-28T18:59:49.608Z",
           "note": "PR #1432 : clowns et chirurgiens du récif assombris la nuit (ADR 0227), CI verte ; Refs #164 (point 2 ouvert) ; captures : 3 différences attendues sur 251 ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T19:00:35.177Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
