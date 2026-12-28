@@ -20368,10 +20368,10 @@
           "note": "PR #1427 : étagère d'animalerie entière en vue de trois quarts, CI verte ; 250 captures sur 251 identiques à l'octet ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T05:32:01.172Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T06:05:27.845Z",
+          "note": "Verdict OK, 0 bug, 1 e2e ajouté (CI verte sur 1cdd3a76), captures publiées ; commit d'état 3f499f74 (qa en-cours) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis) ; verify complet non lancé en local (preuve : CI)"
         }
       },
       "metriques": {}
