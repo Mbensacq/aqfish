@@ -20582,6 +20582,12 @@
           "debut": "2026-12-28T23:09:20.371Z",
           "fin": "2026-12-28T23:52:49.921Z",
           "note": "PR #1435 : gobie, crevette, gramma et blennie du récif lisibles sans zoom, CI verte ; Refs #424 (point 1) ; 5 captures changées, toutes du récif ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T23:53:34.453Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
