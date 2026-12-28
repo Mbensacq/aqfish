@@ -80,3 +80,11 @@ par Mathis** (`docs/FOND-ECRAN.md`).
   `aqfishFond` présente) ou en `file://` (`shouldReadWallpaperFile`) ; en ligne ou sous
   `ng serve` avec `fond=1`, la lecture d'un fichier absent laissait une erreur 404 en console.
   L'e2e simule le paquet en posant la globale (`asPackage`, `e2e/fond-ecran.spec.ts`).
+- Mise à jour (cycle 568, #349, décision de Mathis du 2026-11-12, #444) : le paquet
+  **n'embarque plus la configuration d'exemple** (points 5 et 8). `aqfish-fond.json` est absent
+  du dossier et `aqfish-fond.js` pose `config: null` ; l'utilisateur ajoute son export, sinon la
+  sauvegarde locale ou la scène par défaut s'affiche. Demander un fichier absent laissait une
+  erreur en console : en `file://`, la liste du dossier (`./`, page générée par Chromium) est
+  lue d'abord et le fichier n'est pas demandé s'il n'y est pas (`listingLacksWallpaperFile`) ;
+  liste refusée ou de forme inconnue : lecture directe, comme avant. L'exemple reste dans le
+  dépôt pour les tests et la vérification du paquet (fichier ajouté, lu, puis retiré).

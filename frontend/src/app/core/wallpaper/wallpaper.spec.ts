@@ -6,6 +6,7 @@ import {
   type FrameLimiter,
   parseWallpaperFps,
   readWallpaperGlobal,
+  listingLacksWallpaperFile,
   shouldReadWallpaperFile,
   wallpaperGlobalText,
   wallpaperOrbitAngle,
@@ -226,6 +227,29 @@ describe('Fond d’écran (#279)', () => {
       expect(wallpaperOrbitAngle(-5)).toBe(0);
       expect(wallpaperOrbitAngle(Number.NaN)).toBe(0);
       expect(wallpaperOrbitAngle(Number.POSITIVE_INFINITY)).toBe(0);
+    });
+  });
+
+  describe('listingLacksWallpaperFile (#349)', () => {
+    /** Liste de dossier telle que Chromium la génère pour une page `file://`. */
+    const listing = (...names: string[]) =>
+      `<script>start("/fond/");</script>\n${names
+        .map((name) => `<script>addRow("${name}","${name}",0,12,"12 B",0,"");</script>`)
+        .join('\n')}`;
+
+    it('vrai si la liste du dossier ne cite pas aqfish-fond.json', () => {
+      expect(listingLacksWallpaperFile(listing('index.html', 'aqfish-fond.js'))).toBe(true);
+    });
+
+    it('faux si le fichier y est, quelle que soit la casse', () => {
+      expect(listingLacksWallpaperFile(listing('index.html', 'aqfish-fond.json'))).toBe(false);
+      expect(listingLacksWallpaperFile(listing('index.html', 'Aqfish-Fond.JSON'))).toBe(false);
+    });
+
+    it('faux dans le doute : liste refusée, vide ou de forme inconnue', () => {
+      expect(listingLacksWallpaperFile(null)).toBe(false);
+      expect(listingLacksWallpaperFile('')).toBe(false);
+      expect(listingLacksWallpaperFile('<html>index.html</html>')).toBe(false);
     });
   });
 
