@@ -13,13 +13,14 @@ import type { FishTemplate } from './fish-model';
 
 /**
  * Gobie à crevette jaune : corps long et bas, cylindrique, jaune (`s`), première dorsale en voile
- * derrière la tête, deux larges bandes noires (`f`) qui montent sur les dorsales (« cinctus » :
- * ceinturé), points bleus (`a`), ventre clair (`b`), caudale jaune arrondie.
+ * derrière la tête, deux larges bandes noires (`f`) du flanc à la base des dorsales
+ * (« cinctus » : ceinturé), points bleus (`a`), ventre clair (`b`), caudale jaune arrondie. Haut
+ * de la voile jaune : toute noire, elle faisait une pierre sur le sable au guet (#1380).
  */
 export const GOBIE_FISH: FishTemplate = {
   body: [
     // queue → tête
-    '.......ff....',
+    '.......sss...',
     '..ff...ffs...',
     '.sffsssffsss.',
     'ssffsssffsses',

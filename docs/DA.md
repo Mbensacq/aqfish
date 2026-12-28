@@ -166,7 +166,7 @@ La nuit, clowns et chirurgiens s'assombrissent (ADR 0227) : `clownOrangeNuit` #d
 
 Les **petits animaux du récif** (#403, #422, redessinés par #424) se reconnaissent sans zoom,
 chacun par sa silhouette et un motif large d'au moins deux voxels. **Gobie** : corps bas jaune
-(`poissonJaune`) ceinturé de deux larges bandes noires (`koiNoir`) qui montent sur les dorsales ;
+(`poissonJaune`), voile dorsale jaune, flanc ceinturé de deux larges bandes noires (`koiNoir`) ;
 brunes ou gris roche, elles se perdaient dans le décor. **Gramma** : ovale haut, avant violet
 clair, arrière or, tache noire à l'avant de la dorsale, pédoncule fin. **Blennie** : basse, grosse
 tête brun-noir à l'œil clair, arrière orange. **Crevette nettoyeuse** : corps arqué rouge
