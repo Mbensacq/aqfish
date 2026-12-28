@@ -20480,6 +20480,12 @@
           "debut": "2026-12-28T16:14:49.267Z",
           "fin": "2026-12-28T17:18:02.737Z",
           "note": "Verdict OK, 0 bug, captures publiées (251 identiques), 10051 tests verts ; e2e prouvés par la CI (local arrêté) ; pied Generated ajouté par l'environnement à la revue (retrait refait, rajouté) ; commit d'état « qa en-cours » parti sous un nom d'outil, non réécrit (branche partagée)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T17:19:05.080Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
