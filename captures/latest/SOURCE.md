@@ -1,6 +1,6 @@
-# Captures du cycle 563
+# Captures du cycle 564
 
-- Branche : cycle/c563-cadrage-etagere-animalerie (PR #1427)
-- Commit : 78ea2d0d (le test ajouté ensuite, 1cdd3a76, ne touche pas le rendu)
+- Branche : cycle/c564-axolotl-perchoir (PR #1428)
+- Commit : 4b817c37 (le test ajouté ensuite, 05915f24, ne touche pas le rendu)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- Identiques à l'octet au cycle 562, sauf `three-quarter-piece-animalerie` (nouveau cadrage, #421)
+- Les 250 images sont identiques à l'octet à la série du cycle 563
