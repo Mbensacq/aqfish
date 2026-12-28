@@ -20432,6 +20432,12 @@
           "debut": "2026-12-28T09:20:02.176Z",
           "fin": "2026-12-28T09:20:59.300Z",
           "note": "Issue #1323 : mutation hebdomadaire sans score, ignorer les mutants statiques (S) ; preuve finale au dimanche 03/01"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T09:21:56.529Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
