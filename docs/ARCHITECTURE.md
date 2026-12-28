@@ -983,7 +983,7 @@ d'import interdits, refactorisation sans régression) sont dans `docs/CONVENTION
 | Bout en bout                    | Playwright (`npm run e2e`)                                                                                                                             | Parcours utilisateur : rotation à la souris, préréglages, nourrissage…                                                                                                                                                      |
 | Visuel                          | Playwright (`npm run captures`)                                                                                                                        | 5 angles fixes, relus chaque nuit par la QA                                                                                                                                                                                 |
 | Paquet fond d'écran             | `npm run paquet-fond` (Node + Chromium de Playwright, hors CI pour l'instant)                                                                          | Build en chemins relatifs, assemblage de `dist/fond-ecran/`, ouverture en `file://` avec la configuration d'exemple, aperçu `preview.jpg` (#279, ADR 0079)                                                                  |
-| Mutation                        | StrykerJS (`npm run test:mutation`, à la demande) et **chaque semaine en CI** (`.github/workflows/mutation.yml`, dimanche, 12 lots en parallèle, #444) | `src/app/sim` : détecter les tests qui ne testent rien (score suivi dans `equipe/mutation/` ; bilan hebdomadaire par fichier dans `equipe/mutation/hebdo/dernier.json` ; mutants statiques ignorés, ADR 0225)                                                     |
+| Mutation                        | StrykerJS (`npm run test:mutation`, à la demande) et **chaque semaine en CI** (`.github/workflows/mutation.yml`, dimanche, 12 lots en parallèle, #444) | `src/app/sim` : détecter les tests qui ne testent rien (score suivi dans `equipe/mutation/` ; bilan hebdomadaire par fichier dans `equipe/mutation/hebdo/dernier.json` ; mutants statiques ignorés, ADR 0225 ; simulations longues exclues, ADR 0226)                                                     |
 
 Le code qui exige WebGL n'est pas testable en unitaire (jsdom) : il est couvert par le bout
 en bout et les captures. Une aide commune à plusieurs specs va dans un dossier `testing/`
@@ -993,7 +993,7 @@ outils Node des tests (`scripts/*.mjs`, `e2e/outils-pixels.ts`) ont leurs tests 
 dans `scripts/*.test.mjs` (`npm run test:outils`, Node lit le TypeScript sans compilation). Cible de couverture : **≥ 80 % des lignes de `src/app/sim`**.
 `npm run test:coverage` mesure la couverture en deux passes (`scripts/tests-couverture.mjs`,
 #1313) : les specs de simulations longues listées dans `SANS_COUVERTURE` tournent sans
-couverture, qui quintuple leur durée sans couvrir de ligne de plus.
+couverture, qui quintuple leur durée sans couvrir de ligne de plus. La mutation les exclut (ADR 0226).
 Les tests longs d'un module vont dans `<module>-simulation-longue.spec.ts`, toujours dans cette
 liste ; ses tests courts restent dans `<module>.spec.ts`, avec couverture (#1350).
 

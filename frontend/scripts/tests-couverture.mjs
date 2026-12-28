@@ -33,6 +33,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
  * module, qui garde ses tests courts et leur couverture (#1350). `aquarium-host.spec.ts` reste
  * couverte malgré sa durée : la sortir gagnait une quinzaine de secondes et ôtait onze points de
  * couverture à `aquarium-host.ts`.
+ *
+ * Cette liste sort aussi ces specs de la mutation (`vitest.mutation.config.ts`, ADR 0226).
  */
 export const SANS_COUVERTURE = [
   'src/app/sim/air-gulp-gourami.spec.ts',

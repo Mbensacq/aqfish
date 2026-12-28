@@ -1798,12 +1798,18 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   qui l'exécutent. Relevé en local : lot 8, 478 ignorés et 1 384 hybrides ; lot 10, 930 ignorés et
   608 hybrides, qui pèsent 262 000 s de tests sur 276 000 (`feeding.ts` à lui seul : 128 000 s).
   `anemones.ts` n'a **aucun** mutant ignoré (297 sur 297 à lancer, 21 000 s) : ne pas le muter dans
-  une session. Le temps vient des simulations longues : sans les specs de `SANS_COUVERTURE`
-  (`scripts/tests-couverture.mjs`), le lot 10 tomberait à 47 000 s et l'exécution à blanc de 1 014 à
-  291 s de tests ; 2 mutants sur 2 371 n'auraient plus aucun test. **Piste non appliquée** : les
-  exclure dans `vitest.mutation.config.ts`. Pour lire le plan de Stryker sans attendre la fin, un
+  une session. Le temps venait des simulations longues, exclues depuis le cycle 566 (entrée
+  suivante). Pour lire le plan de Stryker sans attendre la fin, un
   rapporteur temporaire (greffon `Reporter`) reçoit `onMutationTestingPlanReady` avec `netTime` et
   `coveredBy` de chaque mutant. (2026-12-28)
+- **Mutation : les specs de `SANS_COUVERTURE` ne tournent pas** (cycle 566, #1323, ADR 0226) :
+  `vitest.mutation.config.ts` les exclut. Un survivant peut donc être tué par une simulation longue :
+  le vérifier avant d'écrire un test. Relevé en local au lot 10 : 276 200 → 50 000 s de tests prévus,
+  exécution à blanc en 6 à 7 min. Échantillon de 156 mutants sur 2 343 : 12 min 32 s à deux
+  processus, 12 survivants, soit environ 3 h 10 pour le lot. Pour un tel échantillon, un rapporteur
+  temporaire retire des éléments du tableau `mutantPlans` reçu par `onMutationTestingPlanReady` :
+  Stryker lance ce même tableau. Une exécution à blanc qui instrumente tout `sim` (39 718 mutants)
+  n'a pas fini en 40 min : relever les plans lot par lot. (2026-12-28)
 - **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699 ; les
   statiques purs sont ignorés depuis le cycle 565, ADR 0225) :
   `npx stryker run --mutate src/app/sim/room-details.ts` instrumente 31 mutants statiques

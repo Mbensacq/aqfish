@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vitest/config';
+import { SANS_COUVERTURE } from './scripts/tests-couverture.mjs';
 
 /** Import de valeurs de `vitest`, sur une ou plusieurs lignes (`import type` n'est pas visé). */
 const VITEST_IMPORT = /^import \{[^}]*\} from 'vitest';/gm;
@@ -28,11 +29,16 @@ const useVitestGlobals: Plugin = {
  * multiplié par `vitest.mutation.setup.ts`, y compris quand le fichier importe `it` de `vitest`
  * (voir `useVitestGlobals`). Stryker applique en plus son propre délai par
  * mutant (`timeoutMS`, `timeoutFactor`) pour classer les boucles infinies en « Timeout ».
+ *
+ * Les simulations longues de `SANS_COUVERTURE` ne tournent pas ici : relancées pour chaque mutant,
+ * elles faisaient dépasser aux lots leur durée maximale (#1323, ADR 0226). La CI normale les lance
+ * toujours.
  */
 export default defineConfig({
   plugins: [useVitestGlobals],
   test: {
     include: ['src/app/sim/**/*.spec.ts'],
+    exclude: SANS_COUVERTURE,
     environment: 'node',
     globals: true,
     testTimeout: 120_000,
