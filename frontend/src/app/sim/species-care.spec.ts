@@ -223,7 +223,7 @@ describe('soins du wiki : comparaison avec le bac (#291)', () => {
     expect(rows.map((r) => r.fit)).toEqual(['dans-la-plage', 'dans-la-plage']);
     expect(rows[0]).toMatchObject({
       tank: '24,0 °C',
-      preferred: '22 – 25 °C',
+      preferred: '21 – 25 °C',
       fitLabel: 'dans la plage',
     });
     expect(rows[1]).toMatchObject({ tank: '7,0', preferred: '6 – 7,2' });

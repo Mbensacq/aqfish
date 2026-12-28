@@ -436,7 +436,7 @@ describe('textes affichés, figés à la lettre (#304)', () => {
     const values = Object.fromEntries(sheetRows('neon').map((row) => [row.field, row.value]));
     expect(values).toMatchObject({
       adultSize: '4 cm',
-      temperaturePreferred: '22 – 25 °C',
+      temperaturePreferred: '21 – 25 °C',
       temperatureTolerated: '20 – 26 °C',
       phPreferred: '6 – 7,2',
       phTolerated: '5 – 7,8',

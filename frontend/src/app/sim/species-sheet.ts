@@ -163,14 +163,16 @@ function milieuNote(need: SemiTerrestrialNeed): SheetNote {
 /**
  * Données des fiches ; le type impose une entrée pour toute nouvelle espèce. Les plages de
  * température citées par `docs/SOINS.md` § 11 y sont reprises avec la source que ce document
- * indique ; tout le reste (tailles, régimes, groupes, volumes, plages préférées) est une
- * approximation de jeu. Volumes calibrés pour que la population par défaut de chaque
+ * indique, les tailles et plages préférées de `docs/ESPECES.md` aussi (inventaire et écarts
+ * gardés : ADR 0224) ; un champ sans référence est une approximation de jeu. Volumes calibrés pour que la population par défaut de chaque
  * environnement ne déclenche aucun avertissement de volume ni de groupe (testé).
  */
 const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
   neon: {
+    // Taille gardée face aux 30 mm de la référence : elle règle la capacité et, par elle, la
+    // charge des autres bacs (#995, ADR 0224). Plage préférée : celle de docs/ESPECES.md.
     adultSize: approx(4),
-    temperaturePreferred: approx(range(22, 25)),
+    temperaturePreferred: sourced(range(21, 25), `${ESPECES} (Seriously Fish)`),
     temperatureTolerated: sourced(range(20, 26), `${SOINS} (FishBase)`),
     diet: approx('omnivore'),
     minGroup: approx(6),
@@ -179,6 +181,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     lifespan: years(3, 5),
   },
   guppy: {
+    // Taille et plage préférée gardées face à la référence (60 mm, 17–28 °C) : ADR 0224.
     adultSize: approx(5),
     temperaturePreferred: approx(range(23, 27)),
     temperatureTolerated: sourced(range(18, 28), `${SOINS} (FishBase ; Seriously Fish : 17–28 °C)`),
@@ -197,7 +200,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     ],
   },
   corydora: {
-    adultSize: approx(7),
+    adultSize: sourced(7, `${ESPECES} (Seriously Fish, longueur standard)`),
     temperaturePreferred: approx(range(22, 24)),
     temperatureTolerated: sourced(
       range(22, 26),
@@ -291,7 +294,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     ],
   },
   clown: {
-    adultSize: approx(9),
+    adultSize: sourced(11, `${ESPECES} (FishBase, longueur totale)`),
     temperaturePreferred: approx(range(25, 27)),
     temperatureTolerated: sourced(range(24, 28), `${SOINS} (TFH Magazine)`),
     diet: approx('omnivore'),
