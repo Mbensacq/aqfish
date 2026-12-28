@@ -20453,6 +20453,24 @@
         }
       },
       "metriques": {}
+    },
+    "566": {
+      "numero": 566,
+      "date": "2026-12-28",
+      "debut": "2026-12-28T13:24:44.642Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T13:24:44.642Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
