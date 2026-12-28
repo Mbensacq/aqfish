@@ -1,6 +1,7 @@
 import { readStoredSave, type SaveStorage } from '../../core/save-storage/save-storage';
 import {
   chooseWallpaperConfig,
+  listingLacksWallpaperFile,
   shouldReadWallpaperFile,
   WALLPAPER_CONFIG_FILE,
   wallpaperGlobalText,
@@ -42,6 +43,21 @@ export async function readLocalText(win: Window, url: string): Promise<string | 
 }
 
 /**
+ * Texte d'`aqfish-fond.json`, `null` s'il est absent ou illisible. En `file://`, la liste du
+ * dossier est lue d'abord (#349) : le paquet n'embarque pas ce fichier, et demander un fichier
+ * absent laisserait une erreur en console.
+ */
+async function readWallpaperFile(win: Window): Promise<string | null> {
+  if (
+    win.location.protocol === 'file:' &&
+    listingLacksWallpaperFile(await readLocalText(win, './'))
+  ) {
+    return null;
+  }
+  return readLocalText(win, WALLPAPER_CONFIG_FILE);
+}
+
+/**
  * Configuration du fond d'écran (#279, ADR 0079) : `aqfish-fond.json` à côté de la page,
  * sinon la configuration du script `aqfish-fond.js` (si `fetch` est refusé, en `file://`),
  * sinon la sauvegarde locale, sinon la scène par défaut. Une source illisible est ignorée.
@@ -54,7 +70,7 @@ export async function loadWallpaperConfig(
   storage: SaveStorage | null,
 ): Promise<{ readonly source: WallpaperSource; readonly value: RestoredSave | null }> {
   const fileText = shouldReadWallpaperFile(win.location.protocol, global)
-    ? await readLocalText(win, WALLPAPER_CONFIG_FILE)
+    ? await readWallpaperFile(win)
     : null;
   const scriptText = wallpaperGlobalText(global);
   return chooseWallpaperConfig<RestoredSave>(

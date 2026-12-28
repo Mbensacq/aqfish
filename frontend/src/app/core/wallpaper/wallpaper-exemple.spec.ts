@@ -2,8 +2,9 @@ import exemple from '../../../../fond-ecran/aqfish-fond.json';
 import { parseSaveWorlds } from '../../sim/room-save';
 
 /**
- * Configuration d'exemple du paquet fond d'écran (`fond-ecran/aqfish-fond.json`, #279) :
- * une sauvegarde valide, relue comme un export de l'application.
+ * Configuration d'exemple du fond d'écran (`fond-ecran/aqfish-fond.json`, #279), utilisée par
+ * les tests et la vérification du paquet, qui ne l'embarque plus (#349) : une sauvegarde
+ * valide, relue comme un export de l'application.
  */
 describe('Configuration d’exemple du fond d’écran (#279)', () => {
   it('est une sauvegarde acceptée : bac tropical en mode décor, pièce affichée', () => {

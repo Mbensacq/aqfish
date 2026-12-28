@@ -833,6 +833,11 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   (3) sans ce drapeau, les modules ES de la page voisins sont refusés aussi. Seule
   `npm run paquet-fond` (page réelle en `file://`) l'a montré : les e2e passent par `ng serve`.
   (2026-10-30)
+- **Tester l'existence d'un fichier voisin en `file://` : erreur en console s'il manque** (cycle
+  568, #349) : `XMLHttpRequest` sur un fichier absent écrit « net::ERR_FILE_NOT_FOUND », même
+  avec `onerror` géré. Lire d'abord la liste du dossier (`./`), que Chromium rend avec une ligne
+  `addRow("nom",…)` par fichier dès que `--allow-file-access-from-files` est là, et ne demander le
+  fichier que s'il y figure ou si la liste est illisible. (2026-12-28)
 - **Endurance en e2e : la simulation avance au rythme du rendu** (cycle 106, #279) : en rendu
   logiciel, à 1280 × 720, 45 s réelles à `vitesse=4` n'ont fait que 32 s simulées (pas
   bornés par image, `maxStepsForSpeed`). Réduire la fenêtre (`setViewportSize` 320 × 180)
