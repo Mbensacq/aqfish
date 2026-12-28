@@ -20345,6 +20345,24 @@
         }
       },
       "metriques": {}
+    },
+    "563": {
+      "numero": 563,
+      "date": "2026-12-28",
+      "debut": "2026-12-28T04:57:37.983Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T04:57:37.983Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
