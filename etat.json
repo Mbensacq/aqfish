@@ -20315,7 +20315,7 @@
       "date": "2026-12-28",
       "debut": "2026-12-28T02:38:01.964Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 995,
       "pr": null,
       "version": null,
       "phases": {
