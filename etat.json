@@ -20300,6 +20300,12 @@
           "debut": "2026-12-28T00:14:00.309Z",
           "fin": "2026-12-28T01:52:10.709Z",
           "note": "Verdict OK, 0 bug, 1 e2e ajouté (CI verte), captures publiées ; suite e2e complète non terminée en local (preuve : CI) ; commit d'état 11105886 (en-cours) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis) ; pied Generated ajouté par l'environnement à la PR et à la revue, non retirable"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T01:53:03.596Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
