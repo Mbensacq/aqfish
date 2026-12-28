@@ -20398,10 +20398,10 @@
           "note": "Issue #1422 : axolotl perché au-dessus d'une pastille près du bois (S) ; #421 prévue ici déjà livrée au c563"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T06:51:33.423Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T07:43:50.398Z",
+          "note": "PR #1428 : axolotl perché qui s'écarte du bois et mange, CI verte ; 32 graines : 3 bacs affamés avant et après ; empreinte eaufroide+nourri changée (voulu) ; 250 captures sur 251 identiques, écart hors PR ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR, réapparu après retrait"
         }
       },
       "metriques": {}
