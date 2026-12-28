@@ -20446,10 +20446,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (250 identiques), mutation ciblée 100 % ; attention : 340 min du lot 10 non assurées le 03/01 (#1323) ; e2e prouvés par la CI ; pied Generated ajouté par l'environnement à la PR et à la revue ; commit d'état c5f5d42b parti sous un nom d'outil, non réécrit"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T12:42:09.581Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T13:23:53.674Z",
+          "note": "PR #1429 fusionnée → v1.69.5 (release OK), CI main verte ; rien relancé en local (preuve : CI) ; #1323 reste ouverte : exclure les simulations longues de la mutation, à planifier avant dimanche 03/01 ; pied Generated ajouté par l'environnement toujours dans la description de #1429 ; #1414, #1399, #1317 et #939 (validation-mathis) attendent Mathis"
         }
       },
       "metriques": {}
