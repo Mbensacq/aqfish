@@ -82,6 +82,13 @@ export const TONE_PENALTY_OFF = 1000;
  */
 export const TONE_PENALTY_SCALE = 0.02;
 
+/**
+ * Facteur de la pénalité de nuit pour les tons d'environnement réservés à la nuit (ADR 0227) :
+ * ils n'entrent qu'en toute fin de crépuscule. Au poids des tons de nuit, le jaune du
+ * chirurgien captait à 19 h les coraux orange et jaunes.
+ */
+export const ENVIRONMENT_NIGHT_PENALTY_FACTOR = 20;
+
 /** Pénalités de la passe palette pour les tons de nuit et de crépuscule. */
 export interface TonePenalties {
   night: number;
@@ -95,6 +102,15 @@ export function tonePenalty(weight: number): number {
   }
   const w = Math.min(1, weight);
   return Math.min(TONE_PENALTY_OFF, (TONE_PENALTY_SCALE * (1 - w)) / w);
+}
+
+/**
+ * Pénalité d'un ton d'environnement réservé à la nuit : la plus forte de celle de
+ * l'environnement (`declared`) et de celle de la nuit (`night`) multipliée par
+ * `ENVIRONMENT_NIGHT_PENALTY_FACTOR` ; jamais plus de `TONE_PENALTY_OFF`.
+ */
+export function environmentNightPenalty(declared: number, night: number): number {
+  return Math.min(TONE_PENALTY_OFF, Math.max(declared, night * ENVIRONMENT_NIGHT_PENALTY_FACTOR));
 }
 
 /**

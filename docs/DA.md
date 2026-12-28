@@ -161,6 +161,8 @@ Les **chirurgiens bleus** du récif (#151, ADR 0042) : corps ovale, haut et plat
 néon), hautes nageoires dorsale et anale bleues, marque noire (`koiNoir`) de l'œil au
 pédoncule sur le haut du flanc, pédoncule et caudale en croissant jaunes (`poissonJaune`).
 Plus grands que les clowns ; banc lâche de 3 à 5 à mi-hauteur, au-dessus des coraux.
+La nuit, clowns et chirurgiens s'assombrissent (ADR 0227) : `clownOrangeNuit` #d44e00,
+`chirurgienBleuNuit` #153098, caudale `chirurgienJauneNuit` #cba650.
 
 Les rochers (ADR 0015) : voxels de 1,2 cm (à l'échelle 1) en couleurs plates, dessus
 `roche` parfois poudré de `sableOmbre`, flancs `roche` tachés de `rocheSombre`, rangée du bas

@@ -33,6 +33,7 @@ import { CAMERA_FOV_DEG, cameraPresetPose, orbitPose, type CameraPose } from './
 import { SAND_THICKNESS } from '../sim/tank';
 import { DECOR_NIGHT_TINT, NIGHT_FLAT_BRIGHTNESS, TONE_PENALTY_OFF } from './night-shade';
 import { OVERCAST_FADE_SECONDS, RAIN_OVERCAST_BRIGHTNESS, RAIN_TONES } from './overcast';
+import { ENVIRONMENT_NIGHT_TONE_NAMES } from './palette';
 import { environmentTonePenalties } from './palette-pass';
 import { FINE_QUALITY, setRenderQuality, SIMPLE_QUALITY } from './render-quality';
 
@@ -313,10 +314,16 @@ describe('AquariumView (tons d’environnement, #148)', () => {
         TONE_PENALTY_OFF,
         ...new Array<number>(RAIN_TONES.length).fill(TONE_PENALTY_OFF),
       ];
-      expect(view.environmentTonePenalties).toEqual(expected);
-      // L'heure ne les touche pas.
+      const nightTones = ENVIRONMENT_NIGHT_TONE_NAMES.length;
+      view.updateLight(lightAt(12));
+      const closed = new Array<number>(nightTones).fill(TONE_PENALTY_OFF);
+      expect(view.environmentTonePenalties).toEqual([...expected, ...closed]);
+      // L'heure ne touche que les tons de nuit (#164), libres à minuit dans le récif seul.
       view.updateLight(lightAt(0));
-      expect(view.environmentTonePenalties).toEqual(expected);
+      const atNight = environment === REEF ? new Array<number>(nightTones).fill(0) : closed;
+      expect(view.environmentTonePenalties).toEqual([...expected, ...atNight]);
+      view.updateLight(lightAt(12));
+      expect(view.environmentTonePenalties).toEqual([...expected, ...closed]);
       view.dispose();
     }
   });
@@ -334,7 +341,10 @@ describe('AquariumView (tons d’environnement, #148)', () => {
       const base = view.environmentTonePenalties.slice(0, 6);
       view.setWaterTea(1);
       expect(view.waterTea).toBe(1);
-      const dry = new Array<number>(RAIN_TONES.length).fill(TONE_PENALTY_OFF);
+      // Ciel couvert (#123) et tons de nuit (#164), écartés à midi sans pluie.
+      const dry = new Array<number>(RAIN_TONES.length + ENVIRONMENT_NIGHT_TONE_NAMES.length).fill(
+        TONE_PENALTY_OFF,
+      );
       expect(view.environmentTonePenalties).toEqual([...base, 0, 0, ...dry]);
       view.setWaterTea(0);
       expect(view.environmentTonePenalties).toEqual([

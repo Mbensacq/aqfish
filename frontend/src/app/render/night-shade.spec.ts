@@ -3,6 +3,8 @@ import {
   applyFlatBrightness,
   DECOR_NIGHT_TINT,
   decorTintInto,
+  ENVIRONMENT_NIGHT_PENALTY_FACTOR,
+  environmentNightPenalty,
   flatBrightness,
   type MutableTint,
   NIGHT_FLAT_BRIGHTNESS,
@@ -131,6 +133,24 @@ describe('tonePenalty et tonePenaltiesInto : tons ajoutés à la palette (ADR 00
     expect(tonePenaltiesInto(0.5, out)).toBe(out);
     expect(out.twilight).toBe(0);
     expect(out.night).toBeCloseTo(TONE_PENALTY_SCALE, 12);
+  });
+});
+
+describe('environmentNightPenalty (#164, ADR 0227)', () => {
+  it('écarté le jour, même déclaré par l’environnement ; libre en pleine nuit', () => {
+    expect(environmentNightPenalty(0, TONE_PENALTY_OFF)).toBe(TONE_PENALTY_OFF);
+    expect(environmentNightPenalty(0, 0)).toBe(0);
+  });
+
+  it('écarté à toute heure dans un environnement qui ne le déclare pas', () => {
+    for (const night of [0, 0.01, 1, TONE_PENALTY_OFF]) {
+      expect(environmentNightPenalty(TONE_PENALTY_OFF, night)).toBe(TONE_PENALTY_OFF);
+    }
+  });
+
+  it('entre les deux : pénalité de nuit multipliée, sans dépasser TONE_PENALTY_OFF', () => {
+    expect(environmentNightPenalty(0, 0.01)).toBe(0.01 * ENVIRONMENT_NIGHT_PENALTY_FACTOR);
+    expect(environmentNightPenalty(0, TONE_PENALTY_OFF / 2)).toBe(TONE_PENALTY_OFF);
   });
 });
 
