@@ -20396,6 +20396,12 @@
           "debut": "2026-12-28T06:48:51.533Z",
           "fin": "2026-12-28T06:49:34.187Z",
           "note": "Issue #1422 : axolotl perché au-dessus d'une pastille près du bois (S) ; #421 prévue ici déjà livrée au c563"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T06:51:33.423Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
