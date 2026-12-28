@@ -20504,6 +20504,12 @@
           "debut": "2026-12-28T18:03:45.454Z",
           "fin": "2026-12-28T18:04:43.576Z",
           "note": "Issue #164 point 1 : la nuit, clowns et chirurgiens s'assombrissent (S) ; identité Git réglée après le commit « planif en-cours » parti sous un nom d'outil, non réécrit (branche partagée)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T18:06:39.845Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
