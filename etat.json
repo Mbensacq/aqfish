@@ -20338,10 +20338,10 @@
           "note": "Verdict OK, 0 bug, 1 e2e ajouté (CI verte sur c2e7e485), captures publiées ; commit d'état abf52a95 (en-cours) parti sous un nom d'outil, non réécrit (branche partagée, à décider par Mathis) ; suites complètes non lancées en local (preuve : CI)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T04:15:02.676Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T04:56:38.084Z",
+          "note": "PR #1425 fusionnée → v1.69.2 (release OK), CI main verte ; dette #1426 créée ; suite non relancée en local (preuve : CI) ; #1414, #1399, #1317 et #939 (validation-mathis) sans nouveau commit, attendent Mathis"
         }
       },
       "metriques": {}
