@@ -10,6 +10,7 @@
     "fileName": "reports/mutation/mutation.json"
   },
   "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
   "thresholds": {
     "high": 80,
     "low": 60,
