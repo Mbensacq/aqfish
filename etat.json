@@ -20402,6 +20402,12 @@
           "debut": "2026-12-28T06:51:33.423Z",
           "fin": "2026-12-28T07:43:50.398Z",
           "note": "PR #1428 : axolotl perché qui s'écarte du bois et mange, CI verte ; 32 graines : 3 bacs affamés avant et après ; empreinte eaufroide+nourri changée (voulu) ; 250 captures sur 251 identiques, écart hors PR ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR, réapparu après retrait"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T07:44:39.367Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
