@@ -20438,6 +20438,12 @@
           "debut": "2026-12-28T09:21:56.529Z",
           "fin": "2026-12-28T11:54:28.595Z",
           "note": "PR #1429 : mutants statiques ignorés + délais en option allongés sous Stryker, CI verte ; lot 10 estimé à ~5 h (hypothèses fragiles) pour 5 h 40, 340 min NON assurées le 03/01 : exclure les simulations longues à planifier avant dimanche (#1323) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; commit d'état 8fb86cd2 (dev en-cours) parti sous un nom d'outil, non réécrit"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T11:55:15.849Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
