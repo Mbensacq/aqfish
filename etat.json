@@ -20459,7 +20459,7 @@
       "date": "2026-12-28",
       "debut": "2026-12-28T13:24:44.642Z",
       "type": "retro",
-      "issue": null,
+      "issue": 1430,
       "pr": null,
       "version": null,
       "phases": {
