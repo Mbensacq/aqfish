@@ -35,3 +35,6 @@ liste sort donc de la couverture **et** de la mutation. La CI des PR lance toujo
   complet n'a été publié entre l'ADR 0225 et celle-ci : la nouvelle série part du même point.
 - Au lot 10, le temps de test prévu passe de 276 200 à environ 50 000 s (deux relevés : 50 420 et
   44 074 s).
+- Cela ne suffit pas pour tous les lots : le temps prévu reste de 334 000 s au lot 5, 441 000 s au lot 6
+  et 320 000 s au lot 7. Ces lots risquent encore d'être annulés sans rapport ; la suite est un
+  découpage plus fin dans `mutation.yml` (#1323).

@@ -1809,7 +1809,10 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   processus, 12 survivants, soit environ 3 h 10 pour le lot. Pour un tel échantillon, un rapporteur
   temporaire retire des éléments du tableau `mutantPlans` reçu par `onMutationTestingPlanReady` :
   Stryker lance ce même tableau. Une exécution à blanc qui instrumente tout `sim` (39 718 mutants)
-  n'a pas fini en 40 min : relever les plans lot par lot. (2026-12-28)
+  n'a pas fini en 40 min : relever les plans lot par lot. Temps prévu des lots 1 à 12, en milliers de
+  secondes : 18, 51, 91, 115, 334, 441, 320, 44, 71, 50, 54, 138. Les lots 5, 6 et 7 (`flocking.ts`,
+  `swim-steering.ts`, `avoidance.ts`) risquent encore de dépasser 340 min : au lot 6, 36 mutants sur
+  2 847 ont pris 9 min 17 s à deux processus, soit environ 12 h pour le lot. (2026-12-28)
 - **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699 ; les
   statiques purs sont ignorés depuis le cycle 565, ADR 0225) :
   `npx stryker run --mutate src/app/sim/room-details.ts` instrumente 31 mutants statiques
