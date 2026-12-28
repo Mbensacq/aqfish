@@ -20518,10 +20518,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (248 identiques, 3 récif de nuit attendues), CI verte sur bdd7dd99 ; e2e complets prouvés par la CI (non lancés tous en local) ; pied Generated rajouté par l'environnement à la revue malgré le retrait ; commit d'état « qa en-cours » parti sous un nom d'outil, non réécrit (branche partagée)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T20:21:55.466Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T21:05:16.875Z",
+          "note": "PR #1432 fusionnée → v1.70.0 (release OK), CI main verte ; #164 reste ouverte (point 2 : caudale en trois quarts) ; pied Generated ajouté par l'environnement à la revue ; #1414, #1399, #1317 et #939 (validation-mathis) attendent Mathis"
         }
       },
       "metriques": {}
