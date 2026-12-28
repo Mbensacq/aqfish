@@ -20476,10 +20476,10 @@
           "note": "PR #1431 : mutation sans simulations longues + ROADMAP v1.69/v1.70, CI verte ; lot 10 estimé à 3 h 15, mais lots 5, 6 et 7 dépasseront sans doute 340 min : bilan du 03/01 probablement partiel, découper mutation.yml (zone protégée, Mathis, #1323) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR et au commentaire de #1323"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T16:14:49.267Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T17:18:02.737Z",
+          "note": "Verdict OK, 0 bug, captures publiées (251 identiques), 10051 tests verts ; e2e prouvés par la CI (local arrêté) ; pied Generated ajouté par l'environnement à la revue (retrait refait, rajouté) ; commit d'état « qa en-cours » parti sous un nom d'outil, non réécrit (branche partagée)"
         }
       },
       "metriques": {}
