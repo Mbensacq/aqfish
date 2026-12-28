@@ -1,6 +1,6 @@
-# Captures du cycle 565
+# Captures du cycle 566
 
-- Branche : cycle/c565-mutants-statiques (PR #1429)
-- Commit : 0e5cd36b
+- Branche : cycle/c566-retro-sprint-81 (PR #1431)
+- Commit : 5d7a1180
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- Les 250 images sont identiques à l'octet à la série précédente (cycle 564)
+- Les 251 images sont identiques à l'octet à `latest/` avant remplacement
