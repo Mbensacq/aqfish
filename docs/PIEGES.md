@@ -3275,9 +3275,18 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   jours entre deux rochers, sa marge de marche (7 cm) refusant tout pas (sortie d'un repas à 4 cm).
   Remèdes : ration devant la vitre avant (`feederFrontPoint`), même marge en marche qu'au repas.
   Essayé et retiré : exiger une descente libre au bout du trajet (`isPathClear`), 7 graines
-  affamées sur 32 au lieu de 3. Le perchoir reste possible pour une pastille lâchée à la main près
-  du bois. Mesurer sur 32 graines et six jours (3 min sur deux cœurs) en avançant par petits lots :
+  affamées sur 32 au lieu de 3. Le perchoir d'une pastille lâchée à la main près
+  du bois est corrigé au cycle 564 (entrée suivante). Mesurer sur 32 graines et six jours (3 min sur deux cœurs) en avançant par petits lots :
   `advanceInPlace(world, 72_000)` d'un coup ne lâche la ration qu'à la **fin** du lot. (2026-12-27)
+- **Axolotl perché au-dessus d'une pastille : un seul animal, sinon l'autre cache le bug**
+  (cycle 564, #1422) : museau au-dessus de la pastille, la descente et tous les pas vers elle
+  étaient refusés par la branche. À deux axolotls, 1 280 lâchers ne montraient que 5 à 11 s de
+  perchoir (l'autre finit par manger) ; à un seul, 1 536 départs au-dessus du bois ont donné deux
+  arrêts complets de 39 et 42 s. Remède : à la verticale du repas (`SuctionApproach.above`), un
+  animal perché (`isPerched`) s'écarte du décor sans se retourner **avant** d'essayer d'avancer ;
+  dans l'ordre inverse, il reviendrait aussitôt de la distance gagnée. Reste, sur `main` comme
+  après : la pastille au fond près de la roche arrière droite (0,19 ; −0,10), autour de laquelle
+  l'axolotl peut tourner sans placer son museau. (2026-12-28)
 - **Shader d'une seule espèce de poisson : lui donner sa clé de programme** (cycle 553, #1395) :
   Three.js met en cache les programmes d'après le texte de `onBeforeCompile`. Un ajout réservé à
   une espèce doit aussi définir `material.customProgramCacheKey` (`render/gill-fold.ts`), sinon
