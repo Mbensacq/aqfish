@@ -20464,10 +20464,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T13:24:44.642Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T13:26:17.799Z",
+          "note": "Issue #1430 : Rétro sprint 81 (S) ; Dev : ROADMAP et #1323 avant le 03/01 ; commit d'état d'ouverture (10d8179d) parti sous un nom d'outil, non réécrit (branche partagée)"
         }
       },
       "metriques": {}
