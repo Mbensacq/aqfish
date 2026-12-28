@@ -20294,6 +20294,12 @@
           "debut": "2026-12-27T23:43:40.813Z",
           "fin": "2026-12-28T00:13:11.161Z",
           "note": "PR #1424 : rideau de pluie en fondu aux seuils de la vue de biais, CI verte ; 27 captures bassin identiques à main ; e2e complets non lancés en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T00:14:00.309Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
