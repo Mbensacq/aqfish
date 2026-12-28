@@ -5,7 +5,8 @@
  * Certains tests de simulation fixent leur propre délai (`it(nom, fn, 15_000)`), qui prime sur
  * `testTimeout`. Sous le code instrumenté, plusieurs fois plus lent, ces délais sont dépassés
  * à l'exécution à blanc (#66). On multiplie donc ici tout délai numérique explicite par
- * `MUTATION_TIMEOUT_FACTOR`, sans toucher aux assertions ni aux délais de la CI normale.
+ * `MUTATION_TIMEOUT_FACTOR`, sans toucher aux assertions ni aux délais de la CI normale. La
+ * forme en option (`describe(nom, { timeout: 60_000 }, fn)`) est traitée de même (#1323).
  */
 
 /** Ralentissement toléré du code instrumenté par rapport au code normal. */
@@ -13,9 +14,16 @@ export const MUTATION_TIMEOUT_FACTOR = 10;
 
 type TestFn = (...args: unknown[]) => unknown;
 
+/** Options de Vitest (`{ timeout: 60_000 }`) avec leur délai multiplié ; tout autre argument inchangé. */
+function scaleOptions(options: unknown, factor: number): unknown {
+  if (typeof options !== 'object' || options === null || !('timeout' in options)) return options;
+  const { timeout } = options;
+  return typeof timeout === 'number' ? { ...options, timeout: timeout * factor } : options;
+}
+
 /**
- * Enveloppe une fonction de déclaration de test (`it`, `test`) : le troisième argument, s'il
- * est un nombre (délai en ms), est multiplié par `factor`. La forme tabulée
+ * Enveloppe une fonction de déclaration (`it`, `test`, `describe`) : le délai en ms, donné en
+ * troisième argument ou par l'option `timeout`, est multiplié par `factor`. La forme tabulée
  * `it.each(table)(nom, fn, délai)` est traitée de même ; les autres propriétés (`skip`,
  * `concurrent`…) restent celles de l'original.
  */
@@ -24,7 +32,10 @@ export function scaleExplicitTimeouts<T extends TestFn>(original: T, factor: num
     throw new RangeError(`facteur de délai invalide : ${factor}`);
   }
   const scaleArgs = (args: unknown[]): unknown[] =>
-    typeof args[2] === 'number' ? [args[0], args[1], args[2] * factor, ...args.slice(3)] : args;
+    args.map((arg, i) => {
+      if (i === 1) return scaleOptions(arg, factor);
+      return i === 2 && typeof arg === 'number' ? arg * factor : arg;
+    });
   const wrap = <F extends TestFn>(fn: F): F =>
     new Proxy(fn, {
       apply: (target, thisArg, args: unknown[]) => Reflect.apply(target, thisArg, scaleArgs(args)),
@@ -45,8 +56,8 @@ export function scaleExplicitTimeouts<T extends TestFn>(original: T, factor: num
   });
 }
 
-const globals = globalThis as unknown as Record<'it' | 'test', TestFn | undefined>;
-for (const name of ['it', 'test'] as const) {
+const globals = globalThis as unknown as Record<'it' | 'test' | 'describe', TestFn | undefined>;
+for (const name of ['it', 'test', 'describe'] as const) {
   const original = globals[name];
   if (typeof original !== 'function') {
     throw new Error(`« ${name} » global absent : la configuration de mutation exige globals: true`);
