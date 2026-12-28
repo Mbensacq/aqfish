@@ -1,6 +1,8 @@
 import { NearestFilter, ShaderMaterial, SRGBColorSpace, type Mesh } from 'three';
 
+import { REEF } from '../sim/environment';
 import {
+  ENVIRONMENT_NIGHT_TONE_NAMES,
   ENVIRONMENT_TONE_COLORS,
   ENVIRONMENT_TONE_NAMES,
   EXTENDED_PALETTE_COLORS,
@@ -186,6 +188,7 @@ describe('PalettePass', () => {
       TONE_PENALTY_OFF,
       TONE_PENALTY_OFF,
       ...new Array<number>(RAIN_TONES.length).fill(TONE_PENALTY_OFF),
+      ...ENVIRONMENT_NIGHT_TONE_NAMES.map(() => TONE_PENALTY_OFF),
     ];
     expect(pass.environmentPenalties).toEqual(partial);
     expect(material(pass).uniforms['uEnvironmentPenalty'].value).toEqual(partial);
@@ -194,15 +197,36 @@ describe('PalettePass', () => {
     pass.dispose();
   });
 
+  it('tons d’environnement de nuit : suivent la nuit, quel que soit l’ordre des appels (#164)', () => {
+    const pass = new PalettePass();
+    const first = ENVIRONMENT_TONE_NAMES.indexOf(ENVIRONMENT_NIGHT_TONE_NAMES[0]);
+    const nightOnly = () => pass.environmentPenalties.slice(first);
+    // Heure d'abord, environnement ensuite.
+    pass.setTonePenalties(0, TONE_PENALTY_OFF);
+    expect(nightOnly()).toEqual([TONE_PENALTY_OFF, TONE_PENALTY_OFF, TONE_PENALTY_OFF]);
+    pass.setEnvironmentPenalties(environmentTonePenalties(REEF.tones));
+    expect(nightOnly()).toEqual([0, 0, 0]);
+    // Le jour revient, puis la nuit : la déclaration de l'environnement n'est pas perdue.
+    pass.setTonePenalties(TONE_PENALTY_OFF, TONE_PENALTY_OFF);
+    expect(nightOnly()).toEqual([TONE_PENALTY_OFF, TONE_PENALTY_OFF, TONE_PENALTY_OFF]);
+    expect(pass.environmentPenalties.slice(0, 6)).toEqual([0, 0, 0, 0, 0, 0]);
+    pass.setTonePenalties(0, TONE_PENALTY_OFF);
+    expect(nightOnly()).toEqual([0, 0, 0]);
+    // Un autre environnement les écarte, même la nuit.
+    pass.setEnvironmentPenalties(environmentTonePenalties([]));
+    expect(nightOnly()).toEqual([TONE_PENALTY_OFF, TONE_PENALTY_OFF, TONE_PENALTY_OFF]);
+    pass.dispose();
+  });
+
   it('setEnvironmentPenalties refuse un nombre ou des valeurs de pénalités invalides', () => {
     const pass = new PalettePass();
     expect(() => pass.setEnvironmentPenalties([0])).toThrow(RangeError);
     expect(() => pass.setEnvironmentPenalties([0, 0, 0, 0])).toThrow(RangeError);
     expect(() => pass.setEnvironmentPenalties([0, 0, 0, 0, 0, 0, 0])).toThrow(RangeError);
-    expect(() => pass.setEnvironmentPenalties(new Array<number>(14).fill(0))).toThrow(RangeError);
+    expect(() => pass.setEnvironmentPenalties(new Array<number>(17).fill(0))).toThrow(RangeError);
     for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() =>
-        pass.setEnvironmentPenalties([0, bad, ...new Array<number>(11).fill(0)]),
+        pass.setEnvironmentPenalties([0, bad, ...new Array<number>(14).fill(0)]),
       ).toThrow(RangeError);
     }
     // Un refus ne change rien.
@@ -215,8 +239,9 @@ describe('environmentTonePenalties (#148, ADR 0039)', () => {
   it('pénalité nulle pour les tons déclarés, écartés sinon', () => {
     const off = TONE_PENALTY_OFF;
     // Six tons du récif, puis les deux de l'eau brun-thé (#239) et les cinq du ciel couvert
-    // (#123).
-    const rain = [off, off, off, off, off];
+    // (#123), enfin les trois tons de nuit du récif (#164).
+    const night = [off, off, off];
+    const rain = [off, off, off, off, off, ...night];
     const tea = [off, off, ...rain];
     expect(environmentTonePenalties([])).toEqual([off, off, off, off, off, off, ...tea]);
     expect(environmentTonePenalties(['eauRecif', 'eauRecifClaire'])).toEqual([
@@ -273,9 +298,10 @@ describe('environmentTonePenalties (#148, ADR 0039)', () => {
       0,
       0,
       0,
+      ...night,
     ]);
     expect(environmentTonePenalties([...ENVIRONMENT_TONE_NAMES])).toEqual(
-      new Array<number>(13).fill(0),
+      new Array<number>(16).fill(0),
     );
   });
 

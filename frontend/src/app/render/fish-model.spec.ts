@@ -37,6 +37,7 @@ import { ENVIRONMENT_IDS, environmentById } from '../sim/environment';
 import {
   ENVIRONMENT_TONE_COLORS,
   ENVIRONMENT_TONE_NAMES,
+  ENVIRONMENT_NIGHT_TONE_NAMES,
   ENVIRONMENT_TONES,
   EXTENDED_PALETTE_COLORS,
   PALETTE,
@@ -58,7 +59,11 @@ describe('couleurs des espèces', () => {
       const allowed = [
         ...PALETTE_COLORS,
         ...ENVIRONMENT_TONE_NAMES.filter(
-          (name) => homes.length > 0 && homes.every((env) => env.tones.includes(name)),
+          (name) =>
+            // Un ton réservé à la nuit (#164) n'est pas proposé le jour : jamais une robe.
+            !ENVIRONMENT_NIGHT_TONE_NAMES.includes(name) &&
+            homes.length > 0 &&
+            homes.every((env) => env.tones.includes(name)),
         ).map((name) => ENVIRONMENT_TONES[name]),
       ];
       for (const color of Object.values(def.colors)) {
@@ -159,7 +164,8 @@ describe('chirurgien bleu (#151)', () => {
     // Aucune couleur de la palette étendue (nuit, crépuscule) ni autre ton n'en est proche :
     // la passe ne peut pas le confondre avec elles.
     for (const hex of [...EXTENDED_PALETTE_COLORS, ...ENVIRONMENT_TONE_COLORS]) {
-      if (hex !== blue) {
+      // Sa propre version de nuit (#164) en est proche par construction.
+      if (hex !== blue && hex !== ENVIRONMENT_TONES.chirurgienBleuNuit) {
         expect(distance(blue, hex), hex).toBeGreaterThan(60);
       }
     }

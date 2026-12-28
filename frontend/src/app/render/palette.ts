@@ -184,6 +184,21 @@ export const ENVIRONMENT_TONES = {
    * niveaux pour rester discernable de `sableCrepusculeOmbre`).
    */
   sableOmbreCouvert: '#74654d',
+  /*
+   * Versions de nuit des couleurs des poissons du récif (issue #164, ADR 0227) : couleur de
+   * jour assombrie par `NIGHT_FLAT_BRIGHTNESS`, telle qu'elle arrive à la passe à minuit. Sans
+   * elles, le ton de jour, le plus proche, la ramène à sa valeur de midi. Écartées le
+   * jour (`ENVIRONMENT_NIGHT_TONE_NAMES`).
+   */
+  /**
+   * Poisson-clown la nuit : `clownOrange` assombri (`#cb5600`), un peu plus rouge pour ne pas
+   * capter les œufs mûrs (`tritonOrange` assombri), qui restent sur `koiRouge`.
+   */
+  clownOrangeNuit: '#d44e00',
+  /** Chirurgien bleu la nuit (`chirurgienBleu` assombri). */
+  chirurgienBleuNuit: '#153098',
+  /** Caudale du chirurgien la nuit (`poissonJaune` assombri, sinon ramené sur `koiOr`). */
+  chirurgienJauneNuit: '#cba650',
 } as const;
 
 /**
@@ -248,6 +263,21 @@ export const ENVIRONMENT_TONE_NAMES = Object.keys(
 ) as readonly EnvironmentToneName[];
 /** Tons d'environnement, dans le même ordre (placés après la palette étendue dans la passe). */
 export const ENVIRONMENT_TONE_COLORS: readonly string[] = Object.values(ENVIRONMENT_TONES);
+
+/**
+ * Tons d'environnement proposés seulement la nuit (issue #164, ADR 0227) : écartés en plein
+ * jour même dans l'environnement qui les déclare.
+ */
+export const ENVIRONMENT_NIGHT_TONE_NAMES: readonly EnvironmentToneName[] = [
+  'clownOrangeNuit',
+  'chirurgienBleuNuit',
+  'chirurgienJauneNuit',
+];
+
+/** Couleurs de `ENVIRONMENT_NIGHT_TONE_NAMES`, dans le même ordre. */
+export const ENVIRONMENT_NIGHT_TONE_COLORS: readonly string[] = ENVIRONMENT_NIGHT_TONE_NAMES.map(
+  (name) => ENVIRONMENT_TONES[name],
+);
 
 /** Vrai si `name` est le nom d'un ton d'environnement (clés héritées refusées). */
 export function isEnvironmentToneName(name: string): name is EnvironmentToneName {

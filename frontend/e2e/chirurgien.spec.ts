@@ -67,6 +67,26 @@ test.describe('Chirurgiens bleus (#151)', () => {
     });
   }
 
+  test('récif à minuit : robes des chirurgiens et des clowns assombries, plus aucune de jour (#164)', async ({
+    page,
+  }) => {
+    const png = await capture(page, 'environnement=recif&camera=three-quarter&heure=0');
+    const [blueNight, yellowNight, orangeNight, ...day] = await countColors(page, png, [
+      ENVIRONMENT_TONES.chirurgienBleuNuit,
+      ENVIRONMENT_TONES.chirurgienJauneNuit,
+      ENVIRONMENT_TONES.clownOrangeNuit,
+      BLUE,
+      ENVIRONMENT_TONES.clownOrange,
+      PALETTE.koiOr,
+      PALETTE.poissonJaune,
+    ]);
+    // Mesuré : 122, 32 et 35 pixels de scène (3 × 3 pixels d'écran chacun).
+    expect(blueNight).toBeGreaterThan(9 * 30);
+    expect(yellowNight).toBeGreaterThan(9 * 10);
+    expect(orangeNight).toBeGreaterThan(9 * 10);
+    expect(day).toEqual([0, 0, 0, 0]);
+  });
+
   test('témoin : sans chirurgiens, leur bleu est absent du récif', async ({ page }) => {
     const png = await capture(page, 'environnement=recif&camera=side&population=chirurgien:0');
     const [blue] = await countColors(page, png, [BLUE]);

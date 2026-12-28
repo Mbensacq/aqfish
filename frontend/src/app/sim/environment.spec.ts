@@ -165,6 +165,9 @@ describe('environnements', () => {
       'corailVioletClair',
       'clownOrange',
       'chirurgienBleu',
+      'clownOrangeNuit',
+      'chirurgienBleuNuit',
+      'chirurgienJauneNuit',
     ]);
     // Poissons-clowns (#150) et chirurgiens bleus (#151), avec leur population par défaut.
     // Lot 2 du récif (#403, ADR 0097) : proposées sans être peuplées d'office.

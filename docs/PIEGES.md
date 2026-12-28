@@ -2891,6 +2891,11 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   coraux roses (`decorTintInto`), qui se confondent alors avec les violets. Les autres
   environnements n'en voient rien (pénalité `TONE_PENALTY_OFF`), mais un ton déclaré reste
   libre la nuit : regarder la capture de minuit de l'environnement qui le déclare. (2026-10-23)
+- **Un ton réservé à la nuit agit aussi au crépuscule** (cycle 567, #164) : au poids normal des
+  tons de nuit, le jaune sombre du chirurgien captait à 19 h les coraux orange et jaunes, sans
+  rien changer de visible à minuit. Aucune capture du récif n'est prise à cette heure : comparer
+  aussi `heure=6`, `18` et `19` à la main, ou balayer l'intensité du jour (`palette.spec.ts`,
+  « ne captent aucun corail »). (2026-12-28)
 
 - **Une couleur ajoutée à la palette commune change les images des autres environnements**
   (cycle 50, #148) : deux bleus pour l'eau du récif ont capté, dans les captures du bac

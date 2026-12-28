@@ -340,7 +340,8 @@ identique à celle de la palette de jour seule), libres en pleine nuit ou à mi-
 Viennent enfin les **tons d'environnement** (ADR 0039, `ENVIRONMENT_TONES`) : libres dans
 l'environnement qui les déclare (`Environment.tones`, les bleus du récif et les violets de
 ses coraux, ADR 0040), écartés partout ailleurs, dont les images restent celles de la
-palette commune. Puis les **tons de la nourriture** (ADR 0056, `FOOD_TONES`) : proposés
+palette commune. Certains sont réservés à la nuit (ADR 0227, `ENVIRONMENT_NIGHT_TONE_NAMES` :
+robes assombries des poissons du récif). Puis les **tons de la nourriture** (ADR 0056, `FOOD_TONES`) : proposés
 pixel par pixel, aux seuls pixels de scène dont l'opacité est inférieure à 1. Les granulés
 y écrivent un marqueur (`FOOD_ALPHA_MARKER`, mélange qui remplace couleur et opacité) ;
 rien d'autre n'écrit d'opacité inférieure à 1 dans la cible, dont les autres pixels restent

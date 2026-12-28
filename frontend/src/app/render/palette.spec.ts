@@ -1,6 +1,20 @@
+import { Color } from 'three';
+
 import { lightAt } from '../sim/daylight';
-import { tonePenaltiesInto } from './night-shade';
+import { REEF, TROPICAL_TANK, type Environment } from '../sim/environment';
+import { CHIRURGIEN, CLOWN } from '../sim/species';
+import { CORAL_COLORS } from './coral-model';
+import { CLOWN_EGG_RIPE_COLOR } from './egg-layer';
 import {
+  decorTintInto,
+  environmentNightPenalty,
+  flatBrightness,
+  TONE_PENALTY_OFF,
+  tonePenaltiesInto,
+} from './night-shade';
+import {
+  ENVIRONMENT_NIGHT_TONE_COLORS,
+  ENVIRONMENT_NIGHT_TONE_NAMES,
   ENVIRONMENT_TONE_COLORS,
   ENVIRONMENT_TONE_NAMES,
   ENVIRONMENT_TONES,
@@ -14,7 +28,13 @@ import {
   TWILIGHT_TONE_COLORS,
   TWILIGHT_TONES,
 } from './palette';
-import { colorDistanceSq, hexToRgb, nearestPaletteIndex, type Rgb } from './pixel-art';
+import {
+  colorDistanceSq,
+  hexToRgb,
+  linearToSrgb,
+  nearestPaletteIndex,
+  type Rgb,
+} from './pixel-art';
 import { RAIN_OVERCAST_BRIGHTNESS, RAIN_TONES } from './overcast';
 
 describe('PALETTE', () => {
@@ -210,6 +230,9 @@ describe('Tons d’environnement (#148, ADR 0039)', () => {
       'rocheCouvert',
       'rocheSombreCouvert',
       'sableOmbreCouvert',
+      'clownOrangeNuit',
+      'chirurgienBleuNuit',
+      'chirurgienJauneNuit',
     ]);
     expect(ENVIRONMENT_TONE_COLORS).toEqual(Object.values(ENVIRONMENT_TONES));
     for (const name of ENVIRONMENT_TONE_NAMES) {
@@ -284,6 +307,107 @@ describe('Tons du ciel couvert (#123)', () => {
         expect(Math.abs(tone[k] - day[k] * RAIN_OVERCAST_BRIGHTNESS)).toBeLessThanOrEqual(3 / 255);
       }
     }
+  });
+});
+
+describe('Nuit des poissons du récif (#164, ADR 0227)', () => {
+  const names = [
+    ...Object.keys(PALETTE),
+    ...Object.keys(NIGHT_TONES),
+    ...Object.keys(TWILIGHT_TONES),
+    ...ENVIRONMENT_TONE_NAMES,
+  ];
+  const colors = [...EXTENDED_PALETTE_COLORS, ...ENVIRONMENT_TONE_COLORS].map(hexToRgb);
+
+  /** Couleur `hex` multipliée par `factor` (linéaire, par canal), en sRGB. */
+  function shaded(hex: string, factor: readonly number[]): Rgb {
+    const linear = new Color(hex);
+    return [
+      linearToSrgb(Math.min(1, linear.r * factor[0])),
+      linearToSrgb(Math.min(1, linear.g * factor[1])),
+      linearToSrgb(Math.min(1, linear.b * factor[2])),
+    ];
+  }
+
+  /** Nom de la couleur affichée pour `color` dans `env` à l'intensité du jour `intensity`. */
+  function shown(color: Rgb, env: Environment, intensity: number): string {
+    const p = tonePenaltiesInto(intensity, { night: 0, twilight: 0 });
+    const penalties = [
+      ...PALETTE_COLORS.map(() => 0),
+      ...NIGHT_TONE_COLORS.map(() => p.night),
+      ...TWILIGHT_TONE_COLORS.map(() => p.twilight),
+      ...ENVIRONMENT_TONE_NAMES.map((name) => {
+        const declared = env.tones.includes(name) ? 0 : TONE_PENALTY_OFF;
+        const nightOnly = ENVIRONMENT_NIGHT_TONE_NAMES.includes(name);
+        return nightOnly ? environmentNightPenalty(declared, p.night) : declared;
+      }),
+    ];
+    return names[nearestPaletteIndex(color, colors, penalties)];
+  }
+
+  /** Couleur plate `hex` (poisson, œuf) affichée dans `env` à l'heure `hour`. */
+  function flatAt(hex: string, hour: number, env: Environment = REEF): string {
+    const { intensity } = lightAt(hour);
+    const f = flatBrightness(intensity);
+    return shown(shaded(hex, [f, f, f]), env, intensity);
+  }
+
+  const FISH = [
+    { hex: CLOWN.colors.stripe, day: 'clownOrange', night: 'clownOrangeNuit' },
+    { hex: CHIRURGIEN.colors.stripe, day: 'chirurgienBleu', night: 'chirurgienBleuNuit' },
+    { hex: CHIRURGIEN.colors.fin, day: 'poissonJaune', night: 'chirurgienJauneNuit' },
+  ];
+
+  it.each(FISH)('$day : couleur de jour à midi, $night à minuit', ({ hex, day, night }) => {
+    expect(flatAt(hex, 12)).toBe(day);
+    expect(flatAt(hex, 0)).toBe(night);
+  });
+
+  it('chaque ton de nuit est nettement plus sombre que la couleur de jour', () => {
+    const sum = (c: Rgb) => c[0] + c[1] + c[2];
+    FISH.forEach(({ hex }, i) => {
+      const night = hexToRgb(ENVIRONMENT_NIGHT_TONE_COLORS[i]);
+      expect(sum(night)).toBeLessThan(0.85 * sum(hexToRgb(hex)));
+      // Au moins 40 niveaux sur 255 d'écart.
+      expect(colorDistanceSq(night, hexToRgb(hex))).toBeGreaterThan((40 / 255) ** 2);
+    });
+  });
+
+  it('à minuit, clown et chirurgien se détachent de l’eau et l’un de l’autre', () => {
+    const [clown, blue] = ENVIRONMENT_NIGHT_TONE_COLORS.map(hexToRgb);
+    const min = (60 / 255) ** 2;
+    expect(colorDistanceSq(clown, blue)).toBeGreaterThan(min);
+    for (const water of [NIGHT_TONES.eauLune, NIGHT_TONES.eauLuneClaire, NIGHT_TONES.sableLune]) {
+      expect(colorDistanceSq(clown, hexToRgb(water))).toBeGreaterThan(min);
+      expect(colorDistanceSq(blue, hexToRgb(water))).toBeGreaterThan(min);
+    }
+  });
+
+  it('ailleurs que dans le récif, aucun ton de nuit de ses poissons, à aucune heure', () => {
+    for (const { hex } of FISH) {
+      for (const hour of [0, 6, 12, 19, 19.8]) {
+        expect(ENVIRONMENT_NIGHT_TONE_NAMES).not.toContain(flatAt(hex, hour, TROPICAL_TANK));
+      }
+    }
+  });
+
+  it('ne captent aucun corail, de l’aube à la nuit', () => {
+    const tint: [number, number, number] = [1, 1, 1];
+    for (let step = 0; step <= 200; step++) {
+      const intensity = step / 200;
+      decorTintInto(intensity, tint);
+      for (const { side, top } of Object.values(CORAL_COLORS)) {
+        for (const hex of [side, top]) {
+          expect(ENVIRONMENT_NIGHT_TONE_NAMES, `${hex} à ${intensity}`).not.toContain(
+            shown(shaded(hex, tint), REEF, intensity),
+          );
+        }
+      }
+    }
+  });
+
+  it('à minuit, les œufs mûrs restent distincts de la robe du clown', () => {
+    expect(flatAt(CLOWN_EGG_RIPE_COLOR, 0)).toBe('koiRouge');
   });
 });
 
