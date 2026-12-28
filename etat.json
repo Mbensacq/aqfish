@@ -20540,6 +20540,12 @@
           "debut": "2026-12-28T21:06:17.338Z",
           "fin": "2026-12-28T21:07:14.561Z",
           "note": "Issue #349 : le paquet du fond d'écran n'embarque plus la configuration d'exemple (S) ; identité Git réglée après le commit « planif en-cours » (aabca434) parti sous un nom d'outil, non réécrit (branche partagée)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-28T21:08:19.605Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
