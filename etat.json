@@ -20572,10 +20572,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T23:06:44.198Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-28T23:07:36.055Z",
+          "note": "Issue #424 (point 1) : gobie, crevette, gramma et blennie lisibles sans zoom au récif (M) ; PR en Refs, issue laissée ouverte"
         }
       },
       "metriques": {}
