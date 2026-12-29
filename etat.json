@@ -20849,6 +20849,24 @@
         }
       },
       "metriques": {}
+    },
+    "577": {
+      "numero": 577,
+      "date": "2026-12-30",
+      "debut": "2026-12-29T23:41:53.715Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T23:41:53.715Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
