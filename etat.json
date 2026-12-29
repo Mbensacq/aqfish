@@ -20650,10 +20650,10 @@
           "note": "Issue #1426 : nuance néons d'élevage dans la fiche et cas e2e lagune, #222 point 4 (XS) ; commit d'ouverture de phase au nom de l'outil (identité réglée après), non réécrit"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T04:05:22.644Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T04:55:47.670Z",
+          "note": "PR #1439 : nuance néons d'élevage (fiche et wiki, fr et en) et cas e2e paludarium à minuit, CI verte à la 2e tentative (job messages annulé : checkout au-delà de 5 min) ; Closes #1426, Refs #222 (point 4) ; 3 captures du néon changées, autres écarts = bruit aussi vu sur main ; verify complet non lancé en local (preuve : CI) ; pied Generated réimposé par l'environnement sur la PR"
         }
       },
       "metriques": {}
