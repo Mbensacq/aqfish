@@ -20584,10 +20584,10 @@
           "note": "PR #1435 : gobie, crevette, gramma et blennie du récif lisibles sans zoom, CI verte ; Refs #424 (point 1) ; 5 captures changées, toutes du récif ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-28T23:53:34.453Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T01:02:32.300Z",
+          "note": "Verdict OK, 0 bug, captures publiées (251, 5 diff. du récif) ; 1 e2e ajouté, CI verte sur 65ea3df7 ; verify complet non lancé en local (preuve : CI) ; commit d'état 91865170 parti au nom de l'outil, non réécrit (branche partagée) ; pied Generated réimposé par l'environnement à la PR et à la revue"
         }
       },
       "metriques": {}
