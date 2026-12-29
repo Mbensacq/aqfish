@@ -20800,10 +20800,10 @@
           "note": "PR #1446 : notes d'information distinctes des mises en garde, CI verte ; 247/251 captures identiques, 4 fiches changées (dont chirurgien, voulu) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T13:57:10.790Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T15:04:19.191Z",
+          "note": "Verdict OK, 0 bug ; 251 captures (247 identiques, 4 voulues) publiées ; e2e wiki ajouté, CI verte sur b226d01f ; suite e2e complète non lancée en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR et à la revue ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
