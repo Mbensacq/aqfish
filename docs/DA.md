@@ -164,6 +164,15 @@ Plus grands que les clowns ; banc lâche de 3 à 5 à mi-hauteur, au-dessus des 
 La nuit, clowns et chirurgiens s'assombrissent (ADR 0227) : `clownOrangeNuit` #d44e00,
 `chirurgienBleuNuit` #153098, caudale `chirurgienJauneNuit` #cba650.
 
+Les **petits animaux du récif** (#403, #422, redessinés par #424) se reconnaissent sans zoom,
+chacun par sa silhouette et un motif large d'au moins deux voxels. **Gobie** : corps bas jaune
+(`poissonJaune`), voile dorsale jaune, flanc ceinturé de deux larges bandes noires (`koiNoir`) ;
+brunes ou gris roche, elles se perdaient dans le décor. **Gramma** : ovale haut, avant violet
+clair, arrière or, tache noire à l'avant de la dorsale, pédoncule fin. **Blennie** : basse, grosse
+tête brun-noir à l'œil clair, arrière orange. **Crevette nettoyeuse** : corps arqué rouge
+(`koiRouge`), bande dorsale et filet du flanc blancs, bas jaune ; pattes et base des antennes
+rouges, car le blanc disparaît sur le sable corallien.
+
 Les rochers (ADR 0015) : voxels de 1,2 cm (à l'échelle 1) en couleurs plates, dessus
 `roche` parfois poudré de `sableOmbre`, flancs `roche` tachés de `rocheSombre`, rangée du bas
 toujours `rocheSombre` (ombre de contact), contour d'un pixel `koiNoir`. Posés sur le sable,

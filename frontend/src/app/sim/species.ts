@@ -1709,14 +1709,15 @@ export const GOBIE: SpeciesDefinition = {
   maxPopulation: 4,
   schooling: null,
   silhouette: 'gobie',
-  // #405 : selles brunes (`f`, « cinctus » : ceinturé) et ventre clair, pour ne plus le
-  // confondre avec l'arrière jaune du gramma ni avec les coraux jaunes.
+  // #405 : bandes sombres (`f`, « cinctus » : ceinturé) et ventre clair, pour ne plus le
+  // confondre avec l'arrière jaune du gramma ni avec les coraux jaunes ; noires depuis #424 :
+  // brunes ou gris roche, elles se perdaient dans le décor en vue de face.
   colors: {
     stripe: '#ffd166',
     accent: '#3fa9f5',
     back: '#f2c14e',
     belly: '#f2ead8',
-    fin: '#86765b',
+    fin: '#1c1c22',
     eye: '#1c1c22',
   },
   // Au ras du sable (sous 8 % de la hauteur d'eau), rares et brèves remontées.
