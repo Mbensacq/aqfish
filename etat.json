@@ -20660,6 +20660,12 @@
           "debut": "2026-12-29T04:56:30.869Z",
           "fin": "2026-12-29T05:37:57.791Z",
           "note": "Verdict OK, 0 bug ; 2 étapes e2e ajoutées (5f7d619c), CI verte ; captures publiées (251, 3 vues du néon changées) ; suite unitaire non relancée en local (preuve : CI) ; commit d'état « qa en-cours » (1c97f687) au nom de l'outil, non réécrit ; pied Generated réimposé par l'environnement à la revue"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T05:38:41.060Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
