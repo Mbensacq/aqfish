@@ -20614,10 +20614,10 @@
           "note": "Issue #204 (point 1) : le curseur d'effectif montre la plage hors de la place restante (S) ; PR en Refs, issue laissée ouverte ; commit d'ouverture de phase au nom de l'outil (identité réglée après), non réécrit"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T01:49:41.181Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T02:46:11.427Z",
+          "note": "PR #1436 : curseur d'effectif, portion interdite marquée, CI verte ; Refs #204 (point 1) ; 2 captures changées sur 251 (telephone-catalogue, three-quarter-fiche-chirurgien : curseurs déjà limités) ; verify complet non lancé en local (preuve : CI) ; Firefox non vérifié ; commit d'état « dev en-cours » au nom de l'outil, non réécrit ; pied Generated ajouté par l'environnement à la PR"
         }
       },
       "metriques": {}
