@@ -138,6 +138,27 @@
       center / 100% 16px no-repeat,
     repeating-linear-gradient(-45deg, layout.$panel-ink-muted 0 1px, transparent 1px 6px) right
       center / calc(100% - var(--limit)) 12px no-repeat;
+
+  // Couleurs forcées (contraste élevé, #1438) : les dégradés sont retirés, les bords restent.
+  // Même place : un trait à la limite, un cadre tireté au-delà, derrière la piste.
+  @media (forced-colors: active) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      right: 0;
+      left: var(--limit);
+      box-sizing: border-box;
+      height: 16px;
+      border: 1px dashed GrayText;
+      border-left: 2px solid CanvasText;
+      content: '';
+      transform: translateY(-50%);
+    }
+  }
 }
 
 // Fiche, avertissements et messages : toute la largeur, sous la tuile.

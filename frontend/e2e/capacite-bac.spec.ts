@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { createDayClock } from '../src/app/sim/daylight';
 import { environmentById } from '../src/app/sim/environment';
@@ -10,6 +10,7 @@ import { capacityLimits, tankCapacity } from '../src/app/sim/tank-capacity-limit
 import { createDefaultWorld } from '../src/app/sim/world';
 import { openScene, startEditing } from './outils-decor';
 import { fermerReglages, ouvrirReglages } from './outils-panneau';
+import { decodePng } from './outils-pixels';
 
 /**
  * Capacité du bac branchée sur l'interface (#809, tranche 2 de #729, ADR 0172) : en mode
@@ -39,6 +40,22 @@ function expectedKuhli(): { max: number; reason: string | undefined } {
     populationLimits(world),
   );
   return { max: limits.kuhli, reason: reasons.kuhli };
+}
+
+/**
+ * Abscisses peintes juste au-dessus de la piste d'un curseur à 0 (#1438), hors du pouce : la
+ * marque y dépasse, pas la piste. Sur l'image : `getComputedStyle` rend les dégradés même
+ * quand les couleurs forcées les retirent.
+ */
+async function markedColumns(track: Locator): Promise<number[]> {
+  const { width, height, rgba } = decodePng(await track.screenshot());
+  const pixel = (x: number, y: number) =>
+    rgba.subarray((y * width + x) * 4, (y * width + x) * 4 + 3).join();
+  const background = pixel(width - 1, 0);
+  const rows = [height / 2 - 8, height / 2 - 7, height / 2 - 6].map(Math.round);
+  return Array.from({ length: width }, (_, x) => x).filter(
+    (x) => x > 20 && rows.some((y) => pixel(x, y) !== background),
+  );
 }
 
 test.describe('Capacité du bac (#809)', () => {
@@ -72,6 +89,25 @@ test.describe('Capacité du bac (#809)', () => {
         'aria-valuetext',
         new RegExp(`, maximum permis : ${expected.max}$`),
       );
+    });
+
+    await test.step('couleurs forcées : portion interdite marquée, curseur libre sans marque (#1438)', async () => {
+      const free = page.locator('[data-count-slider="ancistrus"]');
+      const freeTrack = section(page).locator('.population__slider', { has: free });
+      await expect(freeTrack).not.toHaveClass(/population__slider--limited/);
+      await expect(slider).toHaveValue('0');
+      await expect(free).toHaveValue('0');
+      await page.emulateMedia({ forcedColors: 'active' });
+
+      const columns = await markedColumns(track);
+      const width = (await track.boundingBox())!.width;
+      const limit = 8 + (width - 16) * (expected.max / SPECIES.kuhli.maxPopulation);
+      // Rien avant la limite, puis la marque jusqu'au bout de la piste.
+      expect(Math.abs(columns[0] - limit)).toBeLessThanOrEqual(1);
+      expect(columns.at(-1)).toBeGreaterThanOrEqual(width - 2);
+      expect(columns.length).toBeGreaterThan((width - limit) / 3);
+      expect(await markedColumns(freeTrack)).toEqual([]);
+      await page.emulateMedia({ forcedColors: 'none' });
     });
 
     await test.step('curseur : glissé au bout, ramené au maximum ; les autres marques suivent (#204)', async () => {
