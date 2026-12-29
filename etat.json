@@ -20752,10 +20752,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T11:28:46.021Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T11:29:25.074Z",
+          "note": "Issue #1438 : curseur d'effectif, marque en couleurs forcées (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
