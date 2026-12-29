@@ -29,6 +29,7 @@ export const SECTIONS_FR = {
   'population.count.elided': 'Nombre d’{plural}',
   'population.slider': 'Curseur du nombre de {plural}',
   'population.slider.elided': 'Curseur du nombre d’{plural}',
+  'population.slider.limited': '{value}, maximum permis : {max}',
   'population.add': 'Ajouter un {name}',
   'population.add.feminine': 'Ajouter une {name}',
   'population.remove': 'Retirer un {name}',

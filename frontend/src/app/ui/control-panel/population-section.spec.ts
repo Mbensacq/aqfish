@@ -17,7 +17,7 @@ const MAX: PopulationCounts = Object.fromEntries(
     app-population-section
     [environment]="environment()"
     [population]="population()"
-    [populationMax]="max"
+    [populationMax]="max()"
     [onlySpecies]="only()"
     (populationChanged)="requests.push($event)"
   ></fieldset>`,
@@ -26,7 +26,7 @@ class Host {
   readonly environment = signal<EnvironmentId>('tropical');
   readonly population = signal<PopulationCounts>({ ...NO_FISH, neon: 12, guppy: 6, corydora: 6 });
   readonly only = signal<readonly SpeciesId[] | null>(null);
-  readonly max = MAX;
+  readonly max = signal<PopulationCounts>(MAX);
   readonly requests: PopulationRequest[] = [];
 }
 
@@ -146,5 +146,52 @@ describe('section « Population » : tuiles, filtres et tri (#723)', () => {
     const sheet = root().querySelector('app-species-sheet')!;
     expect(sheet.classList).toContain('population__wide');
     expect(sheet.previousElementSibling?.getAttribute('data-species')).toBe('guppy');
+  });
+
+  // Curseur d'effectif (#204) : la place restante sous le maximum de l'espèce est marquée.
+  describe('portion interdite du curseur d’effectif (#204)', () => {
+    const slider = (id: SpeciesId) =>
+      root().querySelector<HTMLInputElement>(`[data-count-slider="${id}"]`)!;
+    const track = (id: SpeciesId) => slider(id).closest<HTMLElement>('.population__slider')!;
+    const isMarked = (id: SpeciesId) => track(id).classList.contains('population__slider--limited');
+    const allowedShare = (id: SpeciesId) => track(id).style.getPropertyValue('--allowed-share');
+
+    async function setMax(max: Partial<PopulationCounts>): Promise<void> {
+      fixture.componentInstance.max.update((current) => ({ ...current, ...max }));
+      await fixture.whenStable();
+    }
+
+    it('toute l’échelle permise : ni marque ni texte ajouté', async () => {
+      await setMax({ neon: 40 });
+      expect(isMarked('neon')).toBe(false);
+      expect(allowedShare('neon')).toBe('');
+      expect(slider('neon').getAttribute('aria-valuetext')).toBe('12 néons');
+    });
+
+    it('place restante réduite : marque à sa part de l’échelle, inchangée, et maximum lu', async () => {
+      await setMax({ neon: 30 });
+      expect(isMarked('neon')).toBe(true);
+      expect(allowedShare('neon')).toBe('0.75');
+      expect(slider('neon').max).toBe('40');
+      expect(slider('neon').getAttribute('aria-valuetext')).toBe('12 néons, maximum permis : 30');
+    });
+
+    it('la marque suit la place laissée par les autres espèces, puis disparaît', async () => {
+      await setMax({ neon: 30 });
+      fixture.componentInstance.population.update((counts) => ({ ...counts, guppy: 16 }));
+      await setMax({ neon: 20 });
+      expect(allowedShare('neon')).toBe('0.5');
+      fixture.componentInstance.population.update((counts) => ({ ...counts, guppy: 0 }));
+      await setMax({ neon: 40 });
+      expect(isMarked('neon')).toBe(false);
+      expect(allowedShare('neon')).toBe('');
+    });
+
+    it('aucune place : toute l’échelle est marquée', async () => {
+      await setMax({ rasbora: 0 });
+      expect(isMarked('rasbora')).toBe(true);
+      expect(allowedShare('rasbora')).toBe('0');
+      expect(slider('rasbora').getAttribute('aria-valuetext')).toMatch(/^0 .*maximum permis : 0$/);
+    });
   });
 });

@@ -167,6 +167,16 @@ describe('Interface en anglais : sections du panneau, seconde moitié (#1037)', 
     expect(textOf(root, '[data-sheet-close]')).toBe('Close the sheet');
   });
 
+  it('« Population » : maximum permis lu par un curseur réduit (#204)', () => {
+    const fixture = render(PopulationSection, {
+      population: { ...NO_FISH, neon: 8 },
+      populationMax: { ...NO_FISH, neon: 20 },
+    });
+    expect(attrOf(fixture.nativeElement, '[data-count-slider="neon"]', 'aria-valuetext')).toBe(
+      '8 neon tetras, maximum allowed: 20',
+    );
+  });
+
   it('« Population » : messages d’un milieu sans espèce ou d’un filtre vide', () => {
     const fixture = render(PopulationSection, { population: NO_FISH, populationMax: MAX });
     const root = click(fixture, '[data-population-filter="bac"]');
