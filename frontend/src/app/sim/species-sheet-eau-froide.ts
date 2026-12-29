@@ -1,6 +1,6 @@
-import { approx, gh, range, source, sourced, type FieldStatus } from './sheet-field';
+import { approx, gh, note, range, source, sourced } from './sheet-field';
 import type { SpeciesId } from './species';
-import type { SheetData, SheetNote } from './species-sheet';
+import type { SheetData } from './species-sheet';
 
 /**
  * Données des fiches des poissons d'eau froide (`sim/species-sheet.ts`, même règle de sourçage) :
@@ -20,10 +20,6 @@ const SF_NUAGE = `${SF}tanichthys-albonubes`;
 const FB_NUAGE = `${FB}4758`;
 const FK_NUAGE =
   'https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/white-cloud-mountain-minnow-';
-
-function note(text: string, status: FieldStatus): SheetNote {
-  return Object.freeze({ text, status });
-}
 
 /** Durée de vie, approximation de jeu : ordre de grandeur, en années (issue #484). */
 const years = (min: number, max: number) => approx(range(min, max));

@@ -992,12 +992,14 @@ describe('ControlPanel', () => {
       const rows = region.querySelectorAll('[data-sheet-field]');
       // Onze lignes de fiche, puis la durée de vie moyenne (#857 ; aucun âge relevé ici).
       expect(rows).toHaveLength(12);
-      // Statut légal (#269) : dernière ligne de la fiche, prudence DDPP ; aucune mise en garde.
+      // Statut légal (#269) : dernière ligne de la fiche, prudence DDPP ; une mise en garde (#1426).
       expect(rows[10].getAttribute('data-sheet-field')).toBe('legal');
       expect(rows[10].textContent).toContain('à vérifier auprès de la DDPP');
       expect(rows[11].getAttribute('data-sheet-field')).toBe('averageLifespan');
       expect(rows[11].textContent).toContain('4 ans');
-      expect(region.querySelectorAll('[data-sheet-note]')).toHaveLength(0);
+      const notes = region.querySelectorAll('[data-sheet-note]');
+      expect(notes).toHaveLength(1);
+      expect(notes[0].textContent).toContain('néons d’élevage');
       const statuses = [...region.querySelectorAll('[data-sheet-status]')].map((el) =>
         el.textContent?.trim(),
       );

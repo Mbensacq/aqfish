@@ -10,12 +10,13 @@ import {
   approx,
   gh,
   kh,
+  note,
   range,
   source,
   sourced,
-  type FieldStatus,
   type HardnessRange,
   type SheetField,
+  type SheetNote,
   type ValueRange,
 } from './sheet-field';
 import { SPECIES_ECOLOGY, type SpeciesEcology } from './species-ecology';
@@ -40,7 +41,7 @@ import { NO_DOCUMENTS, statusText, statusView, type StatusView } from './source-
  * éviter) ne sont pas recopiés : la fiche lit `SPECIES_PH`, `TEMPERAMENTS` et `compatibility`.
  */
 
-export type { FieldStatus, HardnessRange, SheetField, ValueRange } from './sheet-field';
+export type { FieldStatus, HardnessRange, SheetField, SheetNote, ValueRange } from './sheet-field';
 export { PROJECT_DOCUMENTATION, publicReference, statusText } from './source-reference';
 export { BEHAVIOR_LABEL, SPECIES_BEHAVIOR_TEXT } from './species-behavior-text';
 
@@ -82,12 +83,6 @@ export interface SpeciesSheet {
    * nouvelle espèce doit les fournir dans `SPECIES_ECOLOGY`.
    */
   readonly ecology: SpeciesEcology;
-}
-
-/** Mise en garde d'une fiche : texte et statut. */
-export interface SheetNote {
-  readonly text: string;
-  readonly status: FieldStatus;
 }
 
 /**
@@ -144,9 +139,6 @@ const FK_CERISE = 'https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/ch
 const FK_NERITINE = 'https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/zebra-snail';
 /** Fiche FishBase du xipho, consultée le 2026-11-04 (#425). */
 const FB_XIPHO = 'https://www.fishbase.org/summary/3231';
-function note(text: string, status: FieldStatus): SheetNote {
-  return Object.freeze({ text, status });
-}
 
 /**
  * Mise en garde des amphibiens semi-terrestres (#846, ADR 0177) : leurs besoins de
@@ -164,8 +156,9 @@ function milieuNote(need: SemiTerrestrialNeed): SheetNote {
  * Données des fiches ; le type impose une entrée pour toute nouvelle espèce. Les plages de
  * température citées par `docs/SOINS.md` § 11 y sont reprises avec la source que ce document
  * indique, les tailles et plages préférées de `docs/ESPECES.md` aussi (inventaire et écarts
- * gardés : ADR 0224) ; un champ sans référence est une approximation de jeu. Volumes calibrés pour que la population par défaut de chaque
- * environnement ne déclenche aucun avertissement de volume ni de groupe (testé).
+ * gardés : ADR 0224) ; un champ sans référence est une approximation de jeu. Volumes calibrés
+ * pour que la population par défaut de chaque environnement ne déclenche aucun avertissement de
+ * volume ni de groupe (testé).
  */
 const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
   neon: {
@@ -179,6 +172,13 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     minLiters: approx(60),
     hardness: sourced(gh(1, 12), `${ESPECES} (Seriously Fish ; FishBase : dH 1–2, désaccord)`),
     lifespan: years(3, 5),
+    // Nuance demandée par docs/ESPECES.md avec la plage de 21 à 25 °C (#1426).
+    notes: [
+      note(
+        'Les néons d’élevage s’adaptent mieux que les néons sauvages, venus de ruisseaux à l’eau acide et très douce',
+        source(`${ESPECES} (néon)`),
+      ),
+    ],
   },
   guppy: {
     // Taille et plage préférée gardées face à la référence (60 mm, 17–28 °C) : ADR 0224.

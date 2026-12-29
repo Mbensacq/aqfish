@@ -55,6 +55,8 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
   'sheetText.decimal': '.',
   'sheetText.note.milieu':
     'Volume counted over the whole habitat, bank included: {first} L for one adult, {extra} L per extra adult, {min} L at least',
+  'sheetText.note.neon.1':
+    'Farmed neons are more adaptable than wild ones, which come from streams of acidic, very soft water',
   'sheetText.note.guppy.1':
     'Breeding: livebearer; a female fed in healthy water gives birth to 2 to 6 fry, which grow up hidden in the plants in three stages, pale then colored, and breed as adults',
   'sheetText.note.corydora.1':

@@ -116,6 +116,7 @@ sur `docs/SOINS.md` § 11 jusqu'à vérification.
   néons d'élevage sont plus adaptables que les sauvages.
 - **Dans le jeu** (ADR 0224) : plage préférée 21–25 °C, celle de Seriously Fish ; taille gardée
   à 4 cm (**approximation de jeu**), parce qu'elle règle la capacité des bacs.
+  La fiche et le wiki signalent que les néons d'élevage s'adaptent mieux que les sauvages (#1426).
 - **Bac** : base 60 × 30 cm (~54 L) ; éclairage tamisé, plantes d'ombre (_Microsorum_,
   _Taxiphyllum_, _Cryptocoryne_), plantes flottantes, bois, litière de feuilles ; grégaire,
   effectif minimal chiffré non vérifié.

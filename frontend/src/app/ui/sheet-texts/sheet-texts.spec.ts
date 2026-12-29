@@ -156,6 +156,18 @@ describe('Fiche des espèces traduite (#1068)', () => {
   });
 });
 
+describe('Fiche du néon : sujets d’élevage et sauvages (#1426)', () => {
+  it.each([
+    ['français', fr, /d’élevage s’adaptent mieux.*sauvages/, 'Source : documentation du projet'],
+    ['anglais', en, /Farmed neons are more adaptable than wild/, 'Source: project documentation'],
+  ] as const)('en %s, la nuance est affichée avec sa source', (_, t, text, status) => {
+    const notes = sheetNotesIn(t, 'neon');
+    expect(notes).toHaveLength(1);
+    expect(notes[0].text).toMatch(text);
+    expect(notes[0].status).toContain(status);
+  });
+});
+
 describe('Fiche du corydora : la remontée d’air (#1324)', () => {
   it.each([
     ['français', fr, 'Approximation de jeu'],

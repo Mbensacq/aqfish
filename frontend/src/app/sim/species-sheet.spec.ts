@@ -166,7 +166,7 @@ describe('statut légal et corrections de fiches (#269)', () => {
     expect(sheetNotes('chirurgien')[0].text).toMatch(/^Pas pour débutant/);
   });
 
-  it('poisson-clown : vit sans anémone ; autres espèces sans mise en garde', () => {
+  it('poisson-clown : vit sans anémone ; mises en garde sourcées', () => {
     expect(sheetNotes('clown')[0].text).toMatch(/^Vit très bien sans anémone/);
     for (const note of [
       ...speciesSheet('clown').notes,
@@ -184,8 +184,22 @@ describe('statut légal et corrections de fiches (#269)', () => {
     ]) {
       expect(note.status).toMatch(/^Source : documentation du projet \(/);
     }
-    expect(sheetNotes('neon')).toEqual([]);
+  });
+
+  it('néon : les sujets d’élevage plus adaptables que les sauvages, sourcé (#1426)', () => {
+    expect(sheetNotes('neon')).toEqual([
+      {
+        text: 'Les néons d’élevage s’adaptent mieux que les néons sauvages, venus de ruisseaux à l’eau acide et très douce',
+        status: 'Source : documentation du projet (néon)',
+        documents: ['docs/ESPECES.md'],
+      },
+    ]);
     expect(Object.isFrozen(speciesSheet('neon').notes)).toBe(true);
+  });
+
+  it('axolotl : sans mise en garde, liste vide et figée', () => {
+    expect(sheetNotes('axolotl')).toEqual([]);
+    expect(Object.isFrozen(speciesSheet('axolotl').notes)).toBe(true);
   });
 
   it('corydoras : Hoplisoma paleatum, nom courant conservé', () => {
