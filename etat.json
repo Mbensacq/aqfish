@@ -20732,6 +20732,12 @@
           "debut": "2026-12-29T09:34:40.617Z",
           "fin": "2026-12-29T10:45:13.968Z",
           "note": "Verdict OK, 0 bug ; 250/251 captures identiques (1 écart présent aussi sur main), publiées ; 1 e2e ajouté, CI verte sur f292dac4 ; e2e complets non lancés en local ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC ; 1 commit d'état « qa en-cours » au nom de l'outil, non réécrit"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T10:46:09.161Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
