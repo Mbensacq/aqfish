@@ -20813,6 +20813,24 @@
         }
       },
       "metriques": {}
+    },
+    "576": {
+      "numero": 576,
+      "date": "2026-12-29",
+      "debut": "2026-12-29T15:49:53.279Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T15:49:53.279Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
