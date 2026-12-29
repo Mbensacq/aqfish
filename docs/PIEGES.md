@@ -688,7 +688,7 @@ haut de sa section.
   coder échoue (ou réussit) sur un état mélangé. Attendre sa fin, ou la lancer dans un autre
   worktree. (2026-11-19)
 - **Mutation hebdomadaire en CI** (décision de Mathis du 2026-11-12, #444) : le workflow
-  `Mutation hebdomadaire` mute tout `src/app/sim` chaque dimanche en 12 lots et publie le bilan
+  `Mutation hebdomadaire` mute tout `src/app/sim` chaque dimanche en 40 lots (ADR 0228) et publie le bilan
   par fichier sur la branche `equipe` (`mutation/hebdo/AAAA-MM-JJ.md`, `dernier.json`, trié du
   plus faible score au plus fort). Pour un cycle de dette sur la mutation : partir de ce bilan
   plutôt que de relancer Stryker sur un gros fichier ; pour vérifier un correctif, ne muter que
@@ -1828,6 +1828,14 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   secondes : 18, 51, 91, 115, 334, 441, 320, 44, 71, 50, 54, 138. Les lots 5, 6 et 7 (`flocking.ts`,
   `swim-steering.ts`, `avoidance.ts`) risquent encore de dépasser 340 min : au lot 6, 36 mutants sur
   2 847 ont pris 9 min 17 s à deux processus, soit environ 12 h pour le lot. (2026-12-28)
+- **Mutation : relever les coûts des lots** (cycle 573, #1323, ADR 0228) :
+  `scripts/mutation-couts.json` donne les secondes de test par fichier, somme des `netTime` du plan de
+  Stryker (rapporteur temporaire, `onMutationTestingPlanReady`, entrée « `ignoreStatic` » plus haut).
+  Relevé en local sur les 12 anciens lots : 5 à 16 min par lot. Un fichier qui n'y est pas compte pour
+  ses lignes ; en renommer un oblige à y changer son nom (test de `scripts/lots-mutation.test.mjs`).
+  Dans ce rapporteur, les lignes d'un mutant commencent à 0 ; dans `--mutate fichier.ts:52-199` et
+  dans le rapport, à 1. Une tranche perd sans avertissement les mutants qui en dépassent : ne couper
+  qu'entre deux déclarations de module. (2026-12-29)
 - **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699 ; les
   statiques purs sont ignorés depuis le cycle 565, ADR 0225) :
   `npx stryker run --mutate src/app/sim/room-details.ts` instrumente 31 mutants statiques
