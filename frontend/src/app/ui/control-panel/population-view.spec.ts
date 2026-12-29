@@ -2,7 +2,12 @@ import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { speciesCatalog } from '../../sim/species-catalog';
 import { formatMessage, type MessageParams } from '../../core/i18n/i18n';
 import { FR, type MessageKey } from '../i18n/catalog-fr';
-import { allowedSliderShare, populationSummary, populationTiles } from './population-view';
+import {
+  allowedSliderShare,
+  populationSummary,
+  populationTiles,
+  speciesCountText,
+} from './population-view';
 
 /** Traduction française, sans service : le catalogue de référence (#1038). */
 const fr = (key: MessageKey, params?: MessageParams): string => formatMessage(FR[key], params);
@@ -105,6 +110,28 @@ describe('résumé de la population (#723)', () => {
     const counts: PopulationCounts = { ...NO_FISH, neon: 5, koi: 7 };
     expect(populationSummary(tropical, counts, fr)).toBe('5 animaux, 1 espèce');
     expect(populationSummary([], counts, fr)).toBe('0 animal, 0 espèce');
+  });
+});
+
+describe('effectif et nom accordés (#1437)', () => {
+  const neon = { singular: 'néon', plural: 'néons', feminine: false };
+  const tetra = { singular: 'neon tetra', plural: 'neon tetras', feminine: false };
+
+  it('français : singulier pour 0 et 1, pluriel dès 2', () => {
+    expect([0, 1, 2, 40].map((count) => speciesCountText(count, neon, 'fr'))).toEqual([
+      '0 néon',
+      '1 néon',
+      '2 néons',
+      '40 néons',
+    ]);
+  });
+
+  it('anglais : singulier pour 1 seulement', () => {
+    expect([0, 1, 2].map((count) => speciesCountText(count, tetra, 'en'))).toEqual([
+      '0 neon tetras',
+      '1 neon tetra',
+      '2 neon tetras',
+    ]);
   });
 });
 

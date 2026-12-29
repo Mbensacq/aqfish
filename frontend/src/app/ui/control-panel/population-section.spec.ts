@@ -168,6 +168,20 @@ describe('section « Population » : tuiles, filtres et tri (#723)', () => {
       expect(slider('neon').getAttribute('aria-valuetext')).toBe('12 néons');
     });
 
+    it('nom lu au singulier pour 0 et 1, maximum compris (#1437)', async () => {
+      const setNeon = async (neon: number): Promise<void> => {
+        fixture.componentInstance.population.update((counts) => ({ ...counts, neon }));
+        await fixture.whenStable();
+      };
+      await setMax({ neon: 40 });
+      await setNeon(1);
+      expect(slider('neon').getAttribute('aria-valuetext')).toBe('1 néon');
+      await setNeon(0);
+      expect(slider('neon').getAttribute('aria-valuetext')).toBe('0 néon');
+      await setMax({ neon: 30 });
+      expect(slider('neon').getAttribute('aria-valuetext')).toBe('0 néon, maximum permis : 30');
+    });
+
     it('place restante réduite : marque à sa part de l’échelle, inchangée, et maximum lu', async () => {
       await setMax({ neon: 30 });
       expect(isMarked('neon')).toBe(true);
