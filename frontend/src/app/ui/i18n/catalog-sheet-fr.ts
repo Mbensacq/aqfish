@@ -58,6 +58,8 @@ export const SHEET_FR = {
   'sheetText.decimal': ',',
   'sheetText.note.milieu':
     'Volume compté sur le milieu entier, berge comprise : {first} L pour un adulte, {extra} L par adulte en plus, {min} L au moins',
+  'sheetText.note.neon.1':
+    'Les néons d’élevage s’adaptent mieux que les néons sauvages, venus de ruisseaux à l’eau acide et très douce',
   'sheetText.note.guppy.1':
     'Reproduction : vivipare, la femelle nourrie dans une eau saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes, pâles puis colorés, et se reproduisent adultes',
   'sheetText.note.corydora.1':

@@ -18,6 +18,12 @@ export interface SheetField<T> {
   readonly status: FieldStatus;
 }
 
+/** Mise en garde d'une fiche : texte et statut. */
+export interface SheetNote {
+  readonly text: string;
+  readonly status: FieldStatus;
+}
+
 /** Plage de valeurs, bornes comprises. */
 export interface ValueRange {
   readonly min: number;
@@ -57,4 +63,8 @@ export function gh(min: number, max: number): HardnessRange {
 
 export function kh(min: number, max: number): HardnessRange {
   return Object.freeze({ kind: 'kh', min, max });
+}
+
+export function note(text: string, status: FieldStatus): SheetNote {
+  return Object.freeze({ text, status });
 }
