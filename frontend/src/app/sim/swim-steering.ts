@@ -3,6 +3,7 @@ import { digPitchGoal } from './floor-dig';
 import type { BurrowHold } from './burrow-watch';
 import type { RockSpot } from './rock-graze';
 import { isLeashReturn } from './anemone-bond';
+import { aboveKeptBand, columnsOf } from './band-keeper';
 import { deflect, obstacleAvoidance, proximity, wallAvoidance } from './avoidance';
 import type { Vec3 } from './flocking';
 import { clamp, wrapAngle } from './motion';
@@ -216,9 +217,12 @@ export function avoidanceInPlace(c: SwimStep): void {
   const { fish } = c;
   probeInPlace(c);
   const wall = wallPush(c);
-  const obstacle = obstaclePush(c);
+  // Tenue d'étage (#424) : au-dessus de son étage, le poisson contourne les coraux et aucun
+  // obstacle ne le soulève ; en route vers un point visé, évitement habituel.
+  const held = c.food === null && aboveKeptBand(fish, c.bounds);
+  const obstacle = obstaclePush(c, held ? columnsOf(c.obstacles) : c.obstacles);
   const rawX = wall.x + obstacle.x;
-  const rawY = wall.y + obstacle.y;
+  const rawY = wall.y + (held ? Math.min(0, obstacle.y) : obstacle.y);
   const rawZ = wall.z + obstacle.z;
   c.avoid = Math.min(1, Math.sqrt(rawX * rawX + rawY * rawY + rawZ * rawZ));
   c.yawAvoid = yawAvoidShare(c, rawX, rawZ);
@@ -240,7 +244,7 @@ export function avoidanceInPlace(c: SwimStep): void {
  * l'obstacle le poussait vers la vitre, la vitre vers l'anémone, et le retour de l'autre côté ;
  * il restait des jours sur place (faim à 1,00). Les autres cas gardent la prospection, à l'octet.
  */
-function obstaclePush(c: SwimStep): Vec3 {
+function obstaclePush(c: SwimStep, obstacles: readonly Obstacle[]): Vec3 {
   const { fish } = c;
   const close = c.closeAvoid && c.food !== null;
   const clearance = close ? CLOSE_AVOID_MARGIN : c.def.wallMargin;
@@ -254,7 +258,7 @@ function obstaclePush(c: SwimStep): Vec3 {
       x,
       y,
       z,
-      c.obstacles,
+      obstacles,
       clearance,
       range,
       SCRATCH_OBSTACLE,
@@ -270,7 +274,7 @@ function obstaclePush(c: SwimStep): Vec3 {
     c.probeX,
     c.probeY,
     c.probeZ,
-    c.obstacles,
+    obstacles,
     clearance,
     range,
     SCRATCH_OBSTACLE,

@@ -38,3 +38,33 @@ for (const { species, seed, atLeast } of CASES) {
     expect(pixels).toBeGreaterThanOrEqual(atLeast);
   });
 }
+
+/** Pixels qui changent entre deux images de face : nombre et première ligne touchée. */
+function changes(empty: Uint8Array, populated: Uint8Array, width: number) {
+  let count = 0;
+  let top = Infinity;
+  for (let i = 0; i < empty.length; i += 4) {
+    if ([0, 1, 2].some((c) => empty[i + c] !== populated[i + c])) {
+      count++;
+      top = Math.min(top, Math.floor(i / 4 / width));
+    }
+  }
+  return { count, top };
+}
+
+test('récif de face après dix minutes : la blennie reste basse et visible (#424)', async ({
+  page,
+}) => {
+  const shot = async (population: string) => {
+    await page.goto(
+      `/?capture=1&seed=101&time=600&environnement=recif&camera=front&population=clown:0,chirurgien:0,${population}`,
+    );
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    return decodePng(await canvasShot(page));
+  };
+  const empty = await shot('gobie:0');
+  const populated = await shot('blennie:1');
+  const { count, top } = changes(empty.rgba, populated.rgba, empty.width);
+  expect(count).toBeGreaterThan(300);
+  expect(top / empty.height).toBeGreaterThan(0.5);
+});

@@ -1928,6 +1928,12 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Poisson trop haut : chercher un rival dessous avant un obstacle** (cycle 576, #424) : la blennie
+  survolait les coraux, et l'évitement semblait en cause ; mais les montées au-delà de 40 % venaient
+  de la distance minimale entre rivaux (`enforceRivalDistance`), un gramma plus bas la portant sur
+  son dos. Pour les séparer : comparer à chaque pas `y − py` à `sin(pitch) · speed · dt` ; l'écart
+  est ce qui déplace le poisson hors de sa nage. Une seule graine ne suffit pas : le défaut n'est
+  net que dans un récif peuplé, sur 5 graines sur 12. (2026-12-29)
 - **Le décor de départ dépasse d'un centimètre sa borne d'emprise** (cycle 554, #185) : une
   grande plante du bac tropical est à z = −0,19, `clampDecorPosition` l'accepte jusqu'à −0,180.
   Tout redimensionnement, même de la seule hauteur, l'y ramène : comparer à la position bornée,

@@ -1,3 +1,4 @@
+import { aboveKeptBand } from './band-keeper';
 import { SPECIES, type SpeciesId } from './species';
 import type { Fish, SwimBounds } from './swimmer';
 import { clampIntoBounds as clampInto } from './pond-shape';
@@ -361,8 +362,11 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
  * paire à moins de `minDistance` est écartée symétriquement le long de l'axe des centres
  * (centres confondus : selon X, le plus petit identifiant vers −X), puis chaque poisson est
  * ramené dans ses bornes `hard`. `passes` passes au plus, arrêtées dès qu'aucune paire n'a
- * bougé : un poisson écarté d'un rival peut en approcher un autre. Paires `(i, j)`, `i < j`,
- * dans l'ordre du tableau : déterministe, sans allocation. Modifie les positions en place.
+ * bougé : un poisson écarté d'un rival peut en approcher un autre. Un poisson qui tient son
+ * étage (`aboveKeptBand`, #424) et le dépasse n'est pas hissé plus haut par un rival plus bas :
+ * celui-ci s'écarte seul, de toute la distance (sauf à la dernière passe : s'il est bloqué, les deux s'écartent).
+ * Paires `(i, j)`, `i < j`, dans l'ordre du tableau : déterministe, sans allocation. Modifie les
+ * positions en place.
  */
 export function enforceRivalDistance(
   fishes: readonly Mutable<Fish>[],
@@ -370,7 +374,6 @@ export function enforceRivalDistance(
   minDistance: number = RIVAL_MIN_DISTANCE,
   passes = 4,
 ): void {
-  const min2 = minDistance * minDistance;
   for (let pass = 0; pass < passes; pass++) {
     let moved = false;
     for (let i = 0; i < fishes.length; i++) {
@@ -380,43 +383,67 @@ export function enforceRivalDistance(
       }
       for (let j = i + 1; j < fishes.length; j++) {
         const b = fishes[j];
-        if (!rivals(a, b)) {
-          continue;
+        if (rivals(a, b) && spreadPairInPlace(a, b, boundsOf, minDistance, pass < passes - 1)) {
+          moved = true;
         }
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dz = b.z - a.z;
-        const d2 = dx * dx + dy * dy + dz * dz;
-        if (!(d2 < min2)) {
-          continue;
-        }
-        let ux = 1;
-        let uy = 0;
-        let uz = 0;
-        const d = Math.sqrt(d2);
-        if (d > 0) {
-          ux = dx / d;
-          uy = dy / d;
-          uz = dz / d;
-        } else if (a.id > b.id) {
-          ux = -1;
-        }
-        // Légèrement au-delà de la moitié : la paire sort franchement de la distance minimale
-        // malgré les arrondis.
-        const half = (minDistance - d) / 2 + 1e-6;
-        a.x -= ux * half;
-        a.y -= uy * half;
-        a.z -= uz * half;
-        b.x += ux * half;
-        b.y += uy * half;
-        b.z += uz * half;
-        clampInto(a, boundsOf(a));
-        clampInto(b, boundsOf(b));
-        moved = true;
       }
     }
     if (!moved) {
       return;
     }
   }
+}
+
+/**
+ * Écarte une paire de rivaux à moins de `minDistance` ; faux si elle est déjà assez loin.
+ * `holding` : celui qui tient son étage ne bouge pas (#424), sauf à la dernière passe.
+ */
+function spreadPairInPlace(
+  a: Mutable<Fish>,
+  b: Mutable<Fish>,
+  boundsOf: (fish: Fish) => SwimBounds,
+  minDistance: number,
+  holding: boolean,
+): boolean {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const dz = b.z - a.z;
+  const d2 = dx * dx + dy * dy + dz * dz;
+  if (!(d2 < minDistance * minDistance)) {
+    return false;
+  }
+  let ux = 1;
+  let uy = 0;
+  let uz = 0;
+  const d = Math.sqrt(d2);
+  if (d > 0) {
+    ux = dx / d;
+    uy = dy / d;
+    uz = dz / d;
+  } else if (a.id > b.id) {
+    ux = -1;
+  }
+  // Légèrement au-delà de la moitié : la paire sort franchement de la distance minimale
+  // malgré les arrondis.
+  const half = (minDistance - d) / 2 + 1e-6;
+  // Tenue d'étage (#424) : le rival du dessous s'écarte seul ; bloqué (au sol), les deux
+  // s'écartent à la dernière passe.
+  const upper = uy < 0 ? a : b;
+  const held = holding && uy !== 0 && aboveKeptBand(upper, boundsOf(upper));
+  const shareA = held ? heldShare(a === upper, half) : half;
+  const shareB = held ? heldShare(b === upper, half) : half;
+  a.x -= ux * shareA;
+  a.y -= uy * shareA;
+  a.z -= uz * shareA;
+  b.x += ux * shareB;
+  b.y += uy * shareB;
+  b.z += uz * shareB;
+  clampInto(a, boundsOf(a));
+  clampInto(b, boundsOf(b));
+  return true;
+}
+
+/** Écart d'un poisson d'une paire dont l'un tient son étage : rien pour lui, tout pour l'autre. */
+function heldShare(keepsPlace: boolean, half: number): number {
+  return keepsPlace ? 0 : 2 * half;
 }
