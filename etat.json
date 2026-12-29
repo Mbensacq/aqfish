@@ -20777,6 +20777,24 @@
         }
       },
       "metriques": {}
+    },
+    "575": {
+      "numero": 575,
+      "date": "2026-12-29",
+      "debut": "2026-12-29T13:15:46.451Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T13:15:46.451Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
