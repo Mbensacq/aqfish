@@ -97,17 +97,20 @@ test.describe('Capacité du bac (#809)', () => {
       await expect(freeTrack).not.toHaveClass(/population__slider--limited/);
       await expect(slider).toHaveValue('0');
       await expect(free).toHaveValue('0');
-      await page.emulateMedia({ forcedColors: 'active' });
+      // Thèmes de contraste clair et sombre : les couleurs système changent, pas la marque.
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ forcedColors: 'active', colorScheme });
 
-      const columns = await markedColumns(track);
-      const width = (await track.boundingBox())!.width;
-      const limit = 8 + (width - 16) * (expected.max / SPECIES.kuhli.maxPopulation);
-      // Rien avant la limite, puis la marque jusqu'au bout de la piste.
-      expect(Math.abs(columns[0] - limit)).toBeLessThanOrEqual(1);
-      expect(columns.at(-1)).toBeGreaterThanOrEqual(width - 2);
-      expect(columns.length).toBeGreaterThan((width - limit) / 3);
-      expect(await markedColumns(freeTrack)).toEqual([]);
-      await page.emulateMedia({ forcedColors: 'none' });
+        const columns = await markedColumns(track);
+        const width = (await track.boundingBox())!.width;
+        const limit = 8 + (width - 16) * (expected.max / SPECIES.kuhli.maxPopulation);
+        // Rien avant la limite, puis la marque jusqu'au bout de la piste.
+        expect(Math.abs(columns[0] - limit)).toBeLessThanOrEqual(1);
+        expect(columns.at(-1)).toBeGreaterThanOrEqual(width - 2);
+        expect(columns.length).toBeGreaterThan((width - limit) / 3);
+        expect(await markedColumns(freeTrack)).toEqual([]);
+      }
+      await page.emulateMedia({ forcedColors: 'none', colorScheme: null });
     });
 
     await test.step('curseur : glissé au bout, ramené au maximum ; les autres marques suivent (#204)', async () => {
