@@ -20770,10 +20770,10 @@
           "note": "Verdict OK, 0 bug ; 251 captures identiques, publiées ; e2e étendu au thème sombre, CI verte sur 5cb254a5 ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue QA ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T12:33:35.255Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T13:14:58.669Z",
+          "note": "PR #1445 fusionnée → v1.71.0 (release OK), CI main verte ; #1438 fermée ; aucune dette créée ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis ; verify non relancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue"
         }
       },
       "metriques": {}
