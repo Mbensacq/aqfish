@@ -44,7 +44,7 @@ haut de sa section.
   #1350) : inutile de relancer la suite entière à chaque essai. Mesurer une fois les specs légères
   de `sim/` ensemble (3 min 30 s), puis chaque spec lourde seule (65 specs, 15 min sur deux cœurs) :
   `npx vitest run --globals --maxWorkers=1 --config vitest.mutation.config.ts --coverage
---coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
+  --coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
   `coverage-final.json` : une ligne absente de la base et des autres specs est couverte par elle
   seule. Le temps d'une spec de module tient presque toujours dans un à neuf tests, et ses lignes
   propres dans les tests courts : les tests longs vont dans `<module>-simulation-longue.spec.ts`
@@ -2621,7 +2621,8 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   que l'apparence native est gardée (`accent-color`) ; seul un test sur l'image le montre. Poser
   la marque sur une enveloppe (`.population__slider`, `population-section.scss`), derrière la
   piste. Le centre du pouce (16 px) va de 8 px à la largeur moins 8 px, pas de 0 à 100 %.
-  (2026-12-29)
+  En couleurs forcées (`forced-colors: active`), les dégradés ne sont pas peints : doubler la
+  marque par des bords en couleurs système, sur un pseudo-élément (#1438). (2026-12-29)
 - **Plantes noires dans un grand bac : le contour, pas la lumière** (cycle 554, #185) : la
   caméra recule pour cadrer un bac de 200 × 90 × 90, un voxel de plante (8 mm) passe sous le
   pixel de scène, et la coque de contour, toujours d'un pixel, recouvre presque toutes les
