@@ -144,13 +144,32 @@ test.describe('Compatibilité des espèces (#209)', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const environnement of ['tropical', 'bassin', 'recif', 'lagune']) {
-    test(`${environnement} à minuit : aucun mélange déconseillé, aucune erreur`, async ({
+  // Paludarium : population sans mélange par défaut, on ajoute axolotls et tritons comme ci-dessus.
+  for (const { environnement, population, libelles } of [
+    { environnement: 'tropical', population: '', libelles: [] },
+    { environnement: 'bassin', population: '', libelles: [] },
+    { environnement: 'recif', population: '', libelles: [] },
+    {
+      environnement: 'paludarium',
+      population: '&population=axolotl:2,triton:2',
+      libelles: [
+        'Mélange déconseillé : axolotls et sonneurs orientaux (prédateur)',
+        'Mélange déconseillé : axolotls et tritons à ventre de feu (prédateur)',
+      ],
+    },
+  ]) {
+    test(`${environnement} à minuit : ${libelles.length} mélange(s) déconseillé(s), aucune erreur`, async ({
       page,
     }) => {
-      const errors = await open(page, `?seed=42&environnement=${environnement}&heure=0`);
+      const errors = await open(
+        page,
+        `?seed=42&environnement=${environnement}&heure=0${population}`,
+      );
+      // Un identifiant inconnu retombe sur le bac tropical : le cas doublerait un autre (#222).
+      await expect(hostEl(page)).toHaveAttribute('data-aqfish-environment', environnement);
       await ouvrirReglages(page, 'Population');
-      await expect(warnings(page)).toHaveCount(0);
+      await expect(warnings(page)).toHaveCount(libelles.length);
+      await expect(warnings(page)).toHaveText(libelles);
       expect(errors).toEqual([]);
     });
   }
