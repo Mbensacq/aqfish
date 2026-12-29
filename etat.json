@@ -20686,10 +20686,10 @@
           "note": "Issue #450 : mutants de sim/frog.ts, lignes 301 à 549 (M)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T06:27:19.364Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T06:58:59.342Z",
+          "note": "PR #1441 : mutants de frog.ts l. 301-549, 53,73 % → 97,76 % (6 équivalents consignés), CI verte ; tests et docs seulement ; verify complet et captures non lancés en local (preuve : CI) ; pied Generated réimposé par l'environnement sur la PR"
         }
       },
       "metriques": {}
