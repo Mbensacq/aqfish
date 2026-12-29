@@ -20620,10 +20620,10 @@
           "note": "PR #1436 : curseur d'effectif, portion interdite marquée, CI verte ; Refs #204 (point 1) ; 2 captures changées sur 251 (telephone-catalogue, three-quarter-fiche-chirurgien : curseurs déjà limités) ; verify complet non lancé en local (preuve : CI) ; Firefox non vérifié ; commit d'état « dev en-cours » au nom de l'outil, non réécrit ; pied Generated ajouté par l'environnement à la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T02:46:53.985Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T03:21:14.839Z",
+          "note": "Verdict OK, 1 bug mineur préexistant (#1437), captures publiées (251, 2 diff. de curseurs) ; 1 étape e2e ajoutée, CI verte sur 843982f3 ; verify complet non lancé en local (preuve : CI) ; réserve mineure : marque absente en couleurs forcées ; pied Generated réimposé par l'environnement à la revue"
         }
       },
       "metriques": {}
