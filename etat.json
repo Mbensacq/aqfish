@@ -20834,6 +20834,12 @@
           "debut": "2026-12-29T15:51:11.681Z",
           "fin": "2026-12-29T16:46:28.997Z",
           "note": "PR #1447 : la blennie contourne les coraux et n'est plus hissée par un gramma, CI verte ; 16/18 captures du récif identiques, 2 changées (lot3, voulu) ; QA : blennie en partie cachée par un chirurgien de trois quarts ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; commit d'état « dev en-cours » parti sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T16:47:22.608Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
