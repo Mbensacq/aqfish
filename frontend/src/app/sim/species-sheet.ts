@@ -9,6 +9,7 @@ import {
   APPROXIMATION,
   approx,
   gh,
+  info,
   kh,
   note,
   range,
@@ -76,7 +77,7 @@ export interface SpeciesSheet {
   readonly avoid: SheetField<readonly SpeciesId[]>;
   /** Statut légal en France (`sim/species-legal.ts`, #269, ADR 0062). */
   readonly legal: SheetField<LegalStatus>;
-  /** Mises en garde affichées en tête de fiche (#269), sourcées ou non vérifiées. */
+  /** Notes affichées en tête de fiche (#269, #1440), sourcées ou non vérifiées. */
   readonly notes: readonly SheetNote[];
   /**
    * Données d'écologie (#784 à #786, `docs/ECOSYSTEME.md` § 3.1), obligatoires : toute
@@ -174,7 +175,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     lifespan: years(3, 5),
     // Nuance demandée par docs/ESPECES.md avec la plage de 21 à 25 °C (#1426).
     notes: [
-      note(
+      info(
         'Les néons d’élevage s’adaptent mieux que les néons sauvages, venus de ruisseaux à l’eau acide et très douce',
         source(`${ESPECES} (néon)`),
       ),
@@ -193,7 +194,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     // Reproduction (#459) : vivipare ; rythme et nombre d'alevins choisis pour le jeu
     // (`sim/fry.ts`), la gestation réelle dure environ quatre semaines.
     notes: [
-      note(
+      info(
         'Reproduction : vivipare, la femelle nourrie dans une eau saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes, pâles puis colorés, et se reproduisent adultes',
         APPROXIMATION,
       ),
@@ -217,7 +218,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     notes: [
       'Reproduction : ovipare, un groupe nourri dans une eau saine pond 4 à 10 œufs sur la vitre et les plantes ; les adultes mangent ceux de la vitre, les autres éclosent en alevins',
       'Respiration : de temps en temps, il file à la surface avaler une bulle d’air, puis replonge aussitôt au fond',
-    ].map((text) => note(text, APPROXIMATION)),
+    ].map((text) => info(text, APPROXIMATION)),
   },
   koi: {
     adultSize: approx(60),
@@ -287,7 +288,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       ),
       // Ponte (#676) : œufs un à un, feuilles repliées, 15–23 °C sourcés (Caudata Culture) ;
       // un œuf par période dans le jeu, incubation : approximations de jeu.
-      note(
+      info(
         'Reproduction : de mars à juillet, entre 15 et 23 °C, la femelle pond ses œufs un à un et replie une feuille de plante aquatique sur chacun ; dans le jeu (approximation), un couple nourri pond un œuf à la fois dans une feuille libre d’une plante, et la larve n’est pas simulée',
         source(CAUDATA_NEWT),
       ),
@@ -310,7 +311,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       // Reproduction (#653, garde #670) : le couple et la garde sont sourcés ; rythme, nombre d'œufs,
       // incubation et plage de 24 à 28 °C (plage tolérée ci-dessus) sont choisis pour le jeu
       // (`sim/eggs.ts`, docs/ESPECES.md « Dans le jeu »).
-      note(
+      info(
         'Reproduction : couple monogame, œufs gardés par le mâle ; dans le jeu, petite ponte orange près de l’anémone, qu’un clown garde jusqu’à l’éclosion, et dont les larves partent avec le plancton (approximation de jeu)',
         source(`${ESPECES} (FishBase ; rythme et nombre d’œufs : approximation de jeu)`),
       ),
@@ -397,7 +398,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
         'Un couple plutôt qu’un groupe ; mâle parfois agressif envers les autres poissons à labyrinthe',
         source(`${SF}trichogaster-lalius`),
       ),
-      note(LABYRINTH_AIR_NOTE, APPROXIMATION),
+      info(LABYRINTH_AIR_NOTE, APPROXIMATION),
     ],
   },
   // Lot 2 d'eau douce (#362, ADR 0090) : fiches Seriously Fish consultées le 2026-11-01 ; tailles
@@ -419,7 +420,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       ),
       // Reproduction (#674) : vivipare comme le guppy ; rythme, nombre d'alevins et croissance
       // du jeu (`sim/fry.ts`), gestation réelle non vérifiée dans une source.
-      note(
+      info(
         'Reproduction : vivipare, la femelle nourrie dans une eau saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes ; durée de gestation du jeu',
         APPROXIMATION,
       ),
@@ -507,7 +508,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       ),
       // Reproduction (#674) : vivipare comme le guppy ; rythme, nombre d'alevins et croissance
       // du jeu (`sim/fry.ts`), gestation réelle non vérifiée dans une source.
-      note(
+      info(
         'Reproduction : vivipare, la femelle nourrie dans une eau dure et saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes ; durée de gestation du jeu',
         APPROXIMATION,
       ),
@@ -532,7 +533,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
         'Lent, vite intimidé : éviter les espèces territoriales ou agressives ; couvert de plantes en surface et couvercle (il saute)',
         source(`${SF}trichogaster-chuna`),
       ),
-      note(LABYRINTH_AIR_NOTE, APPROXIMATION),
+      info(LABYRINTH_AIR_NOTE, APPROXIMATION),
     ],
   },
   // Récif, lot 2 (#403, ADR 0097) : FishBase pour les tailles et températures, Wikipédia
@@ -694,7 +695,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       ),
       // Ponte (#678) : capsules dures, non écloses en eau douce (FishKeeper) ;
       // rythme, nombre et durée avant effacement : approximations de jeu.
-      note(
+      info(
         'Reproduction : de petites capsules blanches et dures collées sur le décor, qui n’éclosent pas en eau douce ; dans le jeu (approximation), un couple nourri entre 22 et 26 °C en colle quelques-unes sur les rochers à chaque période, et elles s’effacent sans éclore',
         source(FK_NERITINE),
       ),
@@ -942,12 +943,10 @@ export function detailRows(id: SpeciesId): readonly DetailRow[] {
   ]);
 }
 
-/** Mise en garde affichée d'une fiche, avec son statut affiché (#993). */
-export interface NoteRow extends StatusView {
-  readonly text: string;
-}
+/** Note affichée d'une fiche : nature (#1440) et texte, avec son statut affiché (#993). */
+export type NoteRow = StatusView & Omit<SheetNote, 'status'>;
 
-/** Mises en garde affichées de la fiche de `id` (#269), avec le texte de leur statut. */
+/** Notes affichées de la fiche de `id` (#269), avec le texte de leur statut. */
 export function sheetNotes(id: SpeciesId): readonly NoteRow[] {
-  return SHEETS[id].notes.map((entry) => ({ text: entry.text, ...statusView(entry.status) }));
+  return SHEETS[id].notes.map((entry) => ({ ...entry, ...statusView(entry.status) }));
 }

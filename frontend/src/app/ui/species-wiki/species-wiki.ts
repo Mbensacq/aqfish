@@ -97,7 +97,10 @@ export function wikiAddCount(
             <p class="species-wiki__cartel" data-wiki-cartel>{{ view.cartel }}</p>
             <p class="species-wiki__cartel" data-wiki-feeding-line>{{ view.feeding }}</p>
             @for (item of view.notes; track item.text) {
-              <p class="species-wiki__warning" data-wiki-note>
+              <p class="species-wiki__note" [attr.data-wiki-note]="item.kind">
+                @if (item.kind === 'caution') {
+                  <strong class="species-wiki__caution">{{ t('sheet.caution') }}</strong>
+                }
                 {{ item.text }}
                 <small class="species-wiki__status"
                   ><app-source-text [text]="item.status" [documents]="item.documents"

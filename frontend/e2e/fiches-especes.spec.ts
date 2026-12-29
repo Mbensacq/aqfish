@@ -55,6 +55,11 @@ test.describe('Fiches d’espèces (#237)', () => {
       'Les néons d’élevage s’adaptent mieux que les néons sauvages',
     );
     await expect(notes).toContainText('Source : documentation du projet (néon)');
+    // Information, pas mise en garde (#1440) : à l'encre de la fiche, décollée de la liste.
+    await expect(notes).toHaveAttribute('data-sheet-note', 'information');
+    const ink = await sheet(page).evaluate((element) => getComputedStyle(element).color);
+    await expect(notes).toHaveCSS('color', ink);
+    await expect(notes).toHaveCSS('margin-bottom', '8px');
     expect(errors).toEqual([]);
   });
 
