@@ -20840,6 +20840,12 @@
           "debut": "2026-12-29T16:47:22.608Z",
           "fin": "2026-12-29T17:27:31.676Z",
           "note": "Verdict RÉSERVES, 0 bug ouvert : blennie chevauchant un chirurgien de trois quarts ; graine 101 sans voisins, tourne jusqu'à ~2 min dans une poche entre coraux. 249/251 captures identiques, publiées ; e2e ajouté, CI verte sur 67d6ea4b ; suite complète non lancée en local ; commit d'état « qa en-cours » (358c8594) sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T17:28:32.988Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
