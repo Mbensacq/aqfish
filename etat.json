@@ -20618,6 +20618,12 @@
           "debut": "2026-12-29T01:49:41.181Z",
           "fin": "2026-12-29T02:46:11.427Z",
           "note": "PR #1436 : curseur d'effectif, portion interdite marquée, CI verte ; Refs #204 (point 1) ; 2 captures changées sur 251 (telephone-catalogue, three-quarter-fiche-chirurgien : curseurs déjà limités) ; verify complet non lancé en local (preuve : CI) ; Firefox non vérifié ; commit d'état « dev en-cours » au nom de l'outil, non réécrit ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T02:46:53.985Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
