@@ -20842,10 +20842,10 @@
           "note": "Verdict RÉSERVES, 0 bug ouvert : blennie chevauchant un chirurgien de trois quarts ; graine 101 sans voisins, tourne jusqu'à ~2 min dans une poche entre coraux. 249/251 captures identiques, publiées ; e2e ajouté, CI verte sur 67d6ea4b ; suite complète non lancée en local ; commit d'état « qa en-cours » (358c8594) sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T17:28:32.988Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T18:13:44.509Z",
+          "note": "PR #1447 fusionnée → v1.71.2 (release OK), CI main verte ; #424 reste ouverte (points 2, 4 et nouveau 5 : blennie qui tourne dans une poche entre coraux) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis ; verify non relancé en local (preuve : CI)"
         }
       },
       "metriques": {}
