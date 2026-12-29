@@ -4,6 +4,7 @@ import { createDayClock } from '../src/app/sim/daylight';
 import { environmentById } from '../src/app/sim/environment';
 import { populationLimits, setPopulation } from '../src/app/sim/population';
 import { serializeWorld } from '../src/app/sim/save';
+import { SPECIES } from '../src/app/sim/species';
 import { populationOf } from '../src/app/sim/tank-capacity';
 import { capacityLimits, tankCapacity } from '../src/app/sim/tank-capacity-limits';
 import { createDefaultWorld } from '../src/app/sim/world';
@@ -59,6 +60,36 @@ test.describe('Capacité du bac (#809)', () => {
       'd’eau réelle (288 L bruts',
     );
 
+    const slider = page.locator('[data-count-slider="kuhli"]');
+    const track = section(page).locator('.population__slider', { has: slider });
+    await test.step('curseur : portion interdite hachurée sans y toucher (#204)', async () => {
+      const share = expected.max / SPECIES.kuhli.maxPopulation;
+      expect(share).toBeLessThan(1);
+      await expect(track).toHaveCSS('--allowed-share', String(share));
+      await expect(track).toHaveCSS('background-image', /repeating-linear-gradient/);
+      await expect(slider).toHaveAttribute('max', String(SPECIES.kuhli.maxPopulation));
+      await expect(slider).toHaveAttribute(
+        'aria-valuetext',
+        new RegExp(`, maximum permis : ${expected.max}$`),
+      );
+    });
+
+    await test.step('curseur : glissé au bout, ramené au maximum ; les autres marques suivent (#204)', async () => {
+      const neonTrack = section(page).locator('.population__slider', {
+        has: page.locator('[data-count-slider="neon"]'),
+      });
+      const share = () =>
+        neonTrack.evaluate((el) => Number(el.style.getPropertyValue('--allowed-share') || 1));
+      const before = await share();
+      await slider.press('End');
+      await expect.poll(() => count(page, 'kuhli')).toBe(expected.max);
+      await expect(slider).toHaveValue(String(expected.max));
+      await expect.poll(share).toBeLessThan(before);
+      await slider.press('Home');
+      await expect.poll(() => count(page, 'kuhli')).toBe(0);
+      await expect.poll(share).toBe(before);
+    });
+
     await test.step('soins : au-delà de la capacité, l’effectif est ramené et « + » refuse', async () => {
       await kuhlis(page).fill('99');
       await kuhlis(page).press('Enter');
@@ -97,6 +128,7 @@ test.describe('Capacité du bac (#809)', () => {
       await expect(section(page).locator('[data-capacity]')).toContainText(
         'Mode décor : capacité non contrôlée',
       );
+      await expect(track).toHaveCSS('background-image', 'none');
     });
     expect(errors).toEqual([]);
   });

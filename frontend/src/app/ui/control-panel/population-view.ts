@@ -102,6 +102,18 @@ export function populationTiles(
   return catalog.filter((entry) => passes(entry, filter, counts)).sort(comparator(sort, counts));
 }
 
+/**
+ * Part permise de l'échelle d'un curseur d'effectif (#204), de 0 (rien n'est permis) à 1
+ * exclu, quand la place restante `max` est sous le maximum `maxCount` de l'espèce ; `null` si
+ * toute l'échelle est permise, ou sans échelle (`maxCount` nul ou non fini, `max` non fini).
+ */
+export function allowedSliderShare(max: number, maxCount: number): number | null {
+  if (!Number.isFinite(max) || !Number.isFinite(maxCount) || maxCount <= 0 || max >= maxCount) {
+    return null;
+  }
+  return Math.max(0, max) / maxCount;
+}
+
 /** Clés d'un compte : zéro, un, plusieurs. */
 type CountKeys = readonly [MessageKey, MessageKey, MessageKey];
 

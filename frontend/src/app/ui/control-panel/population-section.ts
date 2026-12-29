@@ -18,7 +18,7 @@ import { DEFAULT_ENVIRONMENT_ID, type EnvironmentId } from '../../sim/environmen
 import { NO_FISH, type PopulationCounts } from '../../sim/population';
 import { possibleReasonText } from '../../sim/possible-species-text';
 import type { SpeciesId } from '../../sim/species';
-import type { SpeciesLabels } from '../../sim/species-catalog';
+import type { CatalogEntry, SpeciesLabels } from '../../sim/species-catalog';
 import { mixWarningTextIn, speciesLabelsIn } from '../catalog-texts/catalog-texts';
 import { addWarnings } from '../../sim/add-warnings';
 import { addWarningTextIn, unsuitableLineIn } from '../arrival-texts/arrival-texts';
@@ -29,6 +29,7 @@ import { panelCatalog } from './panel-views';
 import {
   POPULATION_FILTERS,
   POPULATION_SORTS,
+  allowedSliderShare,
   populationSummary,
   populationTiles,
   type PopulationFilter,
@@ -242,19 +243,26 @@ export function speciesSliderLabel(species: SpeciesId, t: Translate): string {
           </button>
           <!-- Curseur d'effectif (#189), entre « − » et le champ : échelle fixe de 0 au
              maximum de l'espèce ; la valeur est ramenée à la place restante (maximum
-             fourni par l'hôte). -->
-          <input
-            class="control-panel__range control-panel__count-range"
-            type="range"
-            min="0"
-            step="1"
-            [attr.max]="entry.maxCount"
-            [value]="population()[id]"
-            [attr.aria-label]="slideLabel(id)"
-            [attr.aria-valuetext]="population()[id] + ' ' + entry.labels.plural"
-            [attr.data-count-slider]="id"
-            (input)="onCount(id, $event)"
-          />
+             fourni par l'hôte), et la portion au-delà est hachurée (#204). -->
+          @let allowed = allowedShare(entry);
+          <span
+            class="population__slider"
+            [class.population__slider--limited]="allowed !== null"
+            [style.--allowed-share]="allowed"
+          >
+            <input
+              class="control-panel__range control-panel__count-range"
+              type="range"
+              min="0"
+              step="1"
+              [attr.max]="entry.maxCount"
+              [value]="population()[id]"
+              [attr.aria-label]="slideLabel(id)"
+              [attr.aria-valuetext]="slideValue(entry)"
+              [attr.data-count-slider]="id"
+              (input)="onCount(id, $event)"
+            />
+          </span>
           <input
             class="control-panel__number"
             type="number"
@@ -492,6 +500,19 @@ export class PopulationSection {
 
   protected slideLabel(id: SpeciesId): string {
     return speciesSliderLabel(id, this.t);
+  }
+
+  /** Part permise de l'échelle du curseur (#204), `null` si toute l'échelle est permise. */
+  protected allowedShare(entry: CatalogEntry): number | null {
+    return allowedSliderShare(this.populationMax()[entry.species], entry.maxCount);
+  }
+
+  /** Valeur lue du curseur : « 8 néons », suivie du maximum permis s'il est réduit (#204). */
+  protected slideValue(entry: CatalogEntry): string {
+    const value = `${this.population()[entry.species]} ${entry.labels.plural}`;
+    return this.allowedShare(entry) === null
+      ? value
+      : this.t('population.slider.limited', { value, max: this.populationMax()[entry.species] });
   }
 
   protected followName(id: SpeciesId): string {

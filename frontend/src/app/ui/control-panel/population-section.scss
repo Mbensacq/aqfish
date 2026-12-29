@@ -115,6 +115,31 @@
   white-space: nowrap;
 }
 
+// Curseur d'effectif, enveloppé : il prend la place restante de la ligne, comme sans enveloppe.
+.population__slider {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+// Place restante sous le maximum de l'espèce (#204) : un trait à la limite, des hachures
+// au-delà, derrière la piste. Sur l'enveloppe : Chromium ne peint pas le fond d'un curseur à
+// l'apparence native. Le centre du pouce (16 px) va de 8 px à la largeur moins 8 px.
+.population__slider--limited {
+  --limit: calc(8px + (100% - 16px) * var(--allowed-share));
+
+  background:
+    linear-gradient(
+        to right,
+        transparent var(--limit),
+        layout.$panel-ink-muted var(--limit) calc(var(--limit) + 2px),
+        transparent calc(var(--limit) + 2px)
+      )
+      center / 100% 16px no-repeat,
+    repeating-linear-gradient(-45deg, layout.$panel-ink-muted 0 1px, transparent 1px 6px) right
+      center / calc(100% - var(--limit)) 12px no-repeat;
+}
+
 // Fiche, avertissements et messages : toute la largeur, sous la tuile.
 .population__wide {
   grid-column: 1 / -1;
