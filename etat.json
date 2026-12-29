@@ -20648,6 +20648,12 @@
           "debut": "2026-12-29T04:03:59.071Z",
           "fin": "2026-12-29T04:04:30.808Z",
           "note": "Issue #1426 : nuance néons d'élevage dans la fiche et cas e2e lagune, #222 point 4 (XS) ; commit d'ouverture de phase au nom de l'outil (identité réglée après), non réécrit"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T04:05:22.644Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
