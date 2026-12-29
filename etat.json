@@ -20680,10 +20680,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T06:24:56.182Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T06:25:24.936Z",
+          "note": "Issue #450 : mutants de sim/frog.ts, lignes 301 à 549 (M)"
         }
       },
       "metriques": {}
