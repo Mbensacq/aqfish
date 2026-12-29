@@ -20626,10 +20626,10 @@
           "note": "Verdict OK, 1 bug mineur préexistant (#1437), captures publiées (251, 2 diff. de curseurs) ; 1 étape e2e ajoutée, CI verte sur 843982f3 ; verify complet non lancé en local (preuve : CI) ; réserve mineure : marque absente en couleurs forcées ; pied Generated réimposé par l'environnement à la revue"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T03:22:13.087Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T04:03:20.059Z",
+          "note": "PR #1436 fusionnée → v1.70.3 (release OK), CI main verte ; #204 reste ouverte (points 2 et 3) ; dette #1438 créée ; #1414, #1399, #1317 et #939 (validation-mathis) attendent Mathis"
         }
       },
       "metriques": {}
