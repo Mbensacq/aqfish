@@ -20758,10 +20758,10 @@
           "note": "Issue #1438 : curseur d'effectif, marque en couleurs forcées (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T11:31:34.002Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T11:56:31.366Z",
+          "note": "PR #1445 : marque du curseur d'effectif en couleurs forcées, CI verte, 251 captures identiques à main ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
