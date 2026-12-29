@@ -88,6 +88,14 @@ test.describe('Capacité du bac (#809)', () => {
       await slider.press('Home');
       await expect.poll(() => count(page, 'kuhli')).toBe(0);
       await expect.poll(share).toBe(before);
+      // Nom lu au singulier à 0 et 1, pluriel dès 2 (#1437).
+      for (const name of ['0 loche kuhli', '1 loche kuhli', '2 loches kuhli']) {
+        await expect(slider).toHaveAttribute(
+          'aria-valuetext',
+          `${name}, maximum permis : ${expected.max}`,
+        );
+        await slider.press('ArrowRight');
+      }
     });
 
     await test.step('soins : au-delà de la capacité, l’effectif est ramené et « + » refuse', async () => {
