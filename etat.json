@@ -20662,10 +20662,10 @@
           "note": "Verdict OK, 0 bug ; 2 étapes e2e ajoutées (5f7d619c), CI verte ; captures publiées (251, 3 vues du néon changées) ; suite unitaire non relancée en local (preuve : CI) ; commit d'état « qa en-cours » (1c97f687) au nom de l'outil, non réécrit ; pied Generated réimposé par l'environnement à la revue"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T05:38:41.060Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T06:24:05.786Z",
+          "note": "PR #1439 fusionnée → v1.70.4 (release OK), CI main verte ; #1426 fermée, #222 reste ouverte ; dette #1440 créée ; #1414, #1399, #1317 et #939 (validation-mathis) attendent Mathis ; commit d'état « revue en-cours » (0fabe830) au nom de l'outil, non réécrit ; pied Generated réimposé par l'environnement à la revue"
         }
       },
       "metriques": {}
