@@ -11,7 +11,7 @@ import { SourceText } from '../source-text/source-text';
 
 /**
  * Fiche d'une espèce (#237), ouverte sous sa ligne dans la section « Population » du panneau
- * de réglages : une région titrée, les mises en garde (#269), puis chaque valeur avec son
+ * de réglages : une région titrée, les notes (#269 ; mise en garde ou information, #1440), puis chaque valeur avec son
  * statut (source ou approximation de jeu) en petit dessous, ses adresses et la documentation
  * du projet en liens comme dans le wiki (#995), et « Fermer la fiche ».
  *
@@ -36,9 +36,12 @@ import { SourceText } from '../source-text/source-text';
       {{ t('sheet.title', { name: entry().name }) }}
       <span class="species-sheet__latin">{{ entry().scientificName }}</span>
     </h3>
-    <!-- Mises en garde de la fiche (#269) : non vérifiée, pas pour débutant… -->
+    <!-- Notes de la fiche (#269) ; une mise en garde l'annonce en toutes lettres (#1440). -->
     @for (item of notes(); track item.text) {
-      <p class="species-sheet__note" data-sheet-note>
+      <p class="species-sheet__note" [attr.data-sheet-note]="item.kind">
+        @if (item.kind === 'caution') {
+          <strong class="species-sheet__caution">{{ t('sheet.caution') }}</strong>
+        }
         {{ item.text }}
         <small class="species-sheet__status"
           ><app-source-text [text]="item.status" [documents]="item.documents"

@@ -331,3 +331,26 @@ test.describe('Wiki des espèces : ligne « Comportement » (#427)', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('Wiki des espèces : nature des notes (#1440)', () => {
+  test('chirurgien : la mise en garde s’annonce et se distingue de l’encre ; néon : information', async ({
+    page,
+  }) => {
+    const errors = await open(page, '?seed=42&vitesse=0&environnement=recif');
+    await toggle(page).click();
+    await wiki(page).locator('[data-wiki-species="chirurgien"]').first().click();
+    const caution = sheet(page).locator('[data-wiki-note="caution"]');
+    await expect(caution.locator('strong')).toHaveText('Mise en garde');
+    const ink = await sheet(page).evaluate((element) => getComputedStyle(element).color);
+    await expect(caution).not.toHaveCSS('color', ink);
+
+    await page.goto('/?seed=42&vitesse=0');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await toggle(page).click();
+    await wiki(page).locator('[data-wiki-species="neon"]').first().click();
+    const information = sheet(page).locator('[data-wiki-note="information"]');
+    await expect(information).toHaveCSS('color', ink);
+    await expect(information.locator('strong')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});
