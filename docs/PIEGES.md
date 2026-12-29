@@ -706,7 +706,17 @@ haut de sa section.
   tués en construisant l'égalité exacte en flottant (milieu de l'arc à s = 1/2 avec
   `hopHeight` négatif ; sphère décalée sur un seul axe, rayon `d - wallMargin` exact quand
   `wallMargin ≥ d / 2`) ; l'objet par défaut `DRAW` (l. 293) est **équivalent** : ses trois
-  champs sont réécrits par `hopDrawAt` avant toute lecture. Reste `301-521`.
+  champs sont réécrits par `hopDrawAt` avant toute lecture.
+  `301-549` (cycle 572, `frog*`, `triton*` et `newt*` seulement, hors `SANS_COUVERTURE`) :
+  53,73 % → **97,76 %** (268 mutants, 261 tués, 1 délai, 6 survivants, 1 min 45). Les parcours
+  longs ne voyaient ni le côté d'évitement, ni l'ordre des essais d'un saut : `frog-pas.spec.ts`
+  compare **un seul pas** depuis un état construit à un calcul refait dans le test. Six
+  équivalents : `direction * 2 + 1` au lieu de `- 1` devant `π` et `- π` au lieu de `+ π` dans
+  la sortie (même angle modulo 2π, à l'arrondi près) ; `'libre'` vidé (`canHop` ne compare
+  qu'à `'terre'`) ; `attempt <= 2` (le troisième essai reprend la portée minimale, déjà
+  refusée partout) ; `<=` et `>=` dans `clamp` (à la borne, même valeur). Un tirage pile égal
+  à un seuil se construit en inversant `deriveSeed` (chaque étape de murmur3 est inversible) :
+  graine 3016325243, créneau 2, tirage 1/2 exactement. (2026-12-29)
 - **Tests Node d'un outil écrit en TypeScript** (cycle 148, #384) : `scripts/*.test.mjs` peut
   importer `../e2e/outils-pixels.ts` directement (Node 22 efface les types, `import type`
   compris) ; Node affiche l'avertissement `MODULE_TYPELESS_PACKAGE_JSON` (paquet sans
