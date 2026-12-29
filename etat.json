@@ -20788,10 +20788,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T13:15:46.451Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T13:16:14.777Z",
+          "note": "Issue #1440 : note d'information distincte d'une mise en garde dans la fiche (XS) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
