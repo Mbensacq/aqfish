@@ -20828,6 +20828,12 @@
           "debut": "2026-12-29T15:49:53.279Z",
           "fin": "2026-12-29T15:50:26.331Z",
           "note": "Issue #424, point 3 : la blennie ne survole plus les coraux au-dessus de sa zone (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T15:51:11.681Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
