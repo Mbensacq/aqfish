@@ -20741,6 +20741,24 @@
         }
       },
       "metriques": {}
+    },
+    "574": {
+      "numero": 574,
+      "date": "2026-12-29",
+      "debut": "2026-12-29T11:28:46.021Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T11:28:46.021Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
