@@ -20860,10 +20860,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T23:41:53.715Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T23:42:38.537Z",
+          "note": "Issue #424, point 5 : la blennie ne tourne plus dans une poche entre coraux (S) ; point 4 déjà livré par #456, #204 point 2 aussi ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
