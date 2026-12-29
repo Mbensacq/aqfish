@@ -40,8 +40,8 @@ Contenu du dossier :
 
 ## 2. Mettre votre propre aquarium
 
-Sans fichier ajouté, le fond d'écran montre la scène par défaut d'aqfish. Pour afficher votre
-aquarium :
+Sans fichier ajouté, le fond d'écran montre la scène par défaut d'aqfish, en mode décor : ses
+animaux n'ont jamais faim. Pour afficher votre aquarium :
 
 1. Ouvrez aqfish dans votre navigateur, réglez vos bacs comme vous les aimez.
 2. **Conseil : passez le bac en mode décor** (panneau « Réglages », section « Bacs »). En
@@ -58,7 +58,7 @@ Le fond d'écran choisit sa scène dans cet ordre :
 2. sinon la configuration de `aqfish-fond.js` (`config:`, vide par défaut) ;
 3. sinon la sauvegarde locale du navigateur (celle de Wallpaper Engine est séparée de celle de
    votre navigateur : en pratique, elle est vide) ;
-4. sinon la scène par défaut.
+4. sinon la scène par défaut, en mode décor.
 
 Un fichier invalide est ignoré : le fond d'écran passe au suivant, sans erreur.
 

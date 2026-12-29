@@ -1,6 +1,7 @@
+import type { Locale } from '../../core/i18n/i18n';
 import type { PopulationCounts } from '../../sim/population';
 import { SPECIES } from '../../sim/species';
-import type { CatalogEntry } from '../../sim/species-catalog';
+import type { CatalogEntry, SpeciesLabels } from '../../sim/species-catalog';
 import { INVERTEBRATES } from '../../sim/treatment';
 import type { MessageKey } from '../i18n/catalog-fr';
 import type { Translate } from '../i18n/i18n';
@@ -112,6 +113,19 @@ export function allowedSliderShare(max: number, maxCount: number): number | null
     return null;
   }
   return Math.max(0, max) / maxCount;
+}
+
+/**
+ * Effectif suivi du nom de l'espèce, accordé selon la langue (#1437) : « 0 néon », « 1 néon »,
+ * « 2 néons » ; « 0 neon tetras » en anglais, où zéro prend le pluriel.
+ */
+export function speciesCountText(
+  count: number,
+  { singular, plural }: SpeciesLabels,
+  locale: Locale,
+): string {
+  const isSingular = new Intl.PluralRules(locale).select(count) === 'one';
+  return `${count} ${isSingular ? singular : plural}`;
 }
 
 /** Clés d'un compte : zéro, un, plusieurs. */

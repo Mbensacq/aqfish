@@ -32,6 +32,7 @@ import {
   allowedSliderShare,
   populationSummary,
   populationTiles,
+  speciesCountText,
   type PopulationFilter,
   type PopulationSort,
 } from './population-view';
@@ -375,7 +376,8 @@ export class PopulationSection {
   readonly populationChanged = output<PopulationRequest>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly t = inject(I18n).t;
+  private readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   /** Texte de la capacité (ligne, alerte, refus) dans la langue de l'interface (#1054). */
   protected capacityText(text: CapacityText): string {
     return capacityTextIn(this.t, text);
@@ -509,7 +511,8 @@ export class PopulationSection {
 
   /** Valeur lue du curseur : « 8 néons », suivie du maximum permis s'il est réduit (#204). */
   protected slideValue(entry: CatalogEntry): string {
-    const value = `${this.population()[entry.species]} ${entry.labels.plural}`;
+    const count = this.population()[entry.species];
+    const value = speciesCountText(count, entry.labels, this.i18n.locale());
     return this.allowedShare(entry) === null
       ? value
       : this.t('population.slider.limited', { value, max: this.populationMax()[entry.species] });

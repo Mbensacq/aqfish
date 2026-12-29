@@ -88,3 +88,7 @@ par Mathis** (`docs/FOND-ECRAN.md`).
   lue d'abord et le fichier n'est pas demandé s'il n'y est pas (`listingLacksWallpaperFile`) ;
   liste refusée ou de forme inconnue : lecture directe, comme avant. L'exemple reste dans le
   dépôt pour les tests et la vérification du paquet (fichier ajouté, lu, puis retiré).
+- Mise à jour (cycle 573, #1434) : sans fichier, script ni sauvegarde, la scène par défaut démarre
+  en **mode décor**, car la vue ne permet pas de nourrir. Une configuration ou une sauvegarde garde
+  son mode ; un monde décrit par l'URL (`seed=`, `environnement=`…) reste en mode soins, sauf
+  `mode=decor`.
