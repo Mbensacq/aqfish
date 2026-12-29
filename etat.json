@@ -20684,6 +20684,12 @@
           "debut": "2026-12-29T06:24:56.182Z",
           "fin": "2026-12-29T06:25:24.936Z",
           "note": "Issue #450 : mutants de sim/frog.ts, lignes 301 à 549 (M)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T06:27:19.364Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
