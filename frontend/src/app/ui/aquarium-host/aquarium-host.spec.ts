@@ -4326,6 +4326,29 @@ describe('AquariumHost', () => {
       expect(element().getAttribute(ENVIRONMENT_ATTRIBUTE)).toBe('tropical');
     });
 
+    it('rien à reprendre : la scène par défaut est en mode décor, sans faim (#1434)', async () => {
+      serveConfig(null);
+      await create('?fond=1');
+      await settle();
+      expect(element().getAttribute(WALLPAPER_ATTRIBUTE)).toBe('defaut');
+      expect(element().getAttribute('data-aqfish-mode')).toBe('decor');
+      expect(host().world!.careMode).toBe('decor');
+    });
+
+    it('sauvegarde en mode soins : son mode est gardé (#1434)', async () => {
+      serveConfig(null);
+      saveStorage!.setItem(SAVE_STORAGE_KEY, serializeWorld(createDefaultWorld(3)));
+      await create('?fond=1');
+      await settle();
+      expect(element().getAttribute(WALLPAPER_ATTRIBUTE)).toBe('sauvegarde');
+      expect(element().getAttribute('data-aqfish-mode')).toBe('soins');
+    });
+
+    it('hors fond d’écran, la scène par défaut reste en mode soins (#1434)', async () => {
+      await create('');
+      expect(element().getAttribute('data-aqfish-mode')).toBe('soins');
+    });
+
     it('fond=1 hors du paquet, en http : aucun fichier lu (pas de 404 en console, #332)', async () => {
       serveConfig(serializeWorld(createDefaultWorld(9, 'bassin')));
       saveStorage!.setItem(SAVE_STORAGE_KEY, serializeWorld(createDefaultWorld(3, 'recif')));
