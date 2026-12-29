@@ -61,4 +61,22 @@ test.describe('Wiki des espèces en anglais (#1069)', () => {
     await expect(sheet).not.toContainText(/DDPP ;|Nourriture|Quantité prudente|Préférée/);
     expect(errors).toEqual([]);
   });
+
+  test('néon : la nuance élevage et sauvages est en anglais, avec sa source (#1426)', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('aqfish.guide-debutant.v1', 'vu');
+      localStorage.setItem('aqfish.parcours-premier-bac.v1', 'ouvert');
+    });
+    await page.goto('/?seed=42&vitesse=0');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.getByRole('button', { name: 'Species wiki' }).click();
+    const wiki = page.locator('#wiki-especes');
+    await wiki.locator('[data-wiki-species="neon"]').click();
+    const sheet = wiki.locator('[data-wiki-sheet="neon"]');
+    await expect(sheet).toContainText('Farmed neons are more adaptable than wild ones');
+    await expect(sheet).toContainText('Source: project documentation');
+    await expect(sheet).not.toContainText('néons d’élevage');
+  });
 });

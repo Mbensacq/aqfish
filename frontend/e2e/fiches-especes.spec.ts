@@ -46,6 +46,18 @@ test.describe('Fiches d’espèces (#237)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('néon : la fiche distingue les sujets d’élevage des sauvages (#1426)', async ({ page }) => {
+    const errors = await open(page);
+    await toggleOf(page, 'Néon').click();
+    const notes = sheet(page).locator('[data-sheet-note]');
+    await expect(notes).toHaveCount(1);
+    await expect(notes).toContainText(
+      'Les néons d’élevage s’adaptent mieux que les néons sauvages',
+    );
+    await expect(notes).toContainText('Source : documentation du projet (néon)');
+    expect(errors).toEqual([]);
+  });
+
   test('au clavier : Entrée ouvre, Échap referme et rend le focus', async ({ page }) => {
     const errors = await open(page);
     const guppy = toggleOf(page, 'Guppy');
