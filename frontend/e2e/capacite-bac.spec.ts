@@ -74,6 +74,22 @@ test.describe('Capacité du bac (#809)', () => {
       );
     });
 
+    await test.step('curseur : glissé au bout, ramené au maximum ; les autres marques suivent (#204)', async () => {
+      const neonTrack = section(page).locator('.population__slider', {
+        has: page.locator('[data-count-slider="neon"]'),
+      });
+      const share = () =>
+        neonTrack.evaluate((el) => Number(el.style.getPropertyValue('--allowed-share') || 1));
+      const before = await share();
+      await slider.press('End');
+      await expect.poll(() => count(page, 'kuhli')).toBe(expected.max);
+      await expect(slider).toHaveValue(String(expected.max));
+      await expect.poll(share).toBeLessThan(before);
+      await slider.press('Home');
+      await expect.poll(() => count(page, 'kuhli')).toBe(0);
+      await expect.poll(share).toBe(before);
+    });
+
     await test.step('soins : au-delà de la capacité, l’effectif est ramené et « + » refuse', async () => {
       await kuhlis(page).fill('99');
       await kuhlis(page).press('Enter');
