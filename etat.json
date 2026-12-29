@@ -20608,10 +20608,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T01:48:20.617Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T01:48:57.876Z",
+          "note": "Issue #204 (point 1) : le curseur d'effectif montre la plage hors de la place restante (S) ; PR en Refs, issue laissée ouverte ; commit d'ouverture de phase au nom de l'outil (identité réglée après), non réécrit"
         }
       },
       "metriques": {}
