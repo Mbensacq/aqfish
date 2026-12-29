@@ -20804,6 +20804,12 @@
           "debut": "2026-12-29T13:57:10.790Z",
           "fin": "2026-12-29T15:04:19.191Z",
           "note": "Verdict OK, 0 bug ; 251 captures (247 identiques, 4 voulues) publiées ; e2e wiki ajouté, CI verte sur b226d01f ; suite e2e complète non lancée en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR et à la revue ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T15:05:06.932Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
