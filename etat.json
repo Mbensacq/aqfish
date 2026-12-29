@@ -20713,7 +20713,7 @@
       "type": "retro",
       "issue": 1442,
       "pr": 1443,
-      "version": null,
+      "version": "v1.70.6",
       "phases": {
         "planif": {
           "statut": "termine",
