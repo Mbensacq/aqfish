@@ -20722,10 +20722,10 @@
           "note": "Issue #1442 : rétro sprint 82 (M), avec #1437, #1434 et #1323 ; 1 commit d'état au nom de l'outil avant réglage de l'identité, non réécrit"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T08:08:46.946Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T09:33:53.929Z",
+          "note": "PR #1443 : #1437, #1434 et roadmap, CI verte, 251 captures identiques à main (artefacts CI) ; PR #1444 (validation-mathis) : 40 lots de mutation, CI verte, à fusionner avant le 03/01 02:17 UTC ; verify complet non lancé en local (preuve : CI) ; 1 commit d'état au nom de l'outil avant réglage de l'identité, non réécrit ; pied Generated ajouté par l'environnement aux PR"
         }
       },
       "metriques": {}
