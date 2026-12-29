@@ -20698,10 +20698,10 @@
           "note": "Verdict OK, 0 bug ; 251 captures identiques à l'octet au cycle 571, publiées ; mutation frog.ts l. 301-549 reproduite (97,76 %, 6 équivalents) ; verify complet non relancé en local (preuve : CI) ; aucun test e2e ajouté (application inchangée) ; pied Generated réimposé par l'environnement sur la revue"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T07:24:07.094Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T08:05:44.337Z",
+          "note": "PR #1441 fusionnée → v1.70.5 (release OK), CI main verte ; #450 fermée ; aucune dette créée ; verify non relancé en local (preuve : CI) ; #1414, #1399, #1317 et #939 (validation-mathis) attendent Mathis ; pied Generated réimposé par l'environnement à la revue"
         }
       },
       "metriques": {}
