@@ -20692,10 +20692,10 @@
           "note": "PR #1441 : mutants de frog.ts l. 301-549, 53,73 % → 97,76 % (6 équivalents consignés), CI verte ; tests et docs seulement ; verify complet et captures non lancés en local (preuve : CI) ; pied Generated réimposé par l'environnement sur la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-29T06:59:48.667Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-29T07:23:08.024Z",
+          "note": "Verdict OK, 0 bug ; 251 captures identiques à l'octet au cycle 571, publiées ; mutation frog.ts l. 301-549 reproduite (97,76 %, 6 équivalents) ; verify complet non relancé en local (preuve : CI) ; aucun test e2e ajouté (application inchangée) ; pied Generated réimposé par l'environnement sur la revue"
         }
       },
       "metriques": {}
