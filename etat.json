@@ -20798,6 +20798,12 @@
           "debut": "2026-12-29T13:17:01.762Z",
           "fin": "2026-12-29T13:56:19.935Z",
           "note": "PR #1446 : notes d'information distinctes des mises en garde, CI verte ; 247/251 captures identiques, 4 fiches changées (dont chirurgien, voulu) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-29T13:57:10.790Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
