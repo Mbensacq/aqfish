@@ -87,6 +87,7 @@ tropical identiques à l'octet (graine 42), palette commune ou tons du récif (A
 - pH de la crevette et de la blennie : aucune source lue.
 - Lisibilité : à juger par QA sur `recif-front-lot3` et `recif-three-quarter-lot3`. À 30 s, la
   blennie peut encore survoler un corail (vers 40 % de la hauteur d'eau) avant de redescendre.
+  _Corrigé par l'ADR 0228 (#424, cycle 576)._
 
 ## Conséquences
 
