@@ -35,7 +35,6 @@ const CASES = [
 for (const { species, seed, atLeast } of CASES) {
   test(`récif de face : ${species} seul couvre assez de pixels (#424)`, async ({ page }) => {
     const pixels = await footprint(page, seed, `${species}:1`);
-    console.log(species, pixels);
     expect(pixels).toBeGreaterThanOrEqual(atLeast);
   });
 }
