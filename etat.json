@@ -21046,10 +21046,10 @@
           "note": "Issue #1455 : caustiques éteintes au pied des rochers (S), point 3 de #62 avancé du c583 ; point 2 (diffuseur traversable) reste ouvert dans #62, créneaux c583 à c585 à réattribuer ; identité Git réglée avant l'outil d'état ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T14:32:39.278Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T15:10:13.836Z",
+          "note": "PR #1456, CI verte : ombre au pied des rochers (#1455), sable assombri et caustiques éteintes ; 20 captures comparées à main (10 vues de jour du bac tropical changées, 10 identiques : nuit et autres environnements) ; bac d'eau froide non comparé ; verify local partiel (formatage, lint, tests de render/, non-régression, build, 3 specs e2e), le reste prouvé par la CI ; pied Generated ajouté par l'environnement à la PR, retrait sans effet ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
