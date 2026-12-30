@@ -20968,10 +20968,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T09:40:48.973Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T09:40:56.425Z",
+          "note": "Issue #1452 : Rétro sprint 83, roadmap v1.72 et #1451 (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
