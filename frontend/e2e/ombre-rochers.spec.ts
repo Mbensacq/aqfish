@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { PALETTE } from '../src/app/render/palette';
 import { clickTank, host, openScene, ROCK_2, startEditing } from './outils-decor';
+import { countColors } from './outils-pixels';
 
 /** Ombre au pied des rochers (#1455) : elle disparaît avec le rocher retiré dans l'éditeur. */
 
@@ -63,5 +64,23 @@ test.describe('Ombre au pied des rochers (#1455)', () => {
     await page.keyboard.press('1');
     expect(await settledShadePixels(page)).toBeLessThan(before - 600);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Ombre des plantes flottantes près des rochers (#1457)', () => {
+  test.use({ viewport: { width: 1280, height: 720 } });
+
+  test('elle reste entière dans l’ombre des rochers, vue de dessus', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto('/?capture=1&seed=42&camera=top&time=30');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    // Zone du sable où l'ombre croise celles des rochers : environ 600 pixels `eauMoyenne`
+    // quand elle y est effacée, 1000 quand elle reste entière.
+    const png = await page.screenshot({
+      animations: 'disabled',
+      clip: { x: 489, y: 285, width: 317, height: 127 },
+    });
+    const [shade] = countColors(png, [PALETTE.eauMoyenne]);
+    expect(shade).toBeGreaterThan(900);
   });
 });
