@@ -1,0 +1,1 @@
+{"score": 87.63, "survivants": 12, "motif": "portée : sim/floor-dig.ts et sim/guppy-parade.ts, deux modules dont les tests longs sortent de la mutation avec la PR #1450 ; résultat identique sur main et sur la PR ; non comparable aux autres scores, voir mutation/hebdo"}
