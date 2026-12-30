@@ -20938,10 +20938,10 @@
           "note": "Issue #1350 : marge du job unitaire sous 12 min (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC ; commit d'état « planif en-cours » sous l'identité par défaut (#1414)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T06:19:23.216Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T07:39:14.659Z",
+          "note": "PR #1450 partielle (Refs #1350), CI verte : tests longs de 27 modules hors couverture, couverture de sim/ inchangée (99,68 %) ; job unitaire 12 min 03, 8 min 30 puis 15 min 09 (runner lent), critère < 12 min non tenu, suite = un job par passe (.github, Mathis) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; commit d'état « dev en-cours » sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
