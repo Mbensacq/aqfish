@@ -20906,6 +20906,12 @@
           "debut": "2026-12-30T04:06:12.699Z",
           "fin": "2026-12-30T04:52:50.103Z",
           "note": "PR #1449 : chromis au-dessus des chirurgiens (chevauchement de face 21,6 % → 9,8 %, 8 graines), CI verte ; 4 captures du récif changées (lot2, lot3), 14 identiques ; vue de trois quarts non mesurée ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; commit d'état « dev en-cours » (460df56f) sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T04:53:47.988Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
