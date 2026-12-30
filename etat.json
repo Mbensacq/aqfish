@@ -20912,6 +20912,12 @@
           "debut": "2026-12-30T04:53:47.988Z",
           "fin": "2026-12-30T05:31:29.036Z",
           "note": "Verdict OK, 0 bug : chevauchement refait à part 20,4 % → 9,6 % de face, 16,7 % → 12,1 % de trois quarts ; réserve mineure (chromis moins comptables sur three-quarter-lot3, reflets) ; e2e ajouté, CI verte sur 809445f4 ; captures publiées ; verify complet non lancé en local ; pied Generated de la PR réajouté par l'environnement après retrait tenté ; commit d'état « qa en-cours » (9d253cc0) sous l'identité par défaut (#1414)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T05:32:19.557Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
