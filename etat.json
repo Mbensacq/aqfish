@@ -21058,10 +21058,10 @@
           "note": "Verdict OK, 0 bug, e2e ombre-rochers ajouté, captures publiées, CI verte ; commit etat « qa en-cours » (dd895da5) parti sous une autre identité (git config réglé ensuite) ; verify local partiel"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T16:13:28.604Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T16:57:24.387Z",
+          "note": "PR #1456 fusionnée → v1.72.1 (release OK), CI main verte, #1455 fermée ; #1457 (dette, XS) : ombre des plantes flottantes effacée par celle des rochers ; #1350 : job unitaire 14 min 58 (PR) puis 15 min 02 (main), critère de 12 min non tenu, à trancher au c586 ; verify non relancé en local (preuve : CI) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
