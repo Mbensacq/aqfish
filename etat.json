@@ -20878,10 +20878,10 @@
           "note": "Verdict RÉSERVES, 0 bug : poche résolue (19 s max) ; tête dans un obstacle 0,03 % du temps (0,004 % sur main) ; captures publiées, e2e ajouté, CI verte sur 6db717a8 ; suite complète non lancée en local ; commit d'état « qa en-cours » (45199dcf) sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T03:18:38.942Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T04:03:26.891Z",
+          "note": "PR #1448 fusionnée → v1.71.3 (release OK), CI main verte ; #424 reste ouverte (point 2, chromis) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis ; verify non relancé en local (preuve : CI) ; commit d'état « revue en-cours » (a4cbc9e5) sous l'identité par défaut (#1414)"
         }
       },
       "metriques": {}
