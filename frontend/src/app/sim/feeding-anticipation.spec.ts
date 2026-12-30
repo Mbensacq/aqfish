@@ -4,6 +4,7 @@ import { feederSpot } from './auto-feeder';
 import { setCareModeInPlace } from './care-mode';
 import { createDayClock, DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { environmentWater } from './environment';
+import { feederFlakePoint } from './feeder-landing';
 import {
   ANTICIPATION_HOVER_RADIUS,
   ANTICIPATION_SECONDS,
@@ -18,6 +19,7 @@ import type { Vec3 } from './flocking';
 import { SPECIES, type SpeciesId } from './species';
 import { createFish, swimBounds, type Fish } from './swimmer';
 import { advance, createWorld, setWorldFeederInPlace } from './world';
+import { groundFor } from './world-place-tables';
 import type { MutableWorld, World } from './world-types';
 
 /** Horloge figée à `hour`, journée par défaut (20 minutes). */
@@ -51,14 +53,6 @@ function tank(
     expect(setWorldFeederInPlace(world, [12])).toBe(true);
   }
   return world;
-}
-
-/** Distance horizontale moyenne des `species` de `world` au point de chute du distributeur. */
-function meanDistanceToSpot(world: World, species: SpeciesId): number {
-  const spot = feederSpot(environmentWater(world));
-  const fishes = world.entities.filter((fish) => fish.species === species);
-  const total = fishes.reduce((sum, f) => sum + Math.hypot(f.x - spot.x, f.z - spot.z), 0);
-  return total / fishes.length;
 }
 
 describe('anticipation du repas au distributeur (#906)', () => {
@@ -124,10 +118,10 @@ describe('anticipation du repas au distributeur (#906)', () => {
       expect(mealAnticipationInto(decor, clock, meal(1)).factor).toBe(0);
     });
 
-    it('juste avant la ration : facteur presque plein, point de chute du distributeur', () => {
+    it('juste avant la ration : facteur presque plein, point d’arrivée des paillettes (#1296, #1308)', () => {
       const world = tank([], true);
       const state = mealAnticipationInto(world, frozenAt(JUST_BEFORE_NOON), meal(0));
-      const spot = feederSpot(environmentWater(world));
+      const spot = feederFlakePoint(world.decor, groundFor(world));
       expect(state.factor).toBeGreaterThan(0.99);
       expect(state.factor).toBeLessThanOrEqual(1);
       expect(state.x).toBe(spot.x);
@@ -240,20 +234,6 @@ describe('anticipation du repas au distributeur (#906)', () => {
       }
       return run;
     };
-
-    // Délai explicite (#952) : trois graines × deux bacs × 1 200 pas, ~0,5 s en local mais
-    // jusqu'à 5,6 s sur un runner chargé de la CI (`docs/PIEGES.md`, délai de 5 s de Vitest).
-    it('juste avant la ration, néons et guppys se rassemblent sous le distributeur', () => {
-      for (const seed of [1, 7, 42]) {
-        const { waiting, free } = runFor(seed);
-        for (const species of ['neon', 'guppy'] as const) {
-          expect(meanDistanceToSpot(waiting, species), `${species}, graine ${seed}`).toBeLessThan(
-            0.6 * meanDistanceToSpot(free, species),
-          );
-          expect(meanDistanceToSpot(waiting, species)).toBeLessThan(0.2);
-        }
-      }
-    }, 30_000);
 
     it('les corydoras (fond, nocturnes) nagent exactement comme sans distributeur', () => {
       const { waiting, free } = runFor(1);

@@ -1,8 +1,11 @@
 import { MAX_LIGHTING_HOURS, MIN_LIGHTING_HOURS, hasAlgae } from './algae';
 import type { ScenarioStartTank } from './classroom-scenario';
 import { MAX_TOTAL_FISH } from './constants';
+import { HOURS_PER_DAY } from './daylight';
 import { MAX_FOOD } from './food';
 import { countOutOf, outOf } from './scenario-bounds';
+import { invalidFragilePlant } from './scenario-grazer-balance';
+import { START_HARDNESS_BOUNDS } from './scenario-hardness';
 import { invalidStartDay } from './scenario-start-season';
 import {
   MAX_HEATER_TEMPERATURE,
@@ -32,6 +35,10 @@ export function invalidStart(start: ScenarioStartTank): string | null {
     [start.algae, 0, 1, 'couverture des algues'],
     [start.spongeDirt, 0, 1, 'encrassement de l’éponge'],
     [start.chlorine, 0, MAX_CHLORINE, 'chlore (mg/L)'],
+    [start.startHour, 0, HOURS_PER_DAY, 'heure de départ (h)'],
+    [start.gh, ...START_HARDNESS_BOUNDS, 'dureté générale (°dGH)'],
+    [start.kh, ...START_HARDNESS_BOUNDS, 'dureté carbonatée (°dKH)'],
+    [start.herbivoreDeficiency, 0, 1, 'carence des herbivores au départ'],
   ];
   for (const [value, min, max, what] of checks) {
     const reason = value === undefined ? null : outOf(value, min, max, what);
@@ -53,7 +60,7 @@ export function invalidStart(start: ScenarioStartTank): string | null {
   if (day !== null) {
     return day;
   }
-  return invalidSickAtStart(start);
+  return invalidSickAtStart(start) ?? invalidFragilePlant(start);
 }
 
 /**

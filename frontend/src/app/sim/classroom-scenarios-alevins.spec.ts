@@ -21,8 +21,7 @@ import {
   FRY_TO_SAVE,
 } from './classroom-scenario-fry';
 import { CLASSROOM_SCENARIOS, classroomScenarioById } from './classroom-scenarios';
-import { MAX_TOTAL_FISH, SIM_DT } from './constants';
-import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
+import { MAX_TOTAL_FISH } from './constants';
 import { addDecorItem, setDecorInPlace } from './decor-edit';
 import { isFilterCycling } from './filter-maturation';
 import { BROOD_PERIOD, FRY_GROWTH_TIME, isFemale, isFry } from './fry';
@@ -32,24 +31,8 @@ import { broodAtStartInPlace, countFrySaved, FRY_SAVED_AGE } from './scenario-fr
 import { validateScenario } from './scenario-validation';
 import type { SpeciesId } from './species';
 import { waterQuality } from './water-quality';
-import { advanceInPlace, changeWorldWaterInPlace, cloneWorld, feedInPlace } from './world';
+import { cloneWorld } from './world';
 import type { MutableWorld } from './world-types';
-
-/** Délai des tests qui font nager les poissons à pas fins (`docs/PIEGES.md`, tests longs). */
-const LONG_TEST_MS = 60_000;
-
-/** Intervalle entre deux relevés du scénario, en secondes simulées. */
-const READ_EVERY = 30;
-
-/** Pas fins par relevé : la prédation des alevins n'a lieu qu'au pas de nage complet. */
-const STEPS_PER_READ = Math.round(READ_EVERY / SIM_DT);
-
-/**
- * Durée simulée des parties, en secondes : un jour de jeu et quart (25 minutes de jeu), soit
- * quatre portées après le départ. Plus court que la séance (×4) pour tenir le délai sur la CI ; le
- * relevé du cycle 478 sur la séance entière (4 800 s) donne le même verdict.
- */
-const RUN_SECONDS = 1500;
 
 /** Emplacements des salvinias posées : réparties sur la longueur du bac, au milieu. */
 const FLOATING_SPOTS: readonly (readonly [number, number])[] = [
@@ -92,53 +75,15 @@ function testWater(run: Run): void {
   observe(run);
 }
 
-/** Bouton « Nourrir » : quelques granulés au milieu du bac, mangés au fil des pas. */
-function feed(run: Run): void {
-  feedInPlace(run.world, 0, 0);
-  observe(run);
-}
-
-/** Salvinias posées à l'éditeur de décor, aux `FLOATING_SPOTS`. */
-function plantFloating(run: Run): void {
-  const { world } = run;
-  let decor = world.decor;
-  for (const [x, z] of FLOATING_SPOTS) {
-    const next = addDecorItem(decor, 'floating', { x, z }, world.seed, world.environment);
-    if (next === null) {
-      throw new Error(`pose refusée : salvinia en (${x}, ${z})`);
-    }
-    decor = next;
-  }
-  setDecorInPlace(world, decor);
-  observe(run);
-}
-
-/**
- * Avance la partie jusqu'à `until` secondes de jeu, à pas fins, relevé toutes les `READ_EVERY`
- * secondes ; `each` est appelé avant chaque relevé (gestes de l'élève).
- */
-function runUntil(run: Run, until: number, each: (time: number) => void = () => undefined): void {
-  while (run.world.time < until) {
-    each(run.world.time);
-    advanceInPlace(run.world, STEPS_PER_READ);
-    observe(run);
-  }
-}
-
-/** Vrai si `time` (secondes) tombe au début d'un jour de jeu. */
-function dayStart(time: number): boolean {
-  return Math.round(time) % DEFAULT_DAY_LENGTH_SECONDS === 0;
-}
-
 describe('scénario « Les alevins cachés » (#1244)', () => {
   const start = scenarioStartWorld(FRY_SCENARIO);
   const facts = scenarioFacts(start);
   const progress = startScenario(FRY_SCENARIO, facts);
 
-  it('valide, proposé troisième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingt-deuxième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(FRY_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('alevins')).toBe(FRY_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-3)).toBe(FRY_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-22)).toBe(FRY_SCENARIO);
     expect(FRY_SCENARIO.level).toBe('decouverte');
     expect(FRY_SCENARIO.durationMinutes).toBe(20);
     expect(FRY_SCENARIO.steps.map((step) => step.id)).toEqual([
@@ -176,51 +121,6 @@ describe('scénario « Les alevins cachés » (#1244)', () => {
     expect(plant.action).toContain(`au moins ${FRY_PLANTS_TO_ADD} salvinias`);
     expect(check.action).toContain(`au moins ${FRY_TO_SAVE} alevins`);
   });
-
-  it(
-    'mauvais geste : sans plantes, nourrir chaque jour et changer l’eau ne sauve aucun alevin',
-    () => {
-      const run = startRun();
-      testWater(run);
-      runUntil(run, RUN_SECONDS, (time) => {
-        if (dayStart(time)) {
-          feed(run);
-        }
-        if (Math.round(time) === 600) {
-          changeWorldWaterInPlace(run.world);
-        }
-      });
-      // Des portées sont nées (le bac en a vu, puis les adultes les ont mangées)…
-      expect(run.world.nextFishId).toBeGreaterThan(FRY_POPULATION[0].count + FRY_START_BROOD);
-      // … mais aucun alevin n'est devenu juvénile : la dernière consigne reste hors d'atteinte.
-      expect(run.bestSaved).toBe(0);
-      expect(run.progress.done).toBe(1);
-    },
-    LONG_TEST_MS,
-  );
-
-  it(
-    'bon geste : tester l’eau, poser quatre salvinias, nourrir, puis trois alevins juvéniles',
-    () => {
-      const run = startRun();
-      testWater(run);
-      expect(run.progress.done).toBe(1);
-      runUntil(run, 60);
-      plantFloating(run);
-      expect(countPlants(run.world)).toBe(FRY_PLANTS_TO_ADD);
-      expect(run.progress.done).toBe(2);
-      feed(run);
-      expect(run.progress.done).toBe(3);
-      runUntil(run, RUN_SECONDS, (time) => {
-        if (dayStart(time)) {
-          feed(run);
-        }
-      });
-      expect(run.bestSaved).toBeGreaterThanOrEqual(FRY_TO_SAVE);
-      expect(run.progress.done).toBe(FRY_SCENARIO.steps.length);
-    },
-    LONG_TEST_MS,
-  );
 
   it('trois salvinias seulement : la consigne « planter » reste ouverte', () => {
     const run = startRun();

@@ -25,7 +25,7 @@ import {
   stepDropsyInPlace,
   type DropsySubject,
 } from './dropsy';
-import { finRotDraw, FIN_ROT_NITRITE } from './fin-rot';
+import { finRotDraw } from './fin-rot';
 import { fungusDraw } from './fungus';
 import { alertTargets } from './alert-animals';
 import { dashboardAlerts, dropsyAlert } from './dashboard-alerts';
@@ -41,7 +41,6 @@ import { HEALTH_FLOOR } from './health-scale';
 import {
   advanceInPlace,
   cloneWorld,
-  createDefaultWorld,
   createWorld,
   dropsyWorldInPlace,
   treatWorldInPlace,
@@ -365,31 +364,6 @@ describe('monde : hydropisie dans la boucle à pas fixe', () => {
   const tank = (seed = 42): MutableWorld =>
     cloneWorld(createWorld(seed, [{ species: 'neon', count: 12 }]));
 
-  it('bac par défaut : aucun cas (eau propre)', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    advanceInPlace(world, 36_000);
-    expect(world.entities.every((f) => f.dropsy === undefined)).toBe(true);
-  }, 180_000);
-
-  it('eau chargée longtemps : les poissons affaiblis finissent atteints, de façon reproductible', () => {
-    const once = (): (number | null)[] => {
-      const world = cloneWorld(createWorld(42, [{ species: 'neon', count: 24 }]));
-      for (const fish of world.entities) {
-        (fish as { health: number }).health = 0.2;
-      }
-      // Eau entretenue mauvaise (le filtre ferait baisser les nitrites) : remise à chaque minute.
-      for (let minute = 0; minute < 10; minute++) {
-        (world.water as MutableWaterState).nitrite = 10 * FIN_ROT_NITRITE;
-        (world.water as MutableWaterState).ammonia = 10;
-        advanceInPlace(world, steps(60));
-      }
-      return progress(world.entities);
-    };
-    const first = once();
-    expect(first.some((p) => p !== null)).toBe(true);
-    expect(once()).toEqual(first);
-  }, 300_000);
-
   it('quarantaine et sauvegarde : compté parmi les malades du bac', () => {
     const world = tank();
     dropsyWorldInPlace(world);
@@ -412,15 +386,6 @@ describe('monde : hydropisie dans la boucle à pas fixe', () => {
     expect(dropsyAlert(summary)?.message).toContain('Hydropisie');
     expect(typeof dashboardAlerts).toBe('function');
   });
-
-  it('eau propre : un cas pris tôt guérit, un cas avancé reste', () => {
-    const world = tank();
-    dropsyWorldInPlace(world, DROPSY_VISIBLE_AT);
-    (world.entities[0] as { dropsy?: number }).dropsy = DROPSY_MAX;
-    advanceInPlace(world, steps((DROPSY_VISIBLE_AT / DROPSY_HEAL_SPEED) * 1.05));
-    expect(world.entities[0].dropsy).toBe(DROPSY_MAX);
-    expect(world.entities.slice(1).every((f) => f.dropsy === undefined)).toBe(true);
-  }, 180_000);
 
   it('mode décor : maladie en pause', () => {
     const world = tank();

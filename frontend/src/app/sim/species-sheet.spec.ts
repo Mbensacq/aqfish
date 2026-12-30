@@ -166,7 +166,7 @@ describe('statut légal et corrections de fiches (#269)', () => {
     expect(sheetNotes('chirurgien')[0].text).toMatch(/^Pas pour débutant/);
   });
 
-  it('poisson-clown : vit sans anémone ; autres espèces sans mise en garde', () => {
+  it('poisson-clown : vit sans anémone ; mises en garde sourcées', () => {
     expect(sheetNotes('clown')[0].text).toMatch(/^Vit très bien sans anémone/);
     for (const note of [
       ...speciesSheet('clown').notes,
@@ -184,8 +184,51 @@ describe('statut légal et corrections de fiches (#269)', () => {
     ]) {
       expect(note.status).toMatch(/^Source : documentation du projet \(/);
     }
-    expect(sheetNotes('neon')).toEqual([]);
+  });
+
+  it('néon : les sujets d’élevage plus adaptables que les sauvages, sourcé (#1426)', () => {
+    expect(sheetNotes('neon')).toEqual([
+      {
+        kind: 'information',
+        text: 'Les néons d’élevage s’adaptent mieux que les néons sauvages, venus de ruisseaux à l’eau acide et très douce',
+        status: 'Source : documentation du projet (néon)',
+        documents: ['docs/ESPECES.md'],
+      },
+    ]);
     expect(Object.isFrozen(speciesSheet('neon').notes)).toBe(true);
+  });
+
+  it('notes d’information (#1440) : néon, reproduction et respiration, le reste met en garde', () => {
+    const informations = IDS.flatMap((id) =>
+      sheetNotes(id)
+        .filter((note) => note.kind === 'information')
+        .map((note) => `${id} : ${note.text.split(/ [:,]| s’/)[0]}`),
+    );
+    expect(informations.sort()).toEqual([
+      'clown : Reproduction',
+      'corydora : Reproduction',
+      'corydora : Respiration',
+      'gourami : Respiration',
+      'guppy : Reproduction',
+      'miel : Respiration',
+      'molly : Reproduction',
+      'neon : Les néons d’élevage',
+      'neritine : Reproduction',
+      'platy : Reproduction',
+      'rouge : Reproduction',
+      'triton : Reproduction',
+    ]);
+  });
+
+  it('une fiche garde ses mises en garde à côté de ses informations (#1440)', () => {
+    expect(sheetNotes('clown').map((note) => note.kind)).toEqual(['caution', 'information']);
+    expect(sheetNotes('chirurgien').map((note) => note.kind)).toEqual(['caution']);
+    expect(sheetNotes('koi').map((note) => note.kind)).toEqual(['caution']);
+  });
+
+  it('axolotl : sans mise en garde, liste vide et figée', () => {
+    expect(sheetNotes('axolotl')).toEqual([]);
+    expect(Object.isFrozen(speciesSheet('axolotl').notes)).toBe(true);
   });
 
   it('corydoras : Hoplisoma paleatum, nom courant conservé', () => {
@@ -436,7 +479,7 @@ describe('textes affichés, figés à la lettre (#304)', () => {
     const values = Object.fromEntries(sheetRows('neon').map((row) => [row.field, row.value]));
     expect(values).toMatchObject({
       adultSize: '4 cm',
-      temperaturePreferred: '22 – 25 °C',
+      temperaturePreferred: '21 – 25 °C',
       temperatureTolerated: '20 – 26 °C',
       phPreferred: '6 – 7,2',
       phTolerated: '5 – 7,8',
@@ -461,17 +504,20 @@ describe('textes affichés, figés à la lettre (#304)', () => {
     expect(sheetNotes('grenouille')).toEqual([
       // Besoins du milieu (#846, ADR 0177) : ceux de `semi-terrestrial-needs.ts`.
       {
+        kind: 'caution',
         text: 'Volume compté sur le milieu entier, berge comprise : 18,9 L pour un adulte, 18,9 L par adulte en plus, 37,9 L au moins',
         status:
           'Source : https://reptilesmagazine.com/Frog-Amphibian-Species/Oriental-Fire-bellied-Toad/ (10 gallons pour un couple, soit 18,9 L par sonneur ; désaccord : 15 gallons pour cinq adultes selon https://www.amphibiancare.com/frogs/caresheets/firebelliedtoad.html)',
         documents: [],
       },
       {
+        kind: 'caution',
         text: 'Semi-aquatique : un quart de berge sèche environ, eau peu profonde (une dizaine de cm)',
         status: 'Source : https://anapsid.org/bombina.html (secondaire) (milieu semi-aquatique)',
         documents: [],
       },
       {
+        kind: 'caution',
         text: 'Espèce choisie faute d’anoure vérifié dans la documentation du projet : paramètres à recouper',
         status: 'Source : ADR 0064',
         documents: [],
@@ -479,18 +525,21 @@ describe('textes affichés, figés à la lettre (#304)', () => {
     ]);
     expect(sheetNotes('triton')).toEqual([
       {
+        kind: 'caution',
         text: 'Volume compté sur le milieu entier, berge comprise : 56,8 L pour un adulte, 18,9 L par adulte en plus, 56,8 L au moins',
         status:
           'Source : https://www.petmd.com/exotic/fire-bellied-newt-care-sheet (20 gallons pour deux : 5 gallons par triton de plus, milieu entier)',
         documents: [],
       },
       {
+        kind: 'caution',
         text: 'Sans poissons ; éviter au-dessus de 23 °C ; préférer les sujets nés en captivité',
         status: 'Source : documentation du projet (Caudata Culture)',
         documents: ['docs/ESPECES.md'],
       },
       // Ponte (#676) : note ajoutée, source Caudata Culture.
       {
+        kind: 'information',
         text: 'Reproduction : de mars à juillet, entre 15 et 23 °C, la femelle pond ses œufs un à un et replie une feuille de plante aquatique sur chacun ; dans le jeu (approximation), un couple nourri pond un œuf à la fois dans une feuille libre d’une plante, et la larve n’est pas simulée',
         status: 'Source : https://caudata.org/cc/species/Cynops/C_orientalis.shtml',
         documents: [],
@@ -498,6 +547,7 @@ describe('textes affichés, figés à la lettre (#304)', () => {
     ]);
     expect(sheetNotes('kuhli')).toEqual([
       {
+        kind: 'caution',
         text: 'Se cache dans le sable et les racines : sol fin et cachettes indispensables',
         status: 'Approximation de jeu',
         documents: [],
@@ -505,8 +555,16 @@ describe('textes affichés, figés à la lettre (#304)', () => {
     ]);
     expect(sheetNotes('gourami')).toEqual([
       {
+        kind: 'caution',
         text: 'Un couple plutôt qu’un groupe ; mâle parfois agressif envers les autres poissons à labyrinthe',
         status: 'Source : https://www.seriouslyfish.com/species/trichogaster-lalius',
+        documents: [],
+      },
+      // Montée à l'air (#1325) : approximation de jeu.
+      {
+        kind: 'information',
+        text: 'Respiration : poisson à labyrinthe, il monte régulièrement toucher la surface pour respirer l’air, puis reprend sa nage',
+        status: 'Approximation de jeu',
         documents: [],
       },
     ]);

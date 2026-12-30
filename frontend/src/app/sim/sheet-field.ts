@@ -18,6 +18,20 @@ export interface SheetField<T> {
   readonly status: FieldStatus;
 }
 
+/**
+ * Nature d'une note de fiche (#1440) : `caution`, mise en garde (risque pour l'animal, le bac ou
+ * la nature, besoin à respecter, donnée à recouper), ou `information`, fait à connaître qui ne
+ * signale aucun risque. Dans le doute, une note est une mise en garde.
+ */
+export type NoteKind = 'caution' | 'information';
+
+/** Note d'une fiche : nature, texte et statut. */
+export interface SheetNote {
+  readonly kind: NoteKind;
+  readonly text: string;
+  readonly status: FieldStatus;
+}
+
 /** Plage de valeurs, bornes comprises. */
 export interface ValueRange {
   readonly min: number;
@@ -57,4 +71,14 @@ export function gh(min: number, max: number): HardnessRange {
 
 export function kh(min: number, max: number): HardnessRange {
   return Object.freeze({ kind: 'kh', min, max });
+}
+
+/** Mise en garde d'une fiche. */
+export function note(text: string, status: FieldStatus): SheetNote {
+  return Object.freeze({ kind: 'caution', text, status });
+}
+
+/** Note d'information d'une fiche, sans risque signalé (#1440). */
+export function info(text: string, status: FieldStatus): SheetNote {
+  return Object.freeze({ kind: 'information', text, status });
 }

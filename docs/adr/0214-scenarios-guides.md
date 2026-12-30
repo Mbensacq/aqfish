@@ -1167,10 +1167,771 @@ baissent doucement le pH, jamais sous `CATAPPA_PH_FLOOR` (6), et s'épuisent en 
 - **Limites assumées** : la dureté ne change pas (le modèle des feuilles ne touche que le pH) et le
   KH n'amortit pas leur effet, contrairement à la réalité (`docs/SOINS.md`, Seachem) : la
   conclusion le dit. Le seuil de 1,5 est une réserve, pas un nombre de feuilles : deux feuilles
-  posées depuis plus d'une demi-heure de jeu ne le remplissent plus.
+  posées depuis plus de 1 800 s de simulation (un quart de `CATAPPA_DECAY_SECONDS`, soit un jour
+  et demi de jeu) ne le remplissent plus (formulation corrigée au cycle 482, #1256).
 - **Courbe du bilan** : le pH (première consigne sur une mesure de l'eau, `ph-at-most`) ; aucun
   cas ajouté à `seriesOfCondition`, déjà à la limite de complexité.
 - **Textes** : catalogue de l'épopée (`catalog-scenario-water-care-{fr,en}.ts`), indices dans
   `catalog-scenario-hints-{fr,en}.ts`.
 - **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `catappa` (bac de
   départ nourri, sans feuille).
+
+### Suite de la rétro du sprint 69 : feuilles posées trop tôt (#1256, Dev, cycle 482)
+
+Les consignes se cochent dans l'ordre (`advanceScenario`). Un élève qui pose les deux feuilles
+avant le test de l'eau, puis attend plus d'un jour et demi de jeu, ne coche plus « Poser des
+feuilles de catappa » : la réserve est passée sous 1,5.
+
+- **Décision (Planif, issue #1264)** : l'indice de la consigne le dit, en français et en
+  anglais : deux feuilles posées avant le test de l'eau s'épuisent en un jour et demi de jeu, il
+  faut alors en poser une troisième. L'indice s'affiche de lui-même après une demi-journée de jeu
+  sans progrès (#1180), donc avant qu'un élève bloqué ne cherche longtemps.
+- **Écartée** : une condition sur le nombre de feuilles posées depuis le départ, mémorisé dans
+  `ScenarioProgress`. Elle demandait un champ nouveau dans la progression et sa sauvegarde pour
+  un cas rare ; la consigne resterait une réserve de tanins, ce que l'élève observe.
+- **Testé** : deux feuilles posées avant le test gardent la réserve jusqu'à 1 800 s et la perdent
+  juste après ; une troisième feuille neuve coche la consigne (et celle du pH, déjà sous 7,2).
+  Empreintes inchangées : aucun comportement de la simulation ne change.
+
+## Lot 41 : « Le charbon qui avale le médicament » (#1259, Dev, cycle 483)
+
+Premier scénario de l'épopée v1.58 « Classe : produits et gestes » : le charbon actif du filtre
+(`sim/water-carbon.ts`, ADR 0122) adsorbe le médicament, dont la demi-vie tombe d'un jour de jeu
+à `CARBON_MEDICATION_HALF_LIFE` (120 s, soit 2,4 heures de jeu) ; une dose neuve ne protège plus
+au bout de 280 s environ.
+
+- **Bac de départ** : tropical mûr, six guppys et six néons, un porteur des points blancs en
+  incubation (`ichInfected`), et le charbon dans le filtre : nouveau champ de départ `carbon`
+  (booléen, absent ou faux : aucun charbon), appliqué par `applyStartWaterInPlace`, importé par
+  `START_FIELDS`. Le modèle n'avait pas d'autre moyen de poser le charbon au départ.
+- **Consignes** (cinq) : repérer les points (`ich-visible-at-least` 1) ; essayer une dose
+  (`ich-treatment-active`, vraie aussitôt, même avec le charbon : c'est le constat, l'alerte
+  « Charbon actif pendant un traitement » s'affiche et la cure s'arrête en quelques heures de
+  jeu) ; retirer le charbon (`carbon-absent`) ; traiter pour de bon (`ich-treatment-active`) ;
+  constater la guérison (`ich-infected-at-most` 0). À 24 °C, cinq jours de jeu de cure : le
+  parcours tient dans la séance de 30 minutes à ×4 (testé à gros pas).
+- **Condition** `carbon-absent` (sans paramètre) : vraie quand `WaterState.carbon` est absent ;
+  nouveau fait `ScenarioFacts.carbon`. Rangée avec le chlore et les tanins dans
+  `sim/scenario-catappa.ts` (produits dans l'eau), derrière le garde `isProductCondition`, pour
+  tenir la limite de complexité de `careConditionMet`. Toujours atteignable
+  (`productUnreachable` : `null`). Un scénario importé dont le bac de départ n'a pas de charbon
+  et qui demande `carbon-absent` est refusé par la validation existante (consigne déjà vraie au
+  départ).
+- **Le mauvais geste** (testé) : redoser chaque jour sans retirer le charbon laisse le scénario
+  sur la consigne du charbon, et les poissons restent malades.
+- **Limites assumées** : rien n'empêche, dans le modèle, de garder l'eau protégée malgré le
+  charbon en redosant toutes les deux heures de jeu (le surdosage n'est refusé qu'au-dessus de
+  `MEDICATION_REDOSE_AT`) ; la consigne du charbon reste due. Le charbon ne sature pas
+  (approximation de jeu, ADR 0122).
+- **Courbe du bilan** : aucune consigne sur une mesure de l'eau, donc la courbe par défaut, les
+  nitrates (`scenarioCurveSeries`, testé) ; aucun cas ajouté à `seriesOfCondition`.
+- **Textes** : nouveau catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`, clés dans
+  `ui/classroom-scenario/scenario-texts-products.ts`, liste de `scripts/textes-en-dur.mjs`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `charbon-medicament` (bac de départ nourri, sans traitement).
+
+## Lot 42 : « Le pH, une dose à la fois » (#1260, Dev, cycle 484)
+
+Deuxième scénario de l'épopée v1.58 « Classe : produits et gestes » : le régulateur de pH
+(`sim/ph-regulator.ts`, ADR 0122) déplace le pH de 0,1 par dose et refuse toute dose pendant
+`PH_REGULATOR_WAIT_SECONDS` (400 s, soit 8 heures de jeu) : trois doses par jour au plus.
+
+- **Bac de départ** : tropical mûr, huit néons, eau à pH 7,4 (champ de départ `ph` existant),
+  au-dessus de l'idéal du néon (7,2) et dans sa plage tolérée (7,8). Aucun champ de départ ajouté.
+- **Consignes** (quatre) : mesurer (`maintenance-done` `waterTest`) ; une seule dose de « pH − »
+  (`ph-regulator-doses-at-most` 1) ; attendre puis verser la seconde (`ph-at-most` 7,2) ;
+  vérifier que deux doses ont suffi (`ph-regulator-doses-at-most` 2).
+- **Condition** `ph-regulator-doses-at-most` (`doses`, entier dans [1, 90], 90 = trois doses par
+  jour pendant `MAX_SCENARIO_DAYS`) : vraie quand **au moins une** dose a été versée depuis le
+  début du scénario, et au plus `doses`. Sans la borne basse, elle serait vraie au départ (0 dose)
+  et `validateScenario` refuserait toute consigne qui l'emploie. Le régulateur ne compte pas ses
+  doses : il n'expose que l'attente `WaterState.phRegulatorWait`. Le compte vit donc dans
+  l'avancement (`ScenarioProgress.phDoses`, `phLastDoseAt`), comme la durée d'une quarantaine
+  (lot 39), jamais dans le monde ; nouveau fait `ScenarioFacts.phRegulatorWait` (0 sans attente).
+  Une dose est reconnue à son heure, `time − (attente − reste)` : deux doses sont séparées d'une
+  attente entière, une heure plus tardive d'une demi-attente que la dernière comptée est une
+  nouvelle dose. Rangée avec les produits versés dans l'eau (`sim/scenario-catappa.ts`, garde
+  `isProductCondition`), `productConditionMet` recevant l'avancement en troisième paramètre
+  facultatif : la complexité de `careConditionMet` reste à 15.
+- **Le mauvais geste** (testé) : une seconde dose trop tôt est refusée par le régulateur, le pH ne
+  bouge pas et le scénario reste sur la consigne de la seconde dose. Une dose dans le mauvais
+  sens (« pH + ») oblige à en verser deux autres de plus : la dernière consigne ne se coche plus
+  (quatre doses), il faut recommencer le scénario.
+- **Dérive** (testée à gros pas, bac nourri chaque jour) : après une seule dose, l'acidification du
+  bac ne ramène pas le pH à 7,2 pendant toute la séance (15 min à ×4).
+- **Limites assumées** : le compte inclut les doses dans les deux sens ; un relevé espacé de plus
+  d'une attente (aucun dans le jeu, l'avancement suit chaque pas) pourrait manquer une dose. Le
+  compte n'est pas sauvegardé, comme le reste de l'avancement.
+- **Courbe du bilan** : la consigne `ph-at-most` donne déjà la courbe du pH ; aucun cas ajouté à
+  `seriesOfCondition`.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `ph-une-dose` (bac de
+  départ nourri, sans dose).
+
+## Lot 43 : « Ne tapez pas sur la vitre » (#1261, Dev, cycle 485)
+
+Troisième scénario de l'épopée v1.58 « Classe : produits et gestes » : un tapotement sur la vitre
+(`sim/glass-tap.ts`, ADR 0194) fait fuir les poissons proches pendant 1 à 2 s ; plus de
+`TAP_STRESS_COUNT` (5) tapotements en `TAP_STRESS_WINDOW` (10 s) les stressent et font baisser
+leur santé (`TAP_HEALTH_LOSS_RATE`).
+
+- **Bac de départ** : tropical mûr, dix néons (l'espèce la plus craintive au tapotement). Aucun
+  champ de départ ajouté : l'état du tapotement est transitoire et absent d'un bac neuf.
+- **Consignes** (quatre) : observer le banc au repas (`fed`) ; un seul tapotement, pour voir
+  (`glass-tap-stress-at-most` 1) ; laisser le banc tranquille un jour de jeu
+  (`days-elapsed-at-least` 1) ; vérifier que la santé a été épargnée
+  (`glass-tap-stress-at-most` 5, le seuil de stress).
+- **Condition** `glass-tap-stress-at-most` (`count`, entier dans [1, `TAP_STRESS_COUNT`]) : vraie
+  quand **au moins un** tapotement a eu lieu depuis le début du scénario et que jamais plus de
+  `count` ne se sont suivis dans la fenêtre de stress. La grandeur « stress » n'existe pas dans le
+  module : il n'expose que les temps des tapotements récents (`GlassTapState.recent`), retirés du
+  monde une fois la fenêtre passée. Le plus fort compte vu se mémorise donc dans l'avancement
+  (`ScenarioProgress.tapPeak`, `noteGlassTaps`), comme les doses de régulateur (lot 42), jamais
+  dans le monde ; nouveau fait `ScenarioFacts.glassTaps` (référence à `recent`, aucune copie).
+  Le compte est celui de l'instant du dernier tapotement (`recent` ne garde que la fenêtre qui le
+  précède), quel que soit le moment du relevé ; les tapotements d'avant le début du scénario ne
+  comptent pas. Au-delà de 5, la condition ne pourrait que constater un stress : borne refusée.
+  Sans la borne basse, elle serait vraie au départ (aucun tapotement) et `validateScenario`
+  refuserait toute consigne qui l'emploie.
+- **Rangement** : avec les conditions de soin (`sim/scenario-care-conditions.ts`). Pour garder la
+  complexité de `careConditionMet` à 15, les quatre conditions sans paramètre lues sur un seul
+  fait (`ich-treatment-active`, `bacteria-starter-active`, `feeder-installed-and-filled`,
+  `quarantine-treatment-active`) passent par une table (`FLAG_FACTS`, garde `isFlag`), sans
+  changement de comportement (empreintes inchangées). Les bornes passent par `COUNT_BOUNDS`.
+- **Le mauvais geste** (testé) : six tapotements en moins de dix secondes font baisser la santé
+  du banc ; le scénario s'arrête alors avant la vérification pour toute la séance (le pic ne
+  redescend jamais), il faut le relancer. Plus de cinq tapotements rapprochés avant la consigne
+  « pour voir » la laissent fausse de même. Sans geste, seul le repas se coche.
+- **Le double clic** (#1269, Dev, cycle 489) : la consigne « Un seul tapotement, pour voir »
+  lisait d'abord `glass-tap-stress-at-most` 1 ; un double clic involontaire (pic 2) la laissait
+  fausse pour toute la séance, sans stress du banc. Elle lit désormais le seuil de stress
+  (`GLASS_TAP_TRY` = `TAP_STRESS_COUNT`), comme la vérification finale : vraie dès le premier
+  tapotement, fausse seulement après le mauvais geste. Aucune condition nouvelle ; l'action
+  demande toujours un seul clic. Empreintes inchangées (l'avancement n'y entre pas).
+- **Limites assumées** : la vérification lit le pic de tapotements, pas la santé elle-même
+  (aucun fait de santé dans l'instantané) ; les deux coïncident, la santé ne baissant que sous
+  stress de tapotement dans ce bac sain. Le pic n'est pas sauvegardé, comme le reste de
+  l'avancement.
+- **Courbe du bilan** : aucune consigne sur l'eau, la courbe par défaut des nitrates ; aucun cas
+  ajouté à `seriesOfCondition`.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `vitre-tapotee` (bac
+  de départ nourri, sans tapotement).
+
+## Lot 44 : « La colonie de crevettes cerises » (#1262, Dev, cycle 486)
+
+Quatrième scénario de l'épopée v1.58 « Classe : produits et gestes » : les crevettes cerises se
+reproduisent par couvées (`sim/shrimp-colony.ts`, ADR 0180). À la fin de chaque couvée de
+`CLUTCH_PERIOD_SECONDS` (un jour de jeu), chaque femelle adulte (identifiant impair) en pleine
+santé, nourrie (faim sous `SHRIMP_FED_HUNGER`), dans une eau bonne au pH toléré, fait éclore de
+`MIN_CLUTCH` à `MAX_CLUTCH` jeunes, tant que le bac a la place.
+
+- **Bac de départ** : tropical mûr à l'eau bonne, **sans plantes** (`withoutPlants`), six
+  crevettes cerises adultes ; la graine des scénarios en fait trois femelles (testé). Aucun champ
+  de départ ajouté.
+- **Consignes** (quatre) : planter au moins trois plantes (`plants-at-least` 3) ; nourrir
+  (`fed`) ; attendre la première couvée (`shrimp-count-at-least` 7, une crevette de plus que le
+  départ) ; voir la colonie atteindre 18 crevettes (`shrimp-count-at-least` 18 : le départ et
+  deux couvées minimales des trois femelles, 6 + 2 × 3 × 2).
+- **Condition** `shrimp-count-at-least` (`count`, entier dans [1, `MAX_TOTAL_FISH`]) : vraie quand
+  le bac compte au moins `count` crevettes des espèces en colonie (`COLONY_SPECIES`), adultes et
+  jeunes confondus. Le module de la colonie n'expose aucun effectif : il se compte sur les animaux
+  du bac (`countColonyShrimp`, `sim/scenario-shrimp-colony.ts`), nouveau fait
+  `ScenarioFacts.shrimp`, sans champ ajouté au monde ni à l'avancement. Un effectif non fini dans
+  le relevé ne la rend jamais vraie (`NaN >= n` est faux). Rangée avec les conditions de soin ;
+  bornes dans `COUNT_BOUNDS`. `careConditionMet` passe à 15 de complexité, le plafond : la
+  prochaine condition de soin devra passer par une table, comme `FLAG_FACTS` (lot 43).
+- **Le mauvais geste** (testé) : laisser les crevettes sans nourriture. La faim des crevettes du
+  bac de départ (0,5) atteint exactement `SHRIMP_FED_HUNGER` à la fin du premier jour : aucune
+  femelle ne pond, l'effectif reste à six pendant toute la séance et le scénario ne se termine
+  pas. Une seule couvée (nourrir le premier jour seulement, à gros pas) n'atteint pas 18 non plus.
+- **Limites assumées** : ajouter des crevettes depuis le catalogue ferait aussi monter le compte ;
+  l'indice demande de ne pas le faire, la condition ne distingue pas une naissance d'un achat.
+  Sans poisson dans le bac, les plantes ne changent rien aux couvées : la consigne les fait poser
+  pour la leçon (refuge des jeunes quand il y a des prédateurs, ADR 0176), comme le dit le texte
+  (« approximation de jeu »). À pas fins, un seul repas peut suffire à la deuxième couvée (les
+  granulés se mangent au fil des pas) : la consigne demande un repas par jour, sans que le test
+  l'exige au-delà de la première couvée.
+- **Courbe du bilan** : aucune consigne sur l'eau, la courbe par défaut des nitrates ; aucun cas
+  ajouté à `seriesOfCondition`.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `colonie-crevettes`
+  (bac de départ nourri, sans plantes).
+
+## Lot 45 : « Le bac qui se bouche, le siphon qui sauve » (#1263, Dev, cycle 487)
+
+Cinquième scénario de l'épopée v1.58 « Classe : produits et gestes » : les deux gestes
+d'entretien du fond et du filtre, et leur ordre. Le siphon aspire les granulés posés au fond
+(`siphonedFood`, `sim/siphon.ts`) ; l'éponge encrassée se rince dans l'eau du bac ou au robinet
+(`sim/filter-rinse.ts`, `sim/sponge-clogging.ts`). « Trop à manger » (lot 20) traite la ration,
+« Le filtre encrassé » (lot 16) l'éponge seule : ce lot relie les deux gestes.
+
+- **Bac de départ** : tropical mûr, huit néons, 40 granulés posés au fond (`leftoverFood`, huit
+  dépôts), éponge encrassée à 0,8 (`spongeDirt`), ammoniaque à 1 mg/L (le seuil « à surveiller », que la jauge affiche encore « Bon » juste en dessous).
+  Aucun champ de départ ajouté.
+- **Consignes** (quatre) : mesurer l'eau (`maintenance-done` `waterTest`) ; siphonner le fond
+  (`sludge-at-most` 0) ; rincer l'éponge dans l'eau siphonnée (`sponge-dirt-at-most` 0,1) ;
+  vérifier que l'ammoniaque retombe (`compound-at-most` ammoniaque 0,1 mg/L).
+- **Condition** `sludge-at-most` (`count`, entier dans [0, `MAX_FOOD` − 1]) : vraie quand il
+  reste au plus `count` granulés **posés au fond** (`isLanded`). Le siphon n'expose aucune
+  grandeur « vase » : elle se compte sur la nourriture du bac (`countSludge`,
+  `sim/scenario-sludge.ts`), nouveau fait `ScenarioFacts.sludge`, sans champ ajouté au monde ni
+  à l'avancement. Différence avec `leftover-food-at-most` : celle-ci compte aussi la nourriture
+  qui flotte ou coule encore. Un relevé non fini ne la rend jamais vraie (`NaN <= n` est faux).
+- **Complexité** : comme prévu au lot 44, `careConditionMet` était au plafond. Les conditions
+  « au plus N » lues sur un seul fait compté (malades visibles, restes de nourriture, dépôts)
+  passent par une table, `AT_MOST_FACTS` (ex-`SICK_FACTS`, élargie à `leftover-food-at-most` et
+  `sludge-at-most`) : même comportement, une branche de moins.
+- **Le mauvais geste** (testé) : rincer l'éponge d'abord, donc au robinet faute d'eau du bac
+  retirée. Le chlore tue `TAP_RINSE_LOSS` des bactéries, le filtre repart en maturation : les
+  consignes du siphon et du rinçage se cochent, mais l'ammoniaque reste au-dessus de 0,1 mg/L
+  pendant toute la séance (15 minutes à ×4, trois jours de jeu). Sans rinçage, ni le rinçage ni
+  la vérification ne se cochent.
+- **Limites assumées** : un granulé posé pourrit en 30 secondes de jeu (`FOOD_GROUND_SECONDS`) ;
+  attendre sans siphonner coche aussi la consigne du fond, mais les dépôts pourris ajoutent
+  environ 0,75 mg/L d'ammoniaque et la vérification arrive plus tard (testé, sans garantir
+  qu'elle échoue dans le temps de la séance). Rincer l'éponge dans l'eau du bac **avant** de
+  siphonner n'est pas pénalisé par la simulation (la séance ne lie pas l'eau du rinçage à l'eau
+  siphonnée) : le texte explique l'ordre, seul le rinçage au robinet est sanctionné.
+- **Courbe du bilan** : la consigne sur l'ammoniaque donne sa courbe, sans cas ajouté à
+  `seriesOfCondition`.
+- **Textes** : catalogue de l'épopée (`catalog-scenario-products-{fr,en}.ts`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `bac-bouche` (bac de
+  départ nourri, dépôts et éponge encrassée).
+
+## Dette : conditions de soin par une table de prédicats (#1271, Dev, cycle 488)
+
+- **Constat** : `careConditionMet` était à 15 de complexité, le plafond du lint (lots 43 à 45) ;
+  la prochaine condition de soin n'aurait plus tenu.
+- **Décision** : une table `CARE_PREDICATES`, type mappé `{ [K in CareCondition['kind']]:
+CarePredicate<K> }`, comme `CONDITION_WRITERS` pour les textes. Un genre ajouté à
+  `CareCondition` sans son prédicat ne compile pas. La fonction d'entrée ne fait plus que lire la
+  table (complexité 1). Les regroupements `FLAG_FACTS`, `AT_MOST_FACTS` et leurs gardes
+  disparaissent au profit de petites fabriques (`flag`, `atMost`, `atLeast`) ; les conditions sur
+  un produit passent toujours par `productConditionMet` (`sim/scenario-catappa.ts`), dont la
+  signature ne change pas.
+- **Tests** : caractérisation dans `scenario-care-conditions.spec.ts`, écrite et verte sur
+  l'ancien code avant la refactorisation, un cas par genre (seuil exact, juste au-delà, valeur
+  absente ou non finie), table elle aussi exhaustive.
+- **Empreintes** : inchangées, aucun comportement ne change.
+
+## Lot 46 : « Les nettoyeurs du fond » (#1274, Dev, cycle 490)
+
+Premier scénario de l'épopée v1.59 « Classe : observer avant d'agir » : les charognards
+(`SCAVENGERS` de `sim/scavenging.ts`, ADR 0180 : crevette cerise et néritine) mangent les
+granulés posés au fond avant qu'ils pourrissent. « Trop à manger » (lot 20) traite la ration et
+le siphon : ici, le geste est l'ajout d'un animal.
+
+- **Bac de départ** : tropical mûr, huit néons, 20 granulés posés au fond (`leftoverFood`,
+  quatre dépôts), aucun nettoyeur. Aucun champ de départ ajouté.
+- **Consignes** (quatre) : constater les restes et mesurer l'eau (`maintenance-done`
+  `waterTest`) ; ajouter un nettoyeur (`scavengers-at-least` 1) ; redonner une petite ration
+  (`fed`) ; vérifier que le fond est propre (`sludge-at-most` 0, condition du lot 45 réutilisée).
+- **Condition** `scavengers-at-least` (`count`, entier dans [1, `MAX_TOTAL_FISH`]) : vraie quand
+  le bac compte au moins `count` animaux des espèces charognardes. Le module des charognards
+  n'expose ni effectif ni masse « nettoyée » : l'effectif se compte sur les animaux du bac
+  (`countScavengers`, `sim/scenario-scavengers.ts`), nouveau fait `ScenarioFacts.scavengers`,
+  sans champ ajouté au monde ni à l'avancement. L'issue proposait le nom
+  `scavenger-clean-at-least` : la propreté du fond étant déjà lue par `sludge-at-most`, la
+  nouvelle condition ne porte que sur l'effectif, d'où son nom. Corydoras et ancistrus, qui
+  mangent les granulés tombés en nageant (`sim/feeding.ts`), ne sont pas comptés : ils ne sont
+  pas des charognards du module. Un relevé non fini ne la rend jamais vraie (`NaN >= n` est faux).
+- **Le mauvais geste** (testé) : siphonner à la place, ou ajouter un néon, un guppy ou un
+  corydoras ; la consigne d'ajout reste fausse et le scénario ne se termine pas.
+- **Comportement vérifié dans la simulation** (testé) : chaque charognard affamé mange **un**
+  granulé posé, puis plus rien tant qu'il est rassasié ; trois crevettes ajoutées laissent 17 des
+  20 restes, qui pourrissent en 30 secondes de jeu. L'ammoniaque finale est plus basse avec les
+  nettoyeurs, d'un écart faible. Le texte le dit : ils aident sans remplacer la ration ni le siphon.
+- **Limites assumées** : un granulé posé disparaît de lui-même en pourrissant
+  (`FOOD_GROUND_SECONDS`) ; `sludge-at-most` ne distingue pas un granulé mangé d'un granulé
+  pourri. L'ordre des consignes porte la leçon : la vérification ne vient qu'après l'ajout et un
+  nouveau repas (sans nouveau repas, elle attend, testé). Mesurer ce que les nettoyeurs ont mangé
+  demanderait un champ au monde, hors périmètre.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.nettoyeursFond.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `nettoyeurs-fond`
+  (bac de départ nourri, restes au fond, sans nettoyeur).
+
+## Lot 47 : « Le récif et ses anémones » (#1275, Dev, cycle 491)
+
+Deuxième scénario de l'épopée v1.59 : les anémones du récif (`sim/anemones.ts`, ADR 0041) et les
+poissons-clowns qui s'y attachent (`SpeciesDefinition.anemone`).
+
+- **Adaptation à la simulation** : l'issue proposait de poser une anémone dans un récif qui n'en a
+  pas. Les anémones et les coraux sont tirés de la graine du monde, en nombre fixé par
+  l'environnement (deux anémones au récif), sans état ni geste de pose ; aucun invertébré fixé ne
+  s'ajoute par le panneau Population. Changer cela toucherait le modèle et la sauvegarde, hors
+  périmètre. Le bac de départ garde donc ses anémones, **sans hôte**, et le geste est d'y installer
+  un couple de poissons-clowns.
+- **Bac de départ** : récif mûr, quatre chirurgiens bleus, aucun poisson-clown, nitrates à
+  25 mg/L (au-dessus du seuil « à surveiller » de 20 mg/L), eau à 26 °C. Aucun champ de départ
+  ajouté.
+- **Consignes** (quatre) : mesurer l'eau (`maintenance-done` `waterTest`) ; ramener les nitrates
+  sous 20 mg/L (`compound-at-most`, un changement d'eau de 30 % les ramène à 17,5 mg/L) ;
+  installer un couple de poissons-clowns (`anemone-guests-at-least` 2) ; nourrir d'un seul clic
+  (`ration-at-most` `FOOD_PER_DROP`). La vérification de l'eau précède l'ajout : une consigne ne
+  peut pas être vraie sur le bac de départ (`validateScenario`), et des nitrates de départ bas
+  auraient rendu une vérification finale vraie d'office.
+- **Condition** `anemone-guests-at-least` (`count`, entier dans [1, `MAX_TOTAL_FISH`]) : vraie
+  quand le bac compte au moins `count` animaux des espèces qui s'attachent à une anémone
+  (`countAnemoneGuests`, `sim/scenario-anemone-guests.ts`, même compte que `bondedCount` de
+  `sim/world.ts`), nouveau fait `ScenarioFacts.anemoneGuests`, sans champ ajouté au monde. L'issue
+  proposait `anemone-count-at-least` : le nombre d'anémones ne varie pas, d'où une condition sur
+  leurs hôtes. Un relevé non fini ne la rend jamais vraie.
+- **Le mauvais geste** (testé) : installer les poissons-clowns sans changer l'eau, ajouter un autre
+  animal du récif (chirurgien, chromis, gobie, gramma, crevette nettoyeuse, blennie) ou un seul
+  poisson-clown, donner une poignée de nourriture ; le scénario ne se termine pas.
+- **Comportement vérifié dans la simulation** (testé) : les poissons-clowns ajoutés restent à
+  moins de 30 cm d'une anémone ; après le changement d'eau et une petite ration, les nitrates
+  restent sous le seuil trois minutes de jeu.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.recifAnemones.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `recif-anemones`
+  (bac de départ nourri, anémones sans hôte).
+
+## Lot 48 : « La nuit, le bac dort » (#1276, Dev, cycle 492)
+
+Troisième scénario de l'épopée v1.59 : le repos de nuit des poissons diurnes (`sim/day-rhythm.ts`,
+ADR 0055), qu'un débutant prend pour une maladie.
+
+- **L'heure hors du monde** : l'horloge de la journée (`DayClock`) appartient aux réglages de
+  l'hôte, pas au monde. Le relevé d'un scénario la reçoit donc à part, comme la quarantaine de la
+  pièce : `scenarioFacts(world, quarantine, hour)`, `hour` lu sur l'hôte (`ScenarioHost.hour`,
+  l'heure affichée). Sans heure (tests, `validateScenario`), c'est le plein jour : une consigne de
+  nuit ne peut pas être vraie sur le bac de départ. Aucun champ ajouté au monde ni à la sauvegarde.
+- **Heure de départ** : nouveau champ facultatif `ScenarioStartTank.startHour` (dans [0, 24], midi
+  par défaut), validé (`invalidStart`) et lu à l'import JSON. La session lance le bac de départ
+  avec l'horloge en marche à cette heure (`scenarioSettings`) ; le monde ne change pas, d'où des
+  empreintes indépendantes de l'heure.
+- **Bac de départ** : tropical mûr, huit néons (diurnes) et trois corydoras (actifs la nuit),
+  17 h.
+- **Consignes** (quatre) : mesurer l'eau (`maintenance-done` `waterTest`) ; nourrir d'un seul clic
+  avant la nuit (`ration-at-most` `FOOD_PER_DROP`) ; le soir (`night-rest-observed`, repos 0,5) ;
+  la pleine nuit, fiche d'un néon ouverte (`night-rest-observed`, repos 1), la santé des néons
+  restant d'au moins `SICK_HEALTH` dans les deux cas.
+- **Condition** `night-rest-observed` (`rest` dans ]0, 1], `health` dans [0, 1]) : vraie quand le
+  repos de nuit des poissons diurnes (`nightRest`, à l'intensité du jour de l'heure relevée)
+  atteint `rest` et que la plus basse de leurs santés reste d'au moins `health`
+  (`sim/scenario-night-rest.ts`, faits `ScenarioFacts.nightRest` et `diurnalHealth`). Sans poisson
+  diurne, elle reste fausse ; un relevé non fini ne la rend jamais vraie.
+- **Adaptations à la simulation** : l'ouverture de la fiche d'un animal n'est pas un fait de la
+  simulation ; la consigne la demande et la condition lit la santé que la fiche affiche. Un
+  traitement donné à un bac sans malade est refusé par la simulation (« aucun malade »,
+  `sim/treatment.ts`) : le mauvais geste « traiter » ne change rien, et ne termine donc pas le
+  scénario, sans condition « aucun traitement » à ajouter. Le validateur impose quatre consignes
+  au moins : le repas du soir a été ajouté aux trois étapes de l'issue.
+- **Le mauvais geste** (testé) : figer l'heure en plein jour laisse les consignes de nuit fausses ;
+  chaque traitement (chaleur, sel, médicament) est refusé et laisse le scénario où il était.
+- **Comportement vérifié dans la simulation** (testé) : en pleine nuit, les néons se tiennent plus
+  bas que de jour ; les corydoras ne se reposent pas ; la santé des néons ne baisse pas entre
+  17 h et la pleine nuit.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.nuitRepos.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `nuit-repos` (bac de
+  départ nourri, horloge hors du monde).
+
+## Lot 49 : « Un bac de transfert pour l'achat » (#1277, Dev, cycle 493)
+
+Quatrième scénario de l'épopée v1.59 : l'acclimatation d'un animal qui change d'eau.
+
+- **Ce que la simulation fait, et ne fait pas** : le choc d'un transfert n'est pas modélisé ;
+  `transferFish` (`sim/tank-transfer.ts`) ne refuse qu'une eau hors de la plage tolérée de
+  l'espèce. Les bacs posés de la pièce sont figés (ADR 0061, lot 2) : l'eau du bac de transfert
+  (le bac posé par « Isoler en quarantaine », eau neuve à 24 °C et pH 7) ne bouge pas, et l'on ne
+  règle que l'eau du bac affiché. Le scénario s'adapte : le bac affiché joue le bac du magasin, dont
+  on amène l'eau vers celle du bac de transfert **avant** le transfert, comme on mêle peu à peu
+  l'eau d'arrivée à celle du sachet. Le modèle de simulation, le rendu et la sauvegarde ne
+  changent pas.
+- **Bac de départ** : tropical mûr, huit néons et un platy (seul de son espèce), eau à 21,5 °C,
+  chauffage réglé dessus, pH 7,4 : dans la plage tolérée des deux espèces, sans alerte de
+  température.
+- **Consignes** (quatre) : installer le bac de transfert et tester l'eau (`maintenance-done`
+  `waterTest`) ; rapprocher l'eau, le platy encore au départ (`transfer-acclimated`, 1 °C et 0,2
+  de pH : chauffage à 24 °C et deux doses de « pH − ») ; transférer (`animal-in-quarantine`) ;
+  surveiller un jour de jeu (`quarantine-days-at-least`).
+- **Condition** `transfer-acclimated` (`species` du catalogue, `temperature` dans ]0, 10] °C, `ph`
+  dans ]0, 2]) : vraie quand un animal de l'espèce est encore dans le bac affiché et qu'un bac posé
+  au moins a une eau à moins de ces écarts, sur le même bac (`sim/scenario-transfer.ts`, faits
+  `ScenarioFacts.speciesHere` et `transferGaps`). Les comparaisons tolèrent 1e-9 : 7,4 moins deux doses de
+  0,1 donnent 7,200000000000001. L'eau des bacs posés est lue sur la vue de la liste des bacs
+  (`QuarantineEntry.water`, `QuarantineFacts.waters`, facultatifs), comme la quarantaine.
+- **Le mauvais geste** (testé) : transférer tout de suite sort le platy du bac de départ ; la
+  consigne d'acclimatation reste fausse, même l'eau rapprochée après coup, tant qu'il n'y est pas
+  ramené. Régler le chauffage seul laisse l'écart de pH, la consigne reste fausse.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.bacTransfert.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `bac-transfert`.
+
+## Lot 50 : « Le brouteur et la plante fragile » (#1278, Dev, cycle 494)
+
+Cinquième scénario de l'épopée v1.59 : régler des algues sans abîmer une plante exigeante.
+
+- **Ce que la simulation fait, et ne fait pas** : les brouteurs d'algues (`sim/grazing.ts` :
+  néritine, otocinclus, ancistrus, crevette cerise) ne mangent aucune plante ; seuls le poisson
+  rouge et le koï en grignotent (`sim/plant-grazing.ts`), absents du bac tropical. Le scénario
+  s'adapte : le brouteur règle les algues sans toucher la plante, et c'est l'autre façon de les
+  « régler », baisser la lampe, qui abîme la plante fragile. Une plante à fort besoin de lumière
+  ne pousse plus à mi-lumière (4 h, minimum de la lampe) et dépérit en dessous
+  (`plantLightResponse`) ; les algues déjà posées, elles, ne partent pas. Le modèle de simulation,
+  le rendu et la sauvegarde ne changent pas.
+- **Bac de départ** : tropical mûr, huit néons, toutes les plaques d'algues à 40 % (au-dessus de
+  l'alerte à 25 %), nitrates à 10 mg/L (sous le seuil de pousse des algues : elles ne repoussent
+  pas), et une ludwigia. Nouveau champ `ScenarioStartTank.fragilePlant` : l'espèce donnée à la
+  première plante à tige du décor (même place, même graine). Il doit désigner une plante à tige,
+  dans un bac où les plantes poussent et qui garde ses plantes (`invalidFragilePlant`) ; l'import
+  JSON le lit (liste `plant-species`).
+- **Consignes** (quatre) : test de l'eau (`maintenance-done` `waterTest`) ; un brouteur ajouté
+  (`grazer-balance`, 1 brouteur, couverture 1, pousse 0) ; un jour de jeu
+  (`days-elapsed-at-least`) ; algues à 15 % au plus et ludwigia poussée d'au moins 5 voxels
+  (`grazer-balance`). Les deux plaques d'algues dures que la crevette et l'otocinclus laissent
+  pèsent 10 % : chaque brouteur termine dans la séance (testé).
+- **Condition** `grazer-balance` (`grazers` entier dans [1, `MAX_TOTAL_FISH`], `coverage` dans
+  [0, 1], `growth` dans [0, 1 000] voxels) : vraie quand le bac compte au moins `grazers`
+  brouteurs, une couverture d'algues au plus `coverage` et une plus basse pousse des plantes
+  fragiles (plantes à tige à besoin `fort`) d'au moins `growth`. Sans plante fragile, la pousse
+  vaut −1 et la condition est fausse. Faits `ScenarioFacts.grazers` et `fragileGrowth`
+  (`sim/scenario-grazer-balance.ts`), sans champ ajouté au monde.
+- **Le mauvais geste** (testé) : la lampe au minimum à la place du brouteur laisse les algues et
+  la consigne d'ajout fausse ; brouteur et lampe au minimum, les algues partent mais la ludwigia
+  ne pousse plus, la vérification reste fausse. Un néon de plus n'est pas un brouteur.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.brouteurPlante.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `brouteur-plante`.
+
+## Lot 51 : « Le filtre qu'on ne rince pas au robinet » (#1287, Dev, cycle 497)
+
+Premier scénario de l'épopée v1.60 « Classe : les machines et le rythme du bac » : rincer une
+éponge encrassée sans perdre le filtre biologique.
+
+- **Ce que la simulation fait, et ne fait pas** : l'encrassement de l'éponge
+  (`WaterState.spongeDirt`) et la maturité du filtre (`water.filter`) existent et sont déjà
+  relevés (`ScenarioFacts.spongeDirt`, `filterMaturity`). Le rinçage de la séance d'entretien
+  remet l'éponge à zéro dans les deux eaux ; au robinet, il tue aussi la moitié des bactéries
+  (`TAP_RINSE_LOSS`, approximation de jeu) et le filtre repart en maturation, plus de deux semaines
+  de jeu pour revenir à 90 %. Le frottage de l'éponge n'est pas modélisé, et un changement d'eau
+  ne touche pas l'éponge : les mauvais gestes jouables sont le robinet et l'absence de rinçage.
+  Le modèle de simulation, le rendu et la sauvegarde ne changent pas.
+- **Différence avec « Le filtre encrassé »** (#1149) : celui-ci suit l'eau qui s'épure une fois
+  l'éponge rincée, et sa consigne `sponge-dirt-at-most` se coche aussi après un rinçage au
+  robinet. Ici, la condition exige les deux à la fois.
+- **Bac de départ** : tropical mûr (filtre à 100 %), huit néons, éponge encrassée à 80 %
+  (au-dessus de l'alerte « Filtre encrassé », 50 %).
+- **Consignes** (quatre) : test de l'eau (`maintenance-done` `waterTest`), l'alerte du tableau de
+  bord donnant l'encrassement ; éponge rincée en douceur (`sponge-clean-bacteria-kept`, 10 % et
+  90 %) ; un jour de jeu (`days-elapsed-at-least`) ; la même condition, vérifiée après ce jour.
+- **Condition** `sponge-clean-bacteria-kept` (`dirt` dans [0, 1[, `maturity` dans ]0, 1]) :
+  vraie quand l'éponge est encrassée à `dirt` au plus et que la maturité du filtre vaut au moins
+  `maturity`. Un relevé non fini ne la rend jamais vraie. Rangée avec les conditions de soin
+  (`sim/scenario-sponge-rinse.ts`, `careConditionMet`), sans fait ni champ ajouté.
+- **Les mauvais gestes** (testé) : rincer au robinet (même suivi d'un rinçage dans l'eau du bac),
+  changer toute l'eau sans rincer, ou ne rien faire, laissent la consigne de rinçage fausse
+  pendant toute la séance.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.filtreRobinet.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `filtre-robinet`.
+
+## Lot 52 : « La lampe et les algues » (#1288, Dev, cycle 498)
+
+Deuxième scénario de l'épopée v1.60 : trouver une durée d'éclairage qui calme les algues sans
+affamer une plante exigeante.
+
+- **Ce que la simulation fait, et ne fait pas** : la durée d'éclairage (`WaterState.lighting`,
+  réglage de 4 à 14 h) nourrit les algues au-delà de 10 h (`algaeGrowth`) ; une plante à fort
+  besoin de lumière pousse à plein dès 8 h, ne pousse plus à 4 h et dépérit en dessous
+  (`plantLightResponse`). Les algues déjà posées ne reculent pas quand la lampe baisse : elles
+  cessent seulement de pousser, et seuls la raclette ou un brouteur les retirent. Le scénario fait
+  donc racler les vitres après le réglage, puis vérifie qu'elles restent propres. La plante n'a
+  pas de mesure de santé : on lit sa pousse (`fragileGrowth`, #1278). Le modèle de simulation, le
+  rendu et la sauvegarde ne changent pas.
+- **Condition** `lighting-balance` (`min` et `max` dans [0, 24] h, `min` ≤ `max`, `coverage` dans
+  [0, 1], `growth` dans [0, `MAX_SAVED_PLANT_GROWTH`]) : vraie quand l'éclairage est dans
+  [`min`, `max`] (bornes incluses), les vitres couvertes à `coverage` au plus et la plante fragile
+  poussée d'au moins `growth` voxels. Un relevé non fini ne la rend jamais vraie. L'issue proposait
+  `lighting-hours-between` (éclairage seul) : une plage seule ne vérifie ni les algues ni la
+  plante, et la dernière consigne doit le faire ; la condition reprend donc la forme de
+  `grazer-balance`, sous un nom qui dit l'équilibre. Rangée avec les conditions de soin
+  (`sim/scenario-lighting-balance.ts`), sans fait ni champ ajouté.
+- **Bac de départ** : tropical mûr, huit néons, lampe à 14 h (maximum du réglage), vitres à 40 %
+  d'algues, nitrates à 10 mg/L (sous le seuil de pousse, 20 mg/L), une ludwigia
+  (`fragilePlant`).
+- **Consignes** (cinq) : test de l'eau ; éclairage entre 8 et 10 h (`lighting-balance`, sans seuil
+  d'algues ni de pousse) ; vitres raclées à 15 % au plus (`algae-coverage-at-most`) ; un jour de
+  jeu ; `lighting-balance` complète (8 à 10 h, 15 %, 5 voxels).
+- **Les mauvais gestes** (testé) : éteindre la lampe ou la mettre à 4 h laisse la consigne
+  d'éclairage fausse (la ludwigia ne pousse plus) ; racler sans baisser la lampe laisse les algues
+  repousser ; régler puis éteindre la lampe laisse la vérification fausse ; 12 h reste au-dessus
+  de la plage.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.lampeAlgues.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `lampe-algues`.
+
+## Lot 53 : « Le distributeur qui part en week-end » (#1289, Dev, cycle 499)
+
+Troisième scénario de l'épopée v1.60 : régler le distributeur automatique pour trois jours
+d'absence sans surdoser.
+
+- **Différence avec « Partir en vacances »** (#1176) : celui-ci pose le distributeur pour une
+  semaine et teste l'eau au retour ; le nouveau porte sur le nombre de rations par jour et sur la
+  réserve qui doit tenir, avec quatre rations comme mauvais geste.
+- **Ce que la simulation fait, et ne fait pas** : le distributeur (`sim/auto-feeder.ts`) lâche une
+  ration aux heures réglées (1 à 4 par jour) tant que sa réserve de 14 n'est pas vide ; les
+  granulés non mangés pourrissent en ammoniaque (`sim/food-decay.ts` ; au pas fin, quatre
+  rations par jour donnent plus d'ammoniaque que deux, testé). Le jeu ne lit pas la faim d'un
+  poisson pour une consigne. Constaté au pas fin : dans le bac tropical par défaut, les rations
+  lâchées au coin sous le distributeur ne sont pas trouvées par les poissons (faim moyenne au
+  maximum en un jour de jeu, quelle que soit l'espèce essayée : néon, guppy, platy, molly),
+  alors qu'une ration au centre est mangée. Défaut signalé à part (#1296), hors du
+  périmètre de ce lot (aucun changement du modèle). Le scénario ne promet donc pas que les
+  poissons mangent : la dernière consigne lit le réglage et la réserve. Le modèle de
+  simulation, le rendu et la sauvegarde ne changent pas.
+- **Condition** `feeder-rations-at-most` (`rations` entier dans [1, 3], `stock` entier dans
+  [1, 14]) : vraie quand un distributeur est posé (au moins une ration par jour), réglé sur
+  `rations` rations par jour au plus, avec au moins `stock` rations en réserve. Sans distributeur,
+  jamais (le bac de départ n'en a pas, la consigne n'est donc pas vraie au départ). Deux faits
+  ajoutés à `ScenarioFacts` (`feederRations`, `feederStock`, `feederRationsFacts`), lus sur
+  `World.feeder`, sans champ ajouté au monde. Rangée avec les conditions de soin
+  (`sim/scenario-feeder-rations.ts`).
+- **Bac de départ** : tropical mûr, huit néons et quatre platys, aucun distributeur.
+- **Consignes** (quatre) : poser le distributeur (`feeder-installed-and-filled`) ; une ou deux
+  rations par jour (`feeder-rations-at-most`, réserve 1 au moins) ; trois jours de jeu ;
+  `feeder-rations-at-most` avec 6 rations en réserve au moins (trois jours de plus au réglage
+  conseillé). Le bouton « Poser un distributeur » règle une ration par jour : les deux premières
+  consignes se cochent ensemble, et la seconde ne fait que refuser un réglage à trois ou quatre
+  rations fait dès la pose.
+- **Les mauvais gestes** (testé) : posé puis réglé sur quatre rations, ou sur deux puis quatre,
+  la vérification reste fausse (réserve à 1 ou 2, réglage au-dessus) ; trois rations aussi.
+  Remplir la réserve ne rattrape pas un réglage à quatre.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés
+  `scenario.distributeurWeekEnd.*`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `distributeur-week-end`.
+
+## Lot 54 : « L'eau dure et les poissons d'eau douce » (#1290, Dev, cycle 500)
+
+Quatrième scénario de l'épopée v1.60 : lire la dureté de l'eau avant d'acheter et choisir
+l'espèce dont la plage de dureté couvre l'eau, plutôt que de corriger l'eau.
+
+- **Différence avec « Une roche qui change l'eau »** (#1190) : celui-ci fait durcir l'eau par une
+  roche calcaire ; ici l'eau est dure dès le départ, et le geste est le choix de l'espèce.
+- **Ce que la simulation fait, et ne fait pas** : la dureté (`sim/water-hardness.ts`, ADR 0113)
+  est celle de l'eau du robinet de l'environnement, ou celle écrite dans l'eau (`WaterState.gh`,
+  `kh`) ; elle ne dérive pas et n'agit ni sur la santé ni sur le pH. Chaque espèce a une plage de
+  dureté sur sa fiche (`speciesSheet(id).hardness`, GH en eau douce, KH en eau de mer). Le
+  scénario ne promet donc pas qu'un néon dépérit en eau dure : la vérification compare des
+  plages.
+- **Adaptation** : l'eau du robinet du bac tropical (GH 10) est dans la plage du néon (1 à 12),
+  du corydoras (0 à 12) et du platy (10 à 25) : elle ne départage pas les espèces. Le bac de
+  départ reçoit donc une dureté choisie, par deux champs facultatifs ajoutés au bac de départ
+  (`ScenarioStartTank.gh`, `kh`, bornés à [0, 400] comme `isHardness`, acceptés par l'import
+  JSON) et écrits dans les champs de dureté existants de l'eau. Ni le monde, ni la simulation, ni
+  le format de sauvegarde ne changent. Un changement d'eau ramène la dureté vers celle du
+  robinet ; à moitié d'eau changée, 14 °dGH, le platy reste dans sa plage et le néon dehors
+  (testé).
+- **Condition** `hardness-compatible-species` (`count` entier dans [1, `MAX_TOTAL_FISH`]) : vraie
+  quand le bac compte au moins `count` animaux dans la plage de dureté de leur fiche et aucun
+  hors de sa plage. Deux faits ajoutés à `ScenarioFacts` (`hardnessFit`, `hardnessMisfit`,
+  `hardnessFacts`), lus sur les animaux et sur `waterHardness`. Rangée avec les conditions de soin
+  (`sim/scenario-hardness.ts`), ses bornes dans `COUNT_BOUNDS`.
+- **Bac de départ** : tropical mûr, sans animaux, 18 °dGH et 10 °dKH (approximation de jeu).
+- **Consignes** (quatre) : test de l'eau (`maintenance-done`, kit « Dureté ») ; trois animaux
+  adaptés (`hardness-compatible-species`, trois : le groupe minimal de la fiche du platy) ; un jour
+  de jeu ; la même condition. La lecture des fiches du wiki n'a pas de condition propre : le jeu
+  ne garde pas trace d'une fiche ouverte ; elle est dans le texte de la deuxième consigne.
+- **Les mauvais gestes** (testé) : des néons ou des corydoras laissent la deuxième consigne
+  fausse, même après un jour ; un seul néon avec les platys aussi ; un corydoras ajouté pendant
+  l'attente laisse la vérification fausse jusqu'à son retrait.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.eauDure.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `eau-dure`.
+
+## Lot 55 : « Les plantes qui boivent les nitrates » (#1291, Dev, cycle 501)
+
+Cinquième scénario de l'épopée v1.60 : choisir des plantes qui prennent l'azote avant les
+algues, et voir les nitrates baisser sans que les algues s'étendent.
+
+- **Différence avec « Les plantes et les nitrates »** (#1118) : celui-ci montre que des plantes,
+  quelles qu'elles soient, font baisser les nitrates ; ici le type de plante est le geste, et les
+  algues le témoin.
+- **Ce que la simulation fait, et ne fait pas** : les plantes absorbent l'azote selon leur masse
+  et leur type (`sim/plant-uptake.ts`, ADR 0175 : flottante 406, rapide 125, lente 31,25 mg N/m²/j) ;
+  les plantes rapides et flottantes freinent en plus la pousse des algues
+  (`sim/algae-competition.ts`, ADR 0197). Les algues poussent au-dessus de 20 mg/L de nitrates
+  (`ALGAE_NITRATE_LIMIT`) ou de 10 h de lumière. Elles ne reculent jamais d'elles-mêmes : seuls
+  la raclette et les brouteurs les retirent.
+- **Adaptation** : « vérifier que les nitrates et les algues baissent » devient « les nitrates
+  passent sous le seuil des algues et les vitres restent sous 20 % », lus sur le même relevé.
+  Dix radeaux de salvinia terminent le scénario en cinq jours de jeu ; dix grandes plantes
+  (égéria) ne suffisent pas en sept jours ; le texte conseille donc la salvinia.
+- **Condition** `nitrate-algae-at-most` (`nitrate` dans [0, `MAX_CONCENTRATIONS.nitrate`[,
+  `coverage` dans [0, 1]) : vraie quand les nitrates et la couverture des algues sont sous leur
+  seuil en même temps. `compound-at-most` puis `algae-coverage-at-most` en deux consignes se
+  cocheraient à des moments différents. Aucun fait ajouté (`compounds.nitrate`, `algaeCoverage`
+  existent) ; rangée avec les conditions de soin (`sim/scenario-nitrate-algae.ts`).
+- **Bac de départ** : tropical mûr, sans plantes (`withoutPlants`), six néons, nitrates à 24 mg/L,
+  algues à 10 % (approximation de jeu). Aucun champ de départ ajouté.
+- **Consignes** (quatre) : test de l'eau ; dix plantes posées (`plants-at-least`) ; trois jours de
+  jeu depuis le départ ; `nitrate-algae-at-most` à 20 mg/L et 20 %.
+- **Le mauvais geste** (testé) : douze touffes (cryptocoryne, plante lente) cochent « planter »
+  mais pas la vérification en sept jours : les nitrates montent, les algues dépassent l'alerte
+  « prolifération ». Sans plante, les algues dépassent 20 % en trois jours.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés
+  `scenario.plantesBoiventNitrates.*`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `plantes-boivent-nitrates`.
+
+## Lot 56 : « Le banc qui se sent seul » (#1302, Dev, cycle 504)
+
+Premier scénario de l'épopée v1.61 « Classe : qui vit avec qui » : deux néons ne sont pas un
+banc ; on lit le groupe minimal sur la fiche et on complète le groupe.
+
+- **Ce que la simulation fait, et ne fait pas** : le groupe minimal de la fiche
+  (`speciesSheet(id).minGroup`) n'agit ni sur la santé (`sim/wellbeing.ts`), ni sur l'humeur
+  (`sim/mood.ts`), ni sur la nage (`sim/flocking.ts`) ; seul l'avertissement « Groupe trop petit »
+  à l'ajout le lit (`sim/add-warnings.ts`).
+- **Adaptation** : « relever le bien-être » devient « vérifier que chaque banc est complet » ; la
+  condition compare les effectifs du bac aux fiches, elle ne promet pas qu'un néon seul dépérit.
+  Aucun champ ajouté au monde ni au bac de départ.
+- **Condition** `school-complete` (`count` entier dans [1, `GROUP_SPECIES.length`]) : vraie quand
+  au moins `count` espèces de groupe (fiche à deux individus au moins) atteignent leur groupe
+  minimal et qu'aucune n'est en dessous. Faits `schoolsComplete` et `schoolsShort`, lus sur les
+  animaux du bac, jeunes compris ; rangée avec les conditions de soin (`sim/scenario-school.ts`).
+  Aucune condition existante ne convenait : `animals-at-least` compte tous les animaux, toutes
+  espèces confondues.
+- **Bac de départ** : tropical mûr, deux néons (groupe minimal 6, approximation de jeu).
+- **Consignes** (quatre) : nourrir et compter (`fed`) ; `school-complete` à 1 ; un jour de jeu ;
+  `school-complete` à 1.
+- **Le mauvais geste** (testé) : un néon de plus, un ancistrus ou six platys laissent le banc de
+  néons trop petit ; retirer les deux néons ne laisse aucun banc. Un banc trop petit d'une autre
+  espèce ajouté plus tard bloque la vérification jusqu'à ce qu'il soit complété.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.bancSeul.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `banc-seul`.
+
+## Lot 57 : « Qui mange qui » (#1303, Dev, cycle 505)
+
+Deuxième scénario de l'épopée v1.61 « Classe : qui vit avec qui » : lire l'avertissement d'ajout
+et la ligne « À éviter avec » de la fiche avant d'acheter, renoncer au prédateur et choisir des
+voisins compatibles.
+
+- **Ce que la simulation fait, et ne fait pas** : aucune proie n'est mangée. La compatibilité
+  (`sim/compatibility.ts`) ne nourrit que l'avertissement d'ajout (`sim/add-warnings.ts`), la ligne
+  « À éviter avec » des fiches, les alertes du tableau de bord et l'écart entre nageurs rivaux
+  (`enforceRivalDistance`). Aucune perte n'est exigée ni promise.
+- **Adaptation** : la koï et l'axolotl, seuls de tempérament `predateur`, vivent en eau froide et
+  n'apparaissent pas dans le panneau du bac tropical. Les seules paires prédateur et proie du bac
+  tropical viennent de `EXTRA_PREDATORS` : le xipho et le molly mangent la crevette cerise. Le bac
+  de départ porte donc un banc de néons et une colonie de crevettes cerises ; le prédateur proposé
+  est le xipho. Aucun champ ajouté au monde ni au bac de départ.
+- **Condition** `neighbours-compatible` (`count` entier dans [1, `SPECIES_IDS.length`]) : vraie
+  quand au moins `count` espèces sont présentes et qu'aucune paire n'est déconseillée
+  (`compatibility`, toutes raisons). Plus large que `no-predator-with-prey` proposé par l'issue :
+  deux territoriaux ou un poisson d'eau froide laisseraient sinon la consigne vraie alors que le
+  wiki les avertit. Faits `speciesPresent`, `incompatiblePairs` et `predatorPairs` (pour les tests),
+  lus sur les animaux du bac ; rangée avec les conditions de soin (`sim/scenario-neighbours.ts`).
+  `animals-at-least` ne convenait pas : il ne voit pas les paires.
+- **Bac de départ** : tropical mûr, six néons et six crevettes cerises (groupes minimaux des
+  fiches), compatibles entre eux.
+- **Consignes** (quatre) : nourrir et observer qui vit où (`fed`) ; `neighbours-compatible` à 3 ;
+  un jour de jeu ; `neighbours-compatible` à 3. À 1 ou 2, la condition serait vraie dès le départ
+  (refusée par la validation, testé à l'import).
+- **Le mauvais geste** (testé) : trois xiphos ou trois mollys laissent la consigne fausse, même
+  après un jour, et aucune crevette ne disparaît ; xiphos puis platys bloquent jusqu'au retrait
+  des xiphos ; un gourami miel ajouté après un gourami nain bloque la vérification. Retirer les
+  crevettes ne suffit pas : il faut une troisième espèce.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.quiMangeQui.*`),
+  indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `qui-mange-qui`.
+- **Précisé au cycle 547** (#1312) : `neighbours-compatible` compte les espèces, pas les individus.
+  Le texte de `choose` ne demande donc plus trois poissons : il dit que la consigne se coche dès
+  le premier animal compatible, puis renvoie au groupe conseillé par la fiche. Les espèces de
+  départ ne sont pas exigées, et c'est voulu : retirer les crevettes pour loger un xipho avec une
+  troisième espèce compatible donne un bac sans paire déconseillée, ce que le scénario enseigne à
+  vérifier. Une condition de plus aurait refusé un bac juste (testé).
+
+## Lot 58 : « Chacun son régime » (#1304, Dev, cycle 506)
+
+Troisième scénario de l'épopée v1.61 « Classe : qui vit avec qui » : lire le régime sur la fiche,
+choisir une nourriture adaptée et voir une carence alimentaire se résorber.
+
+- **Ce que la simulation fait** (`sim/food-deficiency.ts`, ADR 0196, inchangé) : chaque granulé
+  animal mangé par un herbivore ajoute `DEFICIENCY_STEP` (0,2) à sa carence ; chaque granulé
+  végétal ou mixte (paillettes, granulés) en retire autant. La carence fait souffrir à partir de
+  `DEFICIENCY_THRESHOLD` (0,5). Les paillettes ne donnent jamais de carence : aucun texte ne le
+  dit.
+- **Bac de départ** : tropical mûr, six otocinclus (groupe minimal de la fiche), seuls, pour
+  qu'aucun nageur rapide ne prenne les pastilles (#1308). Nouveau champ de départ
+  `herbivoreDeficiency` (réel dans [0, 1], import JSON validé) : chaque herbivore part à
+  `3 × DEFICIENCY_STEP` (0,6), trois granulés de proies congelées. Le champ `deficiency` existait
+  déjà dans le monde et la sauvegarde : aucun format ne change.
+- **Condition** `deficiency-at-most` (`deficiency` dans [0, 1[ ; à 1, toute carence la
+  remplirait) : vraie quand le bac compte au moins un herbivore (régime de la fiche) et que la
+  carence **la plus forte** parmi eux est au seuil au plus. Faits `herbivores` et
+  `worstDeficiency` (`sim/scenario-deficiency.ts`) ; une carence non finie reste le relevé et ne
+  remplit jamais la condition.
+- **Consignes** (quatre) : nourrir (`fed`) après avoir lu le régime et choisi une nourriture
+  végétale ; `deficiency-at-most` 0,45 (`DEFICIENCY_THRESHOLD − DEFICIENCY_STEP / 4` : plus aucun
+  ne souffre ; 0,4 aurait échoué sur 0,6 − 0,2 = 0,4000000000000001) ; deux jours de jeu ;
+  `deficiency-at-most` 0,3 (`DEFICIENCY_RELIEVED`, seuil moins un pas).
+- **Vérifié au pas fin** : deux repas par jour de jeu, deux dépôts de pastilles au centre à
+  chacun, terminent le scénario en moins de quatre jours de jeu (la séance de 20 min à ×4). Un
+  seul repas par jour, même de trois ou quatre dépôts, laissait au moins un otocinclus au-dessus
+  de 0,3 après trois jours (essais au pas fin, graine du scénario) : un poisson ne mange que s'il
+  a faim et un granulé non mangé se décompose. Des proies au même rythme font monter la carence et
+  bloquent à la deuxième consigne.
+- **Limite** : la condition n'a pas de mémoire des individus (comme #1220) ; remplacer tout le
+  groupe par des otocinclus neufs la remplirait. Retirer les herbivores, ou en ajouter un sain à
+  côté des carencés, ne la remplit pas (testé). La carence n'a pas d'affichage chiffré dans
+  l'interface : l'élève la voit à la nage et aux couleurs, et à la consigne cochée.
+- **Code** : l'état de départ des animaux (malades, alevins, carence) sort de
+  `sim/classroom-scenario.ts` vers `sim/scenario-start-animals.ts`, pour la limite de taille des
+  fichiers ; même ordre, empreintes inchangées.
+- **Textes** : catalogue `catalog-scenario-products-{fr,en}.ts` (clés `scenario.chacunSonRegime.*`,
+  `scenario.condition.deficiencyAtMost`), indices dans `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte `chacun-son-regime`.
+- **Précisé au cycle 547** (#1316) : textes seulement. La première consigne reste `fed` et dit
+  qu'elle se coche avec n'importe quelle nourriture ; c'est la deuxième qui juge le choix. Les
+  repas renvoient au bouton « Nourrir » ou à la touche G (dépôt au centre), plus à un clic près
+  des otocinclus. Sonde au pas fin, deux dépôts au centre matin et soir : pastilles, spiruline,
+  légumes et granulés coulants terminent à 2 400 s de jeu ; les paillettes à 6 060 s, au-delà de
+  la séance (4 800 s à ×4), accepté et dit dans l'indice (« plus lentement ») ; les granulés
+  flottants laissent la deuxième consigne fausse après 14 400 s (aucun texte ne les conseille).
+
+## Lot 59 : « Les poissons rouges à l'étroit » (#1306, Dev, cycle 507)
+
+Quatrième scénario de l'épopée v1.61 « Classe : qui vit avec qui » : lire la taille adulte et le
+volume conseillé sur la fiche, constater un bac surpeuplé et l'agrandir.
+
+- **Ce que la simulation fait** (`sim/tank-capacity.ts`, ADR 0171 et 0172, inchangé) : la
+  capacité compte chaque animal à sa taille adulte, quel que soit son âge, sur le volume d'eau
+  réel (décor déduit). Un poisson rouge demande 100 L pour le premier et 50 L par adulte en plus
+  (OATA). La croissance (`sim/fish-growth.ts`) ne change que le rendu : l'issue a été recadrée en
+  ce sens, aucun texte ne parle d'un poisson qui grandit dans le bac pendant la séance.
+- **Bac de départ** : eau froide par défaut (1 m × 45 cm × 45 cm), filtre mûr, trois poissons
+  rouges : 200 L demandés pour environ 154 L d'eau réelle, occupation 130 %. Aucun champ de
+  départ ajouté.
+- **Condition** `capacity-respected-with-animals` (`species` du catalogue, `count` entier dans
+  [1, `MAX_TOTAL_FISH`] ; à 0, vider le bac la remplirait) : vraie quand l'occupation
+  (`capacityStatus`, celle de la ligne de capacité) est à 100 % au plus **et** que le bac compte
+  au moins `count` animaux de `species`. Retirer des poissons ne la remplit donc pas ; « Trop de
+  poissons » (#1118) traite déjà ce geste. L'occupation est lue même en mode décor. Faits
+  `capacityOccupation` et `speciesCounts` (`sim/scenario-capacity.ts`).
+- **Performance** : le volume réel construit les voxels du décor (0,4 ms mesurées) et les relevés
+  d'un scénario sont pris à chaque pas affiché. Il est gardé par tableau de décor dans une
+  `WeakMap`, avec l'environnement, les dimensions et le nombre d'obstacles pour clé : le décor
+  n'est jamais modifié en place (l'édition et le réglage des dimensions remplacent le tableau).
+- **Consignes** (quatre) : nourrir (`fed`) en lisant la fiche et la ligne de capacité ; agrandir
+  (`capacity-respected-with-animals`, rouge, 3), 150 cm de long conseillés (231 L, 87 %) ; tester
+  l'eau (`maintenance-done`) ; relever la capacité (même condition).
+- **Mesures** (testées) : 1,2 × 0,5 × 0,4 m donne 185 L (108 %, consigne fausse) ; 1,3 × 0,45 ×
+  0,45 m tombe à 99,9 %, trop juste pour être conseillé.
+- **Textes** : nouveau fichier de clés `scenario-texts-cohabitation.ts` (`scenario-texts-products.ts`
+  atteignait la limite de taille), catalogue `catalog-scenario-products-{fr,en}.ts` (clés
+  `scenario.poissonsRougesEtroit.*`, `scenario.condition.capacityRespected`), indices dans
+  `catalog-scenario-hints-{fr,en}.ts`.
+- **Empreintes** : celles des bacs existants inchangées ; nouvelle empreinte
+  `poissons-rouges-etroit`.

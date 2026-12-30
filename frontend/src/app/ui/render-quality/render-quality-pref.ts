@@ -90,14 +90,14 @@ export function startupQuality(context: QualityContext): RenderQuality {
 }
 
 /**
- * Clé du choix « Pixel art » pour la qualité courante (ADR 0216) : en qualité fine, le bouton
+ * Clé du choix « Pixel art » pour la qualité courante (ADR 0232) : en qualité fine, le bouton
  * ne fait plus que grossir les pixels et son choix est rangé à part.
  */
 export function renderFilterStorageKey(): string {
   return renderQuality().paletteAlways ? COARSE_PIXELS_STORAGE_KEY : RENDER_FILTER_STORAGE_KEY;
 }
 
-/** Filtre sans choix mémorisé : rendu fin en qualité fine, pixel art sinon (ADR 0216). */
+/** Filtre sans choix mémorisé : rendu fin en qualité fine, pixel art sinon (ADR 0232). */
 export function defaultRenderFilter(): RenderFilter {
   return renderQuality().paletteAlways ? 'aucun' : DEFAULT_RENDER_FILTER;
 }

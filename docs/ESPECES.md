@@ -114,6 +114,9 @@ sur `docs/SOINS.md` § 11 jusqu'à vérification.
   26,5–29 °C ; un importateur (Quality Marine, secondaire) donne pH 3,5–7,5 et 21–29 °C ;
   `docs/SOINS.md` cite FishBase 20–26 °C, pH 5,0–7,0. Afficher 21–25 °C et signaler que les
   néons d'élevage sont plus adaptables que les sauvages.
+- **Dans le jeu** (ADR 0224) : plage préférée 21–25 °C, celle de Seriously Fish ; taille gardée
+  à 4 cm (**approximation de jeu**), parce qu'elle règle la capacité des bacs.
+  La fiche et le wiki signalent que les néons d'élevage s'adaptent mieux que les sauvages (#1426).
 - **Bac** : base 60 × 30 cm (~54 L) ; éclairage tamisé, plantes d'ombre (_Microsorum_,
   _Taxiphyllum_, _Cryptocoryne_), plantes flottantes, bois, litière de feuilles ; grégaire,
   effectif minimal chiffré non vérifié.
@@ -133,6 +136,8 @@ sur `docs/SOINS.md` § 11 jusqu'à vérification.
 - **Taille** : 60 mm en longueur standard au maximum. Durée de vie : non vérifié.
 - **Eau** : 17–28 °C, pH 7,0–8,5, 8–30 dGH ; **poisson d'eau dure** : à long terme, eau
   moyennement dure ou plus (Seriously Fish).
+- **Dans le jeu** (ADR 0224) : 5 cm et plage préférée 23–27 °C, **approximations de jeu** ; les
+  17–28 °C de la référence sont une plage supportée, pas une préférence.
 - **Bac** : base 45 × 30 cm (~41 L) ; plantes flottantes, pas de courant fort.
 - **Alimentation** : omnivore ; dans la nature, les débris d'algues sont souvent la plus grande
   part du régime ; peut manger des œufs et ses alevins (synthèse citant Magurran 2005,
@@ -275,7 +280,7 @@ sur `docs/SOINS.md` § 11 jusqu'à vérification.
 
 - **Origine** : Indo-Pacifique ouest ; récifs et lagons abrités, de 1 à 15 m (FishBase,
   Animal Diversity Web, élevée).
-- **Taille** : 11 cm en longueur totale (FishBase).
+- **Taille** : 11 cm en longueur totale (FishBase) ; reprise par le jeu (ADR 0224).
 - **Biologie** : vit dans de grandes anémones (_Heteractis magnifica_, _Stichodactyla
   gigantea_, _S. mertensii_) ; hermaphrodite protandre, couple monogame ; œufs gardés par le
   mâle ; élevé artificiellement pour le commerce (FishBase). En marin c'est l'exception : selon
@@ -875,6 +880,8 @@ plantes des décors antérieurs à #940 prennent l'espèce par défaut de leur f
     froide à 17 °C y entre) et FishKeeper pour la tolérée. Groupe : Seriously Fish 10 et plus /
     FishKeeper 6 et plus : le jeu garde 10. Longévité : **à vérifier** (aucune des trois
     sources). Statut légal en France et origine des sujets hors Seriously Fish : **à vérifier**.
+23. Tailles et plages préférées du jeu face à ces références (#995, ADR 0224) : inventaire des
+    30 espèces, trois valeurs alignées, écarts gardés avec leur raison.
 
 ## Bibliographie
 

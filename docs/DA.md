@@ -18,7 +18,9 @@ n'en est repris. aqfish va plus loin avec une vraie 3D que l'on fait tourner.
    nommée par son usage (`eauProfonde`, `koiRouge`…). Toute couleur affichée en provient.
 3. **Aucun lissage** : pas d'anticrénelage, pas de filtrage linéaire ; les dégradés sont
    obtenus par tramage.
-4. **Contours** sombres d'un pixel sur les animaux et le décor, jamais sur l'eau.
+4. **Contours** sombres d'un pixel sur les animaux et le décor, jamais sur l'eau. Dans un bac
+   agrandi, celui des plantes est vert sombre (`vegetationSombre`, #185) : noir, il recouvrirait
+   leurs feuilles, plus fines qu'un pixel.
 5. **Lumière** douce venant du haut ; caustiques pixelisées sur le fond ; rayons de lumière
    discrets dans l'eau ; ombres portées simples des poissons sur le fond (comme dans un
    bassin vu de dessus).
@@ -94,14 +96,20 @@ la roche sur leurs flancs ; le contraste clair / noir les détache des deux.
 L'**axolotl** (#130, ADR 0035), seul dans le bac d'eau froide depuis #271 (ADR 0065) : corps rose axolotl, ventre blanc cassé,
 crête dorsale, pattes et nageoire de la queue rose poisson, trois branchies de chaque côté de
 la tête en rose nénuphar (plus soutenu que le corps, pour qu'elles se lisent de profil comme
-de dessus, où elles dépassent des flancs). Il reste rose sur le sable clair du fond.
+de dessus, où elles dépassent des flancs). Il reste rose sur le sable clair du fond. Quand il
+aspire une pastille (#1395), la bouche s'ouvre en noir au bout du museau et les branchies se
+rabattent contre le corps, 0,3 s.
 
 La **grenouille** du paludarium (#131, ADR 0036), sonneur oriental (_Bombina orientalis_)
 depuis #270 (ADR 0064) : corps trapu vert grenouille taché de noir (`koiNoir`), ventre rouge
 (`koiRouge`, le « ventre de feu », rangée basse du corps), deux yeux noirs posés de chaque côté du
 haut de la tête (un œil en bandeau sur le dessus se lisait comme un chapeau noir), cuisses
 et pieds vert sombre qui dépassent des flancs vu de dessus. À la nage, le dos et les yeux
-restent au-dessus de la surface : elle se lit sur l'eau claire du rivage.
+restent au-dessus de la surface : elle se lit sur l'eau claire du rivage. Un contour `koiNoir`
+d'un pixel (#144), hors de la silhouette, la détache des plantes vertes de la berge. Au repos (à terre ou
+à flot), sa gorge bat (#1379) : un bloc du rouge du ventre (`koiRouge`) gonfle et dégonfle dans
+l'encoche sous le museau, environ une fois par seconde, plus vite juste après un saut. Il gonfle
+vers l'avant et vers le bas, hors de la silhouette : sous le ventre, à terre, le sol le cacherait.
 
 Le **triton** du paludarium (#133, ADR 0037), triton à ventre de feu chinois (_Cynops
 orientalis_) depuis #270 (ADR 0064) : corps fin et longue queue noirs (`koiNoir`), ventre
@@ -154,6 +162,17 @@ Les **chirurgiens bleus** du récif (#151, ADR 0042) : corps ovale, haut et plat
 néon), hautes nageoires dorsale et anale bleues, marque noire (`koiNoir`) de l'œil au
 pédoncule sur le haut du flanc, pédoncule et caudale en croissant jaunes (`poissonJaune`).
 Plus grands que les clowns ; banc lâche de 3 à 5 à mi-hauteur, au-dessus des coraux.
+La nuit, clowns et chirurgiens s'assombrissent (ADR 0227) : `clownOrangeNuit` #d44e00,
+`chirurgienBleuNuit` #153098, caudale `chirurgienJauneNuit` #cba650.
+
+Les **petits animaux du récif** (#403, #422, redessinés par #424) se reconnaissent sans zoom,
+chacun par sa silhouette et un motif large d'au moins deux voxels. **Gobie** : corps bas jaune
+(`poissonJaune`), voile dorsale jaune, flanc ceinturé de deux larges bandes noires (`koiNoir`) ;
+brunes ou gris roche, elles se perdaient dans le décor. **Gramma** : ovale haut, avant violet
+clair, arrière or, tache noire à l'avant de la dorsale, pédoncule fin. **Blennie** : basse, grosse
+tête brun-noir à l'œil clair, arrière orange. **Crevette nettoyeuse** : corps arqué rouge
+(`koiRouge`), bande dorsale et filet du flanc blancs, bas jaune ; pattes et base des antennes
+rouges, car le blanc disparaît sur le sable corallien.
 
 Les rochers (ADR 0015) : voxels de 1,2 cm (à l'échelle 1) en couleurs plates, dessus
 `roche` parfois poudré de `sableOmbre`, flancs `roche` tachés de `rocheSombre`, rangée du bas

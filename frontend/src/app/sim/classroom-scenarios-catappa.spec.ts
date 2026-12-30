@@ -112,10 +112,10 @@ describe('scénario « La feuille de catappa » (#1246)', () => {
   const facts = scenarioFacts(start);
   const progress = startScenario(CATAPPA_SCENARIO, facts);
 
-  it('valide, proposé en dernier, découverte, quatre consignes toutes fausses au départ', () => {
+  it('valide, proposé vingtième en partant de la fin, découverte, quatre consignes toutes fausses au départ', () => {
     expect(validateScenario(CATAPPA_SCENARIO)).toEqual({ ok: true });
     expect(classroomScenarioById('catappa')).toBe(CATAPPA_SCENARIO);
-    expect(CLASSROOM_SCENARIOS.at(-1)).toBe(CATAPPA_SCENARIO);
+    expect(CLASSROOM_SCENARIOS.at(-20)).toBe(CATAPPA_SCENARIO);
     expect(CATAPPA_SCENARIO.level).toBe('decouverte');
     expect(CATAPPA_SCENARIO.durationMinutes).toBe(20);
     expect(CATAPPA_SCENARIO.steps.map((step) => step.id)).toEqual(['test', 'leaves', 'ph', 'low']);
@@ -278,6 +278,35 @@ describe('« La feuille de catappa » à gros pas (#1246)', () => {
       runFor(run, 60);
       noteWaterTest(run);
       expect(run.progress.done).toBe(2);
+    },
+    LONG_TEST_MS,
+  );
+
+  it(
+    'feuilles posées trop tôt (#1256) : épuisées en un jour et demi de jeu, une troisième coche la consigne',
+    () => {
+      const run = startRun();
+      setLeaves(run, CATAPPA_LEAVES);
+      // Réserve d'un quart en moins : 1 800 s de simulation, soit un jour et demi de jeu.
+      const spent = CATAPPA_DECAY_SECONDS / 4;
+      expect(spent).toBe(1.5 * DAY);
+      runFor(run, spent - 10 * BIG_STEP);
+      expect(scenarioFacts(run.world).tannins).toBeGreaterThanOrEqual(CATAPPA_TANNINS);
+      runFor(run, 20 * BIG_STEP);
+      expect(scenarioFacts(run.world).tannins).toBeLessThan(CATAPPA_TANNINS);
+      noteWaterTest(run);
+      expect(run.progress.done).toBe(1);
+      // Aucun champ nouveau : l'indice le dit, une troisième feuille neuve suffit.
+      const [, leaves] = CATAPPA_SCENARIO.steps;
+      expect(leaves.hint).toContain('avant le test de l’eau');
+      expect(leaves.hint).toContain('un jour et demi de jeu');
+      expect(leaves.hint).toContain('posez-en alors une troisième');
+      setLeaves(run, CATAPPA_LEAVES + 1);
+      expect(scenarioFacts(run.world).tannins).toBeGreaterThanOrEqual(CATAPPA_TANNINS);
+      // Les deux premières feuilles ont déjà baissé le pH sous 7,2 : la consigne suivante se
+      // coche dans la foulée.
+      expect(run.world.water.ph).toBeLessThanOrEqual(CATAPPA_TARGET_PH);
+      expect(run.progress.done).toBe(3);
     },
     LONG_TEST_MS,
   );

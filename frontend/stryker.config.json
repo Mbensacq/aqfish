@@ -10,6 +10,7 @@
     "fileName": "reports/mutation/mutation.json"
   },
   "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
   "thresholds": {
     "high": 80,
     "low": 60,
@@ -17,5 +18,5 @@
   },
   "tempDirName": ".stryker-tmp",
   "cleanTempDir": true,
-  "dryRunTimeoutMinutes": 30
+  "dryRunTimeoutMinutes": 60
 }

@@ -310,10 +310,10 @@ recalage de la charge des sonneurs et des axolotls (#972, ADR 0202) :
 | Récif, sans changement d'eau, 180 j                    | mauvaise     | 50,8                      | 99,7                  | 0,17 (j 29)  | 0,06 (j 45) | 72,9 (j 180) | 0,20       | 0           | 7 → 7   |
 | Récif, population doublée, 90 j                        | bonne        | —                         | —                     | 0,33 (j 28)  | 0,12 (j 63) | 17,2 (j 84)  | 1          | 0           | 14 → 14 |
 | Récif, population doublée, sans changement, 180 j      | mauvaise     | 26,4                      | 50,8                  | 0,33 (j 29)  | 0,12 (j 45) | 100 (j 124)  | 0,20       | 0           | 14 → 14 |
-| Eau froide, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,18 (j 28)  | 0,07 (j 49) | 8,5 (j 84)   | 1          | 0           | 2 → 2   |
-| Eau froide, sans changement d'eau, 180 j               | mauvaise     | 50,5                      | 99,3                  | 0,18 (j 24)  | 0,07 (j 38) | 73,1 (j 180) | 0,20       | 1           | 2 → 2   |
-| Eau froide, population doublée, 90 j                   | à surveiller | 76,9                      | —                     | 0,40 (j 28)  | 0,15 (j 42) | 20,2 (j 84)  | 1          | 0           | 4 → 4   |
-| Eau froide, population doublée, sans changement, 180 j | mauvaise     | 22,7                      | 43,4                  | 0,40 (j 25)  | 0,15 (j 39) | 100 (j 105)  | 0,20       | 1           | 4 → 4   |
+| Eau froide, entretien normal, 90 j                     | bonne        | —                         | —                     | 0,39 (j 60)  | 0,13 (j 90) | 9,7 (j 70)   | 1          | 0           | 2 → 2   |
+| Eau froide, sans changement d'eau, 180 j               | mauvaise     | 43,8                      | 85,9                  | 0,40 (j 30)  | 0,14 (j 30) | 85,4 (j 180) | 0,20       | 1           | 2 → 2   |
+| Eau froide, population doublée, 90 j                   | à surveiller | 12,9                      | —                     | 1,17 (j 89)  | 0,37 (j 90) | 21,8 (j 63)  | 1          | 0,04        | 4 → 4   |
+| Eau froide, population doublée, sans changement, 180 j | mauvaise     | 12,1                      | 38,8                  | 1,21 (j 30)  | 0,42 (j 30) | 100 (j 120)  | 0,20       | 1           | 4 → 4   |
 
 Lecture et limites :
 
@@ -328,13 +328,15 @@ Lecture et limites :
   d'eau : deux fois plus vite (26 jours). Avec l'entretien normal, la population doublée
   (14 poissons, 140 % de la capacité) reste « bonne » : limite de charge comme le bassin avant #974.
 - **Eau froide** (charge des axolotls recalée par #972, ADR 0202, comme les koïs : besoin de
-  capacité, 75 L, au taux du bac tropical de départ) : avec l'entretien normal, « bonne » sur
-  90 jours, nitrates à 8,5 mg/L (43 % du seuil « à surveiller »). Sans changement d'eau,
-  « à surveiller » vers le 51e jour (borne : 14 à 90, comme le récif) et « mauvaise » vers le 99e ;
-  l'eau s'acidifie et les axolotls s'affaiblissent (test). **Population doublée** (quatre axolotls
-  dans 154 L), entretien normal : « à surveiller » au 77e jour (test : avant 90 jours ; elle
-  restait « bonne » avant le recalage, à 4,0 mg/L) ; sans changement d'eau, plus de deux fois
-  plus vite (23 jours).
+  capacité, 75 L, au taux du bac tropical de départ) : relevés refaits au 2026-12-27, l'éponge du
+  filtre s'encrassant depuis #1163 et les repas des axolotls comptant depuis #1411. Ces repas
+  ajoutent environ 15 % aux nitrates (8,3 à 9,7 mg/L au pic de l'entretien normal). Avec
+  l'entretien normal, « bonne » sur 90 jours, nitrates à 48 % du seuil « à surveiller ». Sans
+  changement d'eau, « à surveiller » vers le 44e jour (borne : 14 à 90, comme le récif) et
+  « mauvaise » vers le 86e ; l'eau s'acidifie et les axolotls s'affaiblissent (test).
+  **Population doublée** (quatre axolotls dans 154 L), entretien normal : « à surveiller » dès le
+  13e jour, par les nitrites (test : avant 90 jours) ; sans changement d'eau, « mauvaise » au
+  39e jour, plus de deux fois plus vite.
 - **Paludarium** (charge des sonneurs recalée par #972, ADR 0202) : la qualité de l'eau reste
   « bonne » même un an sans changement d'eau : les plantes côté eau absorbent presque tout
   l'azote des deux sonneurs (0,3 % des nitrates d'un paludarium sans plantes restent dans l'eau,

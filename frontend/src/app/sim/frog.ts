@@ -1,6 +1,7 @@
 import { assertSeed, deriveSeed, prngOutput } from '../core/random/prng';
-import { groundHeight, type WalkerGround } from './axolotl';
+import { groundHeight, type WalkerGround, type WalkerSurroundings } from './axolotl';
 import { growHunger } from './feeding';
+import { breathLift, breathWeight, settleBreathInPlace, type BreathPlace } from './newt-breath';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import { waterDirection } from './terrain';
 import { SPECIES, type AmphibianParams, type SpeciesDefinition, type SpeciesId } from './species';
@@ -292,10 +293,16 @@ function placeOnGrid(fish: Mutable<Fish>, bounds: SwimBounds, ground: WalkerGrou
 
 const DRAW: HopDraw = { chance: 0, direction: 0, range: 0 };
 
+/** Lieu de la respiration en surface (triton, #1393) : réécrit à chaque pas de nage. */
+const BREATH: Mutable<BreathPlace> = { rest: 0, floor: 0, surface: 0, ceiling: 0 };
+
+const NOTHING_AROUND: WalkerSurroundings = {};
+
 /**
  * Fait avancer un individu amphibie de `dt` secondes, **en place** (aucune allocation), au
  * temps simulé `time` (fin du pas). Un tirage de son sous-générateur par pas de nage
- * (errance du cap) ; aucun à terre ni en saut.
+ * (errance du cap) ; aucun à terre ni en saut. `around` : repas en cours, qui empêche le triton
+ * de monter respirer (`sim/newt-breath.ts`, #1393).
  *
  * Garanties (voir l'en-tête du module) : centre dans `bounds.hard` et au-dessus du sol plus
  * `clearance` ; `speed` ∈ [minSpeed, maxSpeed] ; `|pitch|` ≤ maxPitch ; `ascent` ∈
@@ -309,6 +316,7 @@ export function stepFrog(
   time: number,
   bounds: SwimBounds,
   ground: WalkerGround,
+  around: WalkerSurroundings = NOTHING_AROUND,
 ): void {
   if (!(dt > 0) || !Number.isFinite(dt)) {
     throw new RangeError(`dt doit être un réel strictement positif (reçu : ${dt})`);
@@ -330,8 +338,28 @@ export function stepFrog(
     fish.y = clamp(restHeight(fish.x, fish.z, params, ground), bounds.hard.minY, bounds.hard.maxY);
     settlePitch(fish, dt);
   } else {
-    stepSwim(fish, def, params, dt, wantsWater(params, seed, fish.id, time), bounds, ground);
+    const toWater = wantsWater(params, seed, fish.id, time);
+    const place = breathPlaceAt(fish, params, bounds, ground);
+    const lift = breathLift(fish, place.rest);
+    const weight =
+      toWater && around.foodInTank !== true ? breathWeight(fish, seed, time, lift, place) : 0;
+    stepSwim(fish, def, params, dt, toWater, bounds, ground);
+    settleBreathInPlace(fish, dt, weight, lift, breathPlaceAt(fish, params, bounds, ground));
   }
+}
+
+/** Hauteur de nage, sol, surface et plafond au point où est `fish` (écrits dans `BREATH`). */
+function breathPlaceAt(
+  fish: Fish,
+  params: AmphibianParams,
+  bounds: SwimBounds,
+  ground: WalkerGround,
+): BreathPlace {
+  BREATH.rest = restHeight(fish.x, fish.z, params, ground);
+  BREATH.floor = groundHeight(fish.x, fish.z, ground);
+  BREATH.surface = ground.water.maxY;
+  BREATH.ceiling = bounds.hard.maxY;
+  return BREATH;
 }
 
 /**

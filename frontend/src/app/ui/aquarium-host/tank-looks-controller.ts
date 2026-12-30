@@ -4,7 +4,7 @@ import type { AquariumView } from '../../render/aquarium-view';
 import {
   algaeCoverage,
   DEFAULT_LIGHTING_HOURS,
-  hasAlgae,
+  isFreshwaterTank,
   lightingOf,
   visibleAlgaeCount,
 } from '../../sim/algae';
@@ -102,7 +102,7 @@ export class TankLooksController {
   private refreshFouling(world: World): void {
     const { ports } = this;
     const fouling = ports.isCapture()
-      ? isDecorMode(world) || !hasAlgae(world.environment)
+      ? isDecorMode(world) || !isFreshwaterTank(world.environment)
         ? NO_FOULING
         : sampleFouling(ports.captureFouling())
       : worldFouling(world, ports.maintenanceStartOf(world));

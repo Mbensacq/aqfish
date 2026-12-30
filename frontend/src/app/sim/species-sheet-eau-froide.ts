@@ -1,6 +1,6 @@
-import { approx, gh, range, source, sourced, type FieldStatus } from './sheet-field';
+import { approx, gh, info, note, range, source, sourced } from './sheet-field';
 import type { SpeciesId } from './species';
-import type { SheetData, SheetNote } from './species-sheet';
+import type { SheetData } from './species-sheet';
 
 /**
  * Données des fiches des poissons d'eau froide (`sim/species-sheet.ts`, même règle de sourçage) :
@@ -20,10 +20,6 @@ const SF_NUAGE = `${SF}tanichthys-albonubes`;
 const FB_NUAGE = `${FB}4758`;
 const FK_NUAGE =
   'https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/white-cloud-mountain-minnow-';
-
-function note(text: string, status: FieldStatus): SheetNote {
-  return Object.freeze({ text, status });
-}
 
 /** Durée de vie, approximation de jeu : ordre de grandeur, en années (issue #484). */
 const years = (min: number, max: number) => approx(range(min, max));
@@ -57,7 +53,7 @@ export const COLD_WATER_SHEET_DATA: Readonly<
       ),
       // Frai (#675) : seuil de 15 °C et ponte dans la végétation sourcés (FishKeeper) ; rythme,
       // nombre d'œufs, incubation, haut de plage (22 °C) et nénuphars : approximations de jeu.
-      note(
+      info(
         'Reproduction : fraie dès 15 °C, quand l’eau se réchauffe ; œufs déposés dans la végétation aquatique, éclosion en 48 à 72 h ; dans le jeu, le groupe nourri pond sous les nénuphars ou au pied des plantes, et les adultes mangent les œufs qu’ils croisent',
         source(`${FK_ROUGE} (rythme et nombre d’œufs : approximation de jeu)`),
       ),

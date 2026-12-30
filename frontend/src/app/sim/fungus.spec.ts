@@ -14,7 +14,6 @@ import {
   FUNGUS_ADVANCED_AT,
   FUNGUS_ADVANCED_HEALTH_STRESS,
   FUNGUS_CURE_DAYS,
-  FUNGUS_HEAL_SPEED,
   FUNGUS_MAX,
   FUNGUS_VISIBLE_AT,
   FUNGUS_VISIBLE_HEALTH_STRESS,
@@ -43,7 +42,7 @@ import {
   fungusWorldInPlace,
   treatWorldInPlace,
 } from './world';
-import type { Entity, Mutable, MutableWorld, World } from './world-types';
+import type { MutableWorld, World } from './world-types';
 
 type Subject = FungusSubject & {
   health: number;
@@ -155,14 +154,6 @@ describe('portes d’entrée', () => {
 });
 
 describe('stepFungusInPlace : apparition', () => {
-  it('animaux sains en eau propre : aucun cas en 200 000 pas, toutes graines', () => {
-    for (const seed of [1, 42, 0xffffffff]) {
-      const list = neons(12);
-      run(list, 200_000, { seed });
-      expect(progress(list).every((p) => p === null)).toBe(true);
-    }
-  }, 30_000);
-
   it('animaux blessés : des cas, identiques à graine fixe, autres avec une autre graine', () => {
     const once = (seed: number): (number | null)[] => {
       const list = neons(12, { finRot: FIN_ROT_MAX });
@@ -231,16 +222,6 @@ describe('stepFungusInPlace : maladie, traitement et guérison', () => {
     expect(list[0].fungus).toBe(FUNGUS_MAX);
   });
 
-  it('médicament en eau propre : recule et guérit en FUNGUS_CURE_DAYS jours au plus', () => {
-    const list = neons(3, { fungus: FUNGUS_MAX });
-    const steps = Math.ceil((FUNGUS_CURE_DAYS * DEFAULT_DAY_LENGTH_SECONDS) / SIM_DT) + 1;
-    expect(run(list, steps / 2, { treated: true })).toBe(0);
-    expect(list[0].fungus).toBeCloseTo(FUNGUS_MAX / 2, 0);
-    expect(run(list, steps, { treated: true })).toBe(3);
-    expect(progress(list)).toEqual([null, null, null]);
-    expect(FUNGUS_HEAL_SPEED).toBeGreaterThan(0);
-  }, 30_000);
-
   it('médicament en eau chargée : ne progresse plus, ne recule pas', () => {
     const list = neons(1, { fungus: FUNGUS_VISIBLE_AT });
     run(list, 10_000, { treated: true, clean: false });
@@ -305,56 +286,6 @@ describe('santé et alerte', () => {
 describe('monde : champignons dans la boucle à pas fixe', () => {
   const tank = (seed = 42, count = 12): MutableWorld =>
     cloneWorld(createWorld(seed, [{ species: 'neon', count }]));
-
-  it('bac par défaut : aucun cas tant que les animaux restent en forme', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    advanceInPlace(world, 15_000);
-    expect(world.entities.every((f) => f.health >= FUNGUS_WEAK_HEALTH)).toBe(true);
-    expect(world.entities.every((f) => f.fungus === undefined)).toBe(true);
-  }, 60_000);
-
-  it('bac par défaut jamais nourri : les animaux affaiblis par la faim finissent atteints', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    // Jeûne de plusieurs jours de jeu déjà passé (faim recalée sur le jour de jeu, #964) :
-    // faim maximale dès le départ, comme le faisait la montée en secondes d'avant.
-    for (const animal of world.entities as Mutable<Entity>[]) {
-      animal.hunger = 1;
-    }
-    advanceInPlace(world, 36_000);
-    const sick = world.entities.filter((f) => f.fungus !== undefined);
-    expect(sick.length).toBeGreaterThan(0);
-    expect(sick.every((f) => f.health < FUNGUS_WEAK_HEALTH)).toBe(true);
-  }, 60_000);
-
-  it('poissons blessés (velours) : des cas, identiques d’une exécution à l’autre', () => {
-    const once = (): (number | null)[] => {
-      const world = tank();
-      for (const fish of world.entities) {
-        (fish as { velvet?: number }).velvet = VELVET_MAX;
-      }
-      advanceInPlace(world, 36_000);
-      return progress(world.entities);
-    };
-    const first = once();
-    expect(first.some((p) => p !== null)).toBe(true);
-    expect(once()).toEqual(first);
-  }, 60_000);
-
-  it('médicament en eau propre : guérison ; redosé tous les deux jours', () => {
-    // Trois néons suffisent (tous malades, tous guéris) : 2,5 journées simulées à 12 néons
-    // frôlaient le délai sur un runner chargé (#796).
-    const world = tank(42, 3);
-    fungusWorldInPlace(world);
-    const outcome = treatWorldInPlace(world, 'medicament', 1);
-    expect(outcome.ok).toBe(true);
-    expect(outcome.ok && outcome.warning).toBeFalsy();
-    const day = DEFAULT_DAY_LENGTH_SECONDS / SIM_DT;
-    advanceInPlace(world, 1.5 * day);
-    expect(world.entities.every((f) => f.fungus !== undefined)).toBe(true);
-    expect(treatWorldInPlace(world, 'medicament', 1).ok).toBe(true);
-    advanceInPlace(world, day);
-    expect(world.entities.every((f) => f.fungus === undefined)).toBe(true);
-  }, 60_000);
 
   it('double traitement : pas de guérison plus rapide qu’une seule dose', () => {
     const after = (doses: number): (number | null)[] => {

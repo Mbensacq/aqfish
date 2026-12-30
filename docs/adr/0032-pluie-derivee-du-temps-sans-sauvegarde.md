@@ -68,6 +68,29 @@ impacts, mêmes instants, mêmes ronds) :
   surface. Vue de dessus : tracé habituel, captures identiques. Un tracé épaissi d'un pixel a
   été essayé et écarté (ellipses remplies en taches).
 
+## Amendement (cycle 556, issue #128)
+
+Le fondu selon la hauteur ne laissait qu'environ 3 gouttes visibles de trois-quarts. En vue
+**de biais** seulement (même plage d'élévation que les ronds) ; ailleurs, tracé inchangé :
+
+- **Opacité selon l'arrière-plan** (`render/rain-ground.ts`, `rainGroundAlpha`) : le rayon de la
+  caméra au sommet du trait est prolongé jusqu'au plan du terrain. S'il tombe dehors, la goutte
+  est effacée (elle se détacherait sur le fond) ; dedans, elle est pleine, avec 5 cm de fondu au
+  bord. Tout le trait a la même opacité.
+- **Rideau de pluie** (`fillRainCurtain`) : 6 averses de plus sur tout le terrain, berge
+  comprise, car les gouttes de l'eau (8 en l'air en moyenne, dont 2 ou 3 devant le terrain) ne
+  suffisent pas. Purement visuel, flux séparé, fonction de la graine et du temps. Ces gouttes
+  ne font **pas de rond**, même au-dessus de l'eau : trop brèves (0,28 s) pour que cela se voie.
+- Écarté : augmenter `RAIN_DROP_RATE`, qui change les ronds et la vue de dessus.
+
+## Amendement (cycle 561, issue #1417)
+
+Le rideau apparaissait et disparaissait d'un coup aux deux seuils de la vue de biais, et les
+gouttes de l'eau changeaient d'opacité dans la même image. Un poids continu (`obliqueWeight`,
+0 hors de la plage, 1 en son cœur) mélange désormais les deux opacités, sur une bande de 0,1 de
+sinus d'élévation à l'intérieur de chaque seuil (`RAIN_OBLIQUE_FADE_SIN`). Aucune caméra
+préréglée n'est dans une bande : captures identiques. Les ronds, eux, basculent toujours.
+
 ## Conséquences
 
 - Changer la cadence, les durées, le flux ou l'ordre des tirages change les captures avec

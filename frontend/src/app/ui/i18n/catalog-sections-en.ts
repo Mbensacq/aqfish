@@ -27,12 +27,14 @@ export const SECTIONS_EN: Readonly<Record<keyof typeof SECTIONS_FR, string>> = {
   'population.count.elided': 'Number of {plural}',
   'population.slider': 'Slider for the number of {plural}',
   'population.slider.elided': 'Slider for the number of {plural}',
+  'population.slider.limited': '{value}, maximum allowed: {max}',
   'population.add': 'Add one {name}',
   'population.add.feminine': 'Add one {name}',
   'population.remove': 'Remove one {name}',
   'population.remove.feminine': 'Remove one {name}',
   // Species sheet (#237).
   'sheet.title': 'Sheet: {name}',
+  'sheet.caution': 'Caution',
   'sheet.close': 'Close the sheet',
   // "Quarantine" group (#547, #553).
   'quarantine.tank': 'Quarantine tank',

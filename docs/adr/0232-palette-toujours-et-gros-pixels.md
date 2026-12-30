@@ -1,4 +1,4 @@
-# 0216 — Couleurs de la palette toujours, « Pixel art » pour les gros pixels
+# 0232 — Couleurs de la palette toujours, « Pixel art » pour les gros pixels
 
 - Statut : acceptée
 - Date : 2026-11-29

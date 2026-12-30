@@ -3,6 +3,7 @@ import { finRotHealthStress } from './fin-rot';
 import { velvetHealthStress } from './velvet';
 import { fungusHealthStress } from './fungus';
 import { dropsyHealthStress } from './dropsy';
+import { SUCTION_FEEDERS } from './feeding-constants';
 import { deficiencyHealthStress } from './food-deficiency';
 import { starvesWithoutFood } from './grazing';
 import { HEALTH_FLOOR, HEALTH_START } from './health-scale';
@@ -59,23 +60,23 @@ export const PH_STRESS = 0.5;
 export const CATAPPA_HEALTH_FLOOR = HEALTH_FLOOR + 0.1;
 
 /**
- * Vrai si l'espèce cherche et mange les granulés (`sim/feeding.ts`). Les espèces qui marchent
- * sur le fond (axolotl) ou amphibies (grenouille, triton) n'ont pas encore de recherche de
- * nourriture : leur faim monte sans qu'on puisse les nourrir, elle ne compte donc pas dans
- * leur santé (seule l'eau compte).
+ * Vrai si l'espèce mange les granulés en nageant (`sim/feeding.ts`) : ni les marcheurs du fond,
+ * ni les amphibiens (grenouille, triton), qui n'en cherchent pas.
  */
-export function feedsOnPellets(def: SpeciesDefinition): boolean {
+function swimsToPellets(def: SpeciesDefinition): boolean {
   return def.walker === undefined && def.amphibian === undefined;
 }
 
 /**
- * Vrai si la faim de l'espèce compte dans sa santé et sa mortalité : elle mange les granulés
- * (`feedsOnPellets`), ou c'est un brouteur sans autre ressource que les algues, les restes et
- * la nourriture d'appoint (néritine, issue #833 ; crevette cerise, issue #959 ;
- * `starvesWithoutFood`).
+ * Vrai si la faim de l'espèce compte : **seule règle** pour la santé, la mortalité, les alertes,
+ * la liste des bacs, le repas à gros pas et le distributeur (#1411). Elle mange les granulés
+ * (`swimsToPellets`), aspire les pastilles du fond (`SUCTION_FEEDERS`, axolotl, #1395), ou c'est
+ * un brouteur sans autre ressource que les algues, les restes et la nourriture d'appoint
+ * (néritine, issue #833 ; crevette cerise, issue #959 ; `starvesWithoutFood`). Faux pour les
+ * grenouilles et les tritons : seule l'eau compte dans leur santé.
  */
 export function hungerCounts(def: SpeciesDefinition): boolean {
-  return feedsOnPellets(def) || starvesWithoutFood(def.id);
+  return swimsToPellets(def) || SUCTION_FEEDERS.has(def.id) || starvesWithoutFood(def.id);
 }
 
 /**

@@ -57,7 +57,7 @@ export interface WikiSheet {
   readonly rows: readonly SheetRow[];
   /** Fiche complète (#484) : dureté, durée de vie, seuils azotés du jeu (`detailRows`). */
   readonly details: readonly DetailRow[];
-  /** Mises en garde de la fiche (`sheetNotes`). */
+  /** Notes de la fiche (`sheetNotes`) : mises en garde et informations (#1440). */
   readonly notes: readonly NoteRow[];
 }
 

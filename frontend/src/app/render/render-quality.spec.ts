@@ -109,7 +109,7 @@ describe('qualité de rendu', () => {
     expect(displayedPixelSize('aucun')).toBe(3);
   });
 
-  it('qualité fine : palette toujours, « Pixel art » donne les gros pixels (ADR 0216)', () => {
+  it('qualité fine : palette toujours, « Pixel art » donne les gros pixels (ADR 0232)', () => {
     setRenderQuality(FINE_QUALITY);
     expect(usesDirectRender('aucun')).toBe(false);
     expect(displayedPixelSize('aucun')).toBe(1);

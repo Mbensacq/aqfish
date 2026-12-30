@@ -1,5 +1,6 @@
 import { capacityText, frenchCapacityText, type CapacityText } from './capacity-text';
 import { careModeOf } from './care-mode';
+import { loadPercent } from './load-percent';
 import type { PopulationCounts } from './population';
 import type { SpeciesId } from './species';
 import { frenchNumber } from './species-sheet';
@@ -112,11 +113,16 @@ function litersText(liters: number): CapacityText {
   return capacityText('liters', { value: frenchNumber(Math.round(liters * 10) / 10) });
 }
 
-/** Occupation en pourcentage entier ; « ∞ % » pour un besoin dans un bac sans eau. */
+/**
+ * Occupation en pourcentage entier ; « ∞ % » pour un besoin dans un bac sans eau. Au-delà de la
+ * capacité (`over`, occupation > 1), jamais moins de 101 % : 100,04 % arrondi au plus proche
+ * afficherait « 100 % » pour un bac compté trop plein (#1320, règle partagée `loadPercent`, #1341).
+ */
 function percentText(occupation: number): CapacityText {
-  return Number.isFinite(occupation)
-    ? capacityText('percent', { value: Math.round(occupation * 100) })
-    : capacityText('percent.infinite');
+  if (!Number.isFinite(occupation)) {
+    return capacityText('percent.infinite');
+  }
+  return capacityText('percent', { value: loadPercent(occupation) });
 }
 
 /**

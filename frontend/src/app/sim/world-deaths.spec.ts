@@ -83,6 +83,17 @@ describe('vieillissement dans le monde (#857)', () => {
     expect(world.dead).toBeUndefined();
   });
 
+  it('faiblesse : les animaux affamés au plancher passent aux corps, sans cause « vieillesse »', () => {
+    const world = shrimpTank(true);
+    world.entities = world.entities.map((animal) => ({ ...animal, hunger: 1, health: 0 }));
+    liveDaysInPlace(world, 10);
+    expect(world.dead?.length ?? 0).toBeGreaterThan(0);
+    expect(world.entities.length + (world.dead?.length ?? 0)).toBe(6);
+    for (const body of world.dead ?? []) {
+      expect(body.cause).not.toBe('vieillesse');
+    }
+  });
+
   it('bien au-delà de sa durée de vie, l’animal meurt de vieillesse, corps marqué', () => {
     const world = shrimpTank(true);
     ageAllInPlace(world, 2 * lifespanSeconds('cerise'));

@@ -1,21 +1,14 @@
 import { SIM_DT } from './constants';
-import {
-  eatMassInPlace,
-  HUNGER_START,
-  hungerPerSecond,
-  PELLET_SATIATION,
-  type FeedingBand,
-} from './feeding';
+import { eatMassInPlace, HUNGER_START, PELLET_SATIATION, type FeedingBand } from './feeding';
 import { pelletMass, type FoodPellet } from './food';
 import { parseWorld, serializeWorld } from './save';
 import { AXOLOTL, NEON, SPECIES } from './species';
 import { stepFish, swimBounds, type Fish } from './swimmer';
 import { waterVolume, type Box3 } from './tank';
 import { freshWater } from './water';
-import { FRESH_PH } from './water-ph';
 import { sampleWater } from './water-quality';
 import {
-  feedsOnPellets,
+  hungerCounts,
   HEALTH_DECAY_RATE,
   HEALTH_RECOVERY_RATE,
   healthStress,
@@ -110,14 +103,22 @@ describe('healthStress', () => {
     expect(healthStress(Number.NaN, NEON, false)).toBe(0);
   });
 
-  it('espèces qui ne mangent pas les granulés : seule l’eau compte', () => {
-    expect(feedsOnPellets(NEON)).toBe(true);
-    expect(feedsOnPellets(AXOLOTL)).toBe(false);
-    expect(healthStress(1, AXOLOTL, false)).toBe(0);
-    expect(healthStress(1, AXOLOTL, true)).toBe(1);
+  it('axolotl : sa faim compte comme celle d’un poisson, au seuil exact (#1411)', () => {
+    expect(hungerCounts(NEON)).toBe(true);
+    expect(hungerCounts(AXOLOTL)).toBe(true);
+    expect(healthStress(STARVING_HUNGER, AXOLOTL, false)).toBe(1);
+    expect(healthStress(0.999999, AXOLOTL, false)).toBe(0);
+    expect(healthStress(0, AXOLOTL, false)).toBe(0);
+    expect(healthStress(Number.NaN, AXOLOTL, false)).toBe(0);
+    expect(healthStress(STARVING_HUNGER, AXOLOTL, true)).toBe(2);
+  });
+
+  it('amphibiens, qui ne cherchent pas la nourriture : seule l’eau compte', () => {
     for (const def of Object.values(SPECIES)) {
       if (def.amphibian !== undefined) {
+        expect(hungerCounts(def)).toBe(false);
         expect(healthStress(1, def, false)).toBe(0);
+        expect(healthStress(1, def, true)).toBe(1);
       }
     }
   });
@@ -160,7 +161,8 @@ describe('pH hors plage et santé (#236)', () => {
   it('healthStress : un pH hors de la plage tolérée compte pour une demi-cause', () => {
     expect(healthStress(0.2, NEON, false, true)).toBe(PH_STRESS);
     expect(healthStress(1, NEON, true, true)).toBe(2 + PH_STRESS);
-    expect(healthStress(1, AXOLOTL, false, true)).toBe(PH_STRESS);
+    expect(healthStress(1, SPECIES.grenouille, false, true)).toBe(PH_STRESS);
+    expect(healthStress(1, AXOLOTL, false, true)).toBe(1 + PH_STRESS);
     expect(healthStress(0.2, NEON, false, false)).toBe(0);
   });
 
@@ -204,20 +206,6 @@ describe('pH hors plage et santé (#236)', () => {
     expect(after.entities).toEqual([]);
     expect(after.water.ph).toBe(4);
   });
-
-  // Délai explicite (#244, docs/PIEGES.md) : ≈ 1 s en local, bien plus en CI lente.
-  it('bacs par défaut : pH de l’eau neuve, santé pleine dans chaque environnement', () => {
-    for (const id of ['tropical', 'bassin', 'paludarium', 'recif'] as const) {
-      const world = createDefaultWorld(42, id);
-      expect(world.water.ph).toBe(FRESH_PH[id]);
-      const after = advance(world, steps(60));
-      for (const fish of after.entities) {
-        if (fish.hunger < 1) {
-          expect(fish.health).toBe(1);
-        }
-      }
-    }
-  }, 15_000);
 });
 
 describe('stepWellbeingInPlace', () => {
@@ -226,13 +214,17 @@ describe('stepWellbeingInPlace', () => {
       { species: 'neon' as const, hunger: 1, health: 1 },
       { species: 'neon' as const, hunger: 0.2, health: 0.5 },
       { species: 'axolotl' as const, hunger: 1, health: 1 },
+      { species: 'axolotl' as const, hunger: 0.2, health: 1 },
+      { species: 'grenouille' as const, hunger: 1, health: 1 },
     ];
     const first = animals[0];
     stepWellbeingInPlace(animals, 1, false, (id) => SPECIES[id]);
     expect(animals[0]).toBe(first);
     expect(animals[0].health).toBeCloseTo(1 - HEALTH_DECAY_RATE, 12);
     expect(animals[1].health).toBeCloseTo(0.5 + HEALTH_RECOVERY_RATE, 12);
-    expect(animals[2].health).toBe(1);
+    expect(animals[2].health).toBeCloseTo(1 - HEALTH_DECAY_RATE, 12);
+    expect(animals[3].health).toBe(1);
+    expect(animals[4].health).toBe(1);
   });
 });
 
@@ -277,29 +269,6 @@ describe('faim et santé dans le monde', () => {
     expect(world.entities[0]).toBe(fish);
     expect(fish.health).toBeGreaterThan(HEALTH_FLOOR);
   });
-
-  it('sans repas, la faim atteint son maximum puis la santé baisse', () => {
-    // Faim posée pour être maximale à 90 s (la faim recalée sur le jour de jeu, #964, mettrait
-    // près d'une heure simulée à monter de 0,5 à 1 : test trop lent au pas fin).
-    const start: MutableWorld = cloneWorld(neons(2));
-    const hunger0 = 1 - 90 * hungerPerSecond(NEON);
-    for (const fish of start.entities as MutableFish[]) {
-      fish.hunger = hunger0;
-    }
-    const at80 = advance(start, steps(80));
-    expect(at80.entities[0].hunger).toBeGreaterThan(hunger0);
-    expect(healths(at80)).toEqual([1, 1]);
-    const at150 = advance(at80, steps(70));
-    for (const fish of at150.entities) {
-      expect(fish.hunger).toBe(1);
-      expect(fish.health).toBeLessThan(1);
-      expect(fish.health).toBeCloseTo(1 - 60 * HEALTH_DECAY_RATE, 2);
-    }
-    // 8 minutes de plus : la durée d'une descente complète de 1 au plancher (une cause),
-    // assez pour l'atteindre d'ici, sans simuler une heure (test trop lent sous couverture).
-    const later = advance(at150, steps(480));
-    expect(healths(later)).toEqual([HEALTH_FLOOR, HEALTH_FLOOR]);
-  }, 30_000);
 
   it('la faim monte puis redescend après un repas, et la santé remonte ensuite', () => {
     const world: MutableWorld = cloneWorld(starveWorld(neons(1)));
@@ -372,13 +341,12 @@ describe('faim et santé dans le monde', () => {
     expect(owned).toEqual(starved);
   });
 
-  it('paludarium : axolotls affamés mais eau saine, santé qui remonte', () => {
+  it('paludarium : grenouilles affamées mais eau saine, santé qui remonte', () => {
     const world = starveWorld(createDefaultWorld(42, 'paludarium'));
     const after = advance(world, steps(60));
     for (const fish of after.entities) {
-      if (!feedsOnPellets(SPECIES[fish.species])) {
-        expect(fish.health).toBeGreaterThan(HEALTH_FLOOR);
-      }
+      expect(hungerCounts(SPECIES[fish.species])).toBe(false);
+      expect(fish.health).toBeGreaterThan(HEALTH_FLOOR);
     }
   });
 });

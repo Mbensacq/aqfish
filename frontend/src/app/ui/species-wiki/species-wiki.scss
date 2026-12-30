@@ -190,10 +190,21 @@
   margin-top: 8px;
 }
 
-.species-wiki__warning {
+.species-wiki__warning,
+.species-wiki__note {
   margin: 6px 0;
-  color: layout.$state-watch;
   font-size: 12px;
+}
+
+// Note de fiche : à l'encre pour une information, annoncée par son mot pour une mise en garde
+// (#1440).
+.species-wiki__warning,
+.species-wiki__note[data-wiki-note='caution'] {
+  color: layout.$state-watch;
+}
+
+.species-wiki__caution {
+  display: block;
 }
 
 .species-wiki__rows {

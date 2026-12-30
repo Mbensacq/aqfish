@@ -212,7 +212,152 @@ export const SCENARIO_HINTS_EN: Readonly<Record<keyof typeof SCENARIO_HINTS_FR, 
   'scenario.catappa.test.hint':
     'The pharmacy opens with its button on screen; once the kit is read, click “Done” on the “Water test” row of the Maintenance panel.',
   'scenario.catappa.leaves.hint':
-    'The button is in Settings, Care and products; each click drops a fresh leaf to the bottom.',
+    'The button is in Settings, Care and products; each click drops a fresh leaf to the bottom. Two leaves dropped before the water test wear out after a day and a half of play: then drop a third one.',
   'scenario.catappa.ph.hint': 'Nothing to set: speed up time and follow the pH gauge.',
   'scenario.catappa.low.hint': 'Nothing to set: speed up time and watch the pH gauge slow down.',
+  'scenario.charbonMedicament.spots.hint':
+    'White spots take a few game minutes to show: speed up time and bring the camera close to the fish.',
+  'scenario.charbonMedicament.dose.hint':
+    '“Medication” is in Settings, Care and products; the “Activated carbon during a treatment” alert shows at once.',
+  'scenario.charbonMedicament.carbon.hint':
+    'The “Carbon” button is in Settings, Care and products, next to the pH buttons.',
+  'scenario.charbonMedicament.treat.hint':
+    'If the step does not tick, the trial dose has already run out: give a new one.',
+  'scenario.charbonMedicament.cured.hint':
+    'The cure takes several game days: speed up time and give another dose when the previous one runs out.',
+  'scenario.phUneDose.test.hint':
+    'Read the pH gauge, then in the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.phUneDose.first.hint':
+    'The “pH −” button is in Settings, Care and products: a single click.',
+  'scenario.phUneDose.second.hint':
+    'If the dose is refused (“wait before correcting the pH again”), the pH does not move: speed up time and try again later.',
+  'scenario.phUneDose.check.hint':
+    'The step ticks if at most two doses were given since the start; otherwise, restart the scenario.',
+  'scenario.vitreTapotee.observe.hint':
+    'A single click on “Feed” is enough; follow the shoal with your eyes.',
+  'scenario.vitreTapotee.tap.hint':
+    'A click on the water surface feeds: aim at the glass, lower down. A double click does not count as one tap too many; after more than five taps in quick succession, restart the scenario.',
+  'scenario.vitreTapotee.calm.hint':
+    'Nothing to do: speed up time, and resist the urge to tap again.',
+  'scenario.vitreTapotee.health.hint':
+    'The step ticks if the taps were never too close together since the start; otherwise, restart the scenario.',
+  'scenario.colonieCrevettes.shelter.hint':
+    'In the decor editor, pick a plant, then click in the tank to place it; repeat up to the requested count.',
+  'scenario.colonieCrevettes.feed.hint': 'A click on “Feed”, as usual.',
+  'scenario.colonieCrevettes.hatch.hint':
+    'Speed up time and look at the bottom, near the females: the young are tiny and pale.',
+  'scenario.colonieCrevettes.count.hint':
+    'One meal per game day is enough: feeding more does not make them breed more. Do not add shrimp: it is the births we want to see.',
+  'scenario.bacBouche.test.hint':
+    'In the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.bacBouche.siphon.hint':
+    'Pass the hose over each pile of pellets; the step ticks when none are left on the bottom.',
+  'scenario.bacBouche.rinse.hint': 'At the “The filter” step, choose tank water, not the tap.',
+  'scenario.bacBouche.check.hint':
+    'Speed up time and give only a small ration per day: ammonia goes down little by little.',
+  'scenario.nettoyeursFond.look.hint':
+    'Turn the view towards the tank floor, then click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.nettoyeursFond.add.hint':
+    'In Population, raise “Cherry shrimp” or “Zebra nerite snail” by one. One more neon or guppy does not clean the bottom.',
+  'scenario.nettoyeursFond.feed.hint': 'A single click on “Feed”: no more.',
+  'scenario.nettoyeursFond.check.hint': 'Let the tank run for a few moments and watch the ground.',
+  'scenario.recifAnemones.test.hint':
+    'The temperature and the nitrate gauge are at the top of the dashboard; then, in the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.recifAnemones.water.hint':
+    'A single water change is enough here; follow the nitrate gauge.',
+  'scenario.recifAnemones.guests.hint':
+    'In Population, raise “Clownfish” by two. One more blue tang or cleaner shrimp does not settle in an anemone.',
+  'scenario.recifAnemones.feed.hint':
+    'A single click on “Feed”; after a handful, wait for the next game day.',
+  'scenario.nuitRepos.test.hint':
+    'The health gauge is in the dashboard; then, in the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.nuitRepos.feed.hint':
+    'A single click on “Feed”; after a handful, wait for the next game day.',
+  'scenario.nuitRepos.dusk.hint':
+    'Watch the time-of-day indicator; the simulation must run, without freezing the time in broad daylight.',
+  'scenario.nuitRepos.night.hint':
+    'Wait for the moon to replace the sun in the indicator, then hover over a neon. Corydoras still swimming are normal.',
+  'scenario.bacTransfert.compare.hint':
+    'The “Quarantine” button is in Settings, Tank and setting section; the temperature and pH of the displayed tank are in the dashboard.',
+  'scenario.bacTransfert.match.hint':
+    'Do not transfer yet: if the platy has already left, bring it back to the shop tank. Speed up time, the water warms up little by little; the second dose of “pH −” is only accepted after a wait.',
+  'scenario.bacTransfert.transfer.hint':
+    'Choose the platy, then the “Quarantine” tank as the destination.',
+  'scenario.bacTransfert.watch.hint':
+    'Tick “Show the room” then pull the camera back to see the transfer tank next to the shop tank.',
+  'scenario.brouteurPlante.measure.hint':
+    'Turn the view to see all the glass, then click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.brouteurPlante.add.hint':
+    'In Population, raise by one step a species that eats algae. One more neon does not graze.',
+  'scenario.brouteurPlante.wait.hint':
+    'Speed up time and follow the grazer; the spots fade one after another.',
+  'scenario.brouteurPlante.check.hint':
+    'Let the tank run longer without changing the lighting; watch the ludwigia grow towards the surface.',
+  'scenario.filtreRobinet.read.hint':
+    'Find the “Clogged filter” alert on the dashboard, then click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.filtreRobinet.rinse.hint':
+    'Start “Look after the tank” and go through the steps up to the filter: choose “In tank water”, not “Under the tap”.',
+  'scenario.filtreRobinet.wait.hint': 'Speed up time and feed the neons once per game day.',
+  'scenario.filtreRobinet.check.hint':
+    'If the step stays unticked, the sponge was rinsed under the tap: its bacteria will take weeks of game time to come back.',
+  'scenario.lampeAlgues.measure.hint':
+    'Rotate the view to see all the glass, then click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.lampeAlgues.light.hint':
+    'The “Lighting” setting is in Settings, Water and equipment section: lower the duration into the range of the step, without going to the minimum.',
+  'scenario.lampeAlgues.scrape.hint':
+    'Take the scraper from the bottom bar, then click each spot; walk around the tank to see all the glass.',
+  'scenario.lampeAlgues.wait.hint': 'Speed up time and feed the neons once per game day.',
+  'scenario.lampeAlgues.check.hint':
+    'If the step stays unticked, check the lighting in Settings and scrape the remaining spots; let the tank run a little longer.',
+  'scenario.distributeurWeekEnd.feeder.hint':
+    'Open the Maintenance panel at the bottom of the screen: the “Install a feeder” button is there.',
+  'scenario.distributeurWeekEnd.rations.hint':
+    'The “Per day” setting is in the Maintenance panel, on the feeder line: pick a small value.',
+  'scenario.distributeurWeekEnd.away.hint':
+    'Do not feed by hand: speed up time and watch the feeder store in the Maintenance panel.',
+  'scenario.distributeurWeekEnd.check.hint':
+    'If the step stays unticked, check the “Per day” setting of the feeder: too many rations emptied the store.',
+  'scenario.eauDure.test.hint':
+    'The pharmacy opens with its on-screen button; once the kit is read, click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.eauDure.choose.hint':
+    'In the wiki, each species sheet compares its hardness range with the tank; “Add to the tank” is below the sheet.',
+  'scenario.eauDure.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
+  'scenario.eauDure.check.hint':
+    'If the step stays unticked, open the sheet of each species in the tank in the wiki: remove those whose range does not cover the measurement (Settings, Population).',
+  'scenario.plantesBoiventNitrates.measure.hint':
+    'Read the nitrate gauge, then in the Maintenance panel, click “Done” on the “Water test” line.',
+  'scenario.plantesBoiventNitrates.plant.hint':
+    'In the decor editor, choose “Floating salvinia”, then click in the tank to place it; repeat until the requested count.',
+  'scenario.plantesBoiventNitrates.wait.hint':
+    'Speed up time and feed the neons once per game day; do not change the water, to see what the plants do on their own.',
+  'scenario.plantesBoiventNitrates.check.hint':
+    'If the step stays unticked, add floating plants and let the tank run longer; algae already on the glass only go with the scraper.',
+  'scenario.bancSeul.count.hint': 'One click on “Feed” is enough; count the fish while they eat.',
+  'scenario.bancSeul.complete.hint':
+    'In the wiki, “Add to the tank” is below the sheet; the Population panel (Settings) also sets the number.',
+  'scenario.bancSeul.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
+  'scenario.bancSeul.check.hint':
+    'If the step stays unticked, open in the wiki the sheet of each species in the tank and compare its “Minimum group” with the number.',
+  'scenario.quiMangeQui.observe.hint':
+    'One click on “Feed” is enough; watch the bottom of the tank during the meal.',
+  'scenario.quiMangeQui.choose.hint':
+    'In the wiki, “Add to the tank” is below the sheet; the platy fits, the swordtail and the molly eat the shrimps.',
+  'scenario.quiMangeQui.wait.hint': 'Nothing to do: speed up time and let one game day go by.',
+  'scenario.quiMangeQui.check.hint':
+    'If the step stays unticked, open the sheet of each species in the tank in the wiki and remove the one that eats another (Settings, Population).',
+  'scenario.chacunSonRegime.read.hint':
+    'The food type is chosen with the button next to “Feed”; the plant family suits a herbivore.',
+  'scenario.chacunSonRegime.relief.hint':
+    'No prey: each animal pellet raises the deficiency again. Flakes, a mixed food, clear it too, but more slowly: the session may not be long enough.',
+  'scenario.chacunSonRegime.keep.hint': 'Nothing new: keep the same food and the same meal rhythm.',
+  'scenario.chacunSonRegime.check.hint':
+    'If the step stays unticked, keep up the meals with the “Feed” button or the G key, which drop the food in the centre of the tank. Do not add other fish: they would take the wafers.',
+  'scenario.poissonsRougesEtroit.read.hint':
+    'The capacity line shows the share in use: when it goes over the capacity, the tank is too small for its adult inhabitants.',
+  'scenario.poissonsRougesEtroit.resize.hint':
+    'Removing fish does not tick the step: a bigger tank is needed. Lengthening it a little is not enough: the decor takes room too.',
+  'scenario.poissonsRougesEtroit.test.hint':
+    'Click “Done” on the “Water test” line of the Maintenance panel.',
+  'scenario.poissonsRougesEtroit.check.hint':
+    'If the step stays unticked, open “Tank size” again and make the tank longer, or put back the goldfish removed.',
 };

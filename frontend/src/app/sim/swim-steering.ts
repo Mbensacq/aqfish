@@ -1,9 +1,16 @@
+import { gulpsAir } from './air-gulp';
+import { digPitchGoal } from './floor-dig';
+import type { BurrowHold } from './burrow-watch';
+import type { RockSpot } from './rock-graze';
+import { isLeashReturn } from './anemone-bond';
+import { aboveKeptBand, columnsOf } from './band-keeper';
 import { deflect, obstacleAvoidance, proximity, wallAvoidance } from './avoidance';
 import type { Vec3 } from './flocking';
 import { clamp, wrapAngle } from './motion';
 import { obstacleBound, obstacleDistance, type Obstacle } from './obstacles';
 import { shapeDistance, shapeNormal } from './pond-shape';
 import { NIGHT_HEIGHT_RATIO } from './day-rhythm';
+import { LOITERERS } from './pocket-exit';
 import type { SpeciesDefinition } from './species';
 import type { Fish, SwimBounds } from './swimmer';
 
@@ -54,11 +61,42 @@ const CLOSE_AVOID_ZONE = 0.03;
 const DEPTH_PULL_ZONE = 0.03;
 /** Nombre maximal de passes de projection hors des obstacles par pas. */
 const OBSTACLE_PASSES = 4;
+/**
+ * Carré de la force des obstacles à la position du poisson au-delà duquel il est au contact
+ * (`obstaclePush`) : un obstacle à sa marge ou moins pèse 1 (`proximity`).
+ */
+const CONTACT_PUSH = 1;
+
 const SCRATCH_WALL: Vec3 = { x: 0, y: 0, z: 0 };
 const SCRATCH_OBSTACLE: Vec3 = { x: 0, y: 0, z: 0 };
 const SCRATCH_AVOID: Vec3 = { x: 0, y: 0, z: 0 };
 const SCRATCH_NORMAL: Vec3 = { x: 0, y: 0, z: 0 };
 const SCRATCH_SHAPE = { x: 0, z: 0 };
+
+/**
+ * Réglages d'un pas de nage (`stepFish`) : repos de nuit, broutage, garde de la ponte et
+ * nourriture dans le bac (voir `stepFish`).
+ */
+export interface SwimMode {
+  readonly rest: number;
+  readonly hugWalls: boolean;
+  readonly closeAvoid: boolean;
+  readonly foodInTank: boolean;
+  /** Guet au terrier (#1380, `sim/burrow-watch.ts`) : remplace la nage ; absent : aucun. */
+  readonly burrow?: BurrowHold | null;
+  /** Arrêt à une roche (#1394, `sim/rock-graze.ts`) : remplace la nage ; absent : aucun. */
+  readonly rock?: RockSpot | null;
+  /** Fouille du fond tête en bas (#1396, `sim/floor-dig.ts`), vers le point visé ; absent : non. */
+  readonly digging?: boolean;
+}
+
+/** Nage libre : ni repos, ni broutage, ni garde, aucune nourriture dans le bac. */
+export const FREE_SWIM: SwimMode = Object.freeze({
+  rest: 0,
+  hugWalls: false,
+  closeAvoid: false,
+  foodInTank: false,
+});
 
 /**
  * Contexte d'un pas de nage, partagé par ses étapes : entrées de `stepFish`, puis résultats
@@ -74,8 +112,12 @@ export interface SwimStep {
   rest: number;
   hugWalls: boolean;
   closeAvoid: boolean;
+  foodInTank: boolean;
+  digging: boolean;
   /** Remontée d'une espèce de fond en cours. */
   ascending: boolean;
+  /** Descente après avoir avalé de l'air en surface (`sim/air-gulp.ts`, issue #1324). */
+  diving: boolean;
   /** Banc : virage (rad), inclinaison visée, poids de celle-ci, écart de vitesse visée. */
   schoolTurn: number;
   schoolPitch: number;
@@ -158,6 +200,9 @@ export function foodSteeringInPlace(c: SwimStep): void {
   }
   const pitchLimit = def.maxPitch * AVOID_PITCH_RATIO;
   c.foodPitch = clamp(Math.atan2(dy, dh), -pitchLimit, pitchLimit);
+  if (c.digging) {
+    c.foodPitch = digPitchGoal(fish.y - c.bounds.hard.minY);
+  }
 }
 
 /** Virage depuis le cap `yaw` vers la direction horizontale (`dx`, `dz`), borné à `maxTurn`. */
@@ -173,29 +218,84 @@ export function avoidanceInPlace(c: SwimStep): void {
   const { fish } = c;
   probeInPlace(c);
   const wall = wallPush(c);
+  // Tenue d'étage (#424) : au-dessus de son étage, le poisson contourne les coraux et aucun
+  // obstacle ne le soulève ; en route vers un point visé, évitement habituel.
+  const held = c.food === null && aboveKeptBand(fish, c.bounds);
+  const obstacle = obstaclePush(c, held ? columnsOf(c.obstacles) : c.obstacles);
+  const rawX = wall.x + obstacle.x;
+  const rawY = wall.y + (held ? Math.min(0, obstacle.y) : obstacle.y);
+  const rawZ = wall.z + obstacle.z;
+  c.avoid = Math.min(1, Math.sqrt(rawX * rawX + rawY * rawY + rawZ * rawZ));
+  c.yawAvoid = yawAvoidShare(c, rawX, rawZ);
+  const force = deflect(rawX, rawY, rawZ, fish.yaw, deflectSide(c), SCRATCH_AVOID);
+  c.avoidX = c.headX + force.x * AVOID_GAIN;
+  c.avoidY = c.headY + force.y * AVOID_GAIN;
+  c.avoidZ = c.headZ + force.z * AVOID_GAIN;
+  c.avoidH = Math.sqrt(c.avoidX * c.avoidX + c.avoidZ * c.avoidZ);
+}
+
+/**
+ * Force des obstacles le long du segment de prospection (`obstacleAvoidance`), en évitement
+ * rapproché (`CLOSE_AVOID_MARGIN`, `CLOSE_AVOID_ZONE`) avec un point visé et `closeAvoid`.
+ *
+ * Poisson qui revient vers son anémone de trop loin (`isLeashReturn`, #1356) et déjà au contact
+ * d'un obstacle (à sa marge ou moins) : la force de la face qu'il touche, pas celle du bout de
+ * la prospection. Au récif de graine 25, un clown nez contre la face d'un bloc collé à la vitre
+ * prospectait jusque dans le bloc, dont la face la plus proche du bout était celle de la vitre :
+ * l'obstacle le poussait vers la vitre, la vitre vers l'anémone, et le retour de l'autre côté ;
+ * il restait des jours sur place (faim à 1,00). Même règle, en nage libre, pour une espèce qui quitte
+ * les poches (`LOITERERS`, #424) : elle longe les coraux de près. Les autres cas gardent la prospection, à
+ * l'octet.
+ */
+function obstaclePush(c: SwimStep, obstacles: readonly Obstacle[]): Vec3 {
+  const { fish } = c;
   const close = c.closeAvoid && c.food !== null;
-  const obstacle = obstacleAvoidance(
+  const clearance = close ? CLOSE_AVOID_MARGIN : c.def.wallMargin;
+  const range = close ? CLOSE_AVOID_ZONE : AVOID_ZONE;
+  if (isLeashReturn(c.food) || (c.food === null && LOITERERS.has(fish.species))) {
+    const { x, y, z } = fish;
+    const touch = obstacleAvoidance(
+      x,
+      y,
+      z,
+      x,
+      y,
+      z,
+      obstacles,
+      clearance,
+      range,
+      SCRATCH_OBSTACLE,
+    );
+    if (touch.x * touch.x + touch.y * touch.y + touch.z * touch.z >= CONTACT_PUSH) {
+      return touch;
+    }
+  }
+  return obstacleAvoidance(
     fish.x,
     fish.y,
     fish.z,
     c.probeX,
     c.probeY,
     c.probeZ,
-    c.obstacles,
-    close ? CLOSE_AVOID_MARGIN : c.def.wallMargin,
-    close ? CLOSE_AVOID_ZONE : AVOID_ZONE,
+    obstacles,
+    clearance,
+    range,
     SCRATCH_OBSTACLE,
   );
-  const rawX = wall.x + obstacle.x;
-  const rawY = wall.y + obstacle.y;
-  const rawZ = wall.z + obstacle.z;
-  c.avoid = Math.min(1, Math.sqrt(rawX * rawX + rawY * rawY + rawZ * rawZ));
-  c.yawAvoid = yawAvoidShare(c, rawX, rawZ);
-  const force = deflect(rawX, rawY, rawZ, fish.yaw, fish.turn, SCRATCH_AVOID);
-  c.avoidX = c.headX + force.x * AVOID_GAIN;
-  c.avoidY = c.headY + force.y * AVOID_GAIN;
-  c.avoidZ = c.headZ + force.z * AVOID_GAIN;
-  c.avoidH = Math.sqrt(c.avoidX * c.avoidX + c.avoidZ * c.avoidZ);
+}
+
+/**
+ * Sens du contournement d'un obstacle (`deflect`) : celui du virage en cours, sauf pour un
+ * poisson qui revient vers son anémone de trop loin (`isLeashReturn`, #1356) : le côté de
+ * l'anémone. Cachée derrière un corail, le clown était tourné d'un côté par l'évitement (sens
+ * du virage en cours) et de l'autre par le point visé : les deux virages s'annulaient, nez
+ * contre la face du corail, et il y restait des jours (graine 25 du récif, trois clowns à 1,00
+ * de faim). Du côté de l'anémone, il longe la face et en fait le tour. La nourriture et le
+ * refuge gardent le sens du virage en cours (essayé sur la nourriture aussi : à la graine 5,
+ * un clown ne mangeait plus rien), comme les autres espèces, à l'octet.
+ */
+function deflectSide(c: SwimStep): number {
+  return isLeashReturn(c.food) && c.foodTurn !== 0 ? c.foodTurn : c.fish.turn;
 }
 
 /**
@@ -218,6 +318,20 @@ function probeInPlace(c: SwimStep): void {
   c.probeZ = fish.z + c.headZ * lookahead;
 }
 
+/**
+ * Vrai si le poisson de `c`, attaché à une anémone (poisson-clown), vise en évitement rapproché
+ * une nourriture posée au fond (#1343). Le clown ne quitte pas son anémone : ce qu'il a manqué
+ * dans la chute, posé au pied de l'anémone, est sa seule part ; la paroi du fond repoussait son
+ * point visé, et il plafonnait à 1,9 à 2,2 cm du granulé, au-delà de `EAT_DISTANCE`. Les autres
+ * poissons de pleine eau laissent le fond aux poissons de fond (corydoras : essayé sur toutes
+ * les espèces, le bac tropical de graine 3 laissait ses corydoras à 0,91 de faim).
+ */
+function picksFloorFood(c: SwimStep): boolean {
+  return (
+    c.def.anemone !== undefined && c.closeAvoid && c.food !== null && c.food.y <= c.bounds.hard.minY
+  );
+}
+
 /** Force des parois (et du bord d'un bassin non rectangulaire) au point visé. */
 function wallPush(c: SwimStep): Vec3 {
   const { probeX, probeY, probeZ } = c;
@@ -228,6 +342,16 @@ function wallPush(c: SwimStep): Vec3 {
     wall.x = 0;
     wall.y = 0;
     wall.z = 0;
+  }
+  if (c.digging || picksFloorFood(c)) {
+    // Fouille tête en bas (#1396), ou poisson attaché à une anémone vers la nourriture posée au
+    // fond (#1343) : le fond ne repousse plus le point visé.
+    wall.y -= proximity(probeY - c.bounds.avoid.minY, AVOID_ZONE);
+  }
+  if (c.ascending && gulpsAir(c.def)) {
+    // Montée vers l'air (issue #1324) : la surface ne repousse plus le point visé ; la boîte
+    // `hard` arrête le poisson juste dessous.
+    wall.y += proximity(c.bounds.avoid.maxY - probeY, AVOID_ZONE);
   }
   const { outline } = c.bounds;
   if (outline === undefined) {
@@ -263,7 +387,8 @@ function yawAvoidShare(c: SwimStep, rawX: number, rawZ: number): number {
 }
 
 /**
- * Espèce de fond : montée à l'inclinaison maximale pendant une remontée, sinon descente
+ * Espèce de fond : montée à l'inclinaison maximale pendant une remontée, descente à
+ * l'inclinaison maximale après avoir avalé de l'air (issue #1324), sinon descente
  * au-dessus de la hauteur préférée. L'évitement (surface, obstacles) garde la priorité.
  */
 export function depthPitchGoal(c: SwimStep, pitchGoal: number): number {
@@ -274,6 +399,9 @@ export function depthPitchGoal(c: SwimStep, pitchGoal: number): number {
   const steep = def.maxPitch * AVOID_PITCH_RATIO;
   if (c.ascending) {
     return def.maxPitch;
+  }
+  if (c.diving) {
+    return -def.maxPitch;
   }
   if (fish.y > bounds.preferredMaxY) {
     const pull = Math.min(1, (fish.y - bounds.preferredMaxY) / DEPTH_PULL_ZONE);
@@ -294,7 +422,7 @@ export function depthPitchGoal(c: SwimStep, pitchGoal: number): number {
  */
 export function nightPitchGoal(c: SwimStep, pitchGoal: number): number {
   const { fish, rest } = c;
-  if (!(rest > 0) || c.food !== null || c.ascending) {
+  if (!(rest > 0) || c.food !== null || c.ascending || c.diving) {
     return pitchGoal;
   }
   const { hard } = c.bounds;

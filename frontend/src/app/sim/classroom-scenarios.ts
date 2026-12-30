@@ -7,6 +7,25 @@ import { DROPSY_SCENARIO } from './classroom-scenario-dropsy';
 import { FRY_SCENARIO } from './classroom-scenario-fry';
 import { QUARANTINE_SCENARIO } from './classroom-scenario-quarantine';
 import { CATAPPA_SCENARIO } from './classroom-scenario-catappa';
+import { CARBON_SCENARIO } from './classroom-scenario-carbon';
+import { PH_DOSES_SCENARIO } from './classroom-scenario-ph-doses';
+import { GLASS_TAP_SCENARIO } from './classroom-scenario-glass-tap';
+import { SHRIMP_COLONY_SCENARIO } from './classroom-scenario-shrimp-colony';
+import { SLUDGE_SCENARIO } from './classroom-scenario-sludge';
+import { SCAVENGERS_SCENARIO } from './classroom-scenario-scavengers';
+import { REEF_ANEMONES_SCENARIO } from './classroom-scenario-reef-anemones';
+import { NIGHT_REST_SCENARIO } from './classroom-scenario-night-rest';
+import { TRANSFER_SCENARIO } from './classroom-scenario-transfer';
+import { GRAZER_SCENARIO } from './classroom-scenario-grazer';
+import { TAP_RINSE_SCENARIO } from './classroom-scenario-tap-rinse';
+import { LAMP_ALGAE_SCENARIO } from './classroom-scenario-lamp-algae';
+import { WEEKEND_FEEDER_SCENARIO } from './classroom-scenario-weekend-feeder';
+import { HARD_WATER_SCENARIO } from './classroom-scenario-hard-water';
+import { NITRATE_PLANTS_SCENARIO } from './classroom-scenario-nitrate-plants';
+import { LONELY_SCHOOL_SCENARIO } from './classroom-scenario-lonely-school';
+import { WHO_EATS_SCENARIO } from './classroom-scenario-who-eats-whom';
+import { DIET_SCENARIO } from './classroom-scenario-diet';
+import { CRAMPED_GOLDFISH_SCENARIO } from './classroom-scenario-cramped-goldfish';
 import { CURRENT_SCENARIO } from './classroom-scenario-current';
 import { FIN_ROT_SCENARIO } from './classroom-scenario-fin-rot';
 import { FUNGUS_SCENARIO } from './classroom-scenario-fungus';
@@ -26,7 +45,7 @@ import { heatCeiling } from './treatment';
 
 /**
  * Scénarios guidés proposés à la classe (#1117, #1118, #1131, #1132, #1133, #1145, #1149, #1172,
- * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, #1242, #1243, #1244, #1245, #1246, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
+ * #1176, #1177, #1178, #1190, #1191, #1192, #1210, #1211, #1225, #1226, #1227, #1228, #1229, #1242, #1243, #1244, #1245, #1246, #1259, #1260, #1261, #1262, #1263, #1274, #1275, #1276, #1277, #1278, #1287, #1288, #1289, #1290, #1291, #1302, #1303, #1304, #1306, ADR 0214), en données : bac de départ, consignes et texte de fin. Chaque affirmation cite sa source
  * (`docs/ECOSYSTEME.md`, `docs/SOINS.md`) ou porte la mention « approximation de jeu ». Aucune consigne ne porte sur
  * une grandeur que la simulation ne calcule pas : l'oxygène dissous n'est pas modélisé, « Trop de
  * poissons » s'en tient donc à l'ammoniaque.
@@ -639,6 +658,25 @@ export const CLASSROOM_SCENARIOS: readonly ClassroomScenario[] = [
   FRY_SCENARIO,
   QUARANTINE_SCENARIO,
   CATAPPA_SCENARIO,
+  CARBON_SCENARIO,
+  PH_DOSES_SCENARIO,
+  GLASS_TAP_SCENARIO,
+  SHRIMP_COLONY_SCENARIO,
+  SLUDGE_SCENARIO,
+  SCAVENGERS_SCENARIO,
+  REEF_ANEMONES_SCENARIO,
+  NIGHT_REST_SCENARIO,
+  TRANSFER_SCENARIO,
+  GRAZER_SCENARIO,
+  TAP_RINSE_SCENARIO,
+  LAMP_ALGAE_SCENARIO,
+  WEEKEND_FEEDER_SCENARIO,
+  HARD_WATER_SCENARIO,
+  NITRATE_PLANTS_SCENARIO,
+  LONELY_SCHOOL_SCENARIO,
+  WHO_EATS_SCENARIO,
+  DIET_SCENARIO,
+  CRAMPED_GOLDFISH_SCENARIO,
 ];
 
 /** Scénario d'identifiant `id`, `undefined` s'il n'existe pas. */

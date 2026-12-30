@@ -143,12 +143,77 @@ const CONDITION_WRITERS: { readonly [K in ScenarioCondition['kind']]: ConditionW
   'dropsy-visible-at-most': (c, w) =>
     w.t('scenario.condition.dropsyVisibleAtMost', { count: c.count }),
   'fry-alive-at-least': (c, w) => w.t('scenario.condition.fryAliveAtLeast', { count: c.count }),
+  'carbon-absent': (_c, w) => w.t('scenario.condition.carbonAbsent'),
+  'ph-regulator-doses-at-most': (c, w) =>
+    w.t('scenario.condition.phRegulatorDosesAtMost', { count: c.doses }),
+  'glass-tap-stress-at-most': (c, w) =>
+    w.t('scenario.condition.glassTapStressAtMost', { count: c.count }),
+  'shrimp-count-at-least': (c, w) =>
+    w.t('scenario.condition.shrimpCountAtLeast', { count: c.count }),
+  'sludge-at-most': (c, w) => w.t('scenario.condition.sludgeAtMost', { count: c.count }),
+  'scavengers-at-least': (c, w) => w.t('scenario.condition.scavengersAtLeast', { count: c.count }),
+  'anemone-guests-at-least': (c, w) =>
+    w.t('scenario.condition.anemoneGuestsAtLeast', { count: c.count }),
+  'night-rest-observed': (c, w) =>
+    w.t('scenario.condition.nightRestObserved', {
+      rest: w.number(c.rest * 100, 0),
+      health: w.number(c.health * 100, 0),
+    }),
+  'transfer-acclimated': (c, w) =>
+    w.t('scenario.condition.transferAcclimated', {
+      species: speciesLabelsIn(w.t, c.species).singular,
+      temperature: w.number(c.temperature, CELSIUS_DIGITS),
+      ph: w.number(c.ph, PH_DIGITS),
+    }),
+  'grazer-balance': (c, w) =>
+    w.t('scenario.condition.grazerBalance', {
+      grazers: c.grazers,
+      coverage: w.number(c.coverage * 100, PERCENT_DIGITS),
+      growth: w.number(c.growth, 0),
+    }),
+  'sponge-clean-bacteria-kept': (c, w) =>
+    w.t('scenario.condition.spongeRinsedGently', {
+      dirt: w.number(c.dirt * 100, PERCENT_DIGITS),
+      maturity: w.number(c.maturity * 100, PERCENT_DIGITS),
+    }),
+  'lighting-balance': (c, w) =>
+    w.t('scenario.condition.lightingBalance', {
+      min: w.number(c.min, HOURS_DIGITS),
+      max: w.number(c.max, HOURS_DIGITS),
+      coverage: w.number(c.coverage * 100, PERCENT_DIGITS),
+      growth: w.number(c.growth, 0),
+    }),
+  'feeder-rations-at-most': (c, w) =>
+    w.t('scenario.condition.feederRationsAtMost', {
+      rations: w.number(c.rations, 0),
+      stock: w.number(c.stock, 0),
+    }),
+  'hardness-compatible-species': (c, w) =>
+    w.t('scenario.condition.hardnessCompatibleSpecies', { count: w.number(c.count, 0) }),
+  'nitrate-algae-at-most': (c, w) =>
+    w.t('scenario.condition.nitrateAlgaeAtMost', {
+      nitrate: w.number(c.nitrate, MG_DIGITS),
+      coverage: w.number(c.coverage * 100, PERCENT_DIGITS),
+    }),
+  'school-complete': (c, w) =>
+    w.t('scenario.condition.schoolComplete', { count: w.number(c.count, 0) }),
+  'neighbours-compatible': (c, w) =>
+    w.t('scenario.condition.neighboursCompatible', { count: w.number(c.count, 0) }),
+  'deficiency-at-most': (c, w) =>
+    w.t('scenario.condition.deficiencyAtMost', {
+      value: w.number(c.deficiency * 100, PERCENT_DIGITS),
+    }),
   'tannins-at-least': (c, w) =>
     w.t('scenario.condition.tanninsAtLeast', { value: w.number(c.strength, TANNINS_DIGITS) }),
   'quarantine-days-at-least': (c, w) =>
     w.t('scenario.condition.quarantineDaysAtLeast', {
       species: speciesLabelsIn(w.t, c.species).singular,
       count: c.days,
+    }),
+  'capacity-respected-with-animals': (c, w) =>
+    w.t('scenario.condition.capacityRespected', {
+      count: w.number(c.count, 0),
+      species: speciesLabelsIn(w.t, c.species).plural,
     }),
 };
 

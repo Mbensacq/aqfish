@@ -25,9 +25,8 @@ import { clampRoom, DEFAULT_ROOM, isRoomAvailable, type Room, type RoomBlock } f
 import type { Box3 } from '../sim/tank';
 import type { DecorPick } from './decor-pick';
 import { type EffectLayer, updateVisibleEffects } from './effect-layer';
-import type { BehaviorFrame } from './fish-layer';
+import { writeBehaviorFrame, type BehaviorFrame, type WritableBehaviorFrame } from './fish-pose';
 import { scenePixelsPerMeter } from './food-size';
-import { isObliqueView } from './rain-layer';
 import type { FreeCameraInput, FreeCameraState } from './free-camera';
 import { CameraController, createOrbitControls, type CameraHost } from './camera-controller';
 import { DragController, type DecorDragListener, type DragHost } from './drag-controller';
@@ -107,7 +106,7 @@ export class AquariumView {
   /** Facteurs des mouvements décoratifs (#406) : `FULL_MOTION` sauf mouvements réduits. */
   private motion: MotionFactors = FULL_MOTION;
   /** Contexte des gestes passé aux couches de poissons, réécrit par `updateFish` (#433). */
-  private readonly behaviorFrame = { time: 0, landedFood: false, motion: 1 };
+  private readonly behaviorFrame: WritableBehaviorFrame = { time: 0, landedFood: false, motion: 1 };
   /** Horloges de l'eau et de la pluie (#409) : ralenties sans saut de phase à la bascule. */
   private readonly waterClock = new DecorClock();
   private readonly rainClock = new DecorClock();
@@ -268,7 +267,7 @@ export class AquariumView {
     entities: readonly Fish[],
     alpha: number,
     seed = 0,
-    behavior: { readonly time: number; readonly landedFood: boolean } | null = null,
+    behavior: Omit<BehaviorFrame, 'motion'> | null = null,
     dead?: readonly Fish[],
   ): void {
     if (this.disposed) {
@@ -276,18 +275,12 @@ export class AquariumView {
     }
     // Gestes des comportements (#427) : leur part mobile suit « Réduire les mouvements ».
     // Objet de l'instance réécrit à chaque appel (#433) : aucune allocation par image.
-    let frame: BehaviorFrame | null = null;
-    if (behavior !== null) {
-      const reused = this.behaviorFrame;
-      reused.time = behavior.time;
-      reused.landedFood = behavior.landedFood;
-      reused.motion = this.motion.behaviorGesture;
-      frame = reused;
-    }
-    for (const layer of this.layers.fish) {
-      // Corps (#582) après les vivants, grisés et retournés.
-      layer.update(entities, alpha, seed, frame, dead);
-    }
+    // Temps, granulé posé et ronds à la surface (#1366) recopiés, puis facteur des gestes.
+    const motion = this.motion.behaviorGesture;
+    const frame =
+      behavior && writeBehaviorFrame(this.behaviorFrame, behavior, motion, behavior.surfaceY);
+    // Corps (#582) après les vivants ; nuages de sable de la fouille (#1364).
+    this.layers.updateFish(entities, alpha, seed, frame, dead);
     this.layers.alertHighlight.update(entities, alpha);
   }
 
@@ -330,7 +323,7 @@ export class AquariumView {
    */
   setReducedMotion(reduced: boolean): void {
     this.motion = motionFactors(reduced);
-    this.layers.current.setStill(reduced);
+    this.layers.setStill(reduced);
     this.waterClock.setRate(this.motion.waterWave, this.decorTime);
     this.rainClock.setRate(this.motion.rainSpeed, this.decorTime);
     this.raysClock.setRate(this.motion.lightRays, this.decorTime);
@@ -986,8 +979,8 @@ export class AquariumView {
       z,
       scenePixelsPerMeter(1, this.camera.fov, this.frames.targetSize.height),
     );
-    // Ronds de pluie vus de biais (#125) : rond extérieur seul, plus clair.
-    this.layers.rain.setObliqueView(isObliqueView(this.cameraPosition(), this.cameraTarget()));
+    // Pluie vue de biais (#125, #128) : ronds simplifiés, gouttes devant le terrain seulement.
+    this.layers.rain.setView(this.cameraPosition(), this.cameraTarget());
   }
 
   /** Vrai en caméra libre (#343). */

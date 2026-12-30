@@ -113,6 +113,36 @@ test.describe('Vue fond d’écran (#279)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('paquet sans fichier : la sauvegarde locale est reprise (#349)', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    // Le serveur de développement n'a pas de dossier à lister : le fichier absent répond 404.
+    await page.route('**/aqfish-fond.json', (route) => route.fulfill({ status: 404, body: '' }));
+    await asPackage(page);
+    await page.addInitScript(
+      (save) => window.localStorage.setItem('aqfish.sauvegarde', save),
+      EXAMPLE,
+    );
+    await page.goto('/?fond=1');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-fond', 'sauvegarde');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-mode', 'decor');
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('sauvegarde en mode soins : la vue garde son mode (#1434)', async ({ page }) => {
+    const save = JSON.parse(EXAMPLE);
+    save.careMode = 'soins';
+    await page.addInitScript(
+      (text) => window.localStorage.setItem('aqfish.sauvegarde', text),
+      JSON.stringify(save),
+    );
+    await page.goto('/?fond=1');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-fond', 'sauvegarde');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-mode', 'soins');
+  });
+
   test('fichier invalide : scène par défaut ; cadence limitée ; pause page masquée', async ({
     page,
   }) => {
@@ -123,6 +153,8 @@ test.describe('Vue fond d’écran (#279)', () => {
     await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-fond', 'defaut');
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-environment', 'tropical');
+    // La vue ne permet pas de nourrir : la scène par défaut est en mode décor (#1434).
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-mode', 'decor');
 
     // Cadence : au plus 15 images par seconde (rendus comptés sur 4 s).
     const rendered = await page.evaluate(async () => {

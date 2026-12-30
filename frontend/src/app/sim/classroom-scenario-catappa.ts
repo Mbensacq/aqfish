@@ -38,7 +38,10 @@ export const CATAPPA_LEAVES = 2;
 /**
  * Réserve de tanins à atteindre (`tannins-at-least`) : plus d'une feuille neuve. Une feuille
  * seule (réserve 1) ne la remplit pas ; deux feuilles neuves la remplissent tant que leur réserve
- * n'a pas baissé d'un quart (une demi-heure de jeu après la pose).
+ * n'a pas baissé d'un quart : 1 800 s de simulation après la pose, soit un jour et demi de jeu
+ * (`CATAPPA_DECAY_SECONDS` sur `DEFAULT_DAY_LENGTH_SECONDS`). Les consignes se cochent dans
+ * l'ordre : deux feuilles posées avant le test de l'eau peuvent s'épuiser avant d'être comptées,
+ * l'indice de la consigne dit alors d'en poser une troisième (#1256, ADR 0214).
  */
 export const CATAPPA_TANNINS = 1.5;
 
@@ -79,7 +82,7 @@ export const CATAPPA_SCENARIO: ClassroomScenario = {
       title: 'Poser des feuilles de catappa',
       action: `Réglages, Soins et produits : « Ajouter une feuille de catappa », ${CATAPPA_LEAVES} fois.`,
       why: 'La feuille de catappa (amandier tropical) libère des tanins qui teintent l’eau de brun et l’acidifient un peu (Seachem). Une seule feuille agit trop lentement dans ce grand bac de 288 litres.',
-      hint: 'Le bouton est dans Réglages, partie Soins et produits ; chaque clic pose une feuille neuve au fond.',
+      hint: 'Le bouton est dans Réglages, partie Soins et produits ; chaque clic pose une feuille neuve au fond. Deux feuilles posées avant le test de l’eau s’épuisent en un jour et demi de jeu : posez-en alors une troisième.',
       condition: { kind: 'tannins-at-least', strength: CATAPPA_TANNINS },
     },
     {

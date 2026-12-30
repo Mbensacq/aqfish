@@ -1,6 +1,7 @@
+import type { Locale } from '../../core/i18n/i18n';
 import type { PopulationCounts } from '../../sim/population';
 import { SPECIES } from '../../sim/species';
-import type { CatalogEntry } from '../../sim/species-catalog';
+import type { CatalogEntry, SpeciesLabels } from '../../sim/species-catalog';
 import { INVERTEBRATES } from '../../sim/treatment';
 import type { MessageKey } from '../i18n/catalog-fr';
 import type { Translate } from '../i18n/i18n';
@@ -100,6 +101,31 @@ export function populationTiles(
   sort: PopulationSort,
 ): readonly CatalogEntry[] {
   return catalog.filter((entry) => passes(entry, filter, counts)).sort(comparator(sort, counts));
+}
+
+/**
+ * Part permise de l'échelle d'un curseur d'effectif (#204), de 0 (rien n'est permis) à 1
+ * exclu, quand la place restante `max` est sous le maximum `maxCount` de l'espèce ; `null` si
+ * toute l'échelle est permise, ou sans échelle (`maxCount` nul ou non fini, `max` non fini).
+ */
+export function allowedSliderShare(max: number, maxCount: number): number | null {
+  if (!Number.isFinite(max) || !Number.isFinite(maxCount) || maxCount <= 0 || max >= maxCount) {
+    return null;
+  }
+  return Math.max(0, max) / maxCount;
+}
+
+/**
+ * Effectif suivi du nom de l'espèce, accordé selon la langue (#1437) : « 0 néon », « 1 néon »,
+ * « 2 néons » ; « 0 neon tetras » en anglais, où zéro prend le pluriel.
+ */
+export function speciesCountText(
+  count: number,
+  { singular, plural }: SpeciesLabels,
+  locale: Locale,
+): string {
+  const isSingular = new Intl.PluralRules(locale).select(count) === 'one';
+  return `${count} ${isSingular ? singular : plural}`;
 }
 
 /** Clés d'un compte : zéro, un, plusieurs. */

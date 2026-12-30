@@ -119,6 +119,8 @@ export const ALERTS_EN: Readonly<Record<keyof typeof ALERTS_FR, string>> = {
   'alerts.algae.growing': 'Algae spreading',
   'alerts.algae.cause': 'lighting too long or high nitrate; glass {percent}% covered',
   'alerts.algae.action': 'Use the scraper (bottom bar), reduce the lighting and change the water',
+  'alerts.algae.reefCause': 'high nitrate; glass {percent}% covered',
+  'alerts.algae.reefAction': 'Use the scraper (bottom bar) and change the water',
   'alerts.severity.critique': 'Critical',
   'alerts.severity.attention': 'Warning',
   'alerts.announcement.none': 'No alerts.',

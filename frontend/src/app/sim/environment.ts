@@ -374,7 +374,8 @@ export const REEF: Environment = {
   // les deux tons du récif, `eauRecif` (volume) et `eauRecifClaire` (surface).
   water: { body: 'neonBleu', surface: 'neonBleu' },
   // Violets des coraux (issue #149), orange des poissons-clowns (issue #150) et bleu des
-  // chirurgiens (issue #151) : absents de la palette commune.
+  // chirurgiens (issue #151) : absents de la palette commune ; puis leurs versions de nuit
+  // (issue #164, ADR 0227).
   tones: [
     'eauRecif',
     'eauRecifClaire',
@@ -382,6 +383,9 @@ export const REEF: Environment = {
     'corailVioletClair',
     'clownOrange',
     'chirurgienBleu',
+    'clownOrangeNuit',
+    'chirurgienBleuNuit',
+    'chirurgienJauneNuit',
   ],
   // Sable corallien : blanc cassé ; vu de côté, il reste blanc sous l'eau bleue ; vu de
   // dessus, à travers la surface bleue, il se lit en eau très claire, comme un lagon.

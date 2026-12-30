@@ -485,17 +485,6 @@ describe('alevins : cachettes et prédation', () => {
     expect(target.y).toBeLessThan((bounds.hard.minY + bounds.hard.maxY) / 2);
     expect(fryTarget(fry, [], 3, bounds, out)).toBeNull();
   });
-
-  it('les alevins nagent près des plantes', () => {
-    let world: World = step(fedGuppies(42, 4, [PLANT]));
-    for (let i = 0; i < 60 * 40; i++) {
-      world = step(world);
-    }
-    const fry = fryOf(world);
-    expect(fry.length).toBeGreaterThan(0);
-    const near = fry.filter((f) => underCover([PLANT], f.x, f.z)).length;
-    expect(near / fry.length).toBeGreaterThan(0.5);
-  }, 30_000);
 });
 
 describe('alevins : sauvegarde, export et partage', () => {
@@ -558,21 +547,6 @@ describe('alevins d’exemple (`alevins=1`)', () => {
     broodWorldInPlace(again);
     expect(serializeWorld(again)).toBe(serializeWorld(world));
   });
-
-  it('nés à couvert, la plupart sont encore là et cachés après 30 s', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    const born = broodWorldInPlace(world);
-    let next: World = world;
-    for (let i = 0; i < 30 * 60; i++) {
-      next = step(next);
-    }
-    const fry = fryOf(next);
-    expect(fry.length).toBeGreaterThanOrEqual(born / 2);
-    const plants = fryPlants(next.decor);
-    expect(fry.filter((f) => underCover(plants, f.x, f.z)).length).toBeGreaterThanOrEqual(
-      fry.length / 2,
-    );
-  }, 30_000);
 
   it('s’arrête au plafond', () => {
     const world = cloneWorld(

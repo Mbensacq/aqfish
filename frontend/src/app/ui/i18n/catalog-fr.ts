@@ -20,6 +20,7 @@ import { SAVE_FR } from './catalog-save-fr';
 import { SCENARIO_HINTS_FR } from './catalog-scenario-hints-fr';
 import { SCENARIO_DISEASES_FR } from './catalog-scenario-diseases-fr';
 import { SCENARIO_WATER_CARE_FR } from './catalog-scenario-water-care-fr';
+import { SCENARIO_PRODUCTS_FR } from './catalog-scenario-products-fr';
 import { COMMANDS_FR } from './catalog-commands-fr';
 import { GESTURES_FR } from './catalog-gestures-fr';
 import { SHEET_FR } from './catalog-sheet-fr';
@@ -340,6 +341,7 @@ export const FR = {
   ...CLASSROOM_FR,
   ...SCENARIO_DISEASES_FR,
   ...SCENARIO_WATER_CARE_FR,
+  ...SCENARIO_PRODUCTS_FR,
   // Refus d’un scénario importé (#1194, #1204).
   ...IMPORT_FR,
   // Indices des consignes des scénarios guidés (#1180).

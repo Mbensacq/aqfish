@@ -13,6 +13,7 @@ import {
   type ScenarioView,
 } from '../../sim/classroom-scenario';
 import { classroomScenarioById } from '../../sim/classroom-scenarios';
+import { createDayClock } from '../../sim/daylight';
 import { quarantineFacts, type QuarantineView } from '../../sim/quarantine';
 import { serializeWorld } from '../../sim/save';
 import { startCurve, updateCurve, type ScenarioCurve } from '../../sim/scenario-curve';
@@ -31,6 +32,17 @@ import { ScenarioCompletions } from './scenario-completions';
 
 /** Vitesse de départ d'un scénario : le cycle de l'azote dure des jours de jeu. */
 const SCENARIO_SETTINGS: SaveSettings = { ...DEFAULT_SAVE_SETTINGS, speed: 4 };
+
+/**
+ * Réglages du bac de départ de `scenario` : ceux des scénarios, horloge en marche à l'heure de
+ * départ demandée (#1276), midi sinon.
+ */
+function scenarioSettings(scenario: ClassroomScenario): SaveSettings {
+  const hour = scenario.start.startHour;
+  return hour === undefined
+    ? SCENARIO_SETTINGS
+    : { ...SCENARIO_SETTINGS, clock: createDayClock(hour) };
+}
 
 /** Mesure d'un composé suivi par une consigne, en mg/L. */
 export interface ScenarioMeasure {
@@ -56,6 +68,11 @@ export interface ScenarioHost {
    * quarantaine. Absent : aucune quarantaine.
    */
   quarantine?(): QuarantineView;
+  /**
+   * Heure de la journée affichée, dans [0, 24) (`null` avant le démarrage, #1276) : lue par les
+   * consignes du repos de nuit. Absente : plein jour.
+   */
+  readonly hour?: number | null;
 }
 
 /**
@@ -215,7 +232,7 @@ export class ClassroomScenarioSession {
     if (!host) {
       return false;
     }
-    const text = serializeWorld(scenarioStartWorld(scenario), SCENARIO_SETTINGS);
+    const text = serializeWorld(scenarioStartWorld(scenario), scenarioSettings(scenario));
     const running = this.scenario() !== null;
     host.saves.suspendAutosave();
     if (!host.importSave(text)) {
@@ -229,7 +246,7 @@ export class ClassroomScenarioSession {
     }
     this.scenario.set(scenario);
     this.importedScenario.set(imported);
-    const facts = scenarioFacts(host.world);
+    const facts = scenarioFacts(host.world, undefined, host.hour ?? null);
     this.progress.set(startScenario(scenario, facts));
     this.compounds.set(facts.compounds);
     this.peaks.set(startPeaks(facts));
@@ -282,8 +299,10 @@ export class ClassroomScenarioSession {
     }
     // Avant le nouveau relevé : l'indice compte s'il était affiché quand la consigne a été faite.
     const hinted = this.hintShown();
-    const view = this.host()?.quarantine?.();
-    const facts = scenarioFacts(world, view === undefined ? undefined : quarantineFacts(view));
+    const host = this.host();
+    const view = host?.quarantine?.();
+    const quarantine = view === undefined ? undefined : quarantineFacts(view);
+    const facts = scenarioFacts(world, quarantine, host?.hour ?? null);
     this.compounds.set(facts.compounds);
     this.peaks.update((peaks) => (peaks ? updatePeaks(peaks, facts) : startPeaks(facts)));
     this.curve.update((curve) =>

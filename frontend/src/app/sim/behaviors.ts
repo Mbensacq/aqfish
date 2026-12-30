@@ -1,13 +1,26 @@
 import { deriveSeed } from '../core/random/prng';
+import {
+  BURROW_REACH,
+  dartPellet,
+  lookAtNearestInPlace,
+  WATCH_DART_RADIUS,
+  watchLight,
+  type BurrowHold,
+} from './burrow-watch';
 import { isLanded, type FoodPellet } from './food';
 import type { Vec3 } from './flocking';
+import { isParadingMale, paradePartner, paradeSpot } from './guppy-parade';
+import type { DecorItem } from './decor';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import type { SpeciesId } from './species';
+import { digShare } from './floor-dig';
 import type { Fish, SwimBounds } from './swimmer';
 
 /**
  * Comportements propres à l'espèce (issue #427, ADR 0106) : broutage des vitres, fouille du
- * sable, défense d'un territoire.
+ * sable, défense d'un territoire ; parade du guppy mâle (issue #1327, `sim/guppy-parade.ts`) ;
+ * guet du gobie à l'entrée de son terrier (issue #1380, `sim/burrow-watch.ts`) ; picorage des
+ * roches par le chirurgien bleu (issue #1394, `sim/rock-graze.ts`).
  *
  * Chaque comportement suit un **calendrier sans état** : le temps simulé est découpé en
  * fenêtres de `period` secondes ; dans chaque fenêtre, un épisode de durée et de début tirés
@@ -25,7 +38,8 @@ import type { Fish, SwimBounds } from './swimmer';
  */
 
 /** Comportements de la simulation. */
-export type BehaviorKind = 'broutage' | 'fouille' | 'territoire';
+export type BehaviorKind =
+  'broutage' | 'fouille' | 'bascule' | 'territoire' | 'parade' | 'guet' | 'picorage';
 
 /** Calendrier d'un comportement. */
 export interface BehaviorParams {
@@ -43,6 +57,16 @@ const FOUILLE: BehaviorParams = Object.freeze({
   minDuration: 5,
   maxDuration: 9,
 });
+/**
+ * Fouille tête en bas (#1396) : épisodes plus longs que ceux du corydora, le temps de descendre
+ * de la pleine eau (approximation de jeu).
+ */
+const BASCULE: BehaviorParams = Object.freeze({
+  kind: 'bascule',
+  period: 24,
+  minDuration: 14,
+  maxDuration: 20,
+});
 const BROUTAGE: BehaviorParams = Object.freeze({
   kind: 'broutage',
   period: 40,
@@ -55,10 +79,34 @@ const TERRITOIRE: BehaviorParams = Object.freeze({
   minDuration: 4,
   maxDuration: 8,
 });
+/** Parade du guppy mâle : un épisode de 5 à 9 s toutes les 25 s au plus (approximation de jeu). */
+const PARADE: BehaviorParams = Object.freeze({
+  kind: 'parade',
+  period: 25,
+  minDuration: 5,
+  maxDuration: 9,
+});
+
+/** Guet du gobie au terrier : un épisode de 15 à 30 s toutes les 45 s au plus (jeu). */
+const GUET: BehaviorParams = Object.freeze({
+  kind: 'guet',
+  period: 45,
+  minDuration: 15,
+  maxDuration: 30,
+});
+
+/** Picorage des roches : un épisode de 14 à 24 s toutes les 40 s au plus (approximation de jeu). */
+const PICORAGE: BehaviorParams = Object.freeze({
+  kind: 'picorage',
+  period: 40,
+  minDuration: 14,
+  maxDuration: 24,
+});
 
 /**
  * Espèces concernées : corydora (fouille), ancistrus et otocinclus (broutage), gourami et
- * gramma (territoire). Les autres n'ont aucun comportement : leur nage ne change pas.
+ * gramma (territoire), guppy (parade des mâles seulement), gobie (guet au terrier), chirurgien
+ * (picorage des roches), koï et poisson rouge (fouille tête en bas). Les autres n'ont aucun comportement : leur nage ne change pas.
  */
 export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParams>>> =
   Object.freeze({
@@ -67,6 +115,11 @@ export const SPECIES_BEHAVIORS: Readonly<Partial<Record<SpeciesId, BehaviorParam
     otocinclus: BROUTAGE,
     gourami: TERRITOIRE,
     gramma: TERRITOIRE,
+    guppy: PARADE,
+    gobie: GUET,
+    chirurgien: PICORAGE,
+    koi: BASCULE,
+    rouge: BASCULE,
   });
 
 /** Comportement de l'espèce, ou `null`. */
@@ -120,6 +173,10 @@ export function hasLandedFood(food: readonly FoodPellet[]): boolean {
 /**
  * Comportement en cours d'un poisson (épisode actif, et granulé posé pour la fouille), ou
  * `null`. Lu par le rendu pour le geste ; la simulation y ajoute les conditions de cible.
+ * La parade, elle, exige un guppy mâle adulte et une femelle adulte proche parmi `fishes`
+ * (`paradePartner`) : sans femelle, ni point visé ni frémissement.
+ *
+ * La fouille tête en bas (#1396) se lit de la posture du poisson (`digShare`), pas du calendrier.
  *
  * Choix assumé (#433) : le geste suit l'**épisode**, pas la cible effective. Il peut donc
  * s'afficher sans point visé (nourriture prioritaire, broutage dans un bassin non
@@ -133,12 +190,29 @@ export function activeBehavior(
   seed: number,
   time: number,
   landedFood: boolean,
+  fishes: readonly Fish[] = NO_FISHES,
 ): BehaviorKind | null {
   const params = SPECIES_BEHAVIORS[fish.species];
   if (params === undefined || (params.kind === 'fouille' && !landedFood)) {
     return null;
   }
-  return boutRemaining(params, seed, fish.id, time) > 0 ? params.kind : null;
+  if (params.kind === 'bascule') {
+    return digShare(fish) > 0 ? 'bascule' : null;
+  }
+  if (boutRemaining(params, seed, fish.id, time) <= 0) {
+    return null;
+  }
+  if (params.kind === 'parade' && !paradesNow(fish, seed, fishes)) {
+    return null;
+  }
+  return params.kind;
+}
+
+const NO_FISHES: readonly Fish[] = Object.freeze([]);
+
+/** Vrai si `fish` est un guppy mâle adulte avec une femelle adulte à portée (hors calendrier). */
+function paradesNow(fish: Fish, seed: number, fishes: readonly Fish[]): boolean {
+  return isParadingMale(fish, seed) && paradePartner(fish, fishes, seed) !== null;
 }
 
 /** Distance du point visé devant le museau pendant la fouille, en mètres. */
@@ -293,9 +367,22 @@ export interface BehaviorContext {
   readonly time: number;
   /** Au moins un granulé posé (`hasLandedFood`). */
   readonly landedFood: boolean;
+  /**
+   * De la nourriture dans le bac, en chute ou posée (#1327) : aucune parade ne commence alors,
+   * le mâle reste disponible pour le repas. Absent : aucune.
+   */
+  readonly foodInTank?: boolean;
   /** Tous les poissons du bac (intrus possibles), positions du début du pas. */
   readonly fishes: readonly Fish[];
   readonly obstacles: readonly Obstacle[];
+  /** Granulés du bac (sortie du guetteur, #1380) ; absent : aucun. */
+  readonly food?: readonly FoodPellet[];
+  /** Intensité du jour (guet seulement de jour, #1380) ; absente : plein jour. */
+  readonly intensity?: number;
+  /** Décor du bac (roches à picorer, #1394) ; absent : aucun. */
+  readonly decor?: readonly DecorItem[];
+  /** Des algues dans le bac (#1394) ; absent : aucune, donc aucun picorage. */
+  readonly algae?: boolean;
 }
 
 /**
@@ -304,13 +391,18 @@ export interface BehaviorContext {
  *
  * - **fouille** : granulé posé dans le bac ; point du sable devant le museau (le corydora
  *   descend et avance le nez au sol) ;
+ * - **bascule** : comme la fouille, pour un adulte ; la nage bascule au fond (`sim/floor-dig.ts`) ;
  * - **broutage** : point de la vitre la plus proche, à une hauteur tirée pour l'épisode,
  *   avancé de `GRAZE_AHEAD` le long de la vitre (sens tiré lui aussi) ; aucune cible dans un
  *   bassin non rectangulaire (`bounds.outline`) ;
+ * - **parade** : guppy mâle adulte ; flanc de la femelle adulte la plus proche (`paradeSpot`) ;
  * - **territoire** : retour vers le centre hors du rayon, à tout moment ; pendant un épisode,
  *   charge vers l'intrus (autre espèce) le plus proche du centre dans le rayon, arrêtée à
  *   `CHARGE_STOP_LENGTHS` longueurs de lui. Jamais de contact voulu ni de dégât : la santé
- *   n'est pas touchée.
+ *   n'est pas touchée ;
+ * - **guet** : de jour, pendant un épisode ; granulé à moins de `WATCH_DART_RADIUS` de
+ *   l'entrée du terrier (`burrowHome`), sinon retour à l'entrée ;
+ * - **picorage** : aucun ici, voir `rockGrazeSpot` (`sim/rock-graze-target.ts`).
  */
 export function behaviorTarget(
   fish: Fish,
@@ -327,11 +419,194 @@ export function behaviorTarget(
   switch (params.kind) {
     case 'fouille':
       return forageTarget(fish, params, bounds, ctx, out);
+    case 'bascule':
+      // Un alevin reste dans ses plantes (`fryTarget`).
+      return fish.growth === undefined ? forageTarget(fish, params, bounds, ctx, out) : null;
     case 'broutage':
       return grazeTarget(fish, params, bounds, ctx, out);
     case 'territoire':
       return territoryTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
+    case 'parade':
+      return paradeTarget(fish, params, { bodyLength, wallMargin, bounds }, ctx, out);
+    case 'guet':
+      return watchTarget(fish, wallMargin, bounds, ctx, out);
+    case 'picorage':
+      return null; // point d'arrêt choisi à part (`sim/rock-graze-target.ts`)
   }
+}
+
+/**
+ * Terriers candidats d'un guetteur : il gagne le plus proche de lui (`burrowHome`). Au récif,
+ * beaucoup de candidats tombent sur un corail : avec 6, certains gobies n'en avaient aucun, ou
+ * un seul à l'autre bout du bac (#1400).
+ */
+export const BURROW_CANDIDATES = 12;
+/** Décalage de l'identifiant d'un candidat au suivant (clés distinctes du cache). */
+const BURROW_KEY_STEP = 0x100000;
+const SCRATCH_CANDIDATE: Vec3 = { x: 0, y: 0, z: 0 };
+
+/**
+ * Entrée du terrier d'un guetteur `fish` : parmi `BURROW_CANDIDATES` points tirés comme un
+ * centre de territoire (`cachedTerritoryHome`, identifiant décalé de `BURROW_KEY_STEP` d'un
+ * candidat au suivant), ramenés au ras du sable (`bounds.hard.minY`) et à `margin` au moins
+ * de tout obstacle à cette hauteur, le plus proche de lui à l'horizontale (le premier à
+ * égalité). Plusieurs terriers plutôt qu'un : au récif, encombré, un terrier unique est souvent
+ * derrière un corail que le poisson ne sait pas contourner. Le guetteur s'y rend en évitement
+ * rapproché (`holdInto`, `sim/world-behavior-targets.ts`, #1400). `null` si aucun candidat.
+ */
+export function burrowHome(
+  fish: Pick<Fish, 'id' | 'x' | 'z'>,
+  seed: number,
+  bounds: SwimBounds,
+  obstacles: readonly Obstacle[],
+  margin: number,
+  out: Vec3,
+): Vec3 | null {
+  const floorY = bounds.hard.minY;
+  let best = Number.POSITIVE_INFINITY;
+  for (let k = 0; k < BURROW_CANDIDATES; k++) {
+    const key = fish.id + k * BURROW_KEY_STEP;
+    const c = cachedTerritoryHome(seed, key, bounds, obstacles, margin, SCRATCH_CANDIDATE);
+    if (c === null) {
+      continue;
+    }
+    const d2 = (c.x - fish.x) * (c.x - fish.x) + (c.z - fish.z) * (c.z - fish.z);
+    if (d2 < best && clearAt(c.x, floorY, c.z, obstacles, margin)) {
+      best = d2;
+      out.x = c.x;
+      out.y = floorY;
+      out.z = c.z;
+    }
+  }
+  return best === Number.POSITIVE_INFINITY ? null : out;
+}
+
+/** Vrai si (x, y, z) est à `margin` au moins de tout obstacle. */
+function clearAt(
+  x: number,
+  y: number,
+  z: number,
+  obstacles: readonly Obstacle[],
+  margin: number,
+): boolean {
+  for (const o of obstacles) {
+    if (obstacleDistance(o, x, y, z, SCRATCH_NORMAL) < margin) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Vrai si `fish` guette (ou picore) maintenant : épisode en cours et jour (`watchLight`). */
+export function watchesNow(fish: Fish, params: BehaviorParams, ctx: BehaviorContext): boolean {
+  return watchLight(ctx.intensity) && boutRemaining(params, ctx.seed, fish.id, ctx.time) > 0;
+}
+
+const NO_FOOD: readonly FoodPellet[] = Object.freeze([]);
+
+/** Guet d'un poisson au pas courant (`watchInto`). */
+export interface WatchStep {
+  /** Point visé : granulé tout proche de l'entrée (sortie), sinon l'entrée du terrier. */
+  readonly target: Vec3;
+  /** Vrai si le poisson se tient à son terrier : `hold` est alors renseigné. */
+  holding: boolean;
+  readonly hold: BurrowHold;
+}
+
+/** Guet vide, à passer à `watchInto`. */
+export function createWatchStep(): WatchStep {
+  return {
+    target: { x: 0, y: 0, z: 0 },
+    holding: false,
+    hold: { x: 0, y: 0, z: 0, look: false, lookX: 0, lookZ: 0 },
+  };
+}
+
+/**
+ * Guet de `fish` au pas courant, écrit dans `out` ; `false` (sans point visé ni tenue) hors
+ * d'un épisode de guet de jour, ou sans terrier. Il se tient au terrier (`out.holding`) si
+ * aucun granulé n'est à moins de `WATCH_DART_RADIUS` de l'entrée (sinon il sort) et s'il est à
+ * moins de `BURROW_REACH` d'elle (à l'horizontale) ; l'animal suivi des yeux est le plus proche
+ * de `ctx.fishes`. Le terrier n'est cherché qu'une fois (#1389).
+ */
+export function watchInto(
+  fish: Fish,
+  margin: number,
+  bounds: SwimBounds,
+  ctx: BehaviorContext,
+  out: WatchStep,
+): boolean {
+  out.holding = false;
+  const params = SPECIES_BEHAVIORS[fish.species];
+  if (params?.kind !== 'guet' || !watchesNow(fish, params, ctx)) {
+    return false;
+  }
+  const { target, hold } = out;
+  if (burrowHome(fish, ctx.seed, bounds, ctx.obstacles, margin, target) === null) {
+    return false;
+  }
+  const pellet = dartPellet(target, ctx.food ?? NO_FOOD, WATCH_DART_RADIUS);
+  if (pellet !== null) {
+    target.x = pellet.x;
+    target.y = pellet.y;
+    target.z = pellet.z;
+    return true;
+  }
+  const dx = fish.x - target.x;
+  const dz = fish.z - target.z;
+  if (dx * dx + dz * dz < BURROW_REACH * BURROW_REACH) {
+    out.holding = true;
+    hold.x = target.x;
+    hold.y = target.y;
+    hold.z = target.z;
+    lookAtNearestInPlace(fish, ctx.fishes, hold);
+  }
+  return true;
+}
+
+const SCRATCH_WATCH = createWatchStep();
+
+/** Guet : point visé de `watchInto`, copié dans `out` ; `null` hors guet. */
+function watchTarget(
+  fish: Fish,
+  margin: number,
+  bounds: SwimBounds,
+  ctx: BehaviorContext,
+  out: Vec3,
+): Vec3 | null {
+  if (!watchInto(fish, margin, bounds, ctx, SCRATCH_WATCH)) {
+    return null;
+  }
+  const { target } = SCRATCH_WATCH;
+  out.x = target.x;
+  out.y = target.y;
+  out.z = target.z;
+  return out;
+}
+
+/**
+ * Parade : guppy mâle adulte pendant un épisode, femelle adulte à portée, aucune nourriture
+ * dans le bac ; point de son flanc (`paradeSpot`). Aucune cible sinon.
+ */
+function paradeTarget(
+  fish: Fish,
+  params: BehaviorParams,
+  suitor: Defender,
+  ctx: BehaviorContext,
+  out: Vec3,
+): Vec3 | null {
+  if (
+    ctx.foodInTank === true ||
+    boutRemaining(params, ctx.seed, fish.id, ctx.time) <= 0 ||
+    !isParadingMale(fish, ctx.seed)
+  ) {
+    return null;
+  }
+  const partner = paradePartner(fish, ctx.fishes, ctx.seed);
+  if (partner === null) {
+    return null;
+  }
+  return paradeSpot(fish, partner, suitor.bodyLength, suitor.bounds, out);
 }
 
 /**
@@ -403,7 +678,7 @@ function placeOnNearestPane(fish: Fish, hard: SwimBounds['hard'], ahead: number,
   }
 }
 
-/** Gabarit d'un défenseur de territoire : taille, marge aux obstacles et bornes de nage. */
+/** Gabarit d'un poisson qui en vise un autre (défenseur, prétendant) : taille, marge, bornes. */
 interface Defender {
   readonly bodyLength: number;
   readonly wallMargin: number;
@@ -497,12 +772,18 @@ export const FORAGE_TILT = 0.35;
 /** Hochement de la fouille : amplitude (rad) et fréquence (Hz). */
 export const FORAGE_BOB = 0.15;
 export const FORAGE_BOB_HZ = 2.5;
+/** Hochement de la fouille tête en bas (#1396) : amplitude (rad) et fréquence (Hz). */
+export const DIG_BOB = 0.12;
+export const DIG_BOB_HZ = 1.5;
 /** Râpe du broutage : frétillement latéral, amplitude (rad) et fréquence (Hz). */
 export const GRAZE_RASP = 0.12;
 export const GRAZE_RASP_HZ = 3;
 /** Parade de défense : frémissement latéral, amplitude (rad) et fréquence (Hz). */
 export const DISPLAY_QUIVER = 0.2;
 export const DISPLAY_QUIVER_HZ = 5;
+/** Parade du guppy mâle : frémissement du corps, amplitude (rad) et fréquence (Hz). */
+export const PARADE_QUIVER = 0.25;
+export const PARADE_QUIVER_HZ = 7;
 
 /**
  * Geste du comportement `kind` au temps `time` (secondes simulées), écrit dans `out`. La part
@@ -530,12 +811,21 @@ export function behaviorGesture(
       out.pitch =
         -FORAGE_TILT + FORAGE_BOB * m * Math.sin(2 * Math.PI * FORAGE_BOB_HZ * time + phase);
       break;
+    case 'bascule':
+      out.pitch = DIG_BOB * m * Math.sin(2 * Math.PI * DIG_BOB_HZ * time + phase);
+      break;
     case 'broutage':
       out.yaw = GRAZE_RASP * m * Math.sin(2 * Math.PI * GRAZE_RASP_HZ * time + phase);
       break;
     case 'territoire':
       out.yaw = DISPLAY_QUIVER * m * Math.sin(2 * Math.PI * DISPLAY_QUIVER_HZ * time + phase);
       break;
+    case 'parade':
+      out.yaw = PARADE_QUIVER * m * Math.sin(2 * Math.PI * PARADE_QUIVER_HZ * time + phase);
+      break;
+    case 'guet':
+    case 'picorage':
+      break; // postures posées à part (`render/burrow-pose.ts`, `render/rock-graze-pose.ts`)
   }
   // Zéro positif quand le geste est coupé (`motion` nul) : rien de « -0 » dans les poses.
   out.pitch += 0;

@@ -6,6 +6,156 @@ haut de sa section.
 
 ## Environnement des agents
 
+- **Identité Git à régler avant tout commit, y compris celui de l'outil d'état** (cycles 46,
+  61, 510, 551 et 552, #178, #1409) : l'environnement configure un auteur global qui n'est pas
+  Mathis, et la CI (job `messages`) ne le voit pas. Le premier commit d'une session est celui de
+  `etat.mjs phase <rôle> en-cours`, sur `equipe` : `7f418f3b` et `fefdac75` sont partis sous un
+  autre nom, avant que l'identité soit réglée. Tous les rôles, dès l'arrivée dans le clone,
+  avant `etat.mjs` :
+
+  ```bash
+  git config user.name "Mathis BENSACQ"
+  git config user.email "126905623+Mbensacq@users.noreply.github.com"
+  ```
+
+  Le worktree `../equipe` partage ce réglage. Contrôle avant de pousser :
+  `git log origin/main..HEAD --format='%an <%ae> | %cn <%ce>'`. Un commit mal attribué déjà
+  poussé sur une branche partagée n'est pas réécrit : le signaler dans la note de phase ; sur
+  une branche `cycle/…`, le corriger avant la fusion. (2026-12-26)
+
+- **La couverture v8 quintuple la durée des simulations longues** (cycle 522, #1313) : même
+  spec en local, `world-feeder-eaufroide.spec.ts` passe de 1,5 s de tests sans couverture à
+  7,7 s avec (v8), 6,3 s avec istanbul (plus 8 s d'instrumentation : pas mieux) ;
+  `coverageInclude` limité à `src/app/sim` n'y change rien (v8 compte tout le code exécuté).
+  Sur la CI de `2485b3e1`, le job unitaire a été annulé à 20 min avec 3 180 s de tests, dont
+  2 550 s dans 40 fichiers de plus de 20 s. Remède : `npm run test:coverage` lance
+  `scripts/tests-couverture.mjs`, deux passes : couverture sans les specs de `SANS_COUVERTURE`
+  (simulations de plusieurs jours, scénarios, empreintes), puis ces specs seules sans
+  couverture. Toutes les specs tournent une fois. Avant d'ajouter une spec à la liste, vérifier
+  que la couverture de `src/app/sim` ne baisse pas (ligne `src/app/sim` du rapport texte de
+  la CI) : `world`, `water`, `save`, `disease`, `mortality`, `behaviors`, `flocking`, `frog`,
+  `eggs` couvrent seules des lignes de `sim/` (mesure du cycle 522 : 98,82 % au lieu de 99,68
+  si on les retire aussi), `tank-resize`, `food-families` et `classroom-scenarios-alevins`
+  aussi (99,53 %) ; les tests purs d'une spec lourde (hochement de `air-gulp.ts`) passent dans
+  une spec à part (`air-gulp-nod.spec.ts`). Mesure locale d'une sélection, 10 à 20 min sur deux cœurs : `ng test`
+  avec `--coverage`, `--coverage-include='src/app/sim/**'`, `--include` des specs de `sim/`
+  et un `--exclude=<spec>` par spec écartée. (2026-12-23)
+- **Trouver les lignes que chaque spec couvre seule, pour la sortir de la couverture** (cycle 558,
+  #1350) : inutile de relancer la suite entière à chaque essai. Mesurer une fois les specs légères
+  de `sim/` ensemble (3 min 30 s), puis chaque spec lourde seule (65 specs, 15 min sur deux cœurs) :
+  `npx vitest run --globals --maxWorkers=1 --config vitest.mutation.config.ts --coverage
+  --coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
+  `coverage-final.json` : une ligne absente de la base et des autres specs est couverte par elle
+  seule. Le temps d'une spec de module tient presque toujours dans un à neuf tests, et ses lignes
+  propres dans les tests courts : les tests longs vont dans `<module>-simulation-longue.spec.ts`
+  (toujours dans `SANS_COUVERTURE`, test de `scripts/tests-couverture.test.mjs`), le reste garde sa
+  couverture. Une spec d'espèce ou de scénario sans ligne propre y va entière ; la spec propre d'un
+  module reste couverte. (2026-12-27)
+- **Une nouvelle spec de simulation longue oubliée hors de `SANS_COUVERTURE`** (cycle 528,
+  #1358) : `world-feeder-graine-2` et `-3` (#1332), créées après la liste, prenaient 218 s
+  chacune avec couverture, un seul test chacune : deux des trois processus du runner occupés
+  plus de 3 min, et le job unitaire de `main` annulé à 20 min. Classer le journal du job par
+  durée de fichier (`✓ … spec.ts (N tests) Nms`) trouve ces specs en une commande. Toute spec
+  `sim/world-feeder*.spec.ts` doit maintenant être dans la liste (test de
+  `scripts/tests-couverture.test.mjs`) ; pour une autre simulation de plusieurs jours, l'y
+  ajouter à la création. Avant, vérifier qu'une spec couverte atteint encore ses lignes : sans
+  les graines 2 et 3, `src/app/sim` tombait de 99,68 à 99,63 % (`dailyPellets`,
+  `feederRation`, lâcher de `dropFeederRations`), d'où `feeder-ration.spec.ts`, tests courts
+  sortis de `world-feeder.spec.ts`. (2026-12-23)
+- **Poisson-clown coincé nez contre un corail : deux virages qui s'annulent** (cycle 529,
+  #1356) : au récif de graine 25, les clowns revenant vers leur anémone, cachée derrière un
+  corail, restaient des jours à la même place (vitesse non nulle, position figée, faim à 1,00).
+  L'évitement les tournait du côté du virage en cours (`deflect`, `side`), le retour vers
+  l'anémone de l'autre : cap figé face à l'obstacle. Le retour (`isLeashReturn`) contourne
+  maintenant du côté de l'anémone. **Ne pas l'étendre à la nourriture** : essayé, un clown de
+  la graine 5 ne mangeait plus rien. Sonder une faim figée : position et `yaw` pas à pas, puis
+  les forces de paroi et d'obstacle séparées (sonde temporaire dans `avoidanceInPlace`).
+  (2026-12-24)
+- **Bloc collé à la vitre : l'évitement pousse vers la vitre** (cycle 530, #1356) : la
+  prospection d'un poisson nez contre la face d'une boîte va jusque dans la boîte ; la normale
+  retenue est celle de la face la plus proche du bout (`boxDistance`), ici la face collée à la
+  vitre (x = 0,705). Force d'obstacle (+1, 0, 0), force de paroi (−0,4, 0, 0) : un clown de la
+  graine 25 du récif restait des jours sur place, cap oscillant de 0,025 rad (`sim/novelty.ts`
+  n'y était pour rien : les clowns ne sont pas curieux). Corrigé pour le seul retour vers
+  l'anémone (`obstaclePush`, `sim/swim-steering.ts`) : au contact, la face touchée. Le défaut
+  reste pour les autres nages (changer `obstacleAvoidance` changerait toutes les empreintes) :
+  y penser devant un poisson figé contre un bloc. (2026-12-24)
+- **Part pourrie de la première ration d'un bac neuf : pas un indicateur** (cycle 529, #1336) :
+  mesurer la ration seule (horloge à 6 ou 7 h, quatre heures de jeu) coûte 2 s par graine,
+  mais dépend de la faim de départ : 1 à 4 pourris sur 45 jusqu'à 10 h, 9 à 27 jusqu'à 13 h
+  selon l'heure de mise en eau, des granulés encore présents à la fin. Pour une moyenne de
+  graines, il faut les trois jours ou une autre mesure. (2026-12-24)
+- **Moyenne de graines et processus du job unitaire** (cycle 532, #1336) : avec `isolate: false`,
+  le cache des simulations (`testing/feeder-run.ts`) ne se partage qu'entre fichiers d'un même
+  processus. Une moyenne sur six graines dans un fichier enchaîne six simulations dans un seul
+  processus (deux jours au pas fin : 35 s chacune en local) ; une moyenne qui réutiliserait les
+  graines 1 à 3 des autres fichiers les recalculerait. D'où une moyenne de trois graines par
+  fichier. **Suite (cycle 533, #1368)** : les deux moyennes (graines 4 à 9) ajoutaient 12 jours
+  simulés et 1 min 15 au job unitaire. Les graines 1 à 3 sont maintenant toutes dans
+  `world-feeder.spec.ts`, et leur moyenne lit les deux premières rations de leurs simulations
+  de trois jours (`dayEndDropped`, `dayEndRotten` de `feederRun`, identiques au granulé près à
+  une simulation de deux jours) : moyennes 1 à 3 et 4 à 6, `-7-9` retiré. Avant d'ajouter une
+  simulation pour un test, chercher si un relevé d'une simulation existante du même fichier
+  ne suffit pas. Mesure à la même occasion : par graine, la part
+  pourrie de `main` (2,1 à 23,7 % sur deux rations) recouvre celle d'avant #1308 (15,6 à 31,5 %) ;
+  trois graines ensemble, plus (13,7 à 15,3 % contre 21,2 à 23,4 %). Mise en eau à 8 h pour
+  avancer la première ration : aucune différence entre les deux comportements, première ration
+  pourrie à plus de la moitié faute de faim. (2026-12-24)
+- **Job unitaire de la CI au bord de ses 20 min : ~2 000 s de tests sur trois processus**
+  (cycle 509, #1313) : l'étape « tests unitaires avec couverture » passait de 9 à 17 min 42 s
+  (job annulé sur `bb88334`). Le journal du runner (`tests 2012.91s` pour 786 s de mur) montre
+  la somme répartie sur `nombre de cœurs - 1` processus, le défaut de Vitest (trois sur le
+  runner à quatre cœurs), et quelques tests qui simulaient plusieurs fois la même chose.
+  **Fausse piste : un processus par cœur.** `maxWorkers: '100%'` (fichier passé par l'option
+  `runnerConfig` du constructeur dans `angular.json`, qui s'applique bien) a donné 652 s de mur
+  à la première exécution, puis 874 s à la seconde, avec un test à 65 s pour un délai de 60 s :
+  la somme des durées enfle (2 239 puis 3 056 s), le gain n'est pas fiable et les délais en
+  souffrent. Retiré. Fait : les quatre « bac par défaut, 10 minutes, aucun cas » de `disease`,
+  `velvet`, `dropsy`, `fin-rot` regroupés dans `default-tank-diseases.spec.ts` (une simulation
+  partagée par `beforeAll`) ; `world-feeder` ramené à deux jours au pas fin ; 12 néons au lieu
+  de 24 dans « eau chargée longtemps » (`dropsy`) ; délai de « Chacun son régime » à 180 s
+  (31 à 65 s en CI). Trouver les fichiers lourds sans relancer 20 min en local : le journal du
+  job (`gh api repos/<dépôt>/actions/jobs/<id>/logs`) donne la durée de chaque fichier et des
+  tests de plus de 300 ms. En local (2 cœurs, un seul processus), `ng test` complet avec
+  couverture dépasse 40 min : mesurer par fichier avec
+  `npx vitest run --globals --maxWorkers=1 --reporter=json` (specs de `sim/`). **Deuxième
+  fausse piste (cycle 510) : environnement `node` pour `sim/`.** Le constructeur interdit
+  `test.projects` et Vitest 4 n'a plus `environmentMatchGlobs`, mais Vitest lit bien la ligne
+  `// @vitest-environment node` dans la source de chaque spec. Localement, sans couverture,
+  60 petites specs passent de 36 à 28 s ; avec couverture, aucun gain (104 s des deux côtés).
+  En CI, pire : 966 s de mur au lieu de 786 s, préparation 98 s au lieu de 3 s, imports 73 s au
+  lieu de 24 s : avec `isolate: false` (imposé par `ng test`), deux environnements dans les
+  mêmes processus font rejouer la préparation à chaque changement. Retiré. Piste restante, la
+  plus forte : la couverture v8 triple localement la durée des specs de `sim/` (38 s sans,
+  104 s avec, mêmes 60 fichiers) ; la CI lance `npm run test:coverage`. Aussi : tests au pas
+  fin des scénarios de classe (`distributeur-week-end` 70 s, `chacun-son-regime` 46 s). Avant
+  d'ajouter un test lourd, chercher si un autre fichier ne simule pas déjà le même monde. (2026-12-21)
+- **Même code, durée du job unitaire du simple au double selon le runner** (cycle 515, PR
+  #1335) : `c1a1f2e3` a passé ses tests en 569 s de mur (`tests 1534.94s`), puis `7045e7f`, qui
+  ne changeait qu'une constante de test, a été annulé deux fois à 20 min (somme des fichiers
+  3 053 s ; `air-gulp.spec.ts` 68 puis 120 s, `non-regression.spec.ts` 254 s). `main` lui-même
+  prenait 18 min 30 s au même moment. Avant de chercher une régression, comparer la somme
+  `tests …s` du journal à celle d'une exécution antérieure du même code : si tous les fichiers
+  ralentissent ensemble, c'est le runner. Le délai de 20 min du job (`.github/workflows/ci.yml`,
+  zone protégée) n'a presque plus de marge sur `main`. (2026-12-22)
+- **`world-feeder.spec.ts` dépasse son délai de 180 s en CI** (cycle 505, PR #1311) : le test
+  « pas fin, bac tropical par défaut, une ration par jour : faim moyenne sous 0,8 trois jours »
+  (#1296, `FINE_STEP_TEST_MS`) a pris 192 s sur le runner et fait échouer le job unitaire, alors
+  qu'il passe en local et sur `main` (job unitaire de 20 min). Les tests ajoutés par la PR
+  duraient moins de 0,3 s chacun : charge du runner, pas régression. Relancer la CI une fois ;
+  s'il recommence, raccourcir ce test (moins de jours au pas fin) dans un lot de dette plutôt
+  que d'allonger le délai sans fin. (2026-12-21) Fait au cycle 509 (#1313) : deux jours.
+- **`npx vitest run --globals` ne vérifie pas les types** (cycle 504, #1302) : un champ ajouté à
+  `ScenarioFacts` passait les 5 942 tests de `src/app/sim` sous Vitest seul, mais `ng test`
+  refusait la compilation : `classroom-scenario.spec.ts` (« tout rempli d'un coup ») écrit un
+  `ScenarioFacts` complet, champ par champ. Après un ajout de fait, compléter ce littéral et
+  lancer `ng test` (ou `npx tsc -p tsconfig.spec.json --noEmit`) avant de pousser. (2026-12-20)
+- **Nouveau fichier e2e d'un scénario : le nom peut déjà exister** (cycle 501, #1291) : le
+  scénario « Les plantes qui boivent les nitrates » allait s'écrire dans
+  `e2e/scenario-plantes-nitrates.spec.ts`, qui porte déjà « Les plantes et les nitrates » (#1131) ;
+  `git status` l'a montré en `M` au lieu de `??`. Vérifier `ls e2e | grep <mot>` avant de créer
+  un fichier, et nommer l'e2e d'après l'identifiant complet du scénario
+  (`scenario-plantes-boivent-nitrates.spec.ts`). (2026-12-20)
 - **Champ ajouté à l'eau par le pas : ordre des clés de la sauvegarde** (cycle 442, #1163) :
   `readWater` réécrit les champs facultatifs dans l'ordre fixe `OPTIONAL_ORDER`, alors que le
   monde avancé les garde dans l'ordre où le pas les a ajoutés. Les tests d'aller-retour
@@ -68,6 +218,10 @@ haut de sa section.
   `world`, `feeding` 30 s), 23 tests sans délai portés à 30 s (union de deux balayages), et
   la boucle à trois graines de `feeding.spec.ts` découpée en `it.each` (un test par graine,
   plus court et plus lisible en cas d'échec). (2026-12-06)
+  Rechute au c500 (#1298) : « les granulés en trop pourrissent » de
+  `classroom-scenarios-distributeur-week-end.spec.ts` (6,3 s en local, deux jours au pas fin)
+  a dépassé son délai de 60 s sur la CI ; porté à 120 s. Mesurer la durée locale d'un test
+  au pas fin **avant** de lui donner le délai commun du fichier. (2026-12-20)
 - **Capture hors mode capture avec suivi d'animal : lissage exponentiel jamais atteint**
   (cycle 342, #945) : `side-suivi.png` changeait d'une exécution à l'autre (7 000 pixels, plantes
   et rochers décalés). La caméra suiveuse rejoint l'animal par `1 − e^(−dt/τ)` au temps réel
@@ -552,7 +706,17 @@ haut de sa section.
   tués en construisant l'égalité exacte en flottant (milieu de l'arc à s = 1/2 avec
   `hopHeight` négatif ; sphère décalée sur un seul axe, rayon `d - wallMargin` exact quand
   `wallMargin ≥ d / 2`) ; l'objet par défaut `DRAW` (l. 293) est **équivalent** : ses trois
-  champs sont réécrits par `hopDrawAt` avant toute lecture. Reste `301-521`.
+  champs sont réécrits par `hopDrawAt` avant toute lecture.
+  `301-549` (cycle 572, `frog*`, `triton*` et `newt*` seulement, hors `SANS_COUVERTURE`) :
+  53,73 % → **97,76 %** (268 mutants, 261 tués, 1 délai, 6 survivants, 1 min 45). Les parcours
+  longs ne voyaient ni le côté d'évitement, ni l'ordre des essais d'un saut : `frog-pas.spec.ts`
+  compare **un seul pas** depuis un état construit à un calcul refait dans le test. Six
+  équivalents : `direction * 2 + 1` au lieu de `- 1` devant `π` et `- π` au lieu de `+ π` dans
+  la sortie (même angle modulo 2π, à l'arrondi près) ; `'libre'` vidé (`canHop` ne compare
+  qu'à `'terre'`) ; `attempt <= 2` (le troisième essai reprend la portée minimale, déjà
+  refusée partout) ; `<=` et `>=` dans `clamp` (à la borne, même valeur). Un tirage pile égal
+  à un seuil se construit en inversant `deriveSeed` (chaque étape de murmur3 est inversible) :
+  graine 3016325243, créneau 2, tirage 1/2 exactement. (2026-12-29)
 - **Tests Node d'un outil écrit en TypeScript** (cycle 148, #384) : `scripts/*.test.mjs` peut
   importer `../e2e/outils-pixels.ts` directement (Node 22 efface les types, `import type`
   compris) ; Node affiche l'avertissement `MODULE_TYPELESS_PACKAGE_JSON` (paquet sans
@@ -679,6 +843,11 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   (3) sans ce drapeau, les modules ES de la page voisins sont refusés aussi. Seule
   `npm run paquet-fond` (page réelle en `file://`) l'a montré : les e2e passent par `ng serve`.
   (2026-10-30)
+- **Tester l'existence d'un fichier voisin en `file://` : erreur en console s'il manque** (cycle
+  568, #349) : `XMLHttpRequest` sur un fichier absent écrit « net::ERR_FILE_NOT_FOUND », même
+  avec `onerror` géré. Lire d'abord la liste du dossier (`./`), que Chromium rend avec une ligne
+  `addRow("nom",…)` par fichier dès que `--allow-file-access-from-files` est là, et ne demander le
+  fichier que s'il y figure ou si la liste est illisible. (2026-12-28)
 - **Endurance en e2e : la simulation avance au rythme du rendu** (cycle 106, #279) : en rendu
   logiciel, à 1280 × 720, 45 s réelles à `vitesse=4` n'ont fait que 32 s simulées (pas
   bornés par image, `maxStepsForSpeed`). Réduire la fenêtre (`setViewportSize` 320 × 180)
@@ -901,17 +1070,6 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   peut partager `node_modules` par un lien symbolique. Le `verify` complet prend ~30 min en
   local (e2e sur un seul worker) : le lancer en arrière-plan et coder pendant ce temps.
   (2026-10-22)
-- **Auteur des commits, pour tous les rôles** (cycles 46 et 61, #178) : l'environnement
-  configure un auteur git par défaut qui n'est pas Mathis ; un commit QA (`636e619`, sur la
-  branche de la PR #177) est ainsi parti sous un autre nom. Tout rôle qui committe (Dev, QA,
-  Revue, Superviseur, sur une branche de code comme sur `equipe`) le fait au nom de Mathis,
-  l'auteur des commits de `main` : `Mathis BENSACQ
-<126905623+Mbensacq@users.noreply.github.com>`. Le plus sûr, commit par commit :
-  `git -c user.name="Mathis BENSACQ" -c user.email="126905623+Mbensacq@users.noreply.github.com" commit …`
-  (ou `git config user.name` / `user.email` dans le clone, avant le premier commit). Vérifier
-  avec `git log -1 --format='%an <%ae>'` avant de pousser ; un commit mal attribué déjà poussé
-  se corrige à la fusion squash par un message et un auteur explicites, jamais par une
-  réécriture d'une branche partagée. (2026-10-24)
 
 - **npm 10 : `Cannot read properties of null (reading 'edgesOut')`** à l'installation
   d'un paquet. Solution : `npx -y npm@11 install <paquet>@<version>`. `npm ci` fonctionne
@@ -973,6 +1131,49 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Durée du job unitaire : ce qui compte et les fausses pistes mesurées** (cycle 579, #1350) :
+  - `environment 433s` dans la ligne `Duration` de `ng test` n'est pas du temps perdu : avec
+    `isolate: false`, jsdom est chargé une fois par processus, mais Vitest recompte cette durée
+    pour chaque fichier. Passer `sim/` en environnement `node` ne gagne donc rien (40 fichiers :
+    22,7 s contre 23,0 s).
+  - Sans effet non plus, mesuré en local : couverture v8 binaire (`callCount: false`, 41,5 s au
+    lieu de 42,1 s, et des branches perdues), `--max-semi-space-size=64` (42,2 s au lieu de
+    42,5 s), Vitest sans le constructeur Angular (40 % plus lent : modules non regroupés).
+  - Une passe de `ng test` compile tout le programme de `tsconfig.spec.json`, interface comprise,
+    même avec `--include` : 35 s en local, 7 s avec un programme réduit
+    (`tsconfig.spec-longues.json`, option `--ts-config`).
+  - Sans cache de durées (en CI), Vitest lance les fichiers du plus gros au plus petit :
+    `world-feeder-graines-4-6.spec.ts` (106 octets, 115 s) partait en dernier et finissait seule.
+    `PLUS_LONGUES` (`scripts/tests-couverture.mjs`) la met en tête, par `vitest.longues.config.ts`.
+    En local, le cache cache le problème : comparer avec `CI=1`.
+  - Une spec lourde l'est par quelques tests qui font avancer un monde : les tests de plus de
+    1,5 s du journal du job sont ceux à sortir dans `<module>-simulation-longue.spec.ts`. Ne pas
+    y dupliquer de gros jeux de données (`save-caracterisation` : 1 650 lignes, laissée couverte).
+
+  (2026-12-30)
+- **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
+  `scripts/tests-couverture.mjs`) : oubliée, elle tourne avec la couverture (20 cas de 900 s au
+  récif : 434 s, job unitaire annulé à 20 min) et `tests-couverture.test.mjs` échoue. Ce contrôle
+  ne passe pas par `ng test` : lancer `node --test scripts/*.test.mjs` avant de pousser.
+  (2026-12-30)
+- **`time=` d'une capture de `DAY_CAPTURES` est ignoré** (cycle 526, #1327) : la boucle de
+  `e2e/captures.spec.ts` écrit `time=${TIME_SECONDS}` **avant** la requête de la capture, et
+  `URLSearchParams.get` lit le premier paramètre répété (comme `camera=`, que la boucle omet
+  quand la requête en a un, mais pas `time=` ni `seed=`). `front-parade` à `time=34` et à
+  `time=38.5` donnait la même image, à 30 s. `front-algues-brouteurs` (`time=600`) est donc
+  pris à 30 s lui aussi. Contournement : choisir la population pour qu'un épisode tombe au
+  temps commun (ici, le guppy mâle d'identifiant 2 de `guppy:4`, graine 42, parade à 30 s) ; le
+  calendrier se calcule avec `boutRemaining` dans une spec jetable. Correction possible (zone
+  non protégée) : omettre `time=` dans la boucle quand la requête en a un, au prix d'une
+  capture `front-algues-brouteurs` changée. (2026-12-23)
+- **Capture après import et fermeture des réglages : coins du tableau de bord peints autrement**
+  (cycle 482, #1250) : le cadre du tableau de bord (`section.dashboard`) a une largeur qui suit
+  ses textes, donc des bords sur des pixels fractionnaires (186,23 et 924,77 px en 1280 × 720).
+  Après l'import d'une sauvegarde et la fermeture des réglages, Chromium peignait ses coins
+  arrondis de deux façons selon les séries (7 pixels, une valeur de couleur d'écart ; 2 photos
+  sur 4 en série, 16 sur 16 avec 4 navigateurs en parallèle). `repeindre(page, TABLEAU_DE_BORD)`
+  juste avant la photo rend la capture stable (20 sur 20). Une nouvelle capture du même genre
+  qui varie dans cette zone demande le même appel. (2026-12-18)
 - **Capture d'un panneau centré par `translate(-50%, -50%)` : une tuile peinte à l'ancienne
   position** (cycle 475, #1241) : le verdict « avant d'acheter » grandit quand le pronostic
   s'affiche ; sa hauteur est fractionnaire, donc sa position aussi. Environ une photo sur six,
@@ -1561,6 +1762,9 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   (`render/aquarium-view`, `core/capture`, `core/keyboard`, `ui/`) échouent : normal, elles
   ne tournent que dans `ng test` ; leurs durées ne sont pas mesurées par cet outil.
   (2026-10-27)
+  Cycle 544 (#1391) : `world.spec.ts` « guppys … après 300 s » (1,4 s en local) a mis 16,1 s
+  en CI : rapport proche de 12, pas de 7. Un test à 15 s doit rester sous ≈ 1 s en local ;
+  au-delà, 30 s (fait aussi pour « graine N : 20 poissons sur 10 000 pas », 0,9 s). (2026-12-25)
 - **Tests de mutation : `FixtureParseError` avec Vitest 4** (#166) : le lanceur
   `@stryker-mutator/vitest-runner` 9.0.1 écrivait `afterAll((suite) => …)` dans son fichier
   de préparation ; Vitest 4 lit le premier argument d'un crochet comme un contexte de
@@ -1572,7 +1776,7 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   (21 mutants, 20 tués, 1 survivant : le séparateur du message d'erreur), 2 min sur
   2 cœurs. Un fichier plus gros reste long : `anemones.ts` (297 mutants, dont 250
   « statiques » qui relancent toute la suite) dépasse 10 min ; viser un petit fichier par
-  session, ou `--ignoreStatic` en le signalant (le score n'est alors plus comparable).
+  session. `ignoreStatic` est actif depuis le cycle 565 (ADR 0225).
   Installer ces paquets avec `npx -y npm@11 install` (bogue `edgesOut` de npm 10).
   (2026-10-25)
 - **Mutation : survivant « statique » avec 0 test exécuté = plantage au chargement** (cycle
@@ -1617,7 +1821,46 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   Stryker seulement ; `ng test` n'est pas touché. Un nouveau test lourd n'a rien à faire de
   plus ; une nouvelle forme de déclaration (`it.concurrent`, `test.for`…) avec délai devra
   être ajoutée à ce fichier. (2026-10-19)
-- **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699) :
+- **Mutation : délai explicite ignoré quand la spec importe `it` de `vitest`** (cycle 559,
+  #1323) : `vitest.mutation.setup.ts` n'enveloppe que le `it` global. Les 165 specs de `sim/` qui
+  écrivent `import { describe, expect, it } from 'vitest'` gardaient donc leur délai d'origine :
+  `scenario-curve.spec.ts` dépassait ses 15 s et arrêtait tout le lot dès l'exécution à blanc. Un
+  greffon de `vitest.mutation.config.ts` (`useVitestGlobals`) retire maintenant cet import sous
+  Stryker. Durées de l'exécution à blanc d'un lot, relevées en CI le 27/12 : 13 min 47 s à
+  29 min 16 s, et quatre lots coupés à 30 min, d'où `dryRunTimeoutMinutes` à 60. (2026-12-27)
+- **Mutation : délai en option (`{ timeout: 60_000 }`) non allongé** (cycle 565, #1323) :
+  `vitest.mutation.setup.ts` ne multipliait que le délai donné en troisième argument de `it`.
+  `describe(nom, { timeout: 60_000 }, …)` de `mortality.spec.ts` gardait ses 60 s et a arrêté une
+  exécution à blanc de tout `sim` après une heure. L'option est maintenant multipliée aussi, pour
+  `it`, `test`, `describe` et leur forme `each` (`scripts/mutation-delais.test.mjs`). (2026-12-28)
+- **Mutation : `ignoreStatic` n'ignore que les statiques purs** (cycle 565, #1323, ADR 0225) : un
+  mutant exécuté au chargement **et** pendant un test (« hybride ») est gardé, avec les seuls tests
+  qui l'exécutent. Relevé en local : lot 8, 478 ignorés et 1 384 hybrides ; lot 10, 930 ignorés et
+  608 hybrides, qui pèsent 262 000 s de tests sur 276 000 (`feeding.ts` à lui seul : 128 000 s).
+  `anemones.ts` n'a **aucun** mutant ignoré (297 sur 297 à lancer, 21 000 s) : ne pas le muter dans
+  une session. Le temps venait des simulations longues, exclues depuis le cycle 566 (entrée
+  suivante). Pour lire le plan de Stryker sans attendre la fin, un
+  rapporteur temporaire (greffon `Reporter`) reçoit `onMutationTestingPlanReady` avec `netTime` et
+  `coveredBy` de chaque mutant. (2026-12-28)
+- **Mutation : les specs de `SANS_COUVERTURE` ne tournent pas** (cycle 566, #1323, ADR 0226) :
+  `vitest.mutation.config.ts` les exclut. Un survivant peut donc être tué par une simulation longue :
+  le vérifier avant d'écrire un test. Relevé en local au lot 10 : 276 200 → 50 000 s de tests prévus,
+  exécution à blanc en 6 à 7 min. Échantillon de 156 mutants sur 2 343 : 12 min 32 s à deux
+  processus, 12 survivants, soit environ 3 h 10 pour le lot. Pour un tel échantillon, un rapporteur
+  temporaire retire des éléments du tableau `mutantPlans` reçu par `onMutationTestingPlanReady` :
+  Stryker lance ce même tableau. Une exécution à blanc qui instrumente tout `sim` (39 718 mutants)
+  n'a pas fini en 40 min : relever les plans lot par lot. Temps prévu des lots 1 à 12, en milliers de
+  secondes : 18, 51, 91, 115, 334, 441, 320, 44, 71, 50, 54, 138. Les lots 5, 6 et 7 (`flocking.ts`,
+  `swim-steering.ts`, `avoidance.ts`) risquent encore de dépasser 340 min : au lot 6, 36 mutants sur
+  2 847 ont pris 9 min 17 s à deux processus, soit environ 12 h pour le lot. (2026-12-28)
+- **Mutation : un filtre composé survit si une autre condition écarte déjà le leurre** (cycle
+  580, #1451) : dans `paradePartner` (`guppy-parade.ts`), le néon ne prouvait pas le filtre
+  d'espèce, car `isFemale` l'écarte aussi. Chaque leurre doit ne tomber que sous **une**
+  condition : une femelle platy pour l'espèce, une femelle passée en premier argument pour
+  « soi-même ». Deux équivalents restent dans `clamp` : `v <= min` et `v >= max` (à la borne,
+  les deux branches rendent la même valeur). 83,82 % → **97,06 %**. (2026-12-30)
+- **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699 ; les
+  statiques purs sont ignorés depuis le cycle 565, ADR 0225) :
   `npx stryker run --mutate src/app/sim/room-details.ts` instrumente 31 mutants statiques
   (constantes calculées au chargement) ; chacun relance les ~1 500 tests liés (3 min 40
   l'exécution à blanc), soit près d'une heure. Pour une mesure dans la session, copier
@@ -1626,6 +1869,10 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   minutes), sans la versionner. Ne pas utiliser `mergeConfig` pour cela : il **concatène** les
   tableaux `include` au lieu de remplacer celui de base ; écrire
   `defineConfig({ test: { ...base.test, include: [...] } })`. (2026-11-20)
+- **Mutation : `--mutate` répété = seul le dernier compte** (cycle 495, #1258) :
+  `npx stryker run --mutate a.ts --mutate b.ts` ne mute que `b.ts`, sans avertissement.
+  Séparer les fichiers par une virgule : `--mutate src/app/sim/a.ts,src/app/sim/b.ts`.
+  (2026-12-19)
 - **E2e de geste à la souris lent en rendu logiciel** (#38) : chaque glisser coûte plusieurs
   secondes sous SwiftShader. Pour prouver une borne, un seul glisser long par direction
   suffit s'il la dépasse sans elle ; le vérifier en retirant la borne le temps d'un essai
@@ -1712,6 +1959,120 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Comparer des étages de nage (`depth`) dans un même processus : le premier gagne** (cycle 578,
+  #424) : les bornes de nage sont gardées en cache par espèce, donc modifier `SPECIES.x.depth` entre
+  deux mondes ne change rien et tous les réglages donnent les mêmes chiffres. Un processus par
+  réglage. Et une capture ne montre qu'un instant : 1 à 2 points d'étage y déplacent tout le banc.
+  Choisir d'abord sur la mesure (plusieurs graines), puis regarder les captures. (2026-12-30)
+- **Poisson qui tourne sur place : mesurer le séjour dans un petit rayon, sur beaucoup de graines**
+  (cycle 577, #424) : la distance nagée reste normale et une seule graine trompe (la 101 donnait
+  130 s, la 2 et la 11 tout le relevé). Compter la plus longue suite de positions tenant dans 5 cm
+  de rayon, sur 900 s, avec et sans voisins. Les trajectoires sont chaotiques : un réglage qui
+  paraît meilleur sur 14 graines peut être un hasard, le vérifier sur d'autres. (2026-12-30)
+- **Évitement qui pousse un poisson dans un corail : regarder la normale du bout de la prospection**
+  (cycle 577, #424, déjà vu en #1356) : à moins de 8 cm d'une boîte, le point visé tombe dedans et
+  sa face la plus proche peut être celle d'en face. Au contact, prendre la force à la position du
+  poisson (`obstaclePush`, `sim/swim-steering.ts`), réservée aux espèces concernées. (2026-12-30)
+- **Poisson trop haut : chercher un rival dessous avant un obstacle** (cycle 576, #424) : la blennie
+  survolait les coraux, et l'évitement semblait en cause ; mais les montées au-delà de 40 % venaient
+  de la distance minimale entre rivaux (`enforceRivalDistance`), un gramma plus bas la portant sur
+  son dos. Pour les séparer : comparer à chaque pas `y − py` à `sin(pitch) · speed · dt` ; l'écart
+  est ce qui déplace le poisson hors de sa nage. Une seule graine ne suffit pas : le défaut n'est
+  net que dans un récif peuplé, sur 5 graines sur 12. (2026-12-29)
+- **Le décor de départ dépasse d'un centimètre sa borne d'emprise** (cycle 554, #185) : une
+  grande plante du bac tropical est à z = −0,19, `clampDecorPosition` l'accepte jusqu'à −0,180.
+  Tout redimensionnement, même de la seule hauteur, l'y ramène : comparer à la position bornée,
+  pas à celle d'origine. (2026-12-27)
+
+- **Événement périodique au pas fin : compté deux fois quand il tombe pile sur un pas** (cycle 549,
+  #1394) : « le reste de `time / période` est sous `dt` » donnait 14 coups de bec au lieu de 10,
+  l'arrondi de `tick × SIM_DT` tombant tantôt avant, tantôt après la limite. Centrer le pas sur
+  `time` (`peckPhase(time + dt / 2)`, `pecksDuring`) : la limite n'est plus sur un bord.
+  (2026-12-26)
+- **Le récif n'avait pas d'algues** (cycle 549, #1394) : `hasAlgae` les limitait à l'eau douce et
+  servait aussi à la lampe et à l'encrassement. Pour ces deux-là, utiliser `isFreshwaterTank`.
+  (2026-12-26)
+- **Un point visé au récif, au ras du sable, est souvent hors d'atteinte** (cycle 542, #1380) :
+  un terrier unique tiré comme un centre de territoire (`territoryHome`) laissait le gobie de
+  la graine 42 des minutes à 0,42 m de lui, coincé derrière un corail (vitesse de ruée, aucun
+  progrès), et 8 essais ne trouvaient aucun point libre au ras du sable pour un gobie sur
+  quatre. D'où `burrowHome` : plusieurs candidats (identifiant décalé dans le cache des
+  territoires), le plus proche du poisson. Avec 6 candidats, 6 gobies sur 60 n'atteignaient
+  jamais leur terrier en 600 s (20 graines, trois gobies ajoutés au récif de départ), et 26 %
+  des guets échouaient. Corrigé au cycle 557 (#1400) par 12 candidats **et** l'évitement
+  rapproché en route (`closeAvoid`, `holdInto`) : 0 sur 60, 1,4 % des guets. Écarter les
+  terriers masqués par un obstacle (ligne droite poisson → entrée) a été essayé : aucun gain.
+  Pour tout nouveau « retour à un point » au fond du récif, penser d'abord à `closeAvoid`.
+  Sonde utile : distance au point et vitesse toutes les 0,1 s dans une spec temporaire.
+  (2026-12-27)
+- **Guet du gobie : tenu à côté du monde, perdu par un `structuredClone` direct** (cycle 546,
+  #1389) : `burrowEntryOf` (`sim/burrow-holds.ts`) est indexé par l'objet poisson. Copier un
+  monde par `cloneWorld`, qui le reporte. Un poisson recréé (`{ ...fish }`, `fitFish`) ou relu
+  d'une sauvegarde ne retrouve sa posture au terrier qu'au pas suivant : en pause, il reste
+  posé sur le sable jusqu'à la reprise. (2026-12-26)
+- **Corps enfoncé dans le sable : il dépasse sous le bac** (cycle 542, #1380) : le sable n'a
+  que `SAND_THICKNESS` (6 cm) d'épaisseur, et rien ne cache le dessous du bloc de sable de
+  profil. Un gobie de 13 cm dressé à 1,25 rad, tête dehors, sortait la queue sous le bac
+  (vue `side`). `applyBurrowPose` dresse moins un corps plus long que le sable n'est épais.
+  Une posture rendue ne vit qu'au rendu : la simulation garde le poisson dans ses bornes de
+  nage, sinon `save-animals` refuse la sauvegarde (position hors de `hard`, inclinaison au-delà
+  de `maxPitch`). (2026-12-25)
+
+- **Critère « au plus 18 % de granulés pourris » du distributeur au bord du seuil**
+  (cycle 526, #1327, #1308) : `feederRun(graine, 3)` donne sur `main` 22/136 (graine 1),
+  25/140 (graine 2, 17,9 % pour 18 %) et 10/139 (graine 3). Tout changement de trajectoire des
+  guppys du bac par défaut fait basculer une des deux graines testées : parade telle quelle
+  22/138 et 29/138 ; parade suspendue quand de la nourriture est dans le bac 32/137 et 23/137 ;
+  avec une fenêtre de 40 s 10/140 et 34/144. Le nombre de pourris varie de façon chaotique
+  (qui mange quel granulé), pas avec l'effet voulu. Ne pas régler une fonctionnalité sur ces
+  deux graines. Mesuré au cycle 527 sur les graines 1 à 9 : `main` de 7,2 à 29,8 % (17,1 % au
+  total), parade de 8,5 à 23,4 % (17,1 % au total) ; le seuil du bac tropical est passé à 25 %
+  (`MAX_ROTTEN_SHARE_TROPICAL`, commentaire sur #1308), le récif garde 18 %. Pour mesurer : une
+  spec jetable par graine qui appelle `feederRun(graine, 3)` et fait échouer un
+  `expect(texte).toBe('')` pour afficher les valeurs (`console.log` est muet sous `ng test`,
+  `node:fs` refusé par le compilateur). (2026-12-23)
+- **`world.ts` et `render/aquarium-view.ts` au plafond de leur exception de lignes** (cycle 521,
+  #1326) : 741 et 631 lignes, le lint refuse une ligne de plus. Brancher un ajout dans un module
+  voisin déjà appelé (`sim/swim-aftermath.ts` après la nage, `sim/world-step-life.ts` au pas de
+  vie, `ViewLayers` pour le rendu, ex. `ViewLayers.setStill`) plutôt que dans ces fichiers. Un
+  état retiré au pas de vie (`stepLifeInPlace`) reste dans le monde en mode décor, qui saute ce
+  pas : l'empreinte `decor+distributeur` de `step-caracterisation.spec.ts` l'a révélé. Pour
+  prouver qu'une empreinte ne change que par un champ ajouté, relancer l'ancienne valeur avec
+  `JSON.stringify(world, (k, v) => (k === '<champ>' ? undefined : v))`. (2026-12-23)
+
+- **Ne jamais modifier `world.decor` en place** (cycle 507, #1306) : le relevé de capacité des
+  scénarios (`sim/scenario-capacity.ts`) garde le volume réel par tableau de décor
+  (`WeakMap`), avec l'environnement, les dimensions et le nombre d'obstacles pour clé. Un
+  `push` ou une retouche d'un élément du même tableau laisserait un volume périmé. Remplacer le
+  tableau, comme `setDecorInPlace` et `setTankDimensionsInPlace`. Autre détail utile pour les
+  tests de scénario : `advanceScenario` enchaîne toutes les consignes déjà vraies en un appel,
+  une consigne qui reprend la condition d'une précédente se coche donc dans le même relevé que
+  la consigne qui la précède. (2026-12-21)
+- **Le point d'arrivée des paillettes est mémorisé par référence** (cycle 516, #1334) :
+  `feederFlakePoint` (`sim/feeder-landing.ts`) garde son dernier résultat (`LAST`) tant que le
+  tableau de décor et l'objet `groundFor` sont les mêmes. Choix retenu : garder ce mémo et le
+  protéger par des tests (`feeder-landing-memo.spec.ts`) plutôt que mettre `rockModel` en cache
+  (cache de voxels par rocher, mémoire et invalidation à gérer pour un seul appelant). Ces tests
+  échouent si une édition (`setDecorInPlace`) modifie le tableau en place au lieu de le
+  remplacer, et figent la limite : un `push` sur un tableau déjà lu rend l'ancien point. Même
+  règle que l'entrée précédente : remplacer `world.decor`, jamais le modifier. (2026-12-22)
+- **Au bac par défaut, la graine ne change ni le décor ni l'effectif** (cycle 523, #1334) :
+  `createDefaultWorld(seed)` pose les mêmes rochers, plantes et animaux (12 néons, 6 guppys,
+  6 corydoras) quelle que soit la graine, et le point d'arrivée des paillettes est le même.
+  Un écart entre graines sur les granulés pourris ou la faim vient donc des trajectoires des
+  animaux, pas du placement. Sonde du cycle 523 sur trois jours au pas fin : 22, 25, 10 et 21
+  pourris sur 136 à 140 lâchés (graines 1, 2, 3, 42), corydoras au plus à 0,77, 0,64, 0,72 et
+  0,88. Ne pas chercher de cause de placement à une graine isolée ; comparer plusieurs graines
+  avant de conclure. (2026-12-23)
+- **Seuil « au plus » d'une carence : l'arrondi de 0,6 − 0,2 dépasse 0,4** (cycle 506, #1304) :
+  la carence avance par pas de `DEFICIENCY_STEP` (0,2) ; partie de `3 × 0,2`
+  (0,6000000000000001), elle vaut 0,4000000000000001 après un granulé végétal, et
+  `deficiency-at-most` 0,4 restait fausse. Placer un seuil entre deux pas
+  (`DEFICIENCY_THRESHOLD − DEFICIENCY_STEP / 4`, 0,45), ou en dessous d'un pas entier avec marge
+  (0,3 contre 0,2000000000000001). Même prudence pour toute grandeur qui avance par pas
+  décimaux. Corollaire : `sim/classroom-scenario.ts` est à la limite de 600 lignes ; l'état de
+  départ des animaux est sorti dans `sim/scenario-start-animals.ts`, y ajouter les prochains
+  champs de départ portant sur les animaux. (2026-12-21)
 - **Extraire une condition : ne pas inverser ses comparaisons** (cycle 432, #1143) : en
   sortant le filtre de `nearestPellet` dans une fonction, réécrire
   `y < min || y > max` en `y >= min && y <= max` (« éligible » au lieu d'« écarté ») change le
@@ -1747,6 +2108,87 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
   (`ANTICIPATION_WALL_CLEARANCE`) : distance moyenne au point de chute sous 20 cm, contre 50 à
   65 cm sans attente. Le pilotage de banc (`schoolSteeringInPlace`) ne sert pas à attirer vers
   un point : il est ignoré pour les espèces sans banc. (2026-11-30)
+- **Rations du distributeur jamais mangées au pas fin, invisibles au gros pas** (cycle 503,
+  #1296) : le gros pas (`feedAnimalsInPlace`) fait manger chaque ration d'un coup, si bien que
+  les scénarios du distributeur passaient alors qu'au pas fin aucun granulé n'était mangé. Deux
+  causes : les granulés tombaient à 4 cm de la vitre arrière, contre la plante haute du coin,
+  hors de la zone où nagent les poissons (ramenés à 10 puis 15 cm, presque aucun n'était encore
+  mangé ; à 20 cm, tous le sont : `FEEDER_DROP_INSET`, `feederDropPoint`) ; et une ration ne
+  valait qu'un clic (5 granulés) pour 24 poissons. Une ration vaut désormais 2 granulés par
+  animal (`feederRationDrops`). Tout comportement vérifié au gros pas doit l'être aussi au pas
+  fin sur quelques jours de jeu (`world-feeder.spec.ts`). Reste : les corydoras ne reçoivent
+  rien, tout est mangé en pleine eau avant d'atteindre le fond. (2026-12-20)
+  Suite (cycle 511, #1308) : la part des poissons du fond tombe désormais en granulés coulants
+  au milieu du bac (`feederRation`, `feederBottomDropPoint`) ; corydoras sous 0,7 aux graines
+  1 à 3. Trois constats mesurés : (1) lâchés au point de chute, les granulés coulants étaient
+  mangés à 13 sur 15 par les poissons qui y attendent le repas, et les deux restants se posaient
+  sur la roche du coin (y = 0,16), au-dessus de la tranche des corydoras (0,1 de la hauteur
+  d'eau) ; (2) autour de ce point, même posés sur le sable (x = -0,19), ni paillettes ni
+  granulés ne sont trouvés par les corydoras, alors qu'au milieu du bac ils le sont en 10 s ;
+  (3) l'ancienne ration (2 granulés par animal) laissait pourrir ~22 granulés par ration sur
+  `main`, surtout des paillettes posées sur cette roche : la ration suit maintenant la faim du
+  jour de chaque espèce (`dailyPellets`), ~10 pourrissent encore. **Reste** : les paillettes non
+  mangées en pleine eau se posent sur la roche du coin, hors de portée de tous ; déplacer le
+  point d'arrivée des rations (`feederDropPoint`, partagé avec l'attente du repas, #906) hors du
+  décor. Sonde : compter les granulés qui disparaissent à `expiryAge` pas à pas. Coût : trois
+  jours au pas fin, 25 à 40 s par graine en local (deux cœurs). (2026-12-21)
+  Suite (cycle 512, #1308) : les paillettes tombent maintenant à mi-chemin entre le point de
+  chute et le milieu du bac, puis glissent jusqu'au sol libre (`sim/feeder-landing.ts`, même
+  point pour l'attente du repas). Pourris sur trois jours, graines 1 à 3 : 30, 28, 30 sur la
+  roche ; 26, 20, 15 au premier sol libre près du coin ; 15, 19, 14 à mi-chemin. Le critère
+  « au plus un dixième » n'est **pas** atteint : posées sur le sable, les paillettes restantes
+  sont dans la tranche des corydoras, mais ceux-ci, déjà rassasiés par leurs granulés coulants,
+  ne les mangent pas. Ce n'est plus une question de point d'arrivée mais de quantité (arrondi au
+  lâcher de 5 de chaque part). Comptage : `feederRun` relève les granulés toutes les 10 s
+  simulées (plus court que leur vie, 31,5 s au moins) et garde les objets retirés, dont `age`
+  reste figé à `expiryAge` s'ils ont pourri. (2026-12-21)
+  Suite (cycle 513, #1332) : critère révisé par Planif à 15 %, asserté pour les graines 1 à 3
+  sur trois jours (un fichier par graine, `testing/feeder-seed-suite.ts`, pour répartir les
+  simulations sur les processus du job unitaire). Graine 42 : 35 pourris sur 140 et corydoras
+  à 0,908 : la marge dépend de la graine. **Le glissement vers le milieu ne suffit pas partout** :
+  au bac d'eau froide, tout le trajet jusqu'au milieu est sur le décor ; le point repart alors
+  vers le point de chute. Au bac d'eau froide, les 15 granulés de trois jours pourrissent tous
+  sur le sable, sur `main` comme après #1332 : personne ne les mange (hors de #1308). (2026-12-22)
+  Suite (cycle 518, #1333, ADR 0217) : au récif, les paillettes tombaient hors de portée des
+  poissons-clowns (attachés à leur anémone, perception de 15 cm) et sous la tranche des
+  chirurgiens (au-dessus de 20 % de la hauteur d'eau) : le point d'arrivée du repas est désormais
+  à côté de l'anémone (`feederMealPoint`). Le reste des pourris venait de l'arrondi au lâcher de
+  5 (15 granulés pour 11,4 mangés) : la ration se compte au granulé, marge 1,1. Un bac sans
+  mangeur (axolotl seul) ne reçoit plus rien. Sonde rapide hors de vitest : un script qui importe
+  `sim/world.ts`, empaqueté par `npx esbuild --bundle --platform=node`, simule trois jours au pas
+  fin en 2 s, contre 9 à 40 s sous vitest. (2026-12-22)
+- **Nourriture posée au pied du décor : l'évitement des obstacles empêche de la prendre**
+  (cycle 519, #1315) : au bac de « Chacun son régime », des pastilles posées sur le sable à 2 à
+  7 cm d'un rocher ou d'une plante (dans `AVOID_ZONE`) n'étaient presque jamais mangées : à
+  chaque approche, l'évitement repoussait l'otocinclus, qui tournait autour du granulé sans
+  descendre à `EAT_DISTANCE`. Au centre, loin du décor, tout était mangé. Le poisson qui vise
+  de la nourriture posée au fond (point visé ramené au plancher de nage), à moins de 10 cm à
+  l'horizontale, passe à l'évitement rapproché (`nearsFloorFood`, `closeAvoid`, comme le gardien
+  d'une ponte). Sans la limite de 10 cm, les corydoras du distributeur, mieux nourris de
+  paillettes au pied du décor, laissaient pourrir leurs granulés coulants : graine 2 de
+  `world-feeder` à 26 pourris sur 140 (critère : 18 %) ; avec elle, 25. Les pourris du
+  distributeur varient de ±10 d'une trajectoire à l'autre : vérifier les graines 1 à 3 et 42
+  (sonde `feederRun` hors de vitest) avant de toucher au pilotage vers la nourriture. **Reste** : un granulé posé **sur** un
+  rocher est dans la sphère de collision du rocher (2 à 5 cm au-dessus du sable) : caché par
+  `hasLineOfSight` (extrémité à moins de `clearance` de l'obstacle) et hors d'atteinte ; il
+  pourrit sans être vu. Sonde : `foodTarget` et `hasLineOfSight` sur chaque otocinclus, puis
+  `obstacleDistance` du granulé à chaque obstacle. (2026-12-22) **Corrigé** au cycle 524
+  (#1344) : un granulé qui tomberait sur un rocher ou un bois (plus de 1 cm au-dessus du sol
+  nu), **ou à moins de 4 cm de leur forme de collision**, glisse dès le dépôt au sable libre le
+  plus proche (`sim/pellet-slide.ts`, cercles de 1 cm jusqu'à 20 cm, dans l'eau et dans la forme
+  du bassin). Piège : le seul critère de hauteur (celui de `isFreeGround`) ne suffit pas, la
+  forme de collision déborde des voxels : glissées juste au bord du rocher, les pastilles
+  restaient dans la sphère et aucun otocinclus n'était nourri. Les voxels d'un rocher se reconstruisent
+  à chaque `rockModel` : la recherche les construit une fois par dépôt (`restSurface`), sinon
+  chaque point testé coûte autant qu'un rocher entier. (2026-12-23)
+- **Un repas de deux dépôts ne nourrit jamais les six otocinclus : e2e en temps de jeu**
+  (cycle 520, #1345) : les premiers arrivés mangent deux pastilles (faim 0,5, satiété 0,25),
+  les deux ou trois autres restent affamés et carencés une fois le sol vide. Un e2e qui clique
+  une fois puis attend « Voir la carence reculer » avec un délai d'horloge passait en local
+  selon l'instant du clic et échouait en CI 2 fois sur 2. Recommencer un repas dès que
+  `data-aqfish-food` retombe à 0 (sonde au pas fin en (0,15 ; 0), 12 instants : 2 à 5 repas,
+  14 000 pas au plus) et borner chaque attente en pas (`data-aqfish-tick`), pas en secondes :
+  le runner en rendu logiciel avance bien moins de pas par seconde. (2026-12-22)
 - **Température de référence du bassin : `ambientTemperature`, pas `WATER_TEMPERATURES`**
   (cycle 315, #858, ADR 0186) : au bassin, la référence suit la saison (`WaterState.ambient`, de
   4 à 24 °C). Comparer l'eau à `WATER_TEMPERATURES.bassin` (18 °C) rend l'eau « mauvaise » et
@@ -1914,6 +2356,10 @@ Received` de l'échec), et vérifier qu'aucun refus ne bouge. `room-state.spec.t
   demi-hauteur du modèle (`lignes du gabarit × bodyLength / colonnes × 0,75 / 2`), pattes et
   pied disparaissent sous le sable : la néritine de 6 cm à `clearance` 0,004 ne montrait que le
   haut de sa coquille en vue `front`. Prendre `clearance` ≈ demi-hauteur. (2026-11-04)
+  Suite (cycle 569, #424) : pour grandir un marcheur **sans toucher à la simulation** (changer
+  `clearance` change les empreintes), ajouter des rangées vides au bas du gabarit : chacune relève
+  le modèle d'un demi-voxel. Donner à la queue le même nombre de rangées, sinon elle se détache du
+  corps (les deux sont centrés sur leur hauteur). (2026-12-29)
 - **Égalité de taille : l'identifiant départage le mode immersif** (cycle 141, #422) : à
   `bodyLength` égal, `smallSwimmers` range par identifiant ; une blennie (`blennie`) de 0,1
   serait passée devant le gramma (0,1) et l'aurait chassé du mode immersif du récif. Lui donner
@@ -2176,8 +2622,10 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   un retour de quarantaine. Faire porter la dernière consigne sur un autre geste et demander le
   retour dans la conclusion. Une condition qui dépend de l'historique (durée d'une quarantaine)
   se mémorise dans `ScenarioProgress` (`advanceScenario`), jamais dans `World`. Ajouter un genre
-  de condition de soin fait vite dépasser la complexité de `careConditionMet` (15) : regrouper
-  les genres voisins derrière un garde (`isSickCount`, `isQuarantineCondition`). (2026-12-17)
+  de condition de soin : depuis le cycle 488 (#1271), `careConditionMet` lit une table
+  (`CARE_PREDICATES`, type mappé exhaustif) ; un genre sans prédicat ne compile pas, et la
+  complexité ne bouge plus. Ajouter aussi son cas dans `scenario-care-conditions.spec.ts`
+  (`CASES`, même exhaustivité). (2026-12-17, mis à jour le 2026-12-18)
 - **`catappaStrength` n'est pas dans [0, 1]** (cycle 480, #1246) : c'est la **somme** des
   réserves des feuilles, jusqu'à `MAX_CATAPPA_LEAVES` (5) ; une feuille neuve vaut 1 et perd
   1/7 200 par seconde. Un seuil « au moins N feuilles » doit donc rester sous N (1,5 pour deux
@@ -2186,8 +2634,114 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   (`sim/scenario-curve.ts`) est à 15 de complexité : un nouveau `case` la fait échouer au lint ;
   vérifier d'abord si une consigne existante (`ph-at-most`…) donne déjà la bonne courbe.
   (2026-12-17)
+- **Cure des points blancs : un pas de retard sur le médicament** (cycle 483, #1259) :
+  `stepTreatmentInPlace` lit la protection sur l'eau du **début** du pas ; le pas où le médicament
+  passe sous `MEDICATION_EFFECTIVE` garde donc `ichCure`, effacée au pas suivant. Un test qui
+  attend la fin de la cure doit avancer d'un gros pas de plus que le calcul de demi-vie. Et une
+  condition sans paramètre (`carbon-absent`) vraie sur le bac par défaut exige un champ de départ
+  qui la rende fausse (`carbon`), sinon `validateScenario` refuse le scénario (« déjà vraie sur
+  le bac de départ ») : un import sans ce champ est refusé, c'est voulu. (2026-12-18)
+- **Condition « au plus N » sur un compte parti de zéro** (cycle 484, #1260) : elle est vraie sur
+  le bac de départ, et `validateScenario` refuse alors le scénario (« déjà vraie sur le bac de
+  départ »), même si la consigne vient après d'autres. `ph-regulator-doses-at-most` exige donc au
+  moins une dose. `productConditionMet` est déjà à son nombre de cas : un genre qui lit
+  l'historique y reçoit l'avancement en paramètre facultatif plutôt qu'un nouveau garde dans
+  `careConditionMet` (complexité 15). Et 7,4 − 0,1 − 0,1 vaut 7,200000000000001 en virgule
+  flottante : une consigne `ph-at-most` 7,2 après deux doses ne tient que grâce à la dérive du bac ;
+  `frenchNumber(3 * 0.1)` affiche « 0,30000000000000004 » (arrondir au dixième). (2026-12-18)
+- **Texte anglais d'un catalogue : aucune apostrophe typographique** (cycle 485, #1261) :
+  `i18n.spec.ts` refuse dans les textes anglais les lettres accentuées, les guillemets « » et
+  l'apostrophe ’ : « Don’t » échoue, écrire « Do not ». Les indices (`hint`) ne contiennent aucun
+  chiffre, ni en français ni en anglais : pas de constante interpolée. Et un tapotement fait au
+  même temps simulé que le début du scénario compte (`at >= startedAt`) : pour tester une
+  relance qui oublie les tapotements d'avant, avancer le monde avant de relancer. (2026-12-18)
+- **Une nourriture au pied d'un obstacle peut être invisible de partout** (cycle 525, #1343) :
+  `hasLineOfSight` échantillonne aussi l'extrémité du segment, ramenée dans `hard`. Un granulé
+  posé à moins de `SIGHT_CLEARANCE_RATIO` × `wallMargin` d'un obstacle (2,25 cm pour le clown, au
+  pied d'une anémone) est donc caché quel que soit le point de vue. Les poissons attachés à une
+  anémone l'ignorent pour la vue (`bondedSightObstacles`) ; pour une autre espèce, le piège reste.
+  Pour sonder la faim d'un bac au pas fin, `feederTankRun` (`sim/testing/feeder-run.ts`) dans une
+  spec jetable lancée par `npx vitest run --globals <spec>` : `console.log` y est muet, écrire
+  dans un fichier (`appendFileSync`). Une sonde laissée dans `src/` fait échouer
+  `npm run verify` (format, lint) : la supprimer avant. (2026-12-23)
 
 ## Rendu
+
+- **Contour par coque inversée sur un animal concave : traits noirs en plein corps** (cycle 581,
+  #144) : dessinée au rang de l'animal avec test de profondeur, la coque des cuisses et de la tête
+  du sonneur dépassait devant le dos et cachait les taches et le ventre rouge. Remède : la dessiner
+  juste **avant** l'animal (`renderOrder` entre le décor et les poissons) avec
+  `depthWrite = false` : l'animal la recouvre partout, seul le liseré extérieur reste. Le contour
+  du décor accepte aussi un `InstancedMesh` (`USE_INSTANCING` dans son shader). (2026-12-30)
+- **Fond CSS posé sur un curseur natif (`input type="range"`) : jamais peint par Chromium**
+  (cycle 570, #204) : `getComputedStyle` rend bien le `background`, mais rien ne s'affiche tant
+  que l'apparence native est gardée (`accent-color`) ; seul un test sur l'image le montre. Poser
+  la marque sur une enveloppe (`.population__slider`, `population-section.scss`), derrière la
+  piste. Le centre du pouce (16 px) va de 8 px à la largeur moins 8 px, pas de 0 à 100 %.
+  En couleurs forcées (`forced-colors: active`), les dégradés ne sont pas peints : doubler la
+  marque par des bords en couleurs système, sur un pseudo-élément (#1438). (2026-12-29)
+- **Plantes noires dans un grand bac : le contour, pas la lumière** (cycle 554, #185) : la
+  caméra recule pour cadrer un bac de 200 × 90 × 90, un voxel de plante (8 mm) passe sous le
+  pixel de scène, et la coque de contour, toujours d'un pixel, recouvre presque toutes les
+  feuilles en `koiNoir`. Preuve : même capture avec un contour d'épaisseur 0, plantes vert vif.
+  Le retirer amaigrit les tiges ; d'un demi-pixel, elles restent noires. Retenu : contour
+  `vegetationSombre` au-delà d'une diagonale de 1,25 fois celle de départ
+  (`render/plant-outline.ts`), selon les dimensions et non le zoom, pour ne pas changer de
+  couleur en tournant. Un contour coloré doit suivre la teinte de nuit (`setTint`), sinon il luit
+  dans le noir. Créer sa matière seulement si elle sert : une matière de plus décale les
+  identifiants de Three.js, qui départagent le tri. (2026-12-27)
+
+- **Motif d'un voxel sur un petit animal : perdu une colonne sur deux** (cycle 569, #424) : en vue
+  `front`, un voxel des petits animaux du récif vaut environ un pixel de scène ; trois bandes
+  séparées d'une seule colonne claire se réduisaient à des points. Deux bandes de deux voxels,
+  séparées de trois, restent lisibles. Autre leurre : dans `recif-front-lot3`, les deux gobies se
+  recouvrent et se lisent comme un seul animal ; compter les yeux avant de juger un motif.
+  (2026-12-29)
+
+- **Marcheur dressé contre une vitre : sa queue borne son inclinaison** (cycle 539, #1374) :
+  `walkerPitchInPlace` garde museau et queue hors du sol (queue à une longueur du centre) ; à
+  `h` au-dessus du sol, l'inclinaison ne dépasse pas `asin(h / bodyLength)`. Pour dresser la
+  crevette cerise (modèle de 10 cm), il a fallu la faire grimper de 8 cm (`GLASS_CLIMB`) et
+  relever son `maxPitch` (validé aussi par la sauvegarde, `save-animals.ts`). La pause de
+  broutage ne dure que 3,6 s : approche et montée doivent y tenir (vitesses dédiées). Un monde
+  sondé avec `npx -y tsx` par `createWorld(42, …, env.decor)` ne donne **pas** les mêmes
+  positions que la capture au même `time=` : choisir l'instant d'une capture en la regardant.
+  (2026-12-25)
+
+- **Détail d'un voxel sous la tête d'un animal : caché par le corps, invisible en vue de face**
+  (cycle 535, #1365) : les pattes avant de la crevette cerise qui broute, d'un voxel sous l'œil,
+  ne donnaient qu'un pixel dans la capture `front` (bac entier : la crevette fait une vingtaine
+  de pixels de long). Les placer **devant** la tête (colonne des antennes) et sur trois voxels
+  de haut ; les regarder dans une capture en caméra libre au ras du fond. Pour localiser un
+  effet que la passe palette déteint (un blanc pur n'y reste pas blanc), faire deux builds où
+  sa couleur diffère et comparer les deux captures pixel à pixel (`ImageChops.difference`) ;
+  pour savoir quels individus sont dans un état à un instant, une fonction pure de `sim/` se
+  sonde hors navigateur avec `npx -y tsx script.ts`. (2026-12-24)
+
+- **Petits grains couleur de sable invisibles sur le sable en vue trois-quarts** (cycle 534,
+  #1364) : les grains du nuage de la fouille, en `sable` puis en `sableSombre`, tombaient
+  exactement sur les mouchetures du dessus du sol (même ton après la passe palette) et ne se
+  voyaient pas. `sableOmbre`, plus sombre, se détache. Pour un effet au ras du sol, choisir un
+  ton absent du dessus du sol, et localiser l'effet en le peignant en rouge le temps d'une
+  capture (entrée du cycle 521 ci-dessous). (2026-12-24)
+
+- **Couche masquée au départ : ses tampons WebGL naissent à sa première apparition** (cycle 521,
+  PR #1348) : l'endurance du fond d'écran (`e2e/fond-ecran.spec.ts`) compte les `WebGLBuffer`
+  après 5 s puis après 60 s et exige qu'ils ne croissent pas ; le premier rond à la surface,
+  apparu entre les deux, a ajouté les 4 tampons de sa `RingGeometry` (positions, normales, uv,
+  index) : 694 → 698. Three.js n'envoie une géométrie qu'à la projection d'un maillage visible,
+  et l'index seulement au premier tracé. Remède : une amorce (même géométrie, matériau
+  `visible: false`, `frustumCulled = false`, toujours visible) et une géométrie sans index ni
+  attributs inutiles (`toNonIndexed()`, `deleteAttribute`). Valable pour toute couche qui
+  n'apparaît qu'à un évènement. (2026-12-23)
+
+- **Anneau à demi transparent fondu dans la surface en vue trois-quarts** (cycle 521, #1326) :
+  le rond `eauTresClaire` à 65 % d'opacité, posé à plat sur la surface, était net vu de dessus
+  mais invisible en `three-quarter` : vu en biais, l'anneau n'a que 2 à 3 px de haut et la
+  passe palette ramène son mélange avec l'eau aux tons des reflets de surface. Garder l'anneau
+  opaque la plus grande part de sa vie (`SURFACE_RIPPLE_HOLD`) et l'épaissir. Pour trouver où un
+  petit objet tombe sur une capture : le peindre en rouge le temps d'une capture et comparer
+  les deux images (`ImageChops.difference(a, b).getbbox()`). (2026-12-23)
 
 - **Déplacer la création d'objets Three.js : l'ordre de création peut changer l'image**
   (cycle 260, #698) : Three.js numérote objets et matériaux à leur création, et le tri des
@@ -2427,6 +2981,11 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   coraux roses (`decorTintInto`), qui se confondent alors avec les violets. Les autres
   environnements n'en voient rien (pénalité `TONE_PENALTY_OFF`), mais un ton déclaré reste
   libre la nuit : regarder la capture de minuit de l'environnement qui le déclare. (2026-10-23)
+- **Un ton réservé à la nuit agit aussi au crépuscule** (cycle 567, #164) : au poids normal des
+  tons de nuit, le jaune sombre du chirurgien captait à 19 h les coraux orange et jaunes, sans
+  rien changer de visible à minuit. Aucune capture du récif n'est prise à cette heure : comparer
+  aussi `heure=6`, `18` et `19` à la main, ou balayer l'intensité du jour (`palette.spec.ts`,
+  « ne captent aucun corail »). (2026-12-28)
 
 - **Une couleur ajoutée à la palette commune change les images des autres environnements**
   (cycle 50, #148) : deux bleus pour l'eau du récif ont capté, dans les captures du bac
@@ -2472,6 +3031,11 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   4 pixels de haut, qui deviennent des taches claires sans forme de rond. Pour la lisibilité
   d'un petit motif écrasé, jouer sur la couleur et le nombre de traits (rond extérieur seul,
   couleur la plus claire), pas sur l'épaisseur. (2026-10-21)
+- **Effacer un trait devant le fond : une opacité par sommet ne suffit pas** (cycle 556, #128) :
+  sommet haut hors du terrain (0) et bas dedans (1), l'interpolation laisse des pixels clairs
+  sur le fond, car l'opacité est bornée à 0 au lieu d'être négative. Donner à tout le trait
+  l'opacité de son sommet. Contrôle : comparer la capture à celle sans pluie et compter les
+  pixels changés là où la seconde montre le fond (0 attendu). (2026-12-27)
 - **Opacité partielle et passe palette** : une couleur mélangée au fond est ramenée à la
   couleur de palette la plus proche, souvent inattendue (gris `roche` pour un vert d'eau à
   moitié sur le fond sombre). Le fondu des gouttes (#125) n'est acceptable que parce qu'il est
@@ -2783,3 +3347,95 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   `document:keydown.escape` (guide du débutant) doit donc savoir qu'une feuille est posée sur lui
   et ne fermer qu'elle. Une feuille plus haute que l'écran qui donne le focus à son bouton du bas
   s'ouvre défilée jusqu'en bas : `focus({ preventScroll: true })`. (2026-12-12)
+- **L'heure de la journée n'est pas dans le monde** (cycle 492, #1276) : l'horloge (`DayClock`)
+  appartient aux réglages de l'hôte ; `World.time` seul ne donne pas l'heure. Une consigne qui
+  dépend du jour ou de la nuit lit l'heure passée à `scenarioFacts(world, quarantine, hour)` ;
+  sans heure, c'est le plein jour (tests, `validateScenario`). Un bac de départ qui commence à une
+  autre heure le dit par `ScenarioStartTank.startHour`, que la session met dans l'horloge des
+  réglages, pas en décalant `World.time`. Dans les tests de bout en bout, l'heure affichée est
+  l'attribut `data-aqfish-hour` de `app-aquarium-host`, pas du `body`. (2026-12-19)
+- **Un bac posé de la pièce ne vit pas** (cycle 493, #1277) : seul le bac affiché avance ; un bac
+  posé (quarantaine, bac de transfert) garde son eau et ses animaux figés (ADR 0061, lot 2). Son
+  eau reste celle d'un bac neuf (24 °C et pH 7 en tropical), et un animal qui y est transféré n'y
+  a ni faim ni soins. Une consigne qui compare deux bacs règle donc l'eau du bac affiché. Un test
+  de scénario ne doit pas faire avancer le bac posé (`advanceEcosystemInPlace`), sinon il teste
+  une pièce qui n'existe pas dans l'interface. (2026-12-19)
+- **« pour » est aussi un mot anglais** (cycle 493, #1277) : la fiche de l'enseignant en anglais
+  (`scenario-teacher-sheet.spec.ts`) refuse tout mot de la liste `le|la|les|des|une|pour|avec`,
+  y compris le verbe anglais « pour » (« pour 2 doses »). Écrire « add » dans les textes anglais
+  des scénarios. (2026-12-19)
+- **Les brouteurs d'algues ne mangent aucune plante** (cycle 494, #1278) : `GRAZERS`
+  (`sim/grazing.ts`) ne touche qu'aux plaques d'algues ; seuls le poisson rouge et le koï
+  grignotent des plantes (`PLANT_EATERS`), et aucun des deux ne vit dans le bac tropical. Une
+  « plante fragile » ne se lit donc que par la lumière : à 4 h (minimum de la lampe), une plante à
+  besoin `fort` ne pousse plus, elle ne dépérit que sous ce seuil. Aucune plante du décor par
+  défaut n'est exigeante (élodée partout) : un bac de départ en veut une par
+  `ScenarioStartTank.fragilePlant`. (2026-12-19)
+- **Pas de gros plan en caméra libre hors de la pièce** (cycle 537, #1376) : `libre=` n'agit
+  qu'avec la pièce affichée (`piece=1`, environnement tropical seul, `ROOM_ENVIRONMENTS`), et
+  l'orbite est figée en capture (molette sans effet). Pour un détail du bassin ou d'un autre
+  milieu, capturer en 3840 × 2160 (le pixel d'art garde sa taille à l'écran : quatre fois plus
+  de détail sur le même champ) et recadrer avec `clip` (`bassin-*-gobee-surface-pres`).
+  (2026-12-25)
+- **Pièce posée sur un poisson : même pose que le corps** (cycle 537, #1376) : la bouche de la
+  gobée se posait sur `fish.x/yaw` bruts, avec un ordre d'angles par défaut (`XYZ`) au lieu de
+  celui du corps (`YZX`). Toute pièce attachée à un poisson passe par `FishOrientation`
+  (`render/fish-pose.ts`) : pose interpolée (`alpha`), ondulation et gestes. (2026-12-25)
+- **Marcheur du fond envoyé vers un point : le décor le bloque ou l'arrête net** (cycle 553,
+  #1395) : au bac d'eau froide, garder `wallMargin` (7 cm) ferme presque tout le milieu du bac, et
+  les pastilles glissent à 4 cm du décor (`slideOffDecor`). Trois réglages ont été nécessaires, vérifiés
+  sur neuf graines (9 pastilles sur 9 perdues avant, 1 à 3 après) : une marge plus petite pour
+  aller manger (`SUCTION_CLEARANCE`), un trajet qui tolère d'être déjà plus près que sa marge
+  (sinon la cible clignote à chaque virage) et un pas refusé qui glisse le long de l'obstacle
+  (sinon il reste collé jusqu'à ce que la pastille pourrisse). Une seule graine ne prouve rien.
+  (2026-12-27)
+- **Axolotl figé ou affamé au bac d'eau froide : trois causes, une seule se voit sur une graine**
+  (cycle 560, #1411) : faire compter sa faim a montré 3 bacs sur 32 avec un axolotl affamé un à
+  quatre jours malgré le distributeur. Causes : ration au milieu du bac, entre bois et roche, sans
+  chemin ; axolotl perché au-dessus de la pastille, descente refusée par le bois ; axolotl figé des
+  jours entre deux rochers, sa marge de marche (7 cm) refusant tout pas (sortie d'un repas à 4 cm).
+  Remèdes : ration devant la vitre avant (`feederFrontPoint`), même marge en marche qu'au repas.
+  Essayé et retiré : exiger une descente libre au bout du trajet (`isPathClear`), 7 graines
+  affamées sur 32 au lieu de 3. Le perchoir d'une pastille lâchée à la main près
+  du bois est corrigé au cycle 564 (entrée suivante). Mesurer sur 32 graines et six jours (3 min sur deux cœurs) en avançant par petits lots :
+  `advanceInPlace(world, 72_000)` d'un coup ne lâche la ration qu'à la **fin** du lot. (2026-12-27)
+- **Axolotl perché au-dessus d'une pastille : un seul animal, sinon l'autre cache le bug**
+  (cycle 564, #1422) : museau au-dessus de la pastille, la descente et tous les pas vers elle
+  étaient refusés par la branche. À deux axolotls, 1 280 lâchers ne montraient que 5 à 11 s de
+  perchoir (l'autre finit par manger) ; à un seul, 1 536 départs au-dessus du bois ont donné deux
+  arrêts complets de 39 et 42 s. Remède : à la verticale du repas (`SuctionApproach.above`), un
+  animal perché (`isPerched`) s'écarte du décor sans se retourner **avant** d'essayer d'avancer ;
+  dans l'ordre inverse, il reviendrait aussitôt de la distance gagnée. Reste, sur `main` comme
+  après : la pastille au fond près de la roche arrière droite (0,19 ; −0,10), autour de laquelle
+  l'axolotl peut tourner sans placer son museau. (2026-12-28)
+- **Shader d'une seule espèce de poisson : lui donner sa clé de programme** (cycle 553, #1395) :
+  Three.js met en cache les programmes d'après le texte de `onBeforeCompile`. Un ajout réservé à
+  une espèce doit aussi définir `material.customProgramCacheKey` (`render/gill-fold.ts`), sinon
+  l'espèce compilée en premier impose son shader aux autres. (2026-12-27)
+- **`stepWalker` prend un entourage, plus d'arguments de position** (cycle 540, #1378) : les
+  obstacles et les voisins passent par `WalkerSurroundings` (`{ obstacles, others, foodInTank,
+intensity, temperature }`, champs facultatifs), rempli une fois par pas par
+  `walkerSurroundingsInto` ; ajouter un champ là plutôt qu'un paramètre (limite de 5, exception
+  à 7). Pendant la montée et la gobée de la bouffée d'air de l'axolotl (`sim/axolotl-gulp.ts`),
+  le museau monte **jusqu'à la surface** (`hard.maxY + surfaceMargin`), au-dessus de la limite
+  haute de nage : un test qui borne le museau à `hard.maxY` doit lire `scheduledGulpAt`
+  (`axolotl.spec.ts`, `snoutCeiling`). Instant d'une gobée pour une capture : sonde esbuild
+  (entrée du 2026-12-22), `gulpMouth > 0,97`. (2026-12-25)
+- **Instant d'une capture : sonder dans la page, au pas de 0,1 s** (cycle 543, #1347) : pour
+  `side-gouramis-air`, une spec Playwright jetable (non commitée) boucle sur
+  `page.goto('/?capture=1&seed=42&time=<t>&…')` et lit `world.entities` (y, `ascent`) et
+  `world.surfaceRipples` par `ng.getComponent` (projet `e2e`, build de développement) : ~1 s
+  par instant, et l'état est celui de Chromium (entrée du cycle 143). Le contact se lit à la
+  ride qui naît (`surfaceRipples`) et à `ascent` qui tombe à la moitié de sa durée. Instant
+  propre à une capture : test dédié avec son `time=`, comme `front-broutage-vitre`.
+  (2026-12-25)
+- **Triton : la hauteur de nage n'est plus toujours `restHeight`** (cycle 548, #1393) : quand il
+  monte respirer (`sim/newt-breath.ts`), le centre passe au-dessus de `floatDepth` et le corps se
+  cabre jusqu'à `maxPitch`. Un test qui fixe sa hauteur ou son inclinaison dans l'eau doit lire
+  `gulpAt` (`triton.spec.ts`, `mayBreathe`). Une montée ne commence qu'au début de son créneau
+  (`START_WINDOW`) : beaucoup de créneaux tombent à terre et sont perdus, c'est voulu. (2026-12-26)
+- **Pièce posée sur un animal : reprendre toute son orientation** (cycle 555, #218) : un animal
+  malade penche (`render/sick-pose.ts`). Une couche qui pose une bouche, une patte ou une gorge doit
+  passer par `FishOrientation.orient`, ou appliquer `sickRoll` elle-même avec un `Euler` d'ordre
+  `YZX` (`ShrimpGrazeLayer`) ; recalculer cap et inclinaison seuls détache la pièce du corps, et cela
+  ne se voit que sur un animal malade. (2026-12-27)

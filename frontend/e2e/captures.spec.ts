@@ -28,6 +28,7 @@ import {
 import type { MutableWorld, World } from '../src/app/sim/world-types';
 import { frenchOnScreen } from './outils-francais';
 import { fermerReglages, ouvrirReglages } from './outils-panneau';
+import { ANIMALERIE_FACE, ANIMALERIE_TROIS_QUARTS } from './requetes-animalerie';
 
 /**
  * Harnais de captures (projet Playwright « captures »).
@@ -75,6 +76,10 @@ const FRESHWATER_LOT1 = 'population=neon:0,guppy:0,corydora:0,rasbora:8,tetra:8,
 const FRESHWATER_LOT2 =
   'population=neon:0,guppy:0,corydora:0,platy:4,danio:8,ancistrus:2,otocinclus:6';
 const FRESHWATER_LOT3 = 'population=neon:0,guppy:0,corydora:0,braise:12,molly:3,miel:2';
+/** Deux guppys mâles et deux femelles seuls (#1327), pour la parade. */
+const GUPPY_COURTSHIP = 'population=neon:0,guppy:4,corydora:0';
+/** Deux gouramis nains seuls (#1325), pour la montée à l'air. */
+const LABYRINTH_AIR = 'population=neon:0,guppy:0,corydora:0,gourami:2';
 /** Brouteurs d'algues tendres (#833) seuls dans le bac tropical : otocinclus et crevettes. */
 const GRAZERS = 'population=neon:0,guppy:0,corydora:0,otocinclus:6,cerise:8';
 const FRESHWATER_LOT4 = 'population=neon:0,guppy:0,corydora:0,xipho:3,cerise:8,neritine:3';
@@ -99,6 +104,14 @@ const OUTPUT_DIR = resolve(
 async function poserSourisAuRepos(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
 }
+
+/**
+ * Cadre du tableau de bord en haut de l'écran (#1250) : sa largeur suit ses textes, donc ses
+ * bords tombent sur des pixels fractionnaires (186,23 et 924,77 px en 1280 × 720). Après
+ * l'import d'une sauvegarde et la fermeture des réglages, Chromium gardait parfois des coins
+ * arrondis peints autrement (7 pixels, une valeur de couleur d'écart) : `repeindre` le fige.
+ */
+const TABLEAU_DE_BORD = 'section.dashboard';
 
 /**
  * Panneau `selector` caché puis réaffiché, deux images chacun, juste avant une photo (#1241) :
@@ -228,6 +241,12 @@ test.describe('Captures', () => {
     // capture ; les corydoras en épisode ont le nez au sable (vue de face : la vue de côté
     // les cache derrière les plantes).
     { name: 'front-fouille', query: `${FORAGE_FOOD}&camera=front` },
+    // Nuage de sable de la fouille (#1364) : mêmes dépôts, vue trois-quarts ; quelques grains
+    // du sable se soulèvent devant le museau des corydoras en épisode.
+    { name: 'three-quarter-fouille', query: `${FORAGE_FOOD}&camera=three-quarter` },
+    // Parade du guppy mâle (#1327) : quatre guppys seuls ; au temps de capture (graine 42), le
+    // mâle d'identifiant 2 est en plein épisode, au flanc d'une femelle.
+    { name: 'front-parade', query: `${GUPPY_COURTSHIP}&camera=front` },
     // Population réglée (#69) : 12 néons, 2 guppys, aucun corydora.
     { name: 'three-quarter-population', query: 'population=neon:12,guppy:2,corydora:0' },
     // Catalogue d'espèces (#189) : plus de corydoras, moins de néons.
@@ -296,16 +315,10 @@ test.describe('Captures', () => {
       name: 'three-quarter-piece-quarantaine',
       query: 'piece=1&points-blancs=1&bacs=commode,petit@0&libre=2.1:1.1:2.4:28:-22',
     },
-    // Animalerie (#419, ADR 0102) : étagère à trois niveaux, un bac moyen sur chacun.
-    {
-      name: 'three-quarter-piece-animalerie',
-      query: 'piece=1&bacs=etagere-animalerie,moyen@0,moyen@0,moyen@0',
-    },
-    // La même, de face et de plus près (caméra libre) : les trois niveaux lisibles.
-    {
-      name: 'libre-piece-animalerie',
-      query: 'piece=1&bacs=etagere-animalerie,moyen@0,moyen@0,moyen@0&libre=0.3:0.45:3:-22:-6',
-    },
+    // Animalerie (#419, ADR 0102) : étagère à trois niveaux, un bac moyen sur chacun ; caméra
+    // libre de trois quarts pour montrer l'étagère entière (#421), puis de face et de plus près.
+    { name: 'three-quarter-piece-animalerie', query: ANIMALERIE_TROIS_QUARTS },
+    { name: 'libre-piece-animalerie', query: ANIMALERIE_FACE },
     // Meubles et plantes de la pièce (#188) : chaque élément du catalogue seul, puis une
     // plante posée par gravité sur l'étagère et une autre sur la table basse.
     { name: 'three-quarter-meuble-etagere', query: `piece=1&meubles=${SHELF}` },
@@ -385,6 +398,15 @@ test.describe('Captures', () => {
     // plaques d'algues dures (fond, côté droit, brun-gris depuis #835), qu'ils ne mangent pas,
     // restent seules.
     { name: 'front-algues-brouteurs', query: `algues=0.8&camera=front&${GRAZERS}&time=600` },
+    // Crevettes cerises qui broutent (#1365) : colonie de douze crevettes, vue de face ; au temps
+    // commun, celles en pause de broutage, presque arrêtées, ont leurs pattes avant sous la tête.
+    { name: 'front-broutage-crevettes', query: `${SHRIMP_COLONY}&camera=front` },
+    // Même colonie de près (caméra libre au ras du fond) : une crevette en pause de broutage,
+    // derrière la touffe du centre, a ses pattes avant tendues jusqu'au sable sous la tête.
+    {
+      name: 'libre-broutage-crevettes',
+      query: `piece=1&${SHRIMP_COLONY}&libre=-0.05:0.3:0.4:30:-30`,
+    },
     // Encrassement (#607) : voile de dépôts au pied des vitres, dans les coins et sur le sable,
     // de jour et de nuit ; bac nettoyé = captures sans paramètre, inchangées.
     { name: 'three-quarter-encrassement', query: 'encrassement=0.8' },
@@ -415,6 +437,36 @@ test.describe('Captures', () => {
     });
   }
 
+  // Montée à l'air des gouramis (#1325, #1347) : graine 42, à 33,7 s (temps propre : le `time=`
+  // commun passerait devant), le gourami nain d'identifiant 25 touche la surface et y fait naître
+  // une ride (sonde au pas de 0,1 s : il part à 30 s, touche à 33,7 s, redescend ensuite).
+  test('angle side-gouramis-air', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`/?capture=1&seed=${SEED}&camera=side&time=33.7&${LABYRINTH_AIR}`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.screenshot({
+      path: join(OUTPUT_DIR, 'side-gouramis-air.png'),
+      animations: 'disabled',
+    });
+    expect(errors).toEqual([]);
+  });
+
+  // Broutage contre la vitre (#1374) : même colonie à 53 s (temps propre : le `time=` commun
+  // passerait devant), une crevette dressée contre la vitre gauche, une autre contre la vitre
+  // avant, pattes avant à la bouche, au-dessus du sable.
+  test('angle front-broutage-vitre', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`/?capture=1&seed=${SEED}&camera=front&time=53&${SHRIMP_COLONY}`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.screenshot({
+      path: join(OUTPUT_DIR, 'front-broutage-vitre.png'),
+      animations: 'disabled',
+    });
+    expect(errors).toEqual([]);
+  });
+
   // Mues des crevettes cerises (#859) : colonie de douze crevettes à 1 200 s (temps propre :
   // le `time=` commun passerait devant), six exuvies claires au sable, là où elles ont mué.
   for (const camera of ['top', 'front'] as const) {
@@ -444,6 +496,240 @@ test.describe('Captures', () => {
       await page.screenshot({
         path: join(OUTPUT_DIR, `${camera}-nid.png`),
         animations: 'disabled',
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Rond à la surface (#1326) : bac par défaut, graine 42 ; à 50,8 s un corydora touche la
+  // surface en montant respirer, vers l'avant du bac ; à 51,4 s son rond s'élargit (temps propre :
+  // le `time=` commun passerait devant, et à 30 s aucun animal ne touche la surface).
+  for (const camera of ['top', 'three-quarter'] as const) {
+    test(`angle ${camera}-rond-surface`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(`/?capture=1&seed=${SEED}&camera=${camera}&time=51.4`);
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${camera}-rond-surface.png`),
+        animations: 'disabled',
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Koï qui gobe en surface (#1366) : bassin, graine 42, granulés flottants lâchés au centre à
+  // t = 0 ; à 7,367 s le premier koï aspire un granulé, bouche grande ouverte au milieu de son
+  // geste de 0,3 s, son rond naissant autour (temps propre : à 30 s, plus rien ne flotte).
+  for (const camera of ['side', 'top'] as const) {
+    test(`angle bassin-${camera}-gobee-surface`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=bassin&camera=${camera}&time=7.367` +
+          '&nourrir=0:0:0&nourriture=granules-flottants',
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `bassin-${camera}-gobee-surface.png`),
+        animations: 'disabled',
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Même gobée de près (#1376) : vue en 3840 × 2160 (pixel d'art de même taille à l'écran,
+  // donc quatre fois plus de détail sur le même champ), recadrée sur le koï du centre. De côté,
+  // museau relevé et bouche sombre ouverte ; de dessus, bouche au bout du museau et rond autour.
+  // La caméra libre (`libre=`) n'existe qu'avec la pièce, absente au bassin.
+  for (const camera of ['side', 'top'] as const) {
+    test(`angle bassin-${camera}-gobee-surface-pres`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.setViewportSize({ width: 3840, height: 2160 });
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=bassin&camera=${camera}&time=7.367` +
+          '&nourrir=0:0:0&nourriture=granules-flottants',
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `bassin-${camera}-gobee-surface-pres.png`),
+        animations: 'disabled',
+        clip: { x: 1600, y: 860, width: 640, height: 360 },
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Bouffée d'air de l'axolotl (#1378) : bac d'eau froide, graine 42 ; à 1 099 s l'axolotl 0
+  // touche la surface, tête en haut, bouche grande ouverte au milieu de sa gobée de 1,2 s (temps
+  // propre : à 30 s, aucun ne monte). De côté, puis de près (3840 × 2160, recadré, #1376).
+  for (const near of [false, true]) {
+    const name = `eaufroide-side-bouffee-air${near ? '-pres' : ''}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (near) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(`/?capture=1&seed=${SEED}&environnement=eaufroide&camera=side&time=1099`);
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(near ? { clip: { x: 1630, y: 740, width: 640, height: 360 } } : {}),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Axolotl qui aspire une pastille au fond (#1395) : bac d'eau froide, graine 42, granulés
+  // coulants lâchés à 10 s devant le bois ; à 22,7 s l'axolotl 0 vient d'aspirer le sien, bouche
+  // ouverte et branchies plaquées ; à 23,1 s, bouche fermée et branchies déployées (témoin).
+  // De face, puis de près (3840 × 2160, recadré, #1376).
+  for (const { time, near } of [
+    { time: '22.7', near: false },
+    { time: '22.7', near: true },
+    { time: '23.1', near: true },
+  ]) {
+    const name = `eaufroide-front-pastille-${time.replace('.', '-')}${near ? '-pres' : ''}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (near) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=eaufroide&camera=front&time=${time}` +
+          '&nourrir=10:-0.18:0.13&nourriture=granules-coulants&granules=voxels',
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(near ? { clip: { x: 1440, y: 1200, width: 640, height: 360 } } : {}),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Gorge de la grenouille qui bat au repos (#1379) : paludarium, graine 42 ; à 12 s une
+  // grenouille est posée sur la terre, tournée vers la vitre. De trois-quarts et de près
+  // (3840 × 2160, recadré, #1376), à deux instants à une demi-période d'écart : gorge rouge
+  // gonflée sous le museau à 12 s, presque à plat à 12,5 s.
+  for (const time of ['12', '12.5']) {
+    const name = `paludarium-three-quarter-gorge-${time.replace('.', '-')}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.setViewportSize({ width: 3840, height: 2160 });
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=paludarium&camera=three-quarter&time=${time}`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        clip: { x: 1200, y: 775, width: 640, height: 360 },
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Gobie qui guette à l'entrée de son terrier (#1380) : récif, graine 46 (son terrier le plus
+  // proche est au bout du bac, côté caméra de profil, sans corail devant) ; à 30 s il s'y
+  // tient, dressé, le corps dans le sable, la tête dehors. De profil et de près (3840 × 2160,
+  // recadré, #1376), comme la gorge de la grenouille.
+  test('angle recif-side-guet', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 3840, height: 2160 });
+    await page.goto(
+      '/?capture=1&seed=46&environnement=recif&camera=side&time=30&population=clown:3,chirurgien:4,gobie:1',
+    );
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.screenshot({
+      path: join(OUTPUT_DIR, 'recif-side-guet.png'),
+      animations: 'disabled',
+      clip: { x: 1630, y: 1190, width: 640, height: 360 },
+    });
+    expect(errors).toEqual([]);
+  });
+
+  // Le chirurgien bleu picore la roche (#1394) : récif, graine 42, vitres à 50 % d'algues ; à 16 s
+  // le chirurgien 6 est posé contre la roche de droite, penché, museau sur la pierre. De côté,
+  // puis de près (3840 × 2160, recadré, #1376) de côté et de trois-quarts.
+  for (const { name, camera, clip } of [
+    { name: 'recif-side-picorage', camera: 'side', clip: undefined },
+    { name: 'recif-side-picorage-pres', camera: 'side', clip: { x: 1690, y: 1120 } },
+    {
+      name: 'recif-three-quarter-picorage-pres',
+      camera: 'three-quarter',
+      clip: { x: 2000, y: 1160 },
+    },
+  ]) {
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (clip) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=recif&camera=${camera}&time=16&algues=0.5`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(clip ? { clip: { ...clip, width: 640, height: 360 } } : {}),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Koïs et poissons rouges fouillent le fond tête en bas (#1396) : bassin, graine 42, quatre
+  // dépôts à 8 s ; à 42,4 s quatre poissons basculent, queue relevée, dans un nuage de vase (temps
+  // propre : à 30 s, ils sont cachés ou de dos). De côté, puis de près (3840 × 2160, recadré, #1376).
+  for (const near of [false, true]) {
+    const name = `bassin-side-fouille${near ? '-pres' : ''}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (near) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=bassin&population=koi:3,rouge:4&nourrir=8:0:0,8:0.4:0.2,8:-0.4:0.2,8:0:0.4&camera=side&time=42.4`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(near ? { clip: { x: 1680, y: 940, width: 640, height: 360 } } : {}),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // Le triton monte respirer (#1393) : paludarium à trois tritons, graine 42 ; à 252,35 s le
+  // triton 4, côté eau, a le bout du museau hors de l'eau (temps propre : à 30 s, aucun ne
+  // monte). De côté, puis de près (3840 × 2160, recadré, #1376).
+  for (const near of [false, true]) {
+    const name = `paludarium-side-triton-respire${near ? '-pres' : ''}`;
+    test(`angle ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (near) {
+        await page.setViewportSize({ width: 3840, height: 2160 });
+      }
+      await page.goto(
+        `/?capture=1&seed=${SEED}&environnement=paludarium&population=triton:3&camera=side&time=252.35`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await page.screenshot({
+        path: join(OUTPUT_DIR, `${name}.png`),
+        animations: 'disabled',
+        ...(near ? { clip: { x: 1400, y: 980, width: 640, height: 360 } } : {}),
       });
       expect(errors).toEqual([]);
     });
@@ -659,6 +945,7 @@ test.describe('Captures', () => {
     await page.keyboard.press('5');
     await expect(host).toHaveAttribute('data-aqfish-camera', pose!);
     await poserSourisAuRepos(page);
+    await repeindre(page, TABLEAU_DE_BORD);
     await page.screenshot({
       path: join(OUTPUT_DIR, 'paludarium-three-quarter-oeufs.png'),
       animations: 'disabled',
@@ -1439,6 +1726,7 @@ test.describe('Captures', () => {
       await page.keyboard.press(shot.key);
       await expect(host).toHaveAttribute('data-aqfish-camera', pose!);
       await poserSourisAuRepos(page);
+      await repeindre(page, TABLEAU_DE_BORD);
       await page.screenshot({ path: join(OUTPUT_DIR, `${shot.name}.png`), animations: 'disabled' });
       expect(errors).toEqual([]);
     });

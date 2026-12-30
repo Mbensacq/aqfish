@@ -11,6 +11,7 @@ import { isScenarioLevel } from './scenario-level';
 import { scenarioProblem, type ScenarioProblem } from './scenario-validation';
 import { isCurrentLevel } from './water-current';
 import { isNestGoal } from './scenario-bubble-nest';
+import { isPlantSpeciesId } from './plant-species';
 import { MAX_CONCENTRATIONS } from './water-units';
 
 /**
@@ -75,7 +76,8 @@ export type ScenarioImportList =
   | 'maintenance-task'
   | 'current-level'
   | 'nest-phase'
-  | 'level';
+  | 'level'
+  | 'plant-species';
 
 /**
  * Précision d'un refus, sans texte (#1204) : les valeurs `received` sont recopiées du fichier
@@ -262,6 +264,7 @@ const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   heater: { check: isNumber, optional: true },
   temperature: { check: isNumber, optional: true },
   withoutPlants: { check: isBoolean, optional: true },
+  fragilePlant: { check: oneOf(isPlantSpeciesId, 'plant-species'), optional: true },
   nitrate: { check: isNumber, optional: true },
   ammonia: { check: isNumber, optional: true },
   nitrite: { check: isNumber, optional: true },
@@ -279,6 +282,11 @@ const START_FIELDS: { readonly [K in keyof ScenarioStartTank]-?: FieldRule } = {
   dayOfYear: { check: isNumber, optional: true },
   chlorine: { check: isNumber, optional: true },
   untreatedTap: { check: isBoolean, optional: true },
+  carbon: { check: isBoolean, optional: true },
+  startHour: { check: isNumber, optional: true },
+  gh: { check: isNumber, optional: true },
+  kh: { check: isNumber, optional: true },
+  herbivoreDeficiency: { check: isNumber, optional: true },
 };
 
 /** Genre de condition. */
@@ -330,6 +338,29 @@ const CONDITION_FIELDS: {
   'animal-in-quarantine': { species: oneOf(isSpeciesId, 'species') },
   'quarantine-days-at-least': { species: oneOf(isSpeciesId, 'species'), days: isNumber },
   'tannins-at-least': { strength: isNumber },
+  'carbon-absent': {},
+  'ph-regulator-doses-at-most': { doses: isNumber },
+  'glass-tap-stress-at-most': { count: isNumber },
+  'shrimp-count-at-least': { count: isNumber },
+  'sludge-at-most': { count: isNumber },
+  'scavengers-at-least': { count: isNumber },
+  'anemone-guests-at-least': { count: isNumber },
+  'night-rest-observed': { rest: isNumber, health: isNumber },
+  'transfer-acclimated': {
+    species: oneOf(isSpeciesId, 'species'),
+    temperature: isNumber,
+    ph: isNumber,
+  },
+  'grazer-balance': { grazers: isNumber, coverage: isNumber, growth: isNumber },
+  'sponge-clean-bacteria-kept': { dirt: isNumber, maturity: isNumber },
+  'lighting-balance': { min: isNumber, max: isNumber, coverage: isNumber, growth: isNumber },
+  'feeder-rations-at-most': { rations: isNumber, stock: isNumber },
+  'hardness-compatible-species': { count: isNumber },
+  'nitrate-algae-at-most': { nitrate: isNumber, coverage: isNumber },
+  'school-complete': { count: isNumber },
+  'neighbours-compatible': { count: isNumber },
+  'deficiency-at-most': { deficiency: isNumber },
+  'capacity-respected-with-animals': { species: oneOf(isSpeciesId, 'species'), count: isNumber },
   'quarantine-treatment-active': {},
   'leftover-food-at-most': { count: isNumber },
   'ration-at-most': { pellets: isNumber },

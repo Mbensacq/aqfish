@@ -1,10 +1,10 @@
 import { assertSeed, deriveSeed, prngOutput } from '../core/random/prng';
 import { growHunger } from './feeding';
+import { SUCTION_FEEDERS } from './feeding-constants';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import {
   SPECIES,
   type BottomWalkerParams,
-  type CleaningParams,
   type SpeciesDefinition,
   type SpeciesId,
 } from './species';
@@ -14,6 +14,43 @@ import type { Box3 } from './tank';
 import { terrainHeightAt, type TerrainSettings } from './terrain';
 import { tailBeatRate } from './undulation';
 import { vigor } from './health-scale';
+import { restWeight } from './day-rhythm';
+import { gulpAt, type GulpMoment } from './axolotl-gulp';
+import {
+  cleaningTarget,
+  hasCleaningWalker,
+  neighborsInto,
+  walkerCleansAt,
+  type WalkerNeighbor,
+} from './walker-cleaning';
+import {
+  SUCTION_CLEARANCE,
+  suctionApproachInto,
+  type SuctionApproach,
+  type SuctionPlace,
+} from './axolotl-suction';
+import { awayFromObstacle, obstacleClearance } from './walker-clearance';
+import type { FoodPellet } from './food';
+import {
+  GLASS_APPROACH,
+  GLASS_APPROACH_SPEED,
+  GLASS_CLIMB,
+  GLASS_CLIMB_SPEED,
+  GLASS_CONTACT,
+  grazesOnGlassAt,
+  nearestGlass,
+  walkerGrazesAt,
+  type NearestGlass,
+} from './walker-grazing';
+
+export {
+  cleaningTarget,
+  hasCleaningWalker,
+  neighborsInto,
+  walkerCleansAt,
+  type WalkerNeighbor,
+} from './walker-cleaning';
+export { obstacleClearance } from './walker-clearance';
 
 /**
  * Déplacement des espèces qui vivent sur le fond (axolotl, issue #130) : à la place de la
@@ -70,8 +107,6 @@ const PHASE_SALT = 0x6a09e667;
 const SCRATCH_NORMAL = { x: 0, y: 0, z: 0 };
 /** Sel du déphasage des à-coups de nage. */
 const BURST_SALT = 0xbb67ae85;
-/** Sel du tirage des créneaux d'approche des poissons (#656). */
-const CLEANING_SALT = 0x3c6ef372;
 
 /** Part de la période des à-coups pendant laquelle l'animal accélère (approximation de jeu). */
 export const BURST_SHARE = 0.3;
@@ -99,6 +134,8 @@ const MIN_PROBE = 0.03;
 const SIDE_PROBE_ANGLE = 0.8;
 /** Inclinaison maximale hors de la montée de la remontée, en radians (approximation de jeu). */
 export const LEVEL_PITCH = 0.4;
+/** Écarts au cap essayés pour glisser le long d'un obstacle en allant manger, en radians. */
+const SLIDE_ANGLES = [0.7, -0.7, 1.4, -1.4] as const;
 /** Vitesse de changement d'inclinaison, en rad/s. */
 const PITCH_RATE = 2.5;
 /** Déplacement horizontal en deçà duquel l'inclinaison n'est pas recalculée, en mètres. */
@@ -143,7 +180,8 @@ export function walkerPhaseAt(
 }
 
 /**
- * Vitesse horizontale visée selon la phase (m/s) : marche lente ; nage par à-coups
+ * Vitesse horizontale visée selon la phase (m/s) : marche lente, presque arrêtée pendant le
+ * broutage (`walkerGrazesAt`) ; nage par à-coups
  * (`maxSpeed` pendant `BURST_SHARE` de chaque période, puis `minSpeed`) ; remontée lente
  * à l'horizontale (l'animal monte), puis marche.
  */
@@ -151,7 +189,7 @@ export function walkerSpeedGoal(def: SpeciesDefinition, phase: WalkerPhase, burs
   const walker = def.walker!;
   switch (phase.mode) {
     case 'marche':
-      return walker.walkSpeed;
+      return walkerGrazesAt(def.id, phase) ? def.minSpeed : walker.walkSpeed;
     case 'nage':
       return burst < BURST_SHARE ? def.maxSpeed : def.minSpeed;
     case 'remontee':
@@ -262,106 +300,6 @@ function placeOnDeepestPoint(fish: Mutable<Fish>, bounds: SwimBounds, ground: Wa
   }
 }
 
-/**
- * Vrai si le créneau `slot` de l'individu `id` est un créneau d'approche des poissons
- * (#656) : fonction pure de la graine, de l'identifiant et du créneau, vraie pour une part
- * `cleaning.share` des créneaux. Ne vaut que pour les créneaux de marche (`stepWalker`).
- */
-export function walkerCleansAt(
-  cleaning: CleaningParams,
-  seed: number,
-  id: number,
-  slot: number,
-): boolean {
-  const individual = deriveSeed((assertSeed(seed) ^ CLEANING_SALT) >>> 0, id);
-  return deriveSeed(individual, slot >>> 0) / UINT32_RANGE < cleaning.share;
-}
-
-/**
- * Habitant tel que le lit l'approche des poissons (#656) : identifiant, espèce et position.
- * Un `Fish` convient ; `World` passe un instantané des positions du début du pas
- * (`neighborsInto`, #669).
- */
-export type WalkerNeighbor = Pick<Fish, 'id' | 'species' | 'x' | 'y' | 'z'>;
-
-/**
- * Vrai si l'un de `fishes` marche sur le fond et approche les poissons de passage
- * (`BottomWalkerParams.cleaning`) : sinon, aucun instantané n'est utile.
- */
-export function hasCleaningWalker(fishes: readonly Pick<Fish, 'species'>[]): boolean {
-  for (const fish of fishes) {
-    if (SPECIES[fish.species].walker?.cleaning !== undefined) {
-      return true;
-    }
-  }
-  return false;
-}
-
-/**
- * Instantané de `fishes` (identifiant, espèce, position), écrit dans `out` et renvoyé (#669) :
- * `out` prend la longueur de `fishes` ; ses objets sont réutilisés d'un appel à l'autre, un
- * nouvel objet n'est créé que si la population croît. Pris avant la boucle de pas, il donne à
- * l'approche des poissons les positions du **début** du pas, comme le banc et la nourriture,
- * quel que soit l'ordre de mise à jour.
- */
-export function neighborsInto(
-  fishes: readonly WalkerNeighbor[],
-  out: Mutable<WalkerNeighbor>[],
-): Mutable<WalkerNeighbor>[] {
-  const n = fishes.length;
-  for (let i = 0; i < n; i++) {
-    const fish = fishes[i];
-    let slot = out[i];
-    if (slot === undefined) {
-      slot = { id: fish.id, species: fish.species, x: 0, y: 0, z: 0 };
-      out[i] = slot;
-    }
-    slot.id = fish.id;
-    slot.species = fish.species;
-    slot.x = fish.x;
-    slot.y = fish.y;
-    slot.z = fish.z;
-  }
-  out.length = n;
-  return out;
-}
-
-/**
- * Poisson que l'individu `fish` approche (#656) : parmi `others`, le plus proche à
- * l'horizontale, à au plus `cleaning.radius`, au-dessus de lui d'au plus `cleaning.maxHeight`
- * (jamais en dessous), en ne comptant que les nageurs (ni lui-même, ni un autre marcheur du
- * fond, ni une espèce amphibie). À égalité, le premier du tableau. `null` si aucun.
- */
-export function cleaningTarget<T extends WalkerNeighbor>(
-  fish: WalkerNeighbor,
-  others: readonly T[],
-  cleaning: CleaningParams,
-): T | null {
-  let best: T | null = null;
-  let bestDistance = cleaning.radius * cleaning.radius;
-  for (const other of others) {
-    if (other.id === fish.id) {
-      continue;
-    }
-    const def = SPECIES[other.species];
-    if (def.walker !== undefined || def.amphibian !== undefined) {
-      continue;
-    }
-    const height = other.y - fish.y;
-    if (!(height >= 0 && height <= cleaning.maxHeight)) {
-      continue;
-    }
-    const dx = other.x - fish.x;
-    const dz = other.z - fish.z;
-    const distance = dx * dx + dz * dz;
-    if (distance <= bestDistance && (best === null || distance < bestDistance)) {
-      best = other;
-      bestDistance = distance;
-    }
-  }
-  return best;
-}
-
 /** Aucun obstacle (marcheurs qui les ignorent). */
 const NO_OBSTACLES: readonly Obstacle[] = [];
 
@@ -369,6 +307,53 @@ const PHASE: WalkerPhase = { mode: 'marche', slot: 0, progress: 0, height: 0 };
 
 /** Aucun autre habitant (approche des poissons sans objet). */
 const NO_FISH: readonly WalkerNeighbor[] = [];
+/** Aucune nourriture. */
+const NO_FOOD: readonly FoodPellet[] = [];
+
+/**
+ * Entourage d'un pas de marche : obstacles contournés, habitants approchés (#656), nourriture
+ * dans le bac (pastilles aspirées, #1395) et repos (bouffée d'air, #1378). Champs absents : aucun obstacle, aucun habitant,
+ * pas de nourriture, intensité du plein jour, eau tempérée.
+ */
+export interface WalkerSurroundings {
+  readonly obstacles?: readonly Obstacle[];
+  readonly others?: readonly WalkerNeighbor[];
+  readonly foodInTank?: boolean;
+  /** Nourriture du bac, cherchée au fond par les espèces qui l'aspirent (#1395). */
+  readonly food?: readonly FoodPellet[];
+  /** Intensité du jour (`dayIntensityAt`) et température de l'eau (°C), pour le repos. */
+  readonly intensity?: number;
+  readonly temperature?: number;
+}
+
+const NOTHING_AROUND: WalkerSurroundings = {};
+
+/** Instantané des habitants au début du pas, lu par l'approche des poissons (issue #669). */
+const NEIGHBORS: Mutable<WalkerNeighbor>[] = [];
+
+/**
+ * Remplit `out` pour le pas de `place` (au début du pas, avant toute nage) : instantané des
+ * habitants `fishes` s'il y a une espèce qui approche les poissons (`neighborsInto`), sinon
+ * `fishes` lui-même ; obstacles, nourriture dans le bac, intensité du jour et température.
+ */
+export function walkerSurroundingsInto(
+  out: Mutable<WalkerSurroundings>,
+  fishes: readonly WalkerNeighbor[],
+  place: {
+    readonly obstacles: readonly Obstacle[];
+    readonly food: readonly FoodPellet[];
+    readonly water: { readonly temperature: number };
+  },
+  intensity: number,
+): WalkerSurroundings {
+  out.others = hasCleaningWalker(fishes) ? neighborsInto(fishes, NEIGHBORS) : fishes;
+  out.obstacles = place.obstacles;
+  out.foodInTank = place.food.length > 0;
+  out.food = place.food;
+  out.intensity = intensity;
+  out.temperature = place.water.temperature;
+  return out;
+}
 
 /**
  * Fait avancer un individu qui marche sur le fond de `dt` secondes, **en place** (aucune
@@ -379,10 +364,11 @@ const NO_FISH: readonly WalkerNeighbor[] = [];
  * `clearance`, sous `bounds.hard.maxY` ; `speed` ∈ [minSpeed, maxSpeed] ;
  * `|pitch|` ≤ maxPitch ; déplacement horizontal d'au plus `maxSpeed · dt`.
  *
- * `others` : habitants du bac, lus pour l'approche des poissons de passage des espèces qui la
- * déclarent (`BottomWalkerParams.cleaning`, #656) ; l'approche se fait en marche, sur le fond,
- * avec les mêmes refus de pas : les garanties ci-dessus tiennent. `World` y passe les positions
- * du début du pas (`neighborsInto`, #669).
+ * `around` : obstacles (`obstacles`), habitants du bac (`others`), repas et repos (bouffée d'air
+ * de l'axolotl, `sim/axolotl-gulp.ts`, #1378). `others` est lu pour l'approche des poissons de
+ * passage, chez les espèces qui la déclarent (`BottomWalkerParams.cleaning`, #656) ; l'approche
+ * se fait en marche, sur le fond, avec les mêmes refus de pas : les garanties ci-dessus
+ * tiennent. `World` y passe les positions du début du pas (`neighborsInto`, #669).
  */
 export function stepWalker(
   fish: Mutable<Fish>,
@@ -391,9 +377,10 @@ export function stepWalker(
   time: number,
   bounds: SwimBounds,
   ground: WalkerGround,
-  obstacles: readonly Obstacle[] = [],
-  others: readonly WalkerNeighbor[] = NO_FISH,
+  around: WalkerSurroundings = NOTHING_AROUND,
 ): void {
+  const obstacles = around.obstacles ?? NO_OBSTACLES;
+  const others = around.others ?? NO_FISH;
   const c = WALK;
   c.fish = fish;
   c.def = SPECIES[fish.species];
@@ -407,7 +394,10 @@ export function stepWalker(
   fish.hunger = growHunger(fish.hunger, c.def, dt);
   c.phase = walkerPhaseAt(c.walker, seed, fish.id, time, PHASE);
   c.burst = burstAt(c.walker, seed, fish.id, time);
+  mealApproachInPlace(c, around.food ?? NO_FOOD);
   cleaningVisitInPlace(c, seed, others);
+  glassGrazeInPlace(c, seed);
+  gulpInPlace(c, seed, time, around);
   walkerSpeedInPlace(c);
   walkerTurnInPlace(c);
   walkerStepInPlace(c);
@@ -434,11 +424,26 @@ interface WalkStep {
   phase: WalkerPhase;
   /** Avancement dans la période des à-coups de nage, dans [0, 1[. */
   burst: number;
+  /** Approche d'une pastille à aspirer (#1395), ou `null`. */
+  meal: SuctionApproach | null;
+  /**
+   * Distance gardée aux obstacles, en mètres : `wallMargin`, ou `SUCTION_CLEARANCE` pour une
+   * espèce qui aspire (`mealApproachInPlace`).
+   */
+  margin: number;
   /** Poisson approché (#656), ou `null` ; atteint quand l'animal est dessous. */
   visited: WalkerNeighbor | null;
   reached: boolean;
   /** Cap vers le poisson approché, en radians. */
   heading: number;
+  /** Pause de broutage contre la vitre (#1374) : vitre visée, ou `null`. */
+  glass: NearestGlass | null;
+  /** Arrivée contre la vitre visée : elle s'y dresse et grimpe. */
+  onGlass: boolean;
+  /** Bouffée d'air de l'axolotl (#1378) : étape et temps écoulé. */
+  gulp: GulpMoment;
+  /** Surface de l'eau, en mètres (`bounds.hard.maxY` plus `surfaceMargin`). */
+  surface: number;
   /** Hauteurs permises du centre au point atteint, en mètres. */
   floor: number;
   ceiling: number;
@@ -461,9 +466,15 @@ const WALK: WalkStep = {
   blockers: NO_OBSTACLES,
   phase: PHASE,
   burst: 0,
+  meal: null,
+  margin: 0,
   visited: null,
   reached: false,
   heading: 0,
+  glass: null,
+  onGlass: false,
+  gulp: { stage: 'aucune', elapsed: 0 },
+  surface: 0,
   floor: 0,
   ceiling: 0,
   verticalGoal: 0,
@@ -476,6 +487,34 @@ function burstAt(walker: BottomWalkerParams, seed: number, id: number, time: num
   const burstOffset = deriveSeed((seed ^ BURST_SALT) >>> 0, id) / UINT32_RANGE;
   const burstPosition = time / walker.burstPeriod + burstOffset;
   return burstPosition - Math.floor(burstPosition);
+}
+
+/** Approche d'une pastille, réécrite à chaque pas (aucune allocation). */
+const MEAL: SuctionApproach = { heading: null, speed: 0, above: false };
+const MEAL_PLACE: Mutable<SuctionPlace> = {
+  hard: null as unknown as Box3, // renseigné au début de chaque pas
+  obstacles: NO_OBSTACLES,
+  clearance: 0,
+};
+
+/**
+ * Pastille à aspirer (#1395) : un affamé qui en sent une abandonne la nage de son créneau et
+ * marche vers elle ; sinon (et pour toute autre espèce), rien ne change.
+ *
+ * Une espèce qui aspire garde `SUCTION_CLEARANCE` aux obstacles repas ou non (#1411) : revenue à
+ * `wallMargin` après un repas près du décor, elle pouvait rester figée des jours dans une poche
+ * entre deux rochers. Elle tourne toujours dès `wallMargin` (`isBlockedAhead`).
+ */
+function mealApproachInPlace(c: WalkStep, food: readonly FoodPellet[]): void {
+  MEAL_PLACE.hard = c.bounds.hard;
+  MEAL_PLACE.obstacles = c.blockers;
+  MEAL_PLACE.clearance =
+    food.length === 0 ? 0 : obstacleClearance(c.fish.x, c.fish.y, c.fish.z, c.blockers);
+  c.meal = suctionApproachInto(c.fish, food, MEAL_PLACE, MEAL);
+  c.margin = SUCTION_FEEDERS.has(c.fish.species) ? SUCTION_CLEARANCE : c.def.wallMargin;
+  if (c.meal !== null) {
+    c.phase.mode = 'marche';
+  }
 }
 
 /**
@@ -502,13 +541,62 @@ function cleaningVisitInPlace(c: WalkStep, seed: number, others: readonly Walker
   }
 }
 
+/** Vitre visée par le broutage contre la vitre (aucune allocation par pas). */
+const GLASS: NearestGlass = { heading: 0, distance: 0 };
+
+/**
+ * Broutage contre la vitre (#1374) : pause de broutage tirée pour cela, aucun poisson approché
+ * et vitre à moins de `GLASS_APPROACH` ; sinon (et pour toute autre espèce), rien ne change.
+ */
+function glassGrazeInPlace(c: WalkStep, seed: number): void {
+  const { fish, phase } = c;
+  c.glass = null;
+  c.onGlass = false;
+  if (
+    c.visited !== null ||
+    !walkerGrazesAt(fish.species, phase) ||
+    !grazesOnGlassAt(fish.species, seed, fish.id, phase.slot)
+  ) {
+    return;
+  }
+  const glass = nearestGlass(fish.x, fish.z, c.bounds.hard, GLASS);
+  if (glass.distance <= GLASS_APPROACH) {
+    c.glass = glass;
+    c.onGlass = glass.distance <= GLASS_CONTACT;
+  }
+}
+
+/**
+ * Bouffée d'air (#1378) : étape du calendrier, sauf pendant un repas ou le repos ; `aucune`
+ * pour toute autre espèce (marche d'avant au bit près).
+ */
+function gulpInPlace(c: WalkStep, seed: number, time: number, around: WalkerSurroundings): void {
+  c.surface = c.bounds.hard.maxY + c.walker.surfaceMargin;
+  const rest = restWeight(c.fish.species, around.intensity ?? 1, around.temperature ?? 20);
+  gulpAt(c.fish, seed, time, { foodInTank: around.foodInTank === true, rest }, c.gulp);
+}
+
+/** Vitesse visée du pas : pastille (#1395), vitre (#1374), poisson atteint ou bouffée, marche. */
+function speedGoalOf(c: WalkStep): number {
+  const { def } = c;
+  if (c.meal !== null) {
+    return c.meal.speed;
+  }
+  if (c.glass !== null && !c.onGlass) {
+    return Math.min(def.maxSpeed, GLASS_APPROACH_SPEED);
+  }
+  return c.reached || c.gulp.stage !== 'aucune'
+    ? def.minSpeed
+    : walkerSpeedGoal(def, c.phase, c.burst);
+}
+
 /**
  * Vitesse : accélération vive, ralentissement lent (à-coups de la nage). Arrivée sous le
  * poisson approché : elle s'arrête presque (vitesse minimale).
  */
 function walkerSpeedInPlace(c: WalkStep): void {
   const { fish, def } = c;
-  const speedGoal = c.reached ? def.minSpeed : walkerSpeedGoal(def, c.phase, c.burst);
+  const speedGoal = speedGoalOf(c);
   const rate = speedGoal > fish.speed ? SPEED_ATTACK : SPEED_RELEASE;
   fish.speed = clamp(
     fish.speed + (speedGoal - fish.speed) * Math.min(1, rate * c.dt),
@@ -527,7 +615,13 @@ function walkerTurnInPlace(c: WalkStep): void {
   let turn = dampedTurn(fish.turn, WANDER_DAMPING, jitter, dt);
   const reach = def.bodyLength / 2 + Math.max(MIN_PROBE, fish.speed * LOOKAHEAD_SECONDS);
   let yaw = fish.yaw;
-  if (isBlockedAhead(c, reach)) {
+  const heading = c.meal?.heading ?? c.glass?.heading ?? null;
+  if (heading !== null) {
+    // Vers la pastille (#1395) ou la vitre (#1374), même devant une paroi : le pas reste borné
+    // par `bounds.hard`.
+    yaw += clamp(wrapAngle(heading - yaw), -def.avoidTurnRate * dt, def.avoidTurnRate * dt);
+    turn = 0;
+  } else if (isBlockedAhead(c, reach)) {
     const side = clearerSide(c, reach);
     yaw += side * def.avoidTurnRate * dt;
     turn = side * def.wanderTurnRate;
@@ -567,21 +661,63 @@ function clearerSide(c: WalkStep, reach: number): number {
 /**
  * Déplacement horizontal, refusé s'il mène hors des bornes, au-dessus d'un fond trop haut ou
  * trop près d'un obstacle (sauf s'il s'en éloigne : un individu né contre un corail repart).
- * Santé basse (issue #208) : pas réduit par `vigor`, exactement 1 à santé pleine.
+ * Santé basse (issue #208) : pas réduit par `vigor`, exactement 1 à santé pleine. En allant manger
+ * (#1395), un pas refusé glisse le long de l'obstacle (`SLIDE_ANGLES`) au lieu de s'arrêter.
+ * Perché à la verticale de sa pastille (`isPerched`, #1422), il s'écarte d'abord du décor.
  */
 function walkerStepInPlace(c: WalkStep): void {
+  if (c.meal?.above === true && isPerched(c)) {
+    tryStepInPlace(c, awayFromObstacle(c.fish, c.blockers) - c.fish.yaw);
+    return;
+  }
+  if (tryStepInPlace(c, 0) || c.meal === null) {
+    return;
+  }
+  for (const angle of SLIDE_ANGLES) {
+    if (tryStepInPlace(c, angle)) {
+      return;
+    }
+  }
+}
+
+/**
+ * Vrai si l'animal est perché : au-dessus du fond, et le décor lui refuse la descente
+ * (`isHeightBlocked`). Arrivé à la verticale de sa pastille (#1422), il n'avait plus aucun pas
+ * permis vers elle et restait là jusqu'à ce qu'elle pourrisse : il s'écarte alors du décor, sans
+ * se retourner, jusqu'à pouvoir descendre.
+ */
+function isPerched(c: WalkStep): boolean {
+  const { fish, dt } = c;
+  const lower = Math.max(c.bounds.hard.minY, fish.y - SETTLE_VERTICAL * dt);
+  return lower < fish.y && isHeightBlocked(c, lower);
+}
+
+/** Vrai si passer à la hauteur `y` rapproche trop l'animal d'un obstacle (`WalkStep.margin`). */
+function isHeightBlocked(c: WalkStep, y: number): boolean {
+  const { fish, blockers } = c;
+  if (blockers.length === 0) {
+    return false;
+  }
+  const next = obstacleClearance(fish.x, y, fish.z, blockers);
+  return next < c.margin && next < obstacleClearance(fish.x, fish.y, fish.z, blockers);
+}
+
+/** Pas à `angle` radians du cap ; faux, sans bouger, s'il est refusé. */
+function tryStepInPlace(c: WalkStep, angle: number): boolean {
   const { fish, def } = c;
   const { hard } = c.bounds;
   const step = fish.speed * c.dt * vigor(fish.health);
-  const nx = clamp(fish.x + Math.cos(fish.yaw) * step, hard.minX, hard.maxX);
-  const nz = clamp(fish.z + Math.sin(fish.yaw) * step, hard.minZ, hard.maxZ);
+  const nx = clamp(fish.x + Math.cos(fish.yaw + angle) * step, hard.minX, hard.maxX);
+  const nz = clamp(fish.z + Math.sin(fish.yaw + angle) * step, hard.minZ, hard.maxZ);
   if (
-    walkerCanStand(nx, nz, def, c.bounds, c.ground) &&
-    clearOfObstacles(fish, nx, nz, def, c.blockers)
+    !walkerCanStand(nx, nz, def, c.bounds, c.ground) ||
+    !clearOfObstacles(fish, nx, nz, c.margin, c.blockers)
   ) {
-    fish.x = nx;
-    fish.z = nz;
+    return false;
   }
+  fish.x = nx;
+  fish.z = nz;
+  return true;
 }
 
 /**
@@ -590,7 +726,7 @@ function walkerStepInPlace(c: WalkStep): void {
  * survolait, la crevette y reste jusqu'à en sortir à l'horizontale.
  */
 function walkerHeightInPlace(c: WalkStep): void {
-  const { fish, def, ground, blockers } = c;
+  const { fish, def, ground } = c;
   c.ceiling = c.bounds.hard.maxY;
   const half = def.bodyLength / 2;
   const cos = Math.cos(fish.yaw) * half;
@@ -604,23 +740,22 @@ function walkerHeightInPlace(c: WalkStep): void {
   c.floor = Math.max(c.bounds.hard.minY, center, Math.min(ends, c.ceiling));
   verticalGoalInPlace(c);
   c.vy = clamp((c.verticalGoal - fish.y) * VERTICAL_GAIN, -c.verticalSpeed, c.verticalSpeed);
-  let ny = fish.y + c.vy * c.dt;
-  if (blockers.length > 0) {
-    const next = obstacleClearance(fish.x, ny, fish.z, blockers);
-    if (next < def.wallMargin && next < obstacleClearance(fish.x, fish.y, fish.z, blockers)) {
-      ny = fish.y;
-    }
-  }
-  fish.y = clamp(ny, c.floor, c.ceiling);
+  const ny = fish.y + c.vy * c.dt;
+  fish.y = clamp(isHeightBlocked(c, ny) ? fish.y : ny, c.floor, c.ceiling);
 }
 
 /** Hauteur visée et vitesse verticale maximale selon la phase, écrites dans le contexte. */
 function verticalGoalInPlace(c: WalkStep): void {
   const { phase, floor, ceiling } = c;
+  if (c.gulp.stage !== 'aucune') {
+    gulpGoalInPlace(c);
+    return;
+  }
   switch (phase.mode) {
     case 'marche':
-      c.verticalGoal = floor;
-      c.verticalSpeed = SETTLE_VERTICAL;
+      // Contre la vitre (#1374) : elle grimpe de `GLASS_CLIMB` au-dessus du sol.
+      c.verticalGoal = c.onGlass ? Math.min(ceiling, floor + GLASS_CLIMB) : floor;
+      c.verticalSpeed = c.onGlass ? GLASS_CLIMB_SPEED : SETTLE_VERTICAL;
       break;
     case 'nage':
       c.verticalGoal = floor + (ceiling - floor) * phase.height;
@@ -634,19 +769,41 @@ function verticalGoalInPlace(c: WalkStep): void {
 }
 
 /**
+ * Hauteur visée pendant la bouffée d'air (#1378) : en montant et pendant la gobée, le centre
+ * sous la surface d'une demi-longueur inclinée au plus (museau au contact de l'air) ; en
+ * descente, le fond, lentement.
+ */
+function gulpGoalInPlace(c: WalkStep): void {
+  const { def, floor, ceiling } = c;
+  if (c.gulp.stage === 'descente') {
+    c.verticalGoal = floor;
+    c.verticalSpeed = SINK_VERTICAL;
+    return;
+  }
+  const touch = c.surface - (def.bodyLength / 2) * Math.sin(def.maxPitch);
+  c.verticalGoal = clamp(touch, floor, ceiling);
+  c.verticalSpeed = c.walker.climbSpeed;
+}
+
+/**
  * Inclinaison : celle du déplacement (pente suivie, montée, descente), lissée, bornée par la
  * place autour du corps.
  */
 function walkerPitchInPlace(c: WalkStep): void {
-  const { fish, def, phase, floor, ceiling } = c;
+  const { fish, def, phase, floor } = c;
   const dx = fish.x - fish.px;
   const dz = fish.z - fish.pz;
   const dh = Math.sqrt(dx * dx + dz * dz);
   const dy = fish.y - fish.py;
-  if (dh > STILL_DISTANCE || Math.abs(dy) > STILL_DISTANCE) {
-    // Seule la montée de la remontée se fait cabrée ; ailleurs (descente, nage, pente),
+  // Bouffée d'air (#1378) : tête en haut en montant et à la surface, museau jusqu'à l'air.
+  const headUp = c.gulp.stage === 'montee' || c.gulp.stage === 'gobee';
+  const ceiling = headUp ? c.surface : c.ceiling;
+  if (headUp) {
+    fish.pitchTarget = def.maxPitch;
+  } else if (dh > STILL_DISTANCE || Math.abs(dy) > STILL_DISTANCE) {
+    // Seules la montée de la remontée et la crevette contre la vitre (#1374) sont cabrées ; ailleurs (descente, nage, pente),
     // l'animal reste presque à plat : il se laisse couler plutôt que de plonger tête en bas.
-    const steep = phase.mode === 'remontee' && phase.progress < RISE_SHARE;
+    const steep = (phase.mode === 'remontee' && phase.progress < RISE_SHARE) || c.onGlass;
     const limit = steep ? def.maxPitch : Math.min(def.maxPitch, LEVEL_PITCH);
     fish.pitchTarget = clamp(Math.atan2(dy, dh), -limit, limit);
   }
@@ -661,38 +818,21 @@ function walkerPitchInPlace(c: WalkStep): void {
 }
 
 /**
- * Plus petite distance du point (`x`, `y`, `z`) aux surfaces des obstacles, en mètres
- * (+∞ sans obstacle). Sans allocation.
- */
-export function obstacleClearance(
-  x: number,
-  y: number,
-  z: number,
-  obstacles: readonly Obstacle[],
-): number {
-  let best = Number.POSITIVE_INFINITY;
-  for (const o of obstacles) {
-    best = Math.min(best, obstacleDistance(o, x, y, z, SCRATCH_NORMAL));
-  }
-  return best;
-}
-
-/**
- * Vrai si le pas vers (`nx`, `nz`) laisse le centre à au moins `wallMargin` des obstacles, ou
+ * Vrai si le pas vers (`nx`, `nz`) laisse le centre à au moins `margin` des obstacles, ou
  * l'en éloigne (individu déjà trop près, qui ne doit pas rester bloqué).
  */
 function clearOfObstacles(
   fish: Fish,
   nx: number,
   nz: number,
-  def: SpeciesDefinition,
+  margin: number,
   obstacles: readonly Obstacle[],
 ): boolean {
   if (obstacles.length === 0) {
     return true;
   }
   const next = obstacleClearance(nx, fish.y, nz, obstacles);
-  return next >= def.wallMargin || next >= obstacleClearance(fish.x, fish.y, fish.z, obstacles);
+  return next >= margin || next >= obstacleClearance(fish.x, fish.y, fish.z, obstacles);
 }
 
 /**

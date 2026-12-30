@@ -31,8 +31,14 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
   'sheetText.temperament.territorial': 'territorial',
   'sheetText.temperament.predateur': 'preys on smaller fish',
   'sheetText.behavior.digs': 'sifts the sand for fallen food',
+  'sheetText.behavior.digsHeadDown': 'digs the bottom head down, tail up, for fallen food',
   'sheetText.behavior.grazes': 'grazes algae off the glass',
   'sheetText.behavior.territory': 'defends a small territory without hurting its neighbors',
+  'sheetText.behavior.courts':
+    'the male courts the females: he swims alongside them and quivers, tail fanned out',
+  'sheetText.behavior.watches':
+    'watches from the mouth of its burrow, head out, and darts at food close by',
+  'sheetText.behavior.pecks': 'pecks at algae, tilted nose-first against the rocks',
   'sheetText.value.size': '{size} cm',
   'sheetText.value.alone': 'can live alone',
   'sheetText.value.group': '{count} individuals',
@@ -49,10 +55,14 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
   'sheetText.decimal': '.',
   'sheetText.note.milieu':
     'Volume counted over the whole habitat, bank included: {first} L for one adult, {extra} L per extra adult, {min} L at least',
+  'sheetText.note.neon.1':
+    'Farmed neons are more adaptable than wild ones, which come from streams of acidic, very soft water',
   'sheetText.note.guppy.1':
     'Breeding: livebearer; a female fed in healthy water gives birth to 2 to 6 fry, which grow up hidden in the plants in three stages, pale then colored, and breed as adults',
   'sheetText.note.corydora.1':
     'Breeding: egg layer; a group fed in healthy water lays 4 to 10 eggs on the glass and the plants; the adults eat those on the glass, the others hatch into fry',
+  'sheetText.note.corydora.2':
+    'Breathing: now and then it darts to the surface to gulp a bubble of air, then dives straight back to the bottom',
   'sheetText.note.koi.1':
     'Unverified sheet: no numeric parameter confirmed (FishBase and a veterinary source still to consult)',
   'sheetText.note.grenouille.1':
@@ -72,6 +82,8 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
     'Hides in the sand and among roots: fine substrate and hiding places are essential',
   'sheetText.note.gourami.1':
     'A pair rather than a group; the male is sometimes aggressive toward other labyrinth fish',
+  'sheetText.note.gourami.2':
+    'Breathing: a labyrinth fish, it regularly rises to touch the surface and breathe air, then swims on',
   'sheetText.note.platy.1':
     'Several females per male, otherwise he harasses them; fairly hard water (pH 7 to 8.2)',
   'sheetText.note.platy.2':
@@ -89,6 +101,8 @@ export const SHEET_EN: Readonly<Record<keyof typeof SHEET_FR, string>> = {
     'Breeding: livebearer; a female fed in hard, healthy water gives birth to 2 to 6 fry, which grow up hidden in the plants in three stages; gestation time is the game one',
   'sheetText.note.miel.1':
     'Slow and easily intimidated: avoid territorial or aggressive species; plant cover at the surface and a lid (it jumps)',
+  'sheetText.note.miel.2':
+    'Breathing: a labyrinth fish, it regularly rises to touch the surface and breathe air, then swims on',
   'sheetText.note.chromis.1': 'Lives in a group; prey for large predatory fish',
   'sheetText.note.gobie.1': 'Lives in a burrow it shares with an Alpheus shrimp: deep sand needed',
   'sheetText.note.gramma.1':

@@ -166,6 +166,35 @@ describe('textes de la capacité (#809)', () => {
     expect(line).toMatch(/^∞ % de la capacité/);
   });
 
+  it('au-delà de la capacité, jamais « 100 % » : au moins 101 % (#1320)', () => {
+    const justOver = readout({
+      status: { needLiters: 283.9, milieuNeedLiters: 0, occupation: 1.00038, over: true },
+    });
+
+    expect(capacityLine(justOver)).toMatch(/^101 % de la capacité/);
+    expect(capacityAlert(justOver)).toMatch(/^Bac au-delà de sa capacité \(101 %\)/);
+  });
+
+  it('pile à la capacité ou juste en dessous : « 100 % », arrondi au plus proche (#1320)', () => {
+    const full = readout({
+      status: { needLiters: 283.8, milieuNeedLiters: 0, occupation: 1, over: false },
+    });
+    const almost = readout({
+      status: { needLiters: 283.7, milieuNeedLiters: 0, occupation: 0.996, over: false },
+    });
+
+    expect(capacityLine(full)).toMatch(/^100 % de la capacité/);
+    expect(capacityLine(almost)).toMatch(/^100 % de la capacité/);
+  });
+
+  it('nettement au-delà : arrondi au plus proche, inchangé (#1320)', () => {
+    const over = readout({
+      status: { needLiters: 300, milieuNeedLiters: 0, occupation: 1.104, over: true },
+    });
+
+    expect(capacityLine(over)).toMatch(/^110 % de la capacité/);
+  });
+
   it('alerte seulement au-delà de la capacité', () => {
     expect(capacityAlert(readout())).toBeNull();
     expect(

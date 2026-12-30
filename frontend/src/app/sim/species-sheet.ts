@@ -1,3 +1,5 @@
+import { LABYRINTH_AIR_NOTE } from './air-gulp';
+import { BEHAVIOR_LABEL, SPECIES_BEHAVIOR_TEXT } from './species-behavior-text';
 import { compatibility, TEMPERAMENTS, type Temperament } from './compatibility';
 import { SPECIES_LABELS } from './species-catalog';
 import { confidenceText, legalStatus, legalText, type LegalStatus } from './species-legal';
@@ -7,13 +9,15 @@ import {
   APPROXIMATION,
   approx,
   gh,
+  info,
   kh,
+  note,
   range,
   source,
   sourced,
-  type FieldStatus,
   type HardnessRange,
   type SheetField,
+  type SheetNote,
   type ValueRange,
 } from './sheet-field';
 import { SPECIES_ECOLOGY, type SpeciesEcology } from './species-ecology';
@@ -38,8 +42,9 @@ import { NO_DOCUMENTS, statusText, statusView, type StatusView } from './source-
  * éviter) ne sont pas recopiés : la fiche lit `SPECIES_PH`, `TEMPERAMENTS` et `compatibility`.
  */
 
-export type { FieldStatus, HardnessRange, SheetField, ValueRange } from './sheet-field';
+export type { FieldStatus, HardnessRange, SheetField, SheetNote, ValueRange } from './sheet-field';
 export { PROJECT_DOCUMENTATION, publicReference, statusText } from './source-reference';
+export { BEHAVIOR_LABEL, SPECIES_BEHAVIOR_TEXT } from './species-behavior-text';
 
 /** Régime alimentaire. */
 export type Diet = 'omnivore' | 'carnivore' | 'herbivore';
@@ -72,19 +77,13 @@ export interface SpeciesSheet {
   readonly avoid: SheetField<readonly SpeciesId[]>;
   /** Statut légal en France (`sim/species-legal.ts`, #269, ADR 0062). */
   readonly legal: SheetField<LegalStatus>;
-  /** Mises en garde affichées en tête de fiche (#269), sourcées ou non vérifiées. */
+  /** Notes affichées en tête de fiche (#269, #1440), sourcées ou non vérifiées. */
   readonly notes: readonly SheetNote[];
   /**
    * Données d'écologie (#784 à #786, `docs/ECOSYSTEME.md` § 3.1), obligatoires : toute
    * nouvelle espèce doit les fournir dans `SPECIES_ECOLOGY`.
    */
   readonly ecology: SpeciesEcology;
-}
-
-/** Mise en garde d'une fiche : texte et statut. */
-export interface SheetNote {
-  readonly text: string;
-  readonly status: FieldStatus;
 }
 
 /**
@@ -141,9 +140,6 @@ const FK_CERISE = 'https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/ch
 const FK_NERITINE = 'https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/zebra-snail';
 /** Fiche FishBase du xipho, consultée le 2026-11-04 (#425). */
 const FB_XIPHO = 'https://www.fishbase.org/summary/3231';
-function note(text: string, status: FieldStatus): SheetNote {
-  return Object.freeze({ text, status });
-}
 
 /**
  * Mise en garde des amphibiens semi-terrestres (#846, ADR 0177) : leurs besoins de
@@ -160,22 +156,33 @@ function milieuNote(need: SemiTerrestrialNeed): SheetNote {
 /**
  * Données des fiches ; le type impose une entrée pour toute nouvelle espèce. Les plages de
  * température citées par `docs/SOINS.md` § 11 y sont reprises avec la source que ce document
- * indique ; tout le reste (tailles, régimes, groupes, volumes, plages préférées) est une
- * approximation de jeu. Volumes calibrés pour que la population par défaut de chaque
- * environnement ne déclenche aucun avertissement de volume ni de groupe (testé).
+ * indique, les tailles et plages préférées de `docs/ESPECES.md` aussi (inventaire et écarts
+ * gardés : ADR 0224) ; un champ sans référence est une approximation de jeu. Volumes calibrés
+ * pour que la population par défaut de chaque environnement ne déclenche aucun avertissement de
+ * volume ni de groupe (testé).
  */
 const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
   neon: {
+    // Taille gardée face aux 30 mm de la référence : elle règle la capacité et, par elle, la
+    // charge des autres bacs (#995, ADR 0224). Plage préférée : celle de docs/ESPECES.md.
     adultSize: approx(4),
-    temperaturePreferred: approx(range(22, 25)),
+    temperaturePreferred: sourced(range(21, 25), `${ESPECES} (Seriously Fish)`),
     temperatureTolerated: sourced(range(20, 26), `${SOINS} (FishBase)`),
     diet: approx('omnivore'),
     minGroup: approx(6),
     minLiters: approx(60),
     hardness: sourced(gh(1, 12), `${ESPECES} (Seriously Fish ; FishBase : dH 1–2, désaccord)`),
     lifespan: years(3, 5),
+    // Nuance demandée par docs/ESPECES.md avec la plage de 21 à 25 °C (#1426).
+    notes: [
+      info(
+        'Les néons d’élevage s’adaptent mieux que les néons sauvages, venus de ruisseaux à l’eau acide et très douce',
+        source(`${ESPECES} (néon)`),
+      ),
+    ],
   },
   guppy: {
+    // Taille et plage préférée gardées face à la référence (60 mm, 17–28 °C) : ADR 0224.
     adultSize: approx(5),
     temperaturePreferred: approx(range(23, 27)),
     temperatureTolerated: sourced(range(18, 28), `${SOINS} (FishBase ; Seriously Fish : 17–28 °C)`),
@@ -187,14 +194,14 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     // Reproduction (#459) : vivipare ; rythme et nombre d'alevins choisis pour le jeu
     // (`sim/fry.ts`), la gestation réelle dure environ quatre semaines.
     notes: [
-      note(
+      info(
         'Reproduction : vivipare, la femelle nourrie dans une eau saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes, pâles puis colorés, et se reproduisent adultes',
         APPROXIMATION,
       ),
     ],
   },
   corydora: {
-    adultSize: approx(7),
+    adultSize: sourced(7, `${ESPECES} (Seriously Fish, longueur standard)`),
     temperaturePreferred: approx(range(22, 24)),
     temperatureTolerated: sourced(
       range(22, 26),
@@ -207,12 +214,11 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
     lifespan: years(5, 10),
     // Reproduction (#478) : ovipare ; rythme, nombre d'œufs et incubation choisis pour le jeu
     // (`sim/eggs.ts`), l'éclosion réelle prend plusieurs jours.
+    // Respiration intestinale (#1324) : remontée d'air simulée par `sim/air-gulp.ts`.
     notes: [
-      note(
-        'Reproduction : ovipare, un groupe nourri dans une eau saine pond 4 à 10 œufs sur la vitre et les plantes ; les adultes mangent ceux de la vitre, les autres éclosent en alevins',
-        APPROXIMATION,
-      ),
-    ],
+      'Reproduction : ovipare, un groupe nourri dans une eau saine pond 4 à 10 œufs sur la vitre et les plantes ; les adultes mangent ceux de la vitre, les autres éclosent en alevins',
+      'Respiration : de temps en temps, il file à la surface avaler une bulle d’air, puis replonge aussitôt au fond',
+    ].map((text) => info(text, APPROXIMATION)),
   },
   koi: {
     adultSize: approx(60),
@@ -282,14 +288,14 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       ),
       // Ponte (#676) : œufs un à un, feuilles repliées, 15–23 °C sourcés (Caudata Culture) ;
       // un œuf par période dans le jeu, incubation : approximations de jeu.
-      note(
+      info(
         'Reproduction : de mars à juillet, entre 15 et 23 °C, la femelle pond ses œufs un à un et replie une feuille de plante aquatique sur chacun ; dans le jeu (approximation), un couple nourri pond un œuf à la fois dans une feuille libre d’une plante, et la larve n’est pas simulée',
         source(CAUDATA_NEWT),
       ),
     ],
   },
   clown: {
-    adultSize: approx(9),
+    adultSize: sourced(11, `${ESPECES} (FishBase, longueur totale)`),
     temperaturePreferred: approx(range(25, 27)),
     temperatureTolerated: sourced(range(24, 28), `${SOINS} (TFH Magazine)`),
     diet: approx('omnivore'),
@@ -305,7 +311,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       // Reproduction (#653, garde #670) : le couple et la garde sont sourcés ; rythme, nombre d'œufs,
       // incubation et plage de 24 à 28 °C (plage tolérée ci-dessus) sont choisis pour le jeu
       // (`sim/eggs.ts`, docs/ESPECES.md « Dans le jeu »).
-      note(
+      info(
         'Reproduction : couple monogame, œufs gardés par le mâle ; dans le jeu, petite ponte orange près de l’anémone, qu’un clown garde jusqu’à l’éclosion, et dont les larves partent avec le plancton (approximation de jeu)',
         source(`${ESPECES} (FishBase ; rythme et nombre d’œufs : approximation de jeu)`),
       ),
@@ -392,6 +398,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
         'Un couple plutôt qu’un groupe ; mâle parfois agressif envers les autres poissons à labyrinthe',
         source(`${SF}trichogaster-lalius`),
       ),
+      info(LABYRINTH_AIR_NOTE, APPROXIMATION),
     ],
   },
   // Lot 2 d'eau douce (#362, ADR 0090) : fiches Seriously Fish consultées le 2026-11-01 ; tailles
@@ -413,7 +420,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       ),
       // Reproduction (#674) : vivipare comme le guppy ; rythme, nombre d'alevins et croissance
       // du jeu (`sim/fry.ts`), gestation réelle non vérifiée dans une source.
-      note(
+      info(
         'Reproduction : vivipare, la femelle nourrie dans une eau saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes ; durée de gestation du jeu',
         APPROXIMATION,
       ),
@@ -501,7 +508,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       ),
       // Reproduction (#674) : vivipare comme le guppy ; rythme, nombre d'alevins et croissance
       // du jeu (`sim/fry.ts`), gestation réelle non vérifiée dans une source.
-      note(
+      info(
         'Reproduction : vivipare, la femelle nourrie dans une eau dure et saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes ; durée de gestation du jeu',
         APPROXIMATION,
       ),
@@ -526,6 +533,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
         'Lent, vite intimidé : éviter les espèces territoriales ou agressives ; couvert de plantes en surface et couvercle (il saute)',
         source(`${SF}trichogaster-chuna`),
       ),
+      info(LABYRINTH_AIR_NOTE, APPROXIMATION),
     ],
   },
   // Récif, lot 2 (#403, ADR 0097) : FishBase pour les tailles et températures, Wikipédia
@@ -687,7 +695,7 @@ const SHEET_DATA: Readonly<Record<SpeciesId, SheetData>> = {
       ),
       // Ponte (#678) : capsules dures, non écloses en eau douce (FishKeeper) ;
       // rythme, nombre et durée avant effacement : approximations de jeu.
-      note(
+      info(
         'Reproduction : de petites capsules blanches et dures collées sur le décor, qui n’éclosent pas en eau douce ; dans le jeu (approximation), un couple nourri entre 22 et 26 °C en colle quelques-unes sur les rochers à chaque période, et elles s’effacent sans éclore',
         source(FK_NERITINE),
       ),
@@ -781,23 +789,6 @@ function frenchRange({ min, max }: ValueRange, unit = ''): string {
   return unit === '' ? text : `${text} ${unit}`;
 }
 
-/**
- * Ligne « Comportement » des espèces qui en ont un (issue #427, `sim/behaviors.ts`, ADR 0106).
- * Comportements connus des aquariophiles, décrits qualitativement ; aucune source n'a pu être
- * consultée pendant le cycle : marqués `approximation de jeu`, comme leurs durées et rayons.
- */
-export const SPECIES_BEHAVIOR_TEXT: Readonly<Partial<Record<SpeciesId, SheetField<string>>>> =
-  Object.freeze({
-    corydora: approx('fouille le sable à la recherche de la nourriture tombée'),
-    ancistrus: approx('broute les algues des vitres'),
-    otocinclus: approx('broute les algues des vitres'),
-    gourami: approx('défend un petit territoire, sans blesser ses voisins'),
-    gramma: approx('défend un petit territoire, sans blesser ses voisins'),
-  });
-
-/** Intitulé de la ligne « Comportement ». */
-export const BEHAVIOR_LABEL = 'Comportement';
-
 /** Ligne affichée d'une fiche. */
 export interface SheetRow extends StatusView {
   readonly field: SheetFieldName | 'behavior';
@@ -850,17 +841,11 @@ function fieldValue(sheet: SpeciesSheet, field: SheetFieldName): string {
 export function sheetRows(id: SpeciesId): readonly SheetRow[] {
   const sheet = SHEETS[id];
   const behavior = SPECIES_BEHAVIOR_TEXT[id];
-  const extra: SheetRow[] =
-    behavior === undefined
-      ? []
-      : [
-          {
-            field: 'behavior',
-            label: BEHAVIOR_LABEL,
-            value: behavior.value,
-            ...statusView(behavior.status),
-          },
-        ];
+  const extra: SheetRow[] = [];
+  if (behavior !== undefined) {
+    const view = statusView(behavior.status);
+    extra.push({ field: 'behavior', label: BEHAVIOR_LABEL, value: behavior.value, ...view });
+  }
   const rows: SheetRow[] = SHEET_FIELDS.map((field) => {
     const view = statusView(sheet[field].status);
     const status =
@@ -958,12 +943,10 @@ export function detailRows(id: SpeciesId): readonly DetailRow[] {
   ]);
 }
 
-/** Mise en garde affichée d'une fiche, avec son statut affiché (#993). */
-export interface NoteRow extends StatusView {
-  readonly text: string;
-}
+/** Note affichée d'une fiche : nature (#1440) et texte, avec son statut affiché (#993). */
+export type NoteRow = StatusView & Omit<SheetNote, 'status'>;
 
-/** Mises en garde affichées de la fiche de `id` (#269), avec le texte de leur statut. */
+/** Notes affichées de la fiche de `id` (#269), avec le texte de leur statut. */
 export function sheetNotes(id: SpeciesId): readonly NoteRow[] {
-  return SHEETS[id].notes.map((entry) => ({ text: entry.text, ...statusView(entry.status) }));
+  return SHEETS[id].notes.map((entry) => ({ ...entry, ...statusView(entry.status) }));
 }

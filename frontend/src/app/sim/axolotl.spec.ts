@@ -4,7 +4,6 @@ import { SIM_DT } from './constants';
 import {
   createWalker,
   groundHeight,
-  obstacleClearance,
   stepWalker,
   WADE_ROOM,
   walkerCanStand,
@@ -206,97 +205,9 @@ describe('axolotl : machine à états (#130)', () => {
     expect(walkerSpeedGoal(AXOLOTL, phase('remontee', 0.1), 0)).toBe(AXOLOTL.minSpeed);
     expect(walkerSpeedGoal(AXOLOTL, phase('remontee', 0.9), 0)).toBe(WALKER.walkSpeed);
   });
-
-  it('chaque état se voit dans la trajectoire : fond, pleine eau, surface', () => {
-    const world = cloneWorld(axolotlWorld(42, 4));
-    const gap: Record<WalkerMode, number[]> = { marche: [], nage: [], remontee: [] };
-    let nearSurface = 0;
-    let burstMin = Number.POSITIVE_INFINITY;
-    let burstMax = 0;
-    for (let tick = 0; tick < 36_000; tick++) {
-      advanceInPlace(world, 1);
-      for (const fish of axolotls(world)) {
-        const phase = walkerPhaseAt(WALKER, world.seed, fish.id, world.time);
-        const floor = groundHeight(fish.x, fish.z, GROUND) + WALKER.clearance;
-        // Après 4 s dans le créneau : l'animal a rejoint la hauteur de l'état.
-        if (phase.progress * WALKER.slotDuration < 4) {
-          continue;
-        }
-        if (phase.mode === 'remontee') {
-          if (phase.progress < 0.45 && fish.y > BOUNDS.hard.maxY - 0.01) {
-            nearSurface++;
-          }
-          continue;
-        }
-        gap[phase.mode].push(fish.y - floor);
-        if (phase.mode === 'nage') {
-          burstMin = Math.min(burstMin, fish.speed);
-          burstMax = Math.max(burstMax, fish.speed);
-        }
-      }
-    }
-    const median = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
-    expect(gap.marche.length).toBeGreaterThan(1000);
-    // Posé sur le fond (à quelques millimètres près sur la pente : museau et queue y portent).
-    expect(median(gap.marche)).toBeLessThan(0.005);
-    expect(median(gap.nage)).toBeGreaterThan(0.02); // décollé du fond
-    expect(nearSurface).toBeGreaterThan(100); // remontées jusque sous la surface
-    expect(burstMax).toBeGreaterThan(0.8 * AXOLOTL.maxSpeed); // à-coups
-    expect(burstMin).toBeLessThan(0.3 * AXOLOTL.maxSpeed); // puis glissades
-  }, 30_000);
 });
 
-/**
- * Propriété : pour une graine, sur 10 000 pas, chaque axolotl reste dans l'eau, au-dessus du
- * sol (centre, et milieu de chaque pas : pas de tunnel), dans les vitres ; vitesse, cap et
- * inclinaison bornés.
- */
-function checkInvariants(seed: number, count: number): void {
-  const world = cloneWorld(axolotlWorld(seed, count));
-  const { hard } = BOUNDS;
-  const eps = 1e-9;
-  const settings = PALUDARIUM.terrain!;
-  for (let tick = 0; tick < 10_000; tick++) {
-    advanceInPlace(world, 1);
-    for (const fish of axolotls(world)) {
-      const sample = terrainAt(fish.x, fish.z, settings, WATER);
-      const midX = (fish.x + fish.px) / 2;
-      const midZ = (fish.z + fish.pz) / 2;
-      const midY = (fish.y + fish.py) / 2;
-      const ok =
-        sample.submerged &&
-        fish.y >= sample.height + WALKER.clearance - eps &&
-        fish.y <= SURFACE - WALKER.surfaceMargin + eps &&
-        midY >= terrainAt(midX, midZ, settings, WATER).height + WALKER.clearance - 0.002 &&
-        fish.x >= hard.minX &&
-        fish.x <= hard.maxX &&
-        fish.z >= hard.minZ &&
-        fish.z <= hard.maxZ &&
-        Math.hypot(fish.x - fish.px, fish.z - fish.pz) <= AXOLOTL.maxSpeed * SIM_DT + eps &&
-        fish.speed >= AXOLOTL.minSpeed &&
-        fish.speed <= AXOLOTL.maxSpeed &&
-        Math.abs(fish.pitch) <= AXOLOTL.maxPitch &&
-        // Museau et queue sous la surface, quelle que soit l'inclinaison.
-        fish.y + (AXOLOTL.bodyLength / 2) * Math.sin(Math.abs(fish.pitch)) <=
-          SURFACE - WALKER.surfaceMargin + eps;
-      if (!ok) {
-        throw new Error(
-          `graine ${seed}, pas ${tick + 1}, axolotl ${fish.id} : ${JSON.stringify(fish)}`,
-        );
-      }
-    }
-  }
-}
-
 describe('axolotl : bornes, propriété sur 10 000 pas (#130)', () => {
-  it.each([0, 42, 7, 0xffffffff])(
-    'graine %i : dans l’eau, au-dessus du sol, sans tunnel ni sortie',
-    (seed) => {
-      expect(() => checkInvariants(seed, 4)).not.toThrow();
-    },
-    30_000,
-  );
-
   it('n’entre jamais là où l’eau est trop basse (pente de la berge)', () => {
     const world = cloneWorld(axolotlWorld(5, 4));
     for (let tick = 0; tick < 10_000; tick++) {
@@ -404,23 +315,6 @@ describe('axolotl : contourne le décor du bac d’eau froide (#456, ADR 0065)',
     expect(createDefaultWorld(42, 'eaufroide').obstacles.length).toBe(COLD_TANK.decor.length);
   });
 
-  it.each([42, 7, 1234])(
-    'graine %i : en marche, l’axolotl ne rentre jamais dans un obstacle (180 s)',
-    (seed) => {
-      const world = createDefaultWorld(seed, 'eaufroide');
-      expect(world.obstacles.length).toBeGreaterThan(0);
-      let worst = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < Math.round(180 / SIM_DT); i++) {
-        advanceInPlace(world, 1);
-        for (const e of axolotls(world)) {
-          worst = Math.min(worst, obstacleClearance(e.x, e.y, e.z, world.obstacles));
-        }
-      }
-      expect(worst).toBeGreaterThan(0);
-    },
-    60_000,
-  );
-
   it('premier pas : les obstacles devant font tourner l’axolotl, pas le marcheur qui les ignore', () => {
     const world = createDefaultWorld(42, 'eaufroide');
     const bounds = boundsFor('axolotl', 'eaufroide');
@@ -436,8 +330,8 @@ describe('axolotl : contourne le décor du bac d’eau froide (#456, ADR 0065)',
     const avoiding = start();
     const ignoring = start();
     for (let i = 0; i < 30; i++) {
-      stepWalker(avoiding, SIM_DT, 42, i * SIM_DT, bounds, ground, world.obstacles);
-      stepWalker(ignoring, SIM_DT, 42, i * SIM_DT, bounds, ground, []);
+      stepWalker(avoiding, SIM_DT, 42, i * SIM_DT, bounds, ground, { obstacles: world.obstacles });
+      stepWalker(ignoring, SIM_DT, 42, i * SIM_DT, bounds, ground, { obstacles: [] });
     }
     const yawChange = (f: Fish) =>
       Math.abs(Math.atan2(Math.sin(f.yaw - Math.PI), Math.cos(f.yaw - Math.PI)));

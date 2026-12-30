@@ -22,7 +22,7 @@ describe('App', () => {
 
   beforeEach(async () => {
     resetCaptureReady();
-    // Navigateur piloté : rendu simple, comme les tests de bout en bout (ADR 0194, 0216).
+    // Navigateur piloté : rendu simple, comme les tests de bout en bout (ADR 0194, 0232).
     Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true });
     frames = [];
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));

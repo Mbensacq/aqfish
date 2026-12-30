@@ -77,9 +77,9 @@ describe('éclairage et algues au bac de départ (#1145)', () => {
       expect(result.ok ? '' : result.error).toContain('couverture des algues dans [0, 1] attendu');
     }
     expect(validateScenario(single(fed, { algae: 1 }))).toEqual({ ok: true });
-    const reef = validateScenario(single(fed, { environment: 'recif' }));
-    expect(reef.ok ? '' : reef.error).toContain('algues dans un bac où elles ne poussent pas');
-    expect(validateScenario(single(fed, { environment: 'recif', algae: 0 }))).toEqual({
+    const pond = validateScenario(single(fed, { environment: 'bassin' }));
+    expect(pond.ok ? '' : pond.error).toContain('algues dans un bac où elles ne poussent pas');
+    expect(validateScenario(single(fed, { environment: 'bassin', algae: 0 }))).toEqual({
       ok: true,
     });
   });

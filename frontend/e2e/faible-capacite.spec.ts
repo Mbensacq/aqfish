@@ -48,7 +48,7 @@ test.describe('Mode faible capacité (ADR 0194)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('qualité fine : rendu fin par défaut, « Pixel art » donne les gros pixels (ADR 0216)', async ({
+  test('qualité fine : rendu fin par défaut, « Pixel art » donne les gros pixels (ADR 0232)', async ({
     page,
   }) => {
     await page.goto('/?seed=1&qualite=fine');

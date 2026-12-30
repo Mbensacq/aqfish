@@ -10,6 +10,7 @@ import {
 } from 'three';
 
 import {
+  ENVIRONMENT_NIGHT_TONE_COLORS,
   ENVIRONMENT_TONE_COLORS,
   FOOD_TONE_COLORS,
   ENVIRONMENT_TONE_NAMES,
@@ -18,7 +19,7 @@ import {
   PALETTE_COLORS,
   TWILIGHT_TONE_COLORS,
 } from './palette';
-import { TONE_PENALTY_OFF } from './night-shade';
+import { environmentNightPenalty, TONE_PENALTY_OFF } from './night-shade';
 import { flattenPalette, hexToRgb, lowResolutionSize, PIXEL_SIZE, type Size } from './pixel-art';
 
 /**
@@ -55,7 +56,8 @@ void main() {
  * jamais l'emporter (plein jour : image identique à celle de la palette de jour seule).
  * Viennent ensuite les tons d'environnement (ADR 0039), chacun avec sa pénalité
  * (`uEnvironmentPenalty`) : nulle dans l'environnement qui le déclare, `TONE_PENALTY_OFF`
- * ailleurs. Enfin les tons de la nourriture (ADR 0056), proposés pixel par pixel : sans
+ * ailleurs ; ceux réservés à la nuit (ADR 0227) y sont
+ * aussi écartés le jour (`environmentNightPenalty`). Enfin les tons de la nourriture (ADR 0056), proposés pixel par pixel : sans
  * pénalité si l'opacité du pixel de scène est sous `FOOD_ALPHA_THRESHOLD` (un granulé y a
  * écrit son marqueur), `TONE_PENALTY_OFF` sinon. Rien d'autre n'écrit d'opacité inférieure
  * à 1 dans la cible (fond opaque, mélanges qui gardent 1 sur une destination à 1).
@@ -163,6 +165,10 @@ export class PalettePass {
 
   /** Nombre de tons d'environnement (fin de la palette du shader). */
   private readonly environmentToneCount: number;
+  /** Rangs, parmi les tons d'environnement, de ceux réservés à la nuit (ADR 0227). */
+  private readonly environmentNightIndexes: readonly number[];
+  /** Pénalités demandées par `setEnvironmentPenalties`, avant celle de la nuit. */
+  private readonly declaredPenalties: number[];
 
   /**
    * @param paletteHex couleurs de jour (toujours proposées).
@@ -185,6 +191,10 @@ export class PalettePass {
     }
     const all = [...paletteHex, ...nightHex, ...twilightHex, ...environmentHex, ...foodHex];
     this.environmentToneCount = environmentHex.length;
+    this.environmentNightIndexes = ENVIRONMENT_NIGHT_TONE_COLORS.map((hex) =>
+      environmentHex.indexOf(hex),
+    ).filter((index) => index >= 0);
+    this.declaredPenalties = environmentHex.map(() => TONE_PENALTY_OFF);
     this.target = new WebGLRenderTarget(1, 1, {
       minFilter: NearestFilter,
       magFilter: NearestFilter,
@@ -243,11 +253,13 @@ export class PalettePass {
 
   /**
    * Pénalités des tons de nuit et du crépuscule (`render/night-shade.ts`,
-   * `tonePenaltiesInto`). `TONE_PENALTY_OFF` pour les deux : palette de jour seule.
+   * `tonePenaltiesInto`). `TONE_PENALTY_OFF` pour les deux : palette de jour seule. Celle de
+   * la nuit règle aussi les tons d'environnement réservés à la nuit (ADR 0227).
    */
   setTonePenalties(night: number, twilight: number): void {
     this.material.uniforms['uNightPenalty'].value = night;
     this.material.uniforms['uTwilightPenalty'].value = twilight;
+    this.applyEnvironmentNight();
   }
 
   /** Pénalités courantes `[nuit, crépuscule]` (tests). */
@@ -272,10 +284,24 @@ export class PalettePass {
       throw new RangeError(`pénalités invalides : ${penalties.join(', ')}`);
     }
     const value = this.material.uniforms['uEnvironmentPenalty'].value as number[];
-    penalties.forEach((p, i) => (value[i] = p));
+    penalties.forEach((p, i) => (value[i] = this.declaredPenalties[i] = p));
+    this.applyEnvironmentNight();
   }
 
-  /** Pénalités courantes des tons d'environnement (tests). */
+  /**
+   * Pénalité effective des tons d'environnement de nuit (`environmentNightPenalty`). Aucune
+   * allocation : appelée à chaque changement de lumière.
+   */
+  private applyEnvironmentNight(): void {
+    const uniforms = this.material.uniforms;
+    const night = uniforms['uNightPenalty'].value as number;
+    const value = uniforms['uEnvironmentPenalty'].value as number[];
+    for (const index of this.environmentNightIndexes) {
+      value[index] = environmentNightPenalty(this.declaredPenalties[index], night);
+    }
+  }
+
+  /** Pénalités courantes des tons d'environnement, nuit comprise (tests). */
   get environmentPenalties(): readonly number[] {
     const value = this.material.uniforms['uEnvironmentPenalty'].value as number[];
     return value.slice(0, this.environmentToneCount);

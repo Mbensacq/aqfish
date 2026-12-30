@@ -18,7 +18,7 @@ export const DEFAULT_RENDER_FILTER: RenderFilter = 'pixel';
 export const RENDER_FILTER_STORAGE_KEY = 'aqfish.filtre';
 
 /**
- * Clé du choix en qualité fine (ADR 0216), où « Pixel art » ne fait plus que grossir les
+ * Clé du choix en qualité fine (ADR 0232), où « Pixel art » ne fait plus que grossir les
  * pixels : distincte de `RENDER_FILTER_STORAGE_KEY`, pour que l'ancien choix « pixel » (qui
  * voulait dire « couleurs de la palette ») n'impose pas les gros pixels.
  */

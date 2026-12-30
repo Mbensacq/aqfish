@@ -69,6 +69,7 @@ export const HOST_FR = {
   'feeder.remove': 'Retirer',
   'feeder.none': 'Distributeur : aucun',
   'feeder.install': 'Poser un distributeur',
+  'feeder.idle': 'Aucun animal du bac ne mange les granulés : le distributeur ne lâche rien.',
 
   // Journal du bac (#581, #655, #894).
   'journal.views': 'Présentation du journal',

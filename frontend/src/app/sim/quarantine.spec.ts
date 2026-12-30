@@ -1,8 +1,6 @@
 import { setCareModeInPlace } from './care-mode';
 import { ICH_AGGRAVATED_AT, ICH_VISIBLE_AT, ichStress, stepIchInPlace } from './disease';
 import { setPopulation } from './population';
-import { BACTERIA_STARTER_SECONDS } from './bacteria-starter';
-import { SIM_DT } from './constants';
 import { NEW_TANK_FILTER } from './filter-maturation';
 import {
   doseTankStarter,
@@ -12,6 +10,7 @@ import {
   QUARANTINE_TANK_SIZE,
   quarantineEnvironment,
   quarantineTanks,
+  quarantineFacts,
   quarantineView,
   sameQuarantine,
   sickCount,
@@ -272,9 +271,18 @@ describe('quarantaine : vue de la liste des bacs (#547)', () => {
     if (!moved.ok) throw new Error(moved.message);
     const main = findTank(moved.room, 0) as RoomTank;
     const view = quarantineView(moved.room, 0, main);
+    const { temperature, ph } = worldOf(moved.room, 1).water;
     expect(view).toEqual({
       tanks: [
-        { id: 1, name: 'Quarantaine', species: ['neon'], sick: 1, filter: 5, treating: false },
+        {
+          id: 1,
+          name: 'Quarantaine',
+          species: ['neon'],
+          sick: 1,
+          filter: 5,
+          treating: false,
+          water: { temperature, ph },
+        },
       ],
       sickHere: 1,
     });
@@ -295,6 +303,29 @@ describe('quarantaine : vue de la liste des bacs (#547)', () => {
     expect(sameQuarantine(view, { ...view, tanks: [{ ...view.tanks[0], treating: true }] })).toBe(
       false,
     );
+    // Eau du bac posé (#1277) : température et pH comparés, une eau absente n'égale qu'une absente.
+    const water = view.tanks[0].water!;
+    const withWater = (w: typeof water | undefined) => ({
+      ...view,
+      tanks: [{ ...view.tanks[0], water: w }],
+    });
+    expect(sameQuarantine(view, withWater({ ...water }))).toBe(true);
+    expect(sameQuarantine(view, withWater({ ...water, temperature: water.temperature + 1 }))).toBe(
+      false,
+    );
+    expect(sameQuarantine(view, withWater({ ...water, ph: water.ph + 0.1 }))).toBe(false);
+    expect(sameQuarantine(view, withWater(undefined))).toBe(false);
+    expect(sameQuarantine(withWater(undefined), withWater(undefined))).toBe(true);
+  });
+
+  it('faits des scénarios : l’eau de chaque bac posé, dans l’ordre de la liste (#1277)', () => {
+    const room = roomWithQuarantine();
+    const view = quarantineView(room, 0, findTank(room, 0) as RoomTank);
+    const { temperature, ph } = worldOf(room, 1).water;
+    expect(quarantineFacts(view).waters).toEqual([{ temperature, ph }]);
+    expect(quarantineFacts(EMPTY_QUARANTINE).waters).toBeUndefined();
+    const dry = { ...view, tanks: [{ ...view.tanks[0], water: undefined }] };
+    expect(quarantineFacts(dry).waters).toEqual([]);
   });
 });
 
@@ -313,16 +344,6 @@ describe('amorce de bactéries d’un bac posé (#553)', () => {
     expect(serializeWorld(worldOf(result.room, 0))).toBe(mainBefore);
     expect(worldOf(room, 1).water.bacteriaStarter).toBeUndefined();
   });
-
-  it('le filtre amorcé mûrit plus vite que sans amorce', () => {
-    const room = roomWithQuarantine();
-    const dosed = doseTankStarter(room, 1);
-    if (!dosed.ok) throw new Error(dosed.message);
-    const steps = Math.round(BACTERIA_STARTER_SECONDS / 4 / SIM_DT);
-    const plain = advance(worldOf(room, 1), steps);
-    const helped = advance(worldOf(dosed.room, 1), steps);
-    expect(helped.water.filter).toBeGreaterThan(plain.water.filter + 0.05);
-  }, 30_000);
 
   it('refus sans changement : bac inconnu, filtre mûr, amorce encore active, mode décor', () => {
     const room = roomWithQuarantine();

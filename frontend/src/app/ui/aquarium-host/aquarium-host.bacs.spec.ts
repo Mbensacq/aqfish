@@ -133,7 +133,18 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
       [1, 'Quarantaine', false],
     ]);
     expect(host().quarantine()).toEqual({
-      tanks: [{ id: 1, name: 'Quarantaine', species: [], sick: 0, filter: 5, treating: false }],
+      tanks: [
+        {
+          id: 1,
+          name: 'Quarantaine',
+          species: [],
+          sick: 0,
+          filter: 5,
+          treating: false,
+          // Eau du bac posé neuf (#1277) : celle d'un bac tropical neuf, figée.
+          water: { temperature: 24, ph: 7 },
+        },
+      ],
       sickHere: 24,
     });
     host().tanks.select(1);
@@ -160,6 +171,7 @@ describe('AquariumHost : bacs de la pièce (caractérisation, #696)', () => {
       sick: 1,
       filter: 5,
       treating: false,
+      water: { temperature: 24, ph: 7 },
     });
     const shownWater = JSON.stringify(host().world!.water);
     host().tanks.treatPlacedTank(1, 'medicament');

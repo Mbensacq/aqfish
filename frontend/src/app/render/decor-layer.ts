@@ -80,8 +80,15 @@ const OUTLINE_VERTEX = /* glsl */ `
 uniform vec2 uResolution;
 uniform float uWidth;
 void main() {
-  vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  vec3 viewNormal = normalize(normalMatrix * normal);
+  vec4 local = vec4(position, 1.0);
+  vec3 localNormal = normal;
+  #ifdef USE_INSTANCING
+    // Coque instanciée (sonneurs, #144) : rotation et échelle uniforme par instance.
+    local = instanceMatrix * local;
+    localNormal = mat3(instanceMatrix) * localNormal;
+  #endif
+  vec4 clip = projectionMatrix * modelViewMatrix * local;
+  vec3 viewNormal = normalize(normalMatrix * localNormal);
   vec2 dir = (projectionMatrix * vec4(viewNormal, 0.0)).xy;
   float len = length(dir);
   if (len > 1e-6) {
@@ -156,13 +163,20 @@ export class DecorLayer {
     opacity: 1,
   });
   private readonly outlineMaterial = createOutlineMaterial();
+  /** Contour propre aux plantes de `World.decor` (`setPlantOutline`) ; `null`, l'ordinaire. */
+  private plantOutline: { readonly material: ShaderMaterial; readonly base: Color } | null = null;
   /** Ombres des plantes flottantes sur le fond (`addFloatingShadows`). */
   private readonly shadowMaterial = createFloatingShadowMaterial();
   /** Contour de l'élément sélectionné (`setSelected`). */
   private readonly selectionMaterial = createOutlineMaterial(SELECTION_COLOR, SELECTION_WIDTH_PX);
   private geometries: BufferGeometry[] = [];
   /** Maillage voxel et coque de chaque élément de `World.decor`, dans l'ordre (sélection). */
-  private items: { readonly voxels: Mesh; readonly hull: Mesh }[] = [];
+  private items: {
+    readonly voxels: Mesh;
+    readonly hull: Mesh;
+    /** Contour hors sélection. */
+    readonly outline: ShaderMaterial;
+  }[] = [];
   private selected: number | null = null;
   private plants: SwayingPlant[] = [];
   /** Plante de chaque élément de `World.decor` (`undefined` pour un rocher ou un bois). */
@@ -177,6 +191,18 @@ export class DecorLayer {
 
   constructor() {
     this.object.name = 'decor';
+  }
+
+  /**
+   * Couleur du contour des plantes de `World.decor` (`plantOutlineColor`, #185), à donner avant
+   * `setDecor` ; `OUTLINE_COLOR` : celui du reste du décor. Coraux et anémones n'en dépendent pas.
+   */
+  setPlantOutline(color: string): void {
+    this.plantOutline?.material.dispose();
+    this.plantOutline =
+      color === OUTLINE_COLOR
+        ? null
+        : { material: createOutlineMaterial(color), base: new Color(color) };
   }
 
   /**
@@ -240,7 +266,8 @@ export class DecorLayer {
       group.rotation.y = item.rotation;
       const mesh = new Mesh(geometry, this.material);
       mesh.name = `${name}-voxels`;
-      const hull = new Mesh(outline, this.outlineMaterial);
+      const outlineMaterial = (sway && this.plantOutline?.material) ?? this.outlineMaterial;
+      const hull = new Mesh(outline, outlineMaterial);
       hull.name = `${name}-contour`;
       for (const m of [hull, mesh]) {
         m.renderOrder = DECOR_RENDER_ORDER;
@@ -249,7 +276,7 @@ export class DecorLayer {
         group.add(m);
       }
       this.object.add(group);
-      this.items.push({ voxels: mesh, hull });
+      this.items.push({ voxels: mesh, hull, outline: outlineMaterial });
       if (sway && data !== sway.data) {
         const count = sway.data.heights.length;
         geometry.setDrawRange(0, count);
@@ -339,7 +366,8 @@ export class DecorLayer {
    */
   setSelected(index: number | null): void {
     if (this.selected !== null) {
-      this.items[this.selected].hull.material = this.outlineMaterial;
+      const { hull, outline } = this.items[this.selected];
+      hull.material = outline;
     }
     this.selected = index !== null && index >= 0 && index < this.items.length ? index : null;
     if (this.selected !== null) {
@@ -491,6 +519,12 @@ export class DecorLayer {
    */
   setTint(tint: readonly [number, number, number], factor = 1, intensity = 1, overcast = 1): void {
     this.material.color.setRGB(tint[0] * factor, tint[1] * factor, tint[2] * factor);
+    // Contour vert des plantes assombri comme elles : il luirait la nuit, contrairement au contour
+    // ordinaire, déjà presque noir.
+    if (this.plantOutline) {
+      const { material, base } = this.plantOutline;
+      (material.uniforms['uColor'].value as Color).copy(base).multiply(this.material.color);
+    }
     floorShadowInto(tint, intensity, overcast, this.shadowMaterial.color);
   }
 
@@ -527,7 +561,11 @@ export class DecorLayer {
 
   /** Résolution de la surface de rendu, en pixels (épaisseur constante du contour). */
   setResolution(width: number, height: number): void {
-    for (const material of [this.outlineMaterial, this.selectionMaterial]) {
+    const materials = [this.outlineMaterial, this.selectionMaterial];
+    if (this.plantOutline) {
+      materials.push(this.plantOutline.material);
+    }
+    for (const material of materials) {
       (material.uniforms['uResolution'].value as Vector2).set(
         Math.max(1, width),
         Math.max(1, height),
@@ -539,6 +577,7 @@ export class DecorLayer {
     this.clear();
     this.material.dispose();
     this.outlineMaterial.dispose();
+    this.plantOutline?.material.dispose();
     this.shadowMaterial.dispose();
     this.selectionMaterial.dispose();
   }

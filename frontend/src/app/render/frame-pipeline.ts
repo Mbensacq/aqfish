@@ -81,7 +81,7 @@ export class FramePipeline {
       return false;
     }
     this.currentFilter = filter;
-    // En qualité fine, « Pixel art » change la taille du pixel (ADR 0216) : cibles à jour tout de
+    // En qualité fine, « Pixel art » change la taille du pixel (ADR 0232) : cibles à jour tout de
     // suite, pour que la caméra prenne le bon rapport d'aspect.
     const pixel = displayedPixelSize(filter);
     if (pixel !== this.pixelSize) {
@@ -102,7 +102,7 @@ export class FramePipeline {
   resize(width: number, height: number): boolean {
     const w = Math.max(0, Math.floor(width));
     const h = Math.max(0, Math.floor(height));
-    // Taille du pixel de scène (ADR 0194, 0216) : lue à chaque image, elle peut changer en route.
+    // Taille du pixel de scène (ADR 0194, 0232) : lue à chaque image, elle peut changer en route.
     const pixel = displayedPixelSize(this.currentFilter);
     if (w === this.width && h === this.height && pixel === this.pixelSize) {
       return false;

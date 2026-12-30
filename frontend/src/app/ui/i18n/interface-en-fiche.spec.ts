@@ -77,7 +77,11 @@ describe('Interface en anglais : fiche des espèces (#1068)', () => {
     expect(lifespan?.querySelector('dt')?.textContent?.trim()).toBe('Lifespan');
     expect(lifespan?.querySelector('dd')?.textContent).toContain('2 to 3 years');
     expect(sheet?.querySelector('[data-wiki-note]')?.textContent).toContain('Breeding: livebearer');
-    expect(sheet!.querySelectorAll('[data-wiki-field], [data-wiki-detail]')).toHaveLength(16);
+    // Ligne « Comportement » du guppy depuis #1327 : la parade du mâle.
+    expect(sheet?.querySelector('[data-wiki-field="behavior"] dd')?.textContent).toContain(
+      'the male courts the females',
+    );
+    expect(sheet!.querySelectorAll('[data-wiki-field], [data-wiki-detail]')).toHaveLength(17);
     expect(
       frenchLeftovers(sheet!, '[data-wiki-field], [data-wiki-detail], [data-wiki-note]'),
     ).toEqual([]);

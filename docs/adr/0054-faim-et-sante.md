@@ -64,3 +64,11 @@ défaut identiques à l'octet, sauvegardes anciennes acceptées.
   nage plus lentement qu'avant : tout nouveau test long sur la nage doit en tenir compte.
 - Mort, reproduction et suivi individuel restent hors périmètre ; l'interface pourra lire
   `health` et `dullness`.
+
+## Mise à jour (2026-12-27, #1411)
+
+L'axolotl aspire les pastilles du fond depuis #1395 : on peut le nourrir, sa faim compte donc dans
+sa santé, sa mortalité, les alertes, la liste des bacs, le repas à gros pas et le distributeur.
+Une seule fonction décide partout, `hungerCounts` (`sim/wellbeing.ts`), qui remplace
+`feedsOnPellets`. Seuls la grenouille et le triton, qui ne cherchent pas la nourriture, restent
+jugés sur l'eau seule.

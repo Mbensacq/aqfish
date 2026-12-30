@@ -116,6 +116,106 @@ describe('valeur attendue d’une consigne (#1146)', () => {
         'Fry saved, grown into juveniles: at least 3',
       ],
       [
+        { kind: 'carbon-absent' },
+        'Charbon actif : retiré du filtre',
+        'Activated carbon: removed from the filter',
+      ],
+      [
+        { kind: 'ph-regulator-doses-at-most', doses: 2 },
+        'Régulateur de pH : au moins une dose versée, au plus 2',
+        'pH regulator: at least one dose given, at most 2',
+      ],
+      [
+        { kind: 'glass-tap-stress-at-most', count: 5 },
+        'Vitre : au moins un tapotement, jamais plus de 5 en 10 secondes',
+        'Glass: at least one tap, never more than 5 in 10 seconds',
+      ],
+      [
+        { kind: 'shrimp-count-at-least', count: 18 },
+        'Crevettes de la colonie : au moins 18',
+        'Colony shrimp: at least 18',
+      ],
+      [
+        { kind: 'sludge-at-most', count: 0 },
+        'Granulés déposés au fond : au plus 0',
+        'Pellets settled on the bottom: at most 0',
+      ],
+      [
+        { kind: 'scavengers-at-least', count: 1 },
+        'Nettoyeurs du fond (crevettes cerises, néritines) : au moins 1',
+        'Bottom cleaners (cherry shrimp, nerite snails): at least 1',
+      ],
+      [
+        { kind: 'anemone-guests-at-least', count: 2 },
+        'Hôtes des anémones (poissons-clowns) : au moins 2',
+        'Anemone guests (clownfish): at least 2',
+      ],
+      [
+        { kind: 'night-rest-observed', rest: 1, health: 0.8 },
+        'Repos de nuit des poissons de jour : au moins 100 %, santé d’au moins 80 %',
+        'Night rest of day fish: at least 100 %, health at least 80 %',
+      ],
+      [
+        { kind: 'transfer-acclimated', species: 'platy', temperature: 1, ph: 0.2 },
+        'platy encore au départ, eau à moins de 1 °C et 0,2 de pH d’un bac de transfert',
+        'platy still in the starting tank, water within 1 °C and 0.2 pH of a transfer tank',
+      ],
+      [
+        { kind: 'grazer-balance', grazers: 1, coverage: 0.15, growth: 5 },
+        'Au moins 1 brouteur d’algues, vitres couvertes à 15 % au plus, plante fragile poussée d’au moins 5 voxels',
+        'At least 1 algae grazer, glass covered at most 15%, fragile plant grown by at least 5 voxels',
+      ],
+      [
+        { kind: 'sponge-clean-bacteria-kept', dirt: 0.1, maturity: 0.9 },
+        'Éponge encrassée à 10 % au plus, bactéries du filtre à 90 % au moins',
+        'Sponge clogged at most 10%, filter bacteria at least 90%',
+      ],
+      [
+        { kind: 'lighting-balance', min: 8, max: 10, coverage: 0.15, growth: 5 },
+        'Éclairage entre 8 et 10 h par jour, vitres couvertes à 15 % au plus, plante fragile poussée d’au moins 5 voxels',
+        'Lighting between 8 and 10 h a day, glass covered at most 15%, fragile plant grown by at least 5 voxels',
+      ],
+      [
+        { kind: 'feeder-rations-at-most', rations: 2, stock: 6 },
+        'Distributeur posé, 2 rations par jour au plus, au moins 6 rations en réserve',
+        'Feeder in place, at most 2 rations a day, at least 6 rations in store',
+      ],
+      [
+        { kind: 'hardness-compatible-species', count: 3 },
+        'Au moins 3 animaux, tous dans la plage de dureté de leur fiche',
+        'At least 3 animals, all within the hardness range of their sheet',
+      ],
+      [
+        { kind: 'nitrate-algae-at-most', nitrate: 20, coverage: 0.2 },
+        'Nitrates à 20 mg/L au plus et vitres couvertes d’algues à 20 % au plus, en même temps',
+        'Nitrates at most 20 mg/L and glass covered with algae at most 20%, at the same time',
+      ],
+      [
+        { kind: 'school-complete', count: 2 },
+        'Espèces de groupe : chacune à son groupe minimal de fiche, au moins 2 dans le bac',
+        'Group species: each at the minimum group of its sheet, at least 2 in the tank',
+      ],
+      [
+        { kind: 'neighbours-compatible', count: 3 },
+        'Voisins : au moins 3 espèces dans le bac, sans paire déconseillée',
+        'Neighbours: at least 3 species in the tank, with no pair not advised together',
+      ],
+      [
+        { kind: 'deficiency-at-most', deficiency: 0.3 },
+        'Carence la plus forte des herbivores : au plus 30 %, au moins un herbivore dans le bac',
+        'Worst deficiency among herbivores: at most 30%, with at least one herbivore in the tank',
+      ],
+      [
+        { kind: 'capacity-respected-with-animals', species: 'rouge', count: 3 },
+        'Capacité du bac : 100 % au plus, en gardant au moins 3 poissons rouges',
+        'Tank capacity: 100% at most, keeping at least 3 goldfish',
+      ],
+      [
+        { kind: 'deficiency-at-most', deficiency: 0.45 },
+        'Carence la plus forte des herbivores : au plus 45 %, au moins un herbivore dans le bac',
+        'Worst deficiency among herbivores: at most 45%, with at least one herbivore in the tank',
+      ],
+      [
         { kind: 'tannins-at-least', strength: 1.5 },
         'Tanins des feuilles de catappa : réserve d’au moins 1,5 (1 par feuille neuve)',
         'Catappa leaf tannins: a reserve of at least 1.5 (1 per fresh leaf)',

@@ -1,4 +1,4 @@
-import { algaeLevel } from './algae';
+import { algaeLevel, isFreshwaterTank } from './algae';
 import {
   alertText,
   animalCountText,
@@ -11,6 +11,7 @@ import {
 } from './alert-text';
 import type { GuidePage } from './care-guide';
 import type { MixWarning } from './compatibility';
+import type { EnvironmentId } from './environment';
 import { HUNGRY_AVERAGE, type HealthSummary } from './health-summary';
 import { MIX_REASON_TEXT, SPECIES_LABELS } from './species-catalog';
 import { spongeDirtPercent } from './filter-rinse';
@@ -625,9 +626,13 @@ export function spongeAlert(dirt: number | undefined): DashboardAlert | null {
  * Prolifération d'algues (issue #476) : « attention » dès que la couverture moyenne atteint
  * `ALGAE_WATCH_COVERAGE`, « critique » à `ALGAE_BAD_COVERAGE` ; une couverture non finie est
  * critique. Renvoie à la page « Entretien » du wiki. Les algues ne font pas souffrir les
- * animaux dans le jeu : elles signalent un éclairage trop long ou des nitrates élevés.
+ * animaux dans le jeu : elles signalent un éclairage trop long ou des nitrates élevés. Le récif
+ * n'a pas de lampe à régler : ses textes ne parlent que des nitrates (#1405).
  */
-export function algaeAlert(coverage: number | undefined): DashboardAlert | null {
+export function algaeAlert(
+  coverage: number | undefined,
+  environment: EnvironmentId,
+): DashboardAlert | null {
   if (coverage === undefined) {
     return null;
   }
@@ -635,15 +640,18 @@ export function algaeAlert(coverage: number | undefined): DashboardAlert | null 
   if (level === 'aucune') {
     return null;
   }
+  const hasLamp = isFreshwaterTank(environment);
   return alertOf(
     'algae',
     level === 'grave' ? 'critique' : 'attention',
     {
       message: alertText(level === 'grave' ? 'algae.invasive' : 'algae.growing'),
       cause: Number.isFinite(coverage)
-        ? alertText('algae.cause', { percent: Math.round(coverage * 100) })
+        ? alertText(hasLamp ? 'algae.cause' : 'algae.reefCause', {
+            percent: Math.round(coverage * 100),
+          })
         : INVALID_CAUSE,
-      action: alertText('algae.action'),
+      action: alertText(hasLamp ? 'algae.action' : 'algae.reefAction'),
     },
     'entretien',
   );
@@ -704,7 +712,7 @@ export function dashboardAlerts(input: AlertInput): readonly DashboardAlert[] {
   push(feederAlert(feederEmpty));
   push(spongeAlert(sample.spongeDirt));
   push(compoundAlert('nitrate', sample.nitrate));
-  push(algaeAlert(sample.algae));
+  push(algaeAlert(sample.algae, sample.environment));
   push(mixAlert(mixes));
   push(healthAlert(health, activeCauses(found)));
   return found.sort((a, b) => rank(a) - rank(b));

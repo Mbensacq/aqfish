@@ -18,6 +18,25 @@ import { DROPSY_SCENARIO } from './classroom-scenario-dropsy';
 import { FRY_SCENARIO } from './classroom-scenario-fry';
 import { QUARANTINE_SCENARIO } from './classroom-scenario-quarantine';
 import { CATAPPA_SCENARIO } from './classroom-scenario-catappa';
+import { CARBON_SCENARIO } from './classroom-scenario-carbon';
+import { PH_DOSES_SCENARIO } from './classroom-scenario-ph-doses';
+import { GLASS_TAP_SCENARIO } from './classroom-scenario-glass-tap';
+import { SHRIMP_COLONY_SCENARIO } from './classroom-scenario-shrimp-colony';
+import { SLUDGE_SCENARIO } from './classroom-scenario-sludge';
+import { SCAVENGERS_SCENARIO } from './classroom-scenario-scavengers';
+import { REEF_ANEMONES_SCENARIO } from './classroom-scenario-reef-anemones';
+import { NIGHT_REST_SCENARIO } from './classroom-scenario-night-rest';
+import { TRANSFER_SCENARIO } from './classroom-scenario-transfer';
+import { GRAZER_SCENARIO } from './classroom-scenario-grazer';
+import { TAP_RINSE_SCENARIO } from './classroom-scenario-tap-rinse';
+import { LAMP_ALGAE_SCENARIO } from './classroom-scenario-lamp-algae';
+import { WEEKEND_FEEDER_SCENARIO } from './classroom-scenario-weekend-feeder';
+import { HARD_WATER_SCENARIO } from './classroom-scenario-hard-water';
+import { NITRATE_PLANTS_SCENARIO } from './classroom-scenario-nitrate-plants';
+import { LONELY_SCHOOL_SCENARIO } from './classroom-scenario-lonely-school';
+import { WHO_EATS_SCENARIO } from './classroom-scenario-who-eats-whom';
+import { DIET_SCENARIO } from './classroom-scenario-diet';
+import { CRAMPED_GOLDFISH_SCENARIO } from './classroom-scenario-cramped-goldfish';
 import { DEFAULT_DAY_CLOCK } from './daylight';
 import { ENVIRONMENT_IDS, type EnvironmentId } from './environment';
 import {
@@ -65,20 +84,30 @@ const FEEDINGS = [
  */
 const EXPECTED: Record<string, readonly string[]> = {
   // Tous : éponge du filtre qui s'encrasse à chaque pas et convertit moins l'azote (#1163).
-  tropical: ['02be72bc2a6153', '1bfe06877942bf', '19f21c4a9bbcb9'],
-  'tropical+nourri': ['1151300e0bd829', '09ddbbb48e4bcf', '019d848f545d1b'],
+  // Bac tropical : corydoras qui montent avaler de l'air jusqu'à la surface (#1324).
+  // Rond à la surface (#1326) : à 5 min, un corydora vient de la toucher (seul ajout à l'état ;
+  // sans `surfaceRipples`, l'empreinte reste `158e1238d0ffb6`).
+  tropical: ['16999f049b3aa9', '1f5142ad2a6edd', '013c0e0c84249c'],
+  // Nourri : évitement rapproché vers la nourriture posée au fond, toute proche (#1315).
+  'tropical+nourri': ['09ddf423381d58', '034804ef21a9f3', '01ab53c6eea86c'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs
   // recalée sur leur besoin de capacité (#974, ADR 0201).
   bassin: ['18e80f1f4175b2', '1505caa3789bd6', '1c1ba09d80b8fa'],
-  'bassin+nourri': ['12d8bd57f9d5c2', '1f2c89b1dd5487', '0944912ef53f8b'],
+  // Nourri : koïs qui fouillent le fond tête en bas, granulé posé (#1396).
+  'bassin+nourri': ['12d8bd57f9d5c2', '1ec4f293befd1e', '11e7bf14609830'],
   // Paludarium et eau froide : charge des sonneurs et des axolotls recalée sur leur besoin de
   // capacité (#972, ADR 0202).
   paludarium: ['137cbd560c4111', '07af0ac8eab12b', '0773f7779c76e1'],
   'paludarium+nourri': ['11a466610bde6b', '1d357818855c27', '1d37323d5c4215'],
-  recif: ['17d3b7d25e3188', '1f791bbbc9727b', '0c8fdb56e8c471'],
-  'recif+nourri': ['0547eed9fae69a', '027c71b62093d0', '169a66ae9b7889'],
-  eaufroide: ['1fb61467c605ca', '1e8ca74ade8216', '056c5951aeb27e'],
-  'eaufroide+nourri': ['12f1f69091774d', '0d1ffe8b5b3017', '1c04fb81dd1537'],
+  recif: ['07393a17573262', '13fe1d709bee36', '1f1acdcbb0ff7c'],
+  'recif+nourri': ['0eefd527e82201', '18a8910e5473c9', '015094f6db1960'],
+  // Eau froide : axolotls qui marchent plus près du décor, sans s'y figer (#1411).
+  eaufroide: ['0852852cd5315b', '02d33401472ee2', '1426141f0f88b1'],
+  // Nourri : les granulés lâchés sur le décor ou contre lui glissent au sable libre, hors de sa
+  // forme de collision (#1344).
+  // L'axolotl affamé rejoint les pastilles du fond et les aspire au museau (#1395).
+  // Puis l'axolotl perché au-dessus de sa pastille s'écarte du bois et descend (#1422).
+  'eaufroide+nourri': ['03c21bb7dc55a2', '1acd8c48aa05e1', '1ae02b4b898034'],
 };
 
 /**
@@ -114,26 +143,93 @@ const EXPECTED: Record<string, readonly string[]> = {
  * quarantaine du nouveau » (#1245) : bac mûr, un platy et huit néons, nourri, sans isolement ;
  * couvre un bac sain où le nouveau nage avec le banc. « La feuille de catappa » (#1246) : bac
  * mûr, huit néons, eau à pH 7,6, nourri, sans feuille ; couvre la lente dérive du pH d'un bac
- * peu chargé.
+ * peu chargé. « Le charbon qui avale le médicament » (#1259) : bac mûr, guppys et néons, un
+ * porteur des points blancs, charbon actif dans le filtre, nourri, sans traitement ; couvre la
+ * contagion dans un bac au charbon. « Le pH, une dose à la fois » (#1260) : bac mûr, huit néons,
+ * eau à pH 7,4, nourri, sans dose de régulateur ; couvre la dérive du pH d'une eau un peu basique.
+ * « Ne tapez pas sur la vitre » (#1261) : bac mûr, dix néons, nourri, sans tapotement ; couvre un
+ * banc de néons seul dans un bac tropical mûr. « La colonie de crevettes cerises » (#1262) : bac
+ * mûr sans plantes, six crevettes cerises, nourri ; couvre les couvées de la colonie. « Le bac qui
+ * se bouche, le siphon qui sauve » (#1263) : bac mûr, huit néons, dépôts au fond, éponge encrassée,
+ * ammoniaque au seuil, nourri ; couvre les dépôts qui pourrissent sur une éponge bouchée. « Les
+ * nettoyeurs du fond » (#1274) : bac mûr, huit néons, restes au fond, sans nettoyeur, nourri ;
+ * couvre des restes laissés à pourrir dans un bac à l'éponge propre. « Le récif et ses anémones »
+ * (#1275) : récif mûr, quatre chirurgiens, sans poisson-clown, nitrates à 25 mg/L, nourri ; couvre un
+ * récif aux anémones sans hôte. « La nuit, le bac dort » (#1276) : bac mûr, huit néons et trois
+ * corydoras, nourri ; l'heure de départ (17 h) appartient à l'horloge de l'hôte, hors du monde.
+ * « Un bac de transfert pour l'achat » (#1277) : bac mûr, huit néons et un platy, eau à 21,5 °C
+ * (chauffage réglé dessus) et pH 7,4, nourri ; couvre un bac chauffé sous la référence.
+ * « Le brouteur et la plante fragile » (#1278) : bac mûr, huit néons, vitres à 40 % d'algues, nitrates
+ * à 10 mg/L, une ludwigia (plante à fort besoin de lumière), nourri ; couvre une plante exigeante.
+ * « Le filtre qu'on ne rince pas au robinet » (#1287) : bac mûr, huit néons, éponge encrassée à
+ * 80 %, nourri ; couvre une éponge qui se bouche au-delà de l'alerte, sans rinçage.
+ * « La lampe et les algues » (#1288) : bac mûr, huit néons, lampe à 14 h, vitres à 40 % d'algues,
+ * nitrates à 10 mg/L, une ludwigia, nourri ; couvre des algues qui poussent à la seule lumière.
+ * « Le distributeur qui part en week-end » (#1289) : bac mûr, huit néons et quatre platys, sans
+ * distributeur, nourri ; couvre un bac peuplé de platys.
+ * « L'eau dure et les poissons d'eau douce » (#1290) : bac mûr sans animaux, eau à 18 °dGH et
+ * 10 °dKH, nourri ; couvre une dureté de départ écrite dans l'eau.
+ * « Les plantes qui boivent les nitrates » (#1291) : bac mûr sans plantes, six néons, nitrates à
+ * 24 mg/L et algues à 10 %, nourri ; couvre des algues qui poussent aux seuls nitrates.
+ * « Le banc qui se sent seul » (#1302) : bac mûr, deux néons seulement, nourri ; couvre un banc
+ * sous son groupe minimal.
+ * « Qui mange qui » (#1303) : bac mûr, six néons et six crevettes cerises, nourri ; couvre une
+ * colonie de crevettes avec un banc de poissons.
+ * « Chacun son régime » (#1304) : bac mûr, six otocinclus déjà carencés, nourri ; couvre une
+ * carence alimentaire portée dès le départ.
+ * « Les poissons rouges à l’étroit » (#1306) : bac d’eau froide mûr, trois poissons rouges au-delà
+ * de la capacité, nourri ; couvre un bac surpeuplé d’eau froide.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
-  'partir-en-vacances': ['1e5f67fda1bfd6', '17617f32c85d37', '039ba290e33986'],
+  // Distributeur posé : rations réglées sur le bac, lâchées à 20 cm des vitres (#1296) ;
+  // paillettes à mi-chemin, sur le sol libre (#1308) ; ration comptée au granulé, marge de 10 %
+  // (#1333).
+  'partir-en-vacances': ['0f65134734e309', '1306da9cad362e', '073247b7dd52c3'],
   'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
-  'trop-a-manger': ['043a09cc649d0e', '010a6db7227ab7', '084962c1400e15'],
-  'roche-calcaire': ['03119bdd9472f7', '15c70bdf7b9dba', '0ede6c317d8d1c'],
-  'hiver-bassin': ['09900a4d1253aa', '1b96fbac2444c6', '148d3485716af2'],
+  // Trop à manger, roche calcaire, bac qui se bouche, nettoyeurs du fond, poissons rouges :
+  // granulés lâchés sur le décor ou contre lui, qui glissent au sable libre, hors de sa forme
+  // de collision (#1344).
+  'trop-a-manger': ['13afe918134b2c', '010a6db7227ab7', '09acf2ee548ca9'],
+  'roche-calcaire': ['1b6bd7ee71cbfe', '197a73bb3ad419', '167628b4cef548'],
+  // Évitement rapproché vers la nourriture posée au fond, toute proche (#1315) : hiver-bassin,
+  // nuit-repos, chacun-son-regime.
+  // Koïs qui fouillent le fond tête en bas (#1396) : hiver-bassin, poissons-rouges-etroit.
+  'hiver-bassin': ['09900a4d1253aa', '1e869ebae44c64', '12017b68074c63'],
   'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '182a6e6d85b7ba'],
   'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '1b81e9205f148a'],
   'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '18f8ac32d21e75'],
   'coton-blanc': ['01e8f85c26142e', '0bd0ee9a5312bc', '146010d41774c7'],
-  'mue-des-crevettes': ['1e9438b8f7fffe', '1af239d08fedac', '0f7af6c8007ab8'],
-  'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '0f1a2091746149'],
+  // Broutage des crevettes cerises contre la vitre (#1374), comme colonie-crevettes et
+  // qui-mange-qui.
+  'mue-des-crevettes': ['1d366795e6497d', '00fcb4efea68e1', '0a29c7af981758'],
+  'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '00dc515e920add'],
   'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
   hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '18c3e3d9ab7d06'],
-  alevins: ['0b72ea7dfd7fdf', '15329f4b2e997f', '05a16930debb40'],
+  alevins: ['076eedba7ef658', '1acc6d34e52890', '051cf142de6e75'],
   quarantaine: ['1694038bed84f0', '1baa116cb12885', '00bea5f5f54260'],
   catappa: ['1a17e5d8b80492', '11b01c93456003', '010aa393adc3b7'],
+  'charbon-medicament': ['1c2cada795d4a7', '020101e2c571fc', '1842d5a9f9062a'],
+  'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
+  'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
+  'colonie-crevettes': ['10ff0ca7c9b1d8', '114983c63f931c', '145a3d8c0ec4b3'],
+  'bac-bouche': ['0fc045d07f7a21', '02482259acaa11', '1c6686689d602e'],
+  'nettoyeurs-fond': ['1781e2558c29be', '12a7564493ea74', '166bc87238282b'],
+  // Nitrates à 25 mg/L : les algues poussent au récif et les chirurgiens les picorent (#1394).
+  'recif-anemones': ['0cbfa2cd22fb13', '12b1886f4b11eb', '1e2f89278e19b4'],
+  // Remontée d'air des corydoras jusqu'à la surface (#1324).
+  'nuit-repos': ['0d6966cf82db54', '0773885f93427d', '1febdbf9b6ab0f'],
+  'bac-transfert': ['01c7d15d2afd86', '02532f73811422', '008f8e5f054668'],
+  'brouteur-plante': ['0091611e608206', '09f78e561faafc', '18fae4305ccc43'],
+  'filtre-robinet': ['0e3fb648c1409c', '126bfcf93ffcf5', '06e897b3e9bb01'],
+  'lampe-algues': ['019ee142ebade9', '165dd0849ec2cf', '130a4b5577a2c9'],
+  'distributeur-week-end': ['1ff5c423819bf7', '107f542dd0f591', '0da1129c73a5f8'],
+  'eau-dure': ['0a05372245fda3', '0b815a02285215', '0a5e68cbe1c196'],
+  'plantes-boivent-nitrates': ['13a2378a090ef4', '164d1bd1a1ad6f', '0ff305c5705683'],
+  'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '1d84ab3f817053'],
+  'qui-mange-qui': ['1ac4033c4bb894', '157f1791d93a89', '15948eef41b46e'],
+  'chacun-son-regime': ['0223b2936e08fc', '1865e2ce88e423', '1a0641649043de'],
+  'poissons-rouges-etroit': ['156d6f2cc71371', '1369ab44871ad4', '0a62929f9a2fc9'],
 };
 
 /**
@@ -466,6 +562,253 @@ describe('non-régression de la simulation : empreintes de l’état complet', (
         `Empreintes du scénario « catappa » changées. Si le changement de comportement ` +
           `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
       ).toEqual(SCENARIO_EXPECTED['catappa']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le charbon qui avale le médicament », nourri : charbon en place (#1259)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(CARBON_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « charbon-medicament » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['charbon-medicament']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le pH, une dose à la fois », nourri : pH 7,4, régulateur prêt (#1260)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(PH_DOSES_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « ph-une-dose » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['ph-une-dose']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Ne tapez pas sur la vitre », nourri : dix néons, aucun tapotement (#1261)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(GLASS_TAP_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « vitre-tapotee » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['vitre-tapotee']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « La colonie de crevettes cerises », nourri : six crevettes, sans plantes (#1262)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(SHRIMP_COLONY_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « colonie-crevettes » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['colonie-crevettes']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le bac qui se bouche, le siphon qui sauve », nourri : dépôts et éponge encrassée (#1263)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(SLUDGE_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « bac-bouche » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['bac-bouche']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Les nettoyeurs du fond », nourri : restes au fond, sans nettoyeur (#1274)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(SCAVENGERS_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « nettoyeurs-fond » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['nettoyeurs-fond']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le récif et ses anémones », nourri : anémones sans hôte (#1275)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(REEF_ANEMONES_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « recif-anemones » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['recif-anemones']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « La nuit, le bac dort », nourri : néons et corydoras (#1276)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(NIGHT_REST_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « nuit-repos » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['nuit-repos']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Un bac de transfert pour l’achat », nourri : néons et platy (#1277)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(TRANSFER_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « bac-transfert » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['bac-transfert']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le brouteur et la plante fragile », nourri : néons, algues, ludwigia (#1278)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(GRAZER_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « brouteur-plante » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['brouteur-plante']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le filtre qu’on ne rince pas au robinet », nourri : éponge encrassée (#1287)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(TAP_RINSE_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « filtre-robinet » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['filtre-robinet']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « La lampe et les algues », nourri : lampe à 14 h, algues (#1288)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(LAMP_ALGAE_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « lampe-algues » changées. Si le changement de comportement ` +
+          `est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['lampe-algues']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le distributeur qui part en week-end », nourri : néons et platys (#1289)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(WEEKEND_FEEDER_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « distributeur-week-end » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['distributeur-week-end']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « L’eau dure et les poissons d’eau douce », nourri : eau dure (#1290)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(HARD_WATER_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « eau-dure » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['eau-dure']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Les plantes qui boivent les nitrates », nourri : algues aux nitrates (#1291)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(NITRATE_PLANTS_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « plantes-boivent-nitrates » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['plantes-boivent-nitrates']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Le banc qui se sent seul », nourri : deux néons (#1302)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(LONELY_SCHOOL_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « banc-seul » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['banc-seul']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Qui mange qui », nourri : néons et crevettes cerises (#1303)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(WHO_EATS_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « qui-mange-qui » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['qui-mange-qui']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Chacun son régime », nourri : otocinclus carencés (#1304)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(DIET_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « chacun-son-regime » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['chacun-son-regime']);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    'bac de départ de « Les poissons rouges à l’étroit », nourri : bac surpeuplé (#1306)',
+    () => {
+      const actual = runFrom(scenarioStartWorld(CRAMPED_GOLDFISH_SCENARIO), true);
+      expect(
+        actual,
+        `Empreintes du scénario « poissons-rouges-etroit » changées. Si le changement de ` +
+          `comportement est voulu, remplacer SCENARIO_EXPECTED par : ${JSON.stringify(actual)}`,
+      ).toEqual(SCENARIO_EXPECTED['poissons-rouges-etroit']);
     },
     TIMEOUT_MS,
   );

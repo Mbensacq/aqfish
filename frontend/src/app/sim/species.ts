@@ -153,7 +153,11 @@ export interface DepthPreference {
   readonly floorZone: number;
   /** Fréquence moyenne des remontées, par seconde (0 : jamais). */
   readonly ascentRate: number;
-  /** Durée maximale d'une remontée, en secondes (strictement positive). */
+  /**
+   * Durée maximale d'une remontée, en secondes (strictement positive) ; pour une espèce qui
+   * avale de l'air (`AIR_BREATHERS`, `sim/air-gulp.ts`, issue #1324), de l'excursion entière,
+   * montée puis descente (la montée en prend la moitié au plus).
+   */
   readonly ascentDuration: number;
 }
 
@@ -590,11 +594,14 @@ export const CORYDORA: SpeciesDefinition = {
     fin: '#a8916a',
     eye: '#1c1c22',
   },
+  // Respiration intestinale (issue #1324, `sim/air-gulp.ts`) : monte avaler de l'air en
+  // surface, une fois toutes les quatre minutes en moyenne, et replonge ; fréquence et durée :
+  // approximations de jeu.
   depth: {
     maxHeightRatio: 0.12,
     floorZone: 0.015,
-    ascentRate: 1 / 150,
-    ascentDuration: 6,
+    ascentRate: 1 / 240,
+    ascentDuration: 24,
   },
   // Mange au fond seulement : un granulé n'est remarqué qu'arrivé sous 10 % de la hauteur
   // d'eau (posé sur le sable ou presque) ; faim pleine en 4 min : approximations de jeu.
@@ -712,8 +719,8 @@ export const KOI: SpeciesDefinition = {
  * - `bodyLength` (9 cm sans la queue, 13 cm en tout) : **approximation de jeu**, plus petit
  *   qu'un axolotl adulte réel (référence à consulter : AmphibiaWeb, Ambystoma mexicanum ;
  *   non vérifiée ici), pour tenir dans les 21 cm d'eau du paludarium.
- * - Solitaire (pas de banc). Alimentation générique (hors périmètre de #130) : mange un
- *   granulé qui passe à sa portée près du fond, sans le chercher.
+ * - Solitaire (pas de banc). Affamé, il rejoint une pastille posée au fond et l'aspire (#1395,
+ *   `sim/axolotl-suction.ts`).
  */
 export const AXOLOTL: SpeciesDefinition = {
   id: 'axolotl',
@@ -742,7 +749,8 @@ export const AXOLOTL: SpeciesDefinition = {
   },
   feeding: {
     hungerRate: 1 / 300,
-    perceptionRadius: 0.2,
+    // Odorat : sent une pastille à travers le bac (#1395, approximation de jeu).
+    perceptionRadius: 0.6,
     turnRate: 1,
     minHeightRatio: 0,
     maxHeightRatio: 0.3,
@@ -778,6 +786,8 @@ export const AXOLOTL: SpeciesDefinition = {
  * - Durées, portées et hauteur des sauts, vitesse de nage, part du temps dans l'eau :
  *   **approximations de jeu**, pour des sauts lisibles à l'échelle du bac.
  * - Solitaire (pas de banc). Ne cherche pas la nourriture (nourrissage hors périmètre de #131).
+ * - Contour sombre d'un pixel au rendu (#144, `render/frog-outline-layer.ts`) : le dos vert se
+ *   confondait avec les plantes de la berge, vues de trois quarts ; taille et couleurs gardées.
  * - L'identifiant `grenouille` est conservé (sérialisé dans les sauvegardes, ADR 0064).
  */
 export const GRENOUILLE: SpeciesDefinition = {
@@ -1222,7 +1232,7 @@ export const GOURAMI: SpeciesDefinition = {
     maxHeightRatio: 0.92,
     floorZone: 0.07, // portée commune des parois (`MAX_FLOOR_ZONE`)
     ascentRate: 1 / 90,
-    ascentDuration: 4,
+    ascentDuration: 30,
   },
   feeding: {
     hungerRate: 1 / 200,
@@ -1600,7 +1610,7 @@ export const MIEL: SpeciesDefinition = {
     maxHeightRatio: 0.96,
     floorZone: 0.07, // portée commune des parois (`MAX_FLOOR_ZONE`)
     ascentRate: 1 / 75,
-    ascentDuration: 4,
+    ascentDuration: 20,
   },
   feeding: {
     hungerRate: 1 / 200,
@@ -1658,11 +1668,11 @@ export const CHROMIS: SpeciesDefinition = {
     fin: '#8fd16a',
     eye: '#1c1c22',
   },
-  // Au-dessus des coraux, sous les reflets de la surface : entre 45 % et 75 % de la hauteur
-  // d'eau.
+  // Au-dessus des coraux et de l'étage des chirurgiens (40 à 60 %), pour que les deux bancs ne
+  // forment pas un seul amas vu de face (#424, ADR 0230), sous les reflets de la surface.
   depth: {
-    minHeightRatio: 0.45,
-    maxHeightRatio: 0.75,
+    minHeightRatio: 0.63,
+    maxHeightRatio: 0.8,
     floorZone: 0.07, // portée commune des parois (`MAX_FLOOR_ZONE`)
     ascentRate: 0,
     ascentDuration: 1,
@@ -1701,14 +1711,15 @@ export const GOBIE: SpeciesDefinition = {
   maxPopulation: 4,
   schooling: null,
   silhouette: 'gobie',
-  // #405 : selles brunes (`f`, « cinctus » : ceinturé) et ventre clair, pour ne plus le
-  // confondre avec l'arrière jaune du gramma ni avec les coraux jaunes.
+  // #405 : bandes sombres (`f`, « cinctus » : ceinturé) et ventre clair, pour ne plus le
+  // confondre avec l'arrière jaune du gramma ni avec les coraux jaunes ; noires depuis #424 :
+  // brunes ou gris roche, elles se perdaient dans le décor en vue de face.
   colors: {
     stripe: '#ffd166',
     accent: '#3fa9f5',
     back: '#f2c14e',
     belly: '#f2ead8',
-    fin: '#86765b',
+    fin: '#1c1c22',
     eye: '#1c1c22',
   },
   // Au ras du sable (sous 8 % de la hauteur d'eau), rares et brèves remontées.
@@ -1967,7 +1978,8 @@ export const CERISE: SpeciesDefinition = {
   maxSpeed: 0.06,
   wanderTurnRate: 1,
   avoidTurnRate: 2.4,
-  maxPitch: 0.6,
+  // Dressée contre la vitre pour la brouter (#1374) ; ailleurs, au plus `LEVEL_PITCH`.
+  maxPitch: 1,
   wallMargin: 0.05,
   tailBeatFrequency: 1.8,
   defaultPopulation: 6,

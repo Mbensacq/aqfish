@@ -100,7 +100,7 @@ function samples(): WaterSample[] {
   }
   list.push({ ...base, ph: Number.NaN });
   for (const algae of [0.3, 0.6, 0.9, Number.NaN]) {
-    list.push({ ...base, algae });
+    list.push({ ...base, algae }, { ...base, algae, environment: 'recif' });
   }
   list.push({ ...base, carbonAgainstMedication: true });
   // Éponge du filtre (#1164) : sous le seuil, au seuil, bouchée, non finie.
@@ -231,6 +231,22 @@ describe('textes du tableau de bord traduits (#1051)', () => {
       placeholders: [],
     });
     expect(catalogIssues(FR, EN)).toEqual({ missing: [], unknown: [], placeholders: [] });
+  });
+
+  it('algues au récif : aucun éclairage à régler, en français et en anglais (#1405)', () => {
+    const [alert] = dashboardAlerts({
+      sample: { ...samples()[0]!, algae: 0.3, environment: 'recif' },
+      phBands: { tolerated: null, ideal: null },
+      health: EMPTY_HEALTH_SUMMARY,
+    }).filter(({ id }) => id === 'algae');
+    expect(alertTextIn(fr, alert.texts.cause)).toBe('nitrates élevés ; vitres couvertes à 30 %');
+    expect(alertTextIn(fr, alert.texts.action)).toBe(
+      'Passer la raclette (barre du bas) et changer l’eau',
+    );
+    expect(alertTextIn(en, alert.texts.cause)).toBe('high nitrate; glass 30% covered');
+    expect(alertTextIn(en, alert.texts.action)).toBe(
+      'Use the scraper (bottom bar) and change the water',
+    );
   });
 
   it('en anglais, aucun libellé français du catalogue dans les alertes ni l’entretien', () => {

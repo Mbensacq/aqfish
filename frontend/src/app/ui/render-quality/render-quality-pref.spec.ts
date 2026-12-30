@@ -81,7 +81,7 @@ describe('startupQuality', () => {
   });
 });
 
-describe('choix « Pixel art » selon la qualité (ADR 0216)', () => {
+describe('choix « Pixel art » selon la qualité (ADR 0232)', () => {
   it('rendu simple : clé et défaut d’avant', () => {
     setRenderQuality(SIMPLE_QUALITY);
     expect(renderFilterStorageKey()).toBe(RENDER_FILTER_STORAGE_KEY);

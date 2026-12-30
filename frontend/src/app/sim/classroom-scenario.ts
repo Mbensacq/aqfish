@@ -5,7 +5,7 @@ import { MAX_TOTAL_FISH } from './constants';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
 import { MAX_DECOR_ITEMS, setDecorInPlace } from './decor-edit';
 import { MAX_EGGS } from './eggs';
-import { catchesIch, isIchAge, isIchContagious } from './disease';
+import { isIchAge, isIchContagious } from './disease';
 import { filterMaturityPercent, startFilterCyclingInPlace } from './filter-maturation';
 import { spongeDirt } from './filter-rinse';
 import { countAlgaeVisible, countIch, countPlants } from './scenario-fact-counts';
@@ -14,19 +14,70 @@ import { cloneWorld, createDefaultWorld, worldCurrentLevel } from './world';
 import { setHeaterInPlace, targetTemperature, type MutableWaterState } from './water';
 import { NO_QUARANTINE_FACTS, type QuarantineFacts } from './quarantine';
 import { careConditionMet, careUnreachable, isCareCondition } from './scenario-care-conditions';
-import { countFinRotVisible, rotFinsAtStartInPlace } from './scenario-fin-rot';
-import { countVelvetVisible, veilAtStartInPlace } from './scenario-velvet';
-import { cottonAtStartInPlace, countFungusVisible } from './scenario-fungus';
-import { countDropsyVisible, swellAtStartInPlace } from './scenario-dropsy';
-import { broodAtStartInPlace, countFrySaved } from './scenario-fry';
+import { countFinRotVisible } from './scenario-fin-rot';
+import { countVelvetVisible } from './scenario-velvet';
+import { countFungusVisible } from './scenario-fungus';
+import { countDropsyVisible } from './scenario-dropsy';
+import { countFrySaved } from './scenario-fry';
+import { applyStartAnimalsInPlace } from './scenario-start-animals';
 import { scatterLeftoversInPlace } from './scenario-leftovers';
 import { noteQuarantine } from './scenario-quarantine-days';
+import { noteRegulatorDoses } from './scenario-ph-regulator';
+import { NO_GLASS_TAPS, noteGlassTaps } from './scenario-glass-tap';
+import { countColonyShrimp } from './scenario-shrimp-colony';
+import { countSludge } from './scenario-sludge';
+import { countScavengers } from './scenario-scavengers';
+import { countAnemoneGuests } from './scenario-anemone-guests';
+import { nightRestFacts, type NightRestCondition } from './scenario-night-rest';
+import {
+  transferFacts,
+  transferWater,
+  type TransferCondition,
+  type TransferFacts,
+} from './scenario-transfer';
+import {
+  grazerBalanceFacts,
+  withFragilePlant,
+  type GrazerBalanceCondition,
+  type GrazerBalanceFacts,
+} from './scenario-grazer-balance';
+import type { PlantSpeciesId } from './plant-species';
+import type { LightingBalanceCondition } from './scenario-lighting-balance';
+import {
+  feederRationsFacts,
+  type FeederRationsCondition,
+  type FeederRationsFacts,
+} from './scenario-feeder-rations';
+import {
+  applyStartHardnessInPlace,
+  hardnessFacts,
+  type HardnessCompatibleCondition,
+  type HardnessFacts,
+} from './scenario-hardness';
+import type { NitrateAlgaeCondition } from './scenario-nitrate-algae';
+import { schoolFacts, type SchoolCompleteCondition, type SchoolFacts } from './scenario-school';
+import {
+  neighbourFacts,
+  type NeighbourFacts,
+  type NeighboursCompatibleCondition,
+} from './scenario-neighbours';
+import {
+  deficiencyFacts,
+  type DeficiencyAtMostCondition,
+  type DeficiencyFacts,
+} from './scenario-deficiency';
+import {
+  capacityFacts,
+  type CapacityFacts,
+  type CapacityRespectedCondition,
+} from './scenario-capacity';
+import type { SpongeRinseCondition } from './scenario-sponge-rinse';
 import { applyStartTapWaterInPlace } from './scenario-tap-water';
 import { placeStartDayInPlace } from './scenario-start-season';
 import type { SpeciesId } from './species';
 import type { CurrentLevel } from './water-current';
 import { MAX_CONCENTRATIONS } from './water-units';
-import type { Entity, Mutable, MutableWorld, World } from './world-types';
+import type { MutableWorld, World } from './world-types';
 import type { EnvironmentId } from './environment';
 import { applySpeciesCountsInPlace, type SpeciesCountRequest } from './species-counts';
 import type { ScenarioLevel } from './scenario-level';
@@ -224,7 +275,98 @@ export type ScenarioCondition =
    * moins `strength`, dans ]0, `MAX_CATAPPA_LEAVES`] : 1 par feuille neuve, qui baisse à mesure
    * que la feuille se décompose.
    */
-  | { readonly kind: 'tannins-at-least'; readonly strength: number };
+  | { readonly kind: 'tannins-at-least'; readonly strength: number }
+  /**
+   * Charbon actif retiré du filtre (`WaterState.carbon` absent, `sim/water-carbon.ts`, #1259) :
+   * sans paramètre, vraie tant qu'aucun charbon n'adsorbe le médicament.
+   */
+  | { readonly kind: 'carbon-absent' }
+  /**
+   * Au moins une dose de régulateur de pH versée depuis le début du scénario, et au plus `doses`,
+   * entier dans [1, `MAX_SCENARIO_PH_DOSES`] (`sim/scenario-ph-regulator.ts`, #1260) : le compte
+   * se mémorise dans l'avancement (`ScenarioProgress.phDoses`).
+   */
+  | { readonly kind: 'ph-regulator-doses-at-most'; readonly doses: number }
+  /**
+   * Au moins un tapotement sur la vitre depuis le début du scénario, et jamais plus de `count`
+   * dans la fenêtre de stress, entier dans [1, `TAP_STRESS_COUNT`] (`sim/scenario-glass-tap.ts`,
+   * #1261) : le plus fort compte se mémorise dans l'avancement (`ScenarioProgress.tapPeak`).
+   */
+  | { readonly kind: 'glass-tap-stress-at-most'; readonly count: number }
+  /**
+   * Au moins `count` crevettes en colonie dans le bac, adultes et jeunes, entier dans
+   * [1, `MAX_TOTAL_FISH`] (`sim/scenario-shrimp-colony.ts`, #1262).
+   */
+  | { readonly kind: 'shrimp-count-at-least'; readonly count: number }
+  /**
+   * Au plus `count` granulés posés au fond (dépôts), entier dans [0, `MAX_FOOD` − 1]
+   * (`sim/scenario-sludge.ts`, #1263).
+   */
+  | { readonly kind: 'sludge-at-most'; readonly count: number }
+  /**
+   * Au moins `count` nettoyeurs du fond dans le bac (espèces de `SCAVENGERS`), entier dans
+   * [1, `MAX_TOTAL_FISH`] (`sim/scenario-scavengers.ts`, #1274).
+   */
+  | { readonly kind: 'scavengers-at-least'; readonly count: number }
+  /**
+   * Au moins `count` hôtes d'anémone dans le bac (espèces à `SpeciesDefinition.anemone` : le
+   * poisson-clown), entier dans [1, `MAX_TOTAL_FISH`] (`sim/scenario-anemone-guests.ts`, #1275).
+   */
+  | { readonly kind: 'anemone-guests-at-least'; readonly count: number }
+  /**
+   * Repos de nuit des poissons diurnes d'au moins `rest`, dans ]0, 1], la plus basse de leurs
+   * santés restant d'au moins `health`, dans [0, 1] (`sim/scenario-night-rest.ts`, #1276).
+   */
+  | NightRestCondition
+  /**
+   * Eau du bac affiché rapprochée de celle d'un bac de transfert, l'animal de `species` encore au
+   * départ : écarts d'au plus `temperature` °C et `ph` (`sim/scenario-transfer.ts`, #1277).
+   */
+  | TransferCondition
+  /**
+   * Au moins `grazers` brouteurs d'algues, vitres couvertes à `coverage` au plus, plante fragile
+   * poussée d'au moins `growth` voxels (`sim/scenario-grazer-balance.ts`, #1278).
+   */
+  | GrazerBalanceCondition
+  /**
+   * Éponge encrassée à `dirt` au plus et filtre mûr à `maturity` au moins : rincée sans perdre
+   * ses bactéries (`sim/scenario-sponge-rinse.ts`, #1287).
+   */
+  | SpongeRinseCondition
+  /**
+   * Éclairage entre `min` et `max` heures par jour, vitres couvertes à `coverage` au plus, plante
+   * fragile poussée d'au moins `growth` voxels (`sim/scenario-lighting-balance.ts`, #1288).
+   */
+  | LightingBalanceCondition
+  /**
+   * Distributeur posé, réglé sur `rations` rations par jour au plus, réserve à `stock` au moins
+   * (`sim/scenario-feeder-rations.ts`, #1289).
+   */
+  | FeederRationsCondition
+  /**
+   * Au moins `count` animaux, tous dans la plage de dureté de leur fiche
+   * (`sim/scenario-hardness.ts`, #1290).
+   */
+  | HardnessCompatibleCondition
+  /**
+   * Nitrates à `nitrate` mg/L au plus et vitres couvertes à `coverage` au plus, sur le même relevé
+   * (`sim/scenario-nitrate-algae.ts`, #1291).
+   */
+  | NitrateAlgaeCondition
+  /**
+   * Au moins `count` espèces de groupe, chacune à son groupe minimal de fiche
+   * (`sim/scenario-school.ts`, #1302).
+   */
+  | SchoolCompleteCondition
+  /**
+   * Au moins `count` espèces présentes, sans paire déconseillée (`sim/scenario-neighbours.ts`,
+   * #1303).
+   */
+  | NeighboursCompatibleCondition
+  /** Carence la plus forte des herbivores au plus (`sim/scenario-deficiency.ts`, #1304). */
+  | DeficiencyAtMostCondition
+  /** Capacité respectée, l'espèce gardée (`sim/scenario-capacity.ts`, #1306). */
+  | CapacityRespectedCondition;
 
 /** Consigne d'un scénario (textes en français ; l'interface les traduit par clés). */
 export interface ScenarioStep {
@@ -255,6 +397,11 @@ export interface ScenarioStartTank {
   readonly temperature?: number;
   /** Vrai : les plantes du décor par défaut sont retirées (#1131) ; absent : décor complet. */
   readonly withoutPlants?: boolean;
+  /**
+   * Espèce donnée à la première plante à tige du décor, une plante fragile (#1278,
+   * `withFragilePlant`) ; absente : décor inchangé.
+   */
+  readonly fragilePlant?: PlantSpeciesId;
   /** Nitrates au départ, en mg/L ; absents : ceux du bac par défaut (#1131). */
   readonly nitrate?: number;
   /** Ammoniaque au départ, en mg/L ; absente : celle du bac par défaut (#1149, eau chargée). */
@@ -316,6 +463,19 @@ export interface ScenarioStartTank {
   readonly chlorine?: number;
   /** Vrai : les changements d'eau versent l'eau du robinet non traitée (`untreatedTap`, #1242). */
   readonly untreatedTap?: boolean;
+  /** Vrai : charbon actif dans le filtre au départ (`WaterState.carbon`, #1259) ; absent : aucun. */
+  readonly carbon?: boolean;
+  /** Heure de la journée au départ, dans [0, 24] ; absente : midi (`sim/daylight.ts`, #1276). */
+  readonly startHour?: number;
+  /** Dureté générale au départ, en °dGH ; absente : celle de l'eau du robinet (#1290). */
+  readonly gh?: number;
+  /** Dureté carbonatée au départ, en °dKH ; absente : celle de l'eau du robinet (#1290). */
+  readonly kh?: number;
+  /**
+   * Carence alimentaire de chaque herbivore au départ, dans [0, 1] (`deficiencyAtStartInPlace`) ;
+   * absente : aucune (#1304).
+   */
+  readonly herbivoreDeficiency?: number;
 }
 
 /** Scénario guidé. */
@@ -495,6 +655,64 @@ export interface ScenarioFacts {
   readonly fryAlive: number;
   /** Réserve de tanins des feuilles de catappa, 0 sans feuille (`catappaStrength`, #1246). */
   readonly tannins: number;
+  /** Charbon actif dans le filtre (`WaterState.carbon`, #1259). */
+  readonly carbon: boolean;
+  /**
+   * Attente avant la prochaine dose de régulateur de pH, en secondes simulées, 0 sans attente
+   * (`WaterState.phRegulatorWait`, #1260) : une dose la remet au maximum.
+   */
+  readonly phRegulatorWait: number;
+  /**
+   * Temps simulés, en secondes, des tapotements récents sur la vitre (`GlassTapState.recent`,
+   * #1261) ; vide sans tapotement en cours.
+   */
+  readonly glassTaps: readonly number[];
+  /** Crevettes en colonie du bac, adultes et jeunes (`countColonyShrimp`, #1262). */
+  readonly shrimp: number;
+  /** Granulés posés au fond, les dépôts que le siphon aspire (`countSludge`, #1263). */
+  readonly sludge: number;
+  /** Nettoyeurs du fond du bac, crevettes cerises et néritines (`countScavengers`, #1274). */
+  readonly scavengers: number;
+  /** Hôtes des anémones du bac, les poissons-clowns (`countAnemoneGuests`, #1275). */
+  readonly anemoneGuests: number;
+  /** Repos de nuit des poissons diurnes, dans [0, 1] (`nightRestFacts`, #1276). */
+  readonly nightRest: number;
+  /** Plus basse santé des poissons diurnes, 0 sans poisson diurne (`nightRestFacts`, #1276). */
+  readonly diurnalHealth: number;
+  /** Espèces présentes dans le bac affiché (`transferFacts`, #1277). */
+  readonly speciesHere: TransferFacts['speciesHere'];
+  /** Écart d'eau avec chaque bac de transfert de la pièce (`transferFacts`, #1277). */
+  readonly transferGaps: TransferFacts['transferGaps'];
+  /** Brouteurs d'algues du bac (`grazerBalanceFacts`, #1278). */
+  readonly grazers: GrazerBalanceFacts['grazers'];
+  /** Pousse de la plante fragile la moins poussée, −1 sans aucune (`grazerBalanceFacts`, #1278). */
+  readonly fragileGrowth: GrazerBalanceFacts['fragileGrowth'];
+  /** Rations par jour du distributeur, 0 sans distributeur (`feederRationsFacts`, #1289). */
+  readonly feederRations: FeederRationsFacts['feederRations'];
+  /** Rations dans la réserve du distributeur, 0 sans distributeur (#1289). */
+  readonly feederStock: FeederRationsFacts['feederStock'];
+  /** Animaux dans la plage de dureté de leur fiche (`hardnessFacts`, #1290). */
+  readonly hardnessFit: HardnessFacts['hardnessFit'];
+  /** Animaux hors de la plage de dureté de leur fiche (#1290). */
+  readonly hardnessMisfit: HardnessFacts['hardnessMisfit'];
+  /** Espèces de groupe à leur groupe minimal de fiche (`schoolFacts`, #1302). */
+  readonly schoolsComplete: SchoolFacts['schoolsComplete'];
+  /** Espèces de groupe sous leur groupe minimal de fiche (#1302). */
+  readonly schoolsShort: SchoolFacts['schoolsShort'];
+  /** Espèces présentes dans le bac (`neighbourFacts`, #1303). */
+  readonly speciesPresent: NeighbourFacts['speciesPresent'];
+  /** Paires d'espèces présentes déconseillées ensemble (#1303). */
+  readonly incompatiblePairs: NeighbourFacts['incompatiblePairs'];
+  /** Paires d'espèces présentes où l'une mange l'autre (#1303). */
+  readonly predatorPairs: NeighbourFacts['predatorPairs'];
+  /** Herbivores dans le bac (`deficiencyFacts`, #1304). */
+  readonly herbivores: DeficiencyFacts['herbivores'];
+  /** Carence la plus forte parmi les herbivores (#1304). */
+  readonly worstDeficiency: DeficiencyFacts['worstDeficiency'];
+  /** Occupation du bac, 1 = 100 % (`capacityFacts`, #1306). */
+  readonly capacityOccupation: CapacityFacts['capacityOccupation'];
+  /** Animaux de chaque espèce présente (#1306). */
+  readonly speciesCounts: CapacityFacts['speciesCounts'];
 }
 
 /** Avancement d'un scénario. */
@@ -516,6 +734,18 @@ export interface ScenarioProgress {
    * depuis qu'elle n'est plus vide (`noteQuarantine`, #1245) ; absent : quarantaine vide.
    */
   readonly quarantineSince?: number;
+  /**
+   * Doses de régulateur de pH versées depuis le début (`noteRegulatorDoses`, #1260) ; absent :
+   * aucune.
+   */
+  readonly phDoses?: number;
+  /** Temps simulé, en secondes, de la dernière dose comptée dans `phDoses` (#1260). */
+  readonly phLastDoseAt?: number;
+  /**
+   * Plus grand nombre de tapotements sur la vitre suivis dans la fenêtre de stress depuis le début
+   * (`noteGlassTaps`, #1261) ; absent : aucun tapotement.
+   */
+  readonly tapPeak?: number;
 }
 
 /** Modèle de vue : consignes, faites ou non, et consigne en cours (`null` : terminé). */
@@ -527,11 +757,13 @@ export interface ScenarioView {
 
 /**
  * Instantané de `world`, sans le modifier ; la quarantaine de la pièce (`quarantine`, #1177) est
- * lue à part, le bac affiché ne la connaît pas (aucune par défaut).
+ * lue à part, le bac affiché ne la connaît pas (aucune par défaut) ; de même l'heure de la journée
+ * (`hour`, #1276), qui appartient à l'horloge de l'hôte (`null` : plein jour).
  */
 export function scenarioFacts(
   world: World,
   quarantine: QuarantineFacts = NO_QUARANTINE_FACTS,
+  hour: number | null = null,
 ): ScenarioFacts {
   return {
     time: world.time,
@@ -572,28 +804,30 @@ export function scenarioFacts(
     dropsyVisible: countDropsyVisible(world.entities) + (quarantine.dropsyVisible ?? 0),
     fryAlive: countFrySaved(world.entities),
     tannins: catappaStrength(world.water.catappa),
+    carbon: world.water.carbon === true,
+    phRegulatorWait: world.water.phRegulatorWait ?? 0,
+    glassTaps: world.glassTap?.recent ?? NO_GLASS_TAPS,
+    shrimp: countColonyShrimp(world.entities),
+    sludge: countSludge(world.food),
+    scavengers: countScavengers(world.entities),
+    anemoneGuests: countAnemoneGuests(world.entities),
+    ...nightRestFacts(world.entities, hour),
+    ...transferFacts(world.entities, transferWater(world.water), quarantine.waters),
+    ...grazerBalanceFacts(world.entities, world.decor, world.water.plantGrowth),
+    ...feederRationsFacts(world.feeder),
+    ...hardnessFacts(world.entities, waterHardness(world.water, world.environment)),
+    ...schoolFacts(world.entities),
+    ...neighbourFacts(world.entities),
+    ...deficiencyFacts(world.entities),
+    ...capacityFacts(world),
   };
-}
-
-/**
- * Les `count` premiers poissons de `world` qui peuvent attraper les points blancs les portent,
- * en incubation (#1133). Aucun tirage.
- */
-function infectAtStartInPlace(world: MutableWorld, count: number): void {
-  let left = count;
-  for (const animal of world.entities as Mutable<Entity>[]) {
-    if (left > 0 && catchesIch(animal.species, world.environment)) {
-      animal.ich = 0;
-      left--;
-    }
-  }
 }
 
 /**
  * Bac de départ de `scenario` : le bac par défaut de son environnement, au jour de l'année
  * demandé (bassin, #1191), peuplé des seuls animaux
- * de départ (dont les porteurs des points blancs, les nageoires effilochées, le voile du
- * velours et le coton des champignons), filtre neuf, consigne du chauffage,
+ * de départ (dont les malades, les alevins et les herbivores carencés,
+ * `applyStartAnimalsInPlace`), filtre neuf, consigne du chauffage,
  * température de l'eau, composés azotés, pH, éclairage, algues, éponge encrassée et décor sans
  * plantes si demandés, graine `SCENARIO_SEED`. Un monde neuf, distinct de tout bac enregistré.
  */
@@ -603,33 +837,15 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
   world.entities = [];
   placeStartDayInPlace(world, start.dayOfYear);
   applySpeciesCountsInPlace(world, start.population ?? []);
-  infectAtStartInPlace(world, start.ichInfected ?? 0);
-  rotFinsAtStartInPlace(
-    world.entities as Mutable<Entity>[],
-    world.environment,
-    start.finRotVisible ?? 0,
-  );
-  veilAtStartInPlace(
-    world.entities as Mutable<Entity>[],
-    world.environment,
-    start.velvetVisible ?? 0,
-  );
-  cottonAtStartInPlace(
-    world.entities as Mutable<Entity>[],
-    world.environment,
-    start.fungusVisible ?? 0,
-  );
-  swellAtStartInPlace(
-    world.entities as Mutable<Entity>[],
-    world.environment,
-    start.dropsyVisible ?? 0,
-  );
-  broodAtStartInPlace(world, start.fry ?? 0);
+  applyStartAnimalsInPlace(world, start);
   if (start.withoutPlants === true) {
     setDecorInPlace(
       world,
       world.decor.filter((item) => item.kind !== 'plant'),
     );
+  }
+  if (start.fragilePlant !== undefined) {
+    setDecorInPlace(world, withFragilePlant(world.decor, start.fragilePlant));
   }
   applyStartWaterInPlace(world.water as MutableWaterState, start);
   scatterLeftoversInPlace(world, start.leftoverFood ?? 0);
@@ -638,7 +854,8 @@ export function scenarioStartWorld(scenario: ClassroomScenario): MutableWorld {
 
 /**
  * Filtre neuf, chauffage, température, composés azotés, pH, éclairage, algues, encrassement de
- * l'éponge, chlore et eau du robinet non traitée de départ de `start`, appliqués à `water`.
+ * l'éponge, chlore, eau du robinet non traitée et charbon actif (#1259), dureté (#1290) de départ de `start`,
+ * appliqués à `water`.
  */
 function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTank): void {
   if (start.newFilter) {
@@ -665,6 +882,10 @@ function applyStartWaterInPlace(water: MutableWaterState, start: ScenarioStartTa
     water.spongeDirt = start.spongeDirt;
   }
   applyStartTapWaterInPlace(water, start.chlorine, start.untreatedTap);
+  if (start.carbon === true) {
+    water.carbon = true;
+  }
+  applyStartHardnessInPlace(water, start.gh, start.kh);
 }
 
 /** Composés azotés de départ de `start` (ammoniaque, nitrites, nitrates), appliqués à `water`. */
@@ -685,7 +906,10 @@ export function startScenario(scenario: ClassroomScenario, facts: ScenarioFacts)
 /** Vrai si `condition` est remplie par `facts`, pour un scénario commencé en `progress`. */
 export function conditionMet(
   condition: ScenarioCondition,
-  progress: Pick<ScenarioProgress, 'startedAt' | 'foodAtStart' | 'eggsSeen' | 'quarantineSince'>,
+  progress: Pick<
+    ScenarioProgress,
+    'startedAt' | 'foodAtStart' | 'eggsSeen' | 'quarantineSince' | 'phDoses' | 'tapPeak'
+  >,
   facts: ScenarioFacts,
 ): boolean {
   if (isWaterCondition(condition)) {
@@ -731,7 +955,8 @@ function usable(facts: ScenarioFacts): boolean {
 /**
  * Avancement après lecture de `facts` : la consigne en cours, puis les suivantes tant que leur
  * condition est vraie ; note aussi le premier œuf vu (`eggsSeen`, #1220) et le début de la
- * quarantaine en cours (`quarantineSince`, #1245). Le même objet si rien
+ * quarantaine en cours (`quarantineSince`, #1245), les doses de régulateur de pH (`phDoses`,
+ * #1260) et le plus fort compte de tapotements sur la vitre (`tapPeak`, #1261). Le même objet si rien
  * ne change (aucune allocation à chaque relevé). Un
  * instantané non fini ne change rien ; un bac revenu en arrière (temps ou granulés plus petits
  * qu'au départ) fait repartir le scénario de zéro.
@@ -749,7 +974,7 @@ export function advanceScenario(
   }
   const eggs =
     progress.eggsSeen === true || facts.eggs <= 0 ? progress : { ...progress, eggsSeen: true };
-  const seen = noteQuarantine(eggs, facts);
+  const seen = noteGlassTaps(noteRegulatorDoses(noteQuarantine(eggs, facts), facts), facts);
   let done = seen.done;
   while (
     done < scenario.steps.length &&

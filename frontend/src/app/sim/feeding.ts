@@ -1,5 +1,5 @@
 import type { Vec3 } from './flocking';
-import { HUNGER_DAY_SCALE, PELLET_SATIATION } from './feeding-constants';
+import { HUNGER_DAY_SCALE, PELLET_SATIATION, SUCTION_FEEDERS } from './feeding-constants';
 import { pelletMass, sinkSpeed, type FoodPellet } from './food';
 import { eatForDeficiencyInPlace } from './food-deficiency';
 import {
@@ -13,6 +13,11 @@ import {
 } from './food-kind';
 import { obstacleBound, obstacleDistance, type Obstacle } from './obstacles';
 import type { FeedingParams, SpeciesDefinition, SpeciesId } from './species';
+import {
+  noteSurfaceTouchInPlace,
+  pelletAtSurface,
+  type SurfaceRippleHolder,
+} from './surface-ripples';
 import type { Box3 } from './tank';
 
 /**
@@ -292,6 +297,30 @@ export function foodTarget(
   return out;
 }
 
+/**
+ * Distance horizontale, en mètres, sous laquelle un poisson qui vise de la nourriture posée au
+ * fond passe à l'évitement rapproché des obstacles (#1315) : celle où il cesse d'accourir
+ * (`FOOD_RUSH_DISTANCE`, `sim/swimmer.ts`). Sans cela, un granulé posé à moins de `AVOID_ZONE`
+ * d'un rocher ou d'une plante n'était presque jamais mangé : l'évitement repoussait le poisson
+ * à chaque approche. Mesures au pas fin : `docs/PIEGES.md`. **Approximation de jeu.**
+ */
+export const FLOOR_FOOD_CLOSE_DISTANCE = 0.1;
+
+/**
+ * Vrai si `fish` vise la nourriture `target` posée au fond (point visé ramené au plancher de ses
+ * bornes de nage `bounds.hard`) et en est à moins de `FLOOR_FOOD_CLOSE_DISTANCE` à l'horizontale.
+ */
+export function nearsFloorFood(
+  fish: Pick<Vec3, 'x' | 'z'>,
+  target: Readonly<Vec3>,
+  bounds: { readonly hard: Box3 },
+): boolean {
+  return (
+    target.y <= bounds.hard.minY &&
+    Math.hypot(target.x - fish.x, target.z - fish.z) < FLOOR_FOOD_CLOSE_DISTANCE
+  );
+}
+
 /** Poisson modifiable par les repas. */
 export interface MutableFeeder extends Feeder {
   hunger: number;
@@ -305,13 +334,16 @@ export interface MutableFeeder extends Feeder {
  * qui disparaît : deux poissons ne mangent jamais le même granulé ; un granulé inadapté à son
  * régime lui donne une carence (`sim/food-deficiency.ts`, #943). Renvoie la **masse** des
  * granulés mangés (somme des `pelletMass`, 0 si aucun) : la nourriture mangée fait
- * l'ammoniaque des déchets (issue #798). L'ordre des granulés restants est conservé.
+ * l'ammoniaque des déchets (issue #798). L'ordre des granulés restants est conservé. Avec
+ * `surface` (le monde), un granulé gobé alors qu'il flottait y laisse un rond (issue #1326).
+ * Les espèces qui aspirent au fond (`SUCTION_FEEDERS`) mangent à part (`sim/axolotl-suction.ts`).
  */
 export function eatMassInPlace<F extends MutableFeeder>(
   fishes: readonly F[],
   food: FoodPellet[],
   bandOf: (fish: F) => FeedingBand,
   hardOf: (fish: F) => Box3,
+  surface: SurfaceRippleHolder | null = null,
 ): number {
   if (food.length === 0) {
     return 0;
@@ -319,12 +351,13 @@ export function eatMassInPlace<F extends MutableFeeder>(
   const taken = takenBuffer(food.length);
   let eaten = 0;
   for (const fish of fishes) {
-    if (!isHungry(fish.hunger)) {
+    if (!isHungry(fish.hunger) || aspires(fish.species)) {
       continue;
     }
     const index = nearestPellet(fish, food, bandOf(fish), hardOf(fish), EAT_DISTANCE, taken);
     if (index >= 0) {
       taken[index] = 1;
+      noteSurfaceBite(surface, food[index]);
       const diet = dietOf(fish.species);
       const kind = pelletKind(food[index]);
       fish.hunger = satiateWith(fish.hunger, diet, kind);
@@ -333,6 +366,18 @@ export function eatMassInPlace<F extends MutableFeeder>(
     }
   }
   return eaten > 0 ? removeTakenInPlace(food, taken) : 0;
+}
+
+/** Vrai si l'espèce aspire sa nourriture au fond (`SUCTION_FEEDERS`). */
+function aspires(species: SpeciesId | undefined): boolean {
+  return species !== undefined && SUCTION_FEEDERS.has(species);
+}
+
+/** Rond à la surface (issue #1326) quand le granulé gobé flottait encore ; sinon rien. */
+function noteSurfaceBite(surface: SurfaceRippleHolder | null, pellet: FoodPellet): void {
+  if (surface !== null && pelletAtSurface(pellet)) {
+    noteSurfaceTouchInPlace(surface, pellet.x, pellet.z);
+  }
 }
 
 /** Retire de `food` les granulés marqués dans `taken`, dans l'ordre ; renvoie leur poids. */

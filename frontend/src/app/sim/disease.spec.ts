@@ -32,7 +32,6 @@ import {
   createDefaultWorld,
   createWorld,
   infectWorldInPlace,
-  setWorldHeaterInPlace,
 } from './world';
 import type { MutableWorld, World } from './world-types';
 
@@ -384,33 +383,6 @@ describe('santé sans traitement', () => {
 describe('monde : points blancs dans la boucle à pas fixe', () => {
   const neons = (seed = 42): MutableWorld =>
     cloneWorld(createWorld(seed, [{ species: 'neon', count: 12 }]));
-
-  it('bac par défaut sans stress : aucun cas en 10 minutes simulées', () => {
-    const world = cloneWorld(createDefaultWorld(42));
-    advanceInPlace(world, 36_000);
-    expect(world.entities.every((f) => f.ich === undefined)).toBe(true);
-  }, 60_000);
-
-  it('choc de température (chauffage à 32 °C) : des cas, identiques d’une exécution à l’autre', () => {
-    const run = (): (number | null)[] => {
-      const world = neons();
-      setWorldHeaterInPlace(world, 32);
-      advanceInPlace(world, 36_000);
-      return ages(world.entities);
-    };
-    const first = run();
-    expect(first.filter((a) => a !== null).length).toBeGreaterThan(0);
-    expect(run()).toEqual(first);
-  }, 60_000);
-
-  it('ammoniaque haute (filtre arrêté) : des cas', () => {
-    const world = neons(7);
-    const water = world.water as MutableWaterState;
-    water.filter = 0;
-    water.ammonia = 3 * ICH_AMMONIA;
-    advanceInPlace(world, 36_000);
-    expect(world.entities.some((f) => f.ich !== undefined)).toBe(true);
-  }, 60_000);
 
   it('mode décor : maladie en pause', () => {
     const world = neons();

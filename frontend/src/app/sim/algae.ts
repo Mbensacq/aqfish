@@ -107,12 +107,19 @@ export interface AlgaePatch {
 /** Sel du sous-générateur des algues (distinct de ceux des poissons et du décor). */
 const ALGAE_SALT = 0xa16e;
 
-/** Environnements où les algues poussent : bacs vitrés d'eau douce (ni bassin, ni récif). */
-const ALGAE_ENVIRONMENTS: readonly EnvironmentId[] = ['tropical', 'paludarium', 'eaufroide'];
+/** Bacs vitrés d'eau douce : lampe à régler et vitres qui s'encrassent (ni bassin, ni récif). */
+const FRESHWATER_TANKS: readonly EnvironmentId[] = ['tropical', 'paludarium', 'eaufroide'];
+/** Environnements où les algues poussent : les bacs vitrés, récif compris (#1394, ADR 0221). */
+const ALGAE_ENVIRONMENTS: readonly EnvironmentId[] = [...FRESHWATER_TANKS, 'recif'];
 
 /** Vrai si les algues poussent dans un bac de l'environnement `environment`. */
 export function hasAlgae(environment: EnvironmentId): boolean {
   return ALGAE_ENVIRONMENTS.includes(environment);
+}
+
+/** Vrai si `environment` est un bac vitré d'eau douce (lampe, encrassement). */
+export function isFreshwaterTank(environment: EnvironmentId): boolean {
+  return FRESHWATER_TANKS.includes(environment);
 }
 
 /**

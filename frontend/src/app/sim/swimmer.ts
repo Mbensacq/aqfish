@@ -8,13 +8,18 @@ import {
   type PondShape,
   type ShapeOutline,
 } from './pond-shape';
-import { growHunger, HUNGER_START } from './feeding';
+import { holdInBurrowInPlace } from './burrow-watch';
+import { pocketExit, trackLoiterInPlace } from './pocket-exit';
+import { holdAtRockInPlace } from './rock-graze';
+import { gulpPhasesInPlace, gulpsAir, gulpSpeedGoal, mayGulp, nextGulpAscent } from './air-gulp';
+import { growHunger, HUNGER_START, isHungry } from './feeding';
 import type { Vec3 } from './flocking';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import { shrinkBox, type Box3 } from './tank';
 import { SPECIES, type SpeciesDefinition, type SpeciesId } from './species';
 import { nightPace } from './day-rhythm';
 import { tailBeatRate } from './undulation';
+import { steepestDive } from './floor-dig';
 import { HEALTH_START, vigor } from './health-scale';
 import { advancePhase, clamp, dampedTurn, pitchToward, wrapAngle } from './motion';
 import {
@@ -23,11 +28,13 @@ import {
   avoidanceInPlace,
   depthPitchGoal,
   foodSteeringInPlace,
+  FREE_SWIM,
   headingTurn,
   nightPitchGoal,
   pushOutOfObstaclesInPlace,
   schoolSteeringInPlace,
   STEER_EPSILON,
+  type SwimMode,
   type SwimStep,
 } from './swim-steering';
 
@@ -54,7 +61,7 @@ export interface Fish {
   readonly z: number;
   /** Cap, en radians, dans (-π, π]. */
   readonly yaw: number;
-  /** Inclinaison, en radians, dans [-maxPitch, maxPitch]. */
+  /** Inclinaison, en radians, dans [-maxPitch, maxPitch] ([-`DIG_PITCH`, …] en fouille, #1396). */
   readonly pitch: number;
   /** Vitesse, en m/s, dans [minSpeed, maxSpeed]. */
   readonly speed: number;
@@ -67,6 +74,8 @@ export interface Fish {
   /**
    * Temps restant de la remontée en cours vers la surface, en secondes (0 : aucune). Reste
    * nul pour une espèce sans préférence de profondeur (`SpeciesDefinition.depth`). Pour une
+   * espèce qui avale de l'air (`AIR_BREATHERS`), temps restant de l'excursion entière,
+   * montée puis descente (`sim/air-gulp.ts`, issue #1324). Pour une
    * espèce amphibie (`sim/frog.ts`), temps restant du saut en cours (0 : au sol ou à l'eau).
    */
   readonly ascent: number;
@@ -125,6 +134,19 @@ export interface Fish {
    * `sim/aging.ts`, issue #857) ; absent : âge adulte tiré de la graine (`birthTime`).
    */
   readonly bornAt?: number;
+  /**
+   * Temps simulé de la dernière pastille aspirée au fond, en secondes
+   * (`sim/axolotl-suction.ts`, issue #1395) : transitoire, jamais sauvegardé ; absent sans prise
+   * récente. Lecture seule pour le rendu (`suctionPose`).
+   */
+  readonly suctionAt?: number;
+  /**
+   * Attente d'une espèce qui quitte les poches (`LOITERERS`, `sim/pocket-exit.ts`, issue #424) :
+   * point (m) autour duquel elle reste et durée passée là (s) ; absents pour les autres.
+   */
+  readonly loiterX?: number;
+  readonly loiterZ?: number;
+  readonly loiterTime?: number;
   /** État du sous-générateur de l'entité (mulberry32, voir `prngNextState`). */
   readonly rng: number;
   // État au pas précédent (interpolation du rendu).
@@ -411,11 +433,13 @@ export function createFish(
  * traversé pour atteindre un granulé. La faim monte de `feeding.hungerRate · dt`.
  *
  * Garanties : le centre reste dans `bounds.hard` ; `speed` ∈ [minSpeed, maxSpeed] ;
- * `|pitch|` ≤ maxPitch ; le cap tourne d'au plus `max(avoidTurnRate, wanderTurnRate +
+ * `|pitch|` ≤ maxPitch (vers le bas, `steepestDive` pour une espèce qui fouille tête en bas) ; le cap tourne d'au plus `max(avoidTurnRate, wanderTurnRate +
  * schooling.turnRate) · dt` par pas. Filet de sécurité : un centre entré dans un obstacle
  * est ramené sur sa surface (puis dans `bounds.hard`). Sans obstacle, le déplacement d'un
  * pas ne dépasse jamais `maxSpeed · dt`. Santé basse : déplacement multiplié par `vigor`
  * (`sim/wellbeing.ts`) ; la vitesse `speed` et le battement de queue restent ceux d'avant.
+ *
+ * `mode` (`SwimMode`, `FREE_SWIM` par défaut) porte les réglages qui suivent.
  *
  * `rest` : repos de nuit dans [0, 1] (`nightRest`, `sim/day-rhythm.ts`, issue #209), 0 par
  * défaut. Le déplacement est multiplié par `nightPace(rest)` ; hors nourriture et remontée,
@@ -430,6 +454,16 @@ export function createFish(
  * `closeAvoid` (garde de la ponte, issue #670, `sim/clutch-guard.ts`) : avec un point visé,
  * les obstacles ne sont évités qu'à `CLOSE_AVOID_MARGIN` plus `CLOSE_AVOID_ZONE` de leur
  * surface, au lieu de `wallMargin` plus `AVOID_ZONE` ; faux par défaut, nage d'avant au bit près.
+ *
+ * `digging` (fouille tête en bas, issue #1396, `sim/floor-dig.ts`) : avec un point visé, le fond ne
+ * repousse plus, et l'inclinaison descend jusqu'à `-DIG_PITCH` au plancher de nage.
+ *
+ * Sans point visé ni repos de nuit, une espèce de `LOITERERS` restée au même endroit vise la
+ * sortie de sa poche (`pocketExit`, `sim/pocket-exit.ts`, #424) ; affamée, elle attend sur place
+ * la nourriture qui se trouve dans le bac.
+ *
+ * `foodInTank` (issue #1324) : nourriture dans le bac, en chute ou posée ; une espèce qui avale
+ * de l'air n'entame alors aucune remontée (elle attend au fond). Sans effet sur les autres.
  */
 export function stepFish(
   fish: Mutable<Fish>,
@@ -440,9 +474,7 @@ export function stepFish(
   steerZ = 0,
   obstacles: readonly Obstacle[] = NO_OBSTACLES,
   food: Vec3 | null = null,
-  rest = 0,
-  hugWalls = false,
-  closeAvoid = false,
+  mode: SwimMode = FREE_SWIM,
 ): void {
   const c = SWIM;
   c.fish = fish;
@@ -451,11 +483,26 @@ export function stepFish(
   c.bounds = bounds;
   c.obstacles = obstacles;
   c.food = food;
-  c.rest = rest;
-  c.hugWalls = hugWalls;
-  c.closeAvoid = closeAvoid;
+  c.rest = mode.rest;
+  c.hugWalls = mode.hugWalls;
+  c.closeAvoid = mode.closeAvoid;
+  c.foodInTank = mode.foodInTank;
+  c.digging = mode.digging === true && food !== null;
   savePrevious(fish);
   fish.hunger = growHunger(fish.hunger, c.def, dt);
+  if (mode.burrow) {
+    holdInBurrowInPlace(fish, c.def, dt, bounds.hard, mode.burrow);
+    return;
+  }
+  if (mode.rock) {
+    holdAtRockInPlace(fish, c.def, dt, bounds.hard, mode.rock);
+    return;
+  }
+  if (food === null && !(mode.rest > 0) && !(mode.foodInTank && isHungry(fish.hunger))) {
+    // Sortie de poche (#424) : point visé en évitement rapproché, `null` hors de `LOITERERS`.
+    c.food = pocketExit(fish, bounds, obstacles);
+    c.closeAvoid ||= c.food !== null;
+  }
   updateAscentInPlace(c);
   schoolSteeringInPlace(c, steerX, steerY, steerZ);
   foodSteeringInPlace(c);
@@ -464,6 +511,7 @@ export function stepFish(
   turnInPlace(c);
   pitchInPlace(c);
   moveInPlace(c);
+  trackLoiterInPlace(fish, dt, obstacles);
   // Battement de queue : plus rapide quand le poisson nage plus vite. La phase n'est lue par
   // aucun calcul de trajectoire et ne consomme aucun tirage (sim/undulation.ts).
   fish.phase = advancePhase(fish.phase, tailBeatRate(c.def, fish.speed), dt);
@@ -480,7 +528,10 @@ const SWIM: SwimStep = {
   rest: 0,
   hugWalls: false,
   closeAvoid: false,
+  foodInTank: false,
+  digging: false,
   ascending: false,
+  diving: false,
   schoolTurn: 0,
   schoolPitch: 0,
   schoolBlend: 0,
@@ -505,19 +556,34 @@ const SWIM: SwimStep = {
 /**
  * Espèce de fond : brève remontée vers la surface, déclenchée au hasard (tirage seulement
  * pour ces espèces : les autres gardent exactement leur suite de tirages), terminée à la
- * limite `soft` de la surface ou au bout de `ascentDuration`.
+ * limite `soft` de la surface ou au bout de `ascentDuration`. Espèce qui avale de l'air
+ * (`AIR_BREATHERS`, issue #1324) : excursion jusqu'à la surface et retour
+ * (`sim/air-gulp.ts`), jamais déclenchée avec de la nourriture dans le bac (le
+ * tirage a lieu quand même : la nourriture ne change pas la suite des tirages).
  */
 function updateAscentInPlace(c: SwimStep): void {
   const { fish, dt } = c;
   const depth = c.def.depth;
-  if (depth !== undefined) {
-    if (fish.ascent > 0) {
-      fish.ascent = fish.y >= c.bounds.soft.maxY ? 0 : Math.max(0, fish.ascent - dt);
-    } else if (random(fish) < depth.ascentRate * dt) {
-      fish.ascent = depth.ascentDuration;
-    }
+  c.diving = false;
+  if (depth === undefined) {
+    c.ascending = false;
+    return;
   }
-  c.ascending = fish.ascent > 0;
+  const gulp = gulpsAir(c.def);
+  if (fish.ascent > 0) {
+    fish.ascent = gulp
+      ? nextGulpAscent(c, depth)
+      : fish.y >= c.bounds.soft.maxY
+        ? 0
+        : Math.max(0, fish.ascent - dt);
+  } else if (random(fish) < depth.ascentRate * dt && (!gulp || mayGulp(c))) {
+    fish.ascent = depth.ascentDuration;
+  }
+  if (gulp) {
+    gulpPhasesInPlace(c, depth);
+  } else {
+    c.ascending = fish.ascent > 0;
+  }
 }
 
 /**
@@ -531,8 +597,10 @@ function updateSpeedInPlace(c: SwimStep): void {
     food !== null
       ? def.cruiseSpeed +
         (rush - def.cruiseSpeed) * Math.min(1, c.foodDistance / FOOD_RUSH_DISTANCE)
-      : c.ascending
-        ? rush
+      : c.ascending || c.diving
+        ? gulpsAir(def)
+          ? gulpSpeedGoal(def)
+          : rush
         : def.cruiseSpeed * (1 + c.schoolSpeed);
   const speed =
     fish.speed +
@@ -588,7 +656,9 @@ function pitchInPlace(c: SwimStep): void {
     const avoidPitch = clamp(Math.atan2(c.avoidY, c.avoidH), -avoidPitchLimit, avoidPitchLimit);
     pitchGoal += (avoidPitch - pitchGoal) * c.avoid;
   }
-  fish.pitch = pitchToward(fish.pitch, pitchGoal, PITCH_RATE * dt, -def.maxPitch, def.maxPitch);
+  // Fouille tête en bas (#1396) : bascule au-delà de `maxPitch`, puis retour en douceur.
+  const lowest = c.digging ? -steepestDive(def) : Math.min(-def.maxPitch, fish.pitch);
+  fish.pitch = pitchToward(fish.pitch, pitchGoal, PITCH_RATE * dt, lowest, def.maxPitch);
 }
 
 /**

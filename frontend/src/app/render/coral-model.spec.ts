@@ -3,7 +3,7 @@ import { Color } from 'three';
 import { CORAL_FORMS, CORAL_HUES, coralModel, type CoralCell } from '../sim/corals';
 import { REEF } from '../sim/environment';
 import { buildCoralMesh, CORAL_COLORS, coralFaceColor } from './coral-model';
-import { ENVIRONMENT_TONES, PALETTE_COLORS } from './palette';
+import { ENVIRONMENT_NIGHT_TONE_NAMES, ENVIRONMENT_TONES, PALETTE_COLORS } from './palette';
 
 /** Couleurs (`#rrggbb`) des sommets d'un maillage. */
 function vertexHexes(colors: Float32Array): Set<string> {
@@ -19,7 +19,9 @@ describe('couleurs des coraux (#149)', () => {
   it('quatre teintes distinctes, chacune en deux couleurs de la palette ou des tons du récif', () => {
     const allowed = [
       ...PALETTE_COLORS,
-      ...REEF.tones.map((t) => ENVIRONMENT_TONES[t as keyof typeof ENVIRONMENT_TONES]),
+      ...REEF.tones
+        .filter((t) => !ENVIRONMENT_NIGHT_TONE_NAMES.some((n) => n === t))
+        .map((t) => ENVIRONMENT_TONES[t as keyof typeof ENVIRONMENT_TONES]),
     ];
     const all = CORAL_HUES.flatMap((hue) => [CORAL_COLORS[hue].side, CORAL_COLORS[hue].top]);
     expect(new Set(all).size).toBe(2 * CORAL_HUES.length);

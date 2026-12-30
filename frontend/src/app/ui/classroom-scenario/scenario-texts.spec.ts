@@ -146,3 +146,53 @@ describe('textes de « Le courant de la rivière » (#1202)', () => {
     expect('it turns upstream').toMatch(/fac(e|es|ing) the current|turns? upstream/);
   });
 });
+
+describe('indice de « La feuille de catappa », consigne des feuilles (#1256)', () => {
+  const key = SCENARIO_KEYS['catappa'].steps['leaves'].hint;
+
+  it('dit que deux feuilles posées avant le test s’épuisent, et d’en poser une troisième', () => {
+    expect(FR[key]).toContain('avant le test de l’eau');
+    expect(FR[key]).toContain('un jour et demi de jeu');
+    expect(FR[key]).toContain('une troisième');
+    expect(EN[key]).toContain('before the water test');
+    expect(EN[key]).toContain('a day and a half of play');
+    expect(EN[key]).toContain('a third one');
+  });
+
+  it('garde le chemin du bouton, dans les deux langues', () => {
+    expect(FR[key]).toContain('Réglages, partie Soins et produits');
+    expect(EN[key]).toContain('Settings, Care and products');
+  });
+});
+
+describe('textes de « Chacun son régime » : gestes conseillés (#1316)', () => {
+  const { steps } = SCENARIO_KEYS['chacun-son-regime'];
+  const keys = scenarioTextKeys('chacun-son-regime');
+  const feedingKeys: readonly MessageKey[] = [steps['relief'].action, steps['check'].hint];
+
+  it('aucun texte ne conseille de nourrir à l’écart du centre', () => {
+    for (const key of keys) {
+      expect(FR[key], key).not.toMatch(/nourri\w* (près|à côté) d/i);
+      expect(EN[key], key).not.toMatch(/feed\w* (near|next to|close to)/i);
+    }
+  });
+
+  it('les repas répétés renvoient au bouton « Nourrir » ou à la touche G', () => {
+    for (const key of feedingKeys) {
+      expect(FR[key], key).toContain('le bouton « Nourrir » ou la touche G');
+      expect(EN[key], key).toContain('the “Feed” button or the G key');
+    }
+  });
+
+  it('la première consigne ne promet pas de vérifier la nourriture ; les paillettes sont lentes', () => {
+    expect(FR[steps['read'].action]).toContain('Tout repas coche cette consigne');
+    expect(EN[steps['read'].action]).toContain('Any meal ticks this step');
+    expect(FR[steps['relief'].hint]).toContain('plus lentement');
+    expect(EN[steps['relief'].hint]).toContain('more slowly');
+  });
+
+  it('le test repère bien le conseil retiré', () => {
+    expect('nourrissez près des otocinclus').toMatch(/nourri\w* (près|à côté) d/i);
+    expect('feed near the otocinclus').toMatch(/feed\w* (near|next to|close to)/i);
+  });
+});

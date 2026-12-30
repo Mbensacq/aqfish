@@ -58,6 +58,7 @@ const UNKNOWN_KEYS: Readonly<Record<ScenarioImportList, MessageKey>> = {
   'current-level': 'scenario.import.detail.unknown.currentLevel',
   'nest-phase': 'scenario.import.detail.unknown.nestPhase',
   level: 'scenario.import.detail.unknown.level',
+  'plant-species': 'scenario.import.detail.unknown.plantSpecies',
 };
 
 /** Précision d'un défaut de scénario (`scenarioProblem`) dans la langue de `t`. */

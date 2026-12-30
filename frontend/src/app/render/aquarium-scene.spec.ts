@@ -35,7 +35,12 @@ import {
   TURBID_WATER_BODY,
   WATER_LEVEL_RATIO,
 } from './aquarium-scene';
-import { ENVIRONMENT_TONES, isEnvironmentToneName, PALETTE } from './palette';
+import {
+  ENVIRONMENT_NIGHT_TONE_NAMES,
+  ENVIRONMENT_TONES,
+  isEnvironmentToneName,
+  PALETTE,
+} from './palette';
 import { RAIN_TONES } from './overcast';
 
 function mesh(name: string): Mesh {
@@ -314,12 +319,16 @@ describe('createAquariumScene : environnements (#87)', () => {
     expect(hex(materials(water)[2])).toBe(PALETTE.neonBleu);
     // Tous les tons d'environnement sont ceux du récif, sauf l'eau brun-thé (#239), proposée
     // dans tous les environnements quand l'eau est teintée, et le ciel couvert de la pluie (#123).
+    // Les tons de nuit de ses poissons (#164) sont déclarés après tous les autres.
+    const day = REEF.tones.filter((name) => !ENVIRONMENT_NIGHT_TONE_NAMES.some((n) => n === name));
     expect(Object.keys(ENVIRONMENT_TONES)).toEqual([
-      ...REEF.tones,
+      ...day,
       'eauThe',
       'eauTheClaire',
       ...RAIN_TONES,
+      ...ENVIRONMENT_NIGHT_TONE_NAMES,
     ]);
+    expect(REEF.tones).toEqual([...day, ...ENVIRONMENT_NIGHT_TONE_NAMES]);
   });
 
   it('paletteColor refuse un nom inconnu ou hérité du prototype', () => {

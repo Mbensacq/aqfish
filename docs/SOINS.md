@@ -442,6 +442,15 @@ non démontré.
   « aident à décourager parasites et champignons » mais « ne sont pas essentiels », pH de 6,5 à 8.
 - **Désaccord** : une clinique vétérinaire (MEAMS) recommande une salinité de 0 g/L et moins de
   21 °C. Le jeu peut montrer qu'une légère salinité de laboratoire est tolérée sans l'imposer.
+- **Nourriture** : adultes en laboratoire, 5 à 7 gros granulés de saumon 2 à 3 fois par semaine ;
+  retirer vite les restes, qui libèrent de l'ammoniaque en se décomposant (PMC10948202).
+- **Dans le jeu** (issue #1395, `sim/axolotl-suction.ts`, `sim/world-feeder.ts`) : un granulé
+  coulant par axolotl et par jour, plus la marge du distributeur ; il le sent à 60 cm, marche
+  vers lui et l'aspire, bouche ouverte 0,3 s. Depuis #1411, sa faim compte comme celle d'un
+  poisson : affamé au maximum, il perd de la santé, déclenche l'alerte et peut mourir. Le
+  distributeur pose sa ration devant la vitre avant ; au paludarium, sans distributeur, il se
+  nourrit à la main. **Approximations de jeu** : la ration est étalée sur tous les jours,
+  l'aspiration allongée pour se voir.
 
 **Merck, amphibiens en général** : eau exempte de chlore, d'ammoniaque, de nitrite, de pesticides
 et de métaux lourds ; chloramine cassée par un agent spécifique (thiosulfate de sodium) puis
@@ -643,6 +652,8 @@ jeu**, sauf mention.
 - Distributeur automatique (issue #583, ADR 0136, `sim/auto-feeder.ts`) : 1 à 4 rations par
   jour aux heures choisies, réserve de 14 rations (deux semaines à une ration par jour) ; une
   ration vaut un clic de nourrissage. Valeurs de jeu, pas celles d'un appareil réel.
+- Récif (issue #1394, ADR 0221) : les algues y poussent aussi, sans lampe à régler ; le chirurgien
+  bleu les picore, posé contre les roches.
 - Nitrates au-delà du seuil « à surveiller » de la jauge (20 unités de jeu) : les algues
   poussent, à plein au plein de la jauge (60). Le lien nitrates–algues est courant en
   aquariophilie ; sa quantification ici est une approximation de jeu.

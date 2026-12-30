@@ -177,7 +177,9 @@ export class StartupSequence {
       void loadWallpaperConfig(win, global, ports.saveStorage).then((choice) => {
         if (!ports.isStopped()) {
           ports.probe.publishWallpaper(choice.source);
-          this.begin(win, params, choice.value);
+          // Rien à reprendre : scène par défaut en mode décor, la vue ne permet pas de nourrir (#1434).
+          const start = choice.value === null ? { ...params, decorMode: true } : params;
+          this.begin(win, start, choice.value);
         }
       });
       return;

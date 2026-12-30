@@ -58,6 +58,22 @@ export function shouldReadWallpaperFile(protocol: string, global: WallpaperGloba
   return global !== null || protocol === 'file:';
 }
 
+/** Ligne d'une liste de dossier `file://` de Chromium : `addRow("nom","url",…)`. */
+const DIRECTORY_ROW = 'addRow("';
+
+/**
+ * La liste du dossier de la page (`file://`, page générée par Chromium) prouve-t-elle que
+ * `aqfish-fond.json` est absent (#349) ? Faux dans le doute (liste `null`, vide ou d'une forme
+ * inconnue) : le fichier est alors lu directement. Casse ignorée, comme sous Windows.
+ */
+export function listingLacksWallpaperFile(listing: string | null): boolean {
+  return (
+    listing !== null &&
+    listing.includes(DIRECTORY_ROW) &&
+    !listing.toLowerCase().includes(WALLPAPER_CONFIG_FILE)
+  );
+}
+
 /** Configuration de la globale en texte JSON (`null` si absente ou non sérialisable). */
 export function wallpaperGlobalText(global: WallpaperGlobal | null): string | null {
   const config = global?.config;

@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ouvrirReglages } from './outils-panneau';
+
+import { createDayClock } from '../src/app/sim/daylight';
+import { serializeWorld } from '../src/app/sim/save';
+import {
+  advanceToWithFeedings,
+  createDefaultWorld,
+  starveWorldInPlace,
+} from '../src/app/sim/world';
+import { fermerReglages, ouvrirReglages } from './outils-panneau';
 
 /**
  * QA de l'axolotl (#130) : effectifs au panneau, bornes de l'URL, autres environnements
@@ -129,5 +137,53 @@ test.describe('Axolotl : parcours utilisateur', () => {
       shots.push(await hostEl(page).screenshot());
     }
     expect(shots[0].equals(shots[1])).toBe(true);
+  });
+
+  test('pastilles au fond : l’axolotl en aspire, l’image de l’aspiration est stable (#1395)', async ({
+    page,
+  }) => {
+    const query =
+      '?capture=1&seed=42&environnement=eaufroide&camera=front' +
+      '&nourrir=10:-0.18:0.13&nourriture=granules-coulants';
+    const feedings = [{ time: 10, x: -0.18, z: 0.13, kind: 'granules-coulants' as const }];
+    const world = createDefaultWorld(42, 'eaufroide');
+    const left = advanceToWithFeedings(world, 27, feedings).food.length;
+    // Témoin sans axolotl : ce qui manque avec eux a bien été aspiré.
+    const alone = { ...world, entities: [] };
+    expect(left).toBeLessThan(advanceToWithFeedings(alone, 27, feedings).food.length);
+
+    const errors = await open(page, `${query}&time=27`);
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-food', String(left));
+    const sucking = await page.screenshot({ animations: 'disabled' });
+    await open(page, `${query}&time=27`);
+    expect((await page.screenshot({ animations: 'disabled' })).equals(sucking)).toBe(true);
+    await open(page, `${query}&time=27.4`);
+    expect((await page.screenshot({ animations: 'disabled' })).equals(sucking)).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('axolotls jamais nourris : alerte qui les nomme et faim dans la liste des bacs (#1411)', async ({
+    page,
+  }) => {
+    const world = createDefaultWorld(42, 'eaufroide');
+    starveWorldInPlace(world);
+    const text = serializeWorld(world, { speed: 0, clock: createDayClock(12, 1200, true) });
+    const errors = await open(page, '?seed=42&vitesse=0');
+    await ouvrirReglages(page, 'Sauvegarde et partage');
+    await page.locator('[data-section="sauvegarde"] input[type="file"]').setInputFiles({
+      name: 'axolotls-affames.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(text),
+    });
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-environment', 'eaufroide');
+    await ouvrirReglages(page, 'Bac et milieu');
+    await expect(
+      page.locator('[data-section="bacs"] [data-tank]').filter({ hasText: 'faim 100' }),
+    ).toHaveCount(1);
+    await fermerReglages(page);
+    const status = page.locator('[data-dashboard-status]');
+    await status.locator('[data-alert="hunger"] .status__chip').click();
+    await expect(status.locator('[data-alert-animals="hunger"]')).toContainText('2 axolotls');
+    expect(errors).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 {
   "render/aquarium-view.ts": {
-    "max-lines": 631
+    "max-lines": 623
   },
   "render/fish-model.ts": {
     "max-params": 8
@@ -14,7 +14,7 @@
     "max-params": 10
   },
   "sim/axolotl.ts": {
-    "max-params": 8
+    "max-params": 7
   },
   "sim/bank-decor.ts": {
     "max-params": 6
@@ -50,14 +50,14 @@
     "max-params": 7
   },
   "sim/species-sheet.ts": {
-    "max-lines": 780
+    "max-lines": 767
   },
   "sim/species.ts": {
     "max-lines": 1802,
     "complexity": 24
   },
   "sim/swimmer.ts": {
-    "max-params": 11
+    "max-params": 9
   },
   "sim/velvet.ts": {
     "max-params": 7
@@ -66,7 +66,7 @@
     "max-params": 6
   },
   "sim/world.ts": {
-    "max-lines": 1281,
+    "max-lines": 704,
     "max-params": 6
   },
   "ui/aquarium-host/aquarium-host.ts": {

@@ -17,9 +17,11 @@ import type { FoodPellet } from './food';
 import { isDeficiencyValue } from './food-deficiency';
 import { DEFAULT_FOOD_KIND, isFoodKind } from './food-kind';
 import { MAX_FOOD_SINK_SPEED } from './food-kind-catalog';
+import { steepestDive } from './floor-dig';
 import { FRY_GROWTH_TIME, hasFry, isFryAge } from './fry';
 import { HEALTH_FLOOR, HEALTH_START } from './health-scale';
 import { DEAD_MAX_AGE, isDeadAge, type DeadAnimal } from './mortality';
+import { LOITER_KEYS, LOITERERS } from './pocket-exit';
 import { isSpeciesId, MAX_TOTAL_FISH } from './population';
 import {
   field,
@@ -311,7 +313,8 @@ function parseFish(item: unknown, context: AnimalContext): Parsed<Entity> {
     readDiseases(item, fish, environment) ??
     readGrowth(item, fish) ??
     readBirth(item, fish) ??
-    readDeficiency(item, fish);
+    readDeficiency(item, fish) ??
+    readLoiter(item, fish);
   if (extra !== null) {
     return { problem: extra };
   }
@@ -410,11 +413,34 @@ function readDeficiency(
   return null;
 }
 
+/**
+ * Attente avant de quitter une poche (issue #424, `sim/pocket-exit.ts`) : facultative, absente
+ * de toute sauvegarde antérieure ; présente, trois nombres finis. Ignorée pour une espèce qui n'en
+ * a pas (sauvegarde modifiée à la main), ou s'il en manque un : l'attente repart alors de zéro.
+ */
+function readLoiter(
+  item: Record<string, unknown>,
+  fish: Record<string, number | string>,
+): SaveProblem | null {
+  const values = LOITER_KEYS.map((key) => own(item, key));
+  if (values.includes(undefined) || !LOITERERS.has(fish['species'] as SpeciesId)) {
+    return null;
+  }
+  for (const [i, key] of LOITER_KEYS.entries()) {
+    const value = values[i];
+    if (!finiteNumber(value)) {
+      return finiteProblem(key);
+    }
+    fish[key] = value as number;
+  }
+  return null;
+}
+
 /** Bornes d'un poisson de l'espèce dans le lieu, contrôlées dans cet ordre. */
 function fishRangeRules(species: SpeciesId, place: Place): readonly Rule<Fish>[] {
   const def = SPECIES[species];
   const hard = boundsFor(species, place).hard;
-  const pitch = numberIn(-def.maxPitch, def.maxPitch, VALUE_EPSILON);
+  const pitch = numberIn(-steepestDive(def), def.maxPitch, VALUE_EPSILON);
   const angle = numberIn(-Math.PI, Math.PI, VALUE_EPSILON);
   const phase = numberIn(0, 2 * Math.PI);
   return [

@@ -18,6 +18,9 @@ tropical identiques à l'octet (graine 42), palette commune ou tons du récif (A
    chirurgien, 0,11 ; 13 cm en tout en vrai pour 10 cm de longueur standard), trois **selles
    brunes** sur le dos et le flanc (`sableOmbre`, « cinctus » : ceinturé), ventre clair
    (`koiBlanc`) et nageoires sombres. Il ne partage plus aucune couleur avec le gramma (test).
+   _Depuis #424 (cycle 569) : deux bandes noires (`koiNoir`) au lieu des selles brunes, et
+   gabarits du gobie, du gramma, de la crevette et de la blennie redessinés, tailles inchangées
+   (`docs/DA.md`)._
    Conséquence : la marge des parois (≥ demi-longueur) le remonte un peu (médiane vers 14 % de la
    hauteur d'eau, PIEGES.md).
 2. **#405, gramma** : taille inchangée (0,1 ; plus grand, il aurait laissé entrer le chirurgien
@@ -84,6 +87,7 @@ tropical identiques à l'octet (graine 42), palette commune ou tons du récif (A
 - pH de la crevette et de la blennie : aucune source lue.
 - Lisibilité : à juger par QA sur `recif-front-lot3` et `recif-three-quarter-lot3`. À 30 s, la
   blennie peut encore survoler un corail (vers 40 % de la hauteur d'eau) avant de redescendre.
+  _Corrigé par l'ADR 0228 (#424, cycle 576)._
 
 ## Conséquences
 

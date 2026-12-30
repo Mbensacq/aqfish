@@ -35,23 +35,28 @@ const DT = 1 / 60;
 /** Empreinte attendue de chaque espèce (deux bacs enchaînés), amphibiens exclus. */
 const EXPECTED: Partial<Record<SpeciesId, string>> = {
   ancistrus: '0e7e4a820e9b4c',
-  axolotl: '0a9c9d401d9d7b',
-  blennie: '0c48f016e263ee',
+  // Marche plus près du décor, sans s'y figer (#1411).
+  axolotl: '1de6832d066230',
+  // Contourne les obstacles au-dessus de son étage (#424, ADR 0228) et quitte une poche (ADR 0229).
+  blennie: '191a2d8b2ddeb6',
   braise: '022a4061d38ef0',
-  cerise: '1d557252466ec9',
+  // Pause de broutage au début de chaque marche (#1365), parfois contre la vitre (#1374).
+  cerise: '0bac314414384c',
   chirurgien: '1e6c085ee04c57',
-  chromis: '0650be60c049fa',
+  // Étage relevé au-dessus de celui des chirurgiens (#424, ADR 0230).
+  chromis: '01b74fa45597af',
   clown: '112e0c6b219e7c',
-  corydora: '15626b2c23109c',
+  // Cycle 514 (#1324) : remontée d'air jusqu'à la surface.
+  corydora: '02a7a0b58fb326',
   crevette: '114bba5c7da7a6',
   danio: '00a5045877cb0a',
   gobie: '0deba75e9de2e8',
-  gourami: '159e25f42b99e2',
+  gourami: '05e93d9b54931c',
   gramma: '19cac0ef4f49a2',
   guppy: '050410eb39e72c',
   koi: '06148fcd5f061a',
   kuhli: '032f24708ca373',
-  miel: '126187544907c4',
+  miel: '0089d5c1137dbc',
   molly: '06c18d06083ffa',
   neon: '124eb9b97ca3d1',
   neritine: '12a04c6ec25a67',
@@ -163,19 +168,12 @@ function swim(hash: Hash, species: SpeciesId, bounds: SwimBounds, obstacles: Obs
     fish.health = input.health;
     perturbInPlace(fish, k, obstacles);
     const { steer } = input;
-    stepFish(
-      fish,
-      DT,
-      bounds,
-      steer.x,
-      steer.y,
-      steer.z,
-      obstacles,
-      input.food,
-      input.rest,
-      input.hugWalls,
-      input.closeAvoid,
-    );
+    stepFish(fish, DT, bounds, steer.x, steer.y, steer.z, obstacles, input.food, {
+      rest: input.rest,
+      hugWalls: input.hugWalls,
+      closeAvoid: input.closeAvoid,
+      foodInTank: false,
+    });
     hash.add(JSON.stringify(fish));
   }
 }
@@ -198,7 +196,7 @@ function walk(hash: Hash, species: SpeciesId, ground: WalkerGround, obstacles: O
   for (let k = 0; k < STEPS; k++) {
     fish.health = k >= 8_000 && k < 9_000 ? 0.5 : 1;
     const others = k % 4 === 0 ? neighbors(k, ground.water) : [];
-    stepWalker(fish, DT, SEED, (k + 1) * DT, bounds, ground, obstacles, others);
+    stepWalker(fish, DT, SEED, (k + 1) * DT, bounds, ground, { obstacles, others });
     hash.add(JSON.stringify(fish));
   }
 }

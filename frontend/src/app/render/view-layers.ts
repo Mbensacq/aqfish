@@ -1,4 +1,4 @@
-import { createAquariumScene, type AquariumScene } from './aquarium-scene';
+import { createAquariumScene, paletteColor, type AquariumScene } from './aquarium-scene';
 import { SPECIES, speciesVariants } from '../sim/species';
 import { bubbleSourceFor } from '../sim/bubbles';
 import { environmentDataWater, type Environment } from '../sim/environment';
@@ -22,13 +22,27 @@ import type { Egg } from '../sim/eggs';
 import type { FoodPellet } from '../sim/food';
 import type { Exuvia } from '../sim/shrimp-molt';
 import type { GlassTapState } from '../sim/glass-tap';
+import type { SurfaceRipple } from '../sim/surface-ripples';
+import { sandPuffTone } from '../sim/sand-puffs';
+import type { Fish } from '../sim/swimmer';
 import { FoodLayer } from './food-layer';
 import { LilyPadLayer } from './lily-pad-layer';
+import { plantOutlineColor } from './plant-outline';
 import { RainLayer } from './rain-layer';
 import { RoomLayer } from './room-layer';
+import { SurfaceRippleLayer } from './surface-ripple-layer';
+import { SurfaceGapeLayer } from './surface-gape-layer';
+import { AxolotlGulpLayer } from './axolotl-gulp-layer';
+import { FrogOutlineLayer } from './frog-outline-layer';
+import { FrogThroatLayer } from './frog-throat-layer';
+import { SandPuffLayer } from './sand-puff-layer';
+import { ShrimpGrazeLayer } from './shrimp-graze-layer';
+import { writeBehaviorFrame, type BehaviorFrame, type WritableBehaviorFrame } from './fish-pose';
 import { WaterLightLayer } from './water-light';
 import { LightRaysLayer, LIGHT_RAY_ENVIRONMENTS } from './light-rays-layer';
 
+/** Aucun animal (pattes du broutage sans temps des gestes). */
+const NO_FISH: readonly Fish[] = [];
 /** Ce que pose `AquariumView.updateGround` : granulés, œufs et exuvies du monde au temps `time`. */
 export interface GroundFrame {
   readonly food: readonly FoodPellet[];
@@ -41,6 +55,8 @@ export interface GroundFrame {
   readonly glassTap?: GlassTapState;
   /** Nid de bulles du gourami (#907) ; absent : aucun. */
   readonly bubbleNest?: BubbleNest;
+  /** Ronds à la surface (#1326) ; absents : aucun. */
+  readonly surfaceRipples?: readonly SurfaceRipple[];
 }
 
 /**
@@ -101,12 +117,29 @@ export class ViewLayers {
   readonly glassTap: GlassTapLayer;
   /** Nid de bulles du gourami (#907) : créé et ajouté après l'onde, même raison. */
   readonly bubbleNest: BubbleNestLayer;
+  /** Ronds à la surface (#1326) : créés et ajoutés après le nid, même raison. */
+  readonly surfaceRipples: SurfaceRippleLayer;
+  /** Nuages de sable des corydoras qui fouillent (#1364) : créés et ajoutés en dernier. */
+  readonly sandPuffs: SandPuffLayer;
+  /** Pattes des crevettes cerises qui broutent (#1365) : créées et ajoutées en dernier. */
+  readonly shrimpGraze: ShrimpGrazeLayer;
+  /** Bouches des koïs et poissons rouges qui gobent en surface (#1366) : ajoutées en dernier. */
+  readonly surfaceGape: SurfaceGapeLayer;
+  /** Bouffées d'air des axolotls (bouche ouverte, bulles des branchies, #1378) et pastilles aspirées (#1395) : en dernier. */
+  readonly axolotlGulp: AxolotlGulpLayer;
+  /** Gorges des grenouilles qui battent au repos (#1379) : ajoutées en dernier. */
+  readonly frogThroat: FrogThroatLayer;
+  /** Contour sombre des sonneurs (#144) : créé et ajouté en dernier. */
+  readonly frogOutline: FrogOutlineLayer;
+  /** Contexte des gestes complété de la surface de l'eau (#1366), réécrit par `updateFish`. */
+  private readonly fishFrame: WritableBehaviorFrame;
   /** Toutes les couches, dans l'ordre d'ajout à la scène (et de libération). */
   readonly all: readonly SceneLayer[];
 
   constructor(environment: Environment | undefined) {
     this.world = createAquariumScene(environment);
     const { dimensions, environment: env } = this.world;
+    this.decor.setPlantOutline(plantOutlineColor(env));
     const water = environmentDataWater(env);
     this.fish = Object.values(SPECIES).flatMap((species) =>
       speciesVariants(species).map(
@@ -135,6 +168,17 @@ export class ViewLayers {
     this.exuviae = new ExuviaLayer();
     this.glassTap = new GlassTapLayer(water);
     this.bubbleNest = new BubbleNestLayer(water);
+    this.surfaceRipples = new SurfaceRippleLayer(water);
+    const sandTone = sandPuffTone(env);
+    this.sandPuffs = new SandPuffLayer(water, sandTone === null ? null : paletteColor(sandTone));
+    this.shrimpGraze = new ShrimpGrazeLayer();
+    this.surfaceGape = new SurfaceGapeLayer(water.maxY);
+    this.axolotlGulp = new AxolotlGulpLayer(water.maxY);
+    this.frogThroat = new FrogThroatLayer(water.maxY);
+    this.frogOutline = new FrogOutlineLayer(
+      this.fish.find((layer) => layer.species.id === 'grenouille')!,
+    );
+    this.fishFrame = { time: 0, landedFood: false, motion: 1, surfaceY: water.maxY };
     this.all = this.sceneOrder();
     for (const layer of this.all) {
       this.world.scene.add(layer.object);
@@ -164,6 +208,13 @@ export class ViewLayers {
       this.exuviae,
       this.glassTap,
       this.bubbleNest,
+      this.surfaceRipples,
+      this.sandPuffs,
+      this.shrimpGraze,
+      this.surfaceGape,
+      this.axolotlGulp,
+      this.frogThroat,
+      this.frogOutline,
     ];
   }
 
@@ -194,11 +245,46 @@ export class ViewLayers {
     this.fouling.setBrightness(brightness);
     this.glassTap.setBrightness(brightness);
     this.bubbleNest.setBrightness(brightness);
+    this.surfaceRipples.setBrightness(brightness);
+    this.sandPuffs.setBrightness(brightness);
+    this.shrimpGraze.setBrightness(brightness);
+    this.surfaceGape.setBrightness(brightness);
+    this.axolotlGulp.setBrightness(brightness);
+    this.frogThroat.setBrightness(brightness);
+  }
+
+  /**
+   * Poissons interpolés avec `alpha` (corps, #582, après les vivants), puis nuages de sable de
+   * la fouille (#1364), pattes des crevettes qui broutent (#1365) et bouches des koïs qui gobent
+   * en surface (#1366, d'après `behavior.surfaceRipples`) au temps des gestes de
+   * `behavior` ; sans `behavior`, ni nuage ni patte.
+   */
+  updateFish(
+    entities: readonly Fish[],
+    alpha: number,
+    seed: number,
+    behavior: BehaviorFrame | null,
+    dead: readonly Fish[] | undefined,
+  ): void {
+    // Surface de l'eau ajoutée au contexte : gobées en surface (#1366). Aucune allocation.
+    const frame =
+      behavior === null
+        ? null
+        : writeBehaviorFrame(this.fishFrame, behavior, behavior.motion, this.surfaceGape.surfaceY);
+    for (const layer of this.fish) {
+      layer.update(entities, alpha, seed, frame, dead);
+    }
+    this.frogOutline.update();
+    this.sandPuffs.update(entities, seed, behavior?.time ?? 0, behavior?.landedFood ?? false);
+    this.shrimpGraze.update(behavior === null ? NO_FISH : entities, seed, behavior?.time ?? 0);
+    this.surfaceGape.update(behavior === null ? NO_FISH : entities, alpha, seed, frame);
+    this.axolotlGulp.update(behavior === null ? NO_FISH : entities, alpha, seed, frame);
+    this.frogThroat.update(behavior === null ? NO_FISH : entities, alpha, seed, frame);
   }
 
   /**
    * Couches posées d'après le monde : granulés, œufs, exuvies, onde du tapotement (#905), nid de
-   * bulles (#907).
+   * bulles (#907), ronds à la surface (#1326).
    */
   updateGround(ground: GroundFrame): void {
     this.food.update(ground.food);
@@ -206,6 +292,22 @@ export class ViewLayers {
     this.exuviae.update(ground.exuviae, ground.time);
     this.glassTap.update(ground.glassTap, ground.time);
     this.bubbleNest.update(ground.bubbleNest, ground.time);
+    this.surfaceRipples.update(ground.surfaceRipples, ground.time);
+  }
+
+  /**
+   * « Réduire les mouvements » (#406) : indicateur de courant figé, ronds à la surface (#1326),
+   * nuages de sable (#1364), pattes des crevettes qui broutent (#1365) et bouches qui gobent en
+   * surface (#1366) coupés ; `false` les rétablit.
+   */
+  setStill(still: boolean): void {
+    this.current.setStill(still);
+    this.surfaceRipples.setEnabled(!still);
+    this.sandPuffs.setEnabled(!still);
+    this.shrimpGraze.setEnabled(!still);
+    this.surfaceGape.setEnabled(!still);
+    this.axolotlGulp.setEnabled(!still);
+    this.frogThroat.setEnabled(!still);
   }
 
   /** Taille de la surface de rendu (pixels) des couches dont les traits en dépendent. */
@@ -214,6 +316,7 @@ export class ViewLayers {
     this.room.setResolution(width, height);
     this.lilyPads.setResolution(width, height);
     this.floatingLeaves.setResolution(width, height);
+    this.frogOutline.setResolution(width, height);
   }
 
   /** Échelle des points (bulles, granulés) : 1 en pixel art, un pixel de scène sans filtre. */

@@ -6,6 +6,8 @@ import {
   copyFeeder,
   createFeeder,
   feederHours,
+  FEEDER_DROP_INSET,
+  feederDropPoint,
   feederReadout,
   feederSpot,
   hasFeeder,
@@ -34,6 +36,7 @@ import {
   refillWorldFeederInPlace,
   setWorldFeederInPlace,
 } from './world';
+import { feederRationPellets, feederRationsDue } from './world-feeder';
 import type { MutableWorld, World } from './world-types';
 import { setCareModeInPlace } from './care-mode';
 
@@ -51,6 +54,13 @@ function worldWithFeeder(hours: readonly number[], seed = 7): MutableWorld {
 }
 
 describe('distributeur automatique (#583)', () => {
+  it('sans distributeur : aucune ration due, même un jour entier plus tard (#1313)', () => {
+    // Seule spec couverte qui le vérifie : `world-feeder.spec.ts` tourne sans couverture.
+    const world = structuredClone(createWorld(7)) as MutableWorld;
+    world.time = DAY_SECONDS;
+    expect(feederRationsDue(world, clockAt(8), 0)).toBe(0);
+  });
+
   describe('heures', () => {
     it('heures entières de 0 à 23 seulement', () => {
       expect(isFeederHour(0)).toBe(true);
@@ -220,6 +230,24 @@ describe('distributeur automatique (#583)', () => {
       expect(spot.z).toBeGreaterThan(water.minZ);
       expect(spot.z).toBeLessThan((water.minZ + water.maxZ) / 2);
     });
+
+    it('rations à 20 cm des vitres, du côté de l’appareil (#1296)', () => {
+      const water = environmentWater('tropical');
+      const drop = feederDropPoint(water);
+      expect(drop.x).toBeCloseTo(water.minX + FEEDER_DROP_INSET, 12);
+      expect(drop.z).toBeCloseTo(water.minZ + FEEDER_DROP_INSET, 12);
+      expect(drop.x).toBeLessThan((water.minX + water.maxX) / 2);
+      expect(drop.z).toBeLessThanOrEqual((water.minZ + water.maxZ) / 2);
+    });
+
+    it('point déjà loin des vitres : inchangé ; eau trop étroite : au milieu', () => {
+      const wide = { minX: -2, maxX: 2, minY: 0, maxY: 1, minZ: -2, maxZ: 2 };
+      expect(feederDropPoint(wide)).toEqual(feederSpot(wide));
+      const narrow = { minX: 0, maxX: 0.3, minY: 0, maxY: 0.3, minZ: -0.1, maxZ: 0.2 };
+      expect(feederDropPoint(narrow)).toEqual({ x: 0.15, z: 0.05 });
+      const edge = { minX: 0, maxX: 2 * FEEDER_DROP_INSET, minY: 0, maxY: 1, minZ: 0, maxZ: 1 };
+      expect(feederDropPoint(edge).x).toBeCloseTo(FEEDER_DROP_INSET, 12);
+    });
   });
 
   describe('dans le monde', () => {
@@ -233,7 +261,7 @@ describe('distributeur automatique (#583)', () => {
       expect(advance(withThenWithout, 300, clock)).toEqual(advance(world, 300, clock));
     });
 
-    it('lâche une ration (comme un clic) à l’heure prévue, réserve diminuée', () => {
+    it('lâche une ration (réglée sur le bac, #1296) à l’heure prévue, réserve diminuée', () => {
       const world = worldWithFeeder([9]);
       const clock = clockAt(8.5);
       const before = advance(world, STEPS_PER_HOUR / 2 - 1, clock);
@@ -241,7 +269,7 @@ describe('distributeur automatique (#583)', () => {
       expect(before.feeder!.stock).toBe(14);
       const after = advance(before, 2, clock);
       expect(hourAt(clock, after.time)).toBeGreaterThan(9);
-      expect(after.food.length).toBeGreaterThan(0);
+      expect(after.food).toHaveLength(feederRationPellets(before.entities));
       expect(after.feeder!.stock).toBe(13);
     });
 

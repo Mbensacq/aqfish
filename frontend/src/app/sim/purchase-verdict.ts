@@ -23,7 +23,7 @@ import {
 import { verdict } from './verdict';
 import {
   joinPurchaseTexts,
-  percentText,
+  loadPercentText,
   purchaseText,
   rawText,
   sourceText,
@@ -126,7 +126,7 @@ function joinedSources(sources: readonly string[]): PurchaseText {
 function capacityLine(tank: CapacityTank): PurchaseLine {
   const rules = tank.population.map(({ species }) => needRule(capacityProfile(species), 'plafond'));
   const ratio = populationLoad(tank, tank.population, 'plafond');
-  const percent = Number.isFinite(ratio) ? percentText(ratio) : purchaseText('percent.over');
+  const percent = Number.isFinite(ratio) ? loadPercentText(ratio) : purchaseText('percent.over');
   const need = litersText(populationNeedLiters(tank.population, 'plafond'));
   const head = purchaseText('capacity.head', { liters: litersText(tank.liters), need, percent });
   const text = joinPurchaseTexts(

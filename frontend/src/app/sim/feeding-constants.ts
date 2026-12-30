@@ -1,7 +1,15 @@
+import type { SpeciesId } from './species';
+
 /**
  * Constantes de l'alimentation partagées par `sim/feeding.ts` et `sim/food-kind.ts` (module
  * à part pour éviter un cycle d'import entre les deux).
  */
+
+/**
+ * Espèces du fond qui aspirent les pastilles posées, au museau (`sim/axolotl-suction.ts`, issue
+ * #1395) : elles ne mangent pas comme les nageurs (`eatMassInPlace`).
+ */
+export const SUCTION_FEEDERS: ReadonlySet<SpeciesId> = new Set<SpeciesId>(['axolotl']);
 
 /** Faim retirée par granulé mangé (remise à zéro partielle). */
 export const PELLET_SATIATION = 0.25;

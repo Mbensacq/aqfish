@@ -37,6 +37,7 @@ import { ENVIRONMENT_IDS, environmentById } from '../sim/environment';
 import {
   ENVIRONMENT_TONE_COLORS,
   ENVIRONMENT_TONE_NAMES,
+  ENVIRONMENT_NIGHT_TONE_NAMES,
   ENVIRONMENT_TONES,
   EXTENDED_PALETTE_COLORS,
   PALETTE,
@@ -58,7 +59,11 @@ describe('couleurs des espèces', () => {
       const allowed = [
         ...PALETTE_COLORS,
         ...ENVIRONMENT_TONE_NAMES.filter(
-          (name) => homes.length > 0 && homes.every((env) => env.tones.includes(name)),
+          (name) =>
+            // Un ton réservé à la nuit (#164) n'est pas proposé le jour : jamais une robe.
+            !ENVIRONMENT_NIGHT_TONE_NAMES.includes(name) &&
+            homes.length > 0 &&
+            homes.every((env) => env.tones.includes(name)),
         ).map((name) => ENVIRONMENT_TONES[name]),
       ];
       for (const color of Object.values(def.colors)) {
@@ -159,7 +164,8 @@ describe('chirurgien bleu (#151)', () => {
     // Aucune couleur de la palette étendue (nuit, crépuscule) ni autre ton n'en est proche :
     // la passe ne peut pas le confondre avec elles.
     for (const hex of [...EXTENDED_PALETTE_COLORS, ...ENVIRONMENT_TONE_COLORS]) {
-      if (hex !== blue) {
+      // Sa propre version de nuit (#164) en est proche par construction.
+      if (hex !== blue && hex !== ENVIRONMENT_TONES.chirurgienBleuNuit) {
         expect(distance(blue, hex), hex).toBeGreaterThan(60);
       }
     }
@@ -667,7 +673,10 @@ describe('buildVoxelMesh (caractérisation, #698)', () => {
     return (hash ^ data.quads) >>> 0;
   }
 
-  /** Empreintes relevées avant le découpage de `buildVoxelMesh` (cycle 260). */
+  /**
+   * Empreintes relevées avant le découpage de `buildVoxelMesh` (cycle 260) ; gobie, gramma,
+   * crevette et blennie relevées au cycle 569, quand leurs gabarits ont été redessinés (#424).
+   */
   const HASHES: Readonly<Record<string, readonly [number, number]>> = {
     fuseau: [2291985801, 173967005],
     'guppy-male': [2259671733, 1984923827],
@@ -691,10 +700,10 @@ describe('buildVoxelMesh (caractérisation, #698)', () => {
     molly: [4214135083, 2559963643],
     miel: [1114572177, 2671208615],
     chromis: [1505023467, 726885821],
-    gobie: [227171513, 1194056521],
-    gramma: [2783649807, 2671208615],
-    crevette: [320420649, 173967005],
-    blennie: [2828550173, 476463913],
+    gobie: [1912990153, 423820939],
+    gramma: [3627464521, 2671208615],
+    crevette: [681127913, 3259717617],
+    blennie: [2424827417, 476463913],
     xipho: [2816878209, 1287989783],
     cerise: [1509765299, 173967005],
     neritine: [3431558567, 2235164533],

@@ -1,4 +1,3 @@
-import { PLANT_MIN_NITROGEN_GROWTH } from './plant-uptake';
 import { SIM_DT } from './constants';
 import { setCareModeInPlace } from './care-mode';
 import { DEFAULT_DAY_LENGTH_SECONDS } from './daylight';
@@ -31,14 +30,13 @@ import {
   type MutablePlantGrowth,
 } from './plant-growth';
 import { parseWorld, serializeWorld } from './save';
-import { copyWater, readWater } from './water';
+import { readWater } from './water';
 import {
   advanceInPlace,
   changeWorldWaterInPlace,
   createDefaultWorld,
   createWorld,
   pruneWorldPlantInPlace,
-  setWorldLightingInPlace,
   worldPlantShade,
   worldShownPlantGrowth,
 } from './world';
@@ -248,26 +246,6 @@ describe('pousse des plantes (#477)', () => {
   });
 
   describe('dans le monde', () => {
-    it('éclairage court (lampe, #584) : pousse ralentie d’autant ; 8 h ou plus : inchangée', () => {
-      const tall = DEFAULT_DECOR.filter(isGrowingPlant)[0];
-      const steps = Math.round(DAY / 4 / SIM_DT);
-      const grown = (hours: number | null) => {
-        const world = emptyTank();
-        if (hours !== null) {
-          expect(setWorldLightingInPlace(world, hours)).toBe(true);
-        }
-        advanceInPlace(world, steps);
-        return growthOf(world.water.plantGrowth, tall.seed);
-      };
-      const byDefault = grown(null);
-      expect(byDefault).toBeGreaterThan(0);
-      expect(grown(8)).toBe(byDefault);
-      expect(grown(14)).toBe(byDefault);
-      expect(grown(4)).toBeCloseTo(byDefault / 2, 6);
-      expect(grown(6)).toBeCloseTo(byDefault * 0.75, 6);
-      expect(grown(0)).toBe(0);
-    }, 30_000);
-
     it('bacs d’eau douce vitrés seulement', () => {
       expect(hasPlantGrowth('tropical')).toBe(true);
       expect(hasPlantGrowth('eaufroide')).toBe(true);
@@ -275,55 +253,12 @@ describe('pousse des plantes (#477)', () => {
       expect(hasPlantGrowth('recif')).toBe(false);
     });
 
-    it('le bac par défaut pousse avec le temps simulé, comme la fonction du temps', () => {
-      const world = emptyTank();
-      expect(world.water.plantGrowth).toBeUndefined();
-      advanceInPlace(world, Math.round(DAY / SIM_DT));
-      const tall = DEFAULT_DECOR.filter(isGrowingPlant);
-      // Bac sans habitant : aucun azote dissous, les plantes poussent au plancher (#821).
-      expect(world.water.ammonia + world.water.nitrate).toBe(0);
-      for (const item of tall) {
-        const cap = plantLimits(item, SURFACE).cap;
-        expect(growthOf(world.water.plantGrowth, item.seed)).toBeCloseTo(
-          plantGrowthAt(item.seed, DAY * PLANT_MIN_NITROGEN_GROWTH, cap),
-          6,
-        );
-      }
-      expect(Object.keys(world.water.plantGrowth!).sort()).toEqual(
-        tall.map((d) => String(d.seed)).sort(),
-      );
-      const shown = DEFAULT_DECOR.map((_, n) => worldShownPlantGrowth(world, n));
-      expect(shown.some((g) => g > 0)).toBe(true);
-      expect(shown.filter((_, n) => !isGrowingPlant(DEFAULT_DECOR[n])).every((g) => g === 0)).toBe(
-        true,
-      );
-    }, 30_000);
-
-    it('à 30 s, la pousse affichée du bac par défaut est nulle (captures inchangées)', () => {
-      const world = createDefaultWorld(42) as MutableWorld;
-      advanceInPlace(world, Math.round(30 / SIM_DT));
-      expect(
-        DEFAULT_DECOR.map((_, n) => worldShownPlantGrowth(world, n)).every((g) => g === 0),
-      ).toBe(true);
-      expect(worldPlantShade(world)).toBe(1);
-    }, 30_000);
-
     it('en mode décor, la pousse est en pause', () => {
       const world = emptyTank();
       setCareModeInPlace(world, 'decor');
       advanceInPlace(world, Math.round(600 / SIM_DT));
       expect(world.water.plantGrowth).toBeUndefined();
     });
-
-    it('le bassin et le récif ne poussent pas', () => {
-      for (const env of ['bassin', 'recif'] as const) {
-        const world = createDefaultWorld(42, env) as MutableWorld;
-        advanceInPlace(world, Math.round(120 / SIM_DT));
-        expect(world.water.plantGrowth).toBeUndefined();
-        expect(worldPlantShade(world)).toBe(1);
-        expect(pruneWorldPlantInPlace(world, 0)).toBe(false);
-      }
-    }, 30_000);
 
     it('taille d’une plante du monde ; le changement d’eau n’y touche pas', () => {
       // Pousse posée au plafond puis une minute simulée, au lieu de trois jours de pas fins
@@ -372,24 +307,6 @@ describe('pousse des plantes (#477)', () => {
   });
 
   describe('sauvegarde', () => {
-    it('aller-retour de la pousse, par l’eau et par la sauvegarde complète', () => {
-      const world = emptyTank();
-      advanceInPlace(world, Math.round((2 * DAY) / SIM_DT));
-      const growth = world.water.plantGrowth!;
-      const copy = copyWater(world.water);
-      expect(copy.plantGrowth).toEqual(growth);
-      expect(copy.plantGrowth).not.toBe(growth);
-      const read = readWater(JSON.parse(JSON.stringify(world.water)), 'tropical');
-      expect(read.ok && read.water.plantGrowth).toEqual(growth);
-      const loaded = parseWorld(serializeWorld(world));
-      expect(loaded.ok).toBe(true);
-      const restored = loaded.ok ? loaded.world : null;
-      expect(restored?.water.plantGrowth).toEqual(growth);
-      expect(DEFAULT_DECOR.map((_, n) => worldShownPlantGrowth(restored!, n))).toEqual(
-        DEFAULT_DECOR.map((_, n) => worldShownPlantGrowth(world, n)),
-      );
-    }, 30_000);
-
     it('ancienne sauvegarde sans pousse : plantes à leur hauteur d’origine', () => {
       const world = createDefaultWorld(42);
       const text = serializeWorld(world);

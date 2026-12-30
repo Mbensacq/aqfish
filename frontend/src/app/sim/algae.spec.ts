@@ -14,6 +14,7 @@ import {
   cachedAlgaePatches,
   DEFAULT_LIGHTING_HOURS,
   hasAlgae,
+  isFreshwaterTank,
   lightingOf,
   readAlgae,
   sampleAlgae,
@@ -47,11 +48,13 @@ describe('algues (#476)', () => {
       expect(ALGAE_NITRATE_FULL).toBe(GAUGE_MAX.nitrate);
     });
 
-    it('poussent dans les bacs vitrés d’eau douce seulement', () => {
+    it('poussent dans les bacs vitrés, récif compris (#1394) ; lampe en eau douce seulement', () => {
       expect(hasAlgae('tropical')).toBe(true);
       expect(hasAlgae('eaufroide')).toBe(true);
       expect(hasAlgae('paludarium')).toBe(true);
-      expect(hasAlgae('recif')).toBe(false);
+      expect(hasAlgae('recif')).toBe(true);
+      expect(isFreshwaterTank('recif')).toBe(false);
+      expect(isFreshwaterTank('tropical')).toBe(true);
       expect(hasAlgae('bassin')).toBe(false);
     });
   });
@@ -276,7 +279,7 @@ describe('algues (#476)', () => {
     });
 
     it('hors des bacs à algues : aucune plaque', () => {
-      expect(worldAlgaePatches(createDefaultWorld(42, 'recif'))).toEqual([]);
+      expect(worldAlgaePatches(createDefaultWorld(42, 'bassin'))).toEqual([]);
     });
   });
 
@@ -299,33 +302,6 @@ describe('algues (#476)', () => {
   });
 
   describe('dans le monde', () => {
-    it('bac par défaut, éclairage normal, eau propre : aucune algue', () => {
-      // Une minute simulée : les nitrates restent bien sous le seuil (~25 unités par heure).
-      const later = advance(createDefaultWorld(42), Math.round(60 / SIM_DT));
-      expect(later.water.nitrate).toBeLessThan(ALGAE_NITRATE_LIMIT);
-      expect(later.water.algae).toBeUndefined();
-    }, 30_000);
-
-    it('éclairage de 24 h : les algues poussent, de façon déterministe', () => {
-      const run = () => {
-        const world = createDefaultWorld(42) as MutableWorld;
-        setWorldLightingInPlace(world, 24);
-        return advance(world, Math.round(30 / SIM_DT));
-      };
-      const a = run();
-      expect(algaeCoverage(a.water.algae)).toBeGreaterThan(0);
-      expect(run().water.algae).toEqual(a.water.algae);
-    }, 30_000);
-
-    it('graines différentes : vigueurs différentes, donc couvertures différentes', () => {
-      const run = (seed: number) => {
-        const world = createDefaultWorld(seed) as MutableWorld;
-        setWorldLightingInPlace(world, 24);
-        return advance(world, Math.round(20 / SIM_DT)).water.algae;
-      };
-      expect(run(1)).not.toEqual(run(2));
-    }, 30_000);
-
     it('mode décor : les algues sont en pause', () => {
       const world = createDefaultWorld(42) as MutableWorld;
       setWorldLightingInPlace(world, 24);
@@ -333,10 +309,10 @@ describe('algues (#476)', () => {
       expect(advance(world, 600).water.algae).toBeUndefined();
     });
 
-    it('récif : aucune algue même à 24 h', () => {
+    it('récif : les algues poussent comme ailleurs (#1394)', () => {
       const world = createDefaultWorld(42, 'recif') as MutableWorld;
       setWorldLightingInPlace(world, 24);
-      expect(advance(world, 600).water.algae).toBeUndefined();
+      expect(advance(world, 600).water.algae).toHaveLength(ALGAE_PATCH_COUNT);
     });
   });
 

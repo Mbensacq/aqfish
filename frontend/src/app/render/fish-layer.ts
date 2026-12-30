@@ -19,9 +19,7 @@ import {
   type SpeciesDefinition,
   type SpeciesVariant,
 } from '../sim/species';
-import { wrapAngle, type Fish } from '../sim/swimmer';
-import { activeBehavior, behaviorGesture, type BehaviorGesture } from '../sim/behaviors';
-import { undulationAt, undulationScale, type Undulation } from '../sim/undulation';
+import type { Fish } from '../sim/swimmer';
 import { ichSeverity, isIchContagious } from '../sim/disease';
 import { finRotSeverity, showsFinRot } from '../sim/fin-rot';
 import { showsVelvet, velvetSeverity } from '../sim/velvet';
@@ -30,6 +28,8 @@ import { dropsyScales, dropsyStage, dropsySwelling, showsDropsy } from '../sim/d
 import { dullness } from '../sim/health-scale';
 import { floatsWhenDead } from '../sim/mortality';
 import { bodyScale } from '../sim/fish-growth';
+import { applyBurrowPose } from './burrow-pose';
+import { applyRockGrazePose } from './rock-graze-pose';
 import { fryPallor } from '../sim/fry';
 import { PALETTE } from './palette';
 import {
@@ -40,15 +40,22 @@ import {
   modelBodyLength,
 } from './fish-model';
 import { createFishGeometry } from './fish-geometry';
+import { GillFold } from './gill-fold';
 import { FishOutline } from './fish-outline';
+import {
+  FishOrientation,
+  interpolateFishPose,
+  type BehaviorFrame,
+  type FishPose,
+} from './fish-pose';
+
+export { gapeNod, interpolateFishPose, type BehaviorFrame, type FishPose } from './fish-pose';
 
 /** Nombre maximal de poissons d'une espèce affichés (capacité des `InstancedMesh`). */
 export const MAX_FISH_PER_SPECIES = 256;
 
 /** Aucun corps (valeur par défaut de `FishLayer.update`, sans allocation). */
 const NO_DEAD: readonly Fish[] = [];
-
-const TWO_PI = Math.PI * 2;
 
 /**
  * Ordre de rendu : après l'eau (1) et le verre (2), avant les arêtes (3) (voir
@@ -508,48 +515,6 @@ export function withFryPallor(vertexShader: string): string {
   )}`;
 }
 
-/** Pose interpolée d'un poisson, en repère du bac. */
-export interface FishPose {
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
-  pitch: number;
-  /** Phase du battement de queue interpolée. */
-  phase: number;
-}
-
-/**
- * Interpole la pose d'un poisson entre le pas précédent (`alpha = 0`) et le pas courant
- * (`alpha = 1`), par le plus court chemin pour les angles. Écrit dans `out` (aucune
- * allocation) et le renvoie. `alpha` est borné à [0, 1].
- */
-export function interpolateFishPose(fish: Fish, alpha: number, out: FishPose): FishPose {
-  const a = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha;
-  out.x = fish.px + (fish.x - fish.px) * a;
-  out.y = fish.py + (fish.y - fish.py) * a;
-  out.z = fish.pz + (fish.z - fish.pz) * a;
-  out.yaw = fish.pyaw + wrapAngle(fish.yaw - fish.pyaw) * a;
-  out.pitch = fish.ppitch + (fish.pitch - fish.ppitch) * a;
-  let dPhase = fish.phase - fish.pphase;
-  if (dPhase < 0) {
-    dPhase += TWO_PI;
-  }
-  out.phase = fish.pphase + dPhase * a;
-  return out;
-}
-
-/**
- * Contexte des gestes de comportement (issue #427, `sim/behaviors.ts`) : temps simulé du monde
- * affiché, présence d'un granulé posé (fouille), et facteur des mouvements (1 normal, 0 :
- * « Réduire les mouvements », ADR 0098).
- */
-export interface BehaviorFrame {
-  readonly time: number;
-  readonly landedFood: boolean;
-  readonly motion: number;
-}
-
 /**
  * Couche des poissons d'une apparence d'espèce (`speciesVariants`, par exemple les guppys
  * mâles) : deux `InstancedMesh` (corps et queue) partageant les mêmes instances. Une espèce
@@ -576,11 +541,13 @@ export class FishLayer {
   private readonly tailSignsB: InstancedBufferAttribute;
   /** Demi-longueur du corps, en unités du modèle (uniforme `BODY_HALF_UNIFORM`). */
   private readonly bodyHalf: number;
+  /** Branchies plaquées de l'axolotl qui aspire (#1395) ; `null` pour les autres espèces. */
+  readonly gills: GillFold | null;
   private readonly geometries: BufferGeometry[];
   private readonly halfLength: number;
   private readonly pose: FishPose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, phase: 0 };
-  private readonly undulation: Undulation = { bodySway: 0, tailSwing: 0 };
-  private readonly gesture: BehaviorGesture = { pitch: 0, yaw: 0 };
+  /** Orientation du corps (pose, ondulation, gestes), partagée avec la bouche (#1376). */
+  private readonly orientation = new FishOrientation();
   private readonly bodyMatrix = new Matrix4();
   private readonly tailMatrix = new Matrix4();
   private readonly hinge = new Matrix4();
@@ -653,6 +620,13 @@ export class FishLayer {
     // Hydropisie : le corps seul ; la queue a son propre tampon, hydropisie à zéro.
     bodyGeometry.setAttribute(SIGNS_B_ATTRIBUTE, this.signsB);
     tailGeometry.setAttribute(SIGNS_B_ATTRIBUTE, this.tailSignsB);
+    this.gills = GillFold.attach(
+      species,
+      variant,
+      { body: bodyGeometry, tail: tailGeometry },
+      this.material,
+      capacity,
+    );
     this.body = new InstancedMesh(bodyGeometry, this.material, capacity);
     this.tail = new InstancedMesh(tailGeometry, this.material, capacity);
     this.body.name = `${this.object.name}-corps`;
@@ -669,6 +643,11 @@ export class FishLayer {
     this.body.add(this.outline.object);
     this.halfLength = modelBodyLength(species, SILHOUETTES[variant.silhouette], variant.scale) / 2;
     this.hinge.makeTranslation(-this.halfLength, 0, 0);
+  }
+
+  /** Maillages du corps et de la queue, dont `FrogOutlineLayer` partage les matrices (#144). */
+  get meshes(): readonly [InstancedMesh, InstancedMesh] {
+    return [this.body, this.tail];
   }
 
   /** Nombre d'instances affichées. */
@@ -690,6 +669,7 @@ export class FishLayer {
     dead: readonly Fish[] = NO_DEAD,
   ): void {
     let n = 0;
+    this.orientation.fishes = entities;
     this.outline.hide();
     for (let i = 0; i < entities.length && n < this.capacity; i++) {
       const fish = entities[i];
@@ -700,26 +680,14 @@ export class FishLayer {
         continue;
       }
       const pose = interpolateFishPose(fish, alpha, this.pose);
-      // Amplitude selon la vitesse du pas courant (non interpolée : elle varie lentement).
-      const { bodySway: sway, tailSwing: swing } = undulationAt(
-        pose.phase,
-        undulationScale(this.species, fish.speed),
-        this.undulation,
-      );
-
-      // Modèle orienté vers +X : inclinaison autour de Z, puis cap autour de Y
-      // (cap mesuré de +X vers +Z, d'où le signe moins ; voir sim/swimmer.ts).
-      const kind =
-        behavior === null ? null : activeBehavior(fish, seed, behavior.time, behavior.landedFood);
-      if (kind === null || behavior === null) {
-        this.euler.set(0, -pose.yaw + sway, pose.pitch);
-      } else {
-        const g = behaviorGesture(kind, behavior.time, fish.id, behavior.motion, this.gesture);
-        this.euler.set(0, -(pose.yaw + g.yaw) + sway, pose.pitch + g.pitch);
-      }
-      this.rotation.setFromEuler(this.euler);
+      const scale = bodyScale(fish, behavior?.time);
+      const half = this.halfLength * scale;
+      applyBurrowPose(fish, pose, half);
+      applyRockGrazePose(fish, pose, half, behavior?.time ?? 0, behavior?.motion ?? 0);
+      this.rotation.setFromEuler(this.orientation.orient(fish, pose, seed, behavior, this.species));
+      const swing = this.orientation.undulation.tailSwing;
       this.position.set(pose.x, pose.y, pose.z);
-      this.scale.setScalar(bodyScale(fish, behavior?.time));
+      this.scale.setScalar(scale);
       this.bodyMatrix.compose(this.position, this.rotation, this.scale);
       this.body.setMatrixAt(n, this.bodyMatrix);
 
@@ -729,23 +697,7 @@ export class FishLayer {
       if (fish.id === this.outlinedId) {
         this.outline.place(this.bodyMatrix, this.tailMatrix);
       }
-      this.signsA.setXYZW(
-        n,
-        dullness(fish.health),
-        ichSpots(fish.ich),
-        velvetVeil(fish.velvet),
-        finRotFray(fish.finRot),
-      );
-      const fungus = fungusTufts(fish.fungus);
-      const pale = fryPallor(fish.growth);
-      this.signsB.setXYZW(
-        n,
-        fungus,
-        pale,
-        dropsyBelly(fish.dropsy),
-        dropsyRaisedScales(fish.dropsy),
-      );
-      this.tailSignsB.setXYZW(n, fungus, pale, 0, 0);
+      this.writeSigns(n, fish, behavior);
       n++;
     }
     n = this.placeDead(dead, alpha, seed, n, behavior?.time);
@@ -753,9 +705,31 @@ export class FishLayer {
     this.tail.count = n;
     this.body.instanceMatrix.needsUpdate = true;
     this.tail.instanceMatrix.needsUpdate = true;
+    this.commitSigns();
+  }
+
+  /** Envoie les signes et les branchies posés depuis la dernière image. */
+  private commitSigns(): void {
     this.signsA.needsUpdate = true;
     this.signsB.needsUpdate = true;
     this.tailSignsB.needsUpdate = true;
+    this.gills?.commit();
+  }
+
+  /** Signes visibles de `fish` (maladies, pâleur, ternissement) et branchies, instance `n`. */
+  private writeSigns(n: number, fish: Fish, behavior: BehaviorFrame | null): void {
+    this.signsA.setXYZW(
+      n,
+      dullness(fish.health),
+      ichSpots(fish.ich),
+      velvetVeil(fish.velvet),
+      finRotFray(fish.finRot),
+    );
+    const fungus = fungusTufts(fish.fungus);
+    const pale = fryPallor(fish.growth);
+    this.signsB.setXYZW(n, fungus, pale, dropsyBelly(fish.dropsy), dropsyRaisedScales(fish.dropsy));
+    this.tailSignsB.setXYZW(n, fungus, pale, 0, 0);
+    this.gills?.pose(n, fish, behavior);
   }
 
   /**
@@ -793,6 +767,7 @@ export class FishLayer {
       this.signsA.setXYZW(n, DEAD_DULLNESS, 0, 0, 0);
       this.signsB.setXYZW(n, 0, 0, 0, 0);
       this.tailSignsB.setXYZW(n, 0, 0, 0, 0);
+      this.gills?.pose(n, body, null);
       n++;
     }
     return n;

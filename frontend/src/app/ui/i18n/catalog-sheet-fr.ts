@@ -32,8 +32,15 @@ export const SHEET_FR = {
   'sheetText.temperament.territorial': 'territorial',
   'sheetText.temperament.predateur': 'prédateur des plus petits',
   'sheetText.behavior.digs': 'fouille le sable à la recherche de la nourriture tombée',
+  'sheetText.behavior.digsHeadDown':
+    'fouille le fond tête en bas, queue relevée, à la recherche de la nourriture tombée',
   'sheetText.behavior.grazes': 'broute les algues des vitres',
   'sheetText.behavior.territory': 'défend un petit territoire, sans blesser ses voisins',
+  'sheetText.behavior.courts':
+    'le mâle parade devant les femelles : il se place à leur flanc et frémit, caudale déployée',
+  'sheetText.behavior.watches':
+    "guette à l'entrée de son terrier, tête dehors, et jaillit sur la nourriture toute proche",
+  'sheetText.behavior.pecks': 'picore les algues, penché museau contre les roches',
   'sheetText.value.size': '{size} cm',
   'sheetText.value.alone': 'peut vivre seul',
   'sheetText.value.group': '{count} individus',
@@ -51,10 +58,14 @@ export const SHEET_FR = {
   'sheetText.decimal': ',',
   'sheetText.note.milieu':
     'Volume compté sur le milieu entier, berge comprise : {first} L pour un adulte, {extra} L par adulte en plus, {min} L au moins',
+  'sheetText.note.neon.1':
+    'Les néons d’élevage s’adaptent mieux que les néons sauvages, venus de ruisseaux à l’eau acide et très douce',
   'sheetText.note.guppy.1':
     'Reproduction : vivipare, la femelle nourrie dans une eau saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes, pâles puis colorés, et se reproduisent adultes',
   'sheetText.note.corydora.1':
     'Reproduction : ovipare, un groupe nourri dans une eau saine pond 4 à 10 œufs sur la vitre et les plantes ; les adultes mangent ceux de la vitre, les autres éclosent en alevins',
+  'sheetText.note.corydora.2':
+    'Respiration : de temps en temps, il file à la surface avaler une bulle d’air, puis replonge aussitôt au fond',
   'sheetText.note.koi.1':
     'Fiche non vérifiée : aucun paramètre chiffré confirmé (FishBase et source vétérinaire à consulter)',
   'sheetText.note.grenouille.1':
@@ -75,6 +86,8 @@ export const SHEET_FR = {
     'Se cache dans le sable et les racines : sol fin et cachettes indispensables',
   'sheetText.note.gourami.1':
     'Un couple plutôt qu’un groupe ; mâle parfois agressif envers les autres poissons à labyrinthe',
+  'sheetText.note.gourami.2':
+    'Respiration : poisson à labyrinthe, il monte régulièrement toucher la surface pour respirer l’air, puis reprend sa nage',
   'sheetText.note.platy.1':
     'Plusieurs femelles pour un mâle, qui sinon les harcèle ; eau plutôt dure (pH 7 à 8,2)',
   'sheetText.note.platy.2':
@@ -93,6 +106,8 @@ export const SHEET_FR = {
     'Reproduction : vivipare, la femelle nourrie dans une eau dure et saine met bas 2 à 6 alevins, qui grandissent cachés dans les plantes en trois étapes ; durée de gestation du jeu',
   'sheetText.note.miel.1':
     'Lent, vite intimidé : éviter les espèces territoriales ou agressives ; couvert de plantes en surface et couvercle (il saute)',
+  'sheetText.note.miel.2':
+    'Respiration : poisson à labyrinthe, il monte régulièrement toucher la surface pour respirer l’air, puis reprend sa nage',
   'sheetText.note.chromis.1': 'Vit en groupe ; proie des grands poissons prédateurs',
   'sheetText.note.gobie.1':
     'Vit dans un terrier qu’il partage avec une crevette Alpheus : sable profond nécessaire',

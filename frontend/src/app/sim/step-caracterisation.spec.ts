@@ -103,39 +103,48 @@ const SCENARIOS: Record<string, () => World> = {
  * Empreintes attendues, relevées avant le découpage de `stepInPlace` : une valeur par instant
  * de `CHECKPOINTS`, puis celle d'un pas libre (`step(world, 0.05)`) depuis le dernier instant.
  * Depuis #1163, l'éponge du filtre s'encrasse à chaque pas : toutes les branches hors mode décor
- * ont été relevées de nouveau.
+ * ont été relevées de nouveau. Depuis #1324, les corydoras montent avaler de l'air jusqu'à la
+ * surface : les branches avec corydoras ont été relevées de nouveau.
  */
 const EXPECTED: Record<string, readonly string[]> = {
   'decor+distributeur': [
     'a9edc366abe515de',
-    '6a2d7b2fdf5c4163',
-    '93113c98007d6596',
-    '7c2a5eec50671948',
+    '99f63c56cddb4bc0',
+    '58828c83c95e7f05',
+    'd37ce126fcd35c2a',
   ],
   // Anticipation du repas (#906) : chromis et grammas attendent la ration de 13 h sous le
-  // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes).
-  distributeur: ['69d3b630acd719c2', '13306b413fcd4d49', '72a24967677fe135', '2a5cb66cffa6d75e'],
+  // distributeur, dès le départ (50 s avant, dans la fenêtre de 2 minutes) ; rations réglées
+  // sur le bac et lâchées à 20 cm des vitres (#1296) ; paillettes et attente à mi-chemin du
+  // milieu du bac, sur le sol libre (#1308, `sim/feeder-landing.ts`) ; au récif, repas et
+  // attente à côté de l'anémone des clowns (#1333, `sim/feeder-meal-point.ts`) ; clowns qui
+  // contournent un obstacle du côté de leur anémone au retour (#1356).
+  distributeur: ['1836263414f219fe', 'cdd065a2f9b5f97e', '846fdcdb2db565a1', '14a38bf002cf7a52'],
   // Courant (eau froide) : charge des axolotls recalée (#972, ADR 0202).
+  // Nourri : granulés lâchés contre le décor, qui glissent hors de sa forme de collision (#1344).
+  // Bac d'eau froide : axolotls qui marchent plus près du décor, sans s'y figer (#1411).
   'courant+nourri': [
-    'f4801b720c7527d4',
-    'c569bb64e141015c',
-    '45dbda57a8e75cbb',
-    '6a1a1528e0b13336',
+    'acef194dddf7dc07',
+    '48632a92a12c52e8',
+    '1c7e7def3b4d1ddd',
+    '1057767a1e938a36',
   ],
   // Rivaux (quatre koïs) : charge des koïs recalée (#974, ADR 0201).
   rivaux: ['dac86d9eebf9d624', '5a9eb6bd1f040d67', '4595866aab500294', '75bdffd2eb8e87d6'],
   // Alevins : naissance `bornAt` posée à la mise bas (#857, ADR 0187).
-  alevins: ['61b7d6ed62baf2f5', '4a00c8344bc30f24', 'eaa5d202addf83ca', '2c09911d25c1fe13'],
-  oeufs: ['88a2edbbac98fc23', '9dbf394a8b927b4c', 'd9ce9f916f55fea7', '9058306f048c2ced'],
-  'oeufs+recif': ['dfe417c8744531a0', '3d3024e1211bfd83', '17f51787557901bf', 'c211d087413533a3'],
-  maladies: ['ade6dfd2bc6a1c90', '0f8be135123bf321', '3717e8926d2916ea', 'c9b7d50d0610525f'],
+  alevins: ['5b2b3b0af5f41ac8', 'd4ba2ec4c7f50468', 'dd0af76f7dc4b6f5', '20de27bc3da2c62e'],
+  oeufs: ['5c10c295e3dede65', 'dddad9a42653309e', 'b47603fa5f62ab1e', '7b420b348e6842d2'],
+  // Clowns qui contournent un obstacle du côté de leur anémone au retour (#1356).
+  'oeufs+recif': ['dfe417c8744531a0', '304d11e05850c72c', 'c32dc8b6876d562e', 'cc805fe57006ae81'],
+  maladies: ['bd3e79c349329133', '41066b795fe76417', '8ebe3a4178cf7c49', 'e1fe8eab2d30320d'],
   'mortalite+corps': [
-    'e5bb2043cbab9b79',
-    'f0f19d98e1981ab4',
-    'e99bf9a9b22ca54b',
-    '740a733bd68afdbf',
+    '38228f6a18e4c6e4',
+    '77fd6a7158a6a6fb',
+    '33ddf95b6cdd5673',
+    '486476be71ee0482',
   ],
-  algues: ['bff2c393a3a50ff9', 'c72cc50717bf4387', '375a9ef922cb3461', 'f0edc6e3196bdc8d'],
+  // Bac nourri : évitement rapproché vers la nourriture posée au fond, toute proche (#1315).
+  algues: ['bff2c393a3a50ff9', 'c6f2f23742d353f1', 'e1e51281254a2f05', 'f923b360075d4996'],
 };
 
 /** Monde de départ modifié par `setup`. */
