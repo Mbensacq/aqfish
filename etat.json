@@ -20944,10 +20944,10 @@
           "note": "PR #1450 partielle (Refs #1350), CI verte : tests longs de 27 modules hors couverture, couverture de sim/ inchangée (99,68 %) ; job unitaire 12 min 03, 8 min 30 puis 15 min 09 (runner lent), critère < 12 min non tenu, suite = un job par passe (.github, Mathis) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; commit d'état « dev en-cours » sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T07:40:04.977Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T08:55:08.121Z",
+          "note": "Verdict RÉSERVES, 0 bug : aucun test perdu ni affaibli (8 001 identiques + 7), couverture sim/ inchangée, captures identiques ; critère < 12 min non tenu (#1350 reste ouverte) ; e2e complet non mené en local (preuve : CI) ; mutation ciblée 87,63 %, survivants antérieurs #1451 ; commit d'état « qa en-cours » sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
