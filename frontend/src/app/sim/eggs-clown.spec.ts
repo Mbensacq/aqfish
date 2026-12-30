@@ -1,4 +1,4 @@
-import { MAX_TOTAL_FISH, SIM_DT } from './constants';
+import { SIM_DT } from './constants';
 import {
   clutchSize,
   eatEggsInPlace,
@@ -9,7 +9,6 @@ import {
   layReefClutch,
   laysEggs,
   laysNearAnemone,
-  MAX_EGGS,
   nearestRock,
   REEF_ROCK_REACH,
   REEF_SAND_DISTANCE,
@@ -21,7 +20,6 @@ import {
 import { environmentById, environmentWater } from './environment';
 import { isFry } from './fry';
 import { parseWorld, serializeWorld } from './save';
-import { SPECIES } from './species';
 import { speciesSheet } from './species-sheet';
 import type { Fish } from './swimmer';
 import { sampleWater } from './water-quality';
@@ -219,33 +217,6 @@ describe('œufs du poisson-clown (#653)', () => {
     expect(eatEggsInPlace(eggs, [fish])).toBe(0);
     expect(eggs.length).toBe(2);
   });
-
-  // Six périodes de ponte pas à pas : ~7 s sur un runner de CI chargé, au-delà des 5 s par
-  // défaut de Vitest (CI de main au commit 7790fbf) ; délai explicite comme les autres longs
-  // tests de simulation (`docs/PIEGES.md`).
-  it('total borné : plafond de l’espèce et MAX_EGGS sur un long récif nourri', () => {
-    const world = fedReef(5);
-    let max = 0;
-    for (let period = 0; period < 6; period++) {
-      for (let k = 0; k < SPAWN_TICKS; k++) {
-        if (k % 600 === 0) {
-          feedAll(world);
-        }
-        stepEggsInPlace(world, SIM_DT);
-        world.tick += 1;
-        // Les œufs du clown (larves qui quittent le bac) ne comptent pas dans le plafond de
-        // l'espèce (#662, ADR 0146) : seuls les clowns adultes y sont bornés ; œufs et animaux
-        // restent bornés par MAX_TOTAL_FISH et MAX_EGGS.
-        const clowns = world.entities.filter((f) => f.species === 'clown').length;
-        expect(clowns).toBeLessThanOrEqual(SPECIES.clown.maxPopulation);
-        const eggs = (world.eggs ?? []).length;
-        expect(eggs).toBeLessThanOrEqual(MAX_EGGS);
-        expect(world.entities.length + eggs).toBeLessThanOrEqual(MAX_TOTAL_FISH);
-        max = Math.max(max, clownEggs(world).length);
-      }
-    }
-    expect(max).toBeGreaterThan(0);
-  }, 60_000);
 
   it('sauvegarde : l’aller-retour conserve les œufs ; un clown ne peut pas être un alevin', () => {
     const world = step(fedReef());

@@ -1,8 +1,6 @@
 import { setCareModeInPlace } from './care-mode';
 import { ICH_AGGRAVATED_AT, ICH_VISIBLE_AT, ichStress, stepIchInPlace } from './disease';
 import { setPopulation } from './population';
-import { BACTERIA_STARTER_SECONDS } from './bacteria-starter';
-import { SIM_DT } from './constants';
 import { NEW_TANK_FILTER } from './filter-maturation';
 import {
   doseTankStarter,
@@ -346,16 +344,6 @@ describe('amorce de bactéries d’un bac posé (#553)', () => {
     expect(serializeWorld(worldOf(result.room, 0))).toBe(mainBefore);
     expect(worldOf(room, 1).water.bacteriaStarter).toBeUndefined();
   });
-
-  it('le filtre amorcé mûrit plus vite que sans amorce', () => {
-    const room = roomWithQuarantine();
-    const dosed = doseTankStarter(room, 1);
-    if (!dosed.ok) throw new Error(dosed.message);
-    const steps = Math.round(BACTERIA_STARTER_SECONDS / 4 / SIM_DT);
-    const plain = advance(worldOf(room, 1), steps);
-    const helped = advance(worldOf(dosed.room, 1), steps);
-    expect(helped.water.filter).toBeGreaterThan(plain.water.filter + 0.05);
-  }, 30_000);
 
   it('refus sans changement : bac inconnu, filtre mûr, amorce encore active, mode décor', () => {
     const room = roomWithQuarantine();

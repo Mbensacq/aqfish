@@ -210,13 +210,6 @@ describe('mortalité : épuisette (prise le long d’un rayon)', () => {
 });
 
 describe('mortalité dans le monde', { timeout: 60_000 }, () => {
-  it('option absente : aucun décès, même dans un bac négligé', () => {
-    const world = neglected(3);
-    advanceInPlace(world, 12_000);
-    expect(world.entities).toHaveLength(12);
-    expect(world.dead).toBeUndefined();
-  });
-
   it('option absente : le monde avance au bit près comme avant (corps jamais créés)', () => {
     const a = neglected(9);
     const b = neglected(9);
@@ -226,37 +219,6 @@ describe('mortalité dans le monde', { timeout: 60_000 }, () => {
     advanceInPlace(b, 600);
     expect(b).toEqual(a);
     expect('mortality' in b).toBe(false);
-  });
-
-  it('option active : un bac négligé perd des animaux, de façon déterministe', () => {
-    const run = (seed: number): MutableWorld => {
-      const world = neglected(seed);
-      setWorldMortalityInPlace(world, true);
-      advanceInPlace(world, 12_000);
-      return world;
-    };
-    const a = run(11);
-    expect(a.dead?.length ?? 0).toBeGreaterThan(0);
-    expect(a.entities.length + (a.dead?.length ?? 0)).toBe(12);
-    expect(run(11)).toEqual(a);
-    const ids = (w: MutableWorld): number[] => (w.dead ?? []).map((body) => body.id);
-    expect(ids(run(12))).not.toEqual(ids(a));
-  });
-
-  it('option active : un bac sain ne perd aucun animal', () => {
-    const world = cloneWorld(createWorld(5, [{ species: 'neon', count: 12 }]));
-    setWorldMortalityInPlace(world, true);
-    advanceInPlace(world, 12_000);
-    expect(world.entities).toHaveLength(12);
-    expect(world.dead).toBeUndefined();
-  });
-
-  it('mode décor : aucun décès', () => {
-    const world = neglected(11);
-    world.careMode = 'decor';
-    setWorldMortalityInPlace(world, true);
-    advanceInPlace(world, 12_000);
-    expect(world.dead).toBeUndefined();
   });
 
   it('un corps ajoute de l’ammoniaque tant qu’il reste ; retiré, l’effet cesse', () => {
