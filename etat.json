@@ -20872,10 +20872,10 @@
           "note": "PR #1448 : la blennie quitte sa poche après 8 s (séjour max 894 s → 19 s, 28 graines), CI verte ; 16/18 captures du récif identiques, 2 changées (lot3, voulu) ; QA : elle frôle davantage les coraux (surface touchée dans 3 simulations sur 112) ; verify complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T02:41:37.289Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T03:17:53.360Z",
+          "note": "Verdict RÉSERVES, 0 bug : poche résolue (19 s max) ; tête dans un obstacle 0,03 % du temps (0,004 % sur main) ; captures publiées, e2e ajouté, CI verte sur 6db717a8 ; suite complète non lancée en local ; commit d'état « qa en-cours » (45199dcf) sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
