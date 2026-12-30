@@ -44,6 +44,8 @@ export const BUBBLE_MAX_JITTER = 0.004;
 export const BUBBLE_LARGE_RATIO = 0.3;
 /** Hauteur du diffuseur au-dessus du sable : les bulles naissent sur son dessus. */
 export const DIFFUSER_HEIGHT = 0.012;
+/** Côté du diffuseur, en mètres. */
+export const DIFFUSER_SIZE = 0.024;
 /** Identifiant du flux de hasard des bulles, dérivé de la graine du monde (`deriveSeed`). */
 export const BUBBLE_STREAM = 0xb0bb1e5;
 

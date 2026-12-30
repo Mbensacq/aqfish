@@ -14,6 +14,7 @@ import {
   createBubbleBuffer,
   DEFAULT_BUBBLE_SOURCE,
   DIFFUSER_HEIGHT,
+  DIFFUSER_SIZE,
   fillBubbles,
   MAX_BUBBLES,
   type BubbleScene,
@@ -28,8 +29,6 @@ import { PALETTE } from './palette';
 export const BUBBLE_COLOR = PALETTE.eauTresClaire;
 /** Couleur du diffuseur (pierre poreuse). */
 export const DIFFUSER_COLOR = PALETTE.rocheSombre;
-/** Côté du diffuseur, en mètres. */
-export const DIFFUSER_SIZE = 0.024;
 /**
  * Ordre de rendu des bulles : après les poissons (file des transparents, opacité pleine),
  * pour garder la couleur exacte de la palette (ADR 0009), le tampon de profondeur gérant
