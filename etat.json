@@ -20984,6 +20984,12 @@
           "debut": "2026-12-30T10:28:24.412Z",
           "fin": "2026-12-30T11:34:04.657Z",
           "note": "Verdict OK, 0 bug, captures publiées (250/251 identiques, three-quarter-guide : 12 px, rendu) ; mutation de guppy-parade.ts confirmée à 97,06 % ; e2e complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue et à la PR, retrait sans effet ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T11:34:57.393Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
