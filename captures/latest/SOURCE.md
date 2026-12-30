@@ -1,8 +1,8 @@
-# Captures du cycle 582
+# Captures du cycle 583
 
-- Branche : cycle/c582-ombre-rochers (PR #1456)
-- Commit : 323984ec (les commits suivants n'ajoutent qu'un test e2e)
+- Branche : cycle/c583-ombre-flottantes-rochers (PR #1458)
+- Commit : 8328ae4b (les commits suivants n'ajoutent qu'un test e2e)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- 251 images comparées à la série du cycle 581
-- Changements voulus : vues de jour du bac tropical (ombre au pied des rochers) ; vues de nuit
-  et autres environnements identiques à l'octet (`front-minuit-lampe-20h.png` change : lampe allumée)
+- 251 images comparées à la série du cycle 582
+- Changements voulus : vues de jour du bac tropical (ombre des plantes flottantes, repère du courant) ;
+  trois vues de nuit du bac tropical changent de 9 pixels au plus ; autres environnements identiques à l'octet
