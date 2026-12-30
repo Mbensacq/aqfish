@@ -5,4 +5,4 @@
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
 - 251 images comparées à la série du cycle 582
 - Changements voulus : vues de jour du bac tropical (ombre des plantes flottantes, repère du courant) ;
-  trois vues de nuit du bac tropical changent de 9 pixels au plus ; autres environnements identiques à l'octet
+  quatre vues de nuit du bac tropical changent de 9 pixels au plus ; autres environnements identiques à l'octet
