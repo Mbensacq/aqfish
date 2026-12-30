@@ -21112,10 +21112,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T19:21:00.634Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T19:21:56.282Z",
+          "note": "Issue #62, point 2 : diffuseur traversable (S), dernier point ouvert ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
