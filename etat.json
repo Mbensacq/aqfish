@@ -20876,6 +20876,12 @@
           "debut": "2026-12-30T02:41:37.289Z",
           "fin": "2026-12-30T03:17:53.360Z",
           "note": "Verdict RÉSERVES, 0 bug : poche résolue (19 s max) ; tête dans un obstacle 0,03 % du temps (0,004 % sur main) ; captures publiées, e2e ajouté, CI verte sur 6db717a8 ; suite complète non lancée en local ; commit d'état « qa en-cours » (45199dcf) sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T03:18:38.942Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
