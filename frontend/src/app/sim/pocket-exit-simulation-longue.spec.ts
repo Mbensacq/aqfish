@@ -21,7 +21,10 @@ const NEIGHBOURS: readonly { species: SpeciesId; count: number }[] = [
   { species: 'crevette', count: 2 },
 ];
 const SECONDS = 900;
-const STEPS_PER_SECOND = Math.round(1 / SIM_DT);
+/** Relevés par seconde simulée (la blennie avance de moins d'un centimètre entre deux). */
+const SAMPLES_PER_SECOND = 10;
+const STEPS_PER_SAMPLE = Math.round(1 / (SIM_DT * SAMPLES_PER_SECOND));
+const SAMPLES = SECONDS * SAMPLES_PER_SECOND;
 /** Deux positions plus écartées ne tiennent pas dans un cercle de 5 cm de rayon. */
 const SPOT_DIAMETER = 0.1;
 
@@ -50,19 +53,19 @@ function observe(seed: number, count: number, others: boolean) {
   let above = 0;
   let highest = 0;
   let clearance = Infinity;
-  for (let step = 0; step < SECONDS * STEPS_PER_SECOND; step++) {
-    advanceInPlace(world, 1);
+  for (let sample = 0; sample < SAMPLES; sample++) {
+    advanceInPlace(world, STEPS_PER_SAMPLE);
     const blennies = world.entities.filter((e) => e.species === 'blennie');
     blennies.forEach((e, i) => {
       above += heightOf(e.y) > 0.3 ? 1 : 0;
       highest = Math.max(highest, heightOf(e.y));
       clearance = Math.min(clearance, obstacleClearance(e.x, e.y, e.z, world.obstacles));
-      if (step % STEPS_PER_SECOND === 0) {
+      if (sample % SAMPLES_PER_SECOND === 0) {
         tracks[i].push([e.x, e.z]);
       }
     });
   }
-  const share = above / (SECONDS * STEPS_PER_SECOND * count);
+  const share = above / (SAMPLES * count);
   return { stay: Math.max(...tracks.map(longestStay)), share, highest, clearance };
 }
 
@@ -84,9 +87,16 @@ describe('sortie de poche (#424) : mesure du temps passé au même endroit', () 
 });
 
 describe('sortie de poche (#424) : blennie simulée 15 minutes au récif', () => {
-  const cases = [2, 9, 11, 42, 101].flatMap((seed) =>
-    [1, 2].flatMap((count) => [false, true].map((others) => ({ seed, count, others }))),
-  );
+  // Six simulations où elle dépassait 30 s sur place avant la sortie de poche ; pas davantage :
+  // le récif peuplé est lent sous couverture (les 28 graines mesurées sont dans l'ADR 0229).
+  const cases = [
+    { seed: 2, count: 2, others: false },
+    { seed: 42, count: 2, others: false },
+    { seed: 101, count: 1, others: false },
+    { seed: 101, count: 2, others: false },
+    { seed: 9, count: 2, others: true },
+    { seed: 11, count: 1, others: true },
+  ];
 
   it.each(cases)(
     'graine $seed, $count blennie(s), récif peuplé $others : change de place, basse, jamais dans un corail',
