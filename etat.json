@@ -20950,10 +20950,10 @@
           "note": "Verdict RÉSERVES, 0 bug : aucun test perdu ni affaibli (8 001 identiques + 7), couverture sim/ inchangée, captures identiques ; critère < 12 min non tenu (#1350 reste ouverte) ; e2e complet non mené en local (preuve : CI) ; mutation ciblée 87,63 %, survivants antérieurs #1451 ; commit d'état « qa en-cours » sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T08:55:52.515Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T09:38:36.850Z",
+          "note": "PR #1450 fusionnée → v1.71.5 (release OK), CI main verte ; job unitaire 9 min 21 (PR) puis 9 min 24 (main) mais 15 min 09 juste avant : #1350 laissée ouverte, à fermer si confirmé ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis ; verify non relancé en local (preuve : CI) ; commit d'état « revue en-cours » sous l'identité par défaut (#1414)"
         }
       },
       "metriques": {}
