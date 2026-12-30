@@ -2369,6 +2369,12 @@ Received` de l'échec), et vérifier qu'aucun refus ne bouge. `room-state.spec.t
   (`wallMargin` ≥ demi-longueur) borne aussi le sol ; le gobie passé de 0,105 à 0,13 nage
   donc un peu plus haut (médiane vers 14 % de la hauteur d'eau au lieu de 8 %). Vérifier les
   tests de hauteur et les captures après tout agrandissement. (2026-11-04)
+- **Petit objet au fond : en faire un relief, pas un obstacle** (cycle 584, #62) : les marcheurs
+  gardent `wallMargin` (5 cm) à tout obstacle. Le diffuseur de 2,4 cm ajouté à leurs obstacles
+  fermait une poche avec le rocher voisin : une crevette y restait jusqu'à 29 min, sans qu'aucun
+  test échoue. Relever `groundHeight` (`sim/diffuser.ts`) les fait passer dessus. Chercher les
+  pauses anormales (temps passé dans un rayon de 2 cm, avant et après) dès qu'un obstacle est
+  ajouté. (2026-12-30)
 - **Les marcheurs du fond traversent les obstacles** (cycle 141, #422) : `stepWalker` ne
   regarde que le sol ; au récif, une crevette aurait traversé coraux et rochers. Le
   contournement (pas, montée ou descente vers un obstacle refusés, sauf pour s'en éloigner) est

@@ -202,7 +202,8 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   'coton-blanc': ['01e8f85c26142e', '0bd0ee9a5312bc', '146010d41774c7'],
   // Broutage des crevettes cerises contre la vitre (#1374), comme colonie-crevettes et
   // qui-mange-qui.
-  'mue-des-crevettes': ['1d366795e6497d', '00fcb4efea68e1', '0a29c7af981758'],
+  // À 5 min : relief du diffuseur, que les crevettes enjambent (#62, ADR 0231).
+  'mue-des-crevettes': ['1d366795e6497d', '00fcb4efea68e1', '012115b03d3230'],
   'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '00dc515e920add'],
   'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
   hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '18c3e3d9ab7d06'],

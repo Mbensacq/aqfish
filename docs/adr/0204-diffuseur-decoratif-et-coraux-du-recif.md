@@ -1,6 +1,6 @@
 # 0204 — Diffuseur décoratif et nombre de coraux du récif
 
-- Statut : acceptée
+- Statut : acceptée ; point 1 remplacé par l'ADR 0231 (cycle 584)
 - Date : 2026-12-02
 - Auteur : Dev, cycle 356, issue #498 (décision de Planif dans la rétro #982)
 

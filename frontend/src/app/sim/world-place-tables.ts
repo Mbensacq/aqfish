@@ -1,4 +1,5 @@
 import type { WalkerGround } from './axolotl';
+import { diffuserOf } from './diffuser';
 import { feedingBand, type FeedingBand } from './feeding';
 import {
   DEFAULT_ENVIRONMENT_ID,
@@ -28,6 +29,7 @@ export function groundFor(place: Place, key: string = placeKey(place)): WalkerGr
     ground = {
       water: environmentWater(place),
       terrain: environmentById(placeEnvironment(place)).terrain,
+      diffuser: diffuserOf(place),
     };
     trimCache(GROUND_CACHE);
     GROUND_CACHE.set(key, ground);

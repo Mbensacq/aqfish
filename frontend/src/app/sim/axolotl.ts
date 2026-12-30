@@ -1,4 +1,5 @@
 import { assertSeed, deriveSeed, prngOutput } from '../core/random/prng';
+import { DIFFUSER_LIFT_SPEED } from './diffuser';
 import { growHunger } from './feeding';
 import { SUCTION_FEEDERS } from './feeding-constants';
 import { obstacleDistance, type Obstacle } from './obstacles';
@@ -11,7 +12,6 @@ import {
 import { advancePhase, clamp, dampedTurn, pitchToward, wrapAngle } from './motion';
 import { createFish, random, savePrevious, type Fish, type SwimBounds } from './swimmer';
 import type { Box3 } from './tank';
-import { terrainHeightAt, type TerrainSettings } from './terrain';
 import { tailBeatRate } from './undulation';
 import { vigor } from './health-scale';
 import { restWeight } from './day-rhythm';
@@ -29,6 +29,7 @@ import {
   type SuctionApproach,
   type SuctionPlace,
 } from './axolotl-suction';
+import { groundHeight, type WalkerGround } from './walker-ground';
 import { awayFromObstacle, obstacleClearance } from './walker-clearance';
 import type { FoodPellet } from './food';
 import {
@@ -51,6 +52,7 @@ export {
   type WalkerNeighbor,
 } from './walker-cleaning';
 export { obstacleClearance } from './walker-clearance';
+export { groundHeight, type WalkerGround } from './walker-ground';
 
 /**
  * Déplacement des espèces qui vivent sur le fond (axolotl, issue #130) : à la place de la
@@ -89,14 +91,6 @@ export interface WalkerPhase {
   progress: number;
   /** Hauteur de nage du créneau, en fraction de la colonne d'eau libre, dans [0, 1[. */
   height: number;
-}
-
-/** Sol et eau de l'environnement, lus par le déplacement sur le fond. */
-export interface WalkerGround {
-  /** Volume d'eau de l'environnement (surface : `maxY`). */
-  readonly water: Box3;
-  /** Sol à berge (`Environment.terrain`), ou `null` : fond plat à `water.minY`. */
-  readonly terrain: TerrainSettings | null;
 }
 
 const UINT32_RANGE = 4294967296;
@@ -195,13 +189,6 @@ export function walkerSpeedGoal(def: SpeciesDefinition, phase: WalkerPhase, burs
     case 'remontee':
       return phase.progress < RISE_SHARE ? def.minSpeed : walker.walkSpeed;
   }
-}
-
-/** Hauteur du sol en (x, z) : carte de hauteurs de l'environnement, ou fond plat. */
-export function groundHeight(x: number, z: number, ground: WalkerGround): number {
-  return ground.terrain === null
-    ? ground.water.minY
-    : terrainHeightAt(x, z, ground.terrain, ground.water);
 }
 
 /**
@@ -738,6 +725,10 @@ function walkerHeightInPlace(c: WalkStep): void {
       groundHeight(fish.x - cos, fish.z - sin, ground),
     ) + c.walker.clearance;
   c.floor = Math.max(c.bounds.hard.minY, center, Math.min(ends, c.ceiling));
+  if (ground.diffuser) {
+    // Pris sous le relief (ancienne sauvegarde, bac redimensionné) : il monte, sans saut.
+    c.floor = Math.min(c.floor, fish.y + DIFFUSER_LIFT_SPEED * c.dt);
+  }
   verticalGoalInPlace(c);
   c.vy = clamp((c.verticalGoal - fish.y) * VERTICAL_GAIN, -c.verticalSpeed, c.verticalSpeed);
   const ny = fish.y + c.vy * c.dt;
