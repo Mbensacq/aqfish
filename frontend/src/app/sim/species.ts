@@ -786,6 +786,8 @@ export const AXOLOTL: SpeciesDefinition = {
  * - Durées, portées et hauteur des sauts, vitesse de nage, part du temps dans l'eau :
  *   **approximations de jeu**, pour des sauts lisibles à l'échelle du bac.
  * - Solitaire (pas de banc). Ne cherche pas la nourriture (nourrissage hors périmètre de #131).
+ * - Contour sombre d'un pixel au rendu (#144, `render/frog-outline-layer.ts`) : le dos vert se
+ *   confondait avec les plantes de la berge, vues de trois quarts ; taille et couleurs gardées.
  * - L'identifiant `grenouille` est conservé (sérialisé dans les sauvegardes, ADR 0064).
  */
 export const GRENOUILLE: SpeciesDefinition = {
