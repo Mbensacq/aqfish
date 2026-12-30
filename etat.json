@@ -21022,10 +21022,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (240/251 identiques, 10 vues du paludarium voulues, guide : 12 px connus) ; test e2e sonneur-contour ajouté (da01c151), CI verte ; suite unitaire et e2e complets non lancés en local ; pied Generated ajouté par l'environnement à la PR et à la revue, retrait sans effet ; commit d'état « qa en-cours » sous l'identité par défaut (#1414), non réécrit (branche partagée) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T13:37:50.332Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T14:29:35.015Z",
+          "note": "PR #1454 fusionnée → v1.72.0 (release OK), CI main verte, #144 fermée ; #1350 : job unitaire 9 min 09 (PR) puis 12 min 10 (main), marge toujours non prouvée, à trancher au c586 ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis ; verify non relancé en local (preuve : CI) ; commit d'état « qa en-cours » sous l'identité par défaut (1aa3ed9b, #1414), non réécrit"
         }
       },
       "metriques": {}
