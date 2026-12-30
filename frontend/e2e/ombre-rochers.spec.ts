@@ -28,14 +28,14 @@ async function shadePixels(page: Page): Promise<number> {
   );
 }
 
-/** Compte une fois la transition de caméra finie : deux relevés de suite égaux. */
+/** Compte la transition de caméra finie : deux relevés de suite proches (la scène reste animée). */
 async function settledShadePixels(page: Page): Promise<number> {
   let previous = -1;
   await expect
     .poll(async () => {
       const last = previous;
       previous = await shadePixels(page);
-      return previous === last;
+      return Math.abs(previous - last) < 150;
     })
     .toBe(true);
   return previous;
@@ -61,7 +61,7 @@ test.describe('Ombre au pied des rochers (#1455)', () => {
     await page.getByRole('button', { name: 'Terminer' }).click();
     await expect(host(page)).toHaveAttribute('data-aqfish-editing', 'false');
     await page.keyboard.press('1');
-    expect(await settledShadePixels(page)).toBeLessThan(before - 300);
+    expect(await settledShadePixels(page)).toBeLessThan(before - 600);
     expect(errors).toEqual([]);
   });
 });
