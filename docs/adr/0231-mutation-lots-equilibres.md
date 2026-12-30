@@ -1,4 +1,4 @@
-# 0228 — Mutation : lots équilibrés sur le temps mesuré, fichiers coûteux coupés
+# 0231 — Mutation : lots équilibrés sur le temps mesuré, fichiers coûteux coupés
 
 - Statut : acceptée
 - Date : 2026-12-29

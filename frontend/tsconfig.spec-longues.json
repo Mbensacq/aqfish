@@ -1,0 +1,10 @@
+/* Passe des simulations longues, sans couverture (`scripts/tests-couverture.mjs`, #1350). */
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/sim/**/*.spec.ts",
+    "src/app/sim/testing/**/*.ts",
+    "src/test-setup.ts"
+  ]
+}

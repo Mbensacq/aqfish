@@ -175,7 +175,14 @@ export function buildVoxelMesh<C extends RockCell>(
   };
 }
 
-function smoothNormals(positions: readonly number[], normals: readonly number[]): Float32Array {
+/**
+ * Normales lissées d'un maillage non indexé : chaque sommet reçoit la moyenne normée des normales
+ * des sommets à la même position (coque de contour sans trou aux arêtes).
+ */
+export function smoothNormals(
+  positions: ArrayLike<number>,
+  normals: ArrayLike<number>,
+): Float32Array {
   const sums = new Map<string, [number, number, number]>();
   const keyAt = (n: number): string =>
     `${positions[n].toFixed(6)},${positions[n + 1].toFixed(6)},${positions[n + 2].toFixed(6)}`;

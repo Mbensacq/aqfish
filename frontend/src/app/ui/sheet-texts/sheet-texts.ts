@@ -213,9 +213,9 @@ function milieuNoteIn(t: Translate, id: SpeciesId): string | null {
 }
 
 /**
- * Mises en garde de la fiche de `id` (`sheetNotes`) dans la langue de `t` : celle du milieu en
+ * Notes de la fiche de `id` (`sheetNotes`) dans la langue de `t` : celle du milieu en
  * tête pour un amphibien semi-terrestre, puis les autres par leur numéro dans la fiche. Une clé
- * absente laisse le texte de `sim/` : aucune mise en garde ne disparaît.
+ * absente laisse le texte de `sim/` : aucune note ne disparaît.
  */
 export function sheetNotesIn(t: Translate, id: SpeciesId): readonly NoteRow[] {
   const milieu = milieuNoteIn(t, id);
@@ -223,6 +223,6 @@ export function sheetNotesIn(t: Translate, id: SpeciesId): readonly NoteRow[] {
   return speciesSheet(id).notes.map((entry, index) => {
     const key = `sheetText.note.${id}.${index + offset}`;
     const text = index === 0 && milieu !== null ? milieu : isMessageKey(key) ? t(key) : entry.text;
-    return { text, ...sheetStatusView(t, entry.status) };
+    return { kind: entry.kind, text, ...sheetStatusView(t, entry.status) };
   });
 }

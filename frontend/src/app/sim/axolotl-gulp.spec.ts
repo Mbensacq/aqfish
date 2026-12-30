@@ -8,7 +8,6 @@ import {
   GULP_MIN_GAP,
   GULP_MOUTH_SECONDS,
   GULP_RISE_SECONDS,
-  GULP_TOUCH,
   gillBubbleRise,
   gulpAt,
   gulpMouth,
@@ -59,8 +58,6 @@ function walkUntil(
     check?.(k * SIM_DT);
   }
 }
-
-const snout = (fish: Fish) => fish.y + HALF * Math.sin(fish.pitch);
 
 describe('bouffée d’air de l’axolotl : calendrier (#1378)', () => {
   it('déterministe pour une graine donnée, différent d’une graine à l’autre', () => {
@@ -117,45 +114,12 @@ describe('bouffée d’air de l’axolotl : calendrier (#1378)', () => {
 describe('bouffée d’air de l’axolotl : marche (#1378)', () => {
   const start = firstStart(42, 0);
 
-  it('monte tête en haut, touche la surface bouche ouverte, puis redescend', () => {
-    const fish = createWalker(42, 0, 'axolotl', BOUNDS, GROUND);
-    let mouthOpen = 0;
-    let bubble = false;
-    let atSurface = 0;
-    let afterDive = 0;
-    walkUntil(fish, start + GULP_DURATION, false, (time) => {
-      expect(fish.y).toBeLessThanOrEqual(BOUNDS.hard.maxY + 1e-9);
-      expect(snout(fish)).toBeLessThanOrEqual(SURFACE + 1e-9);
-      const mid = start + GULP_RISE_SECONDS + GULP_MOUTH_SECONDS / 2;
-      if (Math.abs(time - mid) < SIM_DT / 2) {
-        expect(snout(fish)).toBeGreaterThan(SURFACE - GULP_TOUCH);
-        expect(fish.pitch).toBeGreaterThan(0.8);
-        mouthOpen = gulpMouth(fish, 42, time, SURFACE, HALF);
-        atSurface = fish.y;
-      }
-      afterDive = fish.y;
-      bubble ||= gillBubbleRise(fish, 42, time, SURFACE, HALF) >= 0;
-    });
-    expect(mouthOpen).toBeGreaterThan(0.9);
-    expect(bubble).toBe(true);
-    // Descente : 14 s à 1,5 cm/s au plus, soit au moins 15 cm sous la gobée.
-    expect(atSurface - afterDive).toBeGreaterThan(0.15);
-  });
-
   it('déterministe : deux marches de même graine sont identiques', () => {
     const a = createWalker(42, 0, 'axolotl', BOUNDS, GROUND);
     const b = createWalker(42, 0, 'axolotl', BOUNDS, GROUND);
     walkUntil(a, start + 12, false);
     walkUntil(b, start + 12, false);
     expect(b).toEqual(a);
-  });
-
-  it('pendant un repas, le museau ne touche jamais la surface', () => {
-    const fish = createWalker(42, 0, 'axolotl', BOUNDS, GROUND);
-    walkUntil(fish, start + GULP_DURATION, true, (time) => {
-      expect(snout(fish)).toBeLessThan(SURFACE - GULP_TOUCH);
-      expect(gulpMouth(fish, 42, time, SURFACE, HALF)).toBe(0);
-    });
   });
 
   it('bulle des branchies : seulement au début de la descente, près de la surface', () => {

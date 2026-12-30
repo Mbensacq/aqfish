@@ -287,6 +287,22 @@ describe('SpeciesWiki, lot 2/2 (#291)', () => {
     );
   });
 
+  it('note d’information du néon (#1440) : ni ton ni mot de mise en garde', async () => {
+    await click('[data-wiki-species="neon"]');
+    expect(all('[data-wiki-note]').map((n) => n.getAttribute('data-wiki-note'))).toEqual([
+      'information',
+    ]);
+    expect(q('[data-wiki-note]')!.textContent).toMatch(/^\s*Les néons d’élevage/);
+    expect(q('[data-wiki-note] strong')).toBeNull();
+  });
+
+  it('mise en garde du kuhli (#1440) : annoncée en toutes lettres', async () => {
+    await click('[data-wiki-species="kuhli"]');
+    const caution = q('[data-wiki-note="caution"]')!;
+    expect(caution.querySelector('strong')?.textContent).toBe('Mise en garde');
+    expect(caution.textContent).toContain('sol fin et cachettes indispensables');
+  });
+
   it('fiche complète (#484) : dureté, durée de vie et seuils azotés, chacun avec son statut', async () => {
     await click('[data-wiki-species="neon"]');
     expect(all('[data-wiki-detail]').map((r) => r.getAttribute('data-wiki-detail'))).toEqual([

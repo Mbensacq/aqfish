@@ -44,7 +44,7 @@ haut de sa section.
   #1350) : inutile de relancer la suite entière à chaque essai. Mesurer une fois les specs légères
   de `sim/` ensemble (3 min 30 s), puis chaque spec lourde seule (65 specs, 15 min sur deux cœurs) :
   `npx vitest run --globals --maxWorkers=1 --config vitest.mutation.config.ts --coverage
---coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
+  --coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
   `coverage-final.json` : une ligne absente de la base et des autres specs est couverte par elle
   seule. Le temps d'une spec de module tient presque toujours dans un à neuf tests, et ses lignes
   propres dans les tests courts : les tests longs vont dans `<module>-simulation-longue.spec.ts`
@@ -688,7 +688,7 @@ haut de sa section.
   coder échoue (ou réussit) sur un état mélangé. Attendre sa fin, ou la lancer dans un autre
   worktree. (2026-11-19)
 - **Mutation hebdomadaire en CI** (décision de Mathis du 2026-11-12, #444) : le workflow
-  `Mutation hebdomadaire` mute tout `src/app/sim` chaque dimanche en 40 lots (ADR 0228) et publie le bilan
+  `Mutation hebdomadaire` mute tout `src/app/sim` chaque dimanche en 40 lots (ADR 0231) et publie le bilan
   par fichier sur la branche `equipe` (`mutation/hebdo/AAAA-MM-JJ.md`, `dernier.json`, trié du
   plus faible score au plus fort). Pour un cycle de dette sur la mutation : partir de ce bilan
   plutôt que de relancer Stryker sur un gros fichier ; pour vérifier un correctif, ne muter que
@@ -1131,6 +1131,31 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Durée du job unitaire : ce qui compte et les fausses pistes mesurées** (cycle 579, #1350) :
+  - `environment 433s` dans la ligne `Duration` de `ng test` n'est pas du temps perdu : avec
+    `isolate: false`, jsdom est chargé une fois par processus, mais Vitest recompte cette durée
+    pour chaque fichier. Passer `sim/` en environnement `node` ne gagne donc rien (40 fichiers :
+    22,7 s contre 23,0 s).
+  - Sans effet non plus, mesuré en local : couverture v8 binaire (`callCount: false`, 41,5 s au
+    lieu de 42,1 s, et des branches perdues), `--max-semi-space-size=64` (42,2 s au lieu de
+    42,5 s), Vitest sans le constructeur Angular (40 % plus lent : modules non regroupés).
+  - Une passe de `ng test` compile tout le programme de `tsconfig.spec.json`, interface comprise,
+    même avec `--include` : 35 s en local, 7 s avec un programme réduit
+    (`tsconfig.spec-longues.json`, option `--ts-config`).
+  - Sans cache de durées (en CI), Vitest lance les fichiers du plus gros au plus petit :
+    `world-feeder-graines-4-6.spec.ts` (106 octets, 115 s) partait en dernier et finissait seule.
+    `PLUS_LONGUES` (`scripts/tests-couverture.mjs`) la met en tête, par `vitest.longues.config.ts`.
+    En local, le cache cache le problème : comparer avec `CI=1`.
+  - Une spec lourde l'est par quelques tests qui font avancer un monde : les tests de plus de
+    1,5 s du journal du job sont ceux à sortir dans `<module>-simulation-longue.spec.ts`. Ne pas
+    y dupliquer de gros jeux de données (`save-caracterisation` : 1 650 lignes, laissée couverte).
+
+  (2026-12-30)
+- **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
+  `scripts/tests-couverture.mjs`) : oubliée, elle tourne avec la couverture (20 cas de 900 s au
+  récif : 434 s, job unitaire annulé à 20 min) et `tests-couverture.test.mjs` échoue. Ce contrôle
+  ne passe pas par `ng test` : lancer `node --test scripts/*.test.mjs` avant de pousser.
+  (2026-12-30)
 - **`time=` d'une capture de `DAY_CAPTURES` est ignoré** (cycle 526, #1327) : la boucle de
   `e2e/captures.spec.ts` écrit `time=${TIME_SECONDS}` **avant** la requête de la capture, et
   `URLSearchParams.get` lit le premier paramètre répété (comme `camera=`, que la boucle omet
@@ -1828,7 +1853,13 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   secondes : 18, 51, 91, 115, 334, 441, 320, 44, 71, 50, 54, 138. Les lots 5, 6 et 7 (`flocking.ts`,
   `swim-steering.ts`, `avoidance.ts`) risquent encore de dépasser 340 min : au lot 6, 36 mutants sur
   2 847 ont pris 9 min 17 s à deux processus, soit environ 12 h pour le lot. (2026-12-28)
-- **Mutation : relever les coûts des lots** (cycle 573, #1323, ADR 0228) :
+- **Mutation : un filtre composé survit si une autre condition écarte déjà le leurre** (cycle
+  580, #1451) : dans `paradePartner` (`guppy-parade.ts`), le néon ne prouvait pas le filtre
+  d'espèce, car `isFemale` l'écarte aussi. Chaque leurre doit ne tomber que sous **une**
+  condition : une femelle platy pour l'espèce, une femelle passée en premier argument pour
+  « soi-même ». Deux équivalents restent dans `clamp` : `v <= min` et `v >= max` (à la borne,
+  les deux branches rendent la même valeur). 83,82 % → **97,06 %**. (2026-12-30)
+- **Mutation : relever les coûts des lots** (cycle 573, #1323, ADR 0231) :
   `scripts/mutation-couts.json` donne les secondes de test par fichier, somme des `netTime` du plan de
   Stryker (rapporteur temporaire, `onMutationTestingPlanReady`, entrée « `ignoreStatic` » plus haut).
   Relevé en local sur les 12 anciens lots : 5 à 16 min par lot. Un fichier qui n'y est pas compte pour
@@ -1936,6 +1967,26 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Comparer des étages de nage (`depth`) dans un même processus : le premier gagne** (cycle 578,
+  #424) : les bornes de nage sont gardées en cache par espèce, donc modifier `SPECIES.x.depth` entre
+  deux mondes ne change rien et tous les réglages donnent les mêmes chiffres. Un processus par
+  réglage. Et une capture ne montre qu'un instant : 1 à 2 points d'étage y déplacent tout le banc.
+  Choisir d'abord sur la mesure (plusieurs graines), puis regarder les captures. (2026-12-30)
+- **Poisson qui tourne sur place : mesurer le séjour dans un petit rayon, sur beaucoup de graines**
+  (cycle 577, #424) : la distance nagée reste normale et une seule graine trompe (la 101 donnait
+  130 s, la 2 et la 11 tout le relevé). Compter la plus longue suite de positions tenant dans 5 cm
+  de rayon, sur 900 s, avec et sans voisins. Les trajectoires sont chaotiques : un réglage qui
+  paraît meilleur sur 14 graines peut être un hasard, le vérifier sur d'autres. (2026-12-30)
+- **Évitement qui pousse un poisson dans un corail : regarder la normale du bout de la prospection**
+  (cycle 577, #424, déjà vu en #1356) : à moins de 8 cm d'une boîte, le point visé tombe dedans et
+  sa face la plus proche peut être celle d'en face. Au contact, prendre la force à la position du
+  poisson (`obstaclePush`, `sim/swim-steering.ts`), réservée aux espèces concernées. (2026-12-30)
+- **Poisson trop haut : chercher un rival dessous avant un obstacle** (cycle 576, #424) : la blennie
+  survolait les coraux, et l'évitement semblait en cause ; mais les montées au-delà de 40 % venaient
+  de la distance minimale entre rivaux (`enforceRivalDistance`), un gramma plus bas la portant sur
+  son dos. Pour les séparer : comparer à chaque pas `y − py` à `sin(pitch) · speed · dt` ; l'écart
+  est ce qui déplace le poisson hors de sa nage. Une seule graine ne suffit pas : le défaut n'est
+  net que dans un récif peuplé, sur 5 graines sur 12. (2026-12-29)
 - **Le décor de départ dépasse d'un centimètre sa borne d'emprise** (cycle 554, #185) : une
   grande plante du bac tropical est à z = −0,19, `clampDecorPosition` l'accepte jusqu'à −0,180.
   Tout redimensionnement, même de la seule hauteur, l'y ramène : comparer à la position bornée,
@@ -2624,12 +2675,19 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Contour par coque inversée sur un animal concave : traits noirs en plein corps** (cycle 581,
+  #144) : dessinée au rang de l'animal avec test de profondeur, la coque des cuisses et de la tête
+  du sonneur dépassait devant le dos et cachait les taches et le ventre rouge. Remède : la dessiner
+  juste **avant** l'animal (`renderOrder` entre le décor et les poissons) avec
+  `depthWrite = false` : l'animal la recouvre partout, seul le liseré extérieur reste. Le contour
+  du décor accepte aussi un `InstancedMesh` (`USE_INSTANCING` dans son shader). (2026-12-30)
 - **Fond CSS posé sur un curseur natif (`input type="range"`) : jamais peint par Chromium**
   (cycle 570, #204) : `getComputedStyle` rend bien le `background`, mais rien ne s'affiche tant
   que l'apparence native est gardée (`accent-color`) ; seul un test sur l'image le montre. Poser
   la marque sur une enveloppe (`.population__slider`, `population-section.scss`), derrière la
   piste. Le centre du pouce (16 px) va de 8 px à la largeur moins 8 px, pas de 0 à 100 %.
-  (2026-12-29)
+  En couleurs forcées (`forced-colors: active`), les dégradés ne sont pas peints : doubler la
+  marque par des bords en couleurs système, sur un pseudo-élément (#1438). (2026-12-29)
 - **Plantes noires dans un grand bac : le contour, pas la lumière** (cycle 554, #185) : la
   caméra recule pour cadrer un bac de 200 × 90 × 90, un voxel de plante (8 mm) passe sous le
   pixel de scène, et la coque de contour, toujours d'un pixel, recouvre presque toutes les

@@ -177,6 +177,20 @@ describe('Interface en anglais : sections du panneau, seconde moitié (#1037)', 
     );
   });
 
+  it.each([
+    [0, '0 neon tetras'],
+    [1, '1 neon tetra'],
+    [2, '2 neon tetras'],
+  ])('« Population » : curseur à %i, nom accordé en anglais (#1437)', (neon, expected) => {
+    const fixture = render(PopulationSection, {
+      population: { ...NO_FISH, neon },
+      populationMax: { ...NO_FISH, neon: 40 },
+    });
+    expect(attrOf(fixture.nativeElement, '[data-count-slider="neon"]', 'aria-valuetext')).toBe(
+      expected,
+    );
+  });
+
   it('« Population » : messages d’un milieu sans espèce ou d’un filtre vide', () => {
     const fixture = render(PopulationSection, { population: NO_FISH, populationMax: MAX });
     const root = click(fixture, '[data-population-filter="bac"]');

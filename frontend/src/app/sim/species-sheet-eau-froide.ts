@@ -1,4 +1,4 @@
-import { approx, gh, note, range, source, sourced } from './sheet-field';
+import { approx, gh, info, note, range, source, sourced } from './sheet-field';
 import type { SpeciesId } from './species';
 import type { SheetData } from './species-sheet';
 
@@ -53,7 +53,7 @@ export const COLD_WATER_SHEET_DATA: Readonly<
       ),
       // Frai (#675) : seuil de 15 °C et ponte dans la végétation sourcés (FishKeeper) ; rythme,
       // nombre d'œufs, incubation, haut de plage (22 °C) et nénuphars : approximations de jeu.
-      note(
+      info(
         'Reproduction : fraie dès 15 °C, quand l’eau se réchauffe ; œufs déposés dans la végétation aquatique, éclosion en 48 à 72 h ; dans le jeu, le groupe nourri pond sous les nénuphars ou au pied des plantes, et les adultes mangent les œufs qu’ils croisent',
         source(`${FK_ROUGE} (rythme et nombre d’œufs : approximation de jeu)`),
       ),

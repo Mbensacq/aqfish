@@ -36,6 +36,7 @@ export const SECTIONS_FR = {
   'population.remove.feminine': 'Retirer une {name}',
   // Fiche d'une espèce (#237).
   'sheet.title': 'Fiche : {name}',
+  'sheet.caution': 'Mise en garde',
   'sheet.close': 'Fermer la fiche',
   // Groupe « Quarantaine » (#547, #553).
   'quarantine.tank': 'Bac de quarantaine',

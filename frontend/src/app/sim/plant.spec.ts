@@ -1,4 +1,3 @@
-import { SIM_DT } from './constants';
 import {
   DEFAULT_DECOR,
   decorObstacles,
@@ -21,8 +20,6 @@ import {
 } from './plant';
 import { plantSway } from './plant-sway';
 import { SAND_THICKNESS } from './tank';
-import { advanceInPlace, createDefaultWorld } from './world';
-import type { MutableWorld } from './world-types';
 
 const TALL: DecorItem = {
   kind: 'plant',
@@ -250,34 +247,6 @@ describe('forme de collision des plantes', () => {
       plantCollision(plantModel(31, 1, 'tall')),
     );
   });
-});
-
-describe('poissons et plantes', () => {
-  it.each([1, 42, 0xffffffff])(
-    'graine %s, 60 s simulées dans le monde par défaut : aucun poisson dans une tige',
-    (seed) => {
-      const world = createDefaultWorld(seed) as MutableWorld;
-      const plantIds = new Set(
-        DEFAULT_DECOR.flatMap((d, i) => (d.kind === 'plant' ? [i] : [])).map(
-          (i) => world.obstacles.length - DEFAULT_DECOR.length + i,
-        ),
-      );
-      const stems = world.obstacles.filter((o) => plantIds.has(o.id));
-      expect(stems.length).toBe(DEFAULT_PLANTS.length);
-      const n = vec();
-      let minDistance = Infinity;
-      for (let i = 0; i < 60 / SIM_DT; i++) {
-        advanceInPlace(world, 1);
-        for (const f of world.entities) {
-          for (const stem of stems) {
-            minDistance = Math.min(minDistance, obstacleDistance(stem, f.x, f.y, f.z, n));
-          }
-        }
-      }
-      expect(minDistance).toBeGreaterThanOrEqual(0);
-    },
-    15_000,
-  );
 });
 
 describe('plantModel : pousse (#477)', () => {

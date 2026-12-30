@@ -44,6 +44,9 @@ d'état ci-dessus.
 L'humeur de l'animal suivi (#909) aussi : malade en danger, affamé et craintif à surveiller,
 paisible en bon, curieux à l'encre, toujours avec son mot et une icône en pixels de 7 × 7
 (`ui/follow/follow-mood.ts`, contraste vérifié par le même test).
+Les notes d'une fiche d'espèce (#1440) suivent la nature portée par la donnée (`NoteKind`,
+`sim/sheet-field.ts`) : une information reste à l'encre, une mise en garde prend « à surveiller »
+et s'annonce par les mots « Mise en garde ». Dans le doute, une note est une mise en garde.
 
 Pourquoi garder une interface sombre : c'est un choix de sujet, pas un réflexe. On regarde
 un aquarium dans une pièce peu éclairée ; une interface claire éblouirait à côté du bac. Mais

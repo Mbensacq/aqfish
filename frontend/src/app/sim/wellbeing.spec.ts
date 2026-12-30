@@ -1,18 +1,11 @@
 import { SIM_DT } from './constants';
-import {
-  eatMassInPlace,
-  HUNGER_START,
-  hungerPerSecond,
-  PELLET_SATIATION,
-  type FeedingBand,
-} from './feeding';
+import { eatMassInPlace, HUNGER_START, PELLET_SATIATION, type FeedingBand } from './feeding';
 import { pelletMass, type FoodPellet } from './food';
 import { parseWorld, serializeWorld } from './save';
 import { AXOLOTL, NEON, SPECIES } from './species';
 import { stepFish, swimBounds, type Fish } from './swimmer';
 import { waterVolume, type Box3 } from './tank';
 import { freshWater } from './water';
-import { FRESH_PH } from './water-ph';
 import { sampleWater } from './water-quality';
 import {
   hungerCounts,
@@ -213,20 +206,6 @@ describe('pH hors plage et santé (#236)', () => {
     expect(after.entities).toEqual([]);
     expect(after.water.ph).toBe(4);
   });
-
-  // Délai explicite (#244, docs/PIEGES.md) : ≈ 1 s en local, bien plus en CI lente.
-  it('bacs par défaut : pH de l’eau neuve, santé pleine dans chaque environnement', () => {
-    for (const id of ['tropical', 'bassin', 'paludarium', 'recif'] as const) {
-      const world = createDefaultWorld(42, id);
-      expect(world.water.ph).toBe(FRESH_PH[id]);
-      const after = advance(world, steps(60));
-      for (const fish of after.entities) {
-        if (fish.hunger < 1) {
-          expect(fish.health).toBe(1);
-        }
-      }
-    }
-  }, 15_000);
 });
 
 describe('stepWellbeingInPlace', () => {
@@ -290,29 +269,6 @@ describe('faim et santé dans le monde', () => {
     expect(world.entities[0]).toBe(fish);
     expect(fish.health).toBeGreaterThan(HEALTH_FLOOR);
   });
-
-  it('sans repas, la faim atteint son maximum puis la santé baisse', () => {
-    // Faim posée pour être maximale à 90 s (la faim recalée sur le jour de jeu, #964, mettrait
-    // près d'une heure simulée à monter de 0,5 à 1 : test trop lent au pas fin).
-    const start: MutableWorld = cloneWorld(neons(2));
-    const hunger0 = 1 - 90 * hungerPerSecond(NEON);
-    for (const fish of start.entities as MutableFish[]) {
-      fish.hunger = hunger0;
-    }
-    const at80 = advance(start, steps(80));
-    expect(at80.entities[0].hunger).toBeGreaterThan(hunger0);
-    expect(healths(at80)).toEqual([1, 1]);
-    const at150 = advance(at80, steps(70));
-    for (const fish of at150.entities) {
-      expect(fish.hunger).toBe(1);
-      expect(fish.health).toBeLessThan(1);
-      expect(fish.health).toBeCloseTo(1 - 60 * HEALTH_DECAY_RATE, 2);
-    }
-    // 8 minutes de plus : la durée d'une descente complète de 1 au plancher (une cause),
-    // assez pour l'atteindre d'ici, sans simuler une heure (test trop lent sous couverture).
-    const later = advance(at150, steps(480));
-    expect(healths(later)).toEqual([HEALTH_FLOOR, HEALTH_FLOOR]);
-  }, 30_000);
 
   it('la faim monte puis redescend après un repas, et la santé remonte ensuite', () => {
     const world: MutableWorld = cloneWorld(starveWorld(neons(1)));

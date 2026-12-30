@@ -34,6 +34,7 @@ export const SECTIONS_EN: Readonly<Record<keyof typeof SECTIONS_FR, string>> = {
   'population.remove.feminine': 'Remove one {name}',
   // Species sheet (#237).
   'sheet.title': 'Sheet: {name}',
+  'sheet.caution': 'Caution',
   'sheet.close': 'Close the sheet',
   // "Quarantine" group (#547, #553).
   'quarantine.tank': 'Quarantine tank',

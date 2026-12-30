@@ -1,4 +1,4 @@
-// Lots de la mutation hebdomadaire de `src/app/sim` (#1323, ADR 0228, docs/PIEGES.md).
+// Lots de la mutation hebdomadaire de `src/app/sim` (#1323, ADR 0231, docs/PIEGES.md).
 //
 // Répartir les fichiers par nombre de lignes donnait des lots de durées très inégales : quelques
 // fichiers relancent presque toutes les simulations pour chaque mutant, et leur lot était annulé

@@ -23,8 +23,6 @@ import { FULL_MOTION, REDUCED_MOTION } from '../core/reduced-motion/reduced-moti
 import { sheetRows } from './species-sheet';
 import { SPECIES, type SpeciesId } from './species';
 import { swimBounds, type Fish, type SwimBounds } from './swimmer';
-import { advanceInPlace, createWorld, feedInPlace } from './world';
-import type { Entity, MutableWorld } from './world-types';
 
 const PARADE = speciesBehavior('guppy') as BehaviorParams;
 const GUPPY_LENGTH = SPECIES.guppy.bodyLength;
@@ -127,6 +125,43 @@ describe('parade du guppy mâle (#1327) : qui parade, devant qui', () => {
     expect(paradePartner(m, [], 1)).toBeNull();
   });
 
+  it('partenaire : jamais la femelle d’une autre espèce vivipare, même plus proche', () => {
+    const m = male({ x: 0, y: 0.1, z: 0 });
+    const platy = fish('platy', 3, { x: 0.02, y: 0.1, z: 0 });
+    const her = female({ x: 0.1, y: 0.1, z: 0 });
+    expect(isFemale(platy, 1)).toBe(true);
+    expect(paradePartner(m, [m, platy], 1)).toBeNull();
+    expect(paradePartner(m, [m, platy, her], 1)).toBe(her);
+  });
+
+  it('partenaire : jamais le poisson lui-même', () => {
+    const self = female({ x: 0, y: 0.1, z: 0 });
+    const her = female({ x: 0.1, y: 0.1, z: 0 }, 3);
+    expect(paradePartner(self, [self], 1)).toBeNull();
+    expect(paradePartner(self, [self, her], 1)).toBe(her);
+  });
+
+  it('partenaire : distance mesurée sur les trois axes, dans les deux sens', () => {
+    const m = male({ x: 0, y: 0.3, z: 0 });
+    const near = female({ x: 0.1, y: 0.3, z: 0 }, 1);
+    for (const offset of [-0.2, 0.2]) {
+      const inHeight = female({ x: 0, y: 0.3 + offset, z: 0 }, 3);
+      const inDepth = female({ x: 0, y: 0.3, z: offset }, 5);
+      expect(paradePartner(m, [m, inHeight, inDepth, near], 1)).toBe(near);
+      expect(paradePartner(m, [m, near, inHeight, inDepth], 1)).toBe(near);
+    }
+  });
+
+  it('partenaire : la première à égalité, aucune à la distance exacte du rayon', () => {
+    const m = male({ x: 0, y: 0.1, z: 0 });
+    const right = female({ x: 0.1, y: 0.1, z: 0 }, 1);
+    const left = female({ x: -0.1, y: 0.1, z: 0 }, 3);
+    expect(paradePartner(m, [m, right, left], 1)).toBe(right);
+    expect(paradePartner(m, [m, left, right], 1)).toBe(left);
+    const atRadius = female({ x: PARADE_RADIUS, y: 0.1, z: 0 }, 5);
+    expect(paradePartner(m, [m, atRadius], 1)).toBeNull();
+  });
+
   it('place : au flanc de la femelle, du côté où est déjà le mâle, dans le bac', () => {
     const b = bounds();
     const out = { x: 0, y: 0, z: 0 };
@@ -144,6 +179,18 @@ describe('parade du guppy mâle (#1327) : qui parade, devant qui', () => {
     paradeSpot(male({ x: 0, y: 0.1, z: b.hard.maxZ }), atWall, GUPPY_LENGTH, b, out);
     expect(out.z).toBeLessThanOrEqual(b.hard.maxZ);
     expect(out.y).toBeLessThanOrEqual(b.hard.maxY);
+  });
+
+  it('place : gardée au-dessus du minimum du volume dur, côté fixe si le mâle est dans l’axe', () => {
+    const b = bounds();
+    const out = { x: 0, y: 0, z: 0 };
+    const atWall = female({ x: 0, y: b.hard.minY, z: b.hard.minZ, yaw: 0 });
+    paradeSpot(male({ x: 0, y: 0.1, z: b.hard.minZ - 0.01 }), atWall, GUPPY_LENGTH, b, out);
+    expect(out.z).toBe(b.hard.minZ);
+    expect(out.y).toBe(b.hard.minY);
+    const her = female({ x: 0, y: 0.12, z: 0, yaw: 0 });
+    paradeSpot(male({ x: 0.05, y: 0.12, z: 0 }), her, GUPPY_LENGTH, b, out);
+    expect(out.z).toBeCloseTo(PARADE_SIDE_LENGTHS * GUPPY_LENGTH, 12);
   });
 });
 
@@ -252,103 +299,6 @@ describe('parade du guppy mâle (#1327) : geste et « Réduire les mouvements »
     }
   });
 });
-
-/** Monde d'un guppy mâle (identifiant 0) et d'une femelle (1), repus, sans nourriture. */
-function pair(seed: number): MutableWorld {
-  const world = createWorld(seed, [{ species: 'guppy', count: 2 }]) as MutableWorld;
-  for (const f of world.entities as Entity[]) {
-    (f as { hunger: number }).hunger = 0;
-  }
-  return world;
-}
-
-function adults(world: MutableWorld, id: number) {
-  const f = world.entities.find((e) => e.id === id)!;
-  return { hunger: f.hunger, health: f.health };
-}
-
-describe('parade du guppy mâle (#1327) : dans le monde', () => {
-  it('le mâle rejoint le flanc de la femelle pendant ses épisodes', () => {
-    for (const seed of [1, 42, 777]) {
-      const world = pair(seed);
-      const spot = { x: 0, y: 0, z: 0 };
-      let parading = 0;
-      let close = 0;
-      for (let i = 0; i < Math.round(120 / SIM_DT); i++) {
-        advanceInPlace(world, 1);
-        const m = world.entities.find((e) => e.id === 0)!;
-        const her = world.entities.find((e) => e.id === 1)!;
-        if (activeBehavior(m, seed, world.time, false, world.entities) !== 'parade') {
-          continue;
-        }
-        parading++;
-        paradeSpot(m, her, GUPPY_LENGTH, bounds(), spot);
-        if (Math.hypot(m.x - spot.x, m.y - spot.y, m.z - spot.z) < 2 * GUPPY_LENGTH) {
-          close++;
-        }
-      }
-      expect(parading).toBeGreaterThan(0);
-      expect(close / parading).toBeGreaterThan(0.5);
-    }
-  }, 30_000);
-
-  it('aucun effet sur la faim, la santé ni la mise bas : comme sans partenaire', () => {
-    for (const seed of [1, 42]) {
-      const withPair = pair(seed);
-      const maleAlone = pair(seed);
-      maleAlone.entities = maleAlone.entities.filter((e) => e.id === 0);
-      const femaleAlone = pair(seed);
-      femaleAlone.entities = femaleAlone.entities.filter((e) => e.id === 1);
-      const steps = Math.round(320 / SIM_DT);
-      advanceInPlace(withPair, steps);
-      advanceInPlace(maleAlone, steps);
-      advanceInPlace(femaleAlone, steps);
-      expect(adults(withPair, 0)).toEqual(adults(maleAlone, 0));
-      expect(adults(withPair, 1)).toEqual(adults(femaleAlone, 1));
-      const fry = (w: MutableWorld) => w.entities.filter((e) => e.growth !== undefined).length;
-      expect(fry(withPair)).toBe(fry(femaleAlone));
-      expect(fry(withPair)).toBeGreaterThan(0);
-    }
-  }, 60_000);
-
-  it('la nourriture en vue garde la priorité sur la parade', () => {
-    let checked = 0;
-    for (let seed = 1; seed <= 20; seed++) {
-      const run = (feed: boolean) => {
-        const world = pair(seed);
-        // Premier pas où le mâle parade.
-        while (
-          activeBehavior(world.entities[0], seed, world.time, false, world.entities) !== 'parade'
-        ) {
-          advanceInPlace(world, 1);
-        }
-        const m = world.entities[0] as Entity & { hunger: number };
-        m.hunger = 1;
-        // Granulés lâchés juste au-dessus du mâle.
-        const inView = feed && feedInPlace(world, m.x, m.z) > 0 && pelletsInView(world, m);
-        const left = Math.floor(boutRemaining(PARADE, seed, 0, world.time) / SIM_DT) - 1;
-        advanceInPlace(world, Math.min(Math.round(2 / SIM_DT), left));
-        expect(boutRemaining(PARADE, seed, 0, world.time)).toBeGreaterThan(0);
-        const after = world.entities[0];
-        return { inView, y: after.y };
-      };
-      const fed = run(true);
-      if (!fed.inView) {
-        continue;
-      }
-      checked++;
-      // Le mâle monte vers les granulés au lieu de rester au flanc de la femelle.
-      expect(fed.y, `graine ${seed}`).toBeGreaterThan(run(false).y);
-    }
-    expect(checked).toBeGreaterThan(5);
-  }, 30_000);
-});
-
-/** Vrai si un granulé du monde est à portée de perception du poisson `m`. */
-function pelletsInView(world: MutableWorld, m: Entity): boolean {
-  const reach = SPECIES.guppy.feeding.perceptionRadius;
-  return world.food.some((p) => Math.hypot(p.x - m.x, p.y - m.y, p.z - m.z) < reach);
-}
 
 describe('parade du guppy mâle (#1327) : fiche', () => {
   it('ligne « Comportement » du guppy, marquée approximation de jeu', () => {

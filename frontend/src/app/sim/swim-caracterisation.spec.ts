@@ -37,12 +37,14 @@ const EXPECTED: Partial<Record<SpeciesId, string>> = {
   ancistrus: '0e7e4a820e9b4c',
   // Marche plus près du décor, sans s'y figer (#1411).
   axolotl: '1de6832d066230',
-  blennie: '0c48f016e263ee',
+  // Contourne les obstacles au-dessus de son étage (#424, ADR 0228) et quitte une poche (ADR 0229).
+  blennie: '191a2d8b2ddeb6',
   braise: '022a4061d38ef0',
   // Pause de broutage au début de chaque marche (#1365), parfois contre la vitre (#1374).
   cerise: '0bac314414384c',
   chirurgien: '1e6c085ee04c57',
-  chromis: '0650be60c049fa',
+  // Étage relevé au-dessus de celui des chirurgiens (#424, ADR 0230).
+  chromis: '01b74fa45597af',
   clown: '112e0c6b219e7c',
   // Cycle 514 (#1324) : remontée d'air jusqu'à la surface.
   corydora: '02a7a0b58fb326',

@@ -80,8 +80,15 @@ const OUTLINE_VERTEX = /* glsl */ `
 uniform vec2 uResolution;
 uniform float uWidth;
 void main() {
-  vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  vec3 viewNormal = normalize(normalMatrix * normal);
+  vec4 local = vec4(position, 1.0);
+  vec3 localNormal = normal;
+  #ifdef USE_INSTANCING
+    // Coque instanciée (sonneurs, #144) : rotation et échelle uniforme par instance.
+    local = instanceMatrix * local;
+    localNormal = mat3(instanceMatrix) * localNormal;
+  #endif
+  vec4 clip = projectionMatrix * modelViewMatrix * local;
+  vec3 viewNormal = normalize(normalMatrix * localNormal);
   vec2 dir = (projectionMatrix * vec4(viewNormal, 0.0)).xy;
   float len = length(dir);
   if (len > 1e-6) {

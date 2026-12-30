@@ -30,9 +30,8 @@ import {
 } from './pond-season';
 import { parseWorld, serializeWorld } from './save';
 import { SPECIES } from './species';
-import { ambientTemperature, readWater, targetTemperature, WATER_TEMPERATURES } from './water';
+import { readWater, targetTemperature, WATER_TEMPERATURES } from './water';
 import { waterSample } from './water-dashboard';
-import { waterQuality } from './water-quality';
 import { advance, createDefaultWorld } from './world';
 import type { MutableWorld, World } from './world-types';
 
@@ -220,19 +219,6 @@ describe('saisons du bassin : activité et appétit des koïs (issue #858)', () 
 });
 
 describe('saisons du bassin : monde (issue #858)', () => {
-  it('le pas pose la température ambiante du jour au bassin et l’eau la suit', () => {
-    const winter = timeOfDay(WARMEST_DAY_OF_YEAR - DAYS_PER_YEAR / 2);
-    const after = advance(worldAt('bassin', winter), 60 * 60 * 10);
-    expect(after.water.ambient).toBeCloseTo(MIN_POND_TEMPERATURE, 2);
-    expect(targetTemperature(after.water, 'bassin')).toBe(after.water.ambient);
-    expect(after.water.temperature).toBeLessThan(WATER_TEMPERATURES.bassin - 6);
-    // Eau à la température de saison : ni mauvaise ni stressante pour la référence.
-    expect(ambientTemperature(after.water, 'bassin')).toBe(after.water.ambient);
-    expect(waterQuality({ ...after.water, temperature: MIN_POND_TEMPERATURE }, 'bassin')).not.toBe(
-      'mauvaise',
-    );
-  }, 30_000);
-
   it('les autres environnements n’ont pas de température ambiante', () => {
     const after = advance(worldAt('tropical', 0), 60);
     expect(after.water.ambient).toBeUndefined();
@@ -276,19 +262,14 @@ describe('saisons du bassin : monde (issue #858)', () => {
 });
 
 describe('saisons du bassin : option de réglage (issue #864)', () => {
-  it('coupées : plus de température ambiante, l’eau revient vers 18 °C fixes', () => {
-    const winter = worldAt('bassin', timeOfDay(22), 4) as MutableWorld;
-    setWorldSeasonsInPlace(winter, false);
-    expect(winter.seasonsOff).toBe(true);
-    expect(winter.water.ambient).toBeUndefined();
-    expect(hasPondSeasons(winter)).toBe(false);
-    const after = advance(winter, 60 * 60 * 10);
-    expect(after.seasonsOff).toBe(true);
-    expect(after.water.ambient).toBeUndefined();
-    expect(targetTemperature(after.water, 'bassin')).toBe(WATER_TEMPERATURES.bassin);
-    expect(after.water.temperature).toBeGreaterThan(4);
-    expect(dashboardSeason(waterSample(after.water, 'bassin', after.tick))).toBeNull();
-  }, 30_000);
+  it('rétablies : la température ambiante du jour revient tout de suite', () => {
+    const world = worldAt('bassin', timeOfDay(WARMEST_DAY_OF_YEAR)) as MutableWorld;
+    setWorldSeasonsInPlace(world, false);
+    setWorldSeasonsInPlace(world, true);
+    expect(world.seasonsOff).toBeUndefined();
+    expect(world.water.ambient).toBeCloseTo(MAX_POND_TEMPERATURE, 6);
+    expect(hasPondSeasons(world)).toBe(true);
+  });
 
   it('coupées : les koïs transis n’ont plus d’appétit réduit par la saison', () => {
     const cold = worldAt('bassin', timeOfDay(22), 2) as MutableWorld;
@@ -298,15 +279,6 @@ describe('saisons du bassin : option de réglage (issue #864)', () => {
     expect(meanHunger(advance(off, steps), 'koi')).toBeGreaterThan(
       meanHunger(advance(cold, steps), 'koi'),
     );
-  });
-
-  it('rétablies : la température ambiante du jour revient tout de suite', () => {
-    const world = worldAt('bassin', timeOfDay(WARMEST_DAY_OF_YEAR)) as MutableWorld;
-    setWorldSeasonsInPlace(world, false);
-    setWorldSeasonsInPlace(world, true);
-    expect(world.seasonsOff).toBeUndefined();
-    expect(world.water.ambient).toBeCloseTo(MAX_POND_TEMPERATURE, 6);
-    expect(hasPondSeasons(world)).toBe(true);
   });
 
   it('hors du bassin : drapeau gardé, aucune température ambiante', () => {

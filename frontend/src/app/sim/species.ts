@@ -786,6 +786,8 @@ export const AXOLOTL: SpeciesDefinition = {
  * - Durées, portées et hauteur des sauts, vitesse de nage, part du temps dans l'eau :
  *   **approximations de jeu**, pour des sauts lisibles à l'échelle du bac.
  * - Solitaire (pas de banc). Ne cherche pas la nourriture (nourrissage hors périmètre de #131).
+ * - Contour sombre d'un pixel au rendu (#144, `render/frog-outline-layer.ts`) : le dos vert se
+ *   confondait avec les plantes de la berge, vues de trois quarts ; taille et couleurs gardées.
  * - L'identifiant `grenouille` est conservé (sérialisé dans les sauvegardes, ADR 0064).
  */
 export const GRENOUILLE: SpeciesDefinition = {
@@ -1666,11 +1668,11 @@ export const CHROMIS: SpeciesDefinition = {
     fin: '#8fd16a',
     eye: '#1c1c22',
   },
-  // Au-dessus des coraux, sous les reflets de la surface : entre 45 % et 75 % de la hauteur
-  // d'eau.
+  // Au-dessus des coraux et de l'étage des chirurgiens (40 à 60 %), pour que les deux bancs ne
+  // forment pas un seul amas vu de face (#424, ADR 0230), sous les reflets de la surface.
   depth: {
-    minHeightRatio: 0.45,
-    maxHeightRatio: 0.75,
+    minHeightRatio: 0.63,
+    maxHeightRatio: 0.8,
     floorZone: 0.07, // portée commune des parois (`MAX_FLOOR_ZONE`)
     ascentRate: 0,
     ascentDuration: 1,

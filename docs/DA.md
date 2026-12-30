@@ -105,7 +105,8 @@ depuis #270 (ADR 0064) : corps trapu vert grenouille taché de noir (`koiNoir`),
 (`koiRouge`, le « ventre de feu », rangée basse du corps), deux yeux noirs posés de chaque côté du
 haut de la tête (un œil en bandeau sur le dessus se lisait comme un chapeau noir), cuisses
 et pieds vert sombre qui dépassent des flancs vu de dessus. À la nage, le dos et les yeux
-restent au-dessus de la surface : elle se lit sur l'eau claire du rivage. Au repos (à terre ou
+restent au-dessus de la surface : elle se lit sur l'eau claire du rivage. Un contour `koiNoir`
+d'un pixel (#144), hors de la silhouette, la détache des plantes vertes de la berge. Au repos (à terre ou
 à flot), sa gorge bat (#1379) : un bloc du rouge du ventre (`koiRouge`) gonfle et dégonfle dans
 l'encoche sous le museau, environ une fois par seconde, plus vite juste après un saut. Il gonfle
 vers l'avant et vers le bas, hors de la silhouette : sous le ventre, à terre, le sol le cacherait.
