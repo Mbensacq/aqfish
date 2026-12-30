@@ -21094,10 +21094,10 @@
           "note": "Verdict OK, 0 bug, test e2e ajouté, captures publiées, CI verte ; verify local partiel (e2e complets par la CI) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T18:39:09.774Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T19:20:09.198Z",
+          "note": "PR #1458 fusionnée → v1.72.2 (release OK), CI main verte, #1457 fermée ; verify non relancé en local (preuve : CI) ; #1444 (validation-mathis, à jour de main, CI verte) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
