@@ -20914,10 +20914,10 @@
           "note": "Verdict OK, 0 bug : chevauchement refait à part 20,4 % → 9,6 % de face, 16,7 % → 12,1 % de trois quarts ; réserve mineure (chromis moins comptables sur three-quarter-lot3, reflets) ; e2e ajouté, CI verte sur 809445f4 ; captures publiées ; verify complet non lancé en local ; pied Generated de la PR réajouté par l'environnement après retrait tenté ; commit d'état « qa en-cours » (9d253cc0) sous l'identité par défaut (#1414)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T05:32:19.557Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T06:16:48.619Z",
+          "note": "PR #1449 fusionnée → v1.71.4 (release OK), CI main verte ; #424 fermée ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis ; verify non relancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue ; commit d'état « revue en-cours » sous l'identité par défaut (#1414)"
         }
       },
       "metriques": {}
