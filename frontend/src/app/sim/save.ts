@@ -26,6 +26,7 @@ import { copySavedWaterHistory, readWaterHistory, type SavedWaterHistory } from 
 import { copySavedJournal, readJournal, type SavedJournal } from './journal';
 import type { FoodPellet } from './food';
 import { DEFAULT_POND_SHAPE, isPondShape, type PondShape } from './pond-shape';
+import { LOITER_KEYS } from './pocket-exit';
 import type { Fish } from './swimmer';
 import { copyWater, readWater, type WaterState } from './water';
 import { savedWorldInGameUnits, schema1ToMgPerLiter } from './save-units';
@@ -343,7 +344,13 @@ function savedDeadPart(world: World): Pick<SavedWorld, 'dead'> {
   };
 }
 
-/** Poisson enregistré (schéma 1) : champs numériques, santé, maladies, âge d'alevin, carence. */
+/**
+ * Champs d'un poisson écrits seulement s'il les a, dans l'ordre d'écriture : âge d'alevin (#459) ;
+ * naissance (#857 ; absente, l'âge est tiré de la graine) ; carence (#943) ; attente (#424).
+ */
+const OPTIONAL_FISH_KEYS = ['growth', 'bornAt', 'deficiency', ...LOITER_KEYS] as const;
+
+/** Poisson enregistré (schéma 1) : champs numériques, santé, maladies, champs facultatifs. */
 function savedFish(fish: Fish): SavedFish {
   const saved: Record<string, number | string> = { id: fish.id, species: fish.species };
   for (const key of FISH_NUMBER_KEYS) {
@@ -357,17 +364,11 @@ function savedFish(fish: Fish): SavedFish {
       saved[field] = progress;
     }
   }
-  if (fish.growth !== undefined) {
-    // Alevin (issue #459) : âge écrit seulement pour un alevin.
-    saved['growth'] = fish.growth;
-  }
-  if (fish.bornAt !== undefined) {
-    // Naissance (#857) : absente, l'âge est tiré de la graine à la relecture comme au départ.
-    saved['bornAt'] = fish.bornAt;
-  }
-  if (fish.deficiency !== undefined) {
-    // Carence alimentaire (#943) : écrite seulement pour un animal qui en a eu une.
-    saved['deficiency'] = fish.deficiency;
+  for (const key of OPTIONAL_FISH_KEYS) {
+    const value = fish[key];
+    if (value !== undefined) {
+      saved[key] = value;
+    }
   }
   return saved as unknown as SavedFish;
 }

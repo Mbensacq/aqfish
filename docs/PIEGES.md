@@ -1928,6 +1928,15 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Poisson qui tourne sur place : mesurer le séjour dans un petit rayon, sur beaucoup de graines**
+  (cycle 577, #424) : la distance nagée reste normale et une seule graine trompe (la 101 donnait
+  130 s, la 2 et la 11 tout le relevé). Compter la plus longue suite de positions tenant dans 5 cm
+  de rayon, sur 900 s, avec et sans voisins. Les trajectoires sont chaotiques : un réglage qui
+  paraît meilleur sur 14 graines peut être un hasard, le vérifier sur d'autres. (2026-12-30)
+- **Évitement qui pousse un poisson dans un corail : regarder la normale du bout de la prospection**
+  (cycle 577, #424, déjà vu en #1356) : à moins de 8 cm d'une boîte, le point visé tombe dedans et
+  sa face la plus proche peut être celle d'en face. Au contact, prendre la force à la position du
+  poisson (`obstaclePush`, `sim/swim-steering.ts`), réservée aux espèces concernées. (2026-12-30)
 - **Poisson trop haut : chercher un rival dessous avant un obstacle** (cycle 576, #424) : la blennie
   survolait les coraux, et l'évitement semblait en cause ; mais les montées au-delà de 40 % venaient
   de la distance minimale entre rivaux (`enforceRivalDistance`), un gramma plus bas la portant sur
