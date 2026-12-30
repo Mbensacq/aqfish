@@ -21143,7 +21143,7 @@
       "date": "2026-12-31",
       "debut": "2026-12-30T23:41:56.582Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1460,
       "pr": null,
       "version": null,
       "phases": {
