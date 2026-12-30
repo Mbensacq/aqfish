@@ -1,8 +1,8 @@
-# Captures du cycle 581
+# Captures du cycle 582
 
-- Branche : cycle/c581-sonneurs-lisibles (PR #1454)
-- Commit : 6801f9d9 (le commit suivant, da01c151, n'ajoute qu'un test e2e)
+- Branche : cycle/c582-ombre-rochers (PR #1456)
+- Commit : 323984ec (les commits suivants n'ajoutent qu'un test e2e)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- 251 images : 240 identiques à l'octet à la série du cycle 580
-- Changements voulus : 10 vues du paludarium (contour des sonneurs)
-- Autre écart : `three-quarter-guide.png`, variation de rendu de 12 pixels déjà relevée au c580
+- 251 images comparées à la série du cycle 581
+- Changements voulus : vues de jour du bac tropical (ombre au pied des rochers) ; vues de nuit
+  et autres environnements identiques à l'octet (`front-minuit-lampe-20h.png` change : lampe allumée)
