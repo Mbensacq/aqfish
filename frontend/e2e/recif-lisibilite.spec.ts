@@ -68,3 +68,34 @@ test('récif de face après dix minutes : la blennie reste basse et visible (#42
   expect(count).toBeGreaterThan(300);
   expect(top / empty.height).toBeGreaterThan(0.5);
 });
+
+// Sur `main` avant la sortie de poche, la blennie seule de graine 101 restait entre les coraux
+// de 420 à 540 s : les deux images la montraient à la même place.
+test('récif de face : la blennie ne reste pas dans sa poche entre les coraux (#424)', async ({
+  page,
+}) => {
+  const centre = async (time: number) => {
+    const shot = async (population: string) => {
+      await page.goto(
+        `/?capture=1&seed=101&time=${time}&environnement=recif&camera=front&population=clown:0,chirurgien:0,${population}`,
+      );
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      return decodePng(await canvasShot(page));
+    };
+    const empty = await shot('gobie:0');
+    const populated = await shot('blennie:1');
+    let count = 0;
+    let sum = 0;
+    for (let i = 0; i < empty.rgba.length; i += 4) {
+      if ([0, 1, 2].some((c) => empty.rgba[i + c] !== populated.rgba[i + c])) {
+        count++;
+        sum += (i / 4) % empty.width;
+      }
+    }
+    expect(count, `blennie visible à ${time} s`).toBeGreaterThan(100);
+    return sum / count / empty.width;
+  };
+  const before = await centre(450);
+  const after = await centre(480);
+  expect(Math.abs(after - before)).toBeGreaterThan(0.1);
+});
