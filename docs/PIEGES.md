@@ -1131,6 +1131,11 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
+  `scripts/tests-couverture.mjs`) : oubliée, elle tourne avec la couverture (20 cas de 900 s au
+  récif : 434 s, job unitaire annulé à 20 min) et `tests-couverture.test.mjs` échoue. Ce contrôle
+  ne passe pas par `ng test` : lancer `node --test scripts/*.test.mjs` avant de pousser.
+  (2026-12-30)
 - **`time=` d'une capture de `DAY_CAPTURES` est ignoré** (cycle 526, #1327) : la boucle de
   `e2e/captures.spec.ts` écrit `time=${TIME_SECONDS}` **avant** la requête de la capture, et
   `URLSearchParams.get` lit le premier paramètre répété (comme `camera=`, que la boucle omet

@@ -65,6 +65,7 @@ export const SANS_COUVERTURE = [
   'src/app/sim/newt-breath-simulation-longue.spec.ts',
   'src/app/sim/non-regression.spec.ts',
   'src/app/sim/otocinclus-repas-hors-centre.spec.ts',
+  'src/app/sim/pocket-exit-simulation-longue.spec.ts',
   'src/app/sim/recif-lot3.spec.ts',
   'src/app/sim/step-caracterisation.spec.ts',
   'src/app/sim/tank-resize-simulation-longue.spec.ts',

@@ -88,7 +88,7 @@ describe('sortie de poche (#424) : mesure du temps passé au même endroit', () 
 
 describe('sortie de poche (#424) : blennie simulée 15 minutes au récif', () => {
   // Six simulations où elle dépassait 30 s sur place avant la sortie de poche ; pas davantage :
-  // le récif peuplé est lent sous couverture (les 28 graines mesurées sont dans l'ADR 0229).
+  // le récif peuplé est lent (les 28 graines mesurées sont dans l'ADR 0229).
   const cases = [
     { seed: 2, count: 2, others: false },
     { seed: 42, count: 2, others: false },
