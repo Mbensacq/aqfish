@@ -21008,6 +21008,12 @@
           "debut": "2026-12-30T12:20:58.070Z",
           "fin": "2026-12-30T12:22:03.363Z",
           "note": "Issue #144 : sonneurs lisibles de trois quarts (S) ; plan v1.72 périmé (#388, #115, #155/#180 livrés au c154, #453 cochée) ; commit d'état « planif en-cours » parti sous l'identité par défaut (44601b79, #1414), non réécrit ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T12:22:50.102Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
