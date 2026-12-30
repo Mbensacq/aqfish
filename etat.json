@@ -21128,6 +21128,12 @@
           "debut": "2026-12-30T20:33:24.212Z",
           "fin": "2026-12-30T21:14:25.533Z",
           "note": "Verdict OK, 0 bug, e2e ajouté, captures publiées, CI verte sur 696ceb78 ; suite unitaire non aboutie en local (CI) ; pied Generated rajouté par l'environnement à la revue QA et à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T21:15:18.901Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
