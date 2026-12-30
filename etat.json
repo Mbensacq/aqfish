@@ -21029,6 +21029,24 @@
         }
       },
       "metriques": {}
+    },
+    "582": {
+      "numero": 582,
+      "date": "2026-12-30",
+      "debut": "2026-12-30T14:31:19.706Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T14:31:19.706Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
