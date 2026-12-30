@@ -21010,10 +21010,10 @@
           "note": "Issue #144 : sonneurs lisibles de trois quarts (S) ; plan v1.72 périmé (#388, #115, #155/#180 livrés au c154, #453 cochée) ; commit d'état « planif en-cours » parti sous l'identité par défaut (44601b79, #1414), non réécrit ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T12:22:50.102Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T12:51:30.563Z",
+          "note": "PR #1454, CI verte : contour sombre des sonneurs (#144), lisibles sur les plantes de la berge ; captures hors paludarium identiques à main ; roadmap v1.72 : créneaux c584 et c585 à réattribuer (déjà livrés au c154) ; verify local : formatage, lint et tests de render/ seulement, le reste prouvé par la CI ; pied Generated ajouté par l'environnement à la PR ; commit d'état « dev en-cours » sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
