@@ -20957,6 +20957,24 @@
         }
       },
       "metriques": {}
+    },
+    "580": {
+      "numero": 580,
+      "date": "2026-12-30",
+      "debut": "2026-12-30T09:40:48.973Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T09:40:48.973Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
