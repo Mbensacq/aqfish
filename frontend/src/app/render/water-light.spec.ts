@@ -131,6 +131,27 @@ describe('WaterLightLayer', () => {
     layer.dispose();
   });
 
+  it('ombre des rochers (#1455) : masque lu par le shader, ton de la palette selon le jour', () => {
+    const layer = new WaterLightLayer();
+    const { uniforms, fragmentShader } = layer.caustics.material;
+    expect(uniforms['uShade'].value).toBe(layer.rockShade.texture);
+    expect(uniforms['uShadeOrigin'].value.toArray()).toEqual([
+      layer.rockShade.originX,
+      layer.rockShade.originZ,
+    ]);
+    expect(fragmentShader).toContain('texelFetch(uShade');
+    const shade = () => `#${(uniforms['uShadeColor'].value as Color).getHexString()}`;
+    expect(shade()).toBe(PALETTE.sableSombre);
+    layer.setDaylight(0.5);
+    expect(shade()).toBe(PALETTE.sableOmbre);
+    layer.setDaylight(1);
+    expect(shade()).toBe(PALETTE.sableSombre);
+    for (const stage of CAUSTIC_STAGES) {
+      expect(PALETTE_COLORS).toContain(stage.shade);
+    }
+    layer.dispose();
+  });
+
   it('suit l’intensité du jour : couleurs d’origine à midi, caustiques plus sombres puis éteintes', () => {
     const layer = new WaterLightLayer();
     const color = () =>

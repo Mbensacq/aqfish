@@ -458,7 +458,7 @@ export class AquariumView {
   /** Aperçu du glissement : l'élément `index` affiché en (x, z), sans reconstruire le décor. */
   previewDecorMove(index: number, x: number, z: number): void {
     if (!this.disposed) {
-      this.layers.decor.moveItem(index, x, z);
+      this.layers.moveDecorItem(index, x, z);
     }
   }
 
@@ -468,7 +468,7 @@ export class AquariumView {
    */
   previewDecorPose(index: number, x: number, y: number, z: number): void {
     if (!this.disposed) {
-      this.layers.decor.placeItem(index, x, y, z);
+      this.layers.placeDecorItem(index, x, y, z);
     }
   }
 
@@ -556,7 +556,7 @@ export class AquariumView {
       // Mêmes coraux et anémones que les obstacles du monde (`createWorld`) : même graine,
       // même décor.
       const { corals, anemones } = seededFeatures(seed, env.id, items);
-      this.layers.decor.setDecor(items, corals, anemones);
+      this.layers.setDecorItems(items, corals, anemones);
       for (const layer of this.layers.effects) {
         layer.setSeed(seed);
       }
@@ -571,7 +571,7 @@ export class AquariumView {
   replaceDecorItems(items: readonly DecorItem[], seed: number): void {
     if (!this.disposed) {
       const { corals, anemones } = seededFeatures(seed, this.world.environment.id, items);
-      this.layers.decor.setDecor(items, corals, anemones);
+      this.layers.setDecorItems(items, corals, anemones);
     }
   }
 
@@ -606,8 +606,7 @@ export class AquariumView {
    */
   setDecorVisible(visible: boolean): void {
     if (!this.disposed) {
-      this.layers.decor.object.visible = visible;
-      this.layers.lilyPads.object.visible = visible;
+      this.layers.setDecorVisible(visible);
     }
   }
 

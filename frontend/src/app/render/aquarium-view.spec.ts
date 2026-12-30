@@ -20,7 +20,8 @@ import { lilyPadLayout } from '../sim/lily-pads';
 import { advanceInPlace, createDefaultWorld, createWorld, seededFeatures } from '../sim/world';
 import type { MutableWorld } from '../sim/world-types';
 import { REDUCED_MOTION } from '../core/reduced-motion/reduced-motion';
-import { lightTime } from './water-light';
+import type { DecorItem } from '../sim/decor';
+import { lightTime, type WaterLightLayer } from './water-light';
 import { rayTime } from './light-rays-layer';
 import { lightRaysAt } from '../sim/light-rays';
 import {
@@ -1401,6 +1402,30 @@ describe('AquariumView (mouvements réduits, #406)', () => {
     expect(reduced.waterLightTime).toBeCloseTo(lightTime(12 * REDUCED_MOTION.waterWave), 10);
     expect(reduced.waterLightTime).not.toBe(lightTime(12));
     reduced.dispose();
+  });
+
+  it('ombre des rochers sur le sable : suit le décor, l’aperçu, la chute et le masquage (#1455)', () => {
+    const view = create();
+    const { rockShade } = (view as unknown as { layers: { waterLight: WaterLightLayer } }).layers
+      .waterLight;
+    const rock: DecorItem = { kind: 'rock', x: 0.3, z: 0, rotation: 0, scale: 1, seed: 11 };
+    view.setDecor([rock], 42);
+    expect(rockShade.covers(0.3, 0)).toBe(true);
+    view.previewDecorMove(0, -0.3, 0);
+    expect(rockShade.covers(0.3, 0)).toBe(false);
+    expect(rockShade.covers(-0.3, 0)).toBe(true);
+    view.previewDecorPose(0, 0, 0.2, 0);
+    expect(rockShade.covers(0, 0)).toBe(true);
+    view.replaceDecorItems([{ ...rock, x: 0.45 }], 42);
+    expect(rockShade.covers(0, 0)).toBe(false);
+    expect(rockShade.covers(0.45, 0)).toBe(true);
+    view.setDecorVisible(false);
+    expect(rockShade.covers(0.45, 0)).toBe(false);
+    view.setDecorVisible(true);
+    expect(rockShade.covers(0.45, 0)).toBe(true);
+    view.replaceDecorItems([], 42);
+    expect(rockShade.covers(0.45, 0)).toBe(false);
+    view.dispose();
   });
 
   it('rayons de lumière fixes avec l’option, animés sans (#567)', () => {

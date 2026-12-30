@@ -66,3 +66,19 @@ trajectoires ne doivent pas changer).
   cycle jour/nuit devra les moduler explicitement.
 - Le diffuseur n'est pas un obstacle : un corydora peut le traverser (2,4 × 1,2 cm). À
   revoir s'il grossit ou s'il devient un élément de `World.decor`.
+
+## Complément : ombre au pied des rochers (2026-12-30, cycle 582, issue #1455)
+
+- Vus de dessus, les rochers semblaient posés à plat : les caustiques couraient jusqu'à leur
+  pied. Dans une zone d'ombre autour de chaque rocher, elles sont désormais éteintes et les
+  cases du sable prennent un ton plus sombre de la palette, opaque : `sableSombre` au palier
+  du plein jour, `sableOmbre` au palier du matin et du soir (`CAUSTIC_STAGES`). La nuit et
+  dans les environnements sans caustiques, rien n'est dessiné.
+- La zone (`render/rock-shade.ts`) est l'emprise vue de dessus des sphères de collision du
+  rocher (`rockSpheres`), élargie de deux cases. C'est un masque d'un texel par case des
+  caustiques (`DataTexture`, lu par `texelFetch`), réécrit sur place seulement quand le décor
+  change : pose, retrait, aperçu du glissement, chute, masquage.
+- Écartés : **éteindre les caustiques sans assombrir le sable** (peu de cases sont allumées,
+  l'effet ne se voyait presque pas sur la capture `top`) ; **une liste d'uniformes par
+  rocher** (taille variable, recompilation du shader) ; **une ombre translucide**
+  (`docs/PIEGES.md`, tons ternes après la passe palette).
