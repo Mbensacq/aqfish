@@ -1142,6 +1142,10 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   - Une passe de `ng test` compile tout le programme de `tsconfig.spec.json`, interface comprise,
     même avec `--include` : 35 s en local, 7 s avec un programme réduit
     (`tsconfig.spec-longues.json`, option `--ts-config`).
+  - Sans cache de durées (en CI), Vitest lance les fichiers du plus gros au plus petit :
+    `world-feeder-graines-4-6.spec.ts` (106 octets, 115 s) partait en dernier et finissait seule.
+    `PLUS_LONGUES` (`scripts/tests-couverture.mjs`) la met en tête, par `vitest.longues.config.ts`.
+    En local, le cache cache le problème : comparer avec `CI=1`.
   - Une spec lourde l'est par quelques tests qui font avancer un monde : les tests de plus de
     1,5 s du journal du job sont ceux à sortir dans `<module>-simulation-longue.spec.ts`. Ne pas
     y dupliquer de gros jeux de données (`save-caracterisation` : 1 650 lignes, laissée couverte).

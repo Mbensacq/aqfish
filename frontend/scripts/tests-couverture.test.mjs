@@ -6,10 +6,13 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
+  CONFIG_LONGUES,
   feederSpecsMissing,
+  lesPlusLonguesDabord,
   longSpecsMissing,
   missingSpecs,
   passArgs,
+  PLUS_LONGUES,
   SANS_COUVERTURE,
   TSCONFIG_LONGUES,
 } from './tests-couverture.mjs';
@@ -29,6 +32,7 @@ test('passArgs : couverture sans les specs listées, puis ces specs seules sans 
     'test',
     '--watch=false',
     `--ts-config=${TSCONFIG_LONGUES}`,
+    `--runner-config=${CONFIG_LONGUES}`,
     '--include=src/a.spec.ts',
     '--include=src/b.spec.ts',
   ]);
@@ -90,4 +94,24 @@ test('longSpecsMissing : seules les specs *-simulation-longue absentes de la lis
 test('SANS_COUVERTURE : toutes les specs sim/*-simulation-longue y sont (#1350)', () => {
   const files = readdirSync(join(ROOT, 'src/app/sim')).map((name) => `src/app/sim/${name}`);
   assert.deepEqual(longSpecsMissing(files, SANS_COUVERTURE), []);
+});
+
+test('lesPlusLonguesDabord : specs les plus longues en tête, ordre des autres gardé', () => {
+  const files = ['b', PLUS_LONGUES[1], 'a', PLUS_LONGUES[0]].map((file) => `/depot/${file}`);
+  const before = [...files];
+  assert.deepEqual(
+    lesPlusLonguesDabord(files, (file) => file),
+    [`/depot/${PLUS_LONGUES[0]}`, `/depot/${PLUS_LONGUES[1]}`, '/depot/b', '/depot/a'],
+  );
+  assert.deepEqual(files, before);
+  assert.deepEqual(
+    lesPlusLonguesDabord([], (file) => file),
+    [],
+  );
+});
+
+test('PLUS_LONGUES : toutes dans SANS_COUVERTURE', () => {
+  for (const spec of PLUS_LONGUES) {
+    assert.ok(SANS_COUVERTURE.includes(spec), spec);
+  }
 });

@@ -809,6 +809,11 @@ describe('parseWorld : refus', () => {
 });
 
 describe('parseWorld : champs inconnus et prototypes', () => {
+  it('refuse sans lever une entrée qui n’est pas un texte', () => {
+    expect(parseWorld(undefined as unknown as string).ok).toBe(false);
+    expect(parseWorld(null as unknown as string).ok).toBe(false);
+  });
+
   it('ignore les champs inconnus, à tous les niveaux', () => {
     const result = parseMutated((d) => {
       d['commentaire'] = 'bonjour';

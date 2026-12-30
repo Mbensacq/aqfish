@@ -128,6 +128,25 @@ export const SANS_COUVERTURE = [
 /** Programme TypeScript réduit à `sim/` de la passe sans couverture (relatif à `frontend/`). */
 export const TSCONFIG_LONGUES = 'tsconfig.spec-longues.json';
 
+/** Configuration Vitest de la passe sans couverture : ordre des specs (relatif à `frontend/`). */
+export const CONFIG_LONGUES = 'vitest.longues.config.ts';
+
+/** Specs à lancer en premier, de la plus longue à la moins longue (une à trois minutes en CI). */
+export const PLUS_LONGUES = [
+  'src/app/sim/world-feeder.spec.ts',
+  'src/app/sim/world-feeder-graines-4-6.spec.ts',
+  'src/app/sim/non-regression.spec.ts',
+];
+
+/** Copie de `files` avec celles de `PLUS_LONGUES` en tête, l'ordre des autres gardé. */
+export function lesPlusLonguesDabord(files, pathOf) {
+  const rank = (file) => {
+    const index = PLUS_LONGUES.findIndex((spec) => pathOf(file).endsWith(`/${spec}`));
+    return index === -1 ? PLUS_LONGUES.length : index;
+  };
+  return [...files].sort((a, b) => rank(a) - rank(b));
+}
+
 /**
  * Arguments de `ng` des deux passes pour la liste `specs` (chemins relatifs à `frontend/`) ;
  * lève une erreur si la liste est vide ou contient un doublon.
@@ -142,7 +161,12 @@ export function passArgs(specs) {
   const base = ['test', '--watch=false'];
   return [
     [...base, '--coverage', ...specs.map((spec) => `--exclude=${spec}`)],
-    [...base, `--ts-config=${TSCONFIG_LONGUES}`, ...specs.map((spec) => `--include=${spec}`)],
+    [
+      ...base,
+      `--ts-config=${TSCONFIG_LONGUES}`,
+      `--runner-config=${CONFIG_LONGUES}`,
+      ...specs.map((spec) => `--include=${spec}`),
+    ],
   ];
 }
 

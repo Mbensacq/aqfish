@@ -999,7 +999,8 @@ dans `scripts/*.test.mjs` (`npm run test:outils`, Node lit le TypeScript sans co
 `npm run test:coverage` mesure la couverture en deux passes (`scripts/tests-couverture.mjs`,
 #1313) : les specs de simulations longues listées dans `SANS_COUVERTURE` tournent sans
 couverture, qui quintuple leur durée sans couvrir de ligne de plus. La mutation les exclut (ADR 0226).
-Cette passe compile un programme réduit à `sim/` (`tsconfig.spec-longues.json`, #1350).
+Cette passe compile un programme réduit à `sim/` (`tsconfig.spec-longues.json`) et lance les
+specs les plus longues en premier (`vitest.longues.config.ts`, #1350).
 Les tests longs d'un module vont dans `<module>-simulation-longue.spec.ts`, toujours dans cette
 liste ; ses tests courts restent dans `<module>.spec.ts`, avec couverture (#1350).
 

@@ -5,7 +5,6 @@ import {
   dashboardSeason,
   DAYS_PER_YEAR,
   hasPondSeasons,
-  MAX_POND_TEMPERATURE,
   MIN_POND_TEMPERATURE,
   setWorldSeasonsInPlace,
   START_DAY_OF_YEAR,
@@ -64,13 +63,4 @@ describe('saisons du bassin : option de réglage (issue #864)', () => {
     expect(after.water.temperature).toBeGreaterThan(4);
     expect(dashboardSeason(waterSample(after.water, 'bassin', after.tick))).toBeNull();
   }, 30_000);
-
-  it('rétablies : la température ambiante du jour revient tout de suite', () => {
-    const world = worldAt('bassin', timeOfDay(WARMEST_DAY_OF_YEAR)) as MutableWorld;
-    setWorldSeasonsInPlace(world, false);
-    setWorldSeasonsInPlace(world, true);
-    expect(world.seasonsOff).toBeUndefined();
-    expect(world.water.ambient).toBeCloseTo(MAX_POND_TEMPERATURE, 6);
-    expect(hasPondSeasons(world)).toBe(true);
-  });
 });

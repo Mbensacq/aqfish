@@ -262,6 +262,15 @@ describe('saisons du bassin : monde (issue #858)', () => {
 });
 
 describe('saisons du bassin : option de réglage (issue #864)', () => {
+  it('rétablies : la température ambiante du jour revient tout de suite', () => {
+    const world = worldAt('bassin', timeOfDay(WARMEST_DAY_OF_YEAR)) as MutableWorld;
+    setWorldSeasonsInPlace(world, false);
+    setWorldSeasonsInPlace(world, true);
+    expect(world.seasonsOff).toBeUndefined();
+    expect(world.water.ambient).toBeCloseTo(MAX_POND_TEMPERATURE, 6);
+    expect(hasPondSeasons(world)).toBe(true);
+  });
+
   it('coupées : les koïs transis n’ont plus d’appétit réduit par la saison', () => {
     const cold = worldAt('bassin', timeOfDay(22), 2) as MutableWorld;
     const off = structuredClone(cold) as MutableWorld;
