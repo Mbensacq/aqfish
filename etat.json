@@ -21016,10 +21016,10 @@
           "note": "PR #1454, CI verte : contour sombre des sonneurs (#144), lisibles sur les plantes de la berge ; captures hors paludarium identiques à main ; roadmap v1.72 : créneaux c584 et c585 à réattribuer (déjà livrés au c154) ; verify local : formatage, lint et tests de render/ seulement, le reste prouvé par la CI ; pied Generated ajouté par l'environnement à la PR ; commit d'état « dev en-cours » sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T12:52:29.323Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T13:36:55.829Z",
+          "note": "Verdict OK, 0 bug, captures publiées (240/251 identiques, 10 vues du paludarium voulues, guide : 12 px connus) ; test e2e sonneur-contour ajouté (da01c151), CI verte ; suite unitaire et e2e complets non lancés en local ; pied Generated ajouté par l'environnement à la PR et à la revue, retrait sans effet ; commit d'état « qa en-cours » sous l'identité par défaut (#1414), non réécrit (branche partagée) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
