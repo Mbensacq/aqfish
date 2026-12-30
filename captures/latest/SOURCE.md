@@ -1,8 +1,7 @@
-# Captures du cycle 577
+# Captures du cycle 578
 
-- Branche : cycle/c577-blennie-poche (PR #1448)
-- Commit : f37df205 (le commit de QA ne change qu'un test e2e)
+- Branche : cycle/c578-chromis-chirurgiens (PR #1449)
+- Commit : b0bb4757 (le commit de QA ne change qu'un test e2e)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- 251 images : 249 identiques à l'octet à la série du cycle 576 ; changent, comme voulu,
-  `recif-front-lot3` et `recif-three-quarter-lot3`
-- `blennie-*-avant-apres.png` : illustrations de la PR, hors série
+- 251 images : 247 identiques à l'octet à la série du cycle 577 ; changent, comme voulu,
+  `recif-front-lot2`, `recif-front-lot3`, `recif-three-quarter-lot2` et `recif-three-quarter-lot3`
