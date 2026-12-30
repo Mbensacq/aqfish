@@ -645,6 +645,11 @@ export class FishLayer {
     this.hinge.makeTranslation(-this.halfLength, 0, 0);
   }
 
+  /** Maillages du corps et de la queue, dont `FrogOutlineLayer` partage les matrices (#144). */
+  get meshes(): readonly [InstancedMesh, InstancedMesh] {
+    return [this.body, this.tail];
+  }
+
   /** Nombre d'instances affichées. */
   get count(): number {
     return this.body.count;

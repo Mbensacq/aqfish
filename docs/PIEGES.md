@@ -2667,6 +2667,12 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Contour par coque inversée sur un animal concave : traits noirs en plein corps** (cycle 581,
+  #144) : dessinée au rang de l'animal avec test de profondeur, la coque des cuisses et de la tête
+  du sonneur dépassait devant le dos et cachait les taches et le ventre rouge. Remède : la dessiner
+  juste **avant** l'animal (`renderOrder` entre le décor et les poissons) avec
+  `depthWrite = false` : l'animal la recouvre partout, seul le liseré extérieur reste. Le contour
+  du décor accepte aussi un `InstancedMesh` (`USE_INSTANCING` dans son shader). (2026-12-30)
 - **Fond CSS posé sur un curseur natif (`input type="range"`) : jamais peint par Chromium**
   (cycle 570, #204) : `getComputedStyle` rend bien le `background`, mais rien ne s'affiche tant
   que l'apparence native est gardée (`accent-color`) ; seul un test sur l'image le montre. Poser
