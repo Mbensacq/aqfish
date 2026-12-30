@@ -20948,6 +20948,12 @@
           "debut": "2026-12-30T07:40:04.977Z",
           "fin": "2026-12-30T08:55:08.121Z",
           "note": "Verdict RÉSERVES, 0 bug : aucun test perdu ni affaibli (8 001 identiques + 7), couverture sim/ inchangée, captures identiques ; critère < 12 min non tenu (#1350 reste ouverte) ; e2e complet non mené en local (preuve : CI) ; mutation ciblée 87,63 %, survivants antérieurs #1451 ; commit d'état « qa en-cours » sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T08:55:52.515Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
