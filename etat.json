@@ -20900,6 +20900,12 @@
           "debut": "2026-12-30T04:04:16.322Z",
           "fin": "2026-12-30T04:05:09.338Z",
           "note": "Issue #424, point 2 (S) : chromis et chirurgiens ne s'entassent plus ; #204 fermée (déjà soldée) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T04:06:12.699Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
