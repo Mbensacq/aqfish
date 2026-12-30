@@ -1933,6 +1933,11 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Comparer des étages de nage (`depth`) dans un même processus : le premier gagne** (cycle 578,
+  #424) : les bornes de nage sont gardées en cache par espèce, donc modifier `SPECIES.x.depth` entre
+  deux mondes ne change rien et tous les réglages donnent les mêmes chiffres. Un processus par
+  réglage. Et une capture ne montre qu'un instant : 1 à 2 points d'étage y déplacent tout le banc.
+  Choisir d'abord sur la mesure (plusieurs graines), puis regarder les captures. (2026-12-30)
 - **Poisson qui tourne sur place : mesurer le séjour dans un petit rayon, sur beaucoup de graines**
   (cycle 577, #424) : la distance nagée reste normale et une seule graine trompe (la 101 donnait
   130 s, la 2 et la 11 tout le relevé). Compter la plus longue suite de positions tenant dans 5 cm

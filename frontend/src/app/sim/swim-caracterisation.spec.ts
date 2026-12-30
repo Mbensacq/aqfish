@@ -43,7 +43,8 @@ const EXPECTED: Partial<Record<SpeciesId, string>> = {
   // Pause de broutage au début de chaque marche (#1365), parfois contre la vitre (#1374).
   cerise: '0bac314414384c',
   chirurgien: '1e6c085ee04c57',
-  chromis: '0650be60c049fa',
+  // Étage relevé au-dessus de celui des chirurgiens (#424, ADR 0230).
+  chromis: '01b74fa45597af',
   clown: '112e0c6b219e7c',
   // Cycle 514 (#1324) : remontée d'air jusqu'à la surface.
   corydora: '02a7a0b58fb326',
