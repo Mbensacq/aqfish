@@ -97,6 +97,15 @@ test.describe('Bulles, caustiques et reflet de surface', () => {
     expect(kept / first.markedPixels.length).toBeLessThan(0.7);
   });
 
+  test('vue de dessus : ombre au pied des rochers le jour, aucune la nuit (#1455)', async ({
+    page,
+  }) => {
+    const day = await analyse(page, await shoot(page, 'top', 12), PALETTE.sableSombre);
+    expect(day.markedPixels.length).toBeGreaterThan(4000);
+    const night = await analyse(page, await shoot(page, 'top&heure=0', 12), PALETTE.sableSombre);
+    expect(night.markedPixels.length).toBeLessThan(500);
+  });
+
   test('vue de dessous : le reflet de surface est visible', async ({ page }) => {
     const { histogram } = await analyse(page, await shoot(page, 'bottom', 12), PALETTE.eauClaire);
     expect(histogram[PALETTE.eauClaire] ?? 0).toBeGreaterThan(500);

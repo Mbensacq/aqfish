@@ -21,7 +21,8 @@ n'en est repris. aqfish va plus loin avec une vraie 3D que l'on fait tourner.
 4. **Contours** sombres d'un pixel sur les animaux et le décor, jamais sur l'eau. Dans un bac
    agrandi, celui des plantes est vert sombre (`vegetationSombre`, #185) : noir, il recouvrirait
    leurs feuilles, plus fines qu'un pixel.
-5. **Lumière** douce venant du haut ; caustiques pixelisées sur le fond ; rayons de lumière
+5. **Lumière** douce venant du haut ; caustiques pixelisées sur le fond, éteintes dans l'ombre
+   (`sableSombre`) au pied des rochers (#1455) ; rayons de lumière
    discrets dans l'eau ; ombres portées simples des poissons sur le fond (comme dans un
    bassin vu de dessus).
 6. **Mouvement** : ondulation du corps et de la queue des poissons, nageoires, plantes qui

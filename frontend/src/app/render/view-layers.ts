@@ -218,6 +218,31 @@ export class ViewLayers {
     ];
   }
 
+  /** Décor du monde, ses coraux et ses anémones, et l'ombre de ses rochers sur le sable (#1455). */
+  setDecorItems(...decor: Parameters<DecorLayer['setDecor']>): void {
+    this.decor.setDecor(...decor);
+    this.waterLight.rockShade.setDecor(decor[0]);
+  }
+
+  /** Aperçu du glissement : l'élément `index` et son ombre en (`x`, `z`), sans reconstruction. */
+  moveDecorItem(index: number, x: number, z: number): void {
+    this.decor.moveItem(index, x, z);
+    this.waterLight.rockShade.moveItem(index, x, z);
+  }
+
+  /** Image de la chute : la base de l'élément `index` en (`x`, `y`, `z`), son ombre dessous. */
+  placeDecorItem(index: number, x: number, y: number, z: number): void {
+    this.decor.placeItem(index, x, y, z);
+    this.waterLight.rockShade.moveItem(index, x, z);
+  }
+
+  /** Affiche ou masque le décor, l'ombre de ses rochers et les nénuphars. */
+  setDecorVisible(visible: boolean): void {
+    this.decor.object.visible = visible;
+    this.waterLight.rockShade.setVisible(visible);
+    this.lilyPads.object.visible = visible;
+  }
+
   /** Contourne l'animal `id` dans sa couche de poissons (#919) ; `null` : aucun contour. */
   setFishOutline(id: number | null): void {
     for (const layer of this.fish) {

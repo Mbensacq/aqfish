@@ -6,10 +6,13 @@ import {
   Mesh,
   PlaneGeometry,
   ShaderMaterial,
+  Vector2,
+  type IUniform,
   type Side,
 } from 'three';
 import { DEFAULT_TANK, SAND_THICKNESS, WATER_LEVEL_RATIO, type TankDimensions } from '../sim/tank';
 import { PALETTE } from './palette';
+import { RockShade } from './rock-shade';
 
 /**
  * Lumière dans l'eau (issue #50, ADR 0017) : caustiques sur le sable et reflet de surface.
@@ -25,7 +28,10 @@ import { PALETTE } from './palette';
  * temps **simulé** (contrat de capture). Le temps est ramené modulo la période avant
  * d'entrer dans le shader, pour garder la précision des flottants 32 bits.
  *
- * Les fonctions `causticLit` et `surfaceGlint` sont la référence en TypeScript du code GLSL
+ * Au pied des rochers, les caustiques sont éteintes et le sable prend un ton plus sombre de la
+ * palette (`RockShade`, issue #1455).
+ *
+ * Les fonctions `causticLit`, `causticShown` et `surfaceGlint` sont la référence en TypeScript du code GLSL
  * (mêmes constantes, mêmes formules) : elles servent aux tests.
  */
 
@@ -49,20 +55,33 @@ export const SURFACE_COLOR = PALETTE.eauTresClaire;
 export const SURFACE_OPACITY = 0.4;
 /** Part de l'opacité du reflet conservée la nuit (clair de lune). */
 export const NIGHT_SURFACE_RATIO = 0.85;
+/** Palier du jour : couleur des caustiques et de l'ombre au pied des rochers (#1455). */
+interface CausticStage {
+  /** Intensité du jour à partir de laquelle le palier s'applique. */
+  readonly minDaylight: number;
+  readonly color: string;
+  readonly shade: string;
+}
+
 /**
  * Caustiques selon l'intensité du jour : toujours opaques, en couleur pleine de la palette
  * (une caustique translucide sur un sable assombri retombe sur des couleurs ternes après la
  * passe palette, docs/PIEGES.md). Du plus clair au plus sombre ; éteintes en dessous du
  * dernier seuil.
  */
-export const CAUSTIC_STAGES: readonly { readonly minDaylight: number; readonly color: string }[] = [
-  { minDaylight: 0.75, color: CAUSTIC_COLOR },
-  { minDaylight: 0.4, color: PALETTE.sable },
+export const CAUSTIC_STAGES: readonly CausticStage[] = [
+  { minDaylight: 0.75, color: CAUSTIC_COLOR, shade: PALETTE.sableSombre },
+  { minDaylight: 0.4, color: PALETTE.sable, shade: PALETTE.sableOmbre },
 ];
+
+/** Palier des caustiques pour une intensité du jour, `null` si elles sont éteintes. */
+function causticStageFor(daylight: number): CausticStage | null {
+  return CAUSTIC_STAGES.find((stage) => daylight >= stage.minDaylight) ?? null;
+}
 
 /** Couleur des caustiques pour une intensité du jour, `null` si elles sont éteintes. */
 export function causticColorFor(daylight: number): string | null {
-  return CAUSTIC_STAGES.find((stage) => daylight >= stage.minDaylight)?.color ?? null;
+  return causticStageFor(daylight)?.color ?? null;
 }
 
 /** Ordre de rendu : caustiques après le sable et avant l'eau, reflet après l'eau, avant le verre. */
@@ -120,6 +139,14 @@ export function causticLit(x: number, z: number, time: number): boolean {
   return Math.abs(v) < CAUSTIC_THRESHOLD;
 }
 
+/**
+ * Vrai si la case des caustiques qui contient (x, z) est dessinée au temps `time` : allumée,
+ * et hors de l'ombre des rochers `shade`.
+ */
+export function causticShown(x: number, z: number, time: number, shade: RockShade): boolean {
+  return !shade.covers(x, z) && causticLit(x, z, time);
+}
+
 /** Vrai si la case du reflet qui contient (x, z) brille au temps `time`. */
 export function surfaceGlint(x: number, z: number, time: number): boolean {
   const cx = cellCenter(x, SURFACE_CELL);
@@ -148,9 +175,18 @@ const CAUSTIC_FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform vec3 uColor;
 uniform float uOpacity;
+uniform sampler2D uShade;
+uniform vec2 uShadeOrigin;
+uniform vec3 uShadeColor;
 varying vec2 vTank;
 void main() {
-  vec2 c = (floor(vTank / ${glslFloat(CAUSTIC_CELL)}) + 0.5) * ${glslFloat(CAUSTIC_CELL)};
+  vec2 cell = floor(vTank / ${glslFloat(CAUSTIC_CELL)});
+  if (texelFetch(uShade, ivec2(cell - uShadeOrigin), 0).r > 0.5) {
+    gl_FragColor = vec4(uShadeColor, uOpacity);
+    #include <colorspace_fragment>
+    return;
+  }
+  vec2 c = (cell + 0.5) * ${glslFloat(CAUSTIC_CELL)};
   float k = ${glslFloat(K)};
   float w = ${glslFloat(W)};
   float v = 0.0;
@@ -185,9 +221,16 @@ void main() {
 }
 `;
 
-function lightMaterial(fragment: string, color: string, opacity: number, side: Side) {
+function lightMaterial(
+  fragment: string,
+  color: string,
+  opacity: number,
+  side: Side,
+  extraUniforms: Record<string, IUniform> = {},
+) {
   return new ShaderMaterial({
     uniforms: {
+      ...extraUniforms,
       uTime: { value: 0 },
       uColor: { value: new Color(color) },
       uOpacity: { value: opacity },
@@ -208,6 +251,8 @@ export class WaterLightLayer {
   readonly object = new Group();
   readonly caustics: Mesh<PlaneGeometry, ShaderMaterial>;
   readonly surface: Mesh<PlaneGeometry, ShaderMaterial>;
+  /** Ombre des rochers, où les caustiques sont éteintes (issue #1455). */
+  readonly rockShade: RockShade;
 
   /** Faux : caustiques jamais affichées (environnement sans caustiques, issue #87). */
   private readonly causticsEnabled: boolean;
@@ -223,9 +268,14 @@ export class WaterLightLayer {
   ) {
     this.causticsEnabled = caustics;
     this.object.name = 'lumiere-eau';
+    this.rockShade = new RockShade(CAUSTIC_CELL, dims);
     this.caustics = new Mesh(
       new PlaneGeometry(dims.width, dims.depth),
-      lightMaterial(CAUSTIC_FRAGMENT, CAUSTIC_COLOR, CAUSTIC_OPACITY, FrontSide),
+      lightMaterial(CAUSTIC_FRAGMENT, CAUSTIC_COLOR, CAUSTIC_OPACITY, FrontSide, {
+        uShade: { value: this.rockShade.texture },
+        uShadeColor: { value: new Color(CAUSTIC_STAGES[0].shade) },
+        uShadeOrigin: { value: new Vector2(this.rockShade.originX, this.rockShade.originZ) },
+      }),
     );
     this.caustics.name = 'caustiques';
     this.caustics.rotation.x = -Math.PI / 2;
@@ -253,10 +303,12 @@ export class WaterLightLayer {
    */
   setDaylight(intensity: number): void {
     const day = Math.min(1, Math.max(0, Number.isFinite(intensity) ? intensity : 1));
-    const causticColor = causticColorFor(day);
-    this.caustics.visible = this.causticsEnabled && causticColor !== null;
-    if (causticColor !== null) {
-      (this.caustics.material.uniforms['uColor'].value as Color).set(causticColor);
+    const stage = causticStageFor(day);
+    this.caustics.visible = this.causticsEnabled && stage !== null;
+    if (stage !== null) {
+      const { uniforms } = this.caustics.material;
+      (uniforms['uColor'].value as Color).set(stage.color);
+      (uniforms['uShadeColor'].value as Color).set(stage.shade);
     }
     this.surface.material.uniforms['uOpacity'].value =
       SURFACE_OPACITY * (NIGHT_SURFACE_RATIO + (1 - NIGHT_SURFACE_RATIO) * day);
@@ -275,6 +327,7 @@ export class WaterLightLayer {
   }
 
   dispose(): void {
+    this.rockShade.dispose();
     for (const mesh of [this.caustics, this.surface]) {
       mesh.geometry.dispose();
       mesh.material.dispose();
