@@ -21044,6 +21044,12 @@
           "debut": "2026-12-30T14:31:19.706Z",
           "fin": "2026-12-30T14:31:38.671Z",
           "note": "Issue #1455 : caustiques éteintes au pied des rochers (S), point 3 de #62 avancé du c583 ; point 2 (diffuseur traversable) reste ouvert dans #62, créneaux c583 à c585 à réattribuer ; identité Git réglée avant l'outil d'état ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T14:32:39.278Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
