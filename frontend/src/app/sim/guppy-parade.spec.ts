@@ -125,6 +125,43 @@ describe('parade du guppy mâle (#1327) : qui parade, devant qui', () => {
     expect(paradePartner(m, [], 1)).toBeNull();
   });
 
+  it('partenaire : jamais la femelle d’une autre espèce vivipare, même plus proche', () => {
+    const m = male({ x: 0, y: 0.1, z: 0 });
+    const platy = fish('platy', 3, { x: 0.02, y: 0.1, z: 0 });
+    const her = female({ x: 0.1, y: 0.1, z: 0 });
+    expect(isFemale(platy, 1)).toBe(true);
+    expect(paradePartner(m, [m, platy], 1)).toBeNull();
+    expect(paradePartner(m, [m, platy, her], 1)).toBe(her);
+  });
+
+  it('partenaire : jamais le poisson lui-même', () => {
+    const self = female({ x: 0, y: 0.1, z: 0 });
+    const her = female({ x: 0.1, y: 0.1, z: 0 }, 3);
+    expect(paradePartner(self, [self], 1)).toBeNull();
+    expect(paradePartner(self, [self, her], 1)).toBe(her);
+  });
+
+  it('partenaire : distance mesurée sur les trois axes, dans les deux sens', () => {
+    const m = male({ x: 0, y: 0.3, z: 0 });
+    const near = female({ x: 0.1, y: 0.3, z: 0 }, 1);
+    for (const offset of [-0.2, 0.2]) {
+      const inHeight = female({ x: 0, y: 0.3 + offset, z: 0 }, 3);
+      const inDepth = female({ x: 0, y: 0.3, z: offset }, 5);
+      expect(paradePartner(m, [m, inHeight, inDepth, near], 1)).toBe(near);
+      expect(paradePartner(m, [m, near, inHeight, inDepth], 1)).toBe(near);
+    }
+  });
+
+  it('partenaire : la première à égalité, aucune à la distance exacte du rayon', () => {
+    const m = male({ x: 0, y: 0.1, z: 0 });
+    const right = female({ x: 0.1, y: 0.1, z: 0 }, 1);
+    const left = female({ x: -0.1, y: 0.1, z: 0 }, 3);
+    expect(paradePartner(m, [m, right, left], 1)).toBe(right);
+    expect(paradePartner(m, [m, left, right], 1)).toBe(left);
+    const atRadius = female({ x: PARADE_RADIUS, y: 0.1, z: 0 }, 5);
+    expect(paradePartner(m, [m, atRadius], 1)).toBeNull();
+  });
+
   it('place : au flanc de la femelle, du côté où est déjà le mâle, dans le bac', () => {
     const b = bounds();
     const out = { x: 0, y: 0, z: 0 };
@@ -142,6 +179,18 @@ describe('parade du guppy mâle (#1327) : qui parade, devant qui', () => {
     paradeSpot(male({ x: 0, y: 0.1, z: b.hard.maxZ }), atWall, GUPPY_LENGTH, b, out);
     expect(out.z).toBeLessThanOrEqual(b.hard.maxZ);
     expect(out.y).toBeLessThanOrEqual(b.hard.maxY);
+  });
+
+  it('place : gardée au-dessus du minimum du volume dur, côté fixe si le mâle est dans l’axe', () => {
+    const b = bounds();
+    const out = { x: 0, y: 0, z: 0 };
+    const atWall = female({ x: 0, y: b.hard.minY, z: b.hard.minZ, yaw: 0 });
+    paradeSpot(male({ x: 0, y: 0.1, z: b.hard.minZ - 0.01 }), atWall, GUPPY_LENGTH, b, out);
+    expect(out.z).toBe(b.hard.minZ);
+    expect(out.y).toBe(b.hard.minY);
+    const her = female({ x: 0, y: 0.12, z: 0, yaw: 0 });
+    paradeSpot(male({ x: 0.05, y: 0.12, z: 0 }), her, GUPPY_LENGTH, b, out);
+    expect(out.z).toBeCloseTo(PARADE_SIDE_LENGTHS * GUPPY_LENGTH, 12);
   });
 });
 

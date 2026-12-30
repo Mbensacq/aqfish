@@ -1853,6 +1853,12 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   secondes : 18, 51, 91, 115, 334, 441, 320, 44, 71, 50, 54, 138. Les lots 5, 6 et 7 (`flocking.ts`,
   `swim-steering.ts`, `avoidance.ts`) risquent encore de dépasser 340 min : au lot 6, 36 mutants sur
   2 847 ont pris 9 min 17 s à deux processus, soit environ 12 h pour le lot. (2026-12-28)
+- **Mutation : un filtre composé survit si une autre condition écarte déjà le leurre** (cycle
+  580, #1451) : dans `paradePartner` (`guppy-parade.ts`), le néon ne prouvait pas le filtre
+  d'espèce, car `isFemale` l'écarte aussi. Chaque leurre doit ne tomber que sous **une**
+  condition : une femelle platy pour l'espèce, une femelle passée en premier argument pour
+  « soi-même ». Deux équivalents restent dans `clamp` : `v <= min` et `v >= max` (à la borne,
+  les deux branches rendent la même valeur). 83,82 % → **97,06 %**. (2026-12-30)
 - **Mutation : mutants statiques = toute la suite liée, par mutant** (cycle 261, #699 ; les
   statiques purs sont ignorés depuis le cycle 565, ADR 0225) :
   `npx stryker run --mutate src/app/sim/room-details.ts` instrumente 31 mutants statiques
