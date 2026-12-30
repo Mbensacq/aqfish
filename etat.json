@@ -21152,6 +21152,12 @@
           "debut": "2026-12-30T23:41:56.582Z",
           "fin": "2026-12-30T23:43:20.047Z",
           "note": "Issue #1460 : berge du paludarium sans rayures (S) ; #1350 gardée pour le c586 (dernier job de main 771 s) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T23:44:58.535Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
