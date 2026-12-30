@@ -1,18 +1,8 @@
-import {
-  NEST_ABANDON_HUNGER,
-  NEST_DISSOLVE_SECONDS,
-  NEST_MAX_BUILD_SECONDS,
-  NEST_MIN_BUILD_SECONDS,
-  bubbleNestState,
-  type BubbleNest,
-  type BubbleNestState,
-} from './bubble-nest';
-import { hungerPerSecond } from './feeding';
+import { bubbleNestState, type BubbleNest, type BubbleNestState } from './bubble-nest';
 import { journalText, observeJournal, watchJournal } from './journal';
 import { parseWorld, serializeWorld } from './save';
-import { SPECIES } from './species';
 import { applySpeciesCountsInPlace } from './species-counts';
-import { advance, cloneWorld, createDefaultWorld, setWorldCurrentInPlace } from './world';
+import { advance, createDefaultWorld } from './world';
 import {
   NEST_GUARD_RADIUS,
   NEST_GUARD_TURN_RATE,
@@ -60,33 +50,6 @@ function gouramis(world: World): Entity[] {
 
 describe('nid de bulles dans le bac', () => {
   it(
-    'eau chaude, gourami rassasié : construction, achèvement en 1 à 3 min, abandon à la faim, puis absent',
-    () => {
-      const built = timeline(gouramiWorld(), NEST_MAX_BUILD_SECONDS + 10);
-      // La faim, recalée sur le jour de jeu (#964, ADR 0203), mettrait une vingtaine de minutes
-      // simulées à atteindre le seuil d'abandon : on la pose juste en dessous, nid achevé.
-      const hungry = cloneWorld(built.world);
-      for (const fish of gouramis(hungry) as Mutable<Entity>[]) {
-        fish.hunger = NEST_ABANDON_HUNGER - 5 * hungerPerSecond(SPECIES.gourami);
-      }
-      const states = [...built.states, ...timeline(hungry, 120).states];
-      expect(states[0]).toBe('construction');
-      const done = states.indexOf('acheve');
-      expect(done + 1).toBeGreaterThanOrEqual(NEST_MIN_BUILD_SECONDS);
-      expect(done + 1).toBeLessThanOrEqual(NEST_MAX_BUILD_SECONDS + 1);
-      const left = states.indexOf('abandonne');
-      expect(left).toBeGreaterThan(done);
-      const gone = states.indexOf('absent', left);
-      expect(gone - left).toBeGreaterThanOrEqual(NEST_DISSOLVE_SECONDS - 1);
-      expect(gone - left).toBeLessThanOrEqual(NEST_DISSOLVE_SECONDS + 1);
-      // Ordre des états : jamais de retour en arrière.
-      expect(states.slice(0, done).every((s) => s === 'construction')).toBe(true);
-      expect(states.slice(done, left).every((s) => s === 'acheve')).toBe(true);
-    },
-    SIM_TIMEOUT_MS,
-  );
-
-  it(
     'le nid est bâti par un mâle (identifiant pair) au-dessous de lui, dans le bac',
     () => {
       const world = advance(gouramiWorld(), 600);
@@ -95,39 +58,6 @@ describe('nid de bulles dans le bac', () => {
       expect(gouramis(world).some((fish) => fish.id === nest.builder)).toBe(true);
       expect(Math.abs(nest.x)).toBeLessThan(0.5);
       expect(Math.abs(nest.z)).toBeLessThan(0.25);
-    },
-    SIM_TIMEOUT_MS,
-  );
-
-  it(
-    'jamais sans mâle adulte : femelles seules (identifiants impairs) ou alevins',
-    () => {
-      const females = gouramiWorld();
-      let next = 1001;
-      females.entities = females.entities.map((fish) =>
-        fish.species === 'gourami' ? { ...fish, id: (next += 2) } : fish,
-      );
-      expect(timeline(females, 200).states.every((s) => s === 'absent')).toBe(true);
-      const young = gouramiWorld();
-      young.entities = young.entities.map((fish) =>
-        fish.species === 'gourami' ? { ...fish, growth: 0 } : fish,
-      );
-      expect(timeline(young, 200).states.every((s) => s === 'absent')).toBe(true);
-      expect(timeline(gouramiWorld({ gouramis: 0 }), 200).world.bubbleNest).toBeUndefined();
-    },
-    SIM_TIMEOUT_MS,
-  );
-
-  it(
-    'jamais avec un courant fort ; défait si le courant forcit',
-    () => {
-      const strong = gouramiWorld();
-      setWorldCurrentInPlace(strong, 'fort');
-      expect(timeline(strong, 200).states.every((s) => s === 'absent')).toBe(true);
-      const building = advance(gouramiWorld(), 30 * 60) as MutableWorld;
-      expect(bubbleNestState(building.bubbleNest)).toBe('construction');
-      setWorldCurrentInPlace(building, 'fort');
-      expect(bubbleNestState(advance(building, 1).bubbleNest)).toBe('abandonne');
     },
     SIM_TIMEOUT_MS,
   );

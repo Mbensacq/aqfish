@@ -1131,6 +1131,22 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Durée du job unitaire : ce qui compte et les fausses pistes mesurées** (cycle 579, #1350) :
+  - `environment 433s` dans la ligne `Duration` de `ng test` n'est pas du temps perdu : avec
+    `isolate: false`, jsdom est chargé une fois par processus, mais Vitest recompte cette durée
+    pour chaque fichier. Passer `sim/` en environnement `node` ne gagne donc rien (40 fichiers :
+    22,7 s contre 23,0 s).
+  - Sans effet non plus, mesuré en local : couverture v8 binaire (`callCount: false`, 41,5 s au
+    lieu de 42,1 s, et des branches perdues), `--max-semi-space-size=64` (42,2 s au lieu de
+    42,5 s), Vitest sans le constructeur Angular (40 % plus lent : modules non regroupés).
+  - Une passe de `ng test` compile tout le programme de `tsconfig.spec.json`, interface comprise,
+    même avec `--include` : 35 s en local, 7 s avec un programme réduit
+    (`tsconfig.spec-longues.json`, option `--ts-config`).
+  - Une spec lourde l'est par quelques tests qui font avancer un monde : les tests de plus de
+    1,5 s du journal du job sont ceux à sortir dans `<module>-simulation-longue.spec.ts`. Ne pas
+    y dupliquer de gros jeux de données (`save-caracterisation` : 1 650 lignes, laissée couverte).
+
+  (2026-12-30)
 - **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
   `scripts/tests-couverture.mjs`) : oubliée, elle tourne avec la couverture (20 cas de 900 s au
   récif : 434 s, job unitaire annulé à 20 min) et `tests-couverture.test.mjs` échoue. Ce contrôle

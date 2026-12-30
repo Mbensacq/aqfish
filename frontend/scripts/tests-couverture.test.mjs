@@ -11,6 +11,7 @@ import {
   missingSpecs,
   passArgs,
   SANS_COUVERTURE,
+  TSCONFIG_LONGUES,
 } from './tests-couverture.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,6 +28,7 @@ test('passArgs : couverture sans les specs listées, puis ces specs seules sans 
   assert.deepEqual(plain, [
     'test',
     '--watch=false',
+    `--ts-config=${TSCONFIG_LONGUES}`,
     '--include=src/a.spec.ts',
     '--include=src/b.spec.ts',
   ]);
@@ -44,12 +46,12 @@ test('missingSpecs : chemins absents du disque', () => {
   ]);
 });
 
-test('SANS_COUVERTURE : specs existantes, sans doublon, triées', () => {
+test('SANS_COUVERTURE : specs existantes, sans doublon, triées, dans sim/ (TSCONFIG_LONGUES)', () => {
   assert.deepEqual(missingSpecs(SANS_COUVERTURE, ROOT), []);
   assert.doesNotThrow(() => passArgs(SANS_COUVERTURE));
   assert.deepEqual([...SANS_COUVERTURE].sort(), SANS_COUVERTURE);
   for (const spec of SANS_COUVERTURE) {
-    assert.match(spec, /^src\/app\/.+\.spec\.ts$/);
+    assert.match(spec, /^src\/app\/sim\/.+\.spec\.ts$/);
   }
 });
 

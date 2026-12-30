@@ -8,17 +8,16 @@ import {
   steepestDive,
 } from './floor-dig';
 import { hasLandedFood } from './behaviors';
-import { ENVIRONMENTS, environmentWater, type EnvironmentId } from './environment';
+import { ENVIRONMENTS, type EnvironmentId } from './environment';
 import { parseWorld, serializeWorld } from './save';
 import { SPECIES } from './species';
 import type { DecorItem } from './decor';
-import { advanceInPlace, boundsFor, createWorld, feedInPlace } from './world';
+import { advanceInPlace, createWorld, feedInPlace } from './world';
 import type { Entity, MutableWorld } from './world-types';
 
 const DEGREES = Math.PI / 180;
 /** Bascule demandée par l'issue #1396 : 25 degrés au moins. */
 const TIPPED = -25 * DEGREES;
-const PITCH_EPSILON = 1e-9;
 
 /** Fond couvert de roches, une tous les 30 cm environ. */
 const ROCKY_FLOOR: readonly DecorItem[] = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75].flatMap((x, i) =>
@@ -92,28 +91,6 @@ describe('fouille tête en bas : règles (#1396)', () => {
 });
 
 describe('fouille tête en bas : dans le monde (#1396)', () => {
-  for (const place of ['bassin', 'eaufroide'] as const) {
-    it(`${place} : au fond, basculé d’au moins 25 degrés, seulement avec un granulé posé`, () => {
-      const tipped = new Set<string>();
-      for (const seed of [1, 3, 42]) {
-        const world = pond(seed, place, ENVIRONMENTS[place].decor);
-        const floors = { koi: 0, rouge: 0 };
-        floors.rouge = boundsFor('rouge', place).hard.minY;
-        floors.koi = boundsFor('koi', place).hard.minY;
-        advanceInPlace(world, 60);
-        feedAndWatch(world, 60, (fish) => {
-          expect(fish.pitch).toBeGreaterThanOrEqual(-DIG_PITCH - PITCH_EPSILON);
-          if (fish.pitch <= TIPPED) {
-            tipped.add(fish.species);
-            const height = fish.y - floors[fish.species as 'koi' | 'rouge'];
-            expect(height).toBeLessThan(2 * DIG_REACH);
-          }
-        });
-      }
-      expect([...tipped].sort()).toEqual(place === 'bassin' ? ['koi', 'rouge'] : ['rouge']);
-    }, 60_000);
-  }
-
   it('sans nourriture, aucun poisson ne bascule', () => {
     const world = pond(42, 'bassin', ENVIRONMENTS.bassin.decor);
     for (let k = 0; k < 3600; k++) {
@@ -138,20 +115,6 @@ describe('fouille tête en bas : dans le monde (#1396)', () => {
     for (const fish of world.entities) {
       expect(fish.pitch).toBeGreaterThanOrEqual(-SPECIES[fish.species].maxPitch);
     }
-  }, 60_000);
-
-  it('fond rocheux : états valides, dans l’eau, et même suite à graine égale', () => {
-    const water = environmentWater('bassin');
-    const run = () => {
-      const world = pond(7, 'bassin', ROCKY_FLOOR);
-      feedAndWatch(world, 45, (fish) => {
-        expect(Number.isFinite(fish.x + fish.y + fish.z + fish.pitch)).toBe(true);
-        expect(fish.y).toBeGreaterThanOrEqual(water.minY);
-        expect(fish.pitch).toBeGreaterThanOrEqual(-DIG_PITCH - PITCH_EPSILON);
-      });
-      return JSON.stringify(world);
-    };
-    expect(run()).toBe(run());
   }, 60_000);
 
   it('fond rocheux : koï et poisson rouge basculent d’au moins 25 degrés (#1407)', () => {

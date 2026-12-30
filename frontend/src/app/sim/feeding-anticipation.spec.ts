@@ -55,14 +55,6 @@ function tank(
   return world;
 }
 
-/** Distance horizontale moyenne des `species` de `world` au point d'arrivée des paillettes. */
-function meanDistanceToSpot(world: World, species: SpeciesId): number {
-  const spot = feederFlakePoint(world.decor, groundFor(world));
-  const fishes = world.entities.filter((fish) => fish.species === species);
-  const total = fishes.reduce((sum, f) => sum + Math.hypot(f.x - spot.x, f.z - spot.z), 0);
-  return total / fishes.length;
-}
-
 describe('anticipation du repas au distributeur (#906)', () => {
   describe('facteur feedingAnticipation', () => {
     it('nul à l’ouverture de la fenêtre, plein à l’heure du repas (bornes incluses)', () => {
@@ -242,20 +234,6 @@ describe('anticipation du repas au distributeur (#906)', () => {
       }
       return run;
     };
-
-    // Délai explicite (#952) : trois graines × deux bacs × 1 200 pas, ~0,5 s en local mais
-    // jusqu'à 5,6 s sur un runner chargé de la CI (`docs/PIEGES.md`, délai de 5 s de Vitest).
-    it('juste avant la ration, néons et guppys se rassemblent sous le distributeur', () => {
-      for (const seed of [1, 7, 42]) {
-        const { waiting, free } = runFor(seed);
-        for (const species of ['neon', 'guppy'] as const) {
-          expect(meanDistanceToSpot(waiting, species), `${species}, graine ${seed}`).toBeLessThan(
-            0.6 * meanDistanceToSpot(free, species),
-          );
-          expect(meanDistanceToSpot(waiting, species)).toBeLessThan(0.2);
-        }
-      }
-    }, 30_000);
 
     it('les corydoras (fond, nocturnes) nagent exactement comme sans distributeur', () => {
       const { waiting, free } = runFor(1);

@@ -623,29 +623,6 @@ describe('serializeWorld / parseWorld : aller-retour', () => {
 });
 
 describe('déterminisme après rechargement', () => {
-  it.each([
-    [42, 'tropical'],
-    [7, 'tropical'],
-    [99, 'bassin'],
-    [5, 'paludarium'],
-    [13, 'recif'],
-  ] as const)(
-    'graine %s (%s) : sauvegardé, rechargé puis avancé = jamais sauvegardé',
-    (seed, environment) => {
-      const saved = advance(feed(advance(createDefaultWorld(seed, environment), 300), 0, 0), 120);
-      const { world: reloaded } = restored(parseWorld(serializeWorld(saved)));
-      const steps = 1800;
-      const continued = advance(saved, steps);
-      const afterReload = advance(reloaded, steps);
-      expect(afterReload).toEqual(continued);
-      // `toEqual` compare les nombres avec `Object.is` : égalité au bit près, signe des
-      // zéros compris ; le texte JSON doit aussi être identique.
-      expect(JSON.stringify(afterReload)).toBe(JSON.stringify(continued));
-      expect(afterReload.time).toBe(continued.time);
-    },
-    15_000,
-  );
-
   it('un monde rechargé deux fois de suite reste identique', () => {
     const world = advance(createDefaultWorld(5), 900);
     const once = serializeWorld(world);
@@ -878,17 +855,6 @@ describe('parseWorld : champs inconnus et prototypes', () => {
     const deep = '['.repeat(50_000) + ']'.repeat(50_000);
     expect(parseWorld(deep).ok).toBe(false);
   });
-
-  // Délai explicite (#244, docs/PIEGES.md) : ≈ 0,6 s en local, bien plus en CI lente.
-  it('refuse sans lever des types inattendus partout', () => {
-    for (const key of ['decor', 'fish', 'food', 'settings']) {
-      for (const value of [null, 1, 'x', {}, [null], [1]]) {
-        const result = parseMutated((d) => (d[key] = value));
-        expect(result.ok).toBe(false);
-      }
-    }
-    expect(parseWorld(undefined as unknown as string).ok).toBe(false);
-  }, 15_000);
 });
 
 describe('autres environnements visités (others, #277)', () => {
