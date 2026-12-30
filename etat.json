@@ -21092,6 +21092,12 @@
           "debut": "2026-12-30T17:31:56.530Z",
           "fin": "2026-12-30T18:38:02.691Z",
           "note": "Verdict OK, 0 bug, test e2e ajouté, captures publiées, CI verte ; verify local partiel (e2e complets par la CI) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T18:39:09.774Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
