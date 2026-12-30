@@ -82,3 +82,13 @@ trajectoires ne doivent pas changer).
   l'effet ne se voyait presque pas sur la capture `top`) ; **une liste d'uniformes par
   rocher** (taille variable, recompilation du shader) ; **une ombre translucide**
   (`docs/PIEGES.md`, tons ternes après la passe palette).
+
+## Complément : ombre des plantes flottantes (2026-12-30, cycle 583, issue #1457)
+
+- Le plan des caustiques, en couleur pleine, effaçait l'ombre des plantes flottantes là où elle
+  croisait celle d'un rocher. L'ombre écrit désormais la profondeur : ni les caustiques ni
+  l'ombre des rochers, posées plus bas, ne la recouvrent. L'ordre de dessin ne change pas.
+- Les caustiques ne se dessinent donc plus dans l'ombre d'une plante flottante.
+- Le repère du courant passe de 2 à 4 mm au-dessus du sable, pour rester devant cette ombre.
+- Écarté : **dessiner l'ombre après les caustiques**. Il faudrait la rendre transparente ; elle
+  perdrait la teinte de l'eau et recouvrirait le reflet de surface, de nuit aussi.

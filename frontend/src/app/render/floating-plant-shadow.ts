@@ -24,15 +24,23 @@ export const FLOATING_SHADOW_OFFSET = { x: -0.009, z: -0.044 } as const;
  */
 export const FLOATING_SHADOW_COLOR = FLOOR_SHADOW_COLOR;
 
-/** Ordre de rendu de l'ombre : après le volume d'eau (1), comme l'ombre des nénuphars. */
+/**
+ * Ordre de rendu de l'ombre parmi les objets opaques, après le sable (0). Son matériau est
+ * opaque : Three.js la dessine avant tous les objets transparents (eau, caustiques, verre),
+ * quel que soit leur ordre.
+ */
 export const FLOATING_SHADOW_RENDER_ORDER = 1.2;
 
-/** Matériau partagé des ombres des plantes flottantes d'une couche. */
+/**
+ * Matériau partagé des ombres des plantes flottantes d'une couche. Il écrit la profondeur :
+ * les caustiques et l'ombre des rochers, posées plus bas et dessinées ensuite en couleur
+ * pleine (`render/water-light.ts`), ne l'effacent pas (issue #1457).
+ */
 export function createFloatingShadowMaterial(): MeshBasicMaterial {
   return new MeshBasicMaterial({
     color: FLOATING_SHADOW_COLOR,
     side: DoubleSide,
-    depthWrite: false,
+    depthWrite: true,
   });
 }
 

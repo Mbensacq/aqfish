@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 import type { DecorItem } from '../sim/decor';
 import { FLOATING_LEAF_ROW, plantModel } from '../sim/plant';
-import { SAND_THICKNESS } from '../sim/tank';
+import { SAND_THICKNESS, waterVolume } from '../sim/tank';
+import { CurrentIndicatorLayer } from './current-indicator-layer';
 import { DecorLayer } from './decor-layer';
 import {
   createFloatingPlantShadow,
+  createFloatingShadowMaterial,
   FLOATING_SHADOW_LIFT,
   FLOATING_SHADOW_OFFSET,
   FLOATING_SHADOW_COLOR,
@@ -14,6 +16,7 @@ import {
 } from './floating-plant-shadow';
 import { FLOOR_NIGHT_SHADOW_COLOR, floorShadowInto } from './floor-shadow';
 import { PALETTE } from './palette';
+import { WaterLightLayer } from './water-light';
 
 /** Ombre des plantes flottantes sur le fond (issue #824). */
 
@@ -84,5 +87,29 @@ describe('ombre des plantes flottantes (#824)', () => {
     const expected = floorShadowInto([0.6, 0.7, 0.8], 0.4, 0.7, new Color());
     expect(color.equals(expected)).toBe(true);
     layer.dispose();
+  });
+
+  it('les caustiques et l’ombre des rochers, dessinées ensuite, ne l’effacent pas (#1457)', () => {
+    const shadow = createFloatingPlantShadow(ITEM, 0, createFloatingShadowMaterial());
+    const material = shadow.material as MeshBasicMaterial;
+    const light = new WaterLightLayer();
+    const { caustics } = light;
+    // L'ombre, opaque, passe avant le plan transparent des caustiques et écrit la profondeur.
+    expect(material.transparent).toBe(false);
+    expect(material.depthWrite).toBe(true);
+    // Le plan des caustiques, plus bas et soumis au test de profondeur, reste dessous.
+    expect(caustics.material.transparent).toBe(true);
+    expect(caustics.material.depthTest).toBe(true);
+    expect(shadow.position.y).toBeGreaterThan(caustics.position.y + 0.002);
+    shadow.geometry.dispose();
+    material.dispose();
+    light.dispose();
+  });
+
+  it('ne masque pas le repère du courant, posé plus haut sur le sable (#1457)', () => {
+    const indicator = new CurrentIndicatorLayer(waterVolume());
+    const arrow = indicator.object.children[0];
+    expect(arrow.position.y).toBeGreaterThan(SAND_THICKNESS + FLOATING_SHADOW_LIFT);
+    indicator.dispose();
   });
 });
