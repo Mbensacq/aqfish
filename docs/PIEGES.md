@@ -3111,6 +3111,12 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   Pour l'identité à l'octet des captures par défaut : mélanges `a · (1 − t) + b · t` ou
   `Color.lerpColors(a, b, 0)` (exacts aux bornes), et `cmp` des captures avant/après.
   (2026-10-19)
+- **`renderOrder` ne départage pas un matériau opaque et un transparent** (cycle 583, #1457) :
+  Three.js dessine toute la file opaque avant la file transparente. L'ombre des plantes
+  flottantes, opaque (rang 1,2, sans écriture de profondeur), passait donc toujours avant le
+  plan des caustiques, qui l'effaçait ; changer son rang n'y aurait rien fait. Elle écrit
+  maintenant la profondeur (3 mm au-dessus du sable, caustiques à 0,8 mm). Conséquence : tout
+  objet plat posé à moins de 3 mm du sable disparaît sous elle. (2026-12-30)
 - **Face supérieure de l'eau invisible du dessous** (cycle 17, #50) : le volume d'eau est en
   `FrontSide` ; vue de dessous, sa face du haut est éliminée. Un effet de surface visible
   des deux côtés va sur un plan à part en `DoubleSide` (`render/water-light.ts`).

@@ -30,7 +30,8 @@ export const CHEVRON_SLIDE = 0.012;
 export const CHEVRON_SLIDE_PERIOD = 2;
 /** Distance du repère à la vitre avant (mètres), posé juste au-dessus du sable. */
 export const INDICATOR_FRONT_INSET = 0.06;
-const INDICATOR_LIFT = 0.002;
+/** Hauteur au-dessus du sable (mètres) : au-dessus de l’ombre des plantes flottantes (#1457). */
+const INDICATOR_LIFT = 0.004;
 
 /**
  * Indicateur discret du sens du courant (issue #460, ADR 0108) : deux ou trois chevrons
