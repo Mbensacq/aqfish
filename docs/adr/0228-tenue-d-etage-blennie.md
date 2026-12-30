@@ -49,4 +49,6 @@ La liste est une table du module, comme `AIR_BREATHERS` (`sim/air-gulp.ts`) : `s
 - Un gramma sous une blennie trop haute est repoussé deux fois plus : ses trajectoires changent
   dans les bacs avec blennie, et seulement là.
 - L'écart minimal des rivaux descend parfois à 14,96 cm au lieu de 15 (gramma coincé).
+- Les coraux vus comme des colonnes peuvent enfermer la blennie dans une poche : elle en sort par
+  la règle de l'ADR 0229.
 - Le gobie n'est pas concerné : aucun constat de survol.

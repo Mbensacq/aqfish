@@ -9,9 +9,10 @@ import {
   type ShapeOutline,
 } from './pond-shape';
 import { holdInBurrowInPlace } from './burrow-watch';
+import { pocketExit, trackLoiterInPlace } from './pocket-exit';
 import { holdAtRockInPlace } from './rock-graze';
 import { gulpPhasesInPlace, gulpsAir, gulpSpeedGoal, mayGulp, nextGulpAscent } from './air-gulp';
-import { growHunger, HUNGER_START } from './feeding';
+import { growHunger, HUNGER_START, isHungry } from './feeding';
 import type { Vec3 } from './flocking';
 import { obstacleDistance, type Obstacle } from './obstacles';
 import { shrinkBox, type Box3 } from './tank';
@@ -139,6 +140,13 @@ export interface Fish {
    * récente. Lecture seule pour le rendu (`suctionPose`).
    */
   readonly suctionAt?: number;
+  /**
+   * Attente d'une espèce qui quitte les poches (`LOITERERS`, `sim/pocket-exit.ts`, issue #424) :
+   * point (m) autour duquel elle reste et durée passée là (s) ; absents pour les autres.
+   */
+  readonly loiterX?: number;
+  readonly loiterZ?: number;
+  readonly loiterTime?: number;
   /** État du sous-générateur de l'entité (mulberry32, voir `prngNextState`). */
   readonly rng: number;
   // État au pas précédent (interpolation du rendu).
@@ -450,6 +458,10 @@ export function createFish(
  * `digging` (fouille tête en bas, issue #1396, `sim/floor-dig.ts`) : avec un point visé, le fond ne
  * repousse plus, et l'inclinaison descend jusqu'à `-DIG_PITCH` au plancher de nage.
  *
+ * Sans point visé ni repos de nuit, une espèce de `LOITERERS` restée au même endroit vise la
+ * sortie de sa poche (`pocketExit`, `sim/pocket-exit.ts`, #424) ; affamée, elle attend sur place
+ * la nourriture qui se trouve dans le bac.
+ *
  * `foodInTank` (issue #1324) : nourriture dans le bac, en chute ou posée ; une espèce qui avale
  * de l'air n'entame alors aucune remontée (elle attend au fond). Sans effet sur les autres.
  */
@@ -486,6 +498,11 @@ export function stepFish(
     holdAtRockInPlace(fish, c.def, dt, bounds.hard, mode.rock);
     return;
   }
+  if (food === null && !(mode.rest > 0) && !(mode.foodInTank && isHungry(fish.hunger))) {
+    // Sortie de poche (#424) : point visé en évitement rapproché, `null` hors de `LOITERERS`.
+    c.food = pocketExit(fish, bounds, obstacles);
+    c.closeAvoid ||= c.food !== null;
+  }
   updateAscentInPlace(c);
   schoolSteeringInPlace(c, steerX, steerY, steerZ);
   foodSteeringInPlace(c);
@@ -494,6 +511,7 @@ export function stepFish(
   turnInPlace(c);
   pitchInPlace(c);
   moveInPlace(c);
+  trackLoiterInPlace(fish, dt, obstacles);
   // Battement de queue : plus rapide quand le poisson nage plus vite. La phase n'est lue par
   // aucun calcul de trajectoire et ne consomme aucun tirage (sim/undulation.ts).
   fish.phase = advancePhase(fish.phase, tailBeatRate(c.def, fish.speed), dt);

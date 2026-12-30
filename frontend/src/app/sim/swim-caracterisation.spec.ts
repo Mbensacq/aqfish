@@ -37,8 +37,8 @@ const EXPECTED: Partial<Record<SpeciesId, string>> = {
   ancistrus: '0e7e4a820e9b4c',
   // Marche plus près du décor, sans s'y figer (#1411).
   axolotl: '1de6832d066230',
-  // Contourne les obstacles au-dessus de son étage au lieu de les survoler (#424, ADR 0228).
-  blennie: '1dc9d62ba8a81b',
+  // Contourne les obstacles au-dessus de son étage (#424, ADR 0228) et quitte une poche (ADR 0229).
+  blennie: '191a2d8b2ddeb6',
   braise: '022a4061d38ef0',
   // Pause de broutage au début de chaque marche (#1365), parfois contre la vitre (#1374).
   cerise: '0bac314414384c',

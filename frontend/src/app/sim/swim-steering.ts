@@ -10,6 +10,7 @@ import { clamp, wrapAngle } from './motion';
 import { obstacleBound, obstacleDistance, type Obstacle } from './obstacles';
 import { shapeDistance, shapeNormal } from './pond-shape';
 import { NIGHT_HEIGHT_RATIO } from './day-rhythm';
+import { LOITERERS } from './pocket-exit';
 import type { SpeciesDefinition } from './species';
 import type { Fish, SwimBounds } from './swimmer';
 
@@ -242,14 +243,16 @@ export function avoidanceInPlace(c: SwimStep): void {
  * la prospection. Au récif de graine 25, un clown nez contre la face d'un bloc collé à la vitre
  * prospectait jusque dans le bloc, dont la face la plus proche du bout était celle de la vitre :
  * l'obstacle le poussait vers la vitre, la vitre vers l'anémone, et le retour de l'autre côté ;
- * il restait des jours sur place (faim à 1,00). Les autres cas gardent la prospection, à l'octet.
+ * il restait des jours sur place (faim à 1,00). Même règle, en nage libre, pour une espèce qui quitte
+ * les poches (`LOITERERS`, #424) : elle longe les coraux de près. Les autres cas gardent la prospection, à
+ * l'octet.
  */
 function obstaclePush(c: SwimStep, obstacles: readonly Obstacle[]): Vec3 {
   const { fish } = c;
   const close = c.closeAvoid && c.food !== null;
   const clearance = close ? CLOSE_AVOID_MARGIN : c.def.wallMargin;
   const range = close ? CLOSE_AVOID_ZONE : AVOID_ZONE;
-  if (isLeashReturn(c.food)) {
+  if (isLeashReturn(c.food) || (c.food === null && LOITERERS.has(fish.species))) {
     const { x, y, z } = fish;
     const touch = obstacleAvoidance(
       x,

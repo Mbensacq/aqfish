@@ -1131,6 +1131,11 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
 
 ## Tests
 
+- **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
+  `scripts/tests-couverture.mjs`) : oubliée, elle tourne avec la couverture (20 cas de 900 s au
+  récif : 434 s, job unitaire annulé à 20 min) et `tests-couverture.test.mjs` échoue. Ce contrôle
+  ne passe pas par `ng test` : lancer `node --test scripts/*.test.mjs` avant de pousser.
+  (2026-12-30)
 - **`time=` d'une capture de `DAY_CAPTURES` est ignoré** (cycle 526, #1327) : la boucle de
   `e2e/captures.spec.ts` écrit `time=${TIME_SECONDS}` **avant** la requête de la capture, et
   `URLSearchParams.get` lit le premier paramètre répété (comme `camera=`, que la boucle omet
@@ -1928,6 +1933,15 @@ DEFAULT_DECOR)`), sinon les trajectoires divergent dès la naissance. (2026-10-1
 
 ## Simulation
 
+- **Poisson qui tourne sur place : mesurer le séjour dans un petit rayon, sur beaucoup de graines**
+  (cycle 577, #424) : la distance nagée reste normale et une seule graine trompe (la 101 donnait
+  130 s, la 2 et la 11 tout le relevé). Compter la plus longue suite de positions tenant dans 5 cm
+  de rayon, sur 900 s, avec et sans voisins. Les trajectoires sont chaotiques : un réglage qui
+  paraît meilleur sur 14 graines peut être un hasard, le vérifier sur d'autres. (2026-12-30)
+- **Évitement qui pousse un poisson dans un corail : regarder la normale du bout de la prospection**
+  (cycle 577, #424, déjà vu en #1356) : à moins de 8 cm d'une boîte, le point visé tombe dedans et
+  sa face la plus proche peut être celle d'en face. Au contact, prendre la force à la position du
+  poisson (`obstaclePush`, `sim/swim-steering.ts`), réservée aux espèces concernées. (2026-12-30)
 - **Poisson trop haut : chercher un rival dessous avant un obstacle** (cycle 576, #424) : la blennie
   survolait les coraux, et l'évitement semblait en cause ; mais les montées au-delà de 40 % venaient
   de la distance minimale entre rivaux (`enforceRivalDistance`), un gramma plus bas la portant sur
