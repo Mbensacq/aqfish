@@ -21088,10 +21088,10 @@
           "note": "PR #1458, CI verte : ombre des plantes flottantes entière au pied des rochers (#1457), par écriture de profondeur ; repère du courant relevé de 2 à 4 mm (quelques pixels changent) ; 20 captures comparées aux c581 et c582, nuit et autres environnements identiques ; verify local partiel (formatage, lint, build, tests de render/, non-régression, 3 specs e2e), le reste prouvé par la CI ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T17:31:56.530Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T18:38:02.691Z",
+          "note": "Verdict OK, 0 bug, test e2e ajouté, captures publiées, CI verte ; verify local partiel (e2e complets par la CI) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
