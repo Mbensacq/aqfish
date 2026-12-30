@@ -20986,10 +20986,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (250/251 identiques, three-quarter-guide : 12 px, rendu) ; mutation de guppy-parade.ts confirmée à 97,06 % ; e2e complet non lancé en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue et à la PR, retrait sans effet ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T11:34:57.393Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T12:20:04.718Z",
+          "note": "PR #1453 fusionnée → v1.71.6 (release OK), CI main verte, #1451 et #1452 fermées ; #1350 : job unitaire 14 min 41 (PR) puis 11 min 27 (main), deux commits de main de suite sous 12 min mais marge faible, à trancher au c586 ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis ; verify non relancé en local (preuve : CI) ; commit d'état « revue en-cours » sous l'identité par défaut (#1414)"
         }
       },
       "metriques": {}
