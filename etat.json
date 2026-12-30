@@ -21056,6 +21056,12 @@
           "debut": "2026-12-30T15:11:12.653Z",
           "fin": "2026-12-30T16:12:35.202Z",
           "note": "Verdict OK, 0 bug, e2e ombre-rochers ajouté, captures publiées, CI verte ; commit etat « qa en-cours » (dd895da5) parti sous une autre identité (git config réglé ensuite) ; verify local partiel"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T16:13:28.604Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
