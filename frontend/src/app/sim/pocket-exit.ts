@@ -25,7 +25,7 @@ export const LOITER_KEYS = ['loiterX', 'loiterZ', 'loiterTime'] as const;
 /** Rayon, à l'horizontale, autour du point d'attente au-delà duquel le poisson a changé de place. */
 export const LOITER_RADIUS = 0.1;
 /** Durée passée dans ce rayon au bout de laquelle le poisson part. */
-export const LOITER_SECONDS = 9;
+export const LOITER_SECONDS = 8;
 /** Écart aux obstacles d'un trajet de sortie : la marge de la blennie (`wallMargin`). */
 const EXIT_ROOM = 0.055;
 /** En deçà de cet écart, le poisson s'éloigne tout de suite de l'obstacle, sans attendre. */

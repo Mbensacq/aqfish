@@ -20,7 +20,7 @@ nagée ne le montre pas : elle tourne sur place.
 - **Attente** : le poisson retient le point autour duquel il reste et la durée passée à moins de
   10 cm de lui (`Fish.loiterX`, `loiterZ`, `loiterTime`). Ces champs décident de la nage : ils font
   partie de l'état et des sauvegardes (facultatifs, donc les anciennes sauvegardes restent lisibles).
-- **Départ** : après 9 s, il vise le bout du trajet droit et dégagé le plus loin du point
+- **Départ** : après 8 s, il vise le bout du trajet droit et dégagé le plus loin du point
   d'attente, parmi 16 caps, à sa hauteur puis au plafond de son étage (au-dessus des coraux bas). Il
   s'y rend en évitement rapproché, comme vers un terrier.
 - **Contact** : à moins de 3 cm d'un obstacle, il s'en écarte aussitôt. En nage libre, un poisson à
@@ -32,10 +32,10 @@ le bac. Aucun tirage : les autres espèces nagent au bit près comme avant.
 
 | 28 graines, 900 s, 112 simulations         | Avant  | Après  |
 | ------------------------------------------ | ------ | ------ |
-| Plus long séjour dans un rayon de 5 cm     | 894 s  | 20,5 s |
+| Plus long séjour dans un rayon de 5 cm     | 894 s  | 19 s   |
 | Simulations avec un séjour de plus de 30 s | 49     | 0      |
-| Pire part au-dessus de 30 % de hauteur     | 0,8 %  | 1,2 %  |
-| Hauteur maximale                           | 35,5 % | 35,0 % |
+| Pire part au-dessus de 30 % de hauteur     | 0,8 %  | 1,0 %  |
+| Hauteur maximale                           | 35,5 % | 34,7 % |
 
 ## Options écartées
 
@@ -46,6 +46,9 @@ le bac. Aucun tirage : les autres espèces nagent au bit près comme avant.
 
 ## Conséquences
 
-- La blennie passe plus près des coraux qu'avant (0,2 mm au pire, 1,7 cm avant), sans y entrer.
+- La blennie passe plus près des coraux qu'avant : au pire à 1,7 cm sur `main`, à moins de 6 mm dans
+  6 simulations sur 112 ici, dont 3 où son centre touche la surface, sans jamais y entrer.
+- Les durées de 7 à 9 s tiennent toutes les bornes ; 8 s est retenue parce que la blennie reste
+  dégagée sur les captures `recif-*-lot3` (à 9 s, un corail la cachait de face).
 - Une sauvegarde de blennie porte trois nombres de plus.
 - Une autre espèce enfermée s'ajoute à `LOITERERS`, avec ses mesures.
