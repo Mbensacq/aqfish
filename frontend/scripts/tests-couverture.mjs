@@ -42,6 +42,7 @@ export const SANS_COUVERTURE = [
   'src/app/sim/axolotl-hunger-simulation-longue.spec.ts',
   'src/app/sim/band-keeper-simulation-longue.spec.ts',
   'src/app/sim/chirurgien.spec.ts',
+  'src/app/sim/chromis-etage-simulation-longue.spec.ts',
   'src/app/sim/classroom-scenarios-alevins-simulation-longue.spec.ts',
   'src/app/sim/classroom-scenarios-chacun-son-regime.spec.ts',
   'src/app/sim/classroom-scenarios-distributeur-week-end.spec.ts',
