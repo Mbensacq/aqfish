@@ -20974,10 +20974,10 @@
           "note": "Issue #1452 : Rétro sprint 83, roadmap v1.72 et #1451 (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T09:41:55.793Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T10:27:27.979Z",
+          "note": "PR #1453, CI verte : v1.71 livrée et plan v1.72 dans la roadmap, #1451 soldée (guppy-parade.ts 83,82 % → 97,06 %, 2 équivalents) ; build identique à main, captures non comparées ; verify local : formatage et lint seulement, tests et e2e prouvés par la CI ; pied Generated ajouté par l'environnement à la PR ; commit d'état « dev en-cours » sous l'identité par défaut (#1414) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
