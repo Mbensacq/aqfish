@@ -21124,10 +21124,10 @@
           "note": "PR #1459, CI verte : crevettes et neritines enjambent le diffuseur (#62, point 2). Écarts avec l'issue : le corydora ne le touchait pas (mesuré), relief plutôt qu'obstacle (un obstacle coinçait les crevettes), ADR 0204 point 1 remplacé par ADR 0231 ; une empreinte changée (mue des crevettes, 5 min) ; e2e par la CI ; premier commit d'état de la phase sur equipe signé Claude (identité réglée trop tard) ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T20:33:24.212Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-30T21:14:25.533Z",
+          "note": "Verdict OK, 0 bug, e2e ajouté, captures publiées, CI verte sur 696ceb78 ; suite unitaire non aboutie en local (CI) ; pied Generated rajouté par l'environnement à la revue QA et à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
