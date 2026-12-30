@@ -20936,6 +20936,12 @@
           "debut": "2026-12-30T06:17:35.569Z",
           "fin": "2026-12-30T06:18:31.297Z",
           "note": "Issue #1350 : marge du job unitaire sous 12 min (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC ; commit d'état « planif en-cours » sous l'identité par défaut (#1414)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-30T06:19:23.216Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
