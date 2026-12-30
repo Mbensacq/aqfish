@@ -20929,7 +20929,7 @@
       "type": "dette",
       "issue": 1350,
       "pr": 1450,
-      "version": null,
+      "version": "v1.71.5",
       "phases": {
         "planif": {
           "statut": "termine",
