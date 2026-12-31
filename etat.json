@@ -21266,6 +21266,12 @@
           "debut": "2026-12-31T09:33:55.853Z",
           "fin": "2026-12-31T10:17:14.169Z",
           "note": "PR #1469, CI verte : tranche d'herbe du bassin visible de côté (cause : ramenée à la couleur du fond par la palette) ; vues de dessus identiques à l'octet ; suite unitaire et e2e complètes prouvées par la CI ; 1er commit d'état de la phase (en-cours) sur equipe sous un mauvais auteur, non réécrit ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T10:18:04.557Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
