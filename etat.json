@@ -21416,6 +21416,12 @@
           "debut": "2026-12-31T19:17:00.626Z",
           "fin": "2026-12-31T19:58:18.848Z",
           "note": "Verdict OK, 0 bug, captures publiées (identiques à c591), 1 e2e ajouté (b5d528d6, CI 12/12) ; l'environnement ajoute un pied d'attribution à la PR et à la revue QA, qui y reste ; le commit d'état « qa en-cours » porte encore l'auteur Claude (identité git réglée après coup)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T19:59:10.859Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
