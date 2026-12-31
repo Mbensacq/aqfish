@@ -11,10 +11,10 @@ import { ENVIRONMENT_TONES, PALETTE } from '../src/app/render/palette';
 const BLUE = ENVIRONMENT_TONES.chirurgienBleu;
 const WATER = [ENVIRONMENT_TONES.eauRecif, ENVIRONMENT_TONES.eauRecifClaire];
 
-async function capture(page: Page, search: string): Promise<Buffer> {
+async function capture(page: Page, search: string, seed = 42): Promise<Buffer> {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`/?capture=1&seed=42&time=30&${search}`);
+  await page.goto(`/?capture=1&seed=${seed}&time=30&${search}`);
   await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
   const png = await page.screenshot({ animations: 'disabled' });
   expect(errors).toEqual([]);
@@ -100,6 +100,30 @@ test.describe('Chirurgiens bleus (#151)', () => {
         ENVIRONMENT_TONES.chirurgienJauneNuit,
       ]);
       expect(night).toEqual([0, 0, 0]);
+    });
+  }
+
+  // Caudale jaune en trois quarts (#164). Pixels de scène apportés par les chirurgiens (avec
+  // moins sans, coraux jaunes déduits). Mesuré : 22, 38 et 43 avec la caudale de 7 rangées,
+  // 17, 26 et 34 avec celle de 5 rangées.
+  for (const [seed, minimum] of [
+    [42, 20],
+    [3, 32],
+    [9, 38],
+  ]) {
+    test(`récif en trois quarts, graine ${seed} : la caudale jaune reste visible (#164)`, async ({
+      page,
+    }) => {
+      const search = 'environnement=recif&camera=three-quarter';
+      const yellowOf = async (query: string): Promise<number> => {
+        const png = await capture(page, query, seed);
+        const [yellow] = await countColors(page, png, [PALETTE.poissonJaune]);
+        return yellow;
+      };
+      const withSurgeons = await yellowOf(search);
+      const without = await yellowOf(`${search}&population=chirurgien:0`);
+      // Un pixel de scène = 3 × 3 pixels d'écran.
+      expect(withSurgeons - without).toBeGreaterThanOrEqual(9 * minimum);
     });
   }
 
