@@ -21209,6 +21209,24 @@
         }
       },
       "metriques": {}
+    },
+    "587": {
+      "numero": 587,
+      "date": "2026-12-31",
+      "debut": "2026-12-31T06:10:05.422Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T06:10:05.422Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
