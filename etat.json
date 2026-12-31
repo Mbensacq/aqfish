@@ -21406,10 +21406,10 @@
           "note": "Issue #26 : mutants de save-exuviae.ts (S) ; #1468 reste au backlog ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T18:45:18.268Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T19:16:02.346Z",
+          "note": "PR #1474, CI verte 12/12 : save-exuviae.ts 65,57 % → 91,80 % (5 survivants équivalents justifiés), aucun code de production touché ; suites complètes prouvées par la CI ; #26 reste ouverte ; pied Generated ajouté par l'environnement à la PR ; commits d'état planif et dev en-cours du cycle sous un autre auteur (identité réglée ensuite) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
