@@ -21346,10 +21346,10 @@
           "note": "Verdict OK, 0 bug, 3 e2e ajoutés (9fea98b), CI verte 12/12, 251 captures publiées (15 du récif changent) ; pied Generated rajouté par l'environnement sur la revue QA et la PR (retrait tenté, réapparaît) ; commit d'état qa en-cours (ed1520d5) sur equipe sous un mauvais auteur, non réécrit (poser git config user.name/email avant le premier commit d'état) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T15:48:33.847Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T16:32:07.662Z",
+          "note": "PR #1472 fusionnée → v1.73.2 (release OK), CI main verte ; #164 fermée ; tests non relancés en local (preuve : CI) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
