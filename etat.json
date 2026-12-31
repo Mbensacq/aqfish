@@ -21190,10 +21190,10 @@
           "note": "Issue #1350 : job unitaire sous 12 min, en accélérant la simulation à comportement identique (S) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T02:33:53.010Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T03:31:13.232Z",
+          "note": "PR #1462, CI verte : évitement des obstacles et caps du banc plus rapides, état identique au bit près ; simulation -11 % en local, tests du job -9 % (1 575 → 1 438 s), job 11 min 03 ; Refs #1350, second run sous 12 min à constater sur le commit de version ; e2e prouvés par la CI ; commit d'état dev en-cours fait avant le réglage de l'identité Git ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
