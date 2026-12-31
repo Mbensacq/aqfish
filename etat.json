@@ -21380,6 +21380,12 @@
           "debut": "2026-12-31T17:28:42.317Z",
           "fin": "2026-12-31T17:59:32.303Z",
           "note": "Verdict OK, 0 bug, 1 e2e ajouté (4da012ac), CI verte 12/12, 251 captures identiques publiées ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T18:00:38.813Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
