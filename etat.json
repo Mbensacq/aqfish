@@ -21310,10 +21310,10 @@
           "note": "Verdict OK, 0 bug nouveau, e2e ajouté, 251 captures publiées (24 du bassin changent), CI verte sur b9b6d762 ; commit d'état qa en-cours (67e4791f) sur equipe sous un mauvais auteur, non réécrit (branche partagée) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T13:16:01.400Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T14:01:35.486Z",
+          "note": "PR #1471 fusionnée → v1.73.1 (release OK), CI main verte ; #1465 fermée ; tests non relancés en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
