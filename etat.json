@@ -21338,6 +21338,12 @@
           "debut": "2026-12-31T14:04:08.083Z",
           "fin": "2026-12-31T14:54:42.852Z",
           "note": "PR #1472, CI verte : caudale du chirurgien de 5 à 7 rangées (minimum 2 → 4 pixels jaunes sur 13 graines) ; 15 captures du récif changent ; front-minuit-lampe-20h et tablette-tableau-de-bord diffèrent aussi de la série publiée, sans lien (reproduit sur le build de main) ; suites complètes prouvées par la CI ; commit d'état dev en-cours sur equipe sous un mauvais auteur, non réécrit ; pied Generated ajouté par l'environnement à la PR et au commentaire de #164 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T14:55:27.926Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
