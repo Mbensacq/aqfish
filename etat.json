@@ -21359,7 +21359,7 @@
       "date": "2026-12-31",
       "debut": "2026-12-31T16:32:57.797Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 243,
       "pr": null,
       "version": null,
       "phases": {
