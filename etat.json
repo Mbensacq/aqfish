@@ -21281,6 +21281,24 @@
         }
       },
       "metriques": {}
+    },
+    "589": {
+      "numero": 589,
+      "date": "2026-12-31",
+      "debut": "2026-12-31T11:51:24.364Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T11:51:24.364Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
