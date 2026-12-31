@@ -21220,10 +21220,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T06:10:05.422Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T06:12:29.981Z",
+          "note": "Issue #1466 : rétro sprint 84, Dev : bug #1463 (jauges au téléphone, S) et roadmap v1.73 ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
