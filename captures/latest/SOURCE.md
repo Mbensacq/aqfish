@@ -1,7 +1,6 @@
-# Captures du cycle 589
+# Captures du cycle 590
 
-- Branche : cycle/c589-bord-herbe-bassin (PR #1471)
-- Commit : b9b6d762 (application identique à 59fcc70f, seul un e2e ajouté)
+- Branche : cycle/c590-caudale-chirurgien (PR #1472)
+- Commit : 9fea98b5 (application identique à 000866a9, seul un e2e ajouté)
 - Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- 251 images comparées à la série du cycle 588 : 227 identiques à l'octet ; 24 changent, toutes du bassin
-  (9 `bassin-top*`, 7 `bassin-three-quarter*`, 6 `bassin-side*`, `bassin-front`, `bassin-bottom`)
+- Comparées à la série du cycle 589 : 15 changent, toutes du récif ; les autres sont identiques à l'octet
