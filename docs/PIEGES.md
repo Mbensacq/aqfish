@@ -1165,6 +1165,9 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
     avec `npx esbuild --bundle --platform=node`, avancer un monde de 60 000 pas, alterner les
     deux versions (une mesure seule varie de ± 10 %) et comparer un hachage de `v8.serialize` du
     monde, qui distingue aussi `-0` de `0`, ce que le JSON des empreintes ne voit pas.
+    Attention : `v8.serialize` peut donner des octets différents pour des valeurs égales (selon la
+    représentation interne des nombres) : en QA, `main` comparé à `main` différait sur la graine
+    tropicale 0. Comparer une forme canonique des valeurs (`Object.is(v, -0)` pour le zéro négatif).
 
   (2026-12-30)
 - **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
