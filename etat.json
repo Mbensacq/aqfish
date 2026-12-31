@@ -21202,10 +21202,10 @@
           "note": "Verdict OK, 0 bug, e2e ajouté, 251 captures identiques publiées, CI verte sur 7663bb3c ; jobs unitaires 11 min 03, 8 min 36 puis 13 min 43 : garder #1350 ouverte ; commit d'état qa en-cours parti sous l'auteur de l'environnement (identité réglée après) ; pied Generated ajouté par l'environnement à la PR et à la revue ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T05:26:05.300Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T06:09:14.252Z",
+          "note": "PR #1462 fusionnée → v1.72.5 (release OK), CI main verte ; #1350 gardée ouverte (job unitaire 8 min 54 sur la PR, 12 min 01 sur main) ; tests non relancés en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
