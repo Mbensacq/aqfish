@@ -44,7 +44,7 @@ haut de sa section.
   #1350) : inutile de relancer la suite entière à chaque essai. Mesurer une fois les specs légères
   de `sim/` ensemble (3 min 30 s), puis chaque spec lourde seule (65 specs, 15 min sur deux cœurs) :
   `npx vitest run --globals --maxWorkers=1 --config vitest.mutation.config.ts --coverage
-  --coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
+--coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
   `coverage-final.json` : une ligne absente de la base et des autres specs est couverte par elle
   seule. Le temps d'une spec de module tient presque toujours dans un à neuf tests, et ses lignes
   propres dans les tests courts : les tests longs vont dans `<module>-simulation-longue.spec.ts`
@@ -1179,6 +1179,7 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
     tropicale 0. Comparer une forme canonique des valeurs (`Object.is(v, -0)` pour le zéro négatif).
 
   (2026-12-30)
+
 - **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
   `scripts/tests-couverture.mjs`) : oubliée, elle tourne avec la couverture (20 cas de 900 s au
   récif : 434 s, job unitaire annulé à 20 min) et `tests-couverture.test.mjs` échoue. Ce contrôle
@@ -2701,6 +2702,13 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Bord droit avec une marche de 3 px, vu de dessus** (cycle 589, #1465) : le préréglage `top` est
+  incliné d'un millième (`VERTICAL_VIEW_OFFSET`, pour que `lookAt` reste défini), donc tout bord
+  parallèle à Z est un trapèze d'environ 0,1 pixel de scène. S'il croise un centre de pixel, il fait
+  une marche d'un pixel de scène. Au bassin, `POND_GROUND_MARGIN` à 44,9 cm au lieu de 45 l'évite
+  dans le cadre des captures, **pas à toutes les tailles de fenêtre**. Le remède de fond (décalage de
+  1e-5) corrige aussi le bassin, mais change toutes les captures de dessus des autres environnements
+  (35 à 841 pixels de scène, essai du cycle 589) : à faire dans une issue à part. (2026-12-31)
 - **Objet qui semble flotter : chercher ce qui a disparu dessous** (cycle 588, #1464) : au bassin vu
   de côté, une touffe bien posée paraissait en l'air, car la tranche d'herbe sous elle
   (`vegetationOmbre`, face +X à l'ombre) était ramenée par la passe palette à `fondScene`. Le

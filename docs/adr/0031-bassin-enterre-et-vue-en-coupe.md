@@ -22,7 +22,7 @@ montrent plus qu'un mur brun.
 - **Sol de décor** (`render/pond-ground.ts`) : anneau de dalles autour de la margelle, du
   fond du bassin (2 mm sous y = 0) jusqu'à 1 cm sous son bord, en deux couches (terre
   `sableSombre`, herbe `vegetationClaire` de 3,5 cm à tranche `vegetationOmbre`), sur
-  `POND_GROUND_MARGIN` (45 cm) au-delà de la margelle. Le sol entre de 4 mm dans les pierres
+  `POND_GROUND_MARGIN` (44,9 cm depuis #1465) au-delà de la margelle. Le sol entre de 4 mm dans les pierres
   pour qu'aucune fente ne s'ouvre ; aux coins, les dalles se recouvrent. 70 touffes d'herbe
   (`vegetationLumineuse`, `vegetationOmbre`), semées avec une graine fixe, cassent l'aplat.
   Dessous `sableOmbre` non éclairé, distinct du fond du bassin vu de dessous. Lueur de nuit
