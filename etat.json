@@ -21353,6 +21353,24 @@
         }
       },
       "metriques": {}
+    },
+    "591": {
+      "numero": 591,
+      "date": "2026-12-31",
+      "debut": "2026-12-31T16:32:57.797Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T16:32:57.797Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
