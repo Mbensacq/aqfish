@@ -21230,6 +21230,12 @@
           "debut": "2026-12-31T06:13:22.415Z",
           "fin": "2026-12-31T07:05:59.480Z",
           "note": "PR #1467, CI verte : jauges de l'eau séparées au téléphone (bug #1463) et roadmap v1.72 / v1.73 ; 216 captures sur 218 identiques à main, seules les deux du téléphone changent ; suite unitaire et e2e complètes prouvées par la CI ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T07:07:01.480Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
