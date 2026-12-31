@@ -21272,6 +21272,12 @@
           "debut": "2026-12-31T10:18:04.557Z",
           "fin": "2026-12-31T11:03:45.919Z",
           "note": "Verdict OK, 0 bug nouveau, e2e ajouté, 251 captures publiées (12 du bassin changent), CI verte sur f6fff135 ; pied Generated ajouté par l'environnement à la PR et à la revue QA (retrait sans effet) ; commit d'état qa en-cours (98b9158d) sur equipe sous un mauvais auteur, non réécrit ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T11:04:44.609Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
