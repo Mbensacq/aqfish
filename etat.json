@@ -21334,10 +21334,10 @@
           "note": "Issue #164, point 2 : caudale du chirurgien en trois quarts (S), selon la rétro #1466 ; #1468 (mineur) reste au backlog ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T14:04:08.083Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T14:54:42.852Z",
+          "note": "PR #1472, CI verte : caudale du chirurgien de 5 à 7 rangées (minimum 2 → 4 pixels jaunes sur 13 graines) ; 15 captures du récif changent ; front-minuit-lampe-20h et tablette-tableau-de-bord diffèrent aussi de la série publiée, sans lien (reproduit sur le build de main) ; suites complètes prouvées par la CI ; commit d'état dev en-cours sur equipe sous un mauvais auteur, non réécrit ; pied Generated ajouté par l'environnement à la PR et au commentaire de #164 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
