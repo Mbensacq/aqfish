@@ -21360,7 +21360,7 @@
       "debut": "2026-12-31T16:32:57.797Z",
       "type": "fonctionnalite",
       "issue": 243,
-      "pr": null,
+      "pr": 1473,
       "version": null,
       "phases": {
         "planif": {
