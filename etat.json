@@ -21179,7 +21179,7 @@
       "date": "2026-12-31",
       "debut": "2026-12-31T02:32:27.481Z",
       "type": "dette",
-      "issue": null,
+      "issue": 1350,
       "pr": null,
       "version": null,
       "phases": {
