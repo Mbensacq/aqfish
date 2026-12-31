@@ -21274,10 +21274,10 @@
           "note": "Verdict OK, 0 bug nouveau, e2e ajouté, 251 captures publiées (12 du bassin changent), CI verte sur f6fff135 ; pied Generated ajouté par l'environnement à la PR et à la revue QA (retrait sans effet) ; commit d'état qa en-cours (98b9158d) sur equipe sous un mauvais auteur, non réécrit ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T11:04:44.609Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T11:50:39.044Z",
+          "note": "PR #1469 fusionnée → v1.73.0 (release OK), CI main verte ; #1464 fermée ; tests non relancés en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC, son ADR 0231 fait doublon avec main (comme 0232 pour #939) ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
