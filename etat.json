@@ -21154,10 +21154,10 @@
           "note": "Issue #1460 : berge du paludarium sans rayures (S) ; #1350 gardée pour le c586 (dernier job de main 771 s) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-30T23:44:58.535Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T00:49:51.072Z",
+          "note": "PR #1461, CI verte : flancs des marches immergées du paludarium sans rayures (#1460, ADR 0232) ; empreintes de scène du paludarium changées (voulu) ; simulations longues du diffuseur sorties de la couverture (délai de 60 s dépassé en CI) ; suite unitaire complète et e2e prouvés par la CI ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
