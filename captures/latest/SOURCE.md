@@ -1,6 +1,6 @@
-# Captures du cycle 590
+# Captures du cycle 591
 
-- Branche : cycle/c590-caudale-chirurgien (PR #1472)
-- Commit : 9fea98b5 (application identique à 000866a9, seul un e2e ajouté)
-- Graine : 42 ; temps : ceux de `e2e/captures.spec.ts`
-- Comparées à la série du cycle 589 : 15 changent, toutes du récif ; les autres sont identiques à l'octet
+- Branche : `cycle/c591-vitesse-non-enregistree` (PR #1473)
+- Commit : 4da012ac (code applicatif : 8d79efa0)
+- Graine 42, temps du contrat de capture (30 s, temps propres pour les captures dédiées)
+- 251 images, identiques à l'octet à la série précédente
