@@ -1,5 +1,5 @@
 import type { Vec3 } from './flocking';
-import { obstacleBound, obstacleDistance, type Obstacle } from './obstacles';
+import { BOUND_STRIDE, obstacleDistance, packedBounds, type Obstacle } from './obstacles';
 import type { Box3 } from './tank';
 
 /**
@@ -46,6 +46,10 @@ export function wallAvoidance(
 const SCRATCH_NORMAL: Vec3 = { x: 0, y: 0, z: 0 };
 /** Points échantillonnés sur le segment de prospection (début, milieu, fin). */
 const SAMPLES = [0, 0.5, 1] as const;
+/** Coordonnées des échantillons du segment en cours, calculées une fois pour tous les obstacles. */
+const SAMPLE_X = new Float64Array(SAMPLES.length);
+const SAMPLE_Y = new Float64Array(SAMPLES.length);
+const SAMPLE_Z = new Float64Array(SAMPLES.length);
 
 /**
  * Force d'évitement des obstacles le long du segment de prospection `a → b` (position du
@@ -70,62 +74,59 @@ export function obstacleAvoidance(
   out.x = 0;
   out.y = 0;
   out.z = 0;
-  for (const obstacle of obstacles) {
-    if (beyondReach(obstacle, ax, ay, az, bx, by, bz, clearance + range)) {
-      continue; // contribution nulle de toute façon : proximity(d − clearance, range) = 0
+  for (let k = 0; k < SAMPLES.length; k++) {
+    const t = SAMPLES[k];
+    SAMPLE_X[k] = ax + (bx - ax) * t;
+    SAMPLE_Y[k] = ay + (by - ay) * t;
+    SAMPLE_Z[k] = az + (bz - az) * t;
+  }
+  const bounds = packedBounds(obstacles);
+  for (let i = 0; i < obstacles.length; i++) {
+    // Rejeté : contribution nulle de toute façon, proximity(d − clearance, range) = 0.
+    if (!samplesBeyondReach(bounds, i * BOUND_STRIDE, clearance + range)) {
+      addPush(obstacles[i], clearance, range, out);
     }
-    let best = Infinity;
-    let nx = 0;
-    let ny = 0;
-    let nz = 0;
-    for (const t of SAMPLES) {
-      const d = obstacleDistance(
-        obstacle,
-        ax + (bx - ax) * t,
-        ay + (by - ay) * t,
-        az + (bz - az) * t,
-        SCRATCH_NORMAL,
-      );
-      if (d < best) {
-        best = d;
-        nx = SCRATCH_NORMAL.x;
-        ny = SCRATCH_NORMAL.y;
-        nz = SCRATCH_NORMAL.z;
-      }
-    }
-    const w = proximity(best - clearance, range);
-    out.x += nx * w;
-    out.y += ny * w;
-    out.z += nz * w;
   }
   return out;
 }
 
+/** Ajoute à `out` la force de l'obstacle, à l'échantillon du segment le plus proche de lui. */
+function addPush(obstacle: Obstacle, clearance: number, range: number, out: Vec3): void {
+  let best = Infinity;
+  let nx = 0;
+  let ny = 0;
+  let nz = 0;
+  for (let k = 0; k < SAMPLES.length; k++) {
+    const d = obstacleDistance(obstacle, SAMPLE_X[k], SAMPLE_Y[k], SAMPLE_Z[k], SCRATCH_NORMAL);
+    if (d < best) {
+      best = d;
+      nx = SCRATCH_NORMAL.x;
+      ny = SCRATCH_NORMAL.y;
+      nz = SCRATCH_NORMAL.z;
+    }
+  }
+  const w = proximity(best - clearance, range);
+  out.x += nx * w;
+  out.y += ny * w;
+  out.z += nz * w;
+}
+
 /**
- * Vrai si les trois échantillons du segment `a → b` sont à `reach` ou plus de la surface de
- * la sphère englobante de l'obstacle : la distance à l'obstacle, qu'elle minore, l'est
- * aussi. Rejet exact (même résultat que le calcul complet), sans racine carrée.
+ * Vrai si les trois échantillons du segment sont à `reach` ou plus de la surface de la sphère
+ * englobante rangée à l'indice `at` de `bounds` (`packedBounds`) : la distance à l'obstacle,
+ * qu'elle minore, l'est aussi. Rejet exact (même résultat que le calcul complet), sans racine
+ * carrée.
  */
-function beyondReach(
-  obstacle: Obstacle,
-  ax: number,
-  ay: number,
-  az: number,
-  bx: number,
-  by: number,
-  bz: number,
-  reach: number,
-): boolean {
-  const b = obstacleBound(obstacle);
-  const limit = b.radius + reach;
+function samplesBeyondReach(bounds: Float64Array, at: number, reach: number): boolean {
+  const limit = bounds[at + 3] + reach;
   if (!(limit > 0)) {
     return false;
   }
   const limit2 = limit * limit;
-  for (const t of SAMPLES) {
-    const dx = ax + (bx - ax) * t - b.x;
-    const dy = ay + (by - ay) * t - b.y;
-    const dz = az + (bz - az) * t - b.z;
+  for (let k = 0; k < SAMPLES.length; k++) {
+    const dx = SAMPLE_X[k] - bounds[at];
+    const dy = SAMPLE_Y[k] - bounds[at + 1];
+    const dz = SAMPLE_Z[k] - bounds[at + 2];
     if (dx * dx + dy * dy + dz * dz < limit2) {
       return false;
     }

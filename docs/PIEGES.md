@@ -1158,6 +1158,13 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
   - Une spec lourde l'est par quelques tests qui font avancer un monde : les tests de plus de
     1,5 s du journal du job sont ceux à sortir dans `<module>-simulation-longue.spec.ts`. Ne pas
     y dupliquer de gros jeux de données (`save-caracterisation` : 1 650 lignes, laissée couverte).
+  - Vitesse de la simulation (cycle 586) : sphères englobantes des obstacles à la suite dans un
+    tableau (`packedBounds`) et caps du banc calculés une fois par passe (`headingsOf`), environ
+    10 à 13 % du temps d'un bac tropical. Fausse piste : écarter aussi chaque échantillon hors de
+    portée dans `obstacleAvoidance` ne gagne rien de plus. Pour mesurer, regrouper `sim/world.ts`
+    avec `npx esbuild --bundle --platform=node`, avancer un monde de 60 000 pas, alterner les
+    deux versions (une mesure seule varie de ± 10 %) et comparer un hachage de `v8.serialize` du
+    monde, qui distingue aussi `-0` de `0`, ce que le JSON des empreintes ne voit pas.
 
   (2026-12-30)
 - **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
