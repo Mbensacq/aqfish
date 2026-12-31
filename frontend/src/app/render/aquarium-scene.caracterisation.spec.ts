@@ -90,7 +90,7 @@ const CASES: readonly (readonly [string, Environment])[] = [
 const BUILT: Readonly<Record<string, number>> = {
   tropical: 1017082239,
   bassin: 4187999269,
-  paludarium: 2405263728,
+  paludarium: 3779600122,
   recif: 3453396816,
   eaufroide: 1072011087,
   'bassin-ovale': 2218759715,
@@ -99,7 +99,7 @@ const BUILT: Readonly<Record<string, number>> = {
 const ADJUSTED: Readonly<Record<string, number>> = {
   tropical: 4280690122,
   bassin: 2020461876,
-  paludarium: 2714409125,
+  paludarium: 3704274027,
   recif: 2374940627,
   eaufroide: 2868529292,
   'bassin-ovale': 776372448,
