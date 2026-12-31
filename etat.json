@@ -21368,6 +21368,12 @@
           "debut": "2026-12-31T16:32:57.797Z",
           "fin": "2026-12-31T16:33:39.041Z",
           "note": "Issue #243 point 2 : la vitesse de vitesse= n'est plus enregistrée (S) ; #1468 reste au backlog ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T16:34:52.654Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
