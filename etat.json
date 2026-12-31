@@ -21253,7 +21253,7 @@
       "type": "fonctionnalite",
       "issue": 1464,
       "pr": 1469,
-      "version": null,
+      "version": "v1.73.0",
       "phases": {
         "planif": {
           "statut": "termine",
