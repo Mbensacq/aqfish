@@ -21245,6 +21245,24 @@
         }
       },
       "metriques": {}
+    },
+    "588": {
+      "numero": 588,
+      "date": "2026-12-31",
+      "debut": "2026-12-31T09:32:28.664Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T09:32:28.664Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
