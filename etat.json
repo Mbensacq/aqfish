@@ -21328,10 +21328,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T14:02:32.907Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T14:03:16.655Z",
+          "note": "Issue #164, point 2 : caudale du chirurgien en trois quarts (S), selon la rétro #1466 ; #1468 (mineur) reste au backlog ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
