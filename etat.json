@@ -21298,10 +21298,10 @@
           "note": "Issue #1465 : marche dans le bord de l'herbe au bassin vu de dessus (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC ; commit d'état planif en-cours (d2cb5b95) sur equipe sous un mauvais auteur, non réécrit (branche partagée)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T11:54:16.470Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T12:36:08.126Z",
+          "note": "PR #1471, CI verte : bord de l'herbe du bassin droit vu de dessus (sol rétréci de 1 mm, trapèze dû à l'inclinaison de la vue) ; vaut pour 1280 × 720, remède de fond caméra dans #1470 ; 24 captures changent, toutes au bassin (dont 2 pixels de côté et de face) ; suites complètes prouvées par la CI ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
