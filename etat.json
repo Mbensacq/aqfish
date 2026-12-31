@@ -21400,10 +21400,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T18:43:51.164Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T18:44:29.294Z",
+          "note": "Issue #26 : mutants de save-exuviae.ts (S) ; #1468 reste au backlog ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
