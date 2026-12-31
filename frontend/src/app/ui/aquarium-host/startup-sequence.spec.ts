@@ -51,7 +51,11 @@ describe('StartupSequence (#696)', () => {
     };
     const controllers = {
       display: { setCaptureMoonPhase: (phase: number | null) => void moonPhases.push(phase) },
-      clock: { refreshFrozen: log('heure figée ?'), applySpeed: log('vitesse') },
+      clock: {
+        refreshFrozen: log('heure figée ?'),
+        applySpeed: log('vitesse'),
+        applyVisitSpeed: log('vitesse de la visite'),
+      },
       saves: {
         readStored: () => {
           calls.push('sauvegarde lue');

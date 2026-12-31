@@ -103,6 +103,58 @@ test.describe('Sauvegarde (#70)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('`vitesse=0` vaut pour la visite ; une vitesse choisie est enregistrée (#243)', async ({
+    page,
+  }) => {
+    const speed = (value: string) =>
+      expect(hostEl(page)).toHaveAttribute('data-aqfish-speed', value);
+    const errors = await open(page);
+    await speed('1');
+    // Écrite par `pagehide` en quittant chaque page, puis relue par la suivante.
+    await page.goto('/?vitesse=0');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await speed('0');
+    await page.goto('/');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await speed('1');
+    const before = await tick(page);
+    await expect.poll(() => tick(page)).toBeGreaterThan(before);
+
+    // La personne choisit elle-même la pause de l'adresse : enregistrée.
+    await page.goto('/?vitesse=0');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await ouvrirReglages(page, 'Temps');
+    const slider = page.getByRole('slider', { name: 'Vitesse de la simulation' });
+    await slider.fill('2');
+    await speed('1');
+    await slider.fill('0');
+    await speed('0');
+    await page.goto('/');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await speed('0');
+    expect(errors).toEqual([]);
+  });
+
+  test('sous `vitesse=0`, l’export garde la vitesse enregistrée ; un bac importé s’applique (#243)', async ({
+    page,
+  }) => {
+    const errors = await open(page, '?vitesse=0');
+    await openPanel(page);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      exportButton(page).click(),
+    ]);
+    const exported = readFileSync(await download.path(), 'utf8');
+    expect(JSON.parse(exported)).toMatchObject({ settings: { speed: 1 } });
+
+    await fileInput(page).setInputFiles(jsonFile('bac.json', exported));
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-speed', '1');
+    await page.goto('/');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-speed', '1');
+    expect(errors).toEqual([]);
+  });
+
   test('changer d’environnement puis revenir retrouve chaque bac, rechargement compris (#277)', async ({
     page,
   }) => {

@@ -37,6 +37,8 @@ export class ClockController {
   readonly speed = signal<SimSpeed>(DEFAULT_SIM_SPEED);
   /** Horloge de la journée simulée (ADR 0018) : l'heure suit `world.time`. */
   private clock: DayClock = DEFAULT_DAY_CLOCK;
+  /** Vitesse à enregistrer tant que celle de l'adresse s'applique (#243), `null` sinon. */
+  private speedBeforeVisit: SimSpeed | null = null;
 
   constructor(private readonly ports: ClockPorts) {}
 
@@ -48,6 +50,11 @@ export class ClockController {
   /** Remplace l'horloge (démarrage, sauvegarde relue) ; `refreshFrozen` l'expose. */
   set dayClock(clock: DayClock) {
     this.clock = clock;
+  }
+
+  /** Vitesse enregistrée avec les réglages : jamais celle imposée par l'adresse (#243). */
+  get savedSpeed(): SimSpeed {
+    return this.speedBeforeVisit ?? this.speed();
   }
 
   /** Heure de la journée affichée, dans [0, 24) (`null` avant le démarrage). */
@@ -105,10 +112,23 @@ export class ClockController {
     this.applySpeed(speed);
   }
 
-  /** Pose la vitesse et l'expose (`data-aqfish-speed`), sans condition. */
+  /**
+   * Pose la vitesse et l'expose (`data-aqfish-speed`), sans condition ; elle sera enregistrée,
+   * même si l'adresse en imposait une autre (choix de la personne, sauvegarde importée).
+   */
   applySpeed(speed: SimSpeed): void {
+    this.speedBeforeVisit = null;
     this.speed.set(speed);
     this.ports.probe.publishSpeed(speed);
+  }
+
+  /**
+   * Pose la vitesse de l'adresse (`vitesse=`, #232) pour la visite seulement : `savedSpeed`
+   * garde la précédente jusqu'au prochain `applySpeed` (#243). Le démarrage l'expose ensuite.
+   */
+  applyVisitSpeed(speed: SimSpeed): void {
+    this.speedBeforeVisit = this.savedSpeed;
+    this.speed.set(speed);
   }
 
   /** Expose l'état de l'horloge (`data-aqfish-hour-frozen` et signal `clockFrozen`). */
