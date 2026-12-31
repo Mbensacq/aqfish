@@ -177,6 +177,25 @@ describe('computeSchoolSteering', () => {
     }
   });
 
+  it('caps relus à chaque passe : poissons tournés, puis banc plus grand (#1350)', () => {
+    const before = [fish(0, 0, 0.2, 0, 0.3), fish(1, 0.05, 0.2, 0, 1)];
+    const turned = [before[0], { ...before[1], yaw: 2.5, pitch: 0.2 }];
+    const larger = [...turned, ...[2, 3, 4, 5].map((id) => fish(id, id / 50, 0.25, 0, id))];
+    for (const fishes of [before, turned, larger, before]) {
+      const out = new Float64Array(fishes.length * 3);
+      computeSchoolSteering(fishes, out);
+      fishes.forEach((self, i) => {
+        const alone = schoolSteering(self, fishes, SCHOOLING, vec());
+        expect(Array.from(out.subarray(3 * i, 3 * i + 3))).toEqual([alone.x, alone.y, alone.z]);
+      });
+    }
+    const first = new Float64Array(6);
+    const second = new Float64Array(6);
+    computeSchoolSteering(before, first);
+    computeSchoolSteering(turned, second);
+    expect(second[0]).not.toBe(first[0]);
+  });
+
   it('refuse un tampon trop court ; tableau vide accepté', () => {
     expect(() => computeSchoolSteering([fish(0, 0, 0, 0)], new Float64Array(2))).toThrow(
       RangeError,

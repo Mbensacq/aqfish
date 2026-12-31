@@ -38,6 +38,28 @@ export function heading(fish: Fish, out: Vec3): Vec3 {
   return out;
 }
 
+/** Caps des poissons de la passe en cours, trois nombres par poisson (`headingsOf`). */
+let headingBuffer = new Float64Array(0);
+const SCRATCH_HEADING: Vec3 = { x: 0, y: 0, z: 0 };
+
+/**
+ * Cap de chaque poisson (`heading`), `3 · i` à `3 · i + 2` pour le poisson `i`. Calculés une
+ * fois par passe et non une fois par paire de voisins (#1350). Le tampon, réutilisé d'un appel à
+ * l'autre, n'est valable que tant que les poissons n'ont pas bougé.
+ */
+function headingsOf(fishes: readonly Fish[]): Float64Array {
+  if (headingBuffer.length < fishes.length * 3) {
+    headingBuffer = new Float64Array(fishes.length * 3);
+  }
+  for (let i = 0; i < fishes.length; i++) {
+    const h = heading(fishes[i], SCRATCH_HEADING);
+    headingBuffer[3 * i] = h.x;
+    headingBuffer[3 * i + 1] = h.y;
+    headingBuffer[3 * i + 2] = h.z;
+  }
+  return headingBuffer;
+}
+
 /**
  * Séparation : somme, sur les voisins à moins de `radius`, du vecteur unitaire qui s'éloigne
  * du voisin, pondéré par `radius / d - 1` (0 au bord du rayon, 1 à mi-rayon, croissant sans
@@ -75,22 +97,29 @@ export function separation(self: Fish, fishes: readonly Fish[], radius: number, 
 
 /**
  * Alignement : cap moyen des voisins à moins de `radius`, moins le cap du poisson (vecteur
- * nul s'il n'a aucun voisin ou si tous nagent dans sa direction). Norme ≤ 2.
+ * nul s'il n'a aucun voisin ou si tous nagent dans sa direction). Norme ≤ 2. `headings` : caps
+ * de `fishes` (`headingsOf`), à fournir pour ne les calculer qu'une fois par passe.
  */
-export function alignment(self: Fish, fishes: readonly Fish[], radius: number, out: Vec3): Vec3 {
+export function alignment(
+  self: Fish,
+  fishes: readonly Fish[],
+  radius: number,
+  out: Vec3,
+  headings: Float64Array = headingsOf(fishes),
+): Vec3 {
   let sx = 0;
   let sy = 0;
   let sz = 0;
   let count = 0;
   const r2 = radius * radius;
-  for (const other of fishes) {
+  for (let i = 0; i < fishes.length; i++) {
+    const other = fishes[i];
     if (!isCongener(self, other) || !(distanceSquared(self, other) < r2)) {
       continue;
     }
-    const horizontal = Math.cos(other.pitch);
-    sx += Math.cos(other.yaw) * horizontal;
-    sy += Math.sin(other.pitch);
-    sz += Math.sin(other.yaw) * horizontal;
+    sx += headings[3 * i];
+    sy += headings[3 * i + 1];
+    sz += headings[3 * i + 2];
     count++;
   }
   if (count === 0) {
@@ -145,16 +174,17 @@ const SCRATCH_COHESION: Vec3 = { x: 0, y: 0, z: 0 };
  * Pilotage de banc d'un poisson : somme pondérée de la séparation (rayon
  * `separationRadius`), de l'alignement et de la cohésion (rayon `neighborRadius`).
  * Sans dimension : il s'ajoute au cap unitaire pour donner la direction voulue
- * (`sim/swimmer.ts`, `stepFish`).
+ * (`sim/swimmer.ts`, `stepFish`). `headings` : voir `alignment`.
  */
 export function schoolSteering(
   self: Fish,
   fishes: readonly Fish[],
   params: SchoolingParams,
   out: Vec3,
+  headings: Float64Array = headingsOf(fishes),
 ): Vec3 {
   const sep = separation(self, fishes, params.separationRadius, SCRATCH_SEPARATION);
-  const ali = alignment(self, fishes, params.neighborRadius, SCRATCH_ALIGNMENT);
+  const ali = alignment(self, fishes, params.neighborRadius, SCRATCH_ALIGNMENT, headings);
   const coh = cohesion(self, fishes, params.neighborRadius, SCRATCH_COHESION);
   out.x =
     sep.x * params.separationWeight +
@@ -189,6 +219,7 @@ export function computeSchoolSteering(
       `out doit contenir au moins ${fishes.length * 3} valeurs (reçu : ${out.length})`,
     );
   }
+  let headings: Float64Array | undefined;
   for (let i = 0; i < fishes.length; i++) {
     const fish = fishes[i];
     const params = schoolingFor(fish);
@@ -198,7 +229,8 @@ export function computeSchoolSteering(
       out[3 * i + 2] = 0;
       continue;
     }
-    const s = schoolSteering(fish, fishes, params, SCRATCH_STEERING);
+    headings ??= headingsOf(fishes); // aucun cap à calculer sans espèce grégaire
+    const s = schoolSteering(fish, fishes, params, SCRATCH_STEERING, headings);
     out[3 * i] = s.x;
     out[3 * i + 1] = s.y;
     out[3 * i + 2] = s.z;

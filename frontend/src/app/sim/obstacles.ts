@@ -234,6 +234,30 @@ export function obstacleBound(obstacle: Obstacle): Sphere {
   return bound;
 }
 
+/** Nombres par obstacle dans `packedBounds` : centre (x, y, z), puis rayon. */
+export const BOUND_STRIDE = 4;
+
+const PACKED_BOUNDS = new WeakMap<readonly Obstacle[], Float64Array>();
+
+/**
+ * Sphères englobantes (`obstacleBound`) de toute une liste, à la suite dans un seul tableau,
+ * dans l'ordre de la liste. Mis en cache par liste d'obstacles, donnée immuable (comme
+ * `columnsOf`, `sim/band-keeper.ts`) : une recherche par appel au lieu d'une par obstacle, pour
+ * les rejets rapides faits à chaque pas et pour chaque poisson (#1350).
+ */
+export function packedBounds(obstacles: readonly Obstacle[]): Float64Array {
+  let packed = PACKED_BOUNDS.get(obstacles);
+  if (packed === undefined) {
+    packed = new Float64Array(obstacles.length * BOUND_STRIDE);
+    for (let i = 0; i < obstacles.length; i++) {
+      const { x, y, z, radius } = obstacleBound(obstacles[i]);
+      packed.set([x, y, z, radius], i * BOUND_STRIDE);
+    }
+    PACKED_BOUNDS.set(obstacles, packed);
+  }
+  return packed;
+}
+
 function sphereDistance(obstacle: Sphere, x: number, y: number, z: number, normal: Vec3): number {
   const dx = x - obstacle.x;
   const dy = y - obstacle.y;

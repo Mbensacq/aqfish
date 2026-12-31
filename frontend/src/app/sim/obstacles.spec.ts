@@ -2,8 +2,10 @@ import type { Vec3 } from './flocking';
 import { createPrng } from '../core/random/prng';
 import { DEFAULT_DECOR, decorObstacles } from './decor';
 import {
+  BOUND_STRIDE,
   obstacleBound,
   obstacleDistance,
+  packedBounds,
   sphereObstacle,
   validateObstacle,
   type BoxObstacle,
@@ -136,6 +138,44 @@ describe('obstacle en union de sphères', () => {
     };
     expect(obstacleDistance(twins, 0, 0, 0, n)).toBeCloseTo(0.5, 12);
     expect(n).toEqual({ x: 1, y: 0, z: 0 });
+  });
+});
+
+describe('packedBounds : sphères englobantes d’une liste, à la suite (#1350)', () => {
+  const box: BoxObstacle = {
+    id: 9,
+    shape: 'box',
+    x: 0.3,
+    y: 0.1,
+    z: -0.1,
+    halfX: 0.05,
+    halfY: 0.1,
+    halfZ: 0.02,
+  };
+  const list: Obstacle[] = [
+    sphereObstacle(0, 0.1, 0.2, 0, 0.05),
+    ...decorObstacles(DEFAULT_DECOR, 1),
+    box,
+  ];
+
+  it('mêmes valeurs que obstacleBound, dans l’ordre de la liste', () => {
+    const packed = packedBounds(list);
+    expect(packed).toHaveLength(list.length * BOUND_STRIDE);
+    list.forEach((obstacle, i) => {
+      const { x, y, z, radius } = obstacleBound(obstacle);
+      const at = i * BOUND_STRIDE;
+      expect(Array.from(packed.subarray(at, at + BOUND_STRIDE))).toEqual([x, y, z, radius]);
+    });
+  });
+
+  it('en cache par liste ; une autre liste a ses propres valeurs', () => {
+    expect(packedBounds(list)).toBe(packedBounds(list));
+    expect(packedBounds([box])[0]).toBe(box.x);
+    expect(packedBounds([list[0]])[0]).toBe(0.1);
+  });
+
+  it('liste vide : tableau vide', () => {
+    expect(packedBounds([])).toHaveLength(0);
   });
 });
 

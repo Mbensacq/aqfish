@@ -7,7 +7,7 @@ import { aboveKeptBand, columnsOf } from './band-keeper';
 import { deflect, obstacleAvoidance, proximity, wallAvoidance } from './avoidance';
 import type { Vec3 } from './flocking';
 import { clamp, wrapAngle } from './motion';
-import { obstacleBound, obstacleDistance, type Obstacle } from './obstacles';
+import { BOUND_STRIDE, obstacleDistance, packedBounds, type Obstacle } from './obstacles';
 import { shapeDistance, shapeNormal } from './pond-shape';
 import { NIGHT_HEIGHT_RATIO } from './day-rhythm';
 import { LOITERERS } from './pocket-exit';
@@ -454,11 +454,12 @@ export function pushOutOfObstaclesInPlace(
 /** Une passe de `pushOutOfObstaclesInPlace` : vrai si le centre a été déplacé. */
 function pushOutOnceInPlace(fish: Mutable<Fish>, obstacles: readonly Obstacle[]): boolean {
   let moved = false;
-  for (const o of obstacles) {
-    if (outsideBound(o, fish.x, fish.y, fish.z)) {
+  const bounds = packedBounds(obstacles);
+  for (let i = 0; i < obstacles.length; i++) {
+    if (outsideBound(bounds, i * BOUND_STRIDE, fish.x, fish.y, fish.z)) {
       continue; // hors de la sphère englobante, donc hors de l'obstacle
     }
-    const d = obstacleDistance(o, fish.x, fish.y, fish.z, SCRATCH_NORMAL);
+    const d = obstacleDistance(obstacles[i], fish.x, fish.y, fish.z, SCRATCH_NORMAL);
     if (d < 0) {
       fish.x -= SCRATCH_NORMAL.x * d;
       fish.y -= SCRATCH_NORMAL.y * d;
@@ -469,11 +470,14 @@ function pushOutOnceInPlace(fish: Mutable<Fish>, obstacles: readonly Obstacle[])
   return moved;
 }
 
-/** Vrai si `(x, y, z)` est hors de la sphère englobante de `o` (rejet exact, sans racine). */
-function outsideBound(o: Obstacle, x: number, y: number, z: number): boolean {
-  const b = obstacleBound(o);
-  const dx = x - b.x;
-  const dy = y - b.y;
-  const dz = z - b.z;
-  return dx * dx + dy * dy + dz * dz >= b.radius * b.radius;
+/**
+ * Vrai si `(x, y, z)` est hors de la sphère englobante rangée à l'indice `at` de `bounds`
+ * (`packedBounds`) : rejet exact, sans racine.
+ */
+function outsideBound(bounds: Float64Array, at: number, x: number, y: number, z: number): boolean {
+  const dx = x - bounds[at];
+  const dy = y - bounds[at + 1];
+  const dz = z - bounds[at + 2];
+  const radius = bounds[at + 3];
+  return dx * dx + dy * dy + dz * dz >= radius * radius;
 }

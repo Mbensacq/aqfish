@@ -59,3 +59,56 @@ for (const seed of [0, 42, 4294967295]) {
     });
   }
 }
+
+/**
+ * Obstacles (#1350, QA cycle 586) : les rejets rapides par sphères englobantes rangées en tableau
+ * ne doivent laisser entrer aucun animal dans le décor. Le centre de chacun reste hors des sphères
+ * (rochers, unions de sphères) du bac, à 2 mm près.
+ */
+interface Ball {
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+}
+
+for (const seed of [0, 42, 4294967295]) {
+  for (const time of [30, 300]) {
+    test(`graine ${seed}, ${time} s : aucun animal à l’intérieur d’un rocher`, async ({ page }) => {
+      await page.goto(`/?capture=1&seed=${seed}&camera=side&time=${time}`);
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      const probe = await page.evaluate(() => {
+        const debug = (window as unknown as { ng?: { getComponent(el: Element): unknown } }).ng;
+        const host = document.querySelector('app-aquarium-host');
+        const component = debug && host ? debug.getComponent(host) : null;
+        const world = (
+          component as {
+            world: {
+              entities: { species: string; x: number; y: number; z: number }[];
+              obstacles: (Partial<Ball> & { spheres?: Ball[] })[];
+            } | null;
+          } | null
+        )?.world;
+        if (!world) {
+          return null;
+        }
+        const balls = world.obstacles.flatMap(
+          (o) => o.spheres ?? (o.radius === undefined ? [] : [o as Ball]),
+        );
+        const inside: string[] = [];
+        for (const { species, x, y, z } of world.entities) {
+          for (const b of balls) {
+            const depth = b.radius - Math.hypot(x - b.x, y - b.y, z - b.z);
+            if (depth > 0.002) {
+              inside.push(`${species} : ${depth.toFixed(3)} m`);
+            }
+          }
+        }
+        return { balls: balls.length, inside };
+      });
+      expect(probe, 'monde lisible via window.ng (build de développement)').not.toBeNull();
+      expect(probe!.balls).toBeGreaterThan(0);
+      expect(probe!.inside).toEqual([]);
+    });
+  }
+}
