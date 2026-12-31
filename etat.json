@@ -21232,10 +21232,10 @@
           "note": "PR #1467, CI verte : jauges de l'eau séparées au téléphone (bug #1463) et roadmap v1.72 / v1.73 ; 216 captures sur 218 identiques à main, seules les deux du téléphone changent ; suite unitaire et e2e complètes prouvées par la CI ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T07:07:01.480Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T08:40:40.991Z",
+          "note": "Verdict OK, 1 bug mineur antérieur (#1468), e2e ajouté, 251 captures publiées (11 du téléphone changent), CI verte sur 2824c853 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
