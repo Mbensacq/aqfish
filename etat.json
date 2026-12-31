@@ -21256,10 +21256,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T09:32:28.664Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T09:32:57.395Z",
+          "note": "Issue #1464 : herbe flottante au bassin vu de côté (S) ; bug mineur #1468 au backlog ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
