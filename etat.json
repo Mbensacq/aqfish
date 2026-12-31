@@ -21304,10 +21304,10 @@
           "note": "PR #1471, CI verte : bord de l'herbe du bassin droit vu de dessus (sol rétréci de 1 mm, trapèze dû à l'inclinaison de la vue) ; vaut pour 1280 × 720, remède de fond caméra dans #1470 ; 24 captures changent, toutes au bassin (dont 2 pixels de côté et de face) ; suites complètes prouvées par la CI ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T12:36:57.087Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T13:14:53.605Z",
+          "note": "Verdict OK, 0 bug nouveau, e2e ajouté, 251 captures publiées (24 du bassin changent), CI verte sur b9b6d762 ; commit d'état qa en-cours (67e4791f) sur equipe sous un mauvais auteur, non réécrit (branche partagée) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
