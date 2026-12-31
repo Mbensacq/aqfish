@@ -276,7 +276,9 @@ export const CLOWN_FISH: FishTemplate = {
  * Chirurgien bleu (issue #151) : corps ovale, haut et plat (2 voxels d'épaisseur), bleu roi
  * (`s`, `k`, `b`), hautes nageoires dorsale (`k`) et anale (`b`) dans le prolongement du
  * corps, marque noire (`a`) en « palette » de l'œil au pédoncule le long du haut du flanc,
- * pédoncule et caudale en croissant jaunes (`f`). Peu de noir dans le gabarit (cf. #161 : noir
+ * pédoncule et caudale en croissant jaunes (`f`). Caudale aussi haute que le corps (7 rangées,
+ * #164) : avec 5, un chirurgien vu de biais (cap à 29° de la caméra) n'en montrait que 2 pixels
+ * de scène en trois quarts. Peu de noir dans le gabarit (cf. #161 : noir
  * dominant sur les petits poissons) : le bleu roi, sombre et saturé, détache seul la
  * silhouette de l'eau du récif.
  */
@@ -291,7 +293,7 @@ export const SURGEON_FISH: FishTemplate = {
     '..bbbbbbbbbbb.',
     '....bbbbbb....',
   ],
-  tail: ['ff.', '.ff', '.ff', '.ff', 'ff.'],
+  tail: ['ff.', 'fff', '.ff', '.ff', '.ff', 'fff', 'ff.'],
   bodyDepth: 2,
   tailDepth: 1,
 };

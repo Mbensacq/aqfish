@@ -191,6 +191,22 @@ describe('chirurgien bleu (#151)', () => {
     // L'œil, noir, est à l'avant.
     expect(body.some((row) => row.endsWith('e'))).toBe(true);
   });
+
+  it('caudale aussi haute que le corps, en croissant symétrique, attachée au pédoncule (#164)', () => {
+    const { body, tail } = SURGEON_FISH;
+    // Hauteur : c'est elle qui se voit quand le poisson nage vers la caméra.
+    expect(tail).toHaveLength(body.length);
+    // Symétrique de haut en bas ; croissant : lobes au bord libre, creux au milieu.
+    expect([...tail].reverse()).toEqual(tail);
+    const middle = (tail.length - 1) / 2;
+    expect(tail[0]).toMatch(/^f/);
+    expect(tail[middle]).toMatch(/^\./);
+    // Aux rangées jaunes du pédoncule, la caudale touche le pivot (bord droit), sans trou.
+    for (const row of [2, 3, 4]) {
+      expect(body[row]).toMatch(/^f/);
+      expect(tail[row]).toMatch(/f$/);
+    }
+  });
 });
 
 describe('silhouettes', () => {
@@ -675,7 +691,8 @@ describe('buildVoxelMesh (caractérisation, #698)', () => {
 
   /**
    * Empreintes relevées avant le découpage de `buildVoxelMesh` (cycle 260) ; gobie, gramma,
-   * crevette et blennie relevées au cycle 569, quand leurs gabarits ont été redessinés (#424).
+   * crevette et blennie relevées au cycle 569, quand leurs gabarits ont été redessinés (#424) ;
+   * caudale du chirurgien relevée au cycle 590 (#164).
    */
   const HASHES: Readonly<Record<string, readonly [number, number]>> = {
     fuseau: [2291985801, 173967005],
@@ -687,7 +704,7 @@ describe('buildVoxelMesh (caractérisation, #698)', () => {
     grenouille: [3634429785, 1328884979],
     triton: [1518219955, 4017862293],
     clown: [3181930785, 1782721199],
-    chirurgien: [151192849, 769722811],
+    chirurgien: [151192849, 598281311],
     rasbora: [1873779633, 173967005],
     tetra: [2761400497, 512644555],
     kuhli: [95473417, 2312317375],
