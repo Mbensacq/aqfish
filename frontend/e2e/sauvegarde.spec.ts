@@ -135,6 +135,26 @@ test.describe('Sauvegarde (#70)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('sous `vitesse=0`, l’export garde la vitesse enregistrée ; un bac importé s’applique (#243)', async ({
+    page,
+  }) => {
+    const errors = await open(page, '?vitesse=0');
+    await openPanel(page);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      exportButton(page).click(),
+    ]);
+    const exported = readFileSync(await download.path(), 'utf8');
+    expect(JSON.parse(exported)).toMatchObject({ settings: { speed: 1 } });
+
+    await fileInput(page).setInputFiles(jsonFile('bac.json', exported));
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-speed', '1');
+    await page.goto('/');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await expect(hostEl(page)).toHaveAttribute('data-aqfish-speed', '1');
+    expect(errors).toEqual([]);
+  });
+
   test('changer d’environnement puis revenir retrouve chaque bac, rechargement compris (#277)', async ({
     page,
   }) => {
