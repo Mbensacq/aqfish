@@ -1,0 +1,1 @@
+{"score": 70.23, "survivants": 27, "motif": "portée : lignes modifiées par la PR #1462 (215 mutants) avec les seules specs flocking, obstacles, avoidance et non-regression (37 mutants non couverts, dont 35 de swim-steering couverts par d'autres specs) ; la sélection par défaut a été arrêtée après 1 h ; non comparable aux autres scores, voir mutation/hebdo"}
