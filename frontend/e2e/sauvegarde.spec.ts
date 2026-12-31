@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 import { createDayClock } from '../src/app/sim/daylight';
+import { environmentWater } from '../src/app/sim/environment';
 import { setPopulation } from '../src/app/sim/population';
 import { SAVE_FORMAT, SAVE_SCHEMA, serializeWorld } from '../src/app/sim/save';
 import { advance, createDefaultWorld } from '../src/app/sim/world';
@@ -330,6 +331,42 @@ test.describe('Sauvegarde (#70)', () => {
     await expect(page.getByRole('alert')).toContainText('version de sauvegarde inconnue');
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-environment', 'bassin');
     await expect(hostEl(page)).toHaveAttribute('data-aqfish-population', 'koi:4,rouge:0');
+    expect(errors).toEqual([]);
+  });
+
+  test('import : une exuvie valide est gardée à l’export, une invalide est refusée en clair (#26)', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await openPanel(page);
+    const base = JSON.parse(serializeWorld(createDefaultWorld(42)));
+    const water = environmentWater('tropical');
+    const shell = {
+      species: 'cerise',
+      x: (water.minX + water.maxX) / 2,
+      y: water.minY,
+      z: (water.minZ + water.maxZ) / 2,
+      yaw: 1.25,
+      size: 0.5,
+      time: 0,
+    };
+
+    await fileInput(page).setInputFiles(
+      jsonFile('mue.json', JSON.stringify({ ...base, exuviae: [shell] })),
+    );
+    await expect(message(page)).toHaveText('Aquarium importé.');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      exportButton(page).click(),
+    ]);
+    const exported = readFileSync(await download.path(), 'utf8');
+    expect(selectedTankWorld(exported)).toMatchObject({ exuviae: [shell] });
+
+    await fileInput(page).setInputFiles(
+      jsonFile('cap.json', JSON.stringify({ ...base, exuviae: [{ ...shell, yaw: 'nord' }] })),
+    );
+    await expect(page.getByRole('alert')).toContainText('Import refusé');
+    await expect(page.getByRole('alert')).toContainText('exuvie 0 : cap invalide');
     expect(errors).toEqual([]);
   });
 
