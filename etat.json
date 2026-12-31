@@ -21412,10 +21412,10 @@
           "note": "PR #1474, CI verte 12/12 : save-exuviae.ts 65,57 % → 91,80 % (5 survivants équivalents justifiés), aucun code de production touché ; suites complètes prouvées par la CI ; #26 reste ouverte ; pied Generated ajouté par l'environnement à la PR ; commits d'état planif et dev en-cours du cycle sous un autre auteur (identité réglée ensuite) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T19:17:00.626Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T19:58:09.410Z",
+          "note": "Verdict OK, 0 bug, captures publiées (identiques à c591), 1 e2e ajouté (b5d528d6, CI 12/12) ; pied d'attribution retiré de la PR ; le commit d'état « qa en-cours » porte encore l'auteur Claude (identité git réglée après coup)"
         }
       },
       "metriques": {}
