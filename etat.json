@@ -21160,10 +21160,10 @@
           "note": "PR #1461, CI verte : flancs des marches immergées du paludarium sans rayures (#1460, ADR 0232) ; empreintes de scène du paludarium changées (voulu) ; simulations longues du diffuseur sorties de la couverture (délai de 60 s dépassé en CI) ; suite unitaire complète et e2e prouvés par la CI ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T00:50:44.106Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T01:43:45.332Z",
+          "note": "Verdict OK, 0 bug, e2e ajouté, captures publiées, CI verte sur c13c6980 ; suite unitaire complète prouvée par la CI ; pied Generated ajouté par l'environnement à la PR et à la revue QA ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
