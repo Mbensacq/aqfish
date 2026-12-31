@@ -1842,6 +1842,13 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   `setPopulationInPlace` reste un mutant équivalent : l'effectif de l'espèce atteint la
   cible avant que l'indice ne passe sous 0. Une égalité testée par un nombre **pair** de
   retraits (6/6 → 5/5) ne distingue pas `>` de `>=` : en tester un nombre impair. (2026-11-02)
+- **Mutants de `save-exuviae.ts` : survivants équivalents** (cycle 592, #26) : 65,57 % → 91,80 %
+  (61 mutants comptés, 56 tués, 5 équivalents, 1 min 45). Les survivants venaient surtout des
+  messages : `parseWorld(…).ok` ne dit pas pourquoi une sauvegarde est refusée. Appeler
+  `parseExuviaList` directement et comparer les problèmes composés en français tue tous les autres.
+  Restent `typeof value === 'number'` de `finite` (`Number.isFinite` refuse déjà tout ce qui n'est
+  pas un nombre) et quatre variantes de `finite(x) && finite(y) && finite(z)` (`insideBox` refuse
+  déjà les valeurs non finies). (2026-12-31)
 - **Tests de mutation : délais explicites sous code instrumenté** (#66) : le code instrumenté
   par Stryker est ~5 à 10 fois plus lent. `testTimeout` ne suffit pas : un délai explicite
   (`it(nom, fn, 15_000)`, y compris `it.each(table)(nom, fn, 15_000)`) prime sur la
