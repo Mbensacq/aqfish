@@ -21268,10 +21268,10 @@
           "note": "PR #1469, CI verte : tranche d'herbe du bassin visible de côté (cause : ramenée à la couleur du fond par la palette) ; vues de dessus identiques à l'octet ; suite unitaire et e2e complètes prouvées par la CI ; 1er commit d'état de la phase (en-cours) sur equipe sous un mauvais auteur, non réécrit ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T10:18:04.557Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T11:03:27.861Z",
+          "note": "Verdict OK, 0 bug nouveau, e2e ajouté, 251 captures publiées (12 du bassin changent), CI verte sur f6fff135 ; pied Generated retiré de la PR ; commit d'état qa en-cours (98b9158d) sur equipe sous un mauvais auteur, non réécrit ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
