@@ -327,6 +327,14 @@ haut de sa section.
   des coins arrondis se mélange autrement. Écart invisible, gardé (le correctif #772 en a
   besoin). Tout changement de `z-index` ou de contexte d'empilement (`opacity`, `transform`,
   `isolation`) peut faire de même : l'annoncer dans la PR, avec les pixels touchés. (2026-11-22)
+- **Colonnes `minmax(0, 1fr)` : le contenu déborde sur la voisine sans qu'aucun e2e échoue**
+  (cycle 587, #1463) : au téléphone, « 3,00 mg/L → » dépassait sa colonne de 67 px et touchait
+  la jauge suivante ; les boîtes des colonnes, elles, restaient séparées. Mesurer le contenu
+  (rectangles des textes par `Range`, et des icônes), pas l'élément de la grille
+  (`gaugeContents`, `e2e/tableau-de-bord.spec.ts`), avec les valeurs et les niveaux les plus
+  longs. Remède : `minmax(max-content, 1fr)`. Un deuxième rang de jauges est exclu à 390 px :
+  le cadre entrerait dans le centre du bac et passerait sur « Légende » et « Pharmacie »,
+  posées à 151 px. (2026-12-31)
 - **Panneau posé sous le tableau de bord à une hauteur écrite en dur** (cycle 277, #773) :
   l'offre de partage (`top: 64px`) recouvrait le bas du cadre de l'eau à 1 280 px (il finit à
   78 px) et la ligne d'état du pH disparaissait ; le cadre change de hauteur avec le dépliage,

@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { createDayClock } from '../src/app/sim/daylight';
 import { serializeWorld } from '../src/app/sim/save';
 import { sampleWater } from '../src/app/sim/water-quality';
+import { freshWater, type WaterState } from '../src/app/sim/water';
 import { createDefaultWorld } from '../src/app/sim/world';
 import type { MutableWorld } from '../src/app/sim/world-types';
 import { fermerReglages, ouvrirReglages } from './outils-panneau';
@@ -270,5 +271,100 @@ test('pH et heure du bandeau du haut sans chevauchement de 768 à 1439 px (#881)
         checkWidth(page, width, helpOpen));
     }
   }
+  expect(errors).toEqual([]);
+});
+
+/**
+ * Jauges au téléphone (#1463) : la flèche de tendance d'une jauge touchait la valeur de la
+ * suivante. Au moins 4 px entre les contenus voisins (textes et icônes, pas les boîtes des
+ * colonnes), rien hors du cadre, avec une eau neuve, l'eau en alerte des captures, puis des
+ * valeurs et des niveaux au plus long.
+ */
+
+const MIN_GAUGE_GAP = 4;
+
+/** Eau en alerte de la capture `telephone-tableau-de-bord-alerte`. */
+const ALERT_WATER: WaterState = {
+  ...freshWater('tropical'),
+  ammonia: 3,
+  nitrite: 0.3125,
+  nitrate: 50,
+};
+
+/** Cinq jauges au plus long : « 100,0 mg/L », « À surveiller », « Hors plage ». */
+const LONGEST_WATER: WaterState = {
+  ...freshWater('tropical'),
+  temperature: 31,
+  ammonia: 12,
+  nitrite: 0.3125,
+  nitrate: 100,
+  ph: 9.4,
+};
+
+/** Importe un bac d'eau `water`, simulation à l'arrêt, puis ferme les réglages. */
+async function importWater(page: Page, water: WaterState, nitrate: string): Promise<void> {
+  const world: MutableWorld = createDefaultWorld(42);
+  world.water = water;
+  const text = serializeWorld(world, { speed: 0, clock: createDayClock(12, 1200, true) });
+  await ouvrirReglages(page, 'Sauvegarde et partage');
+  await page
+    .locator('[data-section="sauvegarde"] input[type="file"]')
+    .setInputFiles({ name: 'eau.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  await expect(dashboard(page).locator('[data-gauge-value="nitrate"]')).toHaveText(nitrate);
+  await fermerReglages(page);
+}
+
+/** Bords gauche et droit du contenu visible (textes et icônes) de chaque jauge. */
+async function gaugeContents(page: Page) {
+  return dashboard(page)
+    .locator('[data-gauge]')
+    .evaluateAll((gauges) =>
+      gauges.map((gauge) => {
+        const rects = [...gauge.querySelectorAll('svg')].map((el) => el.getBoundingClientRect());
+        const texts = document.createTreeWalker(gauge, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          rects.push(range.getBoundingClientRect());
+        }
+        const shown = rects.filter((r) => r.width > 0);
+        return {
+          left: Math.min(...shown.map((r) => r.left)),
+          right: Math.max(...shown.map((r) => r.right)),
+        };
+      }),
+    );
+}
+
+async function checkGaugeGaps(page: Page, what: string): Promise<void> {
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const frame = await rect(dashboard(page));
+    const contents = await gaugeContents(page);
+    expect(contents).toHaveLength(5);
+    for (const [index, next] of contents.slice(1).entries()) {
+      // Arrondi au centième : les positions sont des fractions de pixel.
+      const gap = Math.round((next.left - contents[index].right) * 100) / 100;
+      const where = `jauges ${index + 1} et ${index + 2} (${what}, ${width} px)`;
+      expect(gap, where).toBeGreaterThanOrEqual(MIN_GAUGE_GAP);
+    }
+    expect(contents[0].left, `${what}, ${width} px`).toBeGreaterThanOrEqual(frame.left);
+    expect(contents[4].right, `${what}, ${width} px`).toBeLessThanOrEqual(frame.right);
+  }
+}
+
+test('au téléphone, au moins 4 px entre deux jauges voisines, alertes comprises (#1463)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await open(page);
+  await checkGaugeGaps(page, 'eau neuve');
+  await importWater(page, ALERT_WATER, '50,0');
+  await checkGaugeGaps(page, 'eau en alerte');
+  await importWater(page, LONGEST_WATER, '100,0');
+  await expect(dashboard(page).locator('[data-gauge="ph"] [data-level-label]')).toHaveText(
+    'Hors plage',
+  );
+  await checkGaugeGaps(page, 'valeurs au plus long');
   expect(errors).toEqual([]);
 });
