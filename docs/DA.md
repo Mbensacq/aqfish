@@ -161,7 +161,8 @@ unique, petit groupe lâche au-dessus de son anémone.
 Les **chirurgiens bleus** du récif (#151, ADR 0042) : corps ovale, haut et plat, bleu roi
 (`chirurgienBleu` #1d3fbf, ton du récif, plus sombre et plus saturé que l'eau et que le bleu
 néon), hautes nageoires dorsale et anale bleues, marque noire (`koiNoir`) de l'œil au
-pédoncule sur le haut du flanc, pédoncule et caudale en croissant jaunes (`poissonJaune`).
+pédoncule sur le haut du flanc, pédoncule et caudale en croissant jaunes (`poissonJaune`),
+caudale aussi haute que le corps pour rester visible quand ils nagent vers la caméra (#164).
 Plus grands que les clowns ; banc lâche de 3 à 5 à mi-hauteur, au-dessus des coraux.
 La nuit, clowns et chirurgiens s'assombrissent (ADR 0227) : `clownOrangeNuit` #d44e00,
 `chirurgienBleuNuit` #153098, caudale `chirurgienJauneNuit` #cba650.
