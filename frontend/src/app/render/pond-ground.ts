@@ -184,6 +184,30 @@ export const GROUND_NIGHT_GLOW = {
   terre: NIGHT_TONES.rocheLuneSombre,
 } as const;
 
+/** Rang de la tranche intérieure (contre la margelle) d'une dalle : ordre +X, -X, +Y, -Y, +Z, -Z. */
+const INNER_FACE: Readonly<Record<PondSide, number>> = { '-x': 0, '+x': 1, '-z': 4, '+z': 5 };
+/** Rangs des quatre tranches d'une `BoxGeometry`, et sommets de chaque face. */
+const EDGE_FACES = [0, 1, 4, 5] as const;
+const FACE_VERTICES = 4;
+
+/**
+ * Boîte d'une dalle d'herbe, dont les tranches extérieures s'éclairent toutes comme celle de
+ * devant (+Z, la plus au soleil) : la forme ne bouge pas, seules les normales changent. Avec sa
+ * vraie normale, `vegetationOmbre` à l'ombre est ramenée par la passe palette à `fondScene` : la
+ * tranche disparaît et les touffes du bord semblent flotter (#1464). La tranche intérieure garde
+ * sa normale : vue de dessus entre les pierres de la margelle, elle fait l'ombre des joints.
+ */
+function grassSlabGeometry(slab: GroundSlab): BoxGeometry {
+  const geometry = new BoxGeometry(slab.width, slab.height, slab.depth);
+  const normals = geometry.getAttribute('normal');
+  for (const face of EDGE_FACES.filter((edge) => edge !== INNER_FACE[slab.side])) {
+    for (let corner = 0; corner < FACE_VERTICES; corner++) {
+      normals.setXYZ(face * FACE_VERTICES + corner, 0, 0, 1);
+    }
+  }
+  return geometry;
+}
+
 /** Sol ajouté à la scène, avec sa teinte selon l'heure. */
 export interface PondGround {
   readonly object: Object3D;
@@ -195,10 +219,10 @@ export interface PondGround {
 
 /**
  * Sol prêt à ajouter à la scène : un `Mesh` par dalle et par touffe. Herbe : dessus
- * `vegetationClaire`, tranche `vegetationOmbre`, touffes `vegetationLumineuse` ou
- * `vegetationOmbre` (aucune couleur des feuilles de nénuphar, qui restent lisibles et
- * comptables sur les captures) ; terre : tranche `sableSombre`, dessous `sableOmbre` (non
- * éclairé, distinct du fond du bassin vu de dessous). Matériaux partagés.
+ * `vegetationClaire`, tranche `vegetationOmbre` (éclairée pareil des quatre côtés), touffes
+ * `vegetationLumineuse` ou `vegetationOmbre` (aucune couleur des feuilles de nénuphar, qui
+ * restent lisibles et comptables sur les captures) ; terre : tranche `sableSombre`, dessous
+ * `sableOmbre` (non éclairé, distinct du fond du bassin vu de dessous). Matériaux partagés.
  */
 export function createPondGround(dims: TankDimensions): PondGround {
   const object = new Object3D();
@@ -216,15 +240,12 @@ export function createPondGround(dims: TankDimensions): PondGround {
   for (const [index, slab] of pondGroundSlabs(dims).entries()) {
     const side = slab.layer === 'herbe' ? grassSide : earthSide;
     const top = slab.layer === 'herbe' ? grassTop : earthSide;
+    const geometry =
+      slab.layer === 'herbe'
+        ? grassSlabGeometry(slab)
+        : new BoxGeometry(slab.width, slab.height, slab.depth);
     // Ordre des faces d'une BoxGeometry : +X, -X, +Y, -Y, +Z, -Z.
-    const mesh = new Mesh(new BoxGeometry(slab.width, slab.height, slab.depth), [
-      side,
-      side,
-      top,
-      underside,
-      side,
-      side,
-    ]);
+    const mesh = new Mesh(geometry, [side, side, top, underside, side, side]);
     mesh.name = `sol-${slab.layer}-${index}`;
     mesh.position.set(slab.x, slab.y, slab.z);
     object.add(mesh);
