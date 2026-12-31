@@ -21431,7 +21431,7 @@
       "date": "2027-01-01",
       "debut": "2026-12-31T23:42:06.202Z",
       "type": "dette",
-      "issue": null,
+      "issue": 1470,
       "pr": null,
       "version": null,
       "phases": {
