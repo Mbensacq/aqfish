@@ -91,7 +91,7 @@ export interface StartupSignals {
 /** Contrôleurs de l'hôte que le démarrage enchaîne. */
 export interface StartupControllers {
   readonly display: Pick<DisplayController, 'setCaptureMoonPhase'>;
-  readonly clock: Pick<ClockController, 'refreshFrozen' | 'applySpeed'>;
+  readonly clock: Pick<ClockController, 'refreshFrozen' | 'applySpeed' | 'applyVisitSpeed'>;
   readonly saves: Pick<SaveShareController, 'readStored' | 'activate' | 'publishStatus' | 'status'>;
   readonly tanks: Pick<TankRoomController, 'stashOthers' | 'restore' | 'sync'>;
   readonly roomLayout: Pick<RoomLayoutController, 'applyCaptureLayout'>;
@@ -322,8 +322,9 @@ export class StartupSequence {
   /**
    * Pièce de N bacs (#305) : bacs et meubles exposés au catalogue dès le démarrage ; `bacs=`
    * en capture, avec `piece=1`, y ajoute meubles supports et bacs posés. Puis la vitesse de
-   * `vitesse=` (#232), hors capture : elle prime sur celle de la sauvegarde (`vitesse=0` : le
-   * monde ne quitte pas t = 0, captures d'interface reproductibles).
+   * `vitesse=` (#232), hors capture : elle prime sur celle de la sauvegarde, sans la
+   * remplacer (#243) (`vitesse=0` : le monde ne quitte pas t = 0, captures d'interface
+   * reproductibles).
    */
   private prepareRoom(world: MutableWorld, params: CaptureParams): void {
     const controllers = this.ports.controllers();
@@ -332,7 +333,7 @@ export class StartupSequence {
       controllers.roomLayout.applyCaptureLayout(world, params.roomLayout);
     }
     if (!params.capture && params.speed !== null && isSimSpeed(params.speed)) {
-      this.ports.signals.speed.set(params.speed);
+      controllers.clock.applyVisitSpeed(params.speed);
     }
   }
 

@@ -1033,7 +1033,7 @@ export class AquariumHost {
   /** Réglages enregistrés avec le monde : vitesse, horloge et rendu des granulés. */
   private settings(): SaveSettings {
     return {
-      speed: this.speed(),
+      speed: this.clock.savedSpeed,
       clock: this.clock.dayClock,
       foodStyle: this.foodStyle(),
       room: this.room(),

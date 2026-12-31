@@ -77,6 +77,24 @@ describe('ClockController (#696)', () => {
     expect(clock.speed()).toBe(2);
   });
 
+  it('vitesse de l’adresse : appliquée, mais la précédente reste à enregistrer (#243)', () => {
+    clock.applyVisitSpeed(0);
+    expect(clock.speed()).toBe(0);
+    expect(clock.savedSpeed).toBe(1);
+    clock.setSpeed(2);
+    clock.applyVisitSpeed(4);
+    expect(clock.speed()).toBe(4);
+    expect(clock.savedSpeed).toBe(2);
+  });
+
+  it('vitesse de l’adresse choisie par la personne : enregistrée ; un refus ne compte pas (#243)', () => {
+    clock.applyVisitSpeed(0);
+    clock.setSpeed(3);
+    expect(clock.savedSpeed).toBe(1);
+    clock.setSpeed(0);
+    expect(clock.savedSpeed).toBe(0);
+  });
+
   it('en capture ou avant le démarrage : horloge et vitesse inchangées', () => {
     capture = true;
     clock.toggle();

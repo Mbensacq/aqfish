@@ -3378,6 +3378,34 @@ describe('AquariumHost', () => {
       expect(element().getAttribute(SPEED_ATTRIBUTE)).toBe('0');
     });
 
+    const savedSpeed = () => {
+      host().saveNow();
+      const saved = parseSaveWorlds(memory().data.get(SAVE_STORAGE_KEY)!);
+      return saved.ok ? saved.settings.speed : null;
+    };
+
+    it('vitesse= : la vitesse de la sauvegarde précédente reste enregistrée (#243)', async () => {
+      storePond();
+      await create('?vitesse=0');
+      expect(savedSpeed()).toBe(2);
+      expect(host().speed()).toBe(0);
+    });
+
+    it('vitesse= sans sauvegarde : la vitesse par défaut est enregistrée, puis celle choisie (#243)', async () => {
+      await create('?vitesse=0');
+      expect(savedSpeed()).toBe(DEFAULT_SIM_SPEED);
+      host().setSpeed(0);
+      expect(savedSpeed()).toBe(0);
+    });
+
+    it('vitesse= puis import : la vitesse importée s’applique et s’enregistre (#243)', async () => {
+      await create('?vitesse=0');
+      const settings = { ...DEFAULT_SAVE_SETTINGS, speed: 0.5 as const };
+      expect(host().importSave(serializeWorld(createDefaultWorld(8), settings))).toBe(true);
+      expect(host().speed()).toBe(0.5);
+      expect(savedSpeed()).toBe(0.5);
+    });
+
     it('restaure au démarrage le monde, la population, la vitesse et l’heure', async () => {
       const text = storePond();
       await create();
