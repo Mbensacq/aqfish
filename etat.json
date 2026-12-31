@@ -21436,10 +21436,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T23:42:06.202Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T23:43:06.108Z",
+          "note": "Issue #1470 : vue de dessus sans inclinaison visible (S) ; #1350 fermée (5 runs de main sous 12 min) ; #1468 reste au backlog ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
