@@ -21344,6 +21344,12 @@
           "debut": "2026-12-31T14:55:27.926Z",
           "fin": "2026-12-31T15:47:36.729Z",
           "note": "Verdict OK, 0 bug, 3 e2e ajoutés (9fea98b), CI verte 12/12, 251 captures publiées (15 du récif changent) ; pied Generated rajouté par l'environnement sur la revue QA et la PR (retrait tenté, réapparaît) ; commit d'état qa en-cours (ed1520d5) sur equipe sous un mauvais auteur, non réécrit (poser git config user.name/email avant le premier commit d'état) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T15:48:33.847Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
