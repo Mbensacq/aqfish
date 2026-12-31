@@ -2673,6 +2673,14 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Flanc un peu trop sombre ou taches vertes : régler la normale, pas la couleur** (cycle 585,
+  #1460) : les flancs des marches immergées du paludarium sortaient en `roche` avec `sableSombre`,
+  en `sableOmbre` avec `sable`, et en taches `vegetationLumineuse` sous la surface avec
+  `sableClair`. Entre deux couleurs de la palette, incliner la normale du flanc vers le haut donne
+  les éclairages intermédiaires sans nouvelle couleur. Pour choisir l'angle, le lire dans l'adresse
+  le temps d'un build d'essai et balayer angles, heures et vues, en comptant les verts. Pour savoir
+  quel matériau fait un motif : le peindre en `neonRouge` et relever, dans la capture d'avant, les
+  couleurs des pixels qui changent. (2026-12-31)
 - **Contour par coque inversée sur un animal concave : traits noirs en plein corps** (cycle 581,
   #144) : dessinée au rang de l'animal avec test de profondeur, la coque des cuisses et de la tête
   du sonneur dépassait devant le dos et cachait les taches et le ventre rouge. Remède : la dessiner

@@ -1,6 +1,6 @@
 # 0034 — Paludarium : sol émergé décrit par une carte de hauteurs pure
 
-- Statut : acceptée
+- Statut : acceptée ; flancs immergés remplacés par l'ADR 0232
 - Date : 2026-10-22
 - Auteur : Dev, cycle 43, issue #129
 

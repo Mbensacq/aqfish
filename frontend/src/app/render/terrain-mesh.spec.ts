@@ -9,6 +9,7 @@ import {
   TERRAIN_COLORS,
   TERRAIN_STEP,
   terrainGrid,
+  UNDERWATER_FLANK_TILT,
 } from './terrain-mesh';
 
 const SETTINGS = PALUDARIUM.terrain as TerrainSettings;
@@ -102,9 +103,31 @@ describe('createTerrainMesh', () => {
     expect(geometry.groups[6].count).toBe(6);
   });
 
-  it('le fond immergé reprend les teintes du sol déclarées par le paludarium', () => {
+  it('le fond immergé et la coupe reprennent les teintes du sol déclarées par le paludarium', () => {
     expect(TERRAIN_COLORS.fond.top).toBe(PALUDARIUM.ground.top);
-    expect(TERRAIN_COLORS.fond.side).toBe(PALUDARIUM.ground.side);
+    expect(TERRAIN_COLORS.terre.side).toBe(PALUDARIUM.ground.side);
+  });
+
+  it('marches immergées sans rayures : flanc de la couleur du dessus (#1460)', () => {
+    expect(TERRAIN_COLORS.fond).toEqual({ top: 'sable', side: 'sable' });
+    // Marge mesurée : un ton sous le dessus de 0,1 à 0,25 rad, taches vertes dès 0,35.
+    expect(UNDERWATER_FLANK_TILT).toBeGreaterThanOrEqual(0.1);
+    expect(UNDERWATER_FLANK_TILT).toBeLessThanOrEqual(0.25);
+  });
+
+  it('la coupe contre les vitres est en flanc de terre, même sous l’eau', () => {
+    const positions = geometry.getAttribute('position');
+    const cutX = Math.fround(WATER.maxX);
+    const cutGroups = geometry.groups.filter((group) => {
+      for (let k = group.start; k < group.start + group.count; k += 3) {
+        if ([0, 1, 2].every((v) => positions.getX(k + v) === cutX)) {
+          return true;
+        }
+      }
+      return false;
+    });
+    // La vitre +X ne touche que des colonnes immergées.
+    expect(cutGroups.map((group) => group.materialIndex)).toEqual([3]);
   });
 
   it('tient dans le bac, de y = 0 au sommet de la berge, sous le haut des vitres', () => {
@@ -119,13 +142,30 @@ describe('createTerrainMesh', () => {
     expect(box?.max.y).toBeLessThan(PALUDARIUM.dimensions.height);
   });
 
-  it('normales unitaires alignées sur les axes, une par sommet', () => {
+  it('normales alignées sur les axes, sauf les flancs immergés, inclinés vers le haut', () => {
     const normals = geometry.getAttribute('normal');
     expect(normals.count).toBe(geometry.getAttribute('position').count);
-    for (let k = 0; k < normals.count; k += 97) {
-      const n = [normals.getX(k), normals.getY(k), normals.getZ(k)];
-      expect(n.map(Math.abs).sort()).toEqual([0, 0, 1]);
-    }
+    const byMaterial = geometry.groups.map((group) => {
+      const seen = new Set<string>();
+      for (let k = group.start; k < group.start + group.count; k++) {
+        const horizontal = Math.hypot(normals.getX(k), normals.getZ(k));
+        const onAxis = normals.getX(k) === 0 || normals.getZ(k) === 0;
+        seen.add(`${horizontal.toFixed(5)} ${normals.getY(k).toFixed(5)} ${onAxis}`);
+      }
+      return [...seen];
+    });
+    const flank = ['1.00000 0.00000 true'];
+    const top = ['0.00000 1.00000 true'];
+    const underwater = `${Math.cos(UNDERWATER_FLANK_TILT).toFixed(5)} ${Math.sin(UNDERWATER_FLANK_TILT).toFixed(5)} true`;
+    expect(byMaterial).toEqual([
+      top,
+      [underwater],
+      top,
+      flank,
+      top,
+      flank,
+      ['0.00000 -1.00000 true'],
+    ]);
   });
 
   it('coupe le long de la vitre avant sans jonction en T entre colonnes voisines', () => {

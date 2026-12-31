@@ -24,11 +24,22 @@ export const TERRAIN_CELL = 0.02;
 /** Pas de hauteur des colonnes, en mètres. */
 export const TERRAIN_STEP = 0.01;
 
-/** Couleurs (palette) du dessus et des flancs de chaque nature de sol. */
+/**
+ * Inclinaison vers le haut (radians) de la normale des flancs de marches immergés (#1460,
+ * ADR 0232) : la géométrie ne bouge pas, le flanc reçoit seulement un peu plus de la lumière du
+ * dessus. Affiché un ton sous le dessus, il garde la marche lisible sans rayer la pente. Au-delà
+ * de 0,3 environ, le flanc vu à travers la surface vire au vert (`docs/PIEGES.md`).
+ */
+export const UNDERWATER_FLANK_TILT = Math.PI / 18;
+
+/**
+ * Couleurs (palette) du dessus et des flancs de chaque nature de sol. La coupe contre la vitre
+ * prend toujours le flanc de `terre`.
+ */
 export const TERRAIN_COLORS: Readonly<
   Record<TerrainKind, { readonly top: PaletteColorName; readonly side: PaletteColorName }>
 > = {
-  fond: { top: 'sable', side: 'sableSombre' },
+  fond: { top: 'sable', side: 'sable' },
   terre: { top: 'sableSombre', side: 'sableSombre' },
   roche: { top: 'roche', side: 'rocheSombre' },
 };
@@ -89,6 +100,8 @@ export function terrainGrid(settings: TerrainSettings, water: Box3): TerrainGrid
 /** Ordre des matériaux du maillage : dessus puis flancs de chaque nature, puis dessous. */
 const KINDS: readonly TerrainKind[] = ['fond', 'terre', 'roche'];
 const BOTTOM_GROUP = KINDS.length * 2;
+/** Groupe de la coupe contre la vitre : flanc de terre, quelle que soit la colonne. */
+const CUT_GROUP = KINDS.indexOf('terre') * 2 + 1;
 
 export interface TerrainMesh {
   readonly mesh: Mesh;
@@ -129,15 +142,14 @@ export function createTerrainMesh(
         ],
       );
       // Flancs : de la hauteur de la voisine jusqu'au dessus ; au bord du bac, depuis y = 0
-      // (coupe vue à travers la vitre), en flanc de terre sous une bosse de roche, pour qu'elle
-      // ne descende pas en colonne jusqu'au fond.
+      // (coupe vue à travers la vitre), toujours en flanc de terre : une bosse de roche ne
+      // descend pas en colonne jusqu'au fond, et la coupe reste d'un seul ton sous l'eau.
       const inner = kind * 2 + 1;
-      const edge = c.kind === 'roche' ? KINDS.indexOf('terre') * 2 + 1 : inner;
       for (const face of sideFaces(c)) {
         const neighbour = at(i + face.di, j + face.dj);
         if (neighbour) {
           if (neighbour.height < h) {
-            pushQuad(groups[inner], normals[inner], face.normal, [
+            pushQuad(groups[inner], normals[inner], stepNormal(c, face.normal), [
               [face.left[0], neighbour.height, face.left[1]],
               [face.right[0], neighbour.height, face.right[1]],
               [face.right[0], h, face.right[1]],
@@ -152,8 +164,8 @@ export function createTerrainMesh(
         const leftCell = at(i + face.left[2], j + face.left[3]);
         const rightCell = at(i + face.right[2], j + face.right[3]);
         pushCut(
-          groups[edge],
-          normals[edge],
+          groups[CUT_GROUP],
+          normals[CUT_GROUP],
           face.normal,
           face.left,
           face.right,
@@ -224,6 +236,18 @@ function sideFaces(c: TerrainColumn): SideFace[] {
     { normal: [0, 0, 1], di: 0, dj: 1, left: [c.x0, c.z1, -1, 0], right: [c.x1, c.z1, 1, 0] },
     { normal: [0, 0, -1], di: 0, dj: -1, left: [c.x1, c.z0, 1, 0], right: [c.x0, c.z0, -1, 0] },
   ];
+}
+
+/**
+ * Normale d'éclairage du flanc d'une marche : celle de la face, inclinée vers le haut de
+ * `UNDERWATER_FLANK_TILT` sous l'eau. Unitaire.
+ */
+function stepNormal(column: TerrainColumn, [x, , z]: Vertex): Vertex {
+  if (!column.submerged) {
+    return [x, 0, z];
+  }
+  const horizontal = Math.cos(UNDERWATER_FLANK_TILT);
+  return [x * horizontal, Math.sin(UNDERWATER_FLANK_TILT), z * horizontal];
 }
 
 /**

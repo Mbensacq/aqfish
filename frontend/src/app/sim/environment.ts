@@ -314,8 +314,8 @@ export const PALUDARIUM: Environment = {
   terrain: PALUDARIUM_TERRAIN,
   water: { body: 'eauMoyenne', surface: 'eauClaire' },
   tones: [],
-  // Dessus et côtés : ceux du fond immergé ; la terre et la roche ont leurs couleurs
-  // (`render/terrain-mesh.ts`). Dessous : celui du bac tropical.
+  // Dessus : celui du fond immergé ; côtés : la coupe contre la vitre ; les marches, la terre et
+  // la roche ont leurs couleurs (`render/terrain-mesh.ts`). Dessous : celui du bac tropical.
   ground: { top: 'sable', side: 'sableSombre', bottom: 'sableSombre' },
   border: 'verre',
   defaultCamera: 'three-quarter',
