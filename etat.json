@@ -21184,10 +21184,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T02:32:27.481Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T02:33:05.904Z",
+          "note": "Issue #1350 : job unitaire sous 12 min, en accélérant la simulation à comportement identique (S) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
