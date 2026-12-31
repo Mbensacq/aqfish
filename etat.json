@@ -21296,6 +21296,12 @@
           "debut": "2026-12-31T11:51:24.364Z",
           "fin": "2026-12-31T11:52:09.786Z",
           "note": "Issue #1465 : marche dans le bord de l'herbe au bassin vu de dessus (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC ; commit d'état planif en-cours (d2cb5b95) sur equipe sous un mauvais auteur, non réécrit (branche partagée)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T11:54:16.470Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
