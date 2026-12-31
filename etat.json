@@ -21308,6 +21308,12 @@
           "debut": "2026-12-31T12:36:57.087Z",
           "fin": "2026-12-31T13:14:53.605Z",
           "note": "Verdict OK, 0 bug nouveau, e2e ajouté, 251 captures publiées (24 du bassin changent), CI verte sur b9b6d762 ; commit d'état qa en-cours (67e4791f) sur equipe sous un mauvais auteur, non réécrit (branche partagée) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T13:16:01.400Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
