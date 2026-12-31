@@ -57,8 +57,9 @@ haut de sa section.
   `diffuser-simulation-longue.spec.ts` (`SANS_COUVERTURE`), sans allonger le délai. Une spec
   neuve qui simule plus de quelques minutes naît sous ce suffixe. (2026-12-31)
 - **`createAquariumScene` a aussi des empreintes** (cycle 585, #1460) :
-  `render/aquarium-scene.caracterisation.spec.ts` fige couleurs et géométries (normales comprises)
-  par environnement. Après un changement de rendu voulu, lancer tout `src/app/render/*.spec.ts`
+  `render/aquarium-scene.caracterisation.spec.ts` fige couleurs et positions des sommets par
+  environnement, **pas les normales** (constaté au cycle 588, #1464 : elles changent l'éclairage
+  sans changer l'empreinte ; les tester à part). Après un changement de rendu voulu, lancer tout `src/app/render/*.spec.ts`
   (32 s) avant de pousser, et vérifier que seul l'environnement visé change. (2026-12-31)
 - **Une nouvelle spec de simulation longue oubliée hors de `SANS_COUVERTURE`** (cycle 528,
   #1358) : `world-feeder-graine-2` et `-3` (#1332), créées après la liste, prenaient 218 s
@@ -2700,6 +2701,13 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Objet qui semble flotter : chercher ce qui a disparu dessous** (cycle 588, #1464) : au bassin vu
+  de côté, une touffe bien posée paraissait en l'air, car la tranche d'herbe sous elle
+  (`vegetationOmbre`, face +X à l'ombre) était ramenée par la passe palette à `fondScene`. Le
+  relevé des couleurs d'une colonne de pixels ne montre rien : l'objet est dessiné, de la couleur
+  du fond. Une face sombre à l'ombre se vérifie par le calcul (Lambert puis
+  `nearestPaletteColor`, `pond-ground.spec.ts`). Remède : lui donner la normale d'une face mieux
+  éclairée. (2026-12-31)
 - **Flanc un peu trop sombre ou taches vertes : régler la normale, pas la couleur** (cycle 585,
   #1460) : les flancs des marches immergées du paludarium sortaient en `roche` avec `sableSombre`,
   en `sableOmbre` avec `sable`, et en taches `vegetationLumineuse` sous la surface avec

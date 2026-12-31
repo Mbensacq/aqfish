@@ -1,6 +1,20 @@
-import { Mesh, MeshLambertMaterial } from 'three';
+import {
+  BoxGeometry,
+  Color,
+  DirectionalLight,
+  HemisphereLight,
+  Mesh,
+  MeshLambertMaterial,
+  Vector3,
+  type BufferAttribute,
+  type InterleavedBufferAttribute,
+} from 'three';
 
-import { POND_DIMENSIONS } from '../sim/environment';
+import { POND, POND_DIMENSIONS } from '../sim/environment';
+import { createAquariumScene } from './aquarium-scene';
+import { RAIN_OVERCAST_BRIGHTNESS } from './overcast';
+import { PALETTE, PALETTE_COLORS } from './palette';
+import { hexToRgb, linearToSrgb, nearestPaletteColor } from './pixel-art';
 import type { PondSide } from './pond-cutaway';
 import {
   createPondGround,
@@ -194,5 +208,65 @@ describe('createPondGround', () => {
     expect(hidden).toBe(2 + plusXTufts);
     ground.setHiddenSides(new Set());
     expect(visible()).toBe(total);
+  });
+
+  /** Couleur affichée d'une face de normale `normal` : Lambert de three.js, puis passe palette. */
+  function shownColor(material: MeshLambertMaterial, normal: Vector3, brightness: number) {
+    const { scene } = createAquariumScene(POND);
+    const sky = scene.getObjectByName('lumiere-ambiante') as HemisphereLight;
+    const sun = scene.getObjectByName('soleil') as DirectionalLight;
+    const light = sky.groundColor
+      .clone()
+      .lerp(sky.color, 0.5 + 0.5 * normal.y)
+      .multiplyScalar(sky.intensity);
+    const facing = Math.max(0, normal.dot(sun.position.clone().normalize()));
+    light.add(sun.color.clone().multiplyScalar(sun.intensity * facing));
+    const lit = new Color().copy(material.color).multiply(light);
+    lit.multiplyScalar(brightness / Math.PI);
+    return nearestPaletteColor(
+      [linearToSrgb(lit.r), linearToSrgb(lit.g), linearToSrgb(lit.b)],
+      PALETTE_COLORS.map(hexToRgb),
+    );
+  }
+
+  it('tranche extérieure de l’herbe visible des quatre côtés, jamais fondue dans le fond de la scène (#1464)', () => {
+    const ground = createPondGround(POND_DIMENSIONS);
+    const slabs = ground.object.children.filter((c) => c.name.startsWith('sol-herbe')) as Mesh[];
+    expect(slabs).toHaveLength(4);
+    const edge = hexToRgb(PALETTE.vegetationOmbre);
+    const outerX = POND_DIMENSIONS.width / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN;
+    const outerZ = POND_DIMENSIONS.depth / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN;
+    const trueNormals = new BoxGeometry().getAttribute('normal');
+    // Faces d'une BoxGeometry : +X, -X, +Y, -Y, +Z, -Z, quatre sommets chacune.
+    const faces = slabs.flatMap((slab) =>
+      [0, 1, 2, 3, 4, 5].map((face) => {
+        const at = (attribute: BufferAttribute | InterleavedBufferAttribute) =>
+          new Vector3().fromBufferAttribute(attribute, face * 4);
+        const trueNormal = at(trueNormals);
+        const corner = at(slab.geometry.getAttribute('position')).add(slab.position);
+        return {
+          material: (slab.material as MeshLambertMaterial[])[face],
+          normal: at(slab.geometry.getAttribute('normal')),
+          trueNormal,
+          isOuter:
+            Math.abs(corner.x * trueNormal.x - outerX) < 1e-6 ||
+            Math.abs(corner.z * trueNormal.z - outerZ) < 1e-6,
+        };
+      }),
+    );
+    // Trois tranches extérieures par dalle : le bord et les deux bouts.
+    const outer = faces.filter((face) => face.isOuter);
+    expect(outer).toHaveLength(12);
+    for (const { material, normal } of outer) {
+      expect(shownColor(material, normal, 1)).toEqual(edge);
+      expect(shownColor(material, normal, RAIN_OVERCAST_BRIGHTNESS)).toEqual(edge);
+    }
+    // Dessus, dessous et tranche contre la margelle : rien ne change vu de dessus.
+    for (const { normal, trueNormal } of faces.filter((face) => !face.isOuter)) {
+      expect(normal).toEqual(trueNormal);
+    }
+    // Avec sa vraie normale, la tranche de côté tombait sur le fond de la scène.
+    const side = (slabs[0].material as MeshLambertMaterial[])[0];
+    expect(shownColor(side, new Vector3(1, 0, 0), 1)).toEqual(hexToRgb(PALETTE.fondScene));
   });
 });
