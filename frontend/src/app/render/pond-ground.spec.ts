@@ -5,6 +5,7 @@ import {
   HemisphereLight,
   Mesh,
   MeshLambertMaterial,
+  PerspectiveCamera,
   Vector3,
   type BufferAttribute,
   type InterleavedBufferAttribute,
@@ -12,9 +13,10 @@ import {
 
 import { POND, POND_DIMENSIONS } from '../sim/environment';
 import { createAquariumScene } from './aquarium-scene';
+import { CAMERA_FOV_DEG, cameraPresetPose } from './camera-presets';
 import { RAIN_OVERCAST_BRIGHTNESS } from './overcast';
 import { PALETTE, PALETTE_COLORS } from './palette';
-import { hexToRgb, linearToSrgb, nearestPaletteColor } from './pixel-art';
+import { hexToRgb, linearToSrgb, lowResolutionSize, nearestPaletteColor } from './pixel-art';
 import type { PondSide } from './pond-cutaway';
 import {
   createPondGround,
@@ -268,5 +270,42 @@ describe('createPondGround', () => {
     // Avec sa vraie normale, la tranche de côté tombait sur le fond de la scène.
     const side = (slabs[0].material as MeshLambertMaterial[])[0];
     expect(shownColor(side, new Vector3(1, 0, 0), 1)).toEqual(hexToRgb(PALETTE.fondScene));
+  });
+});
+
+describe('bord de l’herbe vu de dessus (#1465)', () => {
+  /** Abscisse, en pixels de scène, d'un coin du dessus de l'herbe dans le cadre des captures. */
+  function cornerColumn(margin: number, signX: number, signZ: number): number {
+    const dims = POND_DIMENSIONS;
+    const { width, height } = lowResolutionSize(1280, 720);
+    const camera = new PerspectiveCamera(CAMERA_FOV_DEG, width / height, 0.01, 100);
+    const { position, target } = cameraPresetPose('top', dims, width / height);
+    camera.position.set(...position);
+    camera.lookAt(...target);
+    camera.updateMatrixWorld();
+    const corner = new Vector3(
+      signX * (dims.width / 2 + STONE_BORDER_THICKNESS + margin),
+      pondGroundTop(dims),
+      signZ * (dims.depth / 2 + STONE_BORDER_THICKNESS + margin),
+    ).project(camera);
+    return ((corner.x + 1) / 2) * width;
+  }
+  /** Marche du bord : pixels de scène entre ses deux bouts (un pixel est peint par son centre). */
+  const step = (margin: number, signX: number) =>
+    Math.abs(
+      Math.round(cornerColumn(margin, signX, 1)) - Math.round(cornerColumn(margin, signX, -1)),
+    );
+
+  it.each([-1, 1])('tient dans une seule colonne de pixels (côté %i)', (signX) => {
+    expect(step(POND_GROUND_MARGIN, signX)).toBe(0);
+  });
+
+  it('est un trapèze d’un dixième de pixel, qui faisait une marche à 45 cm pile', () => {
+    const slant = Math.abs(
+      cornerColumn(POND_GROUND_MARGIN, 1, 1) - cornerColumn(POND_GROUND_MARGIN, 1, -1),
+    );
+    expect(slant).toBeGreaterThan(0.05);
+    expect(slant).toBeLessThan(0.2);
+    expect(step(0.45, 1)).toBe(1);
   });
 });

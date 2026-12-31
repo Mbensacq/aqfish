@@ -13,8 +13,13 @@ import { STONE_BORDER_THICKNESS } from './stone-border';
  * de nage, murs invisibles) n'en sait rien.
  */
 
-/** Largeur du sol au-delà de la margelle, de chaque côté, en mètres. */
-export const POND_GROUND_MARGIN = 0.45;
+/**
+ * Largeur du sol au-delà de la margelle, de chaque côté, en mètres. 45 cm moins un millimètre :
+ * la vue de dessus est inclinée d'un millième (`camera-presets.ts`), le bord de l'herbe y est un
+ * trapèze de 0,1 pixel de scène. À 45 cm il croisait un centre de pixel dans le cadre des
+ * captures (1280 × 720), d'où une marche de 3 px à l'écran (#1465).
+ */
+export const POND_GROUND_MARGIN = 0.449;
 /** Hauteur du dessus du sol sous le bord du bassin (`dims.height`), en mètres. */
 export const POND_GROUND_BELOW_RIM = 0.01;
 /** Épaisseur de la couche d'herbe, au-dessus de la terre, en mètres. */

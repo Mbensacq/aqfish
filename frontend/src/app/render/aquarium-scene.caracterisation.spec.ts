@@ -89,21 +89,21 @@ const CASES: readonly (readonly [string, Environment])[] = [
 /** Empreintes relevées avant le découpage (cycle 260). */
 const BUILT: Readonly<Record<string, number>> = {
   tropical: 1017082239,
-  bassin: 4187999269,
+  bassin: 3826746432,
   paludarium: 3779600122,
   recif: 3453396816,
   eaufroide: 1072011087,
-  'bassin-ovale': 2218759715,
-  'bassin-haricot': 1421194623,
+  'bassin-ovale': 1499920314,
+  'bassin-haricot': 3617992030,
 };
 const ADJUSTED: Readonly<Record<string, number>> = {
   tropical: 4280690122,
-  bassin: 2020461876,
+  bassin: 1244299917,
   paludarium: 3704274027,
   recif: 2374940627,
   eaufroide: 2868529292,
-  'bassin-ovale': 776372448,
-  'bassin-haricot': 2568878948,
+  'bassin-ovale': 1774511161,
+  'bassin-haricot': 3587285541,
 };
 
 describe('createAquariumScene (caractérisation, #698)', () => {

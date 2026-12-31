@@ -2701,6 +2701,13 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
+- **Bord droit avec une marche de 3 px, vu de dessus** (cycle 589, #1465) : le préréglage `top` est
+  incliné d'un millième (`VERTICAL_VIEW_OFFSET`, pour que `lookAt` reste défini), donc tout bord
+  parallèle à Z est un trapèze d'environ 0,1 pixel de scène. S'il croise un centre de pixel, il fait
+  une marche d'un pixel de scène. Au bassin, `POND_GROUND_MARGIN` à 44,9 cm au lieu de 45 l'évite
+  dans le cadre des captures, **pas à toutes les tailles de fenêtre**. Le remède de fond (décalage de
+  1e-5) corrige aussi le bassin, mais change toutes les captures de dessus des autres environnements
+  (35 à 841 pixels de scène, essai du cycle 589) : à faire dans une issue à part. (2026-12-31)
 - **Objet qui semble flotter : chercher ce qui a disparu dessous** (cycle 588, #1464) : au bassin vu
   de côté, une touffe bien posée paraissait en l'air, car la tranche d'herbe sous elle
   (`vegetationOmbre`, face +X à l'ombre) était ramenée par la passe palette à `fondScene`. Le
