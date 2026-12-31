@@ -368,3 +368,28 @@ test('au téléphone, au moins 4 px entre deux jauges voisines, alertes comprise
   await checkGaugeGaps(page, 'valeurs au plus long');
   expect(errors).toEqual([]);
 });
+
+test('au téléphone, chaque flèche reste dans sa jauge, au-dessus de sa valeur ; courbe toujours ouvrable (#1463)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await open(page);
+  await importWater(page, ALERT_WATER, '50,0');
+  // 379 et 380 px encadrent le resserrement des textes, 480 px est la limite du mode téléphone.
+  for (const width of [320, 379, 380, 480]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const gauge of await dashboard(page).locator('[data-gauge]').all()) {
+      const column = await rect(gauge);
+      const arrow = await rect(gauge.locator('[data-trend-arrow]'));
+      const value = await rect(gauge.locator('[data-gauge-value]'));
+      const where = `${await gauge.getAttribute('data-gauge')}, ${width} px`;
+      expect(arrow.bottom, where).toBeLessThanOrEqual(value.top + 1);
+      expect(arrow.left, where).toBeGreaterThanOrEqual(column.left);
+      expect(arrow.right, where).toBeLessThanOrEqual(column.right + 0.5);
+    }
+  }
+  const toggle = dashboard(page).locator('[data-curve-toggle="nitrate"]');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(errors).toEqual([]);
+});
