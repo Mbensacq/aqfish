@@ -21200,6 +21200,12 @@
           "debut": "2026-12-31T03:32:01.805Z",
           "fin": "2026-12-31T05:25:10.176Z",
           "note": "Verdict OK, 0 bug, e2e ajouté, 251 captures identiques publiées, CI verte sur 7663bb3c ; jobs unitaires 11 min 03, 8 min 36 puis 13 min 43 : garder #1350 ouverte ; commit d'état qa en-cours parti sous l'auteur de l'environnement (identité réglée après) ; pied Generated ajouté par l'environnement à la PR et à la revue ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2026-12-31T05:26:05.300Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
