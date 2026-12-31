@@ -65,7 +65,12 @@ for (const seed of [0, 42, 4294967295]) {
  * ne doivent laisser entrer aucun animal dans le décor. Le centre de chacun reste hors des sphères
  * (rochers, unions de sphères) du bac, à 2 mm près.
  */
-type Ball = { x: number; y: number; z: number; radius: number };
+interface Ball {
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+}
 
 for (const seed of [0, 42, 4294967295]) {
   for (const time of [30, 300]) {
