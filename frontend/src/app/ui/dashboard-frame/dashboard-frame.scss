@@ -175,6 +175,11 @@
   white-space: nowrap;
 }
 
+// Valeur et unité : boîte à part au téléphone seulement (#1463), sans effet ailleurs.
+.dashboard__measure {
+  display: contents;
+}
+
 .dashboard__value {
   font-size: 13px;
   font-weight: 600;
@@ -305,12 +310,83 @@
   }
 
   .dashboard__gauges {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    // Jamais plus étroit que son contenu (#1463) : une jauge longue prend sur les autres.
+    grid-template-columns: repeat(5, minmax(max-content, 1fr));
     gap: 6px;
   }
 
   .dashboard__level {
     font-size: 10px;
+  }
+}
+
+// #1463 : la flèche de tendance ne tient pas après « 50,0 mg/L ». Elle suit le nom de sa
+// jauge, juste au-dessus de la valeur ; le cadre garde sa hauteur.
+@media (max-width: 480px) {
+  .dashboard__gauges {
+    gap: 4px;
+  }
+
+  .dashboard__gauge {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+  }
+
+  .dashboard__reading {
+    display: contents;
+  }
+
+  .dashboard__measure {
+    display: flex;
+    grid-row: 2;
+    align-items: baseline;
+    gap: 3px;
+  }
+
+  .dashboard__measure,
+  .dashboard__bar,
+  .dashboard__level {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard__trend {
+    grid-area: 1 / 2;
+    margin-left: 3px;
+    line-height: 1;
+  }
+}
+
+// Au plus étroit (360 px), textes resserrés : les cinq jauges tiennent même toutes au plus
+// long (« À surveiller », « 100,0 mg/L », « Hors plage »).
+@media (max-width: 379px) {
+  .dashboard {
+    padding-inline: 4px;
+  }
+
+  .dashboard__curve-toggle {
+    gap: 1px;
+  }
+
+  .dashboard__trend {
+    margin-left: 1px;
+    font-size: 11px;
+  }
+
+  .dashboard__measure,
+  .dashboard__level {
+    gap: 2px;
+  }
+
+  .dashboard__value {
+    font-size: 12px;
+  }
+
+  .dashboard__unit {
+    font-size: 10px;
+  }
+
+  .dashboard__gauge .dashboard__icon {
+    --pixel-icon-size: 8px;
   }
 }
 

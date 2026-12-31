@@ -205,12 +205,14 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
               />
             </button>
             <span class="dashboard__reading" aria-hidden="true">
-              <span class="dashboard__value" [attr.data-gauge-value]="gauge.id">{{
-                gauge.value
-              }}</span>
-              @if (gauge.unit) {
-                <span class="dashboard__unit">{{ gauge.unit }}</span>
-              }
+              <span class="dashboard__measure">
+                <span class="dashboard__value" [attr.data-gauge-value]="gauge.id">{{
+                  gauge.value
+                }}</span>
+                @if (gauge.unit) {
+                  <span class="dashboard__unit">{{ gauge.unit }}</span>
+                }
+              </span>
               <span class="dashboard__trend" [attr.data-trend-arrow]="gauge.trend">{{
                 arrows[gauge.trend]
               }}</span>
