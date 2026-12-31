@@ -21370,10 +21370,10 @@
           "note": "Issue #243 point 2 : la vitesse de vitesse= n'est plus enregistrée (S) ; #1468 reste au backlog ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T16:34:52.654Z",
-          "fin": null,
-          "note": null
+          "fin": "2026-12-31T17:27:44.534Z",
+          "note": "PR #1473, CI verte : la vitesse de vitesse= n'est plus enregistrée ; 250/251 captures identiques, three-quarter-guide à ±1 niveau sur 12 pixels (bruit reproduit sur main 1/21) ; suites complètes prouvées par la CI ; pied Generated ajouté par l'environnement à la PR ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
