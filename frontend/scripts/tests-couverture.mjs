@@ -62,6 +62,7 @@ export const SANS_COUVERTURE = [
   'src/app/sim/day-rhythm.spec.ts',
   'src/app/sim/decor-simulation-longue.spec.ts',
   'src/app/sim/default-tank-diseases.spec.ts',
+  'src/app/sim/diffuser-simulation-longue.spec.ts',
   'src/app/sim/disease-simulation-longue.spec.ts',
   'src/app/sim/dropsy-simulation-longue.spec.ts',
   'src/app/sim/eau-douce-lot2.spec.ts',
