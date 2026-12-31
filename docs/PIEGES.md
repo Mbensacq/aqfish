@@ -51,6 +51,15 @@ haut de sa section.
   (toujours dans `SANS_COUVERTURE`, test de `scripts/tests-couverture.test.mjs`), le reste garde sa
   couverture. Une spec d'espèce ou de scénario sans ligne propre y va entière ; la spec propre d'un
   module reste couverte. (2026-12-27)
+- **Test à 42 s pour un délai de 60 s : rouge au hasard des runners** (cycle 585) :
+  `diffuser.spec.ts` (cycle 584), 112 s avec couverture sur `main`, a dépassé son délai (61,4 s) sur
+  une PR qui ne touchait pas à la simulation. Ses simulations de 12 min sont passées dans
+  `diffuser-simulation-longue.spec.ts` (`SANS_COUVERTURE`), sans allonger le délai. Une spec
+  neuve qui simule plus de quelques minutes naît sous ce suffixe. (2026-12-31)
+- **`createAquariumScene` a aussi des empreintes** (cycle 585, #1460) :
+  `render/aquarium-scene.caracterisation.spec.ts` fige couleurs et géométries (normales comprises)
+  par environnement. Après un changement de rendu voulu, lancer tout `src/app/render/*.spec.ts`
+  (32 s) avant de pousser, et vérifier que seul l'environnement visé change. (2026-12-31)
 - **Une nouvelle spec de simulation longue oubliée hors de `SANS_COUVERTURE`** (cycle 528,
   #1358) : `world-feeder-graine-2` et `-3` (#1332), créées après la liste, prenaient 218 s
   chacune avec couverture, un seul test chacune : deux des trois processus du runner occupés
