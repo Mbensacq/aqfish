@@ -68,3 +68,35 @@ test('Bassin vu de côté : berge, pierres et eau d’un seul tenant, terre cont
   const middle = rows[Math.round(height / 2) - 20].slice(first, last + 1);
   expect(middle.filter((c) => c === FOND || c === NOIR_VOISIN)).toEqual([]);
 });
+
+const AUTRES_COUPES = [
+  { nom: 'de face', requete: 'camera=front' },
+  { nom: 'ovale de côté', requete: 'camera=side&forme=ovale' },
+  { nom: 'haricot de côté', requete: 'camera=side&forme=haricot' },
+] as const;
+
+for (const { nom, requete } of AUTRES_COUPES) {
+  test(`Bassin ${nom} : terre continue sous l’eau, sans bande du fond (#1476)`, async ({
+    page,
+  }) => {
+    await page.goto(`/?capture=1&seed=42&environnement=bassin&${requete}`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+
+    const { width, height, rgba } = decodePng(await page.screenshot());
+    const channels = rgba.length / (width * height);
+    const rows = Array.from({ length: height }, (_, y) =>
+      Array.from({ length: width }, (_, x) => {
+        const i = (y * width + x) * channels;
+        return (rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2];
+      }),
+    );
+    const bottom = rows.findLastIndex((row) => row.includes(TERRE));
+    expect(bottom).toBeGreaterThan(0);
+    const first = rows[bottom].indexOf(TERRE);
+    const last = rows[bottom].lastIndexOf(TERRE);
+    expect(last - first).toBeGreaterThan(width / 2);
+    expect(new Set(rows[bottom].slice(first, last + 1))).toEqual(new Set([TERRE]));
+    const middle = rows[Math.round(height / 2) - 20].slice(first, last + 1);
+    expect(middle.filter((c) => c === FOND || c === NOIR_VOISIN)).toEqual([]);
+  });
+}
