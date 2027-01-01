@@ -57,3 +57,24 @@ montrent plus qu'un mur brun.
   proche : c'est voulu (bascule nette, pas de fondu à gérer avec la passe palette).
 - Le cadrage reste celui du bassin seul (`framingDistance`) : le sol déborde du cadre en vue
   de dessus, ce qui est le comportement attendu (« sol visible autour »).
+
+## Complément (cycle 595, #1476) : une tranche d'un seul tenant
+
+De côté, la berge se lisait comme deux blocs gris détachés du bassin. Trois causes :
+
+1. **Géométrie** : les dalles voisines du côté retiré allaient jusqu'au bord extérieur du sol,
+   57 cm en avant de l'eau ; elles avançaient vers la caméra de part et d'autre du bassin.
+2. **Couleurs** : les faces ±X sont à l'ombre ; la passe palette ramenait les pierres coupées à
+   `koiNoir`, presque le fond de la scène, et la terre à `roche`, grise.
+3. **Dessous** : aucune terre ne passait sous l'eau.
+
+Décision : la coupe reste, mais **plane**. Les dalles de coin sont à part et disparaissent avec
+l'un ou l'autre de leurs côtés ; le sol s'arrête au plan où s'arrêtent les pierres
+(`pondCutPlanes`). Des plaques de 2 mm (`render/pond-section.ts`), visibles seulement en coupe,
+habillent ce plan : terre d'un bord à l'autre sur l'épaisseur du fond, pierres posées dessus,
+herbe. Elles s'éclairent comme une face de devant (+Z), de sorte que les quatre côtés ont les
+mêmes couleurs. Écarté : changer les normales des pierres elles-mêmes, qui aurait modifié les
+vues au-dessus du sol ; prolonger la terre sous le fond, qui cacherait le bassin vu de dessous.
+
+Conséquence : les vues de côté, de face et de dessous changent ; un bassin ovale ou haricot,
+rectangulaire en coupe (ADR 0080), a la même tranche.
