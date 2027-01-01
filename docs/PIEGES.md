@@ -1881,6 +1881,15 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   temporaires, `include` réduit à cette spec). Équivalents : `<= 1e-9` (aucun flottant n'est
   exactement à `1e-9` de 4 ou de 9,5) et la garde `phRegulatorWait === undefined` retirée
   (`undefined - dt` vaut `NaN`, et supprimer un champ absent ne fait rien). (2027-01-01)
+- **Mutants de `shrimp-colony.ts` : tirage recalculé dans la spec, 15 équivalents** (cycle 600,
+  #26) : 84,77 % → 92,39 % (197 mutants comptés, 182 tués, 13 min 40). Des bornes larges (`total ± 15`) laissaient survivre les risques et le
+  compte des mangeurs. `shrimp-colony-valeurs.spec.ts` recalcule le tirage de chaque crevette
+  (300 animaux posés à la main, sans plafond de naissance) et compare la liste exacte des
+  survivantes. Équivalents, à ne pas rechercher : la garde de sortie anticipée de
+  `stepShrimpColonyInPlace` (une fin de couvée est toujours une fin de fenêtre de prédation, et
+  sans fenêtre achevée la suite ne fait rien), `hunt < 0` et `clutch >= 0` qui la doublent, la
+  sortie sans mangeur (chance nulle), `liters >= 0`, `each > 0` (constante de 3 L) et
+  `<= chance` (égalité introuvable en flottant). (2027-01-01)
 - **Tests de mutation : délais explicites sous code instrumenté** (#66) : le code instrumenté
   par Stryker est ~5 à 10 fois plus lent. `testTimeout` ne suffit pas : un délai explicite
   (`it(nom, fn, 15_000)`, y compris `it.each(table)(nom, fn, 15_000)`) prime sur la
