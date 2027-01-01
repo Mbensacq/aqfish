@@ -21490,10 +21490,10 @@
           "note": "Verdict OK, 2 bugs hors périmètre (#1479, #1480), captures publiées (251 identiques à c593), 1 cas e2e ajouté (CI 12/12) ; tests unitaires locaux tués par manque de mémoire (CI verte)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T03:55:42.418Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T04:42:57.128Z",
+          "note": "PR #1478 fusionnée → v1.73.6 (release OK), CI main verte, #1477 et #1468 fermées ; tests non relancés en local (preuve : CI) ; pied Generated ajouté par l'environnement à la revue ; commit d'état « revue en-cours » à l'auteur par défaut ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
