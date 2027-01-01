@@ -93,7 +93,7 @@ export const SETTINGS_WINDOW_ID = 'fenetre-reglages';
           <!-- Accueil à deux portes (#917) : rouvert d'ici, après « À propos » (premier arrêt de Tab). -->
           <button
             type="button"
-            class="settings-window__link settings-window__welcome"
+            class="settings-window__link"
             data-settings-welcome
             aria-haspopup="dialog"
             (click)="welcome.show()"

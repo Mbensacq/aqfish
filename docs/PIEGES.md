@@ -344,6 +344,12 @@ haut de sa section.
   bouton dans la zone des panneaux pleine largeur du téléphone (« Pharmacie », #772), plan 0
   (`z-index: 0`) : un panneau ouvert passe dessus. Vérifier par `elementFromPoint`, pas
   seulement par les boîtes. (2026-11-22)
+- **En-tête des réglages : la colonne de gauche est au plus juste** (cycle 598, #1484) : titre,
+  « À propos », « Accueil » et « × » demandent ~225 px en français ; à 240 px de colonne (207 px
+  utiles), « À propos » passait à la ligne sans qu'aucun test ne le voie. Colonne à 280 px,
+  liens en `nowrap` ; un lien de plus devra trouver une autre place. Gardé par `a-propos.spec.ts`
+  (une ligne, écarts, 1280 à 320 px, deux langues). (2027-01-01)
+
 - **Courbe de l'eau au téléphone : un bouton fixe masquait sa valeur** (cycle 594, #1468) :
   « Pharmacie » et la courbe d'une jauge sont au même plan (0), et le bouton, plus loin dans le
   DOM, passait dessus ; le test existant ne vérifiait que les bords de l'écran. Monter le
