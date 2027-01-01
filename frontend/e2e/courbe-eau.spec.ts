@@ -97,6 +97,8 @@ test('390 × 844 : la courbe reste dans l’écran', async ({ page }, testInfo) 
 for (const size of [
   { width: 390, height: 844 },
   { width: 320, height: 568 },
+  // Largeur limite de la mise en page du téléphone.
+  { width: 480, height: 800 },
 ]) {
   test(`${size.width} × ${size.height} : aucun bouton sur la valeur de la courbe`, async ({
     page,
@@ -128,5 +130,10 @@ for (const size of [
       const button = (await page.locator(selector).boundingBox())!;
       expect(button.y + button.height, selector).toBeLessThanOrEqual(curve.y);
     }
+
+    // Courbe ouverte, « Légende » répond au toucher.
+    const legend = page.locator('.species-legend__toggle');
+    await legend.click();
+    await expect(legend).toHaveAttribute('aria-expanded', 'true');
   });
 }
