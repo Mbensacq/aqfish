@@ -21664,10 +21664,10 @@
           "note": "PR #1486, CI verte : spec propre à ph-regulator.ts ; score inchangé 94,12 % (bilan du 29/11 périmé), 3 survivants équivalents ; verify local sans les e2e (CI) ; pied Generated ajouté à la PR par l'environnement (à retirer du message de squash) ; 73d59928 sur equipe signé par l'identité par défaut (non réécrit)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T16:00:47.774Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T16:57:14.495Z",
+          "note": "Verdict OK, 0 bug, captures publiées (identiques à c598) ; pied Generated ajouté d'office par l'environnement à la PR et à la revue (à retirer du squash) ; e81a055f et e942dfa0 sur equipe signés par l'identité par défaut (non réécrits)"
         }
       },
       "metriques": {}
