@@ -21433,7 +21433,7 @@
       "type": "dette",
       "issue": 1470,
       "pr": 1475,
-      "version": null,
+      "version": "v1.73.5",
       "phases": {
         "planif": {
           "statut": "termine",
