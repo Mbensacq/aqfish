@@ -21704,6 +21704,12 @@
           "debut": "2027-01-01T18:53:59.801Z",
           "fin": "2027-01-01T20:05:54.083Z",
           "note": "Verdict OK, 0 bug, captures publiées (identiques à c599, une capture guide instable une fois) ; mutation revérifiée 92,39 % ; e2e prouvés par la CI (local interrompu) ; commit « qa en-cours » sur equipe signé par l'identité par défaut (non réécrit) ; identité Mathis posée avant les suivants"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T20:07:25.525Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
