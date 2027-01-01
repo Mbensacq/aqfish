@@ -10,6 +10,11 @@ $edge: 12px;
 /// Marge au bord de l'écran sur téléphone (≤ 480 px).
 $edge-phone: 8px;
 
+/// Ligne « Légende » (à gauche) et « Pharmacie » (à droite) du téléphone, sous le tableau de
+/// bord du haut : bord haut, et hauteur des boutons.
+$phone-buttons-top: 151px;
+$phone-buttons-height: 32px;
+
 /// Bord gauche du bouton « Réglages » et de son panneau : à droite de l'indicateur du moment
 /// de la journée (39 px de large, à `$edge` du bord), plus un écart de 8 px.
 $control-panel-left: 59px;
