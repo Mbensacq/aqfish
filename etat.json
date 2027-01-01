@@ -21488,6 +21488,12 @@
           "debut": "2027-01-01T03:18:10.718Z",
           "fin": "2027-01-01T03:54:47.824Z",
           "note": "Verdict OK, 2 bugs hors périmètre (#1479, #1480), captures publiées (251 identiques à c593), 1 cas e2e ajouté (CI 12/12) ; tests unitaires locaux tués par manque de mémoire (CI verte)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T03:55:42.418Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
