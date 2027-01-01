@@ -21605,6 +21605,24 @@
         }
       },
       "metriques": {}
+    },
+    "598": {
+      "numero": 598,
+      "date": "2027-01-01",
+      "debut": "2027-01-01T12:13:31.538Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T12:13:31.538Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
