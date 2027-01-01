@@ -21649,7 +21649,7 @@
       "type": "fonctionnalite",
       "issue": 26,
       "pr": 1486,
-      "version": null,
+      "version": "v1.74.4",
       "phases": {
         "planif": {
           "statut": "termine",
