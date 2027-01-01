@@ -214,3 +214,28 @@ for (const { width, height, lang } of [
     await expect(help).toHaveAttribute('aria-expanded', 'true');
   });
 }
+
+/** La tablette en portrait avait le même recouvrement ; au clavier aussi, une seule reste (#1480). */
+test('768 × 1024 : la courbe ouverte au clavier replie la légende, puis « Commandes »', async ({
+  page,
+}, testInfo) => {
+  testInfo.setTimeout(120_000);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/?seed=42&vitesse=0');
+  await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+  const nitrate = page.locator('[data-curve-toggle="nitrate"]');
+  const curve = page.locator('[data-water-curve]');
+  const legend = page.locator('[data-legend-toggle]');
+  const help = page.locator('.commands-help__toggle');
+
+  await legend.click();
+  await expect(legend).toHaveAttribute('aria-expanded', 'true');
+  await nitrate.press('Enter');
+  await expect(curve).toBeVisible();
+  await expect(legend).toHaveAttribute('aria-expanded', 'false');
+  expect(await maskedElements(page, CURVE_PARTS)).toEqual([]);
+
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
+  await expect(curve).toHaveCount(0);
+});
