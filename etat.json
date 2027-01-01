@@ -21524,6 +21524,12 @@
           "debut": "2027-01-01T05:31:32.985Z",
           "fin": "2027-01-01T06:19:05.927Z",
           "note": "Verdict OK, 0 bug, captures publiées, 3 cas e2e ajoutés (CI verte) ; commit d'état « qa en-cours » à l'auteur par défaut (identité réglée après)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T06:20:16.677Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
