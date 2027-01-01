@@ -21668,6 +21668,12 @@
           "debut": "2027-01-01T16:00:47.774Z",
           "fin": "2027-01-01T16:57:14.495Z",
           "note": "Verdict OK, 0 bug, captures publiées (identiques à c598) ; pied Generated ajouté d'office par l'environnement à la PR et à la revue (à retirer du squash) ; e81a055f et e942dfa0 sur equipe signés par l'identité par défaut (non réécrits)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T16:58:11.518Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
