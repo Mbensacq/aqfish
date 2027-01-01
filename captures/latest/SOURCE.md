@@ -1,6 +1,6 @@
-# Captures du cycle 598
+# Captures du cycle 599
 
-- Branche : `cycle/c598-en-tete-reglages` (PR #1485)
-- Commit : 45e59b89 (le commit suivant n'ajoute qu'un test de bout en bout)
+- Branche : `cycle/c599-mutation-ph-regulator` (PR #1486)
+- Commit : 5eaca066
 - Graine 42, temps du contrat de capture (30 s, temps propres pour les captures dédiées)
-- Identiques à l'octet à c597 sauf les 8 vues avec la fenêtre des réglages ouverte (en-tête, voulu)
+- Identiques à l'octet à c598 (251 images) : aucun code de production modifié
