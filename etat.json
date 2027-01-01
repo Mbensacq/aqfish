@@ -21586,10 +21586,10 @@
           "note": "Issue #1479 (+ #1480) : courbe de l'eau lisible au téléphone (S) ; #147 fermée (soldée) ; commit d'état « planif en-cours » sous l'identité par défaut (réglée après, non réécrit) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T09:42:14.330Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T10:30:19.351Z",
+          "note": "PR #1483, CI verte : courbe d'une jauge, « Commandes » et « Légende » exclusives sous 932 px (#1479, #1480) ; 5 angles bureau identiques à l'octet ; verify non lancé en entier (CI) ; pied Generated ajouté à la PR par l'environnement"
         }
       },
       "metriques": {}
