@@ -14,10 +14,10 @@ import { STONE_BORDER_THICKNESS } from './stone-border';
  */
 
 /**
- * Largeur du sol au-delà de la margelle, de chaque côté, en mètres. 45 cm moins un millimètre :
- * la vue de dessus est inclinée d'un millième (`camera-presets.ts`), le bord de l'herbe y est un
- * trapèze de 0,1 pixel de scène. À 45 cm il croisait un centre de pixel dans le cadre des
- * captures (1280 × 720), d'où une marche de 3 px à l'écran (#1465).
+ * Largeur du sol au-delà de la margelle, de chaque côté, en mètres. Le millimètre retiré à
+ * 45 cm éloigne le bord de l'herbe d'un centre de pixel, vu de dessus dans le cadre des
+ * captures (#1465) ; à toute autre taille, c'est la vue de dessus elle-même qui garde les
+ * bords droits (`camera-presets.ts`, #1470).
  */
 export const POND_GROUND_MARGIN = 0.449;
 /** Hauteur du dessus du sol sous le bord du bassin (`dims.height`), en mètres. */

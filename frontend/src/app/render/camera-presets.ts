@@ -20,8 +20,11 @@ const FRAMING_MARGIN = 1.05;
 /**
  * Décalage minimal (relatif à la distance) de la vue `top` selon Z : une caméra
  * exactement à la verticale de sa cible rend `lookAt` indéterminé (axe « haut » colinéaire).
+ * Assez petit pour qu'un bord parallèle à Z reste sur une colonne de pixels (moins de 0,01
+ * pixel de scène d'écart entre ses bouts, #1470), et dix fois au-dessus de la borne de
+ * `Spherical.makeSafe` (1e-6 rad), qu'`OrbitControls` applique à chaque mise à jour.
  */
-const VERTICAL_VIEW_OFFSET = 1e-3;
+const VERTICAL_VIEW_OFFSET = 1e-5;
 
 /**
  * Direction (non normalisée) de la vue de dessous : sous le fond, légèrement en avant, pour
