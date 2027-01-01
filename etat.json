@@ -21683,7 +21683,7 @@
       "date": "2027-01-01",
       "debut": "2027-01-01T17:44:52.002Z",
       "type": "dette",
-      "issue": null,
+      "issue": 26,
       "pr": null,
       "version": null,
       "phases": {
