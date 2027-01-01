@@ -21476,6 +21476,12 @@
           "debut": "2027-01-01T02:34:06.057Z",
           "fin": "2027-01-01T02:35:36.958Z",
           "note": "Issue #1477 : rétro sprint 85 et correctif #1468 (S) ; bug #1476 ouvert (berge du bassin de côté) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T02:36:35.477Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
