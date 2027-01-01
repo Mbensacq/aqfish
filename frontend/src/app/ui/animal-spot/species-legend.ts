@@ -66,7 +66,7 @@ export function legendEntries(population: PopulationCounts, t: Translate): reado
         data-legend-toggle
         [attr.aria-expanded]="open()"
         aria-controls="legende-especes"
-        (click)="open.set(!open())"
+        (click)="toggle()"
       >
         {{ t('legend.toggle') }}
       </button>
@@ -105,8 +105,23 @@ export class SpeciesLegend {
   readonly population = input<PopulationCounts>(NO_FISH);
   /** Mise en évidence des individus d'une espèce demandée. */
   readonly highlightRequested = output<SpeciesId>();
+  /** Dépliée par l'utilisateur, pour replier un panneau voisin (#1479). */
+  readonly opened = output<void>();
   /** Légende dépliée. */
   readonly open = signal(false);
   protected readonly t = inject(I18n).t;
   protected readonly entries = computed(() => legendEntries(this.population(), this.t));
+
+  /** Replie ou déplie la légende. */
+  protected toggle(): void {
+    this.open.update((open) => !open);
+    if (this.open()) {
+      this.opened.emit();
+    }
+  }
+
+  /** Replie la légende pour laisser la place à un autre panneau (#1479). */
+  fold(): void {
+    this.open.set(false);
+  }
 }

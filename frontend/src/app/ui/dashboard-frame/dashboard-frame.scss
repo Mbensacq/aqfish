@@ -29,6 +29,15 @@
   @include dashboard.top-slot;
 }
 
+// Écran bas (#1480 : téléphone en paysage) : la courbe descend jusqu'au bandeau santé et alertes,
+// plus loin dans le DOM ; ouverte, elle passe au-dessus de lui. « Commandes » et « Légende »,
+// du même plan, sont alors repliées (`EXCLUSIVE_CURVE`).
+@media (max-height: 500px) {
+  :host(.curve-open) {
+    z-index: 1;
+  }
+}
+
 .dashboard {
   position: relative;
   display: flex;

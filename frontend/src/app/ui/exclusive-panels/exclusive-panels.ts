@@ -37,6 +37,23 @@ export const EXCLUSIVE_PANELS = new InjectionToken<() => boolean>('EXCLUSIVE_PAN
 });
 
 /**
+ * Largeur d'écran (px) jusqu'à laquelle la courbe d'une jauge d'eau ne reste jamais ouverte avec
+ * « Commandes » ou « Légende » (#1479, #1480). Centrée, large de 308 px, elle tient entre eux à
+ * partir de 932 px : chacun occupe 312 px (12 + 300) depuis son bord.
+ */
+export const EXCLUSIVE_CURVE_MAX_WIDTH = 931;
+
+/** Comme `EXCLUSIVE_PANELS`, pour la courbe d'une jauge (`EXCLUSIVE_CURVE_MAX_WIDTH`). */
+export const EXCLUSIVE_CURVE = new InjectionToken<() => boolean>('EXCLUSIVE_CURVE', {
+  providedIn: 'root',
+  factory: () => {
+    const win = inject(DOCUMENT).defaultView;
+    const query = exclusivePanelsQuery(EXCLUSIVE_CURVE_MAX_WIDTH);
+    return () => matchesQuery(win, query);
+  },
+});
+
+/**
  * Vrai si la languette « Mon premier aquarium » s'affiche (#527) : elle occupe la bordure
  * gauche, sous « Réglages » (59 à 319 px du bord), qui la recouvrirait en partie à toute
  * largeur. Elle se masque donc tant que « Réglages » est ouvert, et revient à sa fermeture

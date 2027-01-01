@@ -47,6 +47,8 @@
     <!-- Repérer les animaux (#919) : cartel au survol ou au toucher, légende des espèces présentes. -->
     <app-animal-cartel (sheetRequested)="onWikiSpeciesRequested($event)" />
     <app-species-legend
+      #legend
+      (opened)="onLegendOpened()"
       [population]="aquarium.population()"
       (highlightRequested)="aquarium.highlightSpecies($event)"
     />
@@ -57,6 +59,8 @@
       <app-decor-badge />
     } @else {
       <app-dashboard-frame
+        #frame
+        (curveOpened)="onCurveOpened()"
         [sample]="aquarium.waterSample()"
         [readout]="aquarium.water()"
         [history]="aquarium.waterHistory()"
