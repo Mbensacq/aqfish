@@ -83,24 +83,26 @@ const FEEDINGS = [
  * `<environnement>+nourri`, une valeur par instant de `CHECKPOINTS`.
  */
 const EXPECTED: Record<string, readonly string[]> = {
+  // À 5 min (crépuscule) : poissons diurnes qui se reposent plus près du fond (#222), ici comme
+  // dans les scénarios ; instants de plein jour inchangés.
   // Tous : éponge du filtre qui s'encrasse à chaque pas et convertit moins l'azote (#1163).
   // Bac tropical : corydoras qui montent avaler de l'air jusqu'à la surface (#1324).
   // Rond à la surface (#1326) : à 5 min, un corydora vient de la toucher (seul ajout à l'état ;
   // sans `surfaceRipples`, l'empreinte reste `158e1238d0ffb6`).
-  tropical: ['16999f049b3aa9', '1f5142ad2a6edd', '013c0e0c84249c'],
+  tropical: ['16999f049b3aa9', '1f5142ad2a6edd', '1fdfd20cfa4fdf'],
   // Nourri : évitement rapproché vers la nourriture posée au fond, toute proche (#1315).
-  'tropical+nourri': ['09ddf423381d58', '034804ef21a9f3', '01ab53c6eea86c'],
+  'tropical+nourri': ['09ddf423381d58', '034804ef21a9f3', '1df0bacdf8ef12'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs
   // recalée sur leur besoin de capacité (#974, ADR 0201).
-  bassin: ['18e80f1f4175b2', '1505caa3789bd6', '1c1ba09d80b8fa'],
+  bassin: ['18e80f1f4175b2', '1505caa3789bd6', '1286f9eb6ee6a0'],
   // Nourri : koïs qui fouillent le fond tête en bas, granulé posé (#1396).
-  'bassin+nourri': ['12d8bd57f9d5c2', '1ec4f293befd1e', '11e7bf14609830'],
+  'bassin+nourri': ['12d8bd57f9d5c2', '1ec4f293befd1e', '0ed373afb596c5'],
   // Paludarium et eau froide : charge des sonneurs et des axolotls recalée sur leur besoin de
   // capacité (#972, ADR 0202).
   paludarium: ['137cbd560c4111', '07af0ac8eab12b', '0773f7779c76e1'],
   'paludarium+nourri': ['11a466610bde6b', '1d357818855c27', '1d37323d5c4215'],
-  recif: ['07393a17573262', '13fe1d709bee36', '1f1acdcbb0ff7c'],
-  'recif+nourri': ['0eefd527e82201', '18a8910e5473c9', '015094f6db1960'],
+  recif: ['07393a17573262', '13fe1d709bee36', '1f5683b9cc7271'],
+  'recif+nourri': ['0eefd527e82201', '18a8910e5473c9', '14d64def76cc0d'],
   // Eau froide : axolotls qui marchent plus près du décor, sans s'y figer (#1411).
   eaufroide: ['0852852cd5315b', '02d33401472ee2', '1426141f0f88b1'],
   // Nourri : les granulés lâchés sur le décor ou contre lui glissent au sable libre, hors de sa
@@ -181,56 +183,56 @@ const EXPECTED: Record<string, readonly string[]> = {
  * de la capacité, nourri ; couvre un bac surpeuplé d’eau froide.
  */
 const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
-  'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '195ffb03d6bbf7'],
+  'amorce-bacteries': ['0c23ed5ab6bc8b', '1fa0893416f4a6', '0d9cf9cded0a4e'],
   // Distributeur posé : rations réglées sur le bac, lâchées à 20 cm des vitres (#1296) ;
   // paillettes à mi-chemin, sur le sol libre (#1308) ; ration comptée au granulé, marge de 10 %
   // (#1333).
-  'partir-en-vacances': ['0f65134734e309', '1306da9cad362e', '073247b7dd52c3'],
-  'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '194b5d4600b99c'],
+  'partir-en-vacances': ['0f65134734e309', '1306da9cad362e', '14b6c636052a61'],
+  'nouvel-arrivant': ['14bafa36f7c559', '0f2a563f7985cb', '0ec01e642715d5'],
   // Trop à manger, roche calcaire, bac qui se bouche, nettoyeurs du fond, poissons rouges :
   // granulés lâchés sur le décor ou contre lui, qui glissent au sable libre, hors de sa forme
   // de collision (#1344).
-  'trop-a-manger': ['13afe918134b2c', '010a6db7227ab7', '09acf2ee548ca9'],
+  'trop-a-manger': ['13afe918134b2c', '010a6db7227ab7', '056d6361a14873'],
   'roche-calcaire': ['1b6bd7ee71cbfe', '197a73bb3ad419', '167628b4cef548'],
   // Évitement rapproché vers la nourriture posée au fond, toute proche (#1315) : hiver-bassin,
   // nuit-repos, chacun-son-regime.
   // Koïs qui fouillent le fond tête en bas (#1396) : hiver-bassin, poissons-rouges-etroit.
-  'hiver-bassin': ['09900a4d1253aa', '1e869ebae44c64', '12017b68074c63'],
-  'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '182a6e6d85b7ba'],
-  'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '1b81e9205f148a'],
-  'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '18f8ac32d21e75'],
-  'coton-blanc': ['01e8f85c26142e', '0bd0ee9a5312bc', '146010d41774c7'],
+  'hiver-bassin': ['09900a4d1253aa', '1e869ebae44c64', '097b8655a76e83'],
+  'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '0113c010c85ab5'],
+  'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '0f8e3619d9c99f'],
+  'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '0aa20d4266d3fd'],
+  'coton-blanc': ['01e8f85c26142e', '0bd0ee9a5312bc', '0dd5d077fd9d00'],
   // Broutage des crevettes cerises contre la vitre (#1374), comme colonie-crevettes et
   // qui-mange-qui.
   // À 5 min : relief du diffuseur, que les crevettes enjambent (#62, ADR 0231).
   'mue-des-crevettes': ['1d366795e6497d', '00fcb4efea68e1', '012115b03d3230'],
   'nid-de-bulles': ['07f3137e3d4d2a', '1bb147548a0db6', '00dc515e920add'],
-  'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '125b35cd25cca2'],
-  hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '18c3e3d9ab7d06'],
-  alevins: ['076eedba7ef658', '1acc6d34e52890', '051cf142de6e75'],
-  quarantaine: ['1694038bed84f0', '1baa116cb12885', '00bea5f5f54260'],
-  catappa: ['1a17e5d8b80492', '11b01c93456003', '010aa393adc3b7'],
-  'charbon-medicament': ['1c2cada795d4a7', '020101e2c571fc', '1842d5a9f9062a'],
-  'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '187c10a43e7a44'],
-  'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '0e12812183aff4'],
+  'eau-du-robinet': ['0a2760b559a1a1', '1083e6cff2d44c', '11f3707e1fcd09'],
+  hydropisie: ['1bdbf792cc3343', '0c3acd081c9bd2', '0e4e21b682d7bc'],
+  alevins: ['076eedba7ef658', '1acc6d34e52890', '1345cafb106cc1'],
+  quarantaine: ['1694038bed84f0', '1baa116cb12885', '19ac5dd2d0750d'],
+  catappa: ['1a17e5d8b80492', '11b01c93456003', '0ff04f427ae7a8'],
+  'charbon-medicament': ['1c2cada795d4a7', '020101e2c571fc', '01b3ff23363f28'],
+  'ph-une-dose': ['0d3684a6912fb0', '1a3129118f78ca', '0b6ce7df6e1acb'],
+  'vitre-tapotee': ['1b19c0b7952d42', '1ecb3e4f3b10ed', '042c0ae7a230d7'],
   'colonie-crevettes': ['10ff0ca7c9b1d8', '114983c63f931c', '145a3d8c0ec4b3'],
-  'bac-bouche': ['0fc045d07f7a21', '02482259acaa11', '1c6686689d602e'],
-  'nettoyeurs-fond': ['1781e2558c29be', '12a7564493ea74', '166bc87238282b'],
+  'bac-bouche': ['0fc045d07f7a21', '02482259acaa11', '13503ce4f8bccc'],
+  'nettoyeurs-fond': ['1781e2558c29be', '12a7564493ea74', '05f3f9b1ac4ecb'],
   // Nitrates à 25 mg/L : les algues poussent au récif et les chirurgiens les picorent (#1394).
-  'recif-anemones': ['0cbfa2cd22fb13', '12b1886f4b11eb', '1e2f89278e19b4'],
+  'recif-anemones': ['0cbfa2cd22fb13', '12b1886f4b11eb', '17850fde27d3e4'],
   // Remontée d'air des corydoras jusqu'à la surface (#1324).
-  'nuit-repos': ['0d6966cf82db54', '0773885f93427d', '1febdbf9b6ab0f'],
-  'bac-transfert': ['01c7d15d2afd86', '02532f73811422', '008f8e5f054668'],
-  'brouteur-plante': ['0091611e608206', '09f78e561faafc', '18fae4305ccc43'],
-  'filtre-robinet': ['0e3fb648c1409c', '126bfcf93ffcf5', '06e897b3e9bb01'],
-  'lampe-algues': ['019ee142ebade9', '165dd0849ec2cf', '130a4b5577a2c9'],
-  'distributeur-week-end': ['1ff5c423819bf7', '107f542dd0f591', '0da1129c73a5f8'],
+  'nuit-repos': ['0d6966cf82db54', '0773885f93427d', '1de3f22920397b'],
+  'bac-transfert': ['01c7d15d2afd86', '02532f73811422', '186aa925377d28'],
+  'brouteur-plante': ['0091611e608206', '09f78e561faafc', '04a34dc2f5bb6e'],
+  'filtre-robinet': ['0e3fb648c1409c', '126bfcf93ffcf5', '1573b4812ce35a'],
+  'lampe-algues': ['019ee142ebade9', '165dd0849ec2cf', '0c9b764e6c98cc'],
+  'distributeur-week-end': ['1ff5c423819bf7', '107f542dd0f591', '0c9290a0415158'],
   'eau-dure': ['0a05372245fda3', '0b815a02285215', '0a5e68cbe1c196'],
-  'plantes-boivent-nitrates': ['13a2378a090ef4', '164d1bd1a1ad6f', '0ff305c5705683'],
-  'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '1d84ab3f817053'],
-  'qui-mange-qui': ['1ac4033c4bb894', '157f1791d93a89', '15948eef41b46e'],
-  'chacun-son-regime': ['0223b2936e08fc', '1865e2ce88e423', '1a0641649043de'],
-  'poissons-rouges-etroit': ['156d6f2cc71371', '1369ab44871ad4', '0a62929f9a2fc9'],
+  'plantes-boivent-nitrates': ['13a2378a090ef4', '164d1bd1a1ad6f', '16b5515af5baeb'],
+  'banc-seul': ['0c6eb89b0ef0cb', '1febe2dcf5010b', '0809813c70d72c'],
+  'qui-mange-qui': ['1ac4033c4bb894', '157f1791d93a89', '142c1f5deaf741'],
+  'chacun-son-regime': ['0223b2936e08fc', '1865e2ce88e423', '1fdc5af8e29c03'],
+  'poissons-rouges-etroit': ['156d6f2cc71371', '1369ab44871ad4', '0fb52dc2da8740'],
 };
 
 /**
