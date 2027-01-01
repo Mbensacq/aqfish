@@ -1,6 +1,7 @@
-# Captures du cycle 594
+# Captures du cycle 595
 
-- Branche : `cycle/c594-courbe-eau-telephone` (PR #1478)
-- Commit : 0eca6719 (b97f60e3 n'ajoute qu'un test de bout en bout)
+- Branche : `cycle/c595-berge-bassin-cote` (PR #1481)
+- Commit : aff89d43 (cde57550 n'ajoute que des tests de bout en bout)
 - Graine 42, temps du contrat de capture (30 s, temps propres pour les captures dédiées)
-- 251 images identiques à l'octet à la série c593 ; `dev-courbe-*.png` ajoutées par Dev
+- 16 vues du bassin changent par rapport à c594, toutes les autres sont identiques à l'octet ;
+  `dev-bassin-*-avant-apres.png` ajoutées par Dev
