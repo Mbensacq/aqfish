@@ -21698,6 +21698,12 @@
           "debut": "2027-01-01T17:46:10.384Z",
           "fin": "2027-01-01T18:53:04.509Z",
           "note": "PR #1487, CI verte : spec de valeurs exactes, mutation de shrimp-colony.ts 84,77 % → 92,39 %, 15 survivants équivalents ; verify local sans les e2e (CI) ; pied Generated ajouté à la PR par l'environnement (à retirer du message de squash) ; commit « etat: dev en-cours » sur equipe signé par l'identité par défaut (non réécrit)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T18:53:59.801Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
