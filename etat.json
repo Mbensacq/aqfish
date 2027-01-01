@@ -21482,6 +21482,12 @@
           "debut": "2027-01-01T02:36:35.477Z",
           "fin": "2027-01-01T03:17:19.967Z",
           "note": "PR #1478, CI verte : courbe de l'eau sous « Légende » et « Pharmacie » au téléphone (#1468), roadmap v1.73/v1.74 ; 245/248 captures identiques à c593, 3 écarts de 1/255 déjà présents sur main (PIEGES) ; verify non lancé en entier (CI) ; 2 lignes de PIEGES reformatées par Prettier sans rapport ; commit d'état « dev en-cours » à l'auteur par défaut et pied Generated ajouté à la PR par l'environnement"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T03:18:10.718Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
