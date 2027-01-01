@@ -21647,7 +21647,7 @@
       "date": "2027-01-01",
       "debut": "2027-01-01T15:08:25.751Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 26,
       "pr": null,
       "version": null,
       "phases": {
