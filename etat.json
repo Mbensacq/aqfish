@@ -21652,10 +21652,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T15:08:25.751Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T15:09:08.664Z",
+          "note": "Issue #26 : tests de mutation de ph-regulator.ts (S) ; #1323 reporté (bilan du 03/01 pas encore là) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
