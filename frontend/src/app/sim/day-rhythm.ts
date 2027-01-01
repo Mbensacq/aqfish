@@ -63,9 +63,11 @@ export const NIGHT_SLOWDOWN = 0.5;
 /**
  * Plafond de nage en pleine nuit, en fraction de la hauteur de la boîte de nage (`hard`) :
  * au-dessus, l'inclinaison visée glisse vers la descente (comme la préférence de profondeur
- * d'une espèce de fond), d'autant plus fort que la nuit est profonde.
+ * d'une espèce de fond), d'autant plus fort que la nuit est profonde. L'évitement du fond tient
+ * les poissons juste au-dessus : bac tropical, hauteur médiane vers 0,18 en pleine nuit, contre
+ * 0,4 à 0,8 le jour (#222).
  */
-export const NIGHT_HEIGHT_RATIO = 0.3;
+export const NIGHT_HEIGHT_RATIO = 0.15;
 
 /**
  * Poids de repos d'une espèce à l'intensité du jour `intensity` : `1 − intensity` (ramenée

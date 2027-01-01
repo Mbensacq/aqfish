@@ -129,6 +129,44 @@ test.describe('Cycle jour/nuit', () => {
     }
   });
 
+  test('la nuit, les néons se reposent près du fond : vus de côté, ils sont plus bas (#222)', async ({
+    page,
+  }) => {
+    // Rangée moyenne des pixels d'une couleur propre aux néons. À 60 s, la descente est établie.
+    const meanRow = async (search: string, color: string) => {
+      const png = await screenshot(page, search);
+      return page.evaluate(
+        async ({ data, color }) => {
+          const bitmap = await createImageBitmap(
+            await (await fetch(`data:image/png;base64,${data}`)).blob(),
+          );
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+          const ctx = canvas.getContext('2d')!;
+          ctx.drawImage(bitmap, 0, 0);
+          const px = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
+          let sum = 0;
+          let n = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            const hex = [0, 1, 2].map((k) => px[i + k].toString(16).padStart(2, '0')).join('');
+            if (`#${hex}` === color) {
+              sum += Math.floor(i / 4 / bitmap.width);
+              n++;
+            }
+          }
+          return { row: sum / n / bitmap.height, n };
+        },
+        { data: png.toString('base64'), color },
+      );
+    };
+    const side = '?capture=1&seed=42&camera=side&time=60';
+    const day = await meanRow(side, PALETTE.neonBleu);
+    const night = await meanRow(`${side}&heure=0`, NIGHT_TONES.neonBleuNuit);
+    expect(day.n).toBeGreaterThan(0);
+    expect(night.n).toBeGreaterThan(0);
+    // Les rangées croissent vers le bas : au moins 3 % de la hauteur de l'image plus bas.
+    expect(night.row).toBeGreaterThan(day.row + 0.03);
+  });
+
   test('sans filtre, la nuit est bleutée et non grise (#73)', async ({ page }) => {
     const mean = async (search: string) =>
       page.evaluate(

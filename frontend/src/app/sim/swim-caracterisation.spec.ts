@@ -34,39 +34,40 @@ const DT = 1 / 60;
 
 /** Empreinte attendue de chaque espèce (deux bacs enchaînés), amphibiens exclus. */
 const EXPECTED: Partial<Record<SpeciesId, string>> = {
-  ancistrus: '0e7e4a820e9b4c',
+  // Nageurs : repos de nuit plus près du fond (#222).
+  ancistrus: '1cfdff91b90c3c',
   // Marche plus près du décor, sans s'y figer (#1411).
   axolotl: '1de6832d066230',
   // Contourne les obstacles au-dessus de son étage (#424, ADR 0228) et quitte une poche (ADR 0229).
-  blennie: '191a2d8b2ddeb6',
-  braise: '022a4061d38ef0',
+  blennie: '1150083c152a67',
+  braise: '1d810337a94f55',
   // Pause de broutage au début de chaque marche (#1365), parfois contre la vitre (#1374).
   cerise: '0bac314414384c',
-  chirurgien: '1e6c085ee04c57',
+  chirurgien: '0dea8c689a38aa',
   // Étage relevé au-dessus de celui des chirurgiens (#424, ADR 0230).
-  chromis: '01b74fa45597af',
-  clown: '112e0c6b219e7c',
+  chromis: '1b7143443cbaab',
+  clown: '0c0d2b656f65a1',
   // Cycle 514 (#1324) : remontée d'air jusqu'à la surface.
   corydora: '02a7a0b58fb326',
   crevette: '114bba5c7da7a6',
-  danio: '00a5045877cb0a',
-  gobie: '0deba75e9de2e8',
-  gourami: '05e93d9b54931c',
-  gramma: '19cac0ef4f49a2',
-  guppy: '050410eb39e72c',
-  koi: '06148fcd5f061a',
-  kuhli: '032f24708ca373',
-  miel: '0089d5c1137dbc',
-  molly: '06c18d06083ffa',
-  neon: '124eb9b97ca3d1',
+  danio: '08c5bf753ff111',
+  gobie: '01f2a3199bb227',
+  gourami: '1fef2a22e88d4e',
+  gramma: '056f98867460d5',
+  guppy: '083ea44e3ae04d',
+  koi: '1a26f1eaa72680',
+  kuhli: '08c5b7ef172aec',
+  miel: '06520f39d8bcfd',
+  molly: '00a80ff5052343',
+  neon: '09b8104485383d',
   neritine: '12a04c6ec25a67',
-  nuage: '0aaf301acdf19e',
-  otocinclus: '178e79d9267f08',
-  platy: '19941f9d29bf8f',
-  rasbora: '158bce079c0d28',
-  rouge: '1b4a279796db96',
-  tetra: '0c911eec64f096',
-  xipho: '1888216df8dccf',
+  nuage: '1077955c2b3e6d',
+  otocinclus: '10e630d3021592',
+  platy: '1a019fde9de2d7',
+  rasbora: '0e638f1c3d7d36',
+  rouge: '1693a442deee14',
+  tetra: '08a12eebcb9ea7',
+  xipho: '0df3974bee7b9f',
 };
 
 /** Hachage cyrb53 incrémental (53 bits), comme `non-regression.spec.ts`. */

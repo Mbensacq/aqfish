@@ -37,7 +37,7 @@ par défaut.
   `advanceToWithFeedings` ; `null` = plein jour). L'intensité du jour du pas
   (`dayIntensityAt(hourAt(horloge, time))`) donne un repos `1 − intensité` aux espèces
   diurnes (`DIURNAL`, corydoras exclus) : déplacement × (1 − 0,5 · repos) et descente
-  au-dessus de 30 % de la hauteur de nage. Aucun tirage en plus : à midi (intensité 1),
+  au-dessus de 30 % de la hauteur de nage (15 % depuis le cycle 596, voir la révision). Aucun tirage en plus : à midi (intensité 1),
   exactement la nage d'avant.
 - **Libellé** : sous la population du panneau, une ligne par couple présent : « Mélange
   déconseillé : axolotls et tritons (prédateur) » (`mixWarningText`).
@@ -59,3 +59,13 @@ par défaut.
 - Le libellé du paludarium s'affiche sans que ses animaux s'évitent (marcheurs et
   amphibiens) : à traiter avec un évitement propre à `sim/axolotl.ts` et `sim/frog.ts`.
 - Les captures à une autre heure que midi changent (nage de nuit) ; celles de midi, non.
+
+## Révision (cycle 596, #222)
+
+Le plafond de nuit (`NIGHT_HEIGHT_RATIO`) passe de 30 % à 15 % de la hauteur de nage. À 30 %,
+les néons et guppys du bac tropical se tenaient juste sous le plafond (médiane vers 0,30) et
+paraissaient encore à mi-hauteur de côté. À 15 %, l'évitement du fond équilibre la descente :
+médiane vers 0,18, aucun poisson posé au plancher. À 10 %, des guppys restaient plus
+longtemps au-dessus du décor (jusqu'à 0,30 après 2 min) pour un gain de 3 points seulement.
+Le repos dû au froid du bassin (ADR 0186) partage ce plafond : les koïs transis descendent
+d'autant, de jour aussi.

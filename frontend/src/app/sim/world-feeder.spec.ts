@@ -71,8 +71,9 @@ describe('part du fond de la ration au pas fin (#1308)', () => {
       // porte sur la moyenne de graines (fin de ce fichier, `world-feeder-graines-4-6.spec.ts`).
       // 136 depuis #1315 : la ration suit la faim du jour, et les corydoras prennent mieux la
       // nourriture posée au pied du décor. 137 depuis #1327 : les guppys mâles paradent, les
-      // repas du bac se répartissent autrement.
-      expect(dropped).toBe(137);
+      // repas du bac se répartissent autrement. 139 depuis #222 : les diurnes se reposent la nuit
+      // plus près du fond.
+      expect(dropped).toBe(139);
       expect(rotten).toBeLessThanOrEqual(dropped * MAX_ROTTEN_SHARE_TROPICAL);
     },
     FINE_STEP_TEST_MS,
