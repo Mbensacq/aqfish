@@ -21526,10 +21526,10 @@
           "note": "Verdict OK, 0 bug, captures publiées, 3 cas e2e ajoutés (CI verte) ; commit d'état « qa en-cours » à l'auteur par défaut (identité réglée après)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T06:20:16.677Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T07:06:36.018Z",
+          "note": "PR #1481 fusionnée → v1.74.0 (release OK), CI main verte, #1476 fermée ; tests non relancés en local (preuve : CI) ; commit d'état « revue en-cours » à l'auteur réglé ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
