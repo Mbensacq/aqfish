@@ -21448,10 +21448,10 @@
           "note": "PR #1475, CI verte 12/12 : vue de dessus inclinée de 1e-5 au lieu de 1e-3, bords droits du téléphone à la 4K ; 27 captures de dessus changent (regardées, aucune régression) ; suites complètes prouvées par la CI, verify non lancé en entier ; à regarder par QA : three-quarter-a-propos, écart de 1/255 non expliqué ; pied Generated ajouté par l'environnement à la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T00:44:54.062Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T01:50:52.236Z",
+          "note": "Verdict OK, 0 bug, captures publiées (27 vues de dessus changent, sans régression), 1 e2e ajouté (CI 12/12) ; mutation sim/trajectory.ts 91,25 % (bilan hebdo toujours vide, #1323) ; tests unitaires locaux non terminés (CI verte) ; premier commit d'état « qa en-cours » encore à l'auteur Claude sur equipe"
         }
       },
       "metriques": {}
