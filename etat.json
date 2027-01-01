@@ -21684,7 +21684,7 @@
       "debut": "2027-01-01T17:44:52.002Z",
       "type": "dette",
       "issue": 26,
-      "pr": null,
+      "pr": 1487,
       "version": null,
       "phases": {
         "planif": {
