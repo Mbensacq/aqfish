@@ -115,6 +115,27 @@ for (const { width, height } of [
   }
 }
 
+test('640 × 480 : la colonne de contenu, réduite de 40 px, ne déborde dans aucune catégorie', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 480 });
+  await page.goto('/?seed=42&vitesse=0');
+  await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+  await toggle(page).click();
+  const settings = fenetreReglages(page);
+  const content = settings.locator('.settings-window__content');
+  await expect(content).toBeVisible();
+  const categories = await settings.locator('[data-settings-category]').all();
+  expect(categories.length).toBeGreaterThan(0);
+  for (const category of categories) {
+    const id = (await category.getAttribute('data-settings-category')) ?? '';
+    await category.click();
+    await expect(content).toHaveAttribute('data-settings-content', id);
+    const overflow = await content.evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(overflow, id).toBeLessThanOrEqual(0);
+  }
+});
+
 test('wiki : la source d’une fiche est un lien, sinon « Approximation de jeu »', async ({
   page,
 }) => {
