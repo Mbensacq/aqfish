@@ -21504,7 +21504,7 @@
       "debut": "2027-01-01T04:43:40.931Z",
       "type": "fonctionnalite",
       "issue": 1476,
-      "pr": null,
+      "pr": 1481,
       "version": null,
       "phases": {
         "planif": {
