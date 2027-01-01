@@ -21469,7 +21469,7 @@
       "type": "retro",
       "issue": 1477,
       "pr": 1478,
-      "version": null,
+      "version": "v1.73.6",
       "phases": {
         "planif": {
           "statut": "termine",
