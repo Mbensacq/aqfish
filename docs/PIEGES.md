@@ -344,6 +344,13 @@ haut de sa section.
   bouton dans la zone des panneaux pleine largeur du téléphone (« Pharmacie », #772), plan 0
   (`z-index: 0`) : un panneau ouvert passe dessus. Vérifier par `elementFromPoint`, pas
   seulement par les boîtes. (2026-11-22)
+- **Courbe de l'eau au téléphone : un bouton fixe masquait sa valeur** (cycle 594, #1468) :
+  « Pharmacie » et la courbe d'une jauge sont au même plan (0), et le bouton, plus loin dans le
+  DOM, passait dessus ; le test existant ne vérifiait que les bords de l'écran. Monter le
+  cadre au plan 1 l'aurait posé sur « Commandes » déplié : la courbe commence donc sous la
+  ligne des boutons (`$phone-buttons-top`, `_panel-layout.scss`, lue aussi par « Légende » et
+  « Pharmacie »). Vérifier le texte par `elementFromPoint` (`e2e/courbe-eau.spec.ts`).
+  (2027-01-01)
 - **Bouton de plus dans la barre du bas : elle sortait de l'écran sans qu'aucun e2e échoue**
   (cycle 268, #722) : `.view-presets-bar` faisait déjà 702 px sur `main` (débord à gauche dès
   640 px de large) ; avec la raclette et le sécateur, 862 px, sur « Wiki » à 900 px et sur
