@@ -21484,10 +21484,10 @@
           "note": "PR #1478, CI verte : courbe de l'eau sous « Légende » et « Pharmacie » au téléphone (#1468), roadmap v1.73/v1.74 ; 245/248 captures identiques à c593, 3 écarts de 1/255 déjà présents sur main (PIEGES) ; verify non lancé en entier (CI) ; 2 lignes de PIEGES reformatées par Prettier sans rapport ; commit d'état « dev en-cours » à l'auteur par défaut et pied Generated ajouté à la PR par l'environnement"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T03:18:10.718Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T03:54:47.824Z",
+          "note": "Verdict OK, 2 bugs hors périmètre (#1479, #1480), captures publiées (251 identiques à c593), 1 cas e2e ajouté (CI 12/12) ; tests unitaires locaux tués par manque de mémoire (CI verte)"
         }
       },
       "metriques": {}
