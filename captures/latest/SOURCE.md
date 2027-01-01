@@ -1,6 +1,6 @@
-# Captures du cycle 597
+# Captures du cycle 598
 
-- Branche : `cycle/c597-courbe-eau-telephone` (PR #1483)
-- Commit : 98ab77de (le commit suivant n'ajoute qu'un test de bout en bout)
+- Branche : `cycle/c598-en-tete-reglages` (PR #1485)
+- Commit : 45e59b89 (le commit suivant n'ajoute qu'un test de bout en bout)
 - Graine 42, temps du contrat de capture (30 s, temps propres pour les captures dédiées)
-- 246 vues identiques à l'octet à c596 ; `dev-*-avant/apres.png` ajoutées par Dev
+- Identiques à l'octet à c597 sauf les 8 vues avec la fenêtre des réglages ouverte (en-tête, voulu)
