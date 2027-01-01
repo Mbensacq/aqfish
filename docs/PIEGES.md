@@ -2731,6 +2731,11 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   donne alors une caméra exactement à la verticale : un test qui projette des points doit prendre +X
   pour la droite de l'écran (`screenProjector`, `e2e/outils-decor.ts`), sinon il calcule `NaN`.
   (2027-01-01)
+- **Découper une dalle en deux dalles coplanaires bouge un ou deux pixels** (cycle 595, #1476) :
+  même silhouette, même matériau, mais une arête en deux segments se trame autrement dans une vue
+  en perspective (2 ou 3 pixels de scène sur `bassin-three-quarter*`, vues de dessus identiques à
+  l'octet). Pour une identité stricte, garder la dalle entière et n'ajouter que des objets masqués.
+  (2027-01-01)
 - **Objet qui semble flotter : chercher ce qui a disparu dessous** (cycle 588, #1464) : au bassin vu
   de côté, une touffe bien posée paraissait en l'air, car la tranche d'herbe sous elle
   (`vegetationOmbre`, face +X à l'ombre) était ramenée par la passe palette à `fondScene`. Le

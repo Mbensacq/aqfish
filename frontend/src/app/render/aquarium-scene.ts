@@ -31,6 +31,7 @@ import { createBankDecorObject } from './bank-decor-mesh';
 import { INPUT_TONES, PALETTE, type PaletteColorName } from './palette';
 import { cutawayMask, sidesOfMask } from './pond-cutaway';
 import { createPondGround, pondGroundTop, type PondGround } from './pond-ground';
+import { createPondSection, type PondSection } from './pond-section';
 import { createPondShapeBank, type PondShapeBank } from './pond-shape-bank';
 import { createStoneBorder, type StoneBorder } from './stone-border';
 import { createTerrainMesh, type TerrainMesh } from './terrain-mesh';
@@ -216,6 +217,7 @@ export function createAquariumScene(environment: Environment = TROPICAL_TANK): A
       border.stones?.setDaylight(light.intensity);
       border.bank?.setDaylight(light.intensity);
       border.pondGround?.setDaylight(light.intensity);
+      border.section?.setDaylight(light.intensity);
     },
     setViewpoint: (x, y, z) => {
       if (border.pondGround) {
@@ -230,6 +232,7 @@ export function createAquariumScene(environment: Environment = TROPICAL_TANK): A
         border.stones?.setHiddenSides(hidden);
         border.bank?.setCutaway(hidden.size > 0);
         border.pondGround.setHiddenSides(hidden);
+        border.section?.setHiddenSides(hidden);
       }
     },
     dispose: () => disposeObject(scene),
@@ -270,6 +273,8 @@ interface PondBorder {
   readonly stones: StoneBorder | null;
   readonly bank: PondShapeBank | null;
   readonly pondGround: PondGround | null;
+  /** Tranche du bassin, visible en vue de coupe seulement (#1476). */
+  readonly section: PondSection | null;
 }
 
 /**
@@ -284,13 +289,14 @@ function addBorder(scene: Scene, environment: Environment): PondBorder {
     shape !== undefined && shape !== 'rectangle' ? createPondShapeBank(dims, shape) : null;
   const stones = pond && bank === null ? createStoneBorder(dims) : null;
   const pondGround = pond ? createPondGround(dims) : null;
-  if (pondGround) {
+  const section = pond ? createPondSection(dims, SAND_THICKNESS) : null;
+  if (pondGround && section) {
     // Margelle (ou berge) puis sol : même ordre qu'avant #190 pour le bassin rectangulaire.
-    scene.add((bank ?? stones ?? pondGround).object, pondGround.object);
+    scene.add((bank ?? stones ?? pondGround).object, pondGround.object, section.object);
   } else {
     scene.add(...createGlass(dims));
   }
-  return { stones, bank, pondGround };
+  return { stones, bank, pondGround, section };
 }
 
 /** Matériaux et lumières teintés par le jour, le ciel couvert, le trouble et la teinte brun-thé. */

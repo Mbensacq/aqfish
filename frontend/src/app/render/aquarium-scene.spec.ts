@@ -439,9 +439,12 @@ describe('createAquariumScene : environnements (#87)', () => {
     expect(hidden.some((n) => n.startsWith('pierre-'))).toBe(true);
     expect(hidden.some((n) => n.startsWith('sol-'))).toBe(true);
     expect(world.scene.getObjectByName('eau')?.visible).toBe(true);
-    // Vue de trois-quarts (au-dessus du sol) : tout est rendu.
+    // La tranche du côté +X habille la coupe (#1476).
+    const section = world.scene.getObjectByName('tranche-bassin')?.children ?? [];
+    expect(section.filter((plate) => plate.visible)).toHaveLength(9);
+    // Vue de trois-quarts (au-dessus du sol) : tout est rendu, sauf la tranche.
     world.setViewpoint(1.8, 1.6, 2.4);
-    expect(hiddenNames()).toEqual([]);
+    expect(hiddenNames()).toEqual(section.map((plate) => plate.name));
   });
 
   it('point de vue répété (#122) : la coupe n’est réappliquée qu’au changement des côtés', () => {

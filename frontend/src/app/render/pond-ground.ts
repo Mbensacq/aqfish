@@ -42,14 +42,45 @@ export type GroundLayer = 'herbe' | 'terre';
 /** Dalle du sol : boîte alignée sur les axes (centre et tailles, en mètres). */
 export interface GroundSlab {
   readonly layer: GroundLayer;
-  /** Côté du bassin (les coins sont couverts par deux dalles, de deux côtés). */
-  readonly side: PondSide;
+  /** Côtés du bassin qui portent la dalle : un seul, ou deux pour une dalle de coin. */
+  readonly sides: readonly PondSide[];
   readonly x: number;
   readonly y: number;
   readonly z: number;
   readonly width: number;
   readonly height: number;
   readonly depth: number;
+}
+
+/**
+ * Épaisseur de l'herbe autour d'un bassin `dims` : bassin très peu profond, l'herbe occupe au
+ * plus la moitié de la hauteur du sol.
+ */
+export function pondGrassThickness(dims: TankDimensions): number {
+  return Math.min(POND_GRASS_THICKNESS, (pondGroundTop(dims) + POND_GROUND_SINK) / 2);
+}
+
+/** Demi-tailles, selon X et Z, d'un rectangle centré. */
+export interface HalfSize {
+  readonly x: number;
+  readonly z: number;
+}
+
+/**
+ * Plans de coupe du bassin (`pond-cutaway.ts`), à ±x et ±z : là où s'arrêtent les pierres des
+ * côtés voisins quand un côté est retiré (les rangs `±z` de la margelle couvrent les coins).
+ * Le sol s'y arrête aussi : la tranche est plane, sans bloc de terre en avant de l'eau (#1476).
+ */
+export function pondCutPlanes(dims: TankDimensions): HalfSize {
+  return { x: dims.width / 2 + STONE_BORDER_THICKNESS, z: dims.depth / 2 };
+}
+
+/** Bord extérieur du sol autour d'un bassin `dims`. */
+export function pondGroundEdge(dims: TankDimensions): HalfSize {
+  return {
+    x: dims.width / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN,
+    z: dims.depth / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN,
+  };
 }
 
 /** Hauteur du dessus du sol autour d'un bassin `dims` (niveau de la coupe, `pond-cutaway.ts`). */
@@ -59,8 +90,8 @@ export function pondGroundTop(dims: TankDimensions): number {
 
 /**
  * Dalles du sol autour d'un bassin `dims` (centré en X et Z, fond sur y = 0) : pour chaque
- * couche, quatre dalles en anneau autour de la margelle, qui se recouvrent aux coins. Aucune
- * dalle n'entre dans le volume d'eau ni ne dépasse le bord.
+ * couche, quatre dalles le long de la margelle et quatre dalles de coin, à part pour être
+ * retirées avec l'un ou l'autre de leurs côtés (vue en coupe). Aucune dalle n'entre dans le volume d'eau ni ne dépasse le bord.
  * @throws RangeError si une dimension n'est pas un réel strictement positif.
  */
 export function pondGroundSlabs(dims: TankDimensions): GroundSlab[] {
@@ -70,59 +101,47 @@ export function pondGroundSlabs(dims: TankDimensions): GroundSlab[] {
     }
   }
   const top = pondGroundTop(dims);
-  // Bassin très peu profond : l'herbe occupe au plus la moitié de la hauteur du sol.
-  const grass = Math.min(POND_GRASS_THICKNESS, (top + POND_GROUND_SINK) / 2);
+  const grass = pondGrassThickness(dims);
+  return [
+    ...ring('terre', dims, -POND_GROUND_SINK, top - grass),
+    ...ring('herbe', dims, top - grass, top),
+  ];
+}
+
+function ring(layer: GroundLayer, dims: TankDimensions, bottom: number, top: number): GroundSlab[] {
+  const cut = pondCutPlanes(dims);
+  const outer = pondGroundEdge(dims);
   const inner = {
     x: dims.width / 2 + STONE_BORDER_THICKNESS - POND_GROUND_OVERLAP,
     z: dims.depth / 2 + STONE_BORDER_THICKNESS - POND_GROUND_OVERLAP,
   };
-  const outer = {
-    x: dims.width / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN,
-    z: dims.depth / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN,
-  };
+  const slab = (
+    sides: readonly PondSide[],
+    x: readonly [number, number],
+    z: readonly [number, number],
+  ): GroundSlab => ({
+    layer,
+    sides,
+    x: (x[0] + x[1]) / 2,
+    y: (bottom + top) / 2,
+    z: (z[0] + z[1]) / 2,
+    width: x[1] - x[0],
+    height: top - bottom,
+    depth: z[1] - z[0],
+  });
+  // Les dalles de coin mordent un peu sur leurs voisines (mêmes matériaux, même plan) au lieu
+  // de les toucher, sans fente possible entre elles.
+  const corner = { x: inner.x, z: cut.z - POND_GROUND_OVERLAP };
   return [
-    ...ring('terre', inner, outer, -POND_GROUND_SINK, top - grass),
-    ...ring('herbe', inner, outer, top - grass, top),
+    slab(['-z'], [-cut.x, cut.x], [-outer.z, -inner.z]),
+    slab(['+z'], [-cut.x, cut.x], [inner.z, outer.z]),
+    slab(['-x'], [-outer.x, -inner.x], [-cut.z, cut.z]),
+    slab(['+x'], [inner.x, outer.x], [-cut.z, cut.z]),
+    slab(['-x', '-z'], [-outer.x, -corner.x], [-outer.z, -corner.z]),
+    slab(['+x', '-z'], [corner.x, outer.x], [-outer.z, -corner.z]),
+    slab(['-x', '+z'], [-outer.x, -corner.x], [corner.z, outer.z]),
+    slab(['+x', '+z'], [corner.x, outer.x], [corner.z, outer.z]),
   ];
-}
-
-interface HalfSize {
-  readonly x: number;
-  readonly z: number;
-}
-
-function ring(
-  layer: GroundLayer,
-  inner: HalfSize,
-  outer: HalfSize,
-  bottom: number,
-  top: number,
-): GroundSlab[] {
-  const y = (bottom + top) / 2;
-  const height = top - bottom;
-  // Chaque bande va jusqu'au bord extérieur du sol : aux coins, les bandes se recouvrent
-  // (mêmes matériaux, même plan) au lieu de se toucher, sans fente possible entre elles.
-  const along = (side: '-z' | '+z', sign: number): GroundSlab => ({
-    layer,
-    side,
-    x: 0,
-    y,
-    z: (sign * (inner.z + outer.z)) / 2,
-    width: 2 * outer.x,
-    height,
-    depth: outer.z - inner.z,
-  });
-  const across = (side: '-x' | '+x', sign: number): GroundSlab => ({
-    layer,
-    side,
-    x: (sign * (inner.x + outer.x)) / 2,
-    y,
-    z: 0,
-    width: outer.x - inner.x,
-    height,
-    depth: 2 * outer.z,
-  });
-  return [along('-z', -1), along('+z', 1), across('-x', -1), across('+x', 1)];
 }
 
 /** Nombre de touffes d'herbe semées sur le sol. */
@@ -139,8 +158,8 @@ export interface GrassTuft {
   readonly z: number;
   /** Ton de la touffe : 0 clair, 1 sombre. */
   readonly tone: 0 | 1;
-  /** Côté du sol qui la porte (coins : côtés selon X, `±z`). */
-  readonly side: PondSide;
+  /** Côtés du sol qui la portent (deux au-dessus d'une dalle de coin). */
+  readonly sides: readonly PondSide[];
 }
 
 /**
@@ -156,10 +175,8 @@ export function pondGrassTufts(dims: TankDimensions): GrassTuft[] {
     x: dims.width / 2 + STONE_BORDER_THICKNESS + half,
     z: dims.depth / 2 + STONE_BORDER_THICKNESS + half,
   };
-  const outer = {
-    x: dims.width / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN - half,
-    z: dims.depth / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN - half,
-  };
+  const edge = pondGroundEdge(dims);
+  const outer = { x: edge.x - half, z: edge.z - half };
   const prng = createPrng(TUFT_SEED);
   const tufts: GrassTuft[] = [];
   // Tirage dans le rectangle extérieur, rejet dans le trou : au plus 50 essais par touffe.
@@ -174,10 +191,23 @@ export function pondGrassTufts(dims: TankDimensions): GrassTuft[] {
     if (Math.abs(x) < inner.x && Math.abs(z) < inner.z) {
       continue;
     }
-    const side: PondSide = Math.abs(z) >= inner.z ? (z > 0 ? '+z' : '-z') : x > 0 ? '+x' : '-x';
-    tufts.push({ x, z, tone, side });
+    tufts.push({ x, z, tone, sides: tuftSides(x, z, dims) });
   }
   return tufts;
+}
+
+/** Côtés d'une touffe : ceux dont elle dépasse, même à moitié, le plan de coupe. */
+function tuftSides(x: number, z: number, dims: TankDimensions): PondSide[] {
+  const cut = pondCutPlanes(dims);
+  const half = POND_TUFT_SIZE / 2;
+  const sides: PondSide[] = [];
+  if (Math.abs(x) + half > cut.x) {
+    sides.push(x > 0 ? '+x' : '-x');
+  }
+  if (Math.abs(z) + half > cut.z) {
+    sides.push(z > 0 ? '+z' : '-z');
+  }
+  return sides;
 }
 
 /**
@@ -189,11 +219,19 @@ export const GROUND_NIGHT_GLOW = {
   terre: NIGHT_TONES.rocheLuneSombre,
 } as const;
 
-/** Rang de la tranche intérieure (contre la margelle) d'une dalle : ordre +X, -X, +Y, -Y, +Z, -Z. */
-const INNER_FACE: Readonly<Record<PondSide, number>> = { '-x': 0, '+x': 1, '-z': 4, '+z': 5 };
-/** Rangs des quatre tranches d'une `BoxGeometry`, et sommets de chaque face. */
-const EDGE_FACES = [0, 1, 4, 5] as const;
+/** Rang de la tranche extérieure d'un côté dans une `BoxGeometry` : +X, -X, +Y, -Y, +Z, -Z. */
+const OUTER_FACE: Readonly<Record<PondSide, number>> = { '+x': 0, '-x': 1, '+z': 4, '-z': 5 };
 const FACE_VERTICES = 4;
+
+/** Éclaire les faces `faces` de la boîte `geometry` comme une face de devant (+Z). */
+export function lightFacesFromFront(geometry: BoxGeometry, faces: readonly number[]): void {
+  const normals = geometry.getAttribute('normal');
+  for (const face of faces) {
+    for (let corner = 0; corner < FACE_VERTICES; corner++) {
+      normals.setXYZ(face * FACE_VERTICES + corner, 0, 0, 1);
+    }
+  }
+}
 
 /**
  * Boîte d'une dalle d'herbe, dont les tranches extérieures s'éclairent toutes comme celle de
@@ -204,12 +242,10 @@ const FACE_VERTICES = 4;
  */
 function grassSlabGeometry(slab: GroundSlab): BoxGeometry {
   const geometry = new BoxGeometry(slab.width, slab.height, slab.depth);
-  const normals = geometry.getAttribute('normal');
-  for (const face of EDGE_FACES.filter((edge) => edge !== INNER_FACE[slab.side])) {
-    for (let corner = 0; corner < FACE_VERTICES; corner++) {
-      normals.setXYZ(face * FACE_VERTICES + corner, 0, 0, 1);
-    }
-  }
+  lightFacesFromFront(
+    geometry,
+    slab.sides.map((side) => OUTER_FACE[side]),
+  );
   return geometry;
 }
 
@@ -218,7 +254,7 @@ export interface PondGround {
   readonly object: Object3D;
   /** Intensité du jour dans [0, 1] : à 1 (midi), aucune lueur ; à 0, `GROUND_NIGHT_GLOW`. */
   setDaylight(intensity: number): void;
-  /** Masque les dalles des côtés `hidden` (vue en coupe, `pond-cutaway.ts`), montre les autres. */
+  /** Masque les dalles et touffes d'un des côtés `hidden` (vue en coupe, `pond-cutaway.ts`), montre les autres. */
   setHiddenSides(hidden: ReadonlySet<PondSide>): void;
 }
 
@@ -241,7 +277,7 @@ export function createPondGround(dims: TankDimensions): PondGround {
     new MeshLambertMaterial({ color: PALETTE.vegetationOmbre }),
   ] as const;
   const lit = { herbe: [grassTop, grassSide, ...tuftMaterials], terre: [earthSide] } as const;
-  const meshes: { readonly mesh: Mesh; readonly side: PondSide }[] = [];
+  const meshes: { readonly mesh: Mesh; readonly sides: readonly PondSide[] }[] = [];
   for (const [index, slab] of pondGroundSlabs(dims).entries()) {
     const side = slab.layer === 'herbe' ? grassSide : earthSide;
     const top = slab.layer === 'herbe' ? grassTop : earthSide;
@@ -254,7 +290,7 @@ export function createPondGround(dims: TankDimensions): PondGround {
     mesh.name = `sol-${slab.layer}-${index}`;
     mesh.position.set(slab.x, slab.y, slab.z);
     object.add(mesh);
-    meshes.push({ mesh, side: slab.side });
+    meshes.push({ mesh, sides: slab.sides });
   }
   const tuftGeometry = new BoxGeometry(POND_TUFT_SIZE, POND_TUFT_HEIGHT, POND_TUFT_SIZE);
   const groundTop = pondGroundTop(dims);
@@ -263,7 +299,7 @@ export function createPondGround(dims: TankDimensions): PondGround {
     mesh.name = `touffe-${index}`;
     mesh.position.set(tuft.x, groundTop + POND_TUFT_HEIGHT / 2, tuft.z);
     object.add(mesh);
-    meshes.push({ mesh, side: tuft.side });
+    meshes.push({ mesh, sides: tuft.sides });
   }
   const black = new Color(0, 0, 0);
   const glows = {
@@ -282,8 +318,8 @@ export function createPondGround(dims: TankDimensions): PondGround {
       }
     },
     setHiddenSides: (hidden) => {
-      for (const { mesh, side } of meshes) {
-        mesh.visible = !hidden.has(side);
+      for (const { mesh, sides } of meshes) {
+        mesh.visible = !sides.some((side) => hidden.has(side));
       }
     },
   };

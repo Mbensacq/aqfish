@@ -1,4 +1,5 @@
 import {
+  Box3,
   BoxGeometry,
   Color,
   DirectionalLight,
@@ -20,6 +21,7 @@ import { hexToRgb, linearToSrgb, lowResolutionSize, nearestPaletteColor } from '
 import type { PondSide } from './pond-cutaway';
 import {
   createPondGround,
+  pondCutPlanes,
   pondGrassTufts,
   pondGroundSlabs,
   pondGroundTop,
@@ -48,14 +50,14 @@ describe('pondGroundSlabs', () => {
   const outerX = dims.width / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN;
   const outerZ = dims.depth / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN;
 
-  it('pose deux couches de quatre dalles, herbe sur terre, sous le bord du bassin', () => {
-    expect(slabs).toHaveLength(8);
+  it('pose deux couches de huit dalles (quatre côtés, quatre coins), herbe sur terre, sous le bord du bassin', () => {
+    expect(slabs).toHaveLength(16);
     const top = (s: GroundSlab) => s.y + s.height / 2;
     const bottom = (s: GroundSlab) => s.y - s.height / 2;
     const grass = slabs.filter((s) => s.layer === 'herbe');
     const earth = slabs.filter((s) => s.layer === 'terre');
-    expect(grass).toHaveLength(4);
-    expect(earth).toHaveLength(4);
+    expect(grass).toHaveLength(8);
+    expect(earth).toHaveLength(8);
     for (const s of grass) {
       expect(top(s)).toBeCloseTo(dims.height - POND_GROUND_BELOW_RIM);
       expect(top(s)).toBeCloseTo(pondGroundTop(dims));
@@ -91,7 +93,7 @@ describe('pondGroundSlabs', () => {
     // Le bord intérieur entre dans les pierres (recouvrement), sans atteindre l'eau.
     const innerX = dims.width / 2 + STONE_BORDER_THICKNESS - POND_GROUND_OVERLAP;
     const innerZ = dims.depth / 2 + STONE_BORDER_THICKNESS - POND_GROUND_OVERLAP;
-    const plusX = slabs.find((s) => s.layer === 'herbe' && s.side === '+x');
+    const plusX = slabs.find((s) => s.layer === 'herbe' && s.sides.join() === '+x');
     expect(plusX && extent(plusX).minX).toBeCloseTo(innerX);
     // Échantillonnage de l'anneau : tout point du sol est couvert par une dalle de chaque couche.
     for (let i = 0; i <= 40; i++) {
@@ -118,12 +120,15 @@ describe('pondGroundSlabs', () => {
     }
   });
 
-  it('attribue une dalle de chaque couche à chacun des quatre côtés', () => {
+  it('attribue une dalle de chaque couche à chaque côté et à chaque coin', () => {
     for (const layer of ['herbe', 'terre'] as const) {
-      const sides = slabs.filter((s) => s.layer === layer).map((s) => s.side);
-      expect([...sides].sort()).toEqual(['+x', '+z', '-x', '-z']);
+      const sides = slabs.filter((s) => s.layer === layer).map((s) => s.sides.join());
+      expect([...sides].sort()).toEqual(
+        ['+x', '+z', '-x', '-z', '+x,+z', '+x,-z', '-x,+z', '-x,-z'].sort(),
+      );
     }
-    const side = (name: PondSide) => slabs.find((s) => s.layer === 'herbe' && s.side === name);
+    const side = (name: PondSide) =>
+      slabs.find((s) => s.layer === 'herbe' && s.sides.join() === name);
     expect(side('+x')?.x).toBeGreaterThan(0);
     expect(side('-x')?.x).toBeLessThan(0);
     expect(side('+z')?.z).toBeGreaterThan(0);
@@ -165,16 +170,17 @@ describe('pondGrassTufts', () => {
     }
   });
 
-  it('range chaque touffe du côté qui la porte et mêle les deux tons', () => {
-    const stoneZ = dims.depth / 2 + STONE_BORDER_THICKNESS + POND_TUFT_SIZE / 2;
+  it('range chaque touffe des côtés dont elle dépasse le plan de coupe et mêle les deux tons', () => {
+    const cut = pondCutPlanes(dims);
+    const half = POND_TUFT_SIZE / 2;
     for (const t of tufts) {
-      if (Math.abs(t.z) >= stoneZ) {
-        expect(t.side).toBe(t.z > 0 ? '+z' : '-z');
-      } else {
-        expect(t.side).toBe(t.x > 0 ? '+x' : '-x');
-      }
+      expect(t.sides.includes('+x')).toBe(t.x + half > cut.x);
+      expect(t.sides.includes('-x')).toBe(t.x - half < -cut.x);
+      expect(t.sides.includes('+z')).toBe(t.z + half > cut.z);
+      expect(t.sides.includes('-z')).toBe(t.z - half < -cut.z);
+      expect(t.sides.length).toBeGreaterThan(0);
     }
-    expect(new Set(tufts.map((t) => t.side)).size).toBe(4);
+    expect(new Set(tufts.flatMap((t) => t.sides)).size).toBe(4);
     expect(new Set(tufts.map((t) => t.tone))).toEqual(new Set([0, 1]));
   });
 });
@@ -183,7 +189,7 @@ describe('createPondGround', () => {
   it('crée un maillage par dalle et par touffe, au nom du sol du bassin', () => {
     const ground = createPondGround(POND_DIMENSIONS);
     expect(ground.object.name).toBe('sol-bassin');
-    expect(ground.object.children).toHaveLength(8 + POND_TUFT_COUNT);
+    expect(ground.object.children).toHaveLength(16 + POND_TUFT_COUNT);
     expect(ground.object.children.every((c) => c instanceof Mesh)).toBe(true);
   });
 
@@ -205,12 +211,29 @@ describe('createPondGround', () => {
     const total = ground.object.children.length;
     ground.setHiddenSides(new Set(['+x']));
     const hidden = total - visible();
-    // Deux dalles (herbe et terre) et les touffes du côté +x.
-    const plusXTufts = pondGrassTufts(POND_DIMENSIONS).filter((t) => t.side === '+x').length;
-    expect(hidden).toBe(2 + plusXTufts);
+    // Herbe et terre du côté +x et de ses deux coins, et les touffes qu'elles portent.
+    const plusXTufts = pondGrassTufts(POND_DIMENSIONS).filter((t) => t.sides.includes('+x'));
+    expect(hidden).toBe(2 * 3 + plusXTufts.length);
     ground.setHiddenSides(new Set());
     expect(visible()).toBe(total);
   });
+
+  it.each(['+x', '-x', '+z', '-z'] as const)(
+    'côté %s retiré : aucune dalle ni touffe ne dépasse le plan de coupe (#1476)',
+    (cut) => {
+      const ground = createPondGround(POND_DIMENSIONS);
+      ground.setHiddenSides(new Set([cut]));
+      const axis = cut.endsWith('x') ? 'x' : 'z';
+      const sign = cut.startsWith('+') ? 1 : -1;
+      const reach = ground.object.children
+        .filter((c) => c.visible)
+        .map((c) => {
+          const box = new Box3().setFromObject(c);
+          return sign * (sign > 0 ? box.max : box.min)[axis];
+        });
+      expect(Math.max(...reach)).toBeCloseTo(pondCutPlanes(POND_DIMENSIONS)[axis], 6);
+    },
+  );
 
   /** Couleur affichée d'une face de normale `normal` : Lambert de three.js, puis passe palette. */
   function shownColor(material: MeshLambertMaterial, normal: Vector3, brightness: number) {
@@ -234,7 +257,7 @@ describe('createPondGround', () => {
   it('tranche extérieure de l’herbe visible des quatre côtés, jamais fondue dans le fond de la scène (#1464)', () => {
     const ground = createPondGround(POND_DIMENSIONS);
     const slabs = ground.object.children.filter((c) => c.name.startsWith('sol-herbe')) as Mesh[];
-    expect(slabs).toHaveLength(4);
+    expect(slabs).toHaveLength(8);
     const edge = hexToRgb(PALETTE.vegetationOmbre);
     const outerX = POND_DIMENSIONS.width / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN;
     const outerZ = POND_DIMENSIONS.depth / 2 + STONE_BORDER_THICKNESS + POND_GROUND_MARGIN;
@@ -256,7 +279,7 @@ describe('createPondGround', () => {
         };
       }),
     );
-    // Trois tranches extérieures par dalle : le bord et les deux bouts.
+    // Une tranche extérieure par dalle de côté, deux par dalle de coin.
     const outer = faces.filter((face) => face.isOuter);
     expect(outer).toHaveLength(12);
     for (const { material, normal } of outer) {
