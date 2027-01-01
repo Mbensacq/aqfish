@@ -3,12 +3,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { createDayClock } from '../src/app/sim/daylight';
 import { saveData } from '../src/app/sim/save';
 import { createDefaultWorld } from '../src/app/sim/world';
-import { ouvrirReglages } from './outils-panneau';
+import { box, fenetreReglages, ouvrirReglages, toggle } from './outils-panneau';
 
 /**
  * Rendu des granulés (issues #117 et #226) : voxels par défaut, bouton du panneau pour passer
  * aux points et revenir, choix conservé au rechargement (sauvegarde), ancienne sauvegarde
- * sans le réglage acceptée (voxels), `granules=` en capture, bouton lisible à 390 px.
+ * sans le réglage acceptée (voxels), `granules=` en capture, bouton lisible à 390 px,
+ * libellé de la case « Afficher le décor » voisine sur une ligne (#120).
  *
  * Les pages sont ouvertes sans `seed=` : un paramètre de monde dans l'URL désactive la
  * restauration de la sauvegarde.
@@ -94,3 +95,52 @@ test.describe('Rendu des granulés (#117)', () => {
     await expect(hostEl(page)).toHaveAttribute(STYLE, 'points');
   });
 });
+
+/**
+ * Ligne partagée par la case « Afficher le décor » et le bouton « Granulés » (#120) : chaque
+ * libellé tient sur une ligne, sans chevauchement ni débord, pour les deux rendus.
+ */
+for (const { width, height } of [
+  { width: 1280, height: 720 },
+  { width: 390, height: 844 },
+]) {
+  for (const lang of ['fr', 'en']) {
+    test(`${width} × ${height} (${lang}) : case du décor et bouton des granulés sur une ligne (#120)`, async ({
+      page,
+    }, testInfo) => {
+      await page.setViewportSize({ width, height });
+      await open(page, `?seed=42&vitesse=0&lang=${lang}`);
+      await toggle(page).click();
+      await fenetreReglages(page).locator('[data-settings-category="decor"]').click();
+      const section = fenetreReglages(page).locator('[data-section="decor"]');
+      const show = section.locator('label', { has: page.getByRole('checkbox') });
+      const pellets = section.locator('[data-food-style]');
+      for (const style of ['voxels', 'points']) {
+        await expect(pellets).toContainText(style);
+        for (const [name, element] of [
+          ['case', show],
+          ['bouton', pellets],
+        ] as const) {
+          // Une boîte par ligne de texte : deux lignes donneraient deux ordonnées.
+          const lines = await element.evaluate((node) => {
+            const text = [...node.childNodes].filter(
+              (child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim(),
+            );
+            const range = document.createRange();
+            range.setStartBefore(text[0]);
+            range.setEndAfter(text[text.length - 1]);
+            return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+          });
+          expect(lines, `${name}, ${style}`).toBe(1);
+        }
+        const [left, right, around] = [await box(show), await box(pellets), await box(section)];
+        expect(right.x - (left.x + left.width), style).toBeGreaterThanOrEqual(4);
+        expect(right.x + right.width, style).toBeLessThanOrEqual(around.x + around.width);
+        if (style === 'voxels') {
+          await page.screenshot({ path: testInfo.outputPath('decor.png') });
+          await pellets.click();
+        }
+      }
+    });
+  }
+}
