@@ -351,6 +351,11 @@ haut de sa section.
   ligne des boutons (`$phone-buttons-top`, `_panel-layout.scss`, lue aussi par « Légende » et
   « Pharmacie »). Vérifier le texte par `elementFromPoint` (`e2e/courbe-eau.spec.ts`).
   (2027-01-01)
+- **Courbe de l'eau, « Commandes » et « Légende » : jamais ensemble sous 932 px** (cycle 597,
+  #1479, #1480) : changer leurs plans ne ferait que choisir lequel est masqué. Ouvrir l'un replie
+  l'autre (`EXCLUSIVE_CURVE`, `ui/exclusive-panels`, appliqué par `app.ts`). Écran bas (≤ 500 px
+  de haut) : la courbe atteint le bandeau santé et alertes, plus loin dans le DOM ; le cadre passe
+  au plan 1 tant qu'elle est ouverte. (2027-01-01)
 - **Aide-mémoire déplié : écart de 1/255 d'une série de captures à l'autre** (cycle 594) :
   `three-quarter-a-propos`, `three-quarter-tableau-de-bord` et `tablette-tableau-de-bord`
   varient de 1 niveau dans la boîte de « Commandes », sans changement de code (le même build de

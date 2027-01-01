@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { createDayClock } from '../src/app/sim/daylight';
 import { serializeWorld } from '../src/app/sim/save';
@@ -135,5 +135,82 @@ for (const size of [
     const legend = page.locator('.species-legend__toggle');
     await legend.click();
     await expect(legend).toHaveAttribute('aria-expanded', 'true');
+  });
+}
+
+/**
+ * Textes et boutons de `selectors` dont un point (bords et milieu) est masqué par un autre
+ * élément, ou hors de l'écran (#1479, #1480). Un texte se mesure par son contenu, pas par sa boîte.
+ */
+async function maskedElements(page: Page, selectors: readonly string[]): Promise<string[]> {
+  return page.evaluate((list) => {
+    return list.flatMap((selector) => {
+      const el = document.querySelector(selector);
+      if (el === null) {
+        return [`${selector} : absent`];
+      }
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const text = range.getBoundingClientRect();
+      return [1, text.width / 2, text.width - 1]
+        .map((dx) => document.elementFromPoint(text.left + dx, text.top + text.height / 2))
+        .filter((top) => top === null || !el.contains(top))
+        .map((top) => `${selector} : ${top?.outerHTML.slice(0, 80) ?? 'hors de l’écran'}`);
+    });
+  }, selectors);
+}
+
+const CURVE_PARTS = [
+  '[data-water-curve] .curve__head > :first-child',
+  '[data-water-curve] .curve__now',
+  '[data-water-curve] .curve__button',
+];
+
+/** Courbe, « Commandes » et « Légende » ne se recouvrent pas au téléphone (#1479, #1480). */
+for (const { width, height, lang } of [
+  { width: 390, height: 844, lang: 'fr' },
+  { width: 390, height: 844, lang: 'en' },
+  { width: 667, height: 375, lang: 'fr' },
+  { width: 667, height: 375, lang: 'en' },
+]) {
+  test(`${width} × ${height} (${lang}) : courbe puis légende lisibles en entier`, async ({
+    page,
+  }, testInfo) => {
+    testInfo.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    await page.goto(`/?seed=42&vitesse=0&lang=${lang}`);
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    const nitrate = page.locator('[data-curve-toggle="nitrate"]');
+    const curve = page.locator('[data-water-curve]');
+    const legend = page.locator('[data-legend-toggle]');
+    const help = page.locator('.commands-help__toggle');
+
+    await nitrate.click();
+    await expect(curve).toBeVisible();
+    expect(await maskedElements(page, CURVE_PARTS)).toEqual([]);
+
+    // La légende prend la place de la courbe : titre et dernière espèce lisibles.
+    await legend.click();
+    await expect(curve).toHaveCount(0);
+    await page.locator('.species-legend__list li').last().scrollIntoViewIfNeeded();
+    expect(
+      await maskedElements(page, [
+        '[data-legend-toggle]',
+        '.species-legend__list li:last-child .species-legend__name',
+        '.species-legend__list li:last-child .species-legend__latin',
+      ]),
+    ).toEqual([]);
+
+    // La courbe reprend la place de la légende, se ferme, et les deux boutons répondent.
+    await legend.click();
+    await nitrate.click();
+    await expect(help).toHaveAttribute('aria-expanded', 'false');
+    await nitrate.click();
+    await expect(curve).toHaveCount(0);
+    await legend.click();
+    await expect(legend).toHaveAttribute('aria-expanded', 'true');
+    await legend.click();
+    await help.click();
+    await expect(help).toHaveAttribute('aria-expanded', 'true');
   });
 }

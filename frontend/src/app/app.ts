@@ -23,7 +23,11 @@ import { DashboardStatus } from './ui/dashboard-frame/dashboard-status';
 import { DayIndicator } from './ui/day-indicator/day-indicator';
 import { DecorBadge } from './ui/decor-badge/decor-badge';
 import { DecorEditor } from './ui/decor-editor/decor-editor';
-import { EXCLUSIVE_PANELS, firstTankPathVisible } from './ui/exclusive-panels/exclusive-panels';
+import {
+  EXCLUSIVE_CURVE,
+  EXCLUSIVE_PANELS,
+  firstTankPathVisible,
+} from './ui/exclusive-panels/exclusive-panels';
 import { FirstTankPath } from './ui/first-tank-path/first-tank-path';
 import { ClassroomScenarioPanel } from './ui/classroom-scenario/classroom-scenario';
 import { ClassroomScenarioSession } from './ui/classroom-scenario/classroom-scenario-session';
@@ -123,11 +127,14 @@ export class App {
   protected readonly interfaceShown = !this.capture && !this.wallpaper;
 
   private readonly exclusivePanels = inject(EXCLUSIVE_PANELS);
+  private readonly exclusiveCurve = inject(EXCLUSIVE_CURVE);
   // Requêtes par nom de référence (`#help`, `#panel`), pas par classe : une référence à
   // `ControlPanel` comme valeur le chargerait hors du bloc `@defer`.
   private readonly help = viewChild<CommandsHelp>('help');
   private readonly panel = viewChild<ControlPanel>('panel');
   private readonly status = viewChild<DashboardStatus>('status');
+  private readonly frame = viewChild<DashboardFrame>('frame');
+  private readonly legend = viewChild<SpeciesLegend>('legend');
   /**
    * Languette du parcours : masquée tant que « Réglages » est ouvert (#527) ou qu'un détail
    * du bandeau santé et alertes est déplié (#592).
@@ -223,6 +230,29 @@ export class App {
     this.helpFoldedForSettings = false;
     if (this.exclusivePanels()) {
       this.aquarium()?.decorEdit.setEditing(false);
+    }
+    this.foldCurveIfExclusive();
+  }
+
+  /** Légende dépliée : replie la courbe d'une jauge, qui la recouvrirait (#1479). */
+  protected onLegendOpened(): void {
+    this.foldCurveIfExclusive();
+  }
+
+  /**
+   * Courbe d'une jauge dépliée : sur écran étroit, replie « Commandes » et la légende, qui la
+   * recouvriraient ou qu'elle recouvrirait (#1479, #1480), sans mémoriser ce repli.
+   */
+  protected onCurveOpened(): void {
+    if (this.exclusiveCurve()) {
+      this.help()?.fold();
+      this.legend()?.fold();
+    }
+  }
+
+  private foldCurveIfExclusive(): void {
+    if (this.exclusiveCurve()) {
+      this.frame()?.foldCurve();
     }
   }
 

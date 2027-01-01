@@ -6,7 +6,7 @@ import type { AquariumRenderer } from './render/aquarium-view';
 import { setRenderQuality, SIMPLE_QUALITY } from './render/render-quality';
 import { AQUARIUM_RENDERER_FACTORY } from './ui/aquarium-host/aquarium-host';
 import { COMMANDS_HELP_STORE, createFallbackStore } from './ui/commands-help/commands-help-store';
-import { EXCLUSIVE_PANELS } from './ui/exclusive-panels/exclusive-panels';
+import { EXCLUSIVE_CURVE, EXCLUSIVE_PANELS } from './ui/exclusive-panels/exclusive-panels';
 
 /** jsdom n'a pas WebGL : renderer factice (docs/PIEGES.md). */
 const fakeRendererFactory = (): AquariumRenderer => ({
@@ -265,6 +265,53 @@ describe('App', () => {
       await ui.click(ui.settingsButton()); // replie « Réglages »
       expect(ui.settings()).toBeNull();
       expect(ui.help()).toBeNull();
+    });
+  });
+
+  describe('courbe d’une jauge, « Commandes » et « Légende » (#1479, #1480)', () => {
+    async function render(narrow: boolean) {
+      TestBed.overrideProvider(EXCLUSIVE_CURVE, { useValue: () => narrow });
+      TestBed.overrideProvider(COMMANDS_HELP_STORE, { useValue: createFallbackStore(null) });
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const click = async (selector: string) => {
+        root.querySelector<HTMLButtonElement>(selector)!.click();
+        await fixture.whenStable();
+      };
+      /** Panneaux ouverts, dans un ordre fixe. */
+      const shown = () =>
+        ['[data-water-curve]', '#aide-commandes', '#legende-especes'].filter(
+          (selector) => root.querySelector(selector) !== null,
+        );
+      return { click, shown };
+    }
+
+    it('écran étroit : un seul des trois reste ouvert', async () => {
+      const ui = await render(true);
+      await ui.click('[data-legend-toggle]');
+      expect(ui.shown()).toEqual(['#aide-commandes', '#legende-especes']);
+      await ui.click('[data-curve-toggle="nitrate"]');
+      expect(ui.shown()).toEqual(['[data-water-curve]']);
+      await ui.click('[data-legend-toggle]');
+      expect(ui.shown()).toEqual(['#legende-especes']);
+      await ui.click('[data-curve-toggle="ph"]');
+      await ui.click('.commands-help__toggle');
+      expect(ui.shown()).toEqual(['#aide-commandes']);
+    });
+
+    it('écran étroit : refermer la courbe ne rouvre ni ne replie rien', async () => {
+      const ui = await render(true);
+      await ui.click('[data-curve-toggle="nitrate"]');
+      await ui.click('[data-curve-toggle="nitrate"]');
+      expect(ui.shown()).toEqual([]);
+    });
+
+    it('écran large : les trois restent ouverts ensemble', async () => {
+      const ui = await render(false);
+      await ui.click('[data-curve-toggle="nitrate"]');
+      await ui.click('[data-legend-toggle]');
+      expect(ui.shown()).toEqual(['[data-water-curve]', '#aide-commandes', '#legende-especes']);
     });
   });
 

@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
+  EXCLUSIVE_CURVE,
+  EXCLUSIVE_CURVE_MAX_WIDTH,
   EXCLUSIVE_PANELS,
   EXCLUSIVE_PANELS_MAX_WIDTH,
   exclusivePanelsQuery,
@@ -65,6 +67,19 @@ describe('panneaux exclusifs (#136)', () => {
     width.value = 568;
     expect(exclusive()).toBe(true);
     width.value = 844;
+    expect(exclusive()).toBe(false);
+  });
+
+  it('courbe d’une jauge : exclusive tant qu’elle ne tient pas entre ses voisins (#1480)', () => {
+    // Courbe centrée de 308 px ; 12 + 300 px de chaque côté.
+    expect(EXCLUSIVE_CURVE_MAX_WIDTH + 1).toBe(308 + 2 * (12 + 300));
+    const width = { value: EXCLUSIVE_CURVE_MAX_WIDTH };
+    TestBed.configureTestingModule({
+      providers: [{ provide: DOCUMENT, useValue: { defaultView: fakeWindow(width) } }],
+    });
+    const exclusive = TestBed.inject(EXCLUSIVE_CURVE);
+    expect(exclusive()).toBe(true);
+    width.value += 1;
     expect(exclusive()).toBe(false);
   });
 });

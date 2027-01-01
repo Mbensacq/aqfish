@@ -6,6 +6,7 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
   signal,
 } from '@angular/core';
 
@@ -302,6 +303,7 @@ const ICONS: Readonly<Record<GaugeLevel, readonly (readonly [number, number])[]>
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(keydown.escape)': 'closeCurve()',
+    '[class.curve-open]': 'expanded() && curve() !== null',
     '[style.--dashboard-background]': 'colors.background',
     '[style.--dashboard-ink]': 'colors.ink',
     '[style.--dashboard-vert]': 'colors.vert',
@@ -336,6 +338,9 @@ export class DashboardFrame {
   readonly expanded = signal(true);
   /** Jauge dont la courbe des dernières 24 h est dépliée (#511). */
   readonly curve = signal<DashboardGaugeId | null>(null);
+
+  /** Courbe dépliée par l'utilisateur, pour replier un panneau voisin (#1479, #1480). */
+  readonly curveOpened = output<void>();
 
   protected readonly gaugesId = DASHBOARD_GAUGES_ID;
   protected readonly curveId = DASHBOARD_CURVE_ID;
@@ -412,6 +417,14 @@ export class DashboardFrame {
   /** Déplie la courbe de la jauge `id`, ou la replie si elle est déjà dépliée. */
   toggleCurve(id: DashboardGaugeId): void {
     this.curve.update((open) => (open === id ? null : id));
+    if (this.curve() !== null) {
+      this.curveOpened.emit();
+    }
+  }
+
+  /** Replie la courbe pour laisser la place à un autre panneau, sans déplacer le focus (#1479). */
+  foldCurve(): void {
+    this.curve.set(null);
   }
 
   /**
