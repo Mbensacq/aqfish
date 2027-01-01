@@ -323,6 +323,16 @@
 // #1463 : la flèche de tendance ne tient pas après « 50,0 mg/L ». Elle suit le nom de sa
 // jauge, juste au-dessus de la valeur ; le cadre garde sa hauteur.
 @media (max-width: 480px) {
+  // #1468 : la courbe passe sous la ligne « Légende » et « Pharmacie », qui masquait sa valeur.
+  // Position comptée depuis le cadre ; sous lui s'il descend plus bas que ces boutons.
+  .dashboard__curve {
+    top: max(
+      calc(100% + 4px),
+      #{layout.$phone-buttons-top + layout.$phone-buttons-height + layout.$space-2 -
+        dashboard.$top-slot-phone}
+    );
+  }
+
   .dashboard__gauges {
     gap: 4px;
   }

@@ -89,3 +89,44 @@ test('390 × 844 : la courbe reste dans l’écran', async ({ page }, testInfo) 
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(390);
 });
+
+/**
+ * Au téléphone (#1468), « Légende » et « Pharmacie » partagent la zone de la courbe : ni l'une
+ * ni l'autre ne recouvre sa valeur ou son unité, et toutes deux restent touchables.
+ */
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 320, height: 568 },
+]) {
+  test(`${size.width} × ${size.height} : aucun bouton sur la valeur de la courbe`, async ({
+    page,
+  }, testInfo) => {
+    testInfo.setTimeout(120_000);
+    await page.setViewportSize(size);
+    await page.goto('/?seed=42&vitesse=0');
+    await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+    await page.locator('[data-curve-toggle="nitrate"]').click();
+    const now = page.locator('[data-water-curve] .curve__now');
+    await expect(now).toHaveText(/\d,\d.*mg\/L/);
+
+    // Points répartis sur tout le texte, unité comprise : l'élément du dessus est la valeur.
+    const covered = await now.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const text = range.getBoundingClientRect();
+      return Array.from({ length: 21 }, (_, i) => text.left + 1 + ((text.width - 2) * i) / 20)
+        .map((x) => document.elementFromPoint(x, text.top + text.height / 2))
+        .filter((top) => top === null || !el.contains(top))
+        .map((top) => top?.outerHTML.slice(0, 80) ?? 'hors de l’écran');
+    });
+    expect(covered).toEqual([]);
+
+    const curve = (await page.locator('[data-water-curve]').boundingBox())!;
+    expect(curve.x).toBeGreaterThanOrEqual(0);
+    expect(curve.x + curve.width).toBeLessThanOrEqual(size.width);
+    for (const selector of ['[data-pharmacy-toggle]', '.species-legend__toggle']) {
+      const button = (await page.locator(selector).boundingBox())!;
+      expect(button.y + button.height, selector).toBeLessThanOrEqual(curve.y);
+    }
+  });
+}

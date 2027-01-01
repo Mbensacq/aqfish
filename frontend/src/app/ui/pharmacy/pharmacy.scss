@@ -237,7 +237,7 @@
 @media (max-width: 480px) {
   .pharmacy__toggle {
     z-index: 0;
-    top: 151px;
+    top: layout.$phone-buttons-top;
     right: 8px;
     left: auto;
     padding: 4px 8px;
