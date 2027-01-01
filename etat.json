@@ -21508,10 +21508,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T04:43:40.931Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T04:44:19.602Z",
+          "note": "Issue #1476 : berge du bassin vue de côté (S), premier du plan v1.74 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC ; commit d'état « planif en-cours » à l'auteur par défaut (identité réglée après)"
         }
       },
       "metriques": {}
