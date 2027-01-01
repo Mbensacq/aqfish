@@ -21520,10 +21520,10 @@
           "note": "PR #1481, CI verte : tranche du bassin plane et d'un seul tenant (#1476) ; vues de dessus identiques à l'octet, trois-quarts du bassin +2 ou 3 pixels de scène (dit dans la PR) ; 4 captures d'interface à 1/255 (instabilité connue) ; verify non lancé en entier (CI) ; pied Generated ajouté à la PR par l'environnement"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T05:31:32.985Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T06:19:05.927Z",
+          "note": "Verdict OK, 0 bug, captures publiées, 3 cas e2e ajoutés (CI verte) ; commit d'état « qa en-cours » à l'auteur par défaut (identité réglée après)"
         }
       },
       "metriques": {}
