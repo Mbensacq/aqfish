@@ -21590,6 +21590,12 @@
           "debut": "2027-01-01T09:42:14.330Z",
           "fin": "2027-01-01T10:30:19.351Z",
           "note": "PR #1483, CI verte : courbe d'une jauge, « Commandes » et « Légende » exclusives sous 932 px (#1479, #1480) ; 5 angles bureau identiques à l'octet ; verify non lancé en entier (CI) ; pied Generated ajouté à la PR par l'environnement"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T10:31:11.933Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
