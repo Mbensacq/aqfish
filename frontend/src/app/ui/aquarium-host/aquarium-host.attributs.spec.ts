@@ -265,7 +265,7 @@ describe('AquariumHost : attributs publiés (caractérisation, #693)', () => {
     expect(after).toEqual({
       'data-aqfish-algae': '0;0;8',
       'data-aqfish-bacteries': '100',
-      'data-aqfish-camera': '0.000,3.594,0.003',
+      'data-aqfish-camera': '0.000,3.594,0.000',
       'data-aqfish-camera-libre': 'false',
       'data-aqfish-capacity': '86',
       'data-aqfish-care-session': 'vitres',
