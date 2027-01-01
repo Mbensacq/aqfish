@@ -21442,10 +21442,10 @@
           "note": "Issue #1470 : vue de dessus sans inclinaison visible (S) ; #1350 fermée (5 runs de main sous 12 min) ; #1468 reste au backlog ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2026-12-31T23:44:58.296Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T00:44:00.996Z",
+          "note": "PR #1475, CI verte 12/12 : vue de dessus inclinée de 1e-5 au lieu de 1e-3, bords droits du téléphone à la 4K ; 27 captures de dessus changent (regardées, aucune régression) ; suites complètes prouvées par la CI, verify non lancé en entier ; à regarder par QA : three-quarter-a-propos, écart de 1/255 non expliqué ; pied Generated ajouté par l'environnement à la PR"
         }
       },
       "metriques": {}
