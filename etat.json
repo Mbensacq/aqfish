@@ -21612,7 +21612,7 @@
       "debut": "2027-01-01T12:13:31.538Z",
       "type": "fonctionnalite",
       "issue": 1484,
-      "pr": null,
+      "pr": 1485,
       "version": null,
       "phases": {
         "planif": {
