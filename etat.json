@@ -21461,6 +21461,24 @@
         }
       },
       "metriques": {}
+    },
+    "594": {
+      "numero": 594,
+      "date": "2027-01-01",
+      "debut": "2027-01-01T02:34:06.057Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T02:34:06.057Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
