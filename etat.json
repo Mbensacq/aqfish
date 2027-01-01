@@ -21533,6 +21533,24 @@
         }
       },
       "metriques": {}
+    },
+    "596": {
+      "numero": 596,
+      "date": "2027-01-01",
+      "debut": "2027-01-01T07:07:30.021Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T07:07:30.021Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
