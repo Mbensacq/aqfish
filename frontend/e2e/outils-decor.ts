@@ -72,7 +72,10 @@ export async function screenProjector(
     a[0] * b[1] - a[1] * b[0],
   ];
   const forward = norm(sub(target, eye));
-  const right = norm(cross(forward, [0, 1, 0]));
+  // Vue de dessus : l'attribut, au millimètre, ne garde pas son inclinaison (#1470). À la
+  // verticale exacte, la droite de l'écran est +X, comme dans l'application.
+  const side = cross(forward, [0, 1, 0]);
+  const right = Math.hypot(...side) > 0 ? norm(side) : [1, 0, 0];
   const up = cross(right, forward);
   const tan = Math.tan((CAMERA_FOV_DEG * Math.PI) / 360);
   return (point) => {

@@ -300,12 +300,9 @@ describe('bord de l’herbe vu de dessus (#1465)', () => {
     expect(step(POND_GROUND_MARGIN, signX)).toBe(0);
   });
 
-  it('est un trapèze d’un dixième de pixel, qui faisait une marche à 45 cm pile', () => {
-    const slant = Math.abs(
-      cornerColumn(POND_GROUND_MARGIN, 1, 1) - cornerColumn(POND_GROUND_MARGIN, 1, -1),
-    );
-    expect(slant).toBeGreaterThan(0.05);
-    expect(slant).toBeLessThan(0.2);
-    expect(step(0.45, 1)).toBe(1);
+  it('ne dépend plus de la marge : droit aussi à 45 cm pile (#1470)', () => {
+    const slant = Math.abs(cornerColumn(0.45, 1, 1) - cornerColumn(0.45, 1, -1));
+    expect(slant).toBeLessThan(0.01);
+    expect(step(0.45, 1)).toBe(0);
   });
 });

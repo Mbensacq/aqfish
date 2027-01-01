@@ -2708,13 +2708,16 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
 
 ## Rendu
 
-- **Bord droit avec une marche de 3 px, vu de dessus** (cycle 589, #1465) : le préréglage `top` est
-  incliné d'un millième (`VERTICAL_VIEW_OFFSET`, pour que `lookAt` reste défini), donc tout bord
-  parallèle à Z est un trapèze d'environ 0,1 pixel de scène. S'il croise un centre de pixel, il fait
-  une marche d'un pixel de scène. Au bassin, `POND_GROUND_MARGIN` à 44,9 cm au lieu de 45 l'évite
-  dans le cadre des captures, **pas à toutes les tailles de fenêtre**. Le remède de fond (décalage de
-  1e-5) corrige aussi le bassin, mais change toutes les captures de dessus des autres environnements
-  (35 à 841 pixels de scène, essai du cycle 589) : à faire dans une issue à part. (2026-12-31)
+- **Bord droit avec une marche de 3 px, vu de dessus** (cycles 589 et 593, #1465, #1470) : une vue
+  de dessus inclinée projette tout bord parallèle à Z en trapèze ; s'il croise un centre de pixel, il
+  fait une marche d'un pixel de scène (vitres du bac d'eau froide, herbe du bassin). Le préréglage
+  `top` garde une inclinaison, pour que `lookAt` reste défini, mais de 1e-5 (`VERTICAL_VIEW_OFFSET`) :
+  moins de 0,01 pixel de scène, prouvé jusqu'à la 4K par `camera-top-straight.spec.ts`. À 1e-3,
+  l'écart allait jusqu'à plusieurs dixièmes de pixel. Ne pas descendre sous 1e-6 rad :
+  `OrbitControls` y ramène l'angle (`Spherical.makeSafe`). `data-aqfish-camera`, au millimètre,
+  donne alors une caméra exactement à la verticale : un test qui projette des points doit prendre +X
+  pour la droite de l'écran (`screenProjector`, `e2e/outils-decor.ts`), sinon il calcule `NaN`.
+  (2027-01-01)
 - **Objet qui semble flotter : chercher ce qui a disparu dessous** (cycle 588, #1464) : au bassin vu
   de côté, une touffe bien posée paraissait en l'air, car la tranche d'herbe sous elle
   (`vegetationOmbre`, face +X à l'ombre) était ramenée par la passe palette à `fondScene`. Le
