@@ -21628,10 +21628,10 @@
           "note": "PR #1485, CI verte : en-tête des réglages sur une ligne (#1484), colonne 240 → 280 px ; 5 angles identiques à l'octet ; verify non lancé en entier (CI) ; pied Generated ajouté à la PR par l'environnement (à retirer du message de squash)"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T12:50:02.209Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T14:15:47.461Z",
+          "note": "Verdict OK, 0 bug, 1 test e2e ajouté (097d9747, CI verte), 8 vues changées (voulu) ; verify : e2e interrompus par la limite de temps (CI verte) ; 2 commits d'état sur equipe signés par l'identité par défaut (b6ab208e, af943aa5, non réécrits) ; pied Generated rajouté par l'environnement à la PR et à la revue QA (à retirer du message de squash)"
         }
       },
       "metriques": {}
