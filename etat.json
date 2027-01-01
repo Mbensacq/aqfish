@@ -21719,7 +21719,7 @@
       "date": "2027-01-02",
       "debut": "2027-01-01T23:41:53.921Z",
       "type": "retro",
-      "issue": null,
+      "issue": 1488,
       "pr": null,
       "version": null,
       "phases": {
