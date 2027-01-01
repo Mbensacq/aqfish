@@ -21688,10 +21688,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T17:44:52.002Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T17:45:27.282Z",
+          "note": "Issue #26 : tests de mutation de shrimp-colony.ts (S) ; #1323 attend le bilan du 03/01 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
