@@ -21670,10 +21670,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (identiques à c598) ; pied Generated ajouté d'office par l'environnement à la PR et à la revue (à retirer du squash) ; e81a055f et e942dfa0 sur equipe signés par l'identité par défaut (non réécrits)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T16:58:11.518Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T17:44:03.043Z",
+          "note": "PR #1486 fusionnée → v1.74.4 (release OK), CI main verte, #26 reste ouverte ; tests non relancés en local (preuve : CI) ; eba625cc sur equipe signé par l'identité par défaut (non réécrit) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
