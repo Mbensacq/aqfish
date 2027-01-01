@@ -21514,10 +21514,10 @@
           "note": "Issue #1476 : berge du bassin vue de côté (S), premier du plan v1.74 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC ; commit d'état « planif en-cours » à l'auteur par défaut (identité réglée après)"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T04:45:25.327Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T05:30:47.053Z",
+          "note": "PR #1481, CI verte : tranche du bassin plane et d'un seul tenant (#1476) ; vues de dessus identiques à l'octet, trois-quarts du bassin +2 ou 3 pixels de scène (dit dans la PR) ; 4 captures d'interface à 1/255 (instabilité connue) ; verify non lancé en entier (CI) ; pied Generated ajouté à la PR par l'environnement"
         }
       },
       "metriques": {}
