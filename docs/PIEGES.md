@@ -44,7 +44,7 @@ haut de sa section.
   #1350) : inutile de relancer la suite entière à chaque essai. Mesurer une fois les specs légères
   de `sim/` ensemble (3 min 30 s), puis chaque spec lourde seule (65 specs, 15 min sur deux cœurs) :
   `npx vitest run --globals --maxWorkers=1 --config vitest.mutation.config.ts --coverage
-  --coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
+--coverage.reporter=json --coverage.reportsDirectory=<dossier> <spec>`, et comparer les
   `coverage-final.json` : une ligne absente de la base et des autres specs est couverte par elle
   seule. Le temps d'une spec de module tient presque toujours dans un à neuf tests, et ses lignes
   propres dans les tests courts : les tests longs vont dans `<module>-simulation-longue.spec.ts`
@@ -351,6 +351,11 @@ haut de sa section.
   ligne des boutons (`$phone-buttons-top`, `_panel-layout.scss`, lue aussi par « Légende » et
   « Pharmacie »). Vérifier le texte par `elementFromPoint` (`e2e/courbe-eau.spec.ts`).
   (2027-01-01)
+- **Aide-mémoire déplié : écart de 1/255 d'une série de captures à l'autre** (cycle 594) :
+  `three-quarter-a-propos`, `three-quarter-tableau-de-bord` et `tablette-tableau-de-bord`
+  varient de 1 niveau dans la boîte de « Commandes », sans changement de code (le même build de
+  `main`, photographié deux fois, donne les deux variantes de la première). Ce n'est pas une
+  régression ; cause non trouvée. (2027-01-01)
 - **Bouton de plus dans la barre du bas : elle sortait de l'écran sans qu'aucun e2e échoue**
   (cycle 268, #722) : `.view-presets-bar` faisait déjà 702 px sur `main` (débord à gauche dès
   640 px de large) ; avec la raclette et le sécateur, 862 px, sur « Wiki » à 900 px et sur
@@ -1186,6 +1191,7 @@ origin/main`, `node_modules` en lien symbolique) ; il sert aussi aux captures «
     tropicale 0. Comparer une forme canonique des valeurs (`Object.is(v, -0)` pour le zéro négatif).
 
   (2026-12-30)
+
 - **Nouvelle spec `*-simulation-longue` : l'ajouter à `SANS_COUVERTURE`** (cycle 577, #424,
   `scripts/tests-couverture.mjs`) : oubliée, elle tourne avec la couverture (20 cas de 900 s au
   récif : 434 s, job unitaire annulé à 20 min) et `tests-couverture.test.mjs` échoue. Ce contrôle
