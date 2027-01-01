@@ -21446,6 +21446,12 @@
           "debut": "2026-12-31T23:44:58.296Z",
           "fin": "2027-01-01T00:44:00.996Z",
           "note": "PR #1475, CI verte 12/12 : vue de dessus inclinée de 1e-5 au lieu de 1e-3, bords droits du téléphone à la 4K ; 27 captures de dessus changent (regardées, aucune régression) ; suites complètes prouvées par la CI, verify non lancé en entier ; à regarder par QA : three-quarter-a-propos, écart de 1/255 non expliqué ; pied Generated ajouté par l'environnement à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T00:44:54.062Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
