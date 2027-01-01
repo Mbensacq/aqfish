@@ -21598,10 +21598,10 @@
           "note": "Verdict OK, 0 bug, 1 test e2e ajouté (54dde18b, CI verte), 246 captures identiques ; pied Generated rajouté par l'environnement à la PR et à la revue QA (à retirer du message de squash)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T11:26:36.877Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T12:12:31.829Z",
+          "note": "PR #1483 fusionnée → v1.74.2 (release OK), CI main verte, #1479 et #1480 fermées ; tests non relancés en local (preuve : CI) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
