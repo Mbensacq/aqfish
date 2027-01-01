@@ -21560,6 +21560,12 @@
           "debut": "2027-01-01T08:09:23.365Z",
           "fin": "2027-01-01T08:49:14.783Z",
           "note": "Verdict OK, 0 bug, 1 test e2e ajouté (2fa7fb4e, CI verte), captures publiées"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T08:50:06.861Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
