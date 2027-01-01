@@ -21724,10 +21724,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T23:41:53.921Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T23:43:11.574Z",
+          "note": "Issue #1488 : Rétro sprint 86 (S), plan v1.75 ; seul bug ouvert #1323 (attend #1444, à fusionner par Mathis avant le 03/01 02:17 UTC)"
         }
       },
       "metriques": {}
