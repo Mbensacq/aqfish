@@ -21569,6 +21569,24 @@
         }
       },
       "metriques": {}
+    },
+    "597": {
+      "numero": 597,
+      "date": "2027-01-01",
+      "debut": "2027-01-01T09:39:13.147Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T09:39:13.147Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
