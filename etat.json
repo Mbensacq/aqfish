@@ -21626,6 +21626,12 @@
           "debut": "2027-01-01T12:16:28.191Z",
           "fin": "2027-01-01T12:49:05.999Z",
           "note": "PR #1485, CI verte : en-tête des réglages sur une ligne (#1484), colonne 240 → 280 px ; 5 angles identiques à l'octet ; verify non lancé en entier (CI) ; pied Generated ajouté à la PR par l'environnement (à retirer du message de squash)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T12:50:02.209Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
