@@ -1,6 +1,6 @@
-# Captures du cycle 592
+# Captures du cycle 593
 
-- Branche : `cycle/c592-mutants-exuvies` (PR #1474)
-- Commit : b5d528d6 (code applicatif identique à main)
+- Branche : `cycle/c593-vue-dessus-droite` (PR #1475)
+- Commit : adc225e9 (code applicatif identique à 00e6c09b)
 - Graine 42, temps du contrat de capture (30 s, temps propres pour les captures dédiées)
-- 251 images, identiques à l’octet à la série précédente. Une image instable au premier passage (`three-quarter-guide.png`, 12 pixels sur un bouton), identique après relance.
+- 251 images : seules les 27 vues de dessus diffèrent de la série précédente (regardées, aucune régression)
