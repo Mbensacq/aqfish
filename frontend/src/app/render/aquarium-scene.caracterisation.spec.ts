@@ -86,24 +86,24 @@ const CASES: readonly (readonly [string, Environment])[] = [
   ['bassin-haricot', { ...POND, shape: 'haricot' }],
 ];
 
-/** Empreintes relevées avant le découpage (cycle 260). */
+/** Empreintes relevées avant le découpage (cycle 260) ; bassins : tranche de la coupe (#1476). */
 const BUILT: Readonly<Record<string, number>> = {
   tropical: 1017082239,
-  bassin: 3826746432,
+  bassin: 1981963102,
   paludarium: 3779600122,
   recif: 3453396816,
   eaufroide: 1072011087,
-  'bassin-ovale': 1499920314,
-  'bassin-haricot': 3617992030,
+  'bassin-ovale': 3857978848,
+  'bassin-haricot': 227052268,
 };
 const ADJUSTED: Readonly<Record<string, number>> = {
   tropical: 4280690122,
-  bassin: 1244299917,
+  bassin: 3564693618,
   paludarium: 3704274027,
   recif: 2374940627,
   eaufroide: 2868529292,
-  'bassin-ovale': 1774511161,
-  'bassin-haricot': 3587285541,
+  'bassin-ovale': 916967778,
+  'bassin-haricot': 1556475678,
 };
 
 describe('createAquariumScene (caractérisation, #698)', () => {
