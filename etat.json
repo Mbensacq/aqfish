@@ -21658,10 +21658,10 @@
           "note": "Issue #26 : tests de mutation de ph-regulator.ts (S) ; #1323 reporté (bilan du 03/01 pas encore là) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T15:09:57.686Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T15:59:43.864Z",
+          "note": "PR #1486, CI verte : spec propre à ph-regulator.ts ; score inchangé 94,12 % (bilan du 29/11 périmé), 3 survivants équivalents ; verify local sans les e2e (CI) ; pied Generated ajouté à la PR par l'environnement (à retirer du message de squash) ; 73d59928 sur equipe signé par l'identité par défaut (non réécrit)"
         }
       },
       "metriques": {}
