@@ -21550,10 +21550,10 @@
           "note": "Issue #222 : repos de nuit plus lisible près du fond (S) ; #95 fermée (soldée par #722) ; commit d'état « planif en-cours » à l'auteur par défaut (identité réglée après) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-01T07:11:01.959Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-01T08:08:30.565Z",
+          "note": "PR #1482, CI verte : plafond de repos de nuit 30 % → 15 % (#222), médiane 0,30 → 0,18 ; plein jour identique au bit près, empreintes à 5 min mises à jour ; koïs un peu plus bas l'hiver aussi ; verify non lancé en entier (CI) ; pied Generated ajouté à la PR par l'environnement"
         }
       },
       "metriques": {}
