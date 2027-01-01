@@ -1873,6 +1873,14 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   Restent `typeof value === 'number'` de `finite` (`Number.isFinite` refuse déjà tout ce qui n'est
   pas un nombre) et quatre variantes de `finite(x) && finite(y) && finite(z)` (`insideBox` refuse
   déjà les valeurs non finies). (2026-12-31)
+- **Mutation : le bilan hebdomadaire vieillit, et un bon score peut ne tenir qu'à des tests
+  lointains** (cycle 599, #26) : `ph-regulator.ts` était à 80,85 % au bilan du 29/11, mais déjà à
+  94,12 % à la mesure (48 tués sur 51, 3 équivalents), grâce surtout aux scénarios de classe et à
+  `water-carbon.spec.ts`. Regarder `killedBy` dans `reports/mutation/mutation.json` : une spec
+  propre au module tue les mêmes mutants en 7 s au lieu de 5 min (configurations Stryker et Vitest
+  temporaires, `include` réduit à cette spec). Équivalents : `<= 1e-9` (aucun flottant n'est
+  exactement à `1e-9` de 4 ou de 9,5) et la garde `phRegulatorWait === undefined` retirée
+  (`undefined - dt` vaut `NaN`, et supprimer un champ absent ne fait rien). (2027-01-01)
 - **Tests de mutation : délais explicites sous code instrumenté** (#66) : le code instrumenté
   par Stryker est ~5 à 10 fois plus lent. `testTimeout` ne suffit pas : un délai explicite
   (`it(nom, fn, 15_000)`, y compris `it.each(table)(nom, fn, 15_000)`) prime sur la
