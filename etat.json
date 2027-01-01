@@ -21452,6 +21452,12 @@
           "debut": "2027-01-01T00:44:54.062Z",
           "fin": "2027-01-01T01:50:52.236Z",
           "note": "Verdict OK, 0 bug, captures publiées (27 vues de dessus changent, sans régression), 1 e2e ajouté (CI 12/12) ; mutation sim/trajectory.ts 91,25 % (bilan hebdo toujours vide, #1323) ; tests unitaires locaux non terminés (CI verte) ; premier commit d'état « qa en-cours » encore à l'auteur Claude sur equipe"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T01:51:48.686Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
