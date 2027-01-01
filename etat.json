@@ -21620,6 +21620,12 @@
           "debut": "2027-01-01T12:13:31.538Z",
           "fin": "2027-01-01T12:14:46.499Z",
           "note": "Issue #1484 : « À propos » coupé sur deux lignes dans les réglages (S) ; #453 fermée (soldée) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2027-01-01T12:16:28.191Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
