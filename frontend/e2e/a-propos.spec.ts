@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { box, fenetreReglages, toggle } from './outils-panneau';
+
 /**
  * Page « À propos » (issue #922) : ouverte depuis l'accueil (parcours « Mon premier
  * aquarium ») et depuis les réglages, lue comme un dialogue nommé, refermée au clavier avec le
@@ -70,6 +72,48 @@ test('À propos depuis les réglages : au-dessus de la fenêtre, qui reste ouver
   await expect(open).toBeFocused();
   expect(errors).toEqual([]);
 });
+
+/**
+ * En-tête des réglages (#1484) : titre, liens et « × » sur une ligne, séparés d'au moins 4 px.
+ * 667 × 375 : plus petite largeur de la disposition de bureau, 320 px : plus petit téléphone.
+ */
+for (const { width, height } of [
+  { width: 1280, height: 720 },
+  { width: 667, height: 375 },
+  { width: 390, height: 844 },
+  { width: 320, height: 640 },
+]) {
+  for (const lang of ['fr', 'en']) {
+    test(`${width} × ${height} (${lang}) : en-tête des réglages sur une ligne`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/?seed=42&vitesse=0&lang=${lang}`);
+      await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
+      await toggle(page).click();
+      const settings = fenetreReglages(page);
+      const side = settings.locator('.settings-window__side');
+      const items = ['#fenetre-reglages-titre', '[data-settings-about]', '[data-settings-welcome]'];
+      for (const selector of items) {
+        // Une boîte de texte par ligne : deux lignes donneraient deux ordonnées.
+        const lines = await settings.locator(selector).evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+        });
+        expect(lines, selector).toBe(1);
+      }
+      const boxes = [];
+      for (const selector of [...items, '[data-settings-close]']) {
+        boxes.push(await box(settings.locator(selector)));
+      }
+      const gaps = boxes.slice(1).map((b, i) => b.x - (boxes[i].x + boxes[i].width));
+      expect(Math.min(...gaps), `écarts ${gaps.join(', ')}`).toBeGreaterThanOrEqual(4);
+      const overflow = await side.evaluate((element) => element.scrollWidth - element.clientWidth);
+      expect(overflow).toBe(0);
+    });
+  }
+}
 
 test('wiki : la source d’une fiche est un lien, sinon « Approximation de jeu »', async ({
   page,
