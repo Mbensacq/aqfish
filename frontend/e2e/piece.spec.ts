@@ -154,4 +154,22 @@ test.describe('Pièce autour du bac (#187)', () => {
       for (const tone of ['#1c1c22', '#141418']) expect(floor(tone)).toBeGreaterThan(0.1);
     });
   }
+
+  // Heures voisines (#1494), dont le fondu de la lampe du bac : une lame sur deux peut avoir le
+  // ton de la façade, comme en plein jour, mais jamais le sol entier.
+  for (const [hour, cabinetTone] of [
+    [6.5, '#6c5850'],
+    [17.6, '#6c5850'],
+    [17.75, '#6c5850'],
+  ] as const) {
+    test(`parquet à ${hour} h (#1494) : pas un aplat au ton de la façade`, async ({ page }) => {
+      const errors = await open(page, `?capture=1&seed=42&time=1&piece=1&heure=${hour}`);
+      const shot = await canvasShot(page);
+      expect(errors).toEqual([]);
+      const floor = shareIn(shot, { x: 0, y: 610, width: 380, height: 110 });
+      const cabinet = shareIn(shot, { x: 480, y: 560, width: 80, height: 80 });
+      expect(cabinet(cabinetTone)).toBeGreaterThan(0.8);
+      expect(floor(cabinetTone)).toBeLessThan(0.3);
+    });
+  }
 });
