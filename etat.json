@@ -21884,6 +21884,12 @@
           "debut": "2027-01-02T10:15:00.656Z",
           "fin": "2027-01-02T11:20:09.043Z",
           "note": "Verdict KO : à 6 h et 18 h le parquet prend le ton de la façade du meuble (régression vs main), détail dans la revue QA de #1495 ; e2e ajouté (3914c0f), CI verte ; captures c605 publiées (230 identiques à c604)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T11:21:01.827Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
