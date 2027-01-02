@@ -21936,7 +21936,7 @@
       "debut": "2027-01-02T13:29:26.366Z",
       "type": "dette",
       "issue": 26,
-      "pr": null,
+      "pr": 1496,
       "version": null,
       "phases": {
         "planif": {
