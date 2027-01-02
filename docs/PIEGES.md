@@ -3002,7 +3002,8 @@ environnement)` plutôt que `setPopulation(createDefaultWorld(…))`. (2026-10-2
   retire de `roomArea` (pose des meubles, choix d'un point du parquet, pose automatique du
   catalogue) ; un objet qui interdit une zone (passage devant la porte) y figure aussi
   (`area.door`). Les meubles relus d'une sauvegarde ne sont pas reposés : un meuble ancien
-  plaqué au mur garde sa place. Et la plinthe du mur de gauche, en vue de côté, passe derrière
+  plaqué au mur garde sa place jusqu'au prochain changement de dimensions du bac (`refitRoom`,
+  ADR 0234). Et la plinthe du mur de gauche, en vue de côté, passe derrière
   le bas de l'eau : en `rocheSombre`, elle virait au gris quelques pixels d'eau du coin du
   grand bac ; en `koiNoir`, l'eau ne change pas (vérifier au pixel la zone du bac, pas
   seulement à l'œil). (2026-11-02)

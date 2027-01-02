@@ -193,6 +193,11 @@ export class AquariumHost {
     canRender: () => this.view !== null,
     frame: (timestamp) => this.painter.frame(timestamp),
   });
+  /** Ports communs des contrôleurs dont un geste s'enregistre et se redessine aussitôt. */
+  private readonly commitPorts = {
+    saveNow: () => this.saveNow(),
+    scheduleFrame: () => this.loop.schedule(),
+  };
   /** Une image : temps réel, caméras, pose du monde, éclairage (#696) : `FramePainter`. */
   private readonly painter = new FramePainter({
     document: this.document,
@@ -261,8 +266,7 @@ export class AquariumHost {
       this.roomEdit.roomApplied(room, shown);
       this.decorEdit.roomShownChanged(shown);
     },
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
   /** Filtre de rendu courant (#33) : `filtre=` prime sur le choix mémorisé (`aqfish.filtre`). */
   readonly filter = this.display.filter;
@@ -378,8 +382,7 @@ export class AquariumHost {
     currentLevel: () => this.current(),
     refreshWater: () => this.refreshWater(),
     refreshCurrent: (world) => this.readouts.refreshCurrent(world),
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
   /** Raclette, sécateur, épuisette et clics sur le bac (#476, #477, #582, #696). */
   private readonly tools: TankToolsController = new TankToolsController({
@@ -434,8 +437,7 @@ export class AquariumHost {
     publishStep: (step) => this.probe.publishCareSession(step),
     publishFood: (world) => this.probe.publishFood(world),
     refreshWater: () => this.refreshWater(),
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
     tools: {
       scraping: () => this.scraping(),
       toggleScraper: () => this.toggleScraper(),
@@ -485,8 +487,7 @@ export class AquariumHost {
     isCapture: () => this.capture,
     journalOf: (world) => this.records.journalOf(world),
     refreshWater: () => this.refreshWater(),
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
   /** Traitement des points blancs en cours (#361), relevé avec l'eau ; `null` : aucun. */
   readonly treatment = this.waterCare.treatment;
@@ -565,8 +566,7 @@ export class AquariumHost {
       turnSelected: (steps) => this.roomEdit.turnSelected(steps),
       deleteSelected: () => this.roomEdit.deleteSelected(),
     },
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
 
   /** Édition de la pièce graphique (#188, #695, ADR 0155) : `RoomEditingController`. */
@@ -583,8 +583,7 @@ export class AquariumHost {
       hideDecorSelection: () => this.decorEdit.showSelection(null),
       deselectAll: () => this.decorEdit.select(null),
     },
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
 
   /** Mode édition du décor (#167) : les clics sur le bac posent ou choisissent un élément. */
@@ -623,8 +622,7 @@ export class AquariumHost {
     room: () => this.room(),
     redrawRoom: () => this.display.applyRoom(this.room()),
     probe: this.probe,
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
 
   /** Bacs et meubles supports de la pièce de N bacs (#305), pour le catalogue. */
@@ -650,8 +648,7 @@ export class AquariumHost {
     showEnvironment: (id) => this.setEnvironment(id),
     refreshPopulation: () => this.readouts.refreshPopulation(),
     refreshWater: () => this.refreshWater(),
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
 
   /**
@@ -676,6 +673,7 @@ export class AquariumHost {
     isCapture: () => this.capture,
     tanks: this.tanks,
     refuse: (reason) => this.roomLayout.refuse(reason),
+    roomEdit: this.roomEdit,
     finishDrop: () => this.decorEdit.finishDrop(),
     renderTime: () => this.painter.renderTime(),
     resetLoopClock: () => this.loop.resetClock(),
@@ -686,8 +684,7 @@ export class AquariumHost {
     createView: (preset) => this.viewBuilder.build(preset),
     activePreset: () => this.activePreset(),
     decorSelection: () => this.decorSelection(),
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
 
   /** Effectifs, nourriture et mode du bac affiché (#67, #69, #278, #392, #696). */
@@ -699,8 +696,7 @@ export class AquariumHost {
     records: () => this.records,
     refreshPopulation: () => this.readouts.refreshPopulation(),
     refreshWater: () => this.refreshWater(),
-    saveNow: () => this.saveNow(),
-    scheduleFrame: () => this.loop.schedule(),
+    ...this.commitPorts,
   });
 
   /** Création de la vue du monde affiché et de ses rappels (#696) : `ViewBuilder`. */

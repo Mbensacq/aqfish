@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 
 import type { Room, RoomItem, RoomItemKind, RoomQuarter } from '../../sim/room';
 import { dropRoomItem, removeRoomItem } from '../../sim/room-furniture';
+import { refitRoom } from '../../sim/room-refit';
 import type { FloorRect } from '../../sim/room-layout';
 import type { TankDimensions } from '../../sim/tank';
 
@@ -90,6 +91,19 @@ export class RoomEditingController {
     const selection = this.selection();
     if (selection !== null && (!shown || selection >= count)) {
       this.clearSelection();
+    }
+  }
+
+  /**
+   * Bac redimensionné (#200, ADR 0234) : les éléments que le nouveau meuble du bac, les murs,
+   * la porte ou les poutres gênent vont à la place libre la plus proche (`refitRoom`). Vaut
+   * aussi pièce masquée : elle est en ordre quand on la réaffiche. L'appelant enregistre.
+   */
+  tankResized(): void {
+    const room = this.ports.room();
+    const refitted = refitRoom(room, this.ports.dimensions(), this.ports.obstacles());
+    if (refitted !== room) {
+      this.ports.applyRoom(refitted);
     }
   }
 

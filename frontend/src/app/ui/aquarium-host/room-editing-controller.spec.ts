@@ -1,5 +1,5 @@
 import { DEFAULT_ROOM, type Room } from '../../sim/room';
-import { DEFAULT_TANK } from '../../sim/tank';
+import { DEFAULT_TANK, MAX_TANK, type TankDimensions } from '../../sim/tank';
 import {
   RoomEditingController,
   type DecorEditorPort,
@@ -29,6 +29,7 @@ describe('RoomEditingController (#695)', () => {
   let refused: boolean;
   let editorCalls: string[];
   let saves: number;
+  let dims: TankDimensions;
   let edit: RoomEditingController;
 
   beforeEach(() => {
@@ -38,6 +39,7 @@ describe('RoomEditingController (#695)', () => {
     refused = false;
     editorCalls = [];
     saves = 0;
+    dims = DEFAULT_TANK;
     const editor: DecorEditorPort = {
       editing: () => editing,
       setRefused: (value) => {
@@ -52,7 +54,7 @@ describe('RoomEditingController (#695)', () => {
         room = next;
         edit.roomApplied(next, next.shown);
       },
-      dimensions: () => DEFAULT_TANK,
+      dimensions: () => dims,
       obstacles: () => [],
       view: () => view,
       probe: { publishRoomSelection: () => undefined, publishRoomCount: () => undefined },
@@ -82,6 +84,28 @@ describe('RoomEditingController (#695)', () => {
     expect(refused).toBe(false);
     expect(saves).toBe(2);
     expect(editorCalls).toContain('masque-decor');
+  });
+
+  it('bac redimensionné (#200) : étagère gênée écartée avec son pot, même pièce masquée', () => {
+    furnish();
+    edit.tankResized();
+    expect(room.items?.[0]).toEqual(SHELF);
+    room = { ...room, shown: false };
+    dims = MAX_TANK;
+    edit.tankResized();
+    const [shelf, pot] = room.items ?? [];
+    // Meuble du bac de 2 m : face gauche à x = −1,02 m, étagère de 80 cm.
+    expect(shelf).toEqual({ ...SHELF, x: -1.42 });
+    expect(pot).toEqual({ ...POT, quarter: 0, x: -1.57, elevation: 0.8 });
+    expect(room.shown).toBe(false);
+  });
+
+  it('bac redimensionné, rien de gêné : pièce inchangée, aucune vue redessinée (#200)', () => {
+    edit.add('canape', 0, 2);
+    const before = room;
+    dims = MAX_TANK;
+    edit.tankResized();
+    expect(room).toBe(before);
   });
 
   it('pose refusée (meuble du bac) : toute sélection levée, refus signalé, rien posé', () => {

@@ -62,4 +62,4 @@ gestes qui laisseraient un élément en l'air ou traversé (cas 1 et 2 de #200).
 - Le contour suit chaque bloc du meuble (plateau et pieds d'une table ont chacun le leur) :
   plus lisible qu'un seul cadre autour d'une plante, mais plus chargé sur une table.
 - Restent hors de ce cycle : reposer les éléments au redimensionnement du bac ou du meuble
-  et l'échelle des plantes (#200, points 3 et 4).
+  et l'échelle des plantes (#200, points 3 et 4). Traités par l'ADR 0234.

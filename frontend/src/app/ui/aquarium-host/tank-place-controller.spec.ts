@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 
 import type { AquariumView } from '../../render/aquarium-view';
-import type { EnvironmentId } from '../../sim/environment';
+import { placeDimensions, type EnvironmentId } from '../../sim/environment';
 import type { StashedWorlds } from '../../sim/environment-worlds';
 import { syncRoom, type RoomState } from '../../sim/room-state';
 import { DEFAULT_TANK, type TankDimensions } from '../../sim/tank';
@@ -62,6 +62,7 @@ describe('TankPlaceController (#696)', () => {
         selectedTankId: 0,
       },
       refuse: (reason) => calls.push(`refus:${reason}`),
+      roomEdit: { tankResized: () => calls.push('meubles') },
       finishDrop: () => calls.push('chute'),
       renderTime: () => 0,
       resetLoopClock: () => calls.push('boucle'),
@@ -115,8 +116,10 @@ describe('TankPlaceController (#696)', () => {
     selected = 0;
     place.setTankDimensions({ ...DEFAULT_TANK, width: 1.4 });
     // La population suit le nouveau volume (capacité, effectifs maximaux, #1319).
+    // Les meubles de la pièce sont remis en place avant la vue neuve (#200).
     expect(calls).toEqual([
       'chute',
+      'meubles',
       'dimensions',
       'effectifs',
       'vue:three-quarter',
@@ -125,6 +128,15 @@ describe('TankPlaceController (#696)', () => {
     ]);
     // Monde sans décor : la sélection, hors du décor, n'est pas reposée sur la vue.
     expect(decorSelections).toEqual([]);
+  });
+
+  it('bac réglable d’un autre environnement : la pièce du bac tropical n’est pas touchée (#200)', () => {
+    world = createWorld(5, [], [], [], 'eaufroide') as MutableWorld;
+    dims.set(placeDimensions(world));
+    place.setTankDimensions({ ...placeDimensions(world), width: 1.5 });
+    expect(world.dimensions?.width).toBe(1.5);
+    expect(calls).toContain('dimensions');
+    expect(calls).not.toContain('meubles');
   });
 
   it('dimensions inchangées : la chute se termine, rien d’autre (ni relevé de population)', () => {
