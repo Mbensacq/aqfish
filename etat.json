@@ -21988,10 +21988,10 @@
           "note": "PR #1498 : mélange des robes mis en cache (#99, point 3) et ROADMAP v1.75/v1.76, CI verte, 251 captures identiques ; verify complet et e2e en CI seulement ; c613 = créneau, dette c614, rétro c615 (l'issue #1497 décalait d'un cycle) ; commit « dev en-cours » sur equipe sous l'identité par défaut ; pied d'attribution ajouté d'office au corps de la PR, non retirable"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T15:47:04.823Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T16:31:09.042Z",
+          "note": "Verdict OK, 0 bug, captures publiées (251 identiques au c607) ; e2e en CI seulement ; commit « qa en-cours » sur equipe sous l'identité par défaut (non réécrit) ; pied d'attribution ajouté d'office à la revue, non retirable"
         }
       },
       "metriques": {}
