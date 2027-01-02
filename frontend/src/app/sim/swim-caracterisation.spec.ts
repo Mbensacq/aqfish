@@ -55,7 +55,8 @@ const EXPECTED: Partial<Record<SpeciesId, string>> = {
   gourami: '1fef2a22e88d4e',
   gramma: '056f98867460d5',
   guppy: '083ea44e3ae04d',
-  koi: '1a26f1eaa72680',
+  // Koï de 17 cm (#99, ADR 0233).
+  koi: '11ab60c7e54e6a',
   kuhli: '08c5b7ef172aec',
   miel: '06520f39d8bcfd',
   molly: '00a80ff5052343',

@@ -23,6 +23,7 @@ import { HEALTH_FLOOR, HEALTH_START } from './health-scale';
 import { DEAD_MAX_AGE, isDeadAge, type DeadAnimal } from './mortality';
 import { LOITER_KEYS, LOITERERS } from './pocket-exit';
 import { isSpeciesId, MAX_TOTAL_FISH } from './population';
+import { fitFormerBounds } from './save-former-margins';
 import {
   field,
   finiteNumber,
@@ -318,7 +319,7 @@ function parseFish(item: unknown, context: AnimalContext): Parsed<Entity> {
   if (extra !== null) {
     return { problem: extra };
   }
-  const f = fish as unknown as Fish;
+  const f = fitFormerBounds(fish as unknown as Fish, context.place);
   const range = firstProblemOf(f, fishRangeRules(species, context.place));
   return range === null ? { value: f } : { problem: range };
 }

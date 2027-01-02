@@ -1,5 +1,6 @@
 import { NUAGE, ROUGE } from './species-eau-froide';
 import { exclusionOf } from './species-legal';
+import { validateMargins } from './swim-margins';
 
 export { NUAGE, ROUGE } from './species-eau-froide';
 
@@ -344,6 +345,11 @@ export interface SpeciesDefinition {
   readonly maxPitch: number;
   /** Distance minimale entre le centre du poisson et une paroi, en mètres. */
   readonly wallMargin: number;
+  /**
+   * Distance minimale entre le centre d'un nageur et le fond ou la surface, en mètres (issue
+   * #99, `sim/swim-margins.ts`) ; absente : `wallMargin`.
+   */
+  readonly verticalMargin?: number;
   /** Fréquence de battement de la queue à la vitesse de croisière, en Hz. */
   readonly tailBeatFrequency: number;
   /** Population par défaut d'un bac. */
@@ -621,10 +627,12 @@ export const CORYDORA: SpeciesDefinition = {
  *   `koi`) : « Kohaku » (blanc taché de rouge), « Orenji » (orange, nageoires et ventre or) et « Sanke » (blanc
  *   taché de rouge et de noir). Couleurs : palette « Koïs » de docs/DA.md. Chaque individu
  *   reçoit sa robe selon la graine du monde et son identifiant (`variantDraw: 'graine'`).
- * - `bodyLength` (14 cm) : **approximation de jeu**, volontairement *plus petite* qu'un koï
+ * - `bodyLength` (17 cm) : **approximation de jeu**, volontairement *plus petite* qu'un koï
  *   adulte réel (plusieurs dizaines de centimètres ; référence à consulter : FishBase,
- *   Cyprinus rubrofuscus ; non vérifiée ici) : la marge aux parois (`wallMargin`, au moins la
- *   demi-longueur) vaut aussi en hauteur, et le bassin n'a que 30 cm d'eau.
+ *   Cyprinus rubrofuscus ; non vérifiée ici) : le bassin n'a que 30 cm d'eau.
+ * - Marges (ADR 0233) : `wallMargin` est la demi-longueur, pas plus (au-delà, le koï ne fouille
+ *   plus entre les pierres) ; `verticalMargin` (7 cm) garde le museau au-dessus du fond quand il
+ *   fouille tête en bas, et 16 cm de bande de nage.
  * - Nage lente et calme, en groupe lâche (séparation sur ~2 longueurs, cohésion faible),
  *   presque à l'horizontale ; vitesses, virages, banc, alimentation : **approximations de
  *   jeu**.
@@ -642,25 +650,26 @@ export const KOI: SpeciesDefinition = {
   id: 'koi',
   name: 'Koï',
   scientificName: 'Cyprinus rubrofuscus',
-  bodyLength: 0.14,
+  bodyLength: 0.17,
   cruiseSpeed: 0.05,
   minSpeed: 0.025,
   maxSpeed: 0.1,
   wanderTurnRate: 0.5,
   avoidTurnRate: 2,
   maxPitch: 0.2,
-  wallMargin: 0.07,
+  wallMargin: 0.085,
+  verticalMargin: 0.07,
   tailBeatFrequency: 1.2,
   defaultPopulation: 3,
   maxPopulation: 14,
   schooling: {
     neighborRadius: 0.6,
-    separationRadius: 0.3,
+    separationRadius: 0.36,
     separationWeight: 1.2,
     alignmentWeight: 0.6,
     cohesionWeight: 0.3,
     turnRate: 0.8,
-    minDistance: 0.16,
+    minDistance: 0.19,
   },
   silhouette: 'koi',
   colors: KOI_KOHAKU,
@@ -2185,7 +2194,6 @@ export function validateSpecies(def: SpeciesDefinition): string[] {
     'wanderTurnRate',
     'avoidTurnRate',
     'maxPitch',
-    'wallMargin',
     'tailBeatFrequency',
   ];
   for (const key of positive) {
@@ -2200,9 +2208,7 @@ export function validateSpecies(def: SpeciesDefinition): string[] {
   if (!(def.maxPitch < Math.PI / 2)) {
     problems.push('maxPitch doit rester sous π/2 (pas de nage à la verticale)');
   }
-  if (!(def.wallMargin >= def.bodyLength / 2)) {
-    problems.push('wallMargin doit couvrir au moins la demi-longueur du corps');
-  }
+  problems.push(...validateMargins(def));
   if (!Number.isInteger(def.defaultPopulation) || def.defaultPopulation < 0) {
     problems.push('defaultPopulation doit être un entier positif ou nul');
   }

@@ -1,6 +1,6 @@
 # 0027 — Espèces par environnement ; robes tirées de la graine
 
-- Statut : acceptée
+- Statut : acceptée ; taille et marge du koï complétées par l'ADR 0233
 - Date : 2026-10-20
 - Auteur : Dev, cycle 31, issue #88
 

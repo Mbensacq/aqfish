@@ -1817,6 +1817,17 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   Cycle 544 (#1391) : `world.spec.ts` « guppys … après 300 s » (1,4 s en local) a mis 16,1 s
   en CI : rapport proche de 12, pas de 7. Un test à 15 s doit rester sous ≈ 1 s en local ;
   au-delà, 30 s (fait aussi pour « graine N : 20 poissons sur 10 000 pas », 0,9 s). (2026-12-25)
+- **Agrandir une espèce refuse des sauvegardes existantes** (cycle 602, #99) : la relecture
+  (`sim/save-animals.ts`) refuse un animal hors de ses bornes de nage, et le bac avec lui. Une
+  `wallMargin` augmentée suffit ; aucun test ne le voyait. Ajouter l'ancienne marge à
+  `FORMER_WALL_MARGINS` (`sim/save-former-margins.ts`). Les captures et e2e calés sur un instant
+  (`time=` d'une gobée, d'une fouille) sont aussi à recaler : elles passent, mais ne montrent plus
+  le geste. (2027-01-02)
+- **Un test de comportement sur une seule graine ne départage pas deux réglages** (cycle 602,
+  #99) : marge du koï à 8,5, 9, 10, 11 et 12,5 cm, les échecs de `floor-dig`, `novelty` et
+  `pond-season` changeaient sans ordre. Mesurer la fréquence sur une vingtaine de graines avant et
+  après (ici 24 mondes sur 24 à 8,5 cm, 3 à 12,5 cm), au lieu de garder la valeur qui passe.
+  (2027-01-02)
 - **Tests de mutation : `FixtureParseError` avec Vitest 4** (#166) : le lanceur
   `@stryker-mutator/vitest-runner` 9.0.1 écrivait `afterAll((suite) => …)` dans son fichier
   de préparation ; Vitest 4 lit le premier argument d'un crochet comme un contexte de

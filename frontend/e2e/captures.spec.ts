@@ -519,14 +519,14 @@ test.describe('Captures', () => {
   }
 
   // Koï qui gobe en surface (#1366) : bassin, graine 42, granulés flottants lâchés au centre à
-  // t = 0 ; à 7,367 s le premier koï aspire un granulé, bouche grande ouverte au milieu de son
+  // t = 0 ; à 7,75 s le premier koï aspire un granulé, bouche grande ouverte au milieu de son
   // geste de 0,3 s, son rond naissant autour (temps propre : à 30 s, plus rien ne flotte).
   for (const camera of ['side', 'top'] as const) {
     test(`angle bassin-${camera}-gobee-surface`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(
-        `/?capture=1&seed=${SEED}&environnement=bassin&camera=${camera}&time=7.367` +
+        `/?capture=1&seed=${SEED}&environnement=bassin&camera=${camera}&time=7.75` +
           '&nourrir=0:0:0&nourriture=granules-flottants',
       );
       await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
@@ -548,7 +548,7 @@ test.describe('Captures', () => {
       page.on('pageerror', (error) => errors.push(error.message));
       await page.setViewportSize({ width: 3840, height: 2160 });
       await page.goto(
-        `/?capture=1&seed=${SEED}&environnement=bassin&camera=${camera}&time=7.367` +
+        `/?capture=1&seed=${SEED}&environnement=bassin&camera=${camera}&time=7.75` +
           '&nourrir=0:0:0&nourriture=granules-flottants',
       );
       await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
@@ -688,7 +688,7 @@ test.describe('Captures', () => {
   }
 
   // Koïs et poissons rouges fouillent le fond tête en bas (#1396) : bassin, graine 42, quatre
-  // dépôts à 8 s ; à 42,4 s quatre poissons basculent, queue relevée, dans un nuage de vase (temps
+  // dépôts à 8 s ; à 33,5 s cinq poissons basculent, queue relevée, dans un nuage de vase (temps
   // propre : à 30 s, ils sont cachés ou de dos). De côté, puis de près (3840 × 2160, recadré, #1376).
   for (const near of [false, true]) {
     const name = `bassin-side-fouille${near ? '-pres' : ''}`;
@@ -699,13 +699,13 @@ test.describe('Captures', () => {
         await page.setViewportSize({ width: 3840, height: 2160 });
       }
       await page.goto(
-        `/?capture=1&seed=${SEED}&environnement=bassin&population=koi:3,rouge:4&nourrir=8:0:0,8:0.4:0.2,8:-0.4:0.2,8:0:0.4&camera=side&time=42.4`,
+        `/?capture=1&seed=${SEED}&environnement=bassin&population=koi:3,rouge:4&nourrir=8:0:0,8:0.4:0.2,8:-0.4:0.2,8:0:0.4&camera=side&time=33.5`,
       );
       await expect(page.locator('body')).toHaveAttribute('data-aqfish-ready', 'true');
       await page.screenshot({
         path: join(OUTPUT_DIR, `${name}.png`),
         animations: 'disabled',
-        ...(near ? { clip: { x: 1680, y: 940, width: 640, height: 360 } } : {}),
+        ...(near ? { clip: { x: 1520, y: 940, width: 640, height: 360 } } : {}),
       });
       expect(errors).toEqual([]);
     });

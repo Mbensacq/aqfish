@@ -54,7 +54,7 @@
   },
   "sim/species.ts": {
     "max-lines": 1802,
-    "complexity": 24
+    "complexity": 23
   },
   "sim/swimmer.ts": {
     "max-params": 9

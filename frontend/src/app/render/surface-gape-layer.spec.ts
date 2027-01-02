@@ -4,6 +4,7 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { environmentWater } from '../sim/environment';
 import { SPECIES, speciesVariantIndex, type SpeciesId } from '../sim/species';
 import { SURFACE_GAPE_NOD } from '../sim/surface-gape';
+import { verticalMargin } from '../sim/swim-margins';
 import type { SurfaceRipple } from '../sim/surface-ripples';
 import type { Fish } from '../sim/swimmer';
 import { FishLayer, gapeNod, type BehaviorFrame } from './fish-layer';
@@ -14,7 +15,7 @@ import { mouthPlacement, SURFACE_GAPE_CAPACITY, SurfaceGapeLayer } from './surfa
 const SURFACE = environmentWater('bassin').maxY;
 
 function fish(species: SpeciesId, id: number, x = 0, y?: number): Fish {
-  const top = y ?? SURFACE - SPECIES[species].wallMargin;
+  const top = y ?? SURFACE - verticalMargin(SPECIES[species]);
   return {
     id,
     kind: 'fish',
