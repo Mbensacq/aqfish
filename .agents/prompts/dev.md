@@ -87,7 +87,8 @@ Si cela a occupé l'essentiel de la session, s'arrêter là (note de phase expli
 
 ## 6. Ouvrir la PR
 
-1. `npm run verify` doit passer.
+1. Les vérifications locales de la « Définition de « terminé » » (`CLAUDE.md`, point 2) doivent
+   passer ; dire dans la PR quels e2e ont été lancés.
 2. `git push -u origin <branche>`, puis créer la PR en REST
    (`.agents/outils/github-rest.md`) avec le modèle `.github/pull_request_template.md`
    rempli, `Closes #<issue>` (mot-clé anglais obligatoire) et les étiquettes de l'issue (`fonctionnalite`, `bug` ou `dette`).

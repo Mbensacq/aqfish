@@ -24,7 +24,8 @@ cd frontend && npm ci
 
 ## 3. Vérifier
 
-1. `npm run verify` passe.
+1. Les vérifications locales de la « Définition de « terminé » » (`CLAUDE.md`, point 2) passent
+   et la CI de la PR est verte sur tous ses jobs.
 2. **Chaque critère d'acceptation** de l'issue : retrouver sa preuve (test réellement
    significatif, parcours de bout en bout, capture). Un test qui n'échouerait jamais ne
    prouve rien.
