@@ -21900,7 +21900,7 @@
       "debut": "2027-01-02T11:22:55.104Z",
       "type": "fonctionnalite",
       "issue": 1494,
-      "pr": null,
+      "pr": 1495,
       "version": null,
       "phases": {
         "planif": {
