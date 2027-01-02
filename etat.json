@@ -21886,10 +21886,10 @@
           "note": "Verdict KO : à 6 h et 18 h le parquet prend le ton de la façade du meuble (régression vs main), détail dans la revue QA de #1495 ; e2e ajouté (3914c0f), CI verte ; captures c605 publiées (230 identiques à c604)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T11:21:01.827Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T11:22:03.923Z",
+          "note": "Corrections demandées sur #1495 (a-corriger) : KO QA confirmé, à 6 h et 18 h le parquet prend le ton de la façade du meuble (floorLight) ; aucune fusion, aucune version ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
