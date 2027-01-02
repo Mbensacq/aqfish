@@ -21808,10 +21808,10 @@
           "note": "PR #1492, CI verte : meubles gênés déplacés au redimensionnement (ADR 0234), plante gardée à 96 cm ; l'étagère peut finir devant le meuble du bac (place la plus proche) ; verify local par morceaux, reste par la CI ; images avant/après dans captures/c603 ; pied Generated ajouté d'office à la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T05:17:18.497Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T06:21:46.891Z",
+          "note": "Verdict OK, 0 bug, captures publiées (251 identiques à c602), 1 e2e ajouté, CI verte ; e2e complets non menés à terme en local ; la description de la PR #1492 porte encore un pied d'attribution"
         }
       },
       "metriques": {}
