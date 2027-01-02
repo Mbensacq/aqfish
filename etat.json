@@ -21772,10 +21772,10 @@
           "note": "PR #1491, CI verte : koïs de 17 cm, marge verticale (ADR 0233) ; partiel : la caudale peut dépasser du bord (3,4 cm au plus, 2,4 avant), dette #1490 ; anciennes sauvegardes relues ; #99 reste ouverte (points 1 et 3) ; captures gobée et fouille recalées ; verify local par morceaux, reste par la CI ; pied Generated ajouté d'office à la PR, retrait essayé sans effet ; commit « dev en-cours » signé Mathis"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T03:15:20.495Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T03:52:55.984Z",
+          "note": "Verdict RÉSERVES (caudale hors paroi, partiel, #1490), 0 bug nouveau, captures publiées (28 changent, toutes avec koï), e2e sauvegarde ancienne ajouté, CI verte ; suite unitaire complète non terminée en local"
         }
       },
       "metriques": {}
