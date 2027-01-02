@@ -21821,6 +21821,24 @@
         }
       },
       "metriques": {}
+    },
+    "604": {
+      "numero": 604,
+      "date": "2027-01-02",
+      "debut": "2027-01-02T07:10:44.014Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T07:10:44.014Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
