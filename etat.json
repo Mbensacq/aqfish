@@ -21893,6 +21893,24 @@
         }
       },
       "metriques": {}
+    },
+    "606": {
+      "numero": 606,
+      "date": "2027-01-02",
+      "debut": "2027-01-02T11:22:55.104Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T11:22:55.104Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
