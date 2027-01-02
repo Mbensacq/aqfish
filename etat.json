@@ -21994,10 +21994,10 @@
           "note": "Verdict OK, 0 bug, captures publiées (251 identiques au c607) ; e2e en CI seulement ; commit « qa en-cours » sur equipe sous l'identité par défaut (non réécrit) ; pied d'attribution ajouté d'office à la revue, non retirable"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T16:32:09.108Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T17:21:33.585Z",
+          "note": "PR #1498 fusionnée → v1.75.5, CI de main verte, release publiée ; aucune corrective ; commits « dev en-cours » et « qa en-cours » sur equipe sous l'identité par défaut ; pied d'attribution ajouté d'office aux revues, non retirable ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
