@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { DEFAULT_SAVE_SETTINGS, serializeWorld } from '../src/app/sim/save';
 import { createDefaultWorld } from '../src/app/sim/world';
-import { canvasShot } from './outils-pixels';
+import { canvasShot, countColors, decodePng } from './outils-pixels';
 import { ouvrirReglages } from './outils-panneau';
 
 /**
@@ -101,5 +101,18 @@ test.describe('Pièce autour du bac (#187)', () => {
     expect(await roomAttr(page)).toBe('true');
     await open(page, '?seed=42&piece=1');
     expect(await roomAttr(page)).toBe('false');
+  });
+
+  test('parquet (#1494) : deux tons de lames à midi, assombris à minuit', async ({ page }) => {
+    // Vue de dessus : le parquet occupe la plus grande part de l'image autour du bac.
+    const planks = async (hour: number): Promise<number[]> => {
+      const errors = await open(page, `?capture=1&seed=42&time=1&piece=1&camera=top&heure=${hour}`);
+      const shot = await canvasShot(page);
+      const { width, height } = decodePng(shot);
+      expect(errors).toEqual([]);
+      return countColors(shot, ['#6e6a63', '#86765b']).map((n) => n / (width * height));
+    };
+    for (const share of await planks(12)) expect(share).toBeGreaterThan(0.15);
+    for (const share of await planks(0)) expect(share).toBeLessThan(0.02);
   });
 });
