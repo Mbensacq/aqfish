@@ -21880,10 +21880,10 @@
           "note": "PR #1495 : parquet moins contrasté (L* 17,6 → 5,5), tache de fenêtre éclaircie, sol assombri la nuit ; CI verte ; 230 captures identiques à c604, 21 changées (toutes piece=1) ; build, suite unitaire complète et e2e en CI seulement ; pied d'attribution ajouté d'office à la PR"
         },
         "qa": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T10:15:00.656Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T11:20:09.043Z",
+          "note": "Verdict KO : à 6 h et 18 h le parquet prend le ton de la façade du meuble (régression vs main), détail dans la revue QA de #1495 ; e2e ajouté (3914c0f), CI verte ; captures c605 publiées (230 identiques à c604)"
         }
       },
       "metriques": {}
