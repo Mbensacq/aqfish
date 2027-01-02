@@ -21829,7 +21829,7 @@
       "type": "fonctionnalite",
       "issue": 26,
       "pr": 1493,
-      "version": null,
+      "version": "v1.75.2",
       "phases": {
         "planif": {
           "statut": "termine",
