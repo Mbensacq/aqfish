@@ -21904,10 +21904,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T11:22:55.104Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T11:23:37.147Z",
+          "note": "Issue #1494 : corrections de #1495, parquet à 6 h et 18 h (S) ; #1323 attend le bilan du 03/01 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
