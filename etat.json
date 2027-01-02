@@ -21922,10 +21922,10 @@
           "note": "Verdict OK sur #1495 (d5e0c32, CI verte), 0 bug, e2e ajoutés, captures c606 identiques à c605 ; pied d'attribution ajouté d'office à la revue et à la PR (à retirer) ; 2 commits d'état sous un mauvais auteur sur equipe"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T12:45:47.650Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T13:28:34.410Z",
+          "note": "PR #1495 fusionnée → v1.75.3, CI de main verte, release publiée ; aucune corrective ; pied d'attribution rajouté d'office par l'environnement à la PR #1495 et commit d'état revue en-cours sous un mauvais auteur sur equipe ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
