@@ -1,6 +1,7 @@
 import { NUAGE, ROUGE } from './species-eau-froide';
 import { exclusionOf } from './species-legal';
 import { validateMargins } from './swim-margins';
+import { variantPermutation } from './variant-draw';
 
 export { NUAGE, ROUGE } from './species-eau-froide';
 
@@ -2141,41 +2142,7 @@ export function speciesVariantIndex(def: SpeciesDefinition, id: number, seed = 0
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new RangeError(`graine invalide : ${seed}`);
   }
-  return blockPermutationAt(seed, Math.floor(id / count), id % count, count);
-}
-
-/** Tableau de travail des permutations (aucune allocation par appel). */
-const PERMUTATION: number[] = [];
-
-/**
- * Élément `position` de la permutation de `[0, count)` du bloc `block` : mélange de
- * Fisher-Yates piloté par un hachage entier (variante de « lowbias32 ») de la graine, du bloc
- * et du rang, indépendant du générateur des entités.
- */
-function blockPermutationAt(seed: number, block: number, position: number, count: number): number {
-  for (let i = 0; i < count; i++) {
-    PERMUTATION[i] = i;
-  }
-  let h = hash32(seed ^ hash32(block + 0x9e3779b9));
-  for (let i = count - 1; i > 0; i--) {
-    h = hash32(h + i);
-    const j = h % (i + 1);
-    const tmp = PERMUTATION[i];
-    PERMUTATION[i] = PERMUTATION[j];
-    PERMUTATION[j] = tmp;
-  }
-  return PERMUTATION[position];
-}
-
-/** Hachage entier 32 bits non signé (mélange de bits, sans état). */
-function hash32(value: number): number {
-  let x = value >>> 0;
-  x ^= x >>> 16;
-  x = Math.imul(x, 0x7feb352d);
-  x ^= x >>> 15;
-  x = Math.imul(x, 0x846ca68b);
-  x ^= x >>> 16;
-  return x >>> 0;
+  return variantPermutation(seed, Math.floor(id / count), count)[id % count];
 }
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/;
