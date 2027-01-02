@@ -1909,6 +1909,16 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   toujours satisfaites), la sortie `hardness === undefined` (deux mutants : sans dureté, aucune
   ligne de comparaison) et la garde `fry.fry > 0` (deux mutants : 0 alevin sur 0 est déjà « à
   l'abri » ; seul un effectif `NaN`, impossible pour un compte, les distinguerait). (2027-01-02)
+- **Mutants de `room-layout.ts` (lignes 1 à 282, recherche d'emplacement) : 26 équivalents**
+  (cycle 607, #26) : 64,02 % → 90,15 % (264 mutants, 238 tués, 1 min 30). Pour figer l'ordre des
+  places essayées sans exporter `candidates`, `room-layout-emplacement.spec.ts` bloque les
+  premières avec des obstacles, ou des bacs posés à la main sur un plateau, et lit la suivante ; une
+  aire à la taille exacte du meuble ne laisse qu'une place. Équivalents, à ne pas rechercher : les
+  gardes d'aire ou de plateau trop petit (les boucles sont vides, ou `tankPlacementRefusal` refuse
+  tout), `reachX <= 0` (aucun bac n'est aussi long qu'un plateau), un texte dans une liste vide (il
+  donne des cotes `NaN`, refusées), `reachZ` trop grand (places en trop refusées), `k === 0` et les
+  gardes du décalage nul, le nom et le lieu du bac sondé, et le plateau d'un meuble tourné d'un
+  quart (50 cm au plus, aucun bac n'y tient). (2027-01-02)
 - **Tests de mutation : délais explicites sous code instrumenté** (#66) : le code instrumenté
   par Stryker est ~5 à 10 fois plus lent. `testTimeout` ne suffit pas : un délai explicite
   (`it(nom, fn, 15_000)`, y compris `it.each(table)(nom, fn, 15_000)`) prime sur la
