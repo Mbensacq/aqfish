@@ -21850,10 +21850,10 @@
           "note": "Verdict OK, 0 bug, captures c604 publiées (251 identiques à c603), mutation 97,32 % confirmée ; e2e par la CI ; pied d'attribution rajouté d'office à la PR et à la revue QA (retrait impossible d'ici)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T08:43:33.827Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T09:26:36.799Z",
+          "note": "PR #1493 fusionnée → v1.75.2 (release OK), CI main verte, #26 reste ouverte (autres lots) ; mutation et tests non relancés en local (preuve : CI, QA) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis ; commit d'état « revue en-cours » parti sous l'auteur par défaut ; pied d'attribution ajouté d'office à la revue"
         }
       },
       "metriques": {}
