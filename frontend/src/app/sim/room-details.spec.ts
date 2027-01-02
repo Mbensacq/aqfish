@@ -43,6 +43,8 @@ import {
   TRIM_DAY_LIGHT,
   TRIM_NIGHT_LIGHT,
   trimLightInto,
+  FLOOR_NIGHT_LIGHT,
+  floorLight,
 } from './room-details';
 import { dropRoomItem, roomArea, ROOM_CATALOG } from './room-furniture';
 import { roomWindowBlocks } from './room-window';
@@ -467,6 +469,21 @@ describe('trimLightInto (#388)', () => {
     expect(odd).toEqual([1, 1, 0]);
     const out: MutableRgb = [0, 0, 0];
     expect(trimLightInto(lightAt(7), 1, out)).toBe(out);
+  });
+});
+
+describe('floorLight (#1494)', () => {
+  it('exactement 1 en plein jour, sombre la nuit, entre les deux à mi-lumière', () => {
+    expect(floorLight(1)).toBe(1);
+    expect(floorLight(0)).toBe(FLOOR_NIGHT_LIGHT);
+    expect(FLOOR_NIGHT_LIGHT).toBe(0.4);
+    expect(floorLight(0.5)).toBeCloseTo(0.7, 12);
+  });
+
+  it('intensité ramenée dans [0, 1], non finie : plein jour', () => {
+    expect(floorLight(-3)).toBe(FLOOR_NIGHT_LIGHT);
+    expect(floorLight(7)).toBe(1);
+    expect(floorLight(NaN)).toBe(1);
   });
 });
 

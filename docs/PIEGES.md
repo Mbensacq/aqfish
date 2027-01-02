@@ -3119,6 +3119,10 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
   aussi `heure=6`, `18` et `19` à la main, ou balayer l'intensité du jour (`palette.spec.ts`,
   « ne captent aucun corail »). (2026-12-28)
 
+- **Deux tons distincts le jour se confondent la nuit** (cycle 605, #1494) : un parquet en
+  `roche` et `sableOmbre`, lisible à midi, tombait à minuit sur `eauNuit`, le ton de la façade
+  du meuble, dont le contour disparaissait. La passe palette a peu de tons sombres : après tout
+  changement de teinte dans la pièce, regarder aussi `three-quarter-piece-minuit`. (2027-01-02)
 - **Une couleur ajoutée à la palette commune change les images des autres environnements**
   (cycle 50, #148) : deux bleus pour l'eau du récif ont capté, dans les captures du bac
   tropical au crépuscule, l'eau de lune (35 946 pixels) et des néons (396 pixels). Une

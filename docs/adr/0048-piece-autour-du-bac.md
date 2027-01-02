@@ -64,3 +64,18 @@ l'octet ; la simulation des animaux n'en dépend jamais.
 - La pièce s'étend de 3 m de chaque côté du bac et devant lui : elle remplit le cadre des
   préréglages ; en orbite très éloignée (zoom maximal), ses bords et le fond de la scène
   peuvent apparaître.
+
+## Mise à jour : teintes du parquet (cycle 605, #1494)
+
+`rocheSombre` et `koiNoir` se lisaient comme des taches noires, pas comme des lames (écart de
+clarté L* d'environ 18). Le parquet passe à `roche` et `sableOmbre` : écart d'environ 5, lames
+séparées aussi par la teinte (gris et brun).
+
+- **Tache de la fenêtre** (ADR 0083) : ses tons `sableSombre` et `sableOmbre` se perdaient sur
+  ce sol ; elle prend `sable` et `sableSombre`, un cran plus clair que le parquet.
+- **Nuit** : sous la lune, le parquet plus clair prenait exactement le ton de la façade du
+  meuble (`eauNuit`), qui s'y perdait. Il a son propre maillage (`piece-parquet`) et un
+  matériau assombri selon l'intensité du jour (`floorLight`, 40 % en pleine nuit, 1 en plein
+  jour) : la nuit garde son sol sombre d'avant.
+- **Écarté** : `rocheSombre` et `verreSombre`, sol resté sombre et nuit inchangée sans code de
+  plus, mais une lame sur deux devient verte et se lit comme de la mousse ou de la pierre.

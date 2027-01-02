@@ -1,17 +1,24 @@
-import { Color, Mesh } from 'three';
+import { Color, Mesh, type Material } from 'three';
 
 import { DEFAULT_ROOM, roomBlocks, roomInterior, type Room } from '../sim/room';
-import { roomTrimBlocks, trimLightInto } from '../sim/room-details';
+import { FLOOR_NIGHT_LIGHT, roomTrimBlocks, trimLightInto } from '../sim/room-details';
 import { lightAt } from '../sim/daylight';
 import { furnitureBlocks, ROOM_CATALOG } from '../sim/room-furniture';
 import { createWindowLight, roomWindowBlocks, windowLightInto } from '../sim/room-window';
 import { DEFAULT_TANK, MAX_TANK } from '../sim/tank';
 import type { CameraPreset } from '../core/capture/capture-params';
 import { cameraPresetPose } from './camera-presets';
-import { PALETTE_COLORS } from './palette';
+import { PALETTE, PALETTE_COLORS } from './palette';
 import { buildRoomHull, buildRoomMesh, ROOM_COLORS, RoomLayer } from './room-layer';
 
 const SHOWN: Room = { shown: true, cabinetHeight: 0.75 };
+
+/** Clarté perçue (L* de CIELAB, 0 à 100) d'une couleur `#rrggbb`. */
+function lightness(hex: string): number {
+  const { r, g, b } = new Color(hex);
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
+}
 
 /** Empreinte de la visibilité des maillages sur la grille de `setViewpoint` (#979). */
 const EMPREINTE_VISIBILITE = 1430579767;
@@ -37,6 +44,23 @@ describe('RoomLayer (#187)', () => {
         expect(PALETTE_COLORS, part).toContain(color);
       }
     }
+  });
+
+  it('parquet (#1494) : deux teintes proches mais distinctes, loin du mur et sous la tache', () => {
+    const [a, b] = ROOM_COLORS.parquet.map(lightness);
+    const gap = Math.abs(a - b);
+    // Teintes d'avant #1494 : les lames noires se lisaient comme des taches.
+    const before = lightness(PALETTE.rocheSombre) - lightness(PALETTE.koiNoir);
+    expect(gap).toBeLessThanOrEqual(before / 2);
+    expect(gap).toBeGreaterThan(3);
+    // Le coin du sol et du mur, et le socle du meuble, se lisent.
+    const dark = [...ROOM_COLORS.mur, ...ROOM_COLORS.socle].map(lightness);
+    expect(Math.min(a, b) - Math.max(...dark)).toBeGreaterThan(gap);
+    // Chaque lame est plus claire sous la tache de la fenêtre que toute lame hors d'elle.
+    const patch = ROOM_COLORS.lumiere.map(lightness);
+    expect(Math.min(...patch) - Math.max(a, b)).toBeGreaterThan(gap);
+    // Le sable du bac garde les tons les plus clairs.
+    expect(Math.max(...patch)).toBeLessThan(lightness(PALETTE.sableClair));
   });
 
   it('maillage : six faces de deux triangles par bloc, couleur de sa partie', () => {
@@ -326,6 +350,32 @@ describe('RoomLayer (#187)', () => {
     expect(layer.windowColors.glass).toEqual([1, 1, 1]);
     expect(layer.windowColors.patch).toEqual([1, 1, 1]);
     layer.dispose();
+  });
+
+  it('parquet (#1494) : maillage à part, enfant du sol et du meuble, assombri la nuit', () => {
+    const layer = new RoomLayer();
+    layer.setRoom(DEFAULT_TANK, SHOWN, true);
+    const rest = layer.object.children.find((c) => c.name === 'piece-sol-meuble') as Mesh;
+    const floor = rest.getObjectByName('piece-parquet') as Mesh;
+    const inside = roomBlocks(DEFAULT_TANK, SHOWN).filter((b) => b.shell === undefined);
+    const planks = inside.filter((b) => b.part === 'parquet').length;
+    expect(floor.geometry.getAttribute('position').count).toBe(planks * 36);
+    expect(rest.geometry.getAttribute('position').count).toBe((inside.length - planks) * 36);
+    expect(floor.material).not.toBe(rest.material);
+    layer.setDaylight(lightAt(12));
+    expect(layer.floorColorValue).toEqual([1, 1, 1]);
+    layer.setDaylight(lightAt(0));
+    const night = layer.floorColorValue;
+    expect(night[0]).toBeCloseTo(FLOOR_NIGHT_LIGHT, 2);
+    expect(night).toEqual([night[0], night[0], night[0]]);
+    // Gardé à la reconstruction ; ancienne géométrie et matériau libérés.
+    const disposeGeometry = vi.spyOn(floor.geometry, 'dispose');
+    layer.setRoom(DEFAULT_TANK, { ...SHOWN, cabinetHeight: 0.9 }, true);
+    expect(disposeGeometry).toHaveBeenCalled();
+    expect(layer.floorColorValue).toEqual(night);
+    const disposeMaterial = vi.spyOn(floor.material as Material, 'dispose');
+    layer.dispose();
+    expect(disposeMaterial).toHaveBeenCalled();
   });
 
   it('plinthes et moulures (#388) : maillage enfant de leur paroi, teinté par la lumière du jour', () => {

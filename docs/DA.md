@@ -184,8 +184,9 @@ base légèrement enfoncée.
 
 La **pièce** autour du bac tropical (#187, ADR 0048), facultative : une pièce sombre où le
 bac est la source de lumière. Meuble support en bois clair (`sableOmbre`, portes
-`sableSombre`, poignées et socle `rocheSombre`), parquet sombre à lames de deux teintes
-(`rocheSombre`, `koiNoir`), mur presque noir (`koiNoir`, couleurs plates) avec cimaise
+`sableSombre`, poignées et socle `rocheSombre`), parquet à lames de deux teintes proches
+(`roche`, `sableOmbre`, #1494 ; assombri la nuit), tache de la fenêtre plus claire que lui
+(`sable`, `sableSombre`), mur presque noir (`koiNoir`, couleurs plates) avec cimaise
 `rocheSombre` au-dessus du bac et plinthe `sableOmbre`. Plinthes et moulures des murs suivent la
 lumière du jour (#388), comme la porte : couleur de palette en plein jour, à moitié la nuit. Le mur reste sombre pour que l'eau vue
 devant lui garde son vert ; aucune couleur ajoutée à la palette.

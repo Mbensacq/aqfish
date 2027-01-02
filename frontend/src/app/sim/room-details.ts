@@ -379,6 +379,22 @@ export function trimLightInto(light: DayLight, overcast: number, out: MutableRgb
   return wallLightInto(light, overcast, TRIM_NIGHT_LIGHT, TRIM_DAY_LIGHT, out);
 }
 
+/**
+ * Clarté du parquet en pleine nuit (#1494), part de ses couleurs de palette, en plus de
+ * l'éclairage de la scène : elle ramène le gris des lames (`roche`) au ton sombre
+ * (`rocheSombre`) qui garde le meuble détaché du sol sous la lune.
+ */
+export const FLOOR_NIGHT_LIGHT = 0.4;
+
+/**
+ * Multiplicateur de couleur du parquet (#1494) pour l'intensité du jour `intensity` : de
+ * `FLOOR_NIGHT_LIGHT` (nuit) à exactement 1 (plein jour). Intensité ramenée dans [0, 1] (non
+ * finie : 1). Ni teinte ni ciel couvert : le matériau éclairé du parquet les reçoit déjà.
+ */
+export function floorLight(intensity: number): number {
+  return mix(FLOOR_NIGHT_LIGHT, 1, clampIntensity(intensity));
+}
+
 /** Clarté de `night` à `day` selon l'intensité du jour, teintée par le ciel et le ciel couvert. */
 function wallLightInto(
   light: DayLight,
