@@ -21778,10 +21778,10 @@
           "note": "Verdict RÉSERVES (caudale hors paroi, partiel, #1490), 0 bug nouveau, captures publiées (28 changent, toutes avec koï), e2e sauvegarde ancienne ajouté, CI verte ; suite unitaire complète non terminée en local"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T03:53:51.888Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T04:39:04.588Z",
+          "note": "PR #1491 fusionnée → v1.75.0 (release OK), CI main verte, #99 reste ouverte (points 1 et 3), dette #1490 ; tests non relancés en local (preuve : CI) ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
