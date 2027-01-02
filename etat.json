@@ -21760,10 +21760,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T01:47:35.482Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T01:48:21.176Z",
+          "note": "Issue #99 : koïs plus grands grâce à une marge verticale distincte (S) ; commit « planif en-cours » sur equipe sous l'identité par défaut (identité posée après, non réécrit)"
         }
       },
       "metriques": {}
