@@ -21956,6 +21956,12 @@
           "debut": "2027-01-02T14:03:38.779Z",
           "fin": "2027-01-02T14:25:18.781Z",
           "note": "Verdict OK, 0 bug, mutation 90,15 %, 251 captures identiques ; pied d'attribution ajouté d'office à la revue et à la PR #1496 (non retirable)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T14:26:29.755Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
