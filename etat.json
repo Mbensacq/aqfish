@@ -21944,6 +21944,12 @@
           "debut": "2027-01-02T13:29:26.366Z",
           "fin": "2027-01-02T13:30:07.633Z",
           "note": "Issue #26 : mutants de la recherche d'emplacement de room-layout.ts (M) ; #1323 attend le bilan du 03/01 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T13:31:09.267Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
