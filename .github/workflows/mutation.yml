@@ -2,7 +2,8 @@
 #
 # Un fichier comme `swimmer.ts` ou `frog.ts` dépasse la durée d'une session d'agent : la mutation
 # tourne donc ici, chaque semaine, sur les machines gratuites de GitHub (dépôt public). Les
-# fichiers de `src/app/sim` sont répartis en lots de taille voisine, mutés en parallèle, puis un
+# fichiers de `src/app/sim` sont répartis en lots de durée voisine (`frontend/scripts/lots-mutation.mjs`,
+# les plus coûteux coupés en tranches de lignes), mutés en parallèle, puis un
 # bilan par fichier est écrit dans le résumé de l'exécution et publié sur la branche `equipe`
 # (`mutation/hebdo/AAAA-MM-JJ.md` et `mutation/hebdo/dernier.json`), où les agents le lisent.
 name: Mutation hebdomadaire
@@ -40,42 +41,7 @@ jobs:
         env:
           FICHIERS: ${{ github.event.inputs.fichiers }}
         working-directory: frontend
-        run: |
-          node --input-type=module <<'EOF' >> "$GITHUB_OUTPUT"
-          import { readdirSync, readFileSync, statSync } from 'node:fs';
-          import { join } from 'node:path';
-
-          const LOTS = 12;
-          const choisis = (process.env.FICHIERS ?? '').trim();
-          if (choisis) {
-            console.log(`matrice=${JSON.stringify([{ lot: 1, mutate: choisis }])}`);
-            process.exit(0);
-          }
-          const fichiers = [];
-          const parcourir = (dossier) => {
-            for (const nom of readdirSync(dossier)) {
-              const chemin = join(dossier, nom);
-              if (statSync(chemin).isDirectory()) {
-                if (nom !== 'testing') parcourir(chemin);
-              } else if (nom.endsWith('.ts') && !nom.endsWith('.spec.ts')) {
-                fichiers.push({ chemin, lignes: readFileSync(chemin, 'utf8').split('\n').length });
-              }
-            }
-          };
-          parcourir('src/app/sim');
-          // Plus gros fichiers d'abord, chacun dans le lot le moins chargé.
-          fichiers.sort((a, b) => b.lignes - a.lignes || a.chemin.localeCompare(b.chemin));
-          const lots = Array.from({ length: LOTS }, () => ({ fichiers: [], lignes: 0 }));
-          for (const f of fichiers) {
-            const lot = lots.reduce((min, l) => (l.lignes < min.lignes ? l : min));
-            lot.fichiers.push(f.chemin);
-            lot.lignes += f.lignes;
-          }
-          const matrice = lots
-            .filter((l) => l.fichiers.length > 0)
-            .map((l, i) => ({ lot: i + 1, mutate: l.fichiers.sort().join(',') }));
-          console.log(`matrice=${JSON.stringify(matrice)}`);
-          EOF
+        run: node scripts/lots-mutation.mjs >> "$GITHUB_OUTPUT"
 
   muter:
     name: mutation, lot ${{ matrix.lot }}
@@ -116,7 +82,7 @@ jobs:
 
   bilan:
     name: bilan
-    needs: muter
+    needs: [lots, muter]
     if: always() && needs.muter.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -134,6 +100,8 @@ jobs:
           path: rapports
 
       - name: Calculer le bilan par fichier
+        env:
+          MATRICE: ${{ needs.lots.outputs.matrice }}
         run: |
           node --input-type=module <<'EOF'
           import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
@@ -143,6 +111,8 @@ jobs:
           const nonDetectes = new Set(['Survived', 'NoCoverage']);
           const parFichier = {};
           const lotsLus = [];
+          // Un fichier coupé en tranches est compté sur plusieurs lots : un lot manquant rend son score partiel.
+          const attendus = JSON.parse(process.env.MATRICE).length;
           for (const dossier of existsSync('rapports') ? readdirSync('rapports') : []) {
             const chemin = join('rapports', dossier, 'mutation.json');
             if (!existsSync(chemin)) continue;
@@ -172,7 +142,7 @@ jobs:
           const md = [
             `# Mutation hebdomadaire du ${jour}`,
             '',
-            `Score global de \`src/app/sim\` : **${scoreGlobal ?? 'n/d'} %** (${total.detectes} mutants détectés sur ${total.valides}). Lots lus : ${lotsLus.length}.`,
+            `Score global de \`src/app/sim\` : **${scoreGlobal ?? 'n/d'} %** (${total.detectes} mutants détectés sur ${total.valides}). Lots lus : ${lotsLus.length} sur ${attendus}.`,
             '',
             '| Fichier | Score | Survivants | Sans couverture | Mutants valides |',
             '|---|---|---|---|---|',
