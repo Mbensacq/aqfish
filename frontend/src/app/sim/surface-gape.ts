@@ -1,5 +1,6 @@
 import { EAT_DISTANCE, SURFACE_REACH } from './feeding';
 import { SPECIES, type SpeciesId } from './species';
+import { verticalMargin } from './swim-margins';
 import type { SurfaceRipple } from './surface-ripples';
 
 /**
@@ -31,7 +32,7 @@ export const SURFACE_GAPERS: ReadonlySet<SpeciesId> = new Set<SpeciesId>(['koi',
 export const SURFACE_GAPE_REACH = EAT_DISTANCE + 0.04;
 
 /**
- * Profondeur sous la limite haute de nage (surface moins `wallMargin`) en deçà de laquelle le
+ * Profondeur sous la limite haute de nage (surface moins `verticalMargin`) en deçà de laquelle le
  * poisson est encore à la surface, en mètres : portée verticale de la gobée (`SURFACE_REACH`)
  * plus une marge pour la descente qui suit.
  */
@@ -78,7 +79,7 @@ export function surfaceGape(
   if (ripples === undefined || !SURFACE_GAPERS.has(fish.species) || !Number.isFinite(time)) {
     return 0;
   }
-  if (fish.y < surfaceY - SPECIES[fish.species].wallMargin - SURFACE_GAPE_DEPTH) {
+  if (fish.y < surfaceY - verticalMargin(SPECIES[fish.species]) - SURFACE_GAPE_DEPTH) {
     return 0;
   }
   let gape = 0;

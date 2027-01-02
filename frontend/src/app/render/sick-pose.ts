@@ -42,8 +42,8 @@ export function sickness(health: number): number {
 /**
  * Inclinaison affichée d'un animal d'inclinaison `pitch` (rad, positif vers le haut) : un nageur
  * tend vers `-SICK_PITCH` selon `sickness` ; déjà plus piqué (fouille, picorage), il le reste.
- * Le nez ne traverse pas le sable : `wallMargin` vaut au moins une demi-longueur de corps. Les
- * marcheurs du fond et les amphibiens, posés, gardent leur inclinaison.
+ * Le nez ne traverse pas le sable : la marge au fond (`verticalMargin`, `sim/swim-margins.ts`)
+ * couvre cette inclinaison. Les marcheurs du fond et les amphibiens, posés, gardent leur inclinaison.
  */
 export function sickPitch(def: SpeciesDefinition, health: number, pitch: number): number {
   if (def.walker !== undefined || def.amphibian !== undefined || pitch <= -SICK_PITCH) {

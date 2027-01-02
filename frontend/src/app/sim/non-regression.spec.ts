@@ -94,9 +94,10 @@ const EXPECTED: Record<string, readonly string[]> = {
   'tropical+nourri': ['09ddf423381d58', '034804ef21a9f3', '1df0bacdf8ef12'],
   // Bassin : température ambiante saisonnière dans l'eau (#858, ADR 0186) ; charge des koïs
   // recalée sur leur besoin de capacité (#974, ADR 0201).
-  bassin: ['18e80f1f4175b2', '1505caa3789bd6', '1286f9eb6ee6a0'],
+  // Koïs de 17 cm, marges et espacement à leur taille (#99, ADR 0233), ici et nourri.
+  bassin: ['0f7d0985f924a5', '1cce15a223d023', '0f33caec573d66'],
   // Nourri : koïs qui fouillent le fond tête en bas, granulé posé (#1396).
-  'bassin+nourri': ['12d8bd57f9d5c2', '1ec4f293befd1e', '0ed373afb596c5'],
+  'bassin+nourri': ['0478cd32ff5dfe', '1e9b66adfc6068', '0ac02526ce8b9c'],
   // Paludarium et eau froide : charge des sonneurs et des axolotls recalée sur leur besoin de
   // capacité (#972, ADR 0202).
   paludarium: ['137cbd560c4111', '07af0ac8eab12b', '0773f7779c76e1'],
@@ -197,7 +198,8 @@ const SCENARIO_EXPECTED: Record<string, readonly string[]> = {
   // Évitement rapproché vers la nourriture posée au fond, toute proche (#1315) : hiver-bassin,
   // nuit-repos, chacun-son-regime.
   // Koïs qui fouillent le fond tête en bas (#1396) : hiver-bassin, poissons-rouges-etroit.
-  'hiver-bassin': ['09900a4d1253aa', '1e869ebae44c64', '097b8655a76e83'],
+  // Koïs de 17 cm (#99, ADR 0233) : hiver-bassin.
+  'hiver-bassin': ['1b699e621884cb', '1946dc84fb8157', '02ab180169a8da'],
   'courant-riviere': ['19a5fc25937b37', '140e8c4a044145', '0113c010c85ab5'],
   'nageoires-effilochees': ['1c113b50905bc8', '0a5928f34599a1', '0f8e3619d9c99f'],
   'velours-dore': ['1090825a6dbea1', '1f7b0161ce84fd', '0aa20d4266d3fd'],

@@ -1,6 +1,7 @@
 import { HEALTH_FLOOR } from '../sim/health-scale';
 import { SICK_HEALTH } from '../sim/health-summary';
 import { SPECIES, type SpeciesId } from '../sim/species';
+import { verticalMargin } from '../sim/swim-margins';
 import type { Fish } from '../sim/swimmer';
 import { createWorld } from '../sim/world';
 import { DEAD_GROUND_ROLL } from './fish-layer';
@@ -99,9 +100,9 @@ describe('animal malade affiché (#218)', () => {
 
   it('le nez d’un nageur malade ne descend pas sous la marge gardée avec le sable', () => {
     for (const id of ALL_SPECIES) {
-      const { bodyLength, wallMargin } = SPECIES[id];
+      const { bodyLength } = SPECIES[id];
       const drop = (bodyLength / 2) * Math.sin(-sickPitch(SPECIES[id], HEALTH_FLOOR, 0));
-      expect(drop, id).toBeLessThanOrEqual(wallMargin);
+      expect(drop, id).toBeLessThanOrEqual(verticalMargin(SPECIES[id]));
     }
   });
 });

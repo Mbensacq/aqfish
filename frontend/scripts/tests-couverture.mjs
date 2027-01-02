@@ -87,6 +87,7 @@ export const SANS_COUVERTURE = [
   'src/app/sim/fungus-simulation-longue.spec.ts',
   'src/app/sim/guppy-parade-simulation-longue.spec.ts',
   'src/app/sim/invertebrate-food.spec.ts',
+  'src/app/sim/koi-simulation-longue.spec.ts',
   'src/app/sim/mortality-simulation-longue.spec.ts',
   'src/app/sim/newt-breath-simulation-longue.spec.ts',
   'src/app/sim/non-regression.spec.ts',

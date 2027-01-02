@@ -15,6 +15,7 @@ import { gulpPhasesInPlace, gulpsAir, gulpSpeedGoal, mayGulp, nextGulpAscent } f
 import { growHunger, HUNGER_START, isHungry } from './feeding';
 import type { Vec3 } from './flocking';
 import { obstacleDistance, type Obstacle } from './obstacles';
+import { swimBox } from './swim-margins';
 import { shrinkBox, type Box3 } from './tank';
 import { SPECIES, type SpeciesDefinition, type SpeciesId } from './species';
 import { nightPace } from './day-rhythm';
@@ -162,7 +163,7 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
 /** Bornes de nage d'une espèce dans un volume d'eau. */
 export interface SwimBounds {
-  /** Le centre du poisson ne sort jamais de cette boîte (volume d'eau moins `wallMargin`). */
+  /** Le centre du poisson ne sort jamais de cette boîte (volume d'eau moins ses marges, `swimBox`). */
   readonly hard: Box3;
   /**
    * Boîte plus intérieure, de `AVOID_ZONE` : limite de la portée de l'évitement (la force des
@@ -272,7 +273,7 @@ export function swimBounds(
 }
 
 function boxSwimBounds(def: SpeciesDefinition, water: Box3): SwimBounds {
-  const hard = shrinkBox(water, def.wallMargin);
+  const hard = swimBox(def, water);
   const soft = shrinkBox(hard, AVOID_ZONE);
   const legacy = shrinkBox(shrinkBox(water, SPAWN_MARGINS[0]), SPAWN_MARGINS[1]);
   const spawn = def.wallMargin + AVOID_ZONE > SPAWN_MARGINS[0] + SPAWN_MARGINS[1] ? soft : legacy;

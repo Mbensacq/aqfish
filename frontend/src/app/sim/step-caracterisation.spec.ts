@@ -130,7 +130,8 @@ const EXPECTED: Record<string, readonly string[]> = {
     '1057767a1e938a36',
   ],
   // Rivaux (quatre koïs) : charge des koïs recalée (#974, ADR 0201).
-  rivaux: ['dac86d9eebf9d624', '5a9eb6bd1f040d67', '4595866aab500294', '75bdffd2eb8e87d6'],
+  // Koïs de 17 cm (#99, ADR 0233).
+  rivaux: ['4e60c19ab2017254', '02b56677d2d001e1', '0ae7be2c451654a4', '694c180b6fc1c90f'],
   // Alevins : naissance `bornAt` posée à la mise bas (#857, ADR 0187).
   alevins: ['5b2b3b0af5f41ac8', 'd4ba2ec4c7f50468', 'dd0af76f7dc4b6f5', '20de27bc3da2c62e'],
   oeufs: ['5c10c295e3dede65', 'dddad9a42653309e', 'b47603fa5f62ab1e', '7b420b348e6842d2'],

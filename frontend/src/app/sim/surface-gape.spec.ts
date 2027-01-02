@@ -10,6 +10,7 @@ import {
   surfaceGape,
   type GapeAnimal,
 } from './surface-gape';
+import { verticalMargin } from './swim-margins';
 import type { SurfaceRipple, SurfaceRippleHolder } from './surface-ripples';
 import type { Mutable } from './world-types';
 
@@ -21,7 +22,7 @@ import type { Mutable } from './world-types';
 const WATER = environmentWater('bassin');
 const SURFACE = WATER.maxY;
 /** Limite haute de nage du koï : la surface moins sa marge. */
-const KOI_TOP = SURFACE - SPECIES.koi.wallMargin;
+const KOI_TOP = SURFACE - verticalMargin(SPECIES.koi);
 
 function animal(id: number, species: SpeciesId, x: number, y = KOI_TOP, z = 0): GapeAnimal {
   return { id, species, x, y, z };
@@ -77,10 +78,10 @@ describe('sim/surface-gape : bouche ouverte à la gobée en surface (#1366)', ()
 
   it('poisson rouge aussi ; les autres espèces jamais, même seules près du rond', () => {
     expect([...SURFACE_GAPERS].sort()).toEqual(['koi', 'rouge']);
-    const rouge = animal(1, 'rouge', 0, SURFACE - SPECIES.rouge.wallMargin);
+    const rouge = animal(1, 'rouge', 0, SURFACE - verticalMargin(SPECIES.rouge));
     expect(surfaceGape(rouge, [rouge], [ripple(0, 5)], 5.15, SURFACE)).toBeCloseTo(1, 10);
     for (const species of ['corydora', 'gourami', 'neon'] as const) {
-      const other = animal(2, species, 0, SURFACE - SPECIES[species].wallMargin);
+      const other = animal(2, species, 0, SURFACE - verticalMargin(SPECIES[species]));
       expect(surfaceGape(other, [other], [ripple(0, 5)], 5.15, SURFACE)).toBe(0);
     }
   });

@@ -81,6 +81,7 @@ Les **koïs** du bassin (#88, ADR 0027) ont trois robes, tirées de la graine po
 individu : _kohaku_ (blanc cassé taché de rouge koï), _orenji_ (orange koï, ventre et
 nageoires or) et _sanke_ (blanc cassé taché de rouge et de noir). Le motif est porté par le
 dos, seul visible de dessus ; le corps est effilé au pédoncule et au museau vu de dessus.
+Le modèle mesure 17 cm (ADR 0233), pour 30 cm d'eau.
 
 Les **poissons rouges** du bassin (#654, ADR 0147) reprennent la palette des koïs, en trois
 robes tirées de la graine : _commun_ (orange koï, ventre or), _sarasa_ (dos rouge koï, flanc et
