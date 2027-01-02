@@ -21785,6 +21785,24 @@
         }
       },
       "metriques": {}
+    },
+    "603": {
+      "numero": 603,
+      "date": "2027-01-02",
+      "debut": "2027-01-02T04:39:56.405Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T04:39:56.405Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
