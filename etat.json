@@ -21908,6 +21908,12 @@
           "debut": "2027-01-02T11:22:55.104Z",
           "fin": "2027-01-02T11:23:37.147Z",
           "note": "Issue #1494 : corrections de #1495, parquet à 6 h et 18 h (S) ; #1323 attend le bilan du 03/01 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T11:24:25.500Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
