@@ -21792,7 +21792,7 @@
       "debut": "2027-01-02T04:39:56.405Z",
       "type": "fonctionnalite",
       "issue": 200,
-      "pr": null,
+      "pr": 1492,
       "version": null,
       "phases": {
         "planif": {
