@@ -21920,6 +21920,12 @@
           "debut": "2027-01-02T11:58:56.368Z",
           "fin": "2027-01-02T12:44:41.930Z",
           "note": "Verdict OK sur #1495 (d5e0c32, CI verte), 0 bug, e2e ajoutés, captures c606 identiques à c605 ; pied d'attribution ajouté d'office à la revue et à la PR (à retirer) ; 2 commits d'état sous un mauvais auteur sur equipe"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T12:45:47.650Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
