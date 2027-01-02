@@ -21992,6 +21992,12 @@
           "debut": "2027-01-02T15:47:04.823Z",
           "fin": "2027-01-02T16:31:09.042Z",
           "note": "Verdict OK, 0 bug, captures publiées (251 identiques au c607) ; e2e en CI seulement ; commit « qa en-cours » sur equipe sous l'identité par défaut (non réécrit) ; pied d'attribution ajouté d'office à la revue, non retirable"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T16:32:09.108Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
