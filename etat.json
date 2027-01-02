@@ -21929,6 +21929,24 @@
         }
       },
       "metriques": {}
+    },
+    "607": {
+      "numero": 607,
+      "date": "2027-01-02",
+      "debut": "2027-01-02T13:29:26.366Z",
+      "type": "dette",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T13:29:26.366Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
