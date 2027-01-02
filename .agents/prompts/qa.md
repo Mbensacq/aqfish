@@ -24,7 +24,10 @@ cd frontend && npm ci
 
 ## 3. Vérifier
 
-1. `npm run verify` passe.
+1. **CI** : la check run `frontend` du dernier commit de la PR est verte. Elle prouve le
+   formatage, le lint, les tests unitaires, le build et tous les e2e : ne pas les rejouer en
+   local. Job annulé ou en échec par délai dépassé : le relancer une fois
+   (`.agents/outils/github-rest.md`). Ton temps va à ce que la CI ne voit pas, points 2 à 5.
 2. **Chaque critère d'acceptation** de l'issue : retrouver sa preuve (test réellement
    significatif, parcours de bout en bout, capture). Un test qui n'échouerait jamais ne
    prouve rien.
@@ -35,13 +38,15 @@ cd frontend && npm ci
    Regarder les 5 images avec l'outil de lecture d'image et les comparer à
    `../equipe/captures/latest/` (série précédente) : objets manquants, écran noir, artefacts,
    pixels flous ou lissés, couleurs hors palette, cadrage incohérent avec l'angle.
-   **Refactorisation** (lots de dette, chantier #686) : toutes les captures doivent être
+   **Refactorisation** (lots de dette) : toutes les captures doivent être
    identiques **au pixel près** à la série précédente (comparer les fichiers, pas seulement
    l'œil : `cmp` ou `e2e/outils-pixels.ts`) et aucune empreinte de
    `sim/non-regression.spec.ts` ne doit changer ; sinon c'est une régression à signaler.
 4. **Exploration** avec des scripts Playwright jetables (dans `/tmp`, jamais commités) :
    rotation à la souris (glisser), zoom à la molette, préréglages au clavier, petite fenêtre
    (390 × 844), autres graines, paramètres d'URL extrêmes, erreurs dans la console.
+   PR qui ne touche aucun fichier de `frontend/` : pas de captures ni d'exploration,
+   reprendre la série précédente en le disant dans `SOURCE.md`.
 5. **Tests de bout en bout** : ajouter ou améliorer, dans `frontend/e2e/`, les tests des
    parcours de la fonctionnalité (stables : pas d'attente fixe, sélecteurs robustes).
    Les commiter sur la branche de la PR (`test(e2e): …`), pousser, attendre la CI.
@@ -54,9 +59,20 @@ Revue écrite (`event=COMMENT`) intitulée `## QA — verdict : OK`, `RÉSERVES`
 - captures : liens
   `https://raw.githubusercontent.com/Mbensacq/aqfish/equipe/captures/cNNN/<angle>.png` ;
 - défauts trouvés, du plus grave au moins grave ;
-- tests ajoutés.
+- tests ajoutés ;
+- **non vérifié** : ce que tu n'as pas pu lire, lancer ou mesurer, et pourquoi. N'affirmer que
+  ce qu'une commande, un test ou une image a montré.
 
-`KO` = un critère non satisfait, une régression, ou un parcours cassé. Les défauts qui
+Choisir le verdict sur la PR elle-même :
+
+| Verdict | Quand |
+|---|---|
+| `OK` | Tous les critères sont prouvés, aucun défaut dans le périmètre de la PR |
+| `RÉSERVES` | Un critère partiel, ou un défaut mineur, que Revue doit trancher : numéroter chaque réserve, avec `fichier:ligne` ou la capture, et proposer « à corriger maintenant » ou « issue `dette` » |
+| `KO` | Un critère non satisfait, une régression, ou un parcours cassé |
+
+La lenteur des machines, un contrôle confié à la CI ou « ce qui se fait tout seul »
+(`CLAUDE.md`) ne sont pas des réserves. Les défauts qui
 existent déjà sur `main` ou sortent du périmètre de la PR deviennent des issues `bug`
 (modèle `.github/ISSUE_TEMPLATE/bug.md`, avec l'URL de reproduction).
 
@@ -70,12 +86,12 @@ existent déjà sur `main` ou sortent du périmètre de la PR deviennent des iss
 
 ## 6. Tests de mutation (cycles `dette` uniquement)
 
-1. Si StrykerJS n'est pas encore en place : le mettre en place dans une PR séparée
-   (`chore(test): tests de mutation avec StrykerJS`), configuré sur `src/app/sim/**` avec un
-   script `npm run test:mutation`.
-2. Sinon : le lancer et écrire le score dans `../equipe/mutation/cNNN.json`
-   (`{"score": 71.2, "survivants": 14}`), puis `publier`.
-3. Regrouper les mutants survivants significatifs en une issue `dette`.
+Le workflow hebdomadaire `mutation.yml` mesure le score ; une session n'a pas le temps de le
+faire. Lire son dernier bilan (`../equipe/mutation/hebdo/`) :
+
+- bilan récent avec des mutants survivants significatifs dans les fichiers de la PR : les
+  regrouper en une issue `dette` si elle n'existe pas ;
+- bilan vide ou en échec : vérifier qu'une issue le suit, sinon la créer.
 
 ## Règles
 

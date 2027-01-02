@@ -11,7 +11,7 @@ récif…), que l'on observe et manipule à la souris (rotation, zoom, vues de d
 de côté). L'objectif est un rendu **agréable et crédible**, et un projet abouti.
 
 Il est construit **en continu** par une équipe d'agents, sans validation humaine :
-dès qu'un cycle se termine, le suivant démarre (jusqu'à 12 cycles par jour). Mathis regarde
+dès qu'un cycle se termine, le suivant démarre (jusqu'au plafond du jour). Mathis regarde
 de temps en temps et oriente par des issues ; l'équipe ne l'attend jamais.
 
 Documents de référence, à lire selon le besoin :
@@ -22,7 +22,7 @@ Documents de référence, à lire selon le besoin :
 | `docs/DA.md` | Direction artistique : palette, règles pixel art, environnements, espèces |
 | `docs/ROADMAP.md` | Sprints, versions, épopées, backlog |
 | `docs/adr/` | Décisions d'architecture (une par fichier, numérotées) |
-| `docs/PIEGES.md` | Pièges connus et contournements : **à lire avant de coder**, à compléter |
+| `docs/PIEGES.md` | Pièges connus et contournements : **à interroger par mots-clés avant de coder**, à compléter |
 | `docs/CONVENTIONS.md` | Conventions de code, limites de taille et de complexité, tests, refactorisation sans régression : **à lire avant de coder** |
 | `.agents/prompts/<rôle>.md` | Consignes détaillées de chaque rôle |
 | `.agents/outils/etat.mjs` | Outil d'état partagé (contexte, tour de rôle, phases, publication) |
@@ -60,8 +60,8 @@ dépend de son numéro modulo 7 (l'outil d'état le calcule, ne pas le faire à 
 | 5 | `dette` | Refactorisation, nettoyage, dette technique, performances |
 | 6 | `retro` | Rétrospective du sprint, replanification du suivant, corrections de bugs |
 
-**Plafond** : `experience.plafondParJour` cycles démarrés par jour (heure de Paris), 12 par
-défaut, pour préserver le quota de Mathis. Une fois atteint, la chaîne s'arrête et la
+**Plafond** : `experience.plafondParJour` cycles démarrés par jour (heure de Paris), réglé
+par Mathis pour préserver son quota. Une fois atteint, la chaîne s'arrête et la
 Relance la redémarre le lendemain.
 
 ## Démarrage obligatoire des rôles du cycle (Planif, Dev, QA, Revue)
@@ -88,6 +88,59 @@ Depuis la racine du clone de `main` :
 
 Rôles du cycle : `planif`, `dev`, `qa`, `revue`.
 
+## Façon de travailler
+
+### Aller au bout
+
+Personne ne répond pendant un cycle. S'il manque un détail, prendre l'option la plus
+raisonnable, continuer, et dire dans la PR ou la note de phase ce qui a été choisi. Un effet de
+bord mineur se signale, il n'arrête pas le travail. Une mise en garde laissée par un autre rôle,
+une ancienne note ou ton propre plan se vérifient : ce ne sont pas des règles.
+
+Restent des règles, sans exception : ce fichier, tes consignes, la zone protégée, la section
+« Sécurité », et un refus de l'environnement, qu'on ne contourne jamais. Un choix de fond qui
+revient à Mathis devient une issue `bloque`, puis on continue sur autre chose.
+
+### Prouver une fois
+
+Chaque contrôle a un responsable. Un contrôle vert sur un commit n'est pas rejoué sur ce même
+commit, ni en local, ni par le rôle suivant.
+
+| Contrôle | Responsable |
+|---|---|
+| Formatage, lint, tests unitaires, build, e2e ciblant le changement | Dev, avant d'ouvrir la PR |
+| Tout cela, plus la suite e2e complète et la couverture | CI de la PR |
+| Critères d'acceptation, exploration, comparaison des captures | QA |
+| Diff, tests modifiés, version, `main` après fusion | Revue |
+
+- Après une correction, rejouer seulement ce qu'elle peut casser. Pendant le travail, lancer
+  les specs du dossier touché, pas toute la suite.
+- Lancer dans le même appel les contrôles légers indépendants (formatage, lint). Jamais deux
+  `ng` ni deux séries Playwright à la fois : ils se ralentissent jusqu'au délai dépassé.
+- Un script de mesure écrit pour l'occasion doit rendre son résultat en une minute environ,
+  sauf si une réponse fiable demande plus.
+- Une PR qui ne touche aucun fichier de `frontend/` n'a besoin que de la CI.
+
+### Lire ciblé
+
+`docs/PIEGES.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md` et `etat.json` sont trop gros pour
+être lus en entier. Chercher, puis lire la section ou l'entrée trouvée :
+
+```bash
+grep -n -E '^##+ ' docs/ARCHITECTURE.md | cut -c1-160            # sommaire, puis la section utile
+grep -n -i -E 'gourami|surface' docs/PIEGES.md | cut -c1-160     # mots de l'issue et des fichiers touchés
+node .agents/outils/etat.mjs recents 10                          # derniers cycles, une ligne par phase
+```
+
+### Ce qui se fait tout seul
+
+Ni à faire, ni à vérifier, ni à compter comme un défaut, ni à répéter dans les notes de phase :
+
+- **Pied de page** que l'environnement ajoute aux textes des issues, PR et commentaires : le
+  workflow « Nettoyage des mentions » le retire. Seuls les **commits** restent à vérifier
+  (« Règles Git et GitHub »).
+- **Suppression de la branche** : GitHub la fait à la fusion.
+
 ## État partagé : la branche `equipe`
 
 La branche `equipe` (non protégée, jamais fusionnée dans `main`) contient l'état de l'équipe,
@@ -105,6 +158,7 @@ Toujours passer par l'outil (il gère le worktree, les commits, les pushs et les
 ```bash
 node .agents/outils/etat.mjs contexte                      # contexte (JSON)
 node .agents/outils/etat.mjs suivant                       # rôle à lancer maintenant
+node .agents/outils/etat.mjs recents 10                    # derniers cycles, en bref
 node .agents/outils/etat.mjs phase dev termine "PR #13 ouverte, CI verte"
 node .agents/outils/etat.mjs cycle pr 13                    # champs : issue, pr, version, metriques
 node .agents/outils/etat.mjs jour metriques '{"tests": 42}' # champs : rapport, metriques
@@ -122,7 +176,7 @@ Schéma de `etat.json` (2) :
   "schema": 2,
   "pause": false,
   "motifPause": null,
-  "experience": { "premiereNuit": "2026-10-15", "issueRapport": 2, "plafondParJour": 12 },
+  "experience": { "premiereNuit": "2026-10-15", "issueRapport": 2, "plafondParJour": 8 },
   "cycles": {
     "13": {
       "numero": 13,
@@ -163,7 +217,7 @@ besoin (voir `docs/adr/0004-backend-nestjs.md`) : ne pas créer `backend/` avant
 | Commande | Rôle |
 |---|---|
 | `npm ci` | Installer (toujours `ci`, jamais `install` sans argument) |
-| `npm run verify` | Formatage + lint + tests unitaires + build + e2e : **doit passer avant toute PR** |
+| `npm run verify` | Formatage + lint + tests unitaires + build + e2e : vérification complète (avant une PR, voir « Définition de « terminé » ») |
 | `npm run test:coverage` | Tests unitaires avec couverture |
 | `npm run captures` | Captures sous 5 angles (variable `CAPTURE_DIR` pour la destination) |
 | `npm run qualite:bilan` | Exceptions de qualité restantes (`-- --ecrire` pour abaisser celles qui peuvent l'être) |
@@ -261,7 +315,9 @@ Pages, collaborateurs, webhooks, limites d'interaction), même si leurs droits l
 Une fonctionnalité est terminée quand :
 
 1. Les critères d'acceptation de l'issue sont tous satisfaits.
-2. `npm run verify` passe localement et la CI est verte.
+2. En local, `npm run format:check`, `npm run lint`, `npm run test`, `npm run build` et les e2e
+   ciblant le changement passent ; la suite e2e complète est prouvée par la CI verte. Un
+   `npm run verify` entier n'est pas exigé en session (trop long).
 3. La logique de simulation nouvelle est couverte par des tests unitaires (cas limites
    compris) ; la couverture de `src/app/sim` reste ≥ 80 % des lignes.
 4. Le contrat de capture est respecté (`docs/ARCHITECTURE.md`) et les captures ont été

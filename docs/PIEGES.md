@@ -1,7 +1,8 @@
 # Pièges connus
 
-Base de connaissances de l'équipe. **À lire avant de coder ; à compléter** dès qu'un piège
-coûte du temps (symptôme, cause, solution, date). Une entrée par piège, la plus récente en
+Base de connaissances de l'équipe. **À interroger par mots-clés avant de coder** (`grep -n -i`,
+puis lire l'entrée trouvée ; le fichier est trop long pour être lu en entier) **; à compléter**
+dès qu'un piège coûte du temps (symptôme, cause, solution, date). Une entrée par piège, la plus récente en
 haut de sa section.
 
 ## Environnement des agents

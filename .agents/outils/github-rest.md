@@ -57,9 +57,6 @@ gh api repos/{owner}/{repo}/pulls/13/reviews -f event=COMMENT -F body=@/tmp/revu
 gh api -X PUT repos/{owner}/{repo}/pulls/13/merge -f merge_method=squash \
   -f commit_title="feat(render): caméra orbitale et préréglages (#13)" \
   -f commit_message="Closes #12" --jq .sha   # corps jamais vide (#297)
-
-# Supprimer la branche après fusion
-git push origin --delete nuit/2026-10-20-camera-orbitale
 ```
 
 Pour lire le code d'une PR, préférer git : `git fetch origin <branche>` puis
@@ -87,6 +84,15 @@ gh api 'repos/{owner}/{repo}/actions/workflows/deploy-pages.yml/runs?per_page=1'
 
 # Journaux d'un job en échec
 gh api "repos/{owner}/{repo}/actions/jobs/<job_id>/logs" | tail -100
+
+# Jobs d'une exécution, puis relance d'un seul job (annulé ou en échec par délai dépassé)
+gh api "repos/{owner}/{repo}/actions/runs/<run_id>/jobs?per_page=30" \
+  --jq '.jobs[] | {id, name, conclusion}'
+gh api -X POST "repos/{owner}/{repo}/actions/jobs/<job_id>/rerun"
+
+# Nombre de tests et couverture des lignes, depuis le job « … tests unitaires, build »
+gh api "repos/{owner}/{repo}/actions/jobs/<job_id>/logs" | sed 's/\x1b\[[0-9;]*m//g' \
+  | grep -E ' Tests +[0-9]|^[^|]*All files +\|'
 ```
 
 ## Tags et versions

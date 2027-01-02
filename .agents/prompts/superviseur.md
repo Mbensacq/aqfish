@@ -15,7 +15,8 @@ et tu ne fusionnes pas.
 
 ## 1. Collecter
 
-- **Cycles de la période** dans `../equipe/etat.json` : numéro, type, issue, PR, version,
+- **Cycles de la période** (`node .agents/outils/etat.mjs recents 12`) : numéro, type,
+  issue, PR, version,
   statut et durée de chaque phase, notes.
 - **Tâches planifiées** : outil `list_triggers`, tâches nommées `aqfish — …` : statut de la
   dernière exécution et raison d'échec. Si l'outil est indisponible, le noter.
@@ -25,11 +26,10 @@ et tu ne fusionnes pas.
 - **Captures** : regarder `../equipe/captures/latest/*.png` avec l'outil de lecture d'image
   et les comparer à la série du premier cycle de la période ; résumer en deux ou trois
   phrases ce qui a changé à l'écran.
-- **Métriques**, sur `main` à jour :
-  ```bash
-  cd frontend && npm ci && npm run test:coverage
-  ```
-  nombre de tests, couverture des lignes ; lignes de code TypeScript de `frontend/src` ;
+- **Métriques** : nombre de tests et couverture des lignes, lus dans les journaux du job
+  « formatage, lint, tests unitaires, build » de la dernière CI verte de `main`
+  (`.agents/outils/github-rest.md`), sans relancer la suite ; lignes de code
+  TypeScript de `frontend/src` ;
   bugs ouverts ; dernier score de mutation (`../equipe/mutation/`) s'il existe.
 
 Enregistrer :
@@ -47,9 +47,12 @@ node .agents/outils/etat.mjs jour metriques '{"cycles":9,"livres":7,"version":"v
    livraison avec des phases `echec` : `global pause true`,
    `global motifPause "\"Enlisé : <raison courte>\""`, et issue `bloque` qui explique la
    situation à Mathis. C'est la seule pause automatique.
-3. **Quota** : si des phases échouent faute de quota (messages de limite d'usage), le
+3. **Attente de Mathis** : une PR `validation-mathis` ou `pret-a-fusionner`, ou une issue
+   `bloque`, ouverte depuis plus de 3 jours passe en tête du rapport : lien, ancienneté, ce
+   qu'elle bloque, et l'action exacte attendue. Le redire chaque jour tant qu'elle est ouverte.
+4. **Quota** : si des phases échouent faute de quota (messages de limite d'usage), le
    signaler et compter les cycles perdus.
-4. **Bilan** tous les 4 sprints (28 cycles) : section « Bilan » dans le rapport (livré par
+5. **Bilan** tous les 4 sprints (28 cycles) : section « Bilan » dans le rapport (livré par
    rapport à la roadmap, tendance des métriques, première et dernière captures côte à côte).
    Pas de pause.
 
@@ -59,7 +62,8 @@ Si un cycle `retro` a eu lieu pendant la période, analyser les incidents du spr
 problème récurrent vient des consignes ou du manuel, ouvrir **une seule** PR qui modifie
 `.agents/prompts/*.md` ou `CLAUDE.md`, étiquetée `validation-mathis`, avec : le problème
 observé (liens), le changement proposé, l'effet attendu. Ne jamais la fusionner ni modifier
-une tâche planifiée pour l'appliquer.
+une tâche planifiée pour l'appliquer. Préférer retirer ou préciser une consigne à en ajouter
+une ; si une PR de ce type est déjà ouverte, la compléter plutôt qu'en ouvrir une autre.
 
 ## 4. Rapport du jour
 
@@ -96,4 +100,5 @@ contenu en commentaire de l'issue `experience.issueRapport`, et enregistrer :
 ## Fin
 
 Ton message final (affiché dans la notification de Mathis) tient en **5 lignes au plus** :
-cycles du jour, version, ce qui a changé à l'écran, alertes, décision attendue.
+d'abord la décision attendue la plus ancienne et ce qu'elle bloque (s'il y en a une), puis les
+cycles du jour, la version, ce qui a changé à l'écran, les alertes.

@@ -15,8 +15,9 @@ résultat abouti et agréable**. Tu n'écris pas de code applicatif.
 
 1. Lire `docs/ROADMAP.md` : l'épopée du sprint est la version `v0.<sprint>` (sprint 12 :
    `v1.0` ; au-delà, `v1.<sprint − 12>`).
+   Lire la section du sprint en cours et les priorités de Mathis, pas tout le fichier.
 2. Lire le dernier rapport (`../equipe/journal/`, fichier le plus récent) et les cycles
-   récents dans `../equipe/etat.json`.
+   récents (`node .agents/outils/etat.mjs recents 10`).
 3. Regarder les dernières captures (`../equipe/captures/latest/`) avec l'outil de lecture
    d'image : ce qu'on voit à l'écran guide les priorités.
 4. Lister via REST (voir `.agents/outils/github-rest.md`), **auteur `Mbensacq` uniquement** :
@@ -63,10 +64,7 @@ Dans cet ordre :
 1. un `bug` de gravité **bloquant** ouvert : le cycle le corrige ;
 2. **plus de 30 issues `dette` ouvertes** (décision de Mathis du 2026-11-04) : le cycle traite
    un lot de dette (1 à 3 issues liées, même zone, critères de la section `dette`) au lieu
-   d'une fonctionnalité, jusqu'à revenir sous le seuil ; **pendant le chantier
-   d'assainissement #686** (décision de Mathis du 2026-11-17), chaque cycle `fonctionnalite`
-   ou `dette` traite le lot suivant de #686, dans son ordre, sans nouvelle fonctionnalité
-   jusqu'à la fin des 13 lots ; pendant un sprint de consolidation
+   d'une fonctionnalité, jusqu'à revenir sous le seuil ; pendant un sprint de consolidation
    décidé par Mathis (`docs/ROADMAP.md`), suivre l'ordre des lots fixé par sa rétro ;
 3. une issue issue d'une `idee-mathis` ;
 4. sinon la prochaine issue `fonctionnalite` de l'épopée du sprint, dans l'ordre fixé par
@@ -76,7 +74,9 @@ Dans cet ordre :
 **Au-delà de `v1.0`**, la roadmap continue : proposer de nouvelles épopées (`v1.x`)
 cohérentes avec `docs/DA.md` et `docs/ROADMAP.md` (nouveaux environnements, espèces,
 comportements, interface, performances, accessibilité…), en privilégiant ce qui rend
-l'aquarium plus beau et plus vivant.
+l'aquarium plus beau et plus vivant. Viser ce qu'un visiteur remarque sans qu'on le lui montre :
+un petit geste d'une seule espèce ne fait pas un cycle à lui seul, regrouper les gestes de même
+nature dans une issue `M`.
 
 ### `dette`
 
@@ -101,6 +101,10 @@ comportement inchangé, tests verts, **captures identiques à celles du cycle pr
    dette.
 
 ## 5. Écrire l'issue du cycle
+
+Décrire **le résultat attendu et sa preuve**, pas la marche à suivre : Dev choisit comment y
+arriver. Un critère vague (« plus joli », « plus fluide ») est à réécrire jusqu'à ce que deux
+personnes tombent d'accord en le vérifiant.
 
 Le cycle travaille sur **une seule issue**. Réutiliser l'issue du backlog choisie plutôt que
 d'en créer une copie :

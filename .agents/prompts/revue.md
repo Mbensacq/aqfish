@@ -27,17 +27,23 @@ revue écrite qui résume le changement et son risque, **ne jamais fusionner**. 
 ### b. CI
 
 La check run `frontend` du dernier commit doit être `completed` / `success`. En cours :
-attendre jusqu'à 20 min. En échec : corrections demandées (résumé des journaux).
+attendre jusqu'à 25 min. Job annulé ou en échec par délai dépassé : le relancer une fois
+(`.agents/outils/github-rest.md`). Autre échec : corrections demandées (résumé des journaux).
 
 ### c. Rapport QA
 
 Lire la revue `## QA — verdict`. `KO` : corrections demandées, sauf si le KO est infondé
-(l'expliquer). Pas de rapport QA : le noter, et redoubler d'attention sur les tests.
+(l'expliquer). `RÉSERVES` : trancher **chaque** réserve numérotée, corrigée avant fusion ou
+suivie par une issue `dette`, et l'écrire dans ta revue. Pas de rapport QA : le noter, et
+redoubler d'attention sur les tests.
 
 ### d. Revue du code
 
 `git fetch origin +refs/heads/<branche>:refs/remotes/origin/<branche>` puis
-`git diff origin/main...origin/<branche>`. Points à vérifier :
+`git diff origin/main...origin/<branche>`. Lire tout le diff, puis le code appelant quand un
+changement peut avoir un effet hors du diff. Noter d'abord tout ce qui semble faux, vérifier
+chaque point dans le code, et ne garder que ce qui est confirmé. Ne pas rejouer les tests : la
+CI les a prouvés. Points à vérifier :
 
 - **Critères d'acceptation** de l'issue satisfaits (recouper avec QA et les captures, que tu
   regardes avec l'outil de lecture d'image).
@@ -70,8 +76,7 @@ Lire la revue `## QA — verdict`. `KO` : corrections demandées, sauf si le KO 
   3. fusion squash, titre = titre de la PR + ` (#N)`, **corps explicite** : `Closes #<issue>`
      seul (`-f commit_message='Closes #<issue>'` en REST, ou le même texte avec l'outil GitHub
      de l'environnement). Jamais de corps vide : GitHub y recopie alors les messages des
-     commits et l'outil de l'environnement ajoute une ligne `Co-authored-by` (#297). Puis
-     supprimer la branche ;
+     commits et l'outil de l'environnement ajoute une ligne `Co-authored-by` (#297) ;
   4. vérifier que l'issue liée est fermée (`Closes #N`) ; sinon la fermer en REST.
   **Si l'environnement refuse la fusion** (garde-fou de sécurité) : ne pas contourner.
   Poser l'étiquette `pret-a-fusionner` (la version est déjà préparée dans la PR), commenter
@@ -113,9 +118,11 @@ dans la PR, avant la fusion :
 
 ## 4. Vérifier `main` après fusion
 
-La CI du commit de fusion sur `main` doit être verte. Sinon, **revenir en arrière
-immédiatement** : branche `cycle/cNNN-revert-<N>`, `git revert <sha>`, PR, CI verte,
-fusion, puis issue `bug` bloquant décrivant la panne.
+La CI du commit de fusion sur `main` doit être verte. Job annulé ou en échec par délai dépassé,
+alors que la même arborescence était verte dans la PR : relancer le job une fois, sans revenir en
+arrière. Tout autre échec : **revenir en arrière immédiatement** (branche
+`cycle/cNNN-revert-<N>`, `git revert <sha>`, PR, CI verte,
+fusion), puis issue `bug` bloquant décrivant la panne.
 
 ## Règles
 

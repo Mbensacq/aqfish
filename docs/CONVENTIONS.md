@@ -173,7 +173,8 @@ Règles :
    actuel, y compris ses bizarreries (à signaler dans une issue, pas à corriger en passant).
 3. Petits pas, chacun vert : extraire, renommer, déplacer. Un déplacement pur de code et sa
    modification ne vont pas dans le même commit.
-4. Vérifier : `npm run verify`, empreintes inchangées, captures identiques.
+4. Vérifier : contrôles locaux de `CLAUDE.md` (« Définition de « terminé » »), empreintes
+   inchangées, captures identiques.
 5. Abaisser les exceptions de qualité (`npm run qualite:bilan -- --ecrire`) et mettre à jour
    `docs/ARCHITECTURE.md`.
 
