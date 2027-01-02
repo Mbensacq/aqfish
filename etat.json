@@ -21838,10 +21838,10 @@
           "note": "Issue #26 : mutants de bilan.ts (S), échangé avec #1323 (bilan du 03/01 pas encore publié) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T07:12:09.558Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T07:51:24.684Z",
+          "note": "PR #1493, CI verte : bilan.ts 91,19 % → 97,32 % de mutants tués (7 équivalents listés) ; spec et PIEGES seulement ; e2e en CI seulement, captures à comparer à c603 par QA ; commit d'état « dev en-cours » parti sous l'auteur par défaut de l'environnement ; pied d'attribution ajouté d'office à la PR"
         }
       },
       "metriques": {}
