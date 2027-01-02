@@ -21734,6 +21734,12 @@
           "debut": "2027-01-01T23:44:47.788Z",
           "fin": "2027-01-02T00:14:04.235Z",
           "note": "PR #1489, CI verte : feuille de route v1.74/v1.75 ; #120 point 1 déjà vrai sur main, prouvé par 4 tests e2e (aucun code modifié) ; captures non comparées à l'octet (à faire par QA) ; verify local partiel (format, lint, granules.spec), reste par la CI ; pied Generated ajouté à la PR par l'environnement ; commit « dev en-cours » sur equipe signé par l'identité par défaut (identité posée après)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T00:14:53.640Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
