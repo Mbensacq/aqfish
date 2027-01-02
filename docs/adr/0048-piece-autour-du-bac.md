@@ -73,9 +73,15 @@ séparées aussi par la teinte (gris et brun).
 
 - **Tache de la fenêtre** (ADR 0083) : ses tons `sableSombre` et `sableOmbre` se perdaient sur
   ce sol ; elle prend `sable` et `sableSombre`, un cran plus clair que le parquet.
-- **Nuit** : sous la lune, le parquet plus clair prenait exactement le ton de la façade du
+- **Nuit, aube et crépuscule** : sous la lune, le parquet plus clair prenait exactement le ton de la façade du
   meuble (`eauNuit`), qui s'y perdait. Il a son propre maillage (`piece-parquet`) et un
-  matériau assombri selon l'intensité du jour (`floorLight`, 40 % en pleine nuit, 1 en plein
-  jour) : la nuit garde son sol sombre d'avant.
+  matériau assombri selon l'intensité du jour (`floorLight`) : la nuit garde son sol sombre
+  d'avant. À 6 h et 18 h (intensité 0,5), la teinte du crépuscule ramenait encore les deux
+  lames et la façade au même ton (`#44323d`) avec une rampe linéaire. `floorLight` a donc un
+  palier à 22 % jusqu'à l'intensité 0,5, puis une rampe jusqu'à 1 en plein jour. Une rampe
+  finie plus tôt (intensité 0,9) déplaçait le défaut à 17 h 36, pendant le fondu de la lampe.
+- **Limite** : vers 18 h 30 et 19 h (5 h et 5 h 30), les lames se fondent en un seul ton
+  sombre, le meuble reste détaché. Il faudrait un sol plus clair à 19 h qu'à 18 h pour garder
+  deux tons aux deux heures.
 - **Écarté** : `rocheSombre` et `verreSombre`, sol resté sombre et nuit inchangée sans code de
   plus, mais une lame sur deux devient verte et se lit comme de la mousse ou de la pierre.

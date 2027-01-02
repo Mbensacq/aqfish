@@ -3122,7 +3122,12 @@ true })`) : au niveau de la cible, Chromium appelle les écouteurs de capture d'
 - **Deux tons distincts le jour se confondent la nuit** (cycle 605, #1494) : un parquet en
   `roche` et `sableOmbre`, lisible à midi, tombait à minuit sur `eauNuit`, le ton de la façade
   du meuble, dont le contour disparaissait. La passe palette a peu de tons sombres : après tout
-  changement de teinte dans la pièce, regarder aussi `three-quarter-piece-minuit`. (2027-01-02)
+  changement de teinte dans la pièce, regarder aussi `three-quarter-piece-minuit`. Même défaut
+  à l'aube et au crépuscule (cycle 606) : à `heure=6` et `heure=18`, lames et façade tombaient
+  sur `#44323d`, sans qu'aucune capture de la série le montre. Balayer `heure=` de 5 à 7 et de 17 à 20 par
+  demi-heure et compter les tons d'une zone du sol, puis par 3 minutes entre 17 h 30 et 18 h :
+  la lampe du bac s'y éteint en fondu et relève l'intensité, donc le soir n'est pas symétrique
+  du matin, et une courbe qui corrige 18 h peut déplacer le défaut à 17 h 36. (2027-01-02)
 - **Une couleur ajoutée à la palette commune change les images des autres environnements**
   (cycle 50, #148) : deux bleus pour l'eau du récif ont capté, dans les captures du bac
   tropical au crépuscule, l'eau de lune (35 946 pixels) et des néons (396 pixels). Une

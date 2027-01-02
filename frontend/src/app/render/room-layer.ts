@@ -75,7 +75,7 @@ import { FACES } from './rock-model';
 
 /** Couleurs de chaque partie, teinte 0 puis teinte 1 (palette du projet, `docs/DA.md`). */
 export const ROOM_COLORS: Readonly<Record<RoomPart, readonly [string, string]>> = {
-  // Deux tons proches, gris et brun (#1494) : des lames, pas des taches noires. Assombri la nuit
+  // Deux tons proches, gris et brun (#1494) : des lames, pas des taches noires. Sombre hors du jour
   // (`floorLight`) : sinon, il prendrait le ton de la façade du meuble, qui s'y perdrait.
   parquet: [PALETTE.roche, PALETTE.sableOmbre],
   // Murs latéraux (#324) en teinte 1, le fond de la scène : l'eau y garde sa teinte (ADR 0048).
@@ -205,7 +205,7 @@ function createGeometry(data: RoomMeshData): BufferGeometry {
 export class RoomLayer implements SceneLayer {
   readonly object = new Object3D();
   private readonly material = new MeshLambertMaterial({ vertexColors: true });
-  /** Parquet (#1494) : éclairé comme le meuble, assombri en plus la nuit (`floorLight`). */
+  /** Parquet (#1494) : éclairé comme le meuble, assombri hors du jour (`floorLight`). */
   private readonly floorMaterial = new MeshLambertMaterial({ vertexColors: true });
   /**
    * Mur en couleurs plates, non éclairé : éclairé de face par le seul ciel, il tombait sur le

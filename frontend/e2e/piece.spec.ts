@@ -32,6 +32,29 @@ async function openPanel(page: Page): Promise<void> {
   await expect(page.locator('section.control-panel')).toBeVisible();
 }
 
+interface Zone {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Part des pixels d'une couleur `#rrggbb` exacte dans une zone de la capture. */
+function shareIn(shot: Buffer, zone: Zone): (hex: string) => number {
+  const { width, rgba } = decodePng(shot);
+  return (hex) => {
+    const target = Number.parseInt(hex.slice(1), 16);
+    let count = 0;
+    for (let y = zone.y; y < zone.y + zone.height; y++) {
+      for (let x = zone.x; x < zone.x + zone.width; x++) {
+        const i = (y * width + x) * 4;
+        if (((rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2]) === target) count++;
+      }
+    }
+    return count / (zone.width * zone.height);
+  };
+}
+
 test.describe('Pièce autour du bac (#187)', () => {
   test.setTimeout(180_000);
 
@@ -115,4 +138,20 @@ test.describe('Pièce autour du bac (#187)', () => {
     for (const share of await planks(12)) expect(share).toBeGreaterThan(0.15);
     for (const share of await planks(0)) expect(share).toBeLessThan(0.02);
   });
+
+  // Aube et crépuscule (#1494) : la teinte du ciel ramenait les lames au ton de la façade.
+  for (const hour of [6, 18]) {
+    test(`parquet à ${hour} h (#1494) : sombre, le meuble s’en détache`, async ({ page }) => {
+      const errors = await open(page, `?capture=1&seed=42&time=1&piece=1&heure=${hour}`);
+      const shot = await canvasShot(page);
+      expect(errors).toEqual([]);
+      // Trois-quarts : sol devant le mur de gauche, hors du meuble et de la tache de la fenêtre.
+      const floor = shareIn(shot, { x: 0, y: 610, width: 380, height: 110 });
+      const cabinet = shareIn(shot, { x: 480, y: 560, width: 80, height: 80 });
+      expect(cabinet('#44323d')).toBeGreaterThan(0.8);
+      expect(floor('#44323d')).toBeLessThan(0.01);
+      // Deux tons sombres de lames, pas un aplat.
+      for (const tone of ['#1c1c22', '#141418']) expect(floor(tone)).toBeGreaterThan(0.1);
+    });
+  }
 });
