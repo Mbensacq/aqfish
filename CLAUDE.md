@@ -66,7 +66,13 @@ Relance la redémarre le lendemain.
 
 ## Démarrage obligatoire des rôles du cycle (Planif, Dev, QA, Revue)
 
-Depuis la racine du clone de `main` :
+Depuis la racine du clone de `main`, **avant toute commande qui crée un commit** (dont
+`etat.mjs phase`), régler l'identité Git, y compris pour le Superviseur et la Relance :
+
+```bash
+git config user.name "Mathis BENSACQ"
+git config user.email "126905623+Mbensacq@users.noreply.github.com"
+```
 
 1. `node .agents/outils/etat.mjs contexte` : prépare le worktree `../equipe` et affiche
    `cycle`, `sprint`, `type`, `pause`, `prochain` (rôle dont c'est le tour), `cycleCourant`.
