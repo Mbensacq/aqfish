@@ -7,6 +7,7 @@ import {
   MAX_REVIEW_POINTS,
   OVERFEEDING_PELLETS,
   REVIEW_ORDER,
+  describedWorldReview,
   tankReview,
   worldReview,
   type ReviewInput,
@@ -238,5 +239,85 @@ describe('bilan : refuge des alevins (#823)', () => {
       }
       expect(worldReview(world).some((point) => point.id === 'fry')).toBe(flagged);
     }
+  });
+});
+
+describe('bilan : valeurs et textes exacts (#26)', () => {
+  it('sans animal, ni charge ni volume ne donnent de point de densité', () => {
+    const empty = { animals: 0, averageHunger: null, species: [] };
+    expect(tankReview(input({ ...empty, load: DENSITY_THRESHOLDS.bad * LITERS }))).toEqual([]);
+    expect(tankReview(input({ ...empty, load: 0, liters: NaN }))).toEqual([]);
+  });
+
+  it('azote : un composé critique passe devant ceux à surveiller, sinon l’ammoniaque d’abord', () => {
+    const nitrogen = (levels: { ammonia: number; nitrite: number; nitrate: number }) =>
+      tankReview(input({ sample: { ...DEFAULT_WATER_SAMPLE, ...levels } })).map((p) => [
+        p.severity,
+        p.title,
+        p.measure,
+      ]);
+    expect(nitrogen({ ammonia: 1, nitrite: 0.25, nitrate: 40 })).toEqual([
+      [
+        'critique',
+        'Nitrates accumulés',
+        'Nitrates à 40,0 mg/L (à garder sous 20 mg/L) : résidu du filtre, que seuls les changements d’eau retirent',
+      ],
+    ]);
+    expect(nitrogen({ ammonia: 1, nitrite: 0.25, nitrate: 20 })).toEqual([
+      [
+        'attention',
+        'Ammoniaque trop présente',
+        'Ammoniaque à 1,00 mg/L (à garder sous 1 mg/L) : déchets toxiques que le filtre n’arrive pas à transformer',
+      ],
+    ]);
+  });
+
+  it('excès de nourriture : la faim moyenne mesurée et le seuil de faim sont cités', () => {
+    const [point] = tankReview(input({ averageHunger: 0.2, pellets: OVERFEEDING_PELLETS }));
+    expect(point.measure).toBe('15 granulés non mangés dans l’eau, faim moyenne à 20 %');
+    expect(point.action).toBe(
+      'Attendre que les granulés soient mangés : l’excès pollue l’eau (sous 70 % de faim, les animaux n’ont pas besoin d’être nourris)',
+    );
+  });
+
+  it('un seul mélange à risque : au singulier, à surveiller', () => {
+    const mixes = [{ first: 'neon', second: 'gourami', reason: 'predateur' }] as const;
+    expect(tankReview(input({ mixes }))).toEqual([
+      {
+        id: 'compatibility',
+        severity: 'attention',
+        title: 'Espèces mal assorties',
+        measure: '1 mélange à risque : néons et gouramis nains (prédateur)',
+        action: 'Retirer l’une des espèces : Réglages, Population',
+      },
+    ]);
+  });
+
+  it('dureté : une seule mesure invalide suffit à rendre le point critique', () => {
+    // Le néon lit la GH (invalide ici), le poisson-clown le KH (mesuré, mais trop bas).
+    const hardness = { gh: NaN, kh: 1 };
+    const [clown] = tankReview(input({ species: ['clown'], hardness }));
+    expect([clown.id, clown.severity]).toEqual(['hardness', 'attention']);
+    const [both] = tankReview(input({ species: ['neon', 'clown'], hardness }));
+    expect([both.id, both.severity]).toEqual(['hardness', 'critique']);
+    expect(both.measure).toBe('mesure invalide (état de l’eau abîmé)');
+  });
+
+  it('un seul alevin à l’abri : au singulier', () => {
+    expect(tankReview(input({ fry: { fry: 3, sheltered: 1 } }))[0].measure).toMatch(
+      /^1 alevin sur 3 /,
+    );
+  });
+
+  it('dans le monde : les espèces présentes sont lues, chacune une fois', () => {
+    const world = cloneWorld(createWorld(4, [{ species: 'neon', count: 3 }]));
+    world.water = { ...world.water, gh: 20 };
+    const review = worldReview(world);
+    expect(review.map((point) => [point.id, point.measure])).toEqual([
+      ['hardness', 'Dureté (GH) (minéraux dissous) à 20,0 °dGH, néons : 1 – 12 °dGH'],
+    ]);
+    const described = describedWorldReview(world);
+    expect(described).toMatchObject(review);
+    expect(described[0].texts.title.key).toBe('hardness.title');
   });
 });
