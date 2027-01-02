@@ -1901,6 +1901,14 @@ src/app/core --reporter=./scripts/durees-tests.mjs` (liste ceux restés sur le d
   sans fenêtre achevée la suite ne fait rien), `hunt < 0` et `clutch >= 0` qui la doublent, la
   sortie sans mangeur (chance nulle), `liters >= 0`, `each > 0` (constante de 3 L) et
   `<= chance` (égalité introuvable en flottant). (2027-01-01)
+- **Mutants de `bilan.ts` : sept équivalents** (cycle 604, #26) : 91,19 % (et non les 80,36 % du
+  bilan du 29/11) → 97,32 % (261 mutants comptés, 254 tués, 47 s). Pour « une seule mesure
+  invalide suffit » (`some` contre `every`), il faut deux espèces qui ne lisent pas la même dureté :
+  néon (GH) et poisson-clown (KH). Équivalents, à ne pas rechercher : `liters >= 0` (à 0 L, la
+  densité n'est déjà pas finie), `worst.severity === null` et `row !== undefined` (gardes de type,
+  toujours satisfaites), la sortie `hardness === undefined` (deux mutants : sans dureté, aucune
+  ligne de comparaison) et la garde `fry.fry > 0` (deux mutants : 0 alevin sur 0 est déjà « à
+  l'abri » ; seul un effectif `NaN`, impossible pour un compte, les distinguerait). (2027-01-02)
 - **Tests de mutation : délais explicites sous code instrumenté** (#66) : le code instrumenté
   par Stryker est ~5 à 10 fois plus lent. `testTimeout` ne suffit pas : un délai explicite
   (`it(nom, fn, 15_000)`, y compris `it.each(table)(nom, fn, 15_000)`) prime sur la
