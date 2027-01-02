@@ -1,7 +1,6 @@
-# Captures du cycle 606
+# Captures du cycle 607
 
-- Branche : `cycle/c605-parquet` (PR #1495)
-- Commit : 53ab2ce (code) ; d5e0c32 ajoute seulement un test e2e
+- Branche : `cycle/c607-mutants-room-layout` (PR #1496)
+- Commit : 8a2e4103
 - Graines et temps : ceux du harnais `e2e/captures.spec.ts`
-- 251 images, toutes identiques à l'octet à c605 (aucune série n'est prise à 6 h ou 18 h)
-- Balayage des heures : `../c606-qa/balayage-heures.png`
+- 251 images, toutes identiques à l'octet à la série précédente (c606)
