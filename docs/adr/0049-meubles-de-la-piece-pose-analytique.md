@@ -63,4 +63,5 @@ gestes, même pose. La pièce reste purement graphique.
   et le picking du parquet restent à faire ; le modèle, la pose, la sauvegarde et le rendu
   sont prêts pour eux.
 - Le redimensionnement du bac ou du meuble ne relâche ni ne refuse rien : un élément peut se
-  retrouver contre ou dans un meuble plus large (comme le décor du bac, ADR 0046).
+  retrouver contre ou dans un meuble plus large (comme le décor du bac, ADR 0046). Remplacé par
+  l'ADR 0234 : les éléments gênés sont déplacés.

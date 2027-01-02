@@ -207,12 +207,12 @@ const VOXELS_PER_METER = Math.round(1 / ROOM_VOXEL);
  * Arrondi au centimètre (`ROOM_VOXEL`), par division : `-1.4` reste `-1.4` (multiplier par
  * 0,01 donnerait `-1.4000000000000001`, et une pose enregistrée qui ne se relit pas égale).
  */
-function snap(value: number): number {
+export function snap(value: number): number {
   return Math.round(value * VOXELS_PER_METER) / VOXELS_PER_METER;
 }
 
 /** Tolérance des comparaisons de cotes (les cotes sont des multiples du centimètre). */
-const EPS = 1e-6;
+export const EPS = 1e-6;
 
 /**
  * Coins (x, z) d'un rectangle local tourné de `quarter` quarts de tour (sens direct vu de
@@ -268,7 +268,7 @@ export function roomItemBox(item: RoomItem): FurnitureBox {
 export type Footprint = Pick<FurnitureBox, 'minX' | 'maxX' | 'minZ' | 'maxZ'>;
 
 /** Vrai si les emprises au sol de `a` et `b` ont un intérieur commun (se toucher est permis). */
-function footprintsOverlap(a: Footprint, b: Footprint): boolean {
+export function footprintsOverlap(a: Footprint, b: Footprint): boolean {
   return (
     a.minX < b.maxX - EPS && a.maxX > b.minX + EPS && a.minZ < b.maxZ - EPS && a.maxZ > b.minZ + EPS
   );
@@ -378,7 +378,7 @@ export function carriedBy(items: readonly RoomItem[], index: number): Set<number
 }
 
 /** Élément `item` à l'élévation `elevation` (clé omise au sol). */
-function atElevation(item: RoomItem, elevation: number): RoomItem {
+export function atElevation(item: RoomItem, elevation: number): RoomItem {
   const { kind, x, z, quarter } = item;
   return elevation > EPS ? { kind, x, z, quarter, elevation } : { kind, x, z, quarter };
 }
@@ -465,7 +465,7 @@ function requestRefusal(
  * Refus de l'emprise au sol : hors de la pièce (au-delà des marges), sur le meuble du bac,
  * devant la porte, sur un meuble support ou un bac posé (`obstacles`).
  */
-function footprintRefusal(
+export function footprintRefusal(
   box: Footprint,
   dims: TankDimensions,
   obstacles: readonly Footprint[],
@@ -491,6 +491,11 @@ function footprintRefusal(
   return null;
 }
 
+/** Hauteur libre sous les poutres, comptée depuis le parquet, en mètres (#336). */
+export function roomHeadroom(room: Room, dims: TankDimensions): number {
+  return clampRoom(room).cabinetHeight + roomInterior(dims).beamY;
+}
+
 /**
  * Élément `candidate` tombé sur le parquet ou sur le plus haut des éléments `others` que son
  * emprise chevauche, ou refus : pose sur une plante, dessus plus haut que le dessous des
@@ -510,10 +515,9 @@ function landedItem(
   if (support && !ROOM_CATALOG[support.kind].supports) {
     return 'sur-plante';
   }
-  const { cabinetHeight } = clampRoom(room);
   const top = elevation + ROOM_CATALOG[candidate.kind].height / 100;
   // Dessus borné sous les poutres (#336) : une pile ne monte jamais dans le plafond.
-  if (top > cabinetHeight + roomInterior(dims).beamY + EPS) {
+  if (top > roomHeadroom(room, dims) + EPS) {
     return 'trop-haut';
   }
   const placed = atElevation(candidate, elevation);

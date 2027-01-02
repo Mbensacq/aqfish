@@ -4,6 +4,7 @@ import { environmentById, isEnvironmentId } from '../../sim/environment';
 import { switchEnvironment } from '../../sim/environment-worlds';
 import { DEFAULT_POND_SHAPE, type PondShape } from '../../sim/pond-shape';
 import { setPondShapeInPlace } from '../../sim/pond-reshape';
+import { isRoomAvailable } from '../../sim/room';
 import { ROOM_ANIMAL_CAP, roomAnimalCount } from '../../sim/room-limits';
 import { tankResizeRefusal } from '../../sim/room-state';
 import { sameDimensions, type TankDimensions } from '../../sim/tank';
@@ -11,6 +12,7 @@ import { clampTankDimensionsIn } from '../../sim/tank-limits';
 import { setTankDimensionsInPlace } from '../../sim/tank-resize';
 import type { MutableWorld } from '../../sim/world-types';
 import type { AquariumProbe } from './aquarium-probe';
+import type { RoomEditingController } from './room-editing-controller';
 import type { RoomLayoutController } from './room-layout-controller';
 import type { TankReadoutsController } from './tank-readouts-controller';
 import type { TankRoomController } from './tank-room-controller';
@@ -33,6 +35,8 @@ export interface TankPlacePorts {
   >;
   /** Refus lisible au catalogue de la pièce (#311). */
   refuse: RoomLayoutController['refuse'];
+  /** Éléments de la pièce, remis en place quand le bac change de dimensions (#200). */
+  readonly roomEdit: Pick<RoomEditingController, 'tankResized'>;
   /** Termine une chute de décor en cours (#170). */
   finishDrop(): void;
   /** Temps simulé de l'image affichée, en secondes. */
@@ -116,7 +120,8 @@ export class TankPlaceController {
    * Règle les dimensions du bac (issue #171, ADR 0047) : bornées, le décor ramené dans le bac,
    * poissons et granulés gardés dans l'eau (`setTankDimensionsInPlace`), puis la vue recréée
    * et la caméra recadrée sur le préréglage actif (la vue par défaut si l'utilisateur l'avait
-   * quitté). La sélection du décor est conservée ; le monde est enregistré aussitôt. Sans
+   * quitté). Les meubles de la pièce que le nouveau bac gêne sont déplacés (#200, ADR 0234).
+   * La sélection du décor est conservée ; le monde est enregistré aussitôt. Sans
    * effet en mode capture (`bac=`), avant le démarrage, hors d'un environnement réglable ou à
    * dimensions inchangées.
    */
@@ -140,6 +145,10 @@ export class TankPlaceController {
     const applied = setTankDimensionsInPlace(world, dims);
     if (applied === null || sameDimensions(applied, previous)) {
       return;
+    }
+    // La pièce est celle du bac tropical : les autres bacs réglables n'y touchent pas.
+    if (isRoomAvailable(world.environment)) {
+      ports.roomEdit.tankResized();
     }
     const selection = ports.decorSelection();
     this.reshaped(world, () => {
