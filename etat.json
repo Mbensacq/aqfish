@@ -21965,6 +21965,24 @@
         }
       },
       "metriques": {}
+    },
+    "608": {
+      "numero": 608,
+      "date": "2027-01-02",
+      "debut": "2027-01-02T15:13:52.913Z",
+      "type": "retro",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T15:13:52.913Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
