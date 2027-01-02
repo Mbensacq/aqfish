@@ -21958,10 +21958,10 @@
           "note": "Verdict OK, 0 bug, mutation 90,15 %, 251 captures identiques ; pied d'attribution ajouté d'office à la revue et à la PR #1496 (non retirable)"
         },
         "revue": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T14:26:29.755Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T15:12:48.046Z",
+          "note": "PR #1496 fusionnée → v1.75.4, CI de main verte, release publiée ; aucune corrective ; pied d'attribution encore présent sur le corps de la PR #1496 (ajouté d'office par l'environnement) ; commits d'état planif et qa du cycle 607 sous un mauvais auteur sur equipe ; #1444 (validation-mathis) à fusionner par Mathis avant le 03/01 02:17 UTC ; #1414, #1399, #1317 et #939 attendent Mathis"
         }
       },
       "metriques": {}
