@@ -21796,10 +21796,10 @@
       "version": null,
       "phases": {
         "planif": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T04:39:56.405Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T04:40:48.204Z",
+          "note": "Issue #200 : meubles reposés au redimensionnement et échelle des plantes (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         }
       },
       "metriques": {}
