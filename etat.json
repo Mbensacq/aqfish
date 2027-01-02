@@ -21980,6 +21980,12 @@
           "debut": "2027-01-02T15:13:52.913Z",
           "fin": "2027-01-02T15:14:57.908Z",
           "note": "Issue #1497 : rétro du sprint 87, plan v1.76 ; Dev : ROADMAP et #99 point 3 (S) ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC ; commit « planif en-cours » sur equipe sous l'identité par défaut (identité posée après, non réécrit)"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T15:15:51.853Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
