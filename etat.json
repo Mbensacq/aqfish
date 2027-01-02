@@ -21950,6 +21950,12 @@
           "debut": "2027-01-02T13:31:09.267Z",
           "fin": "2027-01-02T14:02:41.822Z",
           "note": "PR #1496 : mutants de room-layout.ts (lignes 1-282), 64,02 % → 90,15 %, 26 équivalents, CI verte ; suite unitaire complète et e2e en CI seulement ; pied d'attribution ajouté d'office par l'environnement à la PR (à retirer)"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T14:03:38.779Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
