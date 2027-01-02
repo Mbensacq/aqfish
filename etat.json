@@ -21872,6 +21872,12 @@
           "debut": "2027-01-02T09:27:16.904Z",
           "fin": "2027-01-02T09:28:14.406Z",
           "note": "Issue #1494 : parquet moins contrasté (S) ; prend le créneau défaut visible, #1323 attend le bilan du 03/01 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
+        },
+        "dev": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T09:30:15.145Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
