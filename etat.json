@@ -21776,6 +21776,12 @@
           "debut": "2027-01-02T03:15:20.495Z",
           "fin": "2027-01-02T03:52:55.984Z",
           "note": "Verdict RÉSERVES (caudale hors paroi, partiel, #1490), 0 bug nouveau, captures publiées (28 changent, toutes avec koï), e2e sauvegarde ancienne ajouté, CI verte ; suite unitaire complète non terminée en local"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T03:53:51.888Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
