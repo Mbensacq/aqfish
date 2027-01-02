@@ -21740,6 +21740,12 @@
           "debut": "2027-01-02T00:14:53.640Z",
           "fin": "2027-01-02T01:01:13.608Z",
           "note": "Verdict OK, 0 bug, 251 captures identiques à c600 ; verify local sans fin des tests unitaires (CI verte) ; commit « qa en-cours » sur equipe sous l'identité par défaut (non réécrit)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T01:02:10.270Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
