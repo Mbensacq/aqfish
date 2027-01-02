@@ -21910,10 +21910,10 @@
           "note": "Issue #1494 : corrections de #1495, parquet à 6 h et 18 h (S) ; #1323 attend le bilan du 03/01 ; #1444 à fusionner par Mathis avant le 03/01 02:17 UTC"
         },
         "dev": {
-          "statut": "en-cours",
+          "statut": "termine",
           "debut": "2027-01-02T11:24:25.500Z",
-          "fin": null,
-          "note": null
+          "fin": "2027-01-02T11:58:07.758Z",
+          "note": "PR #1495 corrigée, CI verte : parquet sombre et meuble détaché à 6 h et 18 h, e2e ajoutés, 13 captures pièce identiques à c605 ; suite unitaire complète en CI seulement ; limites : lames en un seul ton à 5 h, 6 h 30, 18 h 30, 19 h ; pied d'attribution rajouté d'office à la PR ; commit d'état dev en-cours sous un mauvais auteur sur equipe"
         }
       },
       "metriques": {}
