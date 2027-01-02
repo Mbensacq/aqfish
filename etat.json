@@ -21857,6 +21857,24 @@
         }
       },
       "metriques": {}
+    },
+    "605": {
+      "numero": 605,
+      "date": "2027-01-02",
+      "debut": "2027-01-02T09:27:16.904Z",
+      "type": "fonctionnalite",
+      "issue": null,
+      "pr": null,
+      "version": null,
+      "phases": {
+        "planif": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T09:27:16.904Z",
+          "fin": null,
+          "note": null
+        }
+      },
+      "metriques": {}
     }
   },
   "jours": {
