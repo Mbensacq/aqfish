@@ -21973,7 +21973,7 @@
       "type": "retro",
       "issue": 1497,
       "pr": 1498,
-      "version": null,
+      "version": "v1.75.5",
       "phases": {
         "planif": {
           "statut": "termine",
