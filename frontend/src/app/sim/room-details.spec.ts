@@ -3,6 +3,7 @@ import {
   lightAt,
   NIGHT_PHASE_MAX_INTENSITY,
   type MutableRgb,
+  dayIntensityAt,
 } from './daylight';
 import {
   BASEBOARD_HEIGHT,
@@ -43,6 +44,9 @@ import {
   TRIM_DAY_LIGHT,
   TRIM_NIGHT_LIGHT,
   trimLightInto,
+  FLOOR_DAWN_INTENSITY,
+  FLOOR_NIGHT_LIGHT,
+  floorLight,
 } from './room-details';
 import { dropRoomItem, roomArea, ROOM_CATALOG } from './room-furniture';
 import { roomWindowBlocks } from './room-window';
@@ -467,6 +471,37 @@ describe('trimLightInto (#388)', () => {
     expect(odd).toEqual([1, 1, 0]);
     const out: MutableRgb = [0, 0, 0];
     expect(trimLightInto(lightAt(7), 1, out)).toBe(out);
+  });
+});
+
+describe('floorLight (#1494)', () => {
+  it('exactement 1 en plein jour, sombre la nuit, à l’aube et au crépuscule', () => {
+    expect(FLOOR_NIGHT_LIGHT).toBe(0.22);
+    expect(floorLight(1)).toBe(1);
+    expect(floorLight(0)).toBe(FLOOR_NIGHT_LIGHT);
+    expect(floorLight(FLOOR_DAWN_INTENSITY)).toBe(FLOOR_NIGHT_LIGHT);
+    for (const hour of [6, 18]) {
+      expect(floorLight(dayIntensityAt(hour))).toBeCloseTo(FLOOR_NIGHT_LIGHT, 12);
+    }
+    expect(floorLight(0.75)).toBeCloseTo(0.61, 12);
+  });
+
+  it('ne décroît jamais quand le jour se lève, et croît entre le palier et le plein jour', () => {
+    const steps = Array.from({ length: 101 }, (_, k) => k / 100);
+    for (let k = 1; k < steps.length; k++) {
+      const [before, after] = [floorLight(steps[k - 1]), floorLight(steps[k])];
+      expect(after).toBeGreaterThanOrEqual(before);
+    }
+    const ramp = steps.filter((i) => i >= FLOOR_DAWN_INTENSITY);
+    for (let k = 1; k < ramp.length; k++) {
+      expect(floorLight(ramp[k])).toBeGreaterThan(floorLight(ramp[k - 1]));
+    }
+  });
+
+  it('intensité ramenée dans [0, 1], non finie : plein jour', () => {
+    expect(floorLight(-3)).toBe(FLOOR_NIGHT_LIGHT);
+    expect(floorLight(7)).toBe(1);
+    expect(floorLight(NaN)).toBe(1);
   });
 });
 

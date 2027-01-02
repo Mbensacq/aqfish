@@ -12,6 +12,7 @@ import {
 import type { DayLight, MutableRgb } from '../sim/daylight';
 import {
   doorLightInto,
+  floorLight,
   isDoorClear,
   lampColorsInto,
   lampIntensity,
@@ -74,7 +75,9 @@ import { FACES } from './rock-model';
 
 /** Couleurs de chaque partie, teinte 0 puis teinte 1 (palette du projet, `docs/DA.md`). */
 export const ROOM_COLORS: Readonly<Record<RoomPart, readonly [string, string]>> = {
-  parquet: [PALETTE.rocheSombre, PALETTE.koiNoir],
+  // Deux tons proches, gris et brun (#1494) : des lames, pas des taches noires. Sombre hors du jour
+  // (`floorLight`) : sinon, il prendrait le ton de la façade du meuble, qui s'y perdrait.
+  parquet: [PALETTE.roche, PALETTE.sableOmbre],
   // Murs latéraux (#324) en teinte 1, le fond de la scène : l'eau y garde sa teinte (ADR 0048).
   mur: [PALETTE.koiNoir, PALETTE.fondScene],
   cimaise: [PALETTE.rocheSombre, PALETTE.rocheSombre],
@@ -90,11 +93,11 @@ export const ROOM_COLORS: Readonly<Record<RoomPart, readonly [string, string]>> 
   // Enveloppe (#324, ADR 0081) : plafond sombre, poutres en deux tons de bois.
   plafond: [PALETTE.rocheSombre, PALETTE.rocheSombre],
   poutre: [PALETTE.sableOmbre, PALETTE.sableSombre],
-  // Fenêtre (#342, ADR 0083) : bois des poutres, vitre claire et tache au sol en tons de bois
-  // clair, teintées par la lumière du jour (`windowLightInto`).
+  // Fenêtre (#342, ADR 0083) : bois des poutres, vitre claire et tache au sol plus claire que
+  // les deux tons du parquet (#1494), teintées par la lumière du jour (`windowLightInto`).
   fenetre: [PALETTE.sableSombre, PALETTE.sableOmbre],
   vitre: [PALETTE.koiBlanc, PALETTE.koiBlanc],
-  lumiere: [PALETTE.sableSombre, PALETTE.sableOmbre],
+  lumiere: [PALETTE.sable, PALETTE.sableSombre],
   // Détails (#363, ADR 0093) : moulure du ton du plafond, chambranle du bois de la fenêtre,
   // applique sombre, abat-jour clair et halo chaud teintés par la lampe (`lampColorsInto`).
   moulure: [PALETTE.rocheSombre, PALETTE.rocheSombre],
@@ -202,6 +205,8 @@ function createGeometry(data: RoomMeshData): BufferGeometry {
 export class RoomLayer implements SceneLayer {
   readonly object = new Object3D();
   private readonly material = new MeshLambertMaterial({ vertexColors: true });
+  /** Parquet (#1494) : éclairé comme le meuble, assombri hors du jour (`floorLight`). */
+  private readonly floorMaterial = new MeshLambertMaterial({ vertexColors: true });
   /**
    * Mur en couleurs plates, non éclairé : éclairé de face par le seul ciel, il tombait sur le
    * fond de la scène ; plus clair, l'eau vue devant lui virait au gris (`docs/PIEGES.md`).
@@ -282,11 +287,18 @@ export class RoomLayer implements SceneLayer {
     }
     this.dims = dims;
     this.interior = roomInterior(dims);
+    const inside = blocks.filter((b) => b.shell === undefined);
     this.rest = new Mesh(
-      createGeometry(buildRoomMesh(blocks.filter((b) => b.shell === undefined))),
+      createGeometry(buildRoomMesh(inside.filter((b) => b.part !== 'parquet'))),
       this.material,
     );
     this.rest.name = 'piece-sol-meuble';
+    const floor = new Mesh(
+      createGeometry(buildRoomMesh(inside.filter((b) => b.part === 'parquet'))),
+      this.floorMaterial,
+    );
+    floor.name = 'piece-parquet';
+    this.rest.add(floor);
     this.object.add(this.rest);
     for (const shell of ROOM_SHELLS) {
       const part = blocks.filter((b) => b.shell === shell);
@@ -354,7 +366,8 @@ export class RoomLayer implements SceneLayer {
 
   /**
    * Teinte la vitre et la tache de lumière de la fenêtre, la porte (#388, `doorLightInto`)
-   * et les plinthes et moulures des parois (#388, `trimLightInto`),
+   * et les plinthes et moulures des parois (#388, `trimLightInto`), et le parquet (#1494,
+   * `floorLight`),
    * selon la lumière du jour `light` et le ciel couvert `overcast` (`windowLightInto`) ;
    * gardée quand la pièce est reconstruite.
    * Appelée à chaque changement de lumière : aucune allocation.
@@ -367,6 +380,7 @@ export class RoomLayer implements SceneLayer {
     this.doorMaterial.color.setRGB(this.doorColor[0], this.doorColor[1], this.doorColor[2]);
     trimLightInto(light, overcast, this.trimColor);
     this.trimMaterial.color.setRGB(this.trimColor[0], this.trimColor[1], this.trimColor[2]);
+    this.floorMaterial.color.setScalar(floorLight(light.intensity));
     this.lamp = lampIntensity(light.intensity);
     lampColorsInto(this.lamp, this.shadeColor, this.haloColor);
     this.shadeMaterial.color.setRGB(this.shadeColor[0], this.shadeColor[1], this.shadeColor[2]);
@@ -384,6 +398,11 @@ export class RoomLayer implements SceneLayer {
   /** Multiplicateur courant des plinthes et moulures des parois (tests). */
   get trimColorValue(): readonly number[] {
     return this.trimMaterial.color.toArray();
+  }
+
+  /** Multiplicateur courant du parquet (tests). */
+  get floorColorValue(): readonly number[] {
+    return this.floorMaterial.color.toArray();
   }
 
   /** Vrai si la porte est affichée (tests). */
@@ -533,6 +552,7 @@ export class RoomLayer implements SceneLayer {
   dispose(): void {
     this.clear();
     this.material.dispose();
+    this.floorMaterial.dispose();
     this.wallMaterial.dispose();
     this.glassMaterial.dispose();
     this.doorMaterial.dispose();

@@ -27,7 +27,8 @@ ajoutée à la palette (ADR 0039).
   lame : la tache se lit comme du parquet éclairé, les ombres du meneau et du croisillon
   comprises.
 - **Couleurs** : bois en `sableSombre` et `sableOmbre` (ceux des poutres), en couleurs plates
-  avec le mur ; vitre `koiBlanc`, tache `sableSombre` / `sableOmbre`, chacune sous un
+  avec le mur ; vitre `koiBlanc`, tache `sableSombre` / `sableOmbre` (`sable` / `sableSombre`
+  depuis #1494, parquet plus clair, ADR 0048), chacune sous un
   `MeshBasicMaterial` dont la couleur multiplie celle des sommets (`RoomLayer.setDaylight`,
   appelée par `AquariumView.applyLight`). `windowLightInto(light, overcast)` donne ces
   multiplicateurs : exactement neutres à midi (couleurs de la palette telles quelles), vitre

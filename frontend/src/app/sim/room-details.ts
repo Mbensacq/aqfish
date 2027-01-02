@@ -379,6 +379,31 @@ export function trimLightInto(light: DayLight, overcast: number, out: MutableRgb
   return wallLightInto(light, overcast, TRIM_NIGHT_LIGHT, TRIM_DAY_LIGHT, out);
 }
 
+/**
+ * Clarté du parquet la nuit, à l'aube et au crépuscule (#1494), part de ses couleurs de
+ * palette, en plus de l'éclairage de la scène : un sol sombre, dont le meuble se détache. Plus
+ * clair (dès 0,4), une lame prend à 6 h et 18 h le ton de la façade ; à 0,22, les deux tons
+ * de lames y restent distincts.
+ */
+export const FLOOR_NIGHT_LIGHT = 0.22;
+
+/**
+ * Intensité de la lumière (jour ou lampe du bac) jusqu'à laquelle le parquet garde
+ * `FLOOR_NIGHT_LIGHT` (#1494) : celle de 6 h et de 18 h.
+ */
+export const FLOOR_DAWN_INTENSITY = 0.5;
+
+/**
+ * Multiplicateur de couleur du parquet (#1494) pour l'intensité du jour `intensity` : palier
+ * sombre `FLOOR_NIGHT_LIGHT`, puis rampe jusqu'à exactement 1 en plein jour, sans jamais
+ * décroître. Intensité ramenée dans [0, 1] (non finie : 1). Ni teinte ni ciel couvert : le
+ * matériau éclairé du parquet les reçoit déjà.
+ */
+export function floorLight(intensity: number): number {
+  const progress = (clampIntensity(intensity) - FLOOR_DAWN_INTENSITY) / (1 - FLOOR_DAWN_INTENSITY);
+  return mix(FLOOR_NIGHT_LIGHT, 1, clampIntensity(progress));
+}
+
 /** Clarté de `night` à `day` selon l'intensité du jour, teintée par le ciel et le ciel couvert. */
 function wallLightInto(
   light: DayLight,
