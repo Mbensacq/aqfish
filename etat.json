@@ -21937,7 +21937,7 @@
       "type": "dette",
       "issue": 26,
       "pr": 1496,
-      "version": null,
+      "version": "v1.75.4",
       "phases": {
         "planif": {
           "statut": "termine",
