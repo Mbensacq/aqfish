@@ -21878,6 +21878,12 @@
           "debut": "2027-01-02T09:30:15.145Z",
           "fin": "2027-01-02T10:14:09.358Z",
           "note": "PR #1495 : parquet moins contrasté (L* 17,6 → 5,5), tache de fenêtre éclaircie, sol assombri la nuit ; CI verte ; 230 captures identiques à c604, 21 changées (toutes piece=1) ; build, suite unitaire complète et e2e en CI seulement ; pied d'attribution ajouté d'office à la PR"
+        },
+        "qa": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T10:15:00.656Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
