@@ -1,6 +1,6 @@
-# Captures du cycle 607
+# Captures du cycle 608
 
-- Branche : `cycle/c607-mutants-room-layout` (PR #1496)
-- Commit : 8a2e4103
+- Branche : `cycle/c608-cache-robes` (PR #1498)
+- Commit : 1e4c4f31
 - Graines et temps : ceux du harnais `e2e/captures.spec.ts`
-- 251 images, toutes identiques à l'octet à la série précédente (c606)
+- 251 images, toutes identiques à l'octet à la série précédente (c607)
