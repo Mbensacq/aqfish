@@ -1,8 +1,7 @@
-# Captures du cycle 602
+# Captures du cycle 603
 
-- Branche : `cycle/c602-marge-verticale-kois` (PR #1491)
-- Commit : 2edf608c (le commit suivant n'ajoute qu'un test)
+- Branche : `cycle/c603-pose-redimensionnement` (PR #1492)
+- Commit : af4c98d4 (le commit suivant n'ajoute qu'un test)
 - Graine 42, temps du contrat de capture (30 s, temps propres pour les captures dédiées)
-- 251 images ; 28 changent par rapport à c601, toutes avec un koï (bassin, `front-decor`,
-  `front-decor-badge`) ; les 223 autres sont identiques à l'octet.
-- `comparaison-kois-avant-apres.png` : montage avant / après (hors série).
+- 251 images, toutes identiques à l'octet à c602.
+- `comparaison-redimensionnement-avant-apres.png`, `echelle-plante.png` : montages (hors série).
