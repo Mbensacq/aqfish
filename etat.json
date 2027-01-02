@@ -21899,7 +21899,7 @@
       "date": "2027-01-02",
       "debut": "2027-01-02T11:22:55.104Z",
       "type": "fonctionnalite",
-      "issue": null,
+      "issue": 1494,
       "pr": null,
       "version": null,
       "phases": {
