@@ -1,3 +1,4 @@
+import type { RenderFilter } from '../core/render-filter/render-filter';
 import { PIXEL_SIZE } from './pixel-art';
 
 /**
@@ -24,6 +25,11 @@ export interface RenderQuality {
   readonly pixelSize: PixelSize;
   /** Vrai si la taille du pixel grossit d'elle-même quand l'image rame. */
   readonly adaptive: boolean;
+  /**
+   * Vrai si les couleurs de la palette s'appliquent toujours (demande de Mathis) : « Pixel
+   * art » ne fait plus que grossir les pixels, le rendu direct sans palette disparaît.
+   */
+  readonly paletteAlways: boolean;
 }
 
 /** Rendu d'avant l'ADR 0194 : gabarits à la main, pixel 3, aucune adaptation. */
@@ -31,10 +37,30 @@ export const SIMPLE_QUALITY: RenderQuality = {
   fishDetail: 'simple',
   pixelSize: PIXEL_SIZE as PixelSize,
   adaptive: false,
+  paletteAlways: false,
 };
 
-/** Qualité normale : silhouettes fines, pixel 1, grossi si l'image rame. */
-export const FINE_QUALITY: RenderQuality = { fishDetail: 'fin', pixelSize: 1, adaptive: true };
+/** Qualité normale : silhouettes fines, pixel 1, grossi si l'image rame, palette toujours. */
+export const FINE_QUALITY: RenderQuality = {
+  fishDetail: 'fin',
+  pixelSize: 1,
+  adaptive: true,
+  paletteAlways: true,
+};
+
+/**
+ * Taille du pixel de scène affichée pour `filter` : en qualité fine, « Pixel art » donne les
+ * gros pixels d'avant (`PIXEL_SIZE`), sinon la taille adaptative ; en rendu simple, la taille
+ * courante (le filtre « aucun » y garde le rendu direct, `usesDirectRender`).
+ */
+export function displayedPixelSize(filter: RenderFilter): number {
+  return current.paletteAlways && filter === 'pixel' ? PIXEL_SIZE : current.pixelSize;
+}
+
+/** Vrai si `filter` rend directement à l'écran, sans palette (rendu simple, filtre « aucun »). */
+export function usesDirectRender(filter: RenderFilter): boolean {
+  return filter === 'aucun' && !current.paletteAlways;
+}
 
 let current: RenderQuality = SIMPLE_QUALITY;
 
