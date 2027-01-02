@@ -21848,6 +21848,12 @@
           "debut": "2027-01-02T07:52:16.914Z",
           "fin": "2027-01-02T08:42:45.616Z",
           "note": "Verdict OK, 0 bug, captures c604 publiées (251 identiques à c603), mutation 97,32 % confirmée ; e2e par la CI ; pied d'attribution rajouté d'office à la PR et à la revue QA (retrait impossible d'ici)"
+        },
+        "revue": {
+          "statut": "en-cours",
+          "debut": "2027-01-02T08:43:33.827Z",
+          "fin": null,
+          "note": null
         }
       },
       "metriques": {}
