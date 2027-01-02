@@ -1,7 +1,8 @@
-# Captures du cycle 601
+# Captures du cycle 602
 
-- Branche : `cycle/c601-retro-sprint-86` (PR #1489)
-- Commit : 48645bfb
+- Branche : `cycle/c602-marge-verticale-kois` (PR #1491)
+- Commit : 2edf608c (le commit suivant n'ajoute qu'un test)
 - Graine 42, temps du contrat de capture (30 s, temps propres pour les captures dédiées)
-- Identiques à l'octet à c600 (251 images). Série produite en deux passages (le premier coupé par
-  une limite de durée, les 13 derniers tests relancés seuls).
+- 251 images ; 28 changent par rapport à c601, toutes avec un koï (bassin, `front-decor`,
+  `front-decor-badge`) ; les 223 autres sont identiques à l'octet.
+- `comparaison-kois-avant-apres.png` : montage avant / après (hors série).
